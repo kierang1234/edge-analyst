@@ -30,16 +30,37 @@ FIELDS = [
 CACHE_DIR = Path(os.environ.get("QS_CACHE", Path.cwd() / ".cache"))
 
 
+def _is_rate_limit(e: Exception) -> bool:
+    return "Too Many Requests" in str(e) or "Rate limit" in str(e) or type(e).__name__ == "YFRateLimitError"
+
+
+def _retry(fn, tries: int = 3):
+    """Yahoo throttles cloud hosts in bursts: back off and retry instead of failing at once."""
+    for i in range(tries):
+        try:
+            return fn()
+        except Exception as e:
+            if not _is_rate_limit(e) or i == tries - 1:
+                raise
+            time.sleep((2, 5, 10)[i])
+
+
+def _empty(val) -> bool:
+    return isinstance(val, pd.DataFrame) and val.empty
+
+
 def _cached(key: str, max_age_hours: float, fn):
-    """Pickle cache so backtests over many tickers don't re-download."""
+    """Pickle cache so repeat lookups and backtests don't re-download. Empty results
+    (often a silent rate-limit) are never cached."""
     CACHE_DIR.mkdir(exist_ok=True)
     path = CACHE_DIR / (key.replace("/", "_") + ".pkl")
     if path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600:
         with open(path, "rb") as f:
             return pickle.load(f)
-    val = fn()
-    with open(path, "wb") as f:
-        pickle.dump(val, f)
+    val = _retry(fn)
+    if not _empty(val):
+        with open(path, "wb") as f:
+            pickle.dump(val, f)
     return val
 
 
@@ -118,11 +139,20 @@ class YahooProvider:
     def info(self) -> dict:
         return _cached(f"yf_info_{self.symbol}", 6, lambda: self.t.info or {})
 
+    _PERIOD_DAYS = {"5d": 7, "1mo": 31, "3mo": 92, "6mo": 183, "1y": 366, "2y": 731, "5y": 1827, "10y": 3653}
+
     def prices(self, period: str = "max", interval: str = "1d") -> pd.DataFrame:
-        age = 12 if interval == "1d" else 0.05
-        return _cached(f"yf_px_{self.symbol}_{period}_{interval}", age,
-                       lambda: self.t.history(period=period, interval=interval,
-                                              auto_adjust=True))
+        def load(p=period, i=interval):
+            df = self.t.history(period=p, interval=i, auto_adjust=True)
+            if df is None or df.empty:  # yfinance sometimes returns empty instead of raising when throttled
+                raise RuntimeError("Too Many Requests (empty response)")
+            return df
+        if interval == "1d":
+            # One full daily download per symbol, sliced for shorter periods: far fewer Yahoo calls
+            full = _cached(f"yf_px_{self.symbol}_max_1d", 0.25, lambda: load("max", "1d"))
+            days = self._PERIOD_DAYS.get(period)
+            return full if days is None else full[full.index >= full.index[-1] - pd.Timedelta(days=days)]
+        return _cached(f"yf_px_{self.symbol}_{period}_{interval}", 0.05, load)
 
     def earnings_history(self) -> pd.DataFrame:
         """Columns: eps_estimate, eps_actual, surprise_pct; index = announce time."""
@@ -160,7 +190,7 @@ class YahooProvider:
         def load():
             chains = []
             today = pd.Timestamp.today().normalize()
-            for exp in (self.t.options or [])[:8]:
+            for exp in (self.t.options or [])[:3]:  # nearest 3 expiries: enough signal, fewer calls
                 if (pd.Timestamp(exp) - today).days > max_days:
                     break
                 oc = self.t.option_chain(exp)
