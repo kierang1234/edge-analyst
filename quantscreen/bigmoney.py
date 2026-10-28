@@ -98,7 +98,10 @@ def holders(y: YahooProvider) -> dict:
 def big_money(symbol: str) -> dict:
     y = YahooProvider(symbol)
     df = daily_indicators(y.prices("2y"))
-    opts = options_positioning(y, float(df["Close"].iloc[-1]))
+    try:
+        opts = options_positioning(y, float(df["Close"].iloc[-1]))
+    except Exception:  # options chains can be blocked on cloud hosts; volume-based tracking still works
+        opts = {}
     big_opts = []
     if "unusual_activity" in opts:
         big_opts = [o for o in opts["unusual_activity"] if o["premium_usd"] >= 250_000]

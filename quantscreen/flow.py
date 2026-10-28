@@ -232,11 +232,19 @@ def estimate_momentum(y: YahooProvider) -> dict:
     return out
 
 
+def _try(fn, *a):
+    """Run one data section; a blocked or failing source returns an error note instead of sinking the rest."""
+    try:
+        return fn(*a)
+    except Exception as e:
+        return {"error": f"{type(e).__name__}: {e}"}
+
+
 def phase3(symbol: str) -> dict:
     y = YahooProvider(symbol)
     daily = daily_indicators(y.prices("2y"))
     snap = daily_snapshot(daily)
-    flow = intraday_flow(y, daily["avg_vol50"].iloc[-1])
+    flow = _try(intraday_flow, y, daily["avg_vol50"].iloc[-1])
     sess = flow.get("session", {})
     snap["rvol_basis"] = "full session"
     if sess and not sess.get("complete") and sess.get("projected_rvol") == sess.get("projected_rvol"):
@@ -247,8 +255,8 @@ def phase3(symbol: str) -> dict:
     return {
         "daily": snap,
         "intraday_flow": flow,
-        "options_positioning": options_positioning(y, snap["close"]),
-        "earnings_volume": earnings_volume_projection(y, daily),
-        "estimate_momentum": estimate_momentum(y),
+        "options_positioning": _try(options_positioning, y, snap["close"]),
+        "earnings_volume": _try(earnings_volume_projection, y, daily),
+        "estimate_momentum": _try(estimate_momentum, y),
         "_frame": daily,
     }

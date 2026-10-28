@@ -82,7 +82,10 @@ def build_pack(ticker: str, max_age_s: int = 300) -> dict:
         daily = None
     if daily is None or daily.empty:
         raise ValueError(f"No price data found for {ticker}")
-    info = y.info()
+    try:
+        info = y.info() or {}
+    except Exception:  # company profile can be blocked on cloud hosts; price data still works
+        info = {}
     p3 = _safe(phase3, ticker)
     frame = p3.pop("_frame", None) if isinstance(p3, dict) else None
     d = daily.copy()

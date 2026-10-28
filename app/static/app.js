@@ -502,12 +502,20 @@ function table(el, head, rows, empty) {
   el.innerHTML = `<thead><tr>${th}</tr></thead><tbody>${body}</tbody>`;
 }
 
+// Data-source errors read better as a plain sentence than a Python exception
+function friendlyErr(e) {
+  if (!e) return "";
+  return /Too Many Requests|Rate limit|401|403/i.test(e)
+    ? "Temporarily unavailable from the data source (Yahoo limits requests from cloud servers). The price-based analysis still works; try again in a few minutes."
+    : `Not available: ${e}`;
+}
+
 function renderBigMoney(b) {
   const ad = b.acc_dist || {};
   const pill = $("#adPill");
   pill.textContent = ad.verdict ? `${ad.verdict} · ${ad.accumulation_days}A / ${ad.distribution_days}D` : "n/a";
   pill.className = `pill metric ${ad.verdict === "Accumulation" ? "bull" : ad.verdict === "Distribution" ? "bear" : "neutral"}`;
-  $("#bmSummary").innerHTML = (b.summary || [b.error || "No data"]).map((s) => `<li>${esc(s)}</li>`).join("");
+  $("#bmSummary").innerHTML = (b.summary || [b.error ? friendlyErr(b.error) : "No data"]).map((s) => `<li>${esc(s)}</li>`).join("");
   const readCls = (r) => (r === "Buying" ? "up" : r === "Selling" ? "down" : "");
   table($("#fpTable"), [["Date"], ["Read"], ["RVOL", "num"], ["Change", "num"], ["Close in range", "num"]],
     (b.volume_footprints || []).map((f) => [[esc(f.date)], [`<span class="${readCls(f.read)}">${esc(f.read)}</span>`],
@@ -534,7 +542,7 @@ function renderFundamentals(f) {
   const pill = $("#ogPill");
   pill.textContent = og.verdict ? `O'Glove: ${og.verdict}` : "n/a";
   pill.className = `pill metric ${og.verdict === "PASS" ? "bull" : og.verdict === "FAIL" ? "bear" : "neutral"}`;
-  $("#fundKv").innerHTML = f.error ? `<p class="muted">${esc(f.error)}</p>` : kv([
+  $("#fundKv").innerHTML = f.error ? `<p class="muted">${esc(friendlyErr(f.error))}</p>` : kv([
     ["ROIC", ratioPct(sn.roic), "roic"],
     ["PEG", num(sn.peg_yahoo ?? sn.peg_forward), "peg"],
     ["Forward P/E", num(sn.forward_pe, 1), "fpe"],
