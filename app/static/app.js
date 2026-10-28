@@ -1,0 +1,553 @@
+"use strict";
+
+const $ = (s) => document.querySelector(s);
+const state = {
+  sessionId: null, pack: null, tf: "1D", chart: null, ai: false, serverAI: false, userKey: null, busy: false, attach: null,
+  mode: "invest", tpack: null, ttf: "15m", tchart: null, offset: null, tTimer: null,
+};
+const INVEST_QUICK = ["NVDA", "AAPL", "MSFT", "AVGO", "TSLA", "SPY", "QQQ", "AMD"];
+const MODE_COPY = {
+  invest: { title: "Read the market like an institution.", text: "Enter a ticker or upload a chart screenshot. You get a multi-timeframe bias, earnings quality, big-money footprints and a trade plan, and you can ask follow-up questions.", ph: "Ticker, e.g. NVDA", drop: "or tap to choose a photo", chat: "Ask about this stock or chart..." },
+  trade: { title: "Day-trade with a plan.", text: "Look up an index, commodity, FX pair, crypto or ETF (US100, GOLD, EURUSD, BTCUSD, QQQ), or send a Trading 212 / TradingView screenshot. You get the bias from 5-minute to monthly, key intraday levels, and entry, stop-loss and take-profit points.", ph: "Market, e.g. US100, GOLD, EURUSD", drop: "Trading 212 or TradingView screenshots work best", chat: "Ask about this trade, or send a screenshot..." },
+};
+
+// ---------- formatting ----------
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isNum = (x) => typeof x === "number" && isFinite(x);
+const num = (x, d = 2) => (isNum(x) ? x.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }) : "n/a");
+const pct = (x, d = 1) => (isNum(x) ? `${x > 0 ? "+" : ""}${x.toFixed(d)}%` : "n/a");
+const ratioPct = (x, d = 1) => (isNum(x) ? `${(x * 100).toFixed(d)}%` : "n/a");
+const money = (x) => {
+  if (!isNum(x)) return "n/a";
+  const a = Math.abs(x);
+  if (a >= 1e12) return `$${(x / 1e12).toFixed(2)}T`;
+  if (a >= 1e9) return `$${(x / 1e9).toFixed(2)}B`;
+  if (a >= 1e6) return `$${(x / 1e6).toFixed(1)}M`;
+  if (a >= 1e3) return `$${(x / 1e3).toFixed(0)}K`;
+  return `$${x.toFixed(0)}`;
+};
+const biasClass = (label) => (/bull/i.test(label || "") ? "bull" : /bear/i.test(label || "") ? "bear" : "neutral");
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function toast(msg, ms = 3500) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => (t.hidden = true), ms);
+}
+
+// ---------- init ----------
+// If the access cookie expires, any API call returns 401: send the user to the login screen
+const _fetch = window.fetch.bind(window);
+window.fetch = async (...args) => {
+  const r = await _fetch(...args);
+  if (r.status === 401 && String(args[0]).startsWith("/api/")) location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+  return r;
+};
+
+async function init() {
+  initTrade();
+  document.querySelectorAll(".mode button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  try {
+    const s = await (await fetch("/api/status")).json();
+    state.serverAI = !!s.ai;
+  } catch { state.serverAI = false; }
+  try { state.userKey = localStorage.getItem("qs_ak") || null; } catch { state.userKey = null; }
+  initAiSettings();
+  refreshAi();
+  const params = new URLSearchParams(location.search);
+  let saved = null;
+  try { saved = localStorage.getItem("qs_mode"); } catch { /* private mode */ }
+  setMode(params.get("m") || saved || "invest", { load: params.get("t") });
+
+  $("#searchForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const t = $("#tickerInput").value.trim();
+    if (t) (state.mode === "trade" ? loadTrade(t) : analyzeTicker(t));
+  });
+  for (const id of ["#chartUpload", "#dropInput"]) {
+    $(id).addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      e.target.value = "";
+      if (f) startChartSession(f);
+    });
+  }
+  const dz = $("#dropzone");
+  dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("over"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("over"));
+  dz.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dz.classList.remove("over");
+    const f = e.dataTransfer.files[0];
+    if (f) startChartSession(f);
+  });
+  $("#attachInput").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (f) setAttach(f);
+  });
+  const ta = $("#msgInput");
+  ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = `${Math.min(ta.scrollHeight, 140)}px`; });
+  ta.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#composer").requestSubmit(); }
+  });
+  $("#composer").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = ta.value.trim();
+    if (!text && !state.attach) return;
+    const file = state.attach;
+    ta.value = "";
+    ta.style.height = "auto";
+    setAttach(null);
+    sendChat(text || "Analyze this chart.", file);
+  });
+  document.querySelectorAll("#tfTabs button").forEach((b) => b.addEventListener("click", () => {
+    state.tf = b.dataset.tf;
+    document.querySelectorAll("#tfTabs button").forEach((x) => x.classList.toggle("on", x === b));
+    drawChart();
+  }));
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if (state.pack) drawChart();
+    if (state.tpack) drawTradeChart();
+  });
+  Tip.bind(document.body);
+  if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+// ---------- AI key (visitor-supplied) ----------
+function refreshAi() {
+  state.ai = state.serverAI || !!state.userKey;
+  const pill = $("#aiStatus");
+  pill.textContent = state.ai ? "AI on" : "AI off";
+  pill.className = `ai-status ${state.ai ? "on" : "off"}`;
+  pill.title = state.ai ? "AI settings" : "Turn on AI analysis with your own Anthropic key";
+  $("#msgInput").placeholder = state.ai ? MODE_COPY[state.mode].chat : "AI is off: tap AI at the top to add your key";
+}
+
+function openAiSettings() {
+  $("#aiKey").value = state.userKey || "";
+  $("#aiRemove").hidden = !state.userKey;
+  $("#aiServerNote").hidden = !state.serverAI;
+  $("#aiDialog").showModal();
+  $("#aiKey").focus();
+}
+
+function initAiSettings() {
+  $("#aiStatus").addEventListener("click", openAiSettings);
+  $("#aiCancel").addEventListener("click", () => $("#aiDialog").close());
+  $("#aiRemove").addEventListener("click", () => {
+    state.userKey = null;
+    try { localStorage.removeItem("qs_ak"); } catch { /* private mode */ }
+    $("#aiDialog").close();
+    refreshAi();
+    toast("API key removed from this browser");
+  });
+  $("#aiForm").addEventListener("submit", (e) => {
+    const k = $("#aiKey").value.trim();
+    if (!k) { e.preventDefault(); toast("Paste your key, or use Remove key"); return; }
+    if (!k.startsWith("sk-ant-")) { e.preventDefault(); toast("Anthropic keys start with sk-ant-"); return; }
+    state.userKey = k;
+    try { localStorage.setItem("qs_ak", k); } catch { toast("Saved for this visit only (browser storage is blocked)"); }
+    refreshAi();
+    toast("AI is on");
+  });
+}
+
+// ---------- mode ----------
+function setMode(mode, { load = null } = {}) {
+  mode = mode === "trade" ? "trade" : "invest";
+  const changed = mode !== state.mode;
+  state.mode = mode;
+  try { localStorage.setItem("qs_mode", mode); } catch { /* private mode */ }
+  document.querySelectorAll(".mode button").forEach((b) => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on);
+  });
+  const c = MODE_COPY[mode];
+  $("#emptyTitle").textContent = c.title;
+  $("#emptyText").textContent = c.text;
+  $("#tickerInput").placeholder = c.ph;
+  $("#dropHint").textContent = c.drop;
+  if (state.serverAI !== undefined) refreshAi();
+  const qp = $("#quickPicks");
+  qp.innerHTML = "";
+  (mode === "trade" ? TRADE_QUICK : INVEST_QUICK).forEach((t) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.type = "button";
+    b.textContent = t;
+    b.onclick = () => (state.mode === "trade" ? loadTrade(t) : analyzeTicker(t));
+    qp.appendChild(b);
+  });
+  if (changed || load) {
+    Tip.hide();
+    state.sessionId = null;
+    $("#thread").innerHTML = "";
+    $("#tickerInput").value = "";
+    $("#dash").hidden = true;
+    $("#tdash").hidden = true;
+    $("#empty").hidden = false;
+    history.replaceState(null, "", mode === "trade" ? "?m=trade" : "/");
+  }
+  if (load) (mode === "trade" ? loadTrade(load) : analyzeTicker(load));
+}
+
+// ---------- ticker flow ----------
+async function loadPack(ticker) {
+  const r = await fetch(`/api/analyze?ticker=${encodeURIComponent(ticker)}`);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || `Couldn't load ${ticker}`);
+  return body;
+}
+
+async function analyzeTicker(raw) {
+  if (state.busy) return;
+  const t = raw.trim().toUpperCase().replace(/^\$/, "");
+  $("#tickerInput").value = t;
+  setBusy(true);
+  toast(`Pulling live data for ${t}...`, 20000);
+  try {
+    const { session_id, pack } = await loadPack(t);
+    state.sessionId = session_id;
+    $("#thread").innerHTML = "";
+    renderPack(pack);
+    history.replaceState(null, "", `?t=${encodeURIComponent(t)}`);
+    $("#toast").hidden = true;
+    if (state.ai) {
+      setBusy(false);
+      await sendChat(`Give me the full analysis of ${t}.`, null);
+    }
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function startChartSession(file) {
+  if (!state.ai) { toast("Chart reading needs AI: add your Anthropic key"); openAiSettings(); return; }
+  $("#thread").innerHTML = "";
+  $("#dash").hidden = true;
+  $("#tdash").hidden = true;
+  $("#empty").hidden = true;
+  state.pack = null;
+  state.tpack = null;
+  state.offset = null;
+  state.sessionId = null;
+  const msg = state.mode === "trade"
+    ? "Read this screenshot and pull out every data point you can (instrument, live price, bid/ask, spread, timeframe, levels, indicators, any open positions or orders). Use its live price as my current price, get the live setup, then give me the bias on every timeframe and a trade plan with entry, stop-loss and take-profits."
+    : "Analyze this chart screenshot: identify the ticker and timeframe, read the trend, key levels, patterns and volume, then give the market bias and a trade plan.";
+  await sendChat(msg, file);
+}
+
+function setBusy(b) {
+  state.busy = b;
+  document.querySelectorAll("#searchForm button, #composer .send").forEach((x) => (x.disabled = b));
+}
+
+// ---------- image prep ----------
+async function prepImage(file) {
+  // Downscale to <= 2000px JPEG so phone screenshots stay well under the API's 5 MB limit
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * scale);
+    c.height = Math.round(bmp.height * scale);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise((res) => c.toBlob(res, "image/jpeg", 0.88));
+  } catch {
+    return file;
+  }
+}
+
+function setAttach(file) {
+  state.attach = file;
+  const p = $("#attachPreview");
+  if (!file) { p.hidden = true; p.innerHTML = ""; return; }
+  const url = URL.createObjectURL(file);
+  p.innerHTML = `<img src="${url}" alt="Attached chart"><span>${esc(file.name || "chart")}</span><button type="button">Remove</button>`;
+  p.querySelector("button").onclick = () => setAttach(null);
+  p.hidden = false;
+}
+
+// ---------- chat ----------
+function addMsg(cls, html) {
+  const d = document.createElement("div");
+  d.className = `msg ${cls}`;
+  d.innerHTML = html;
+  $("#thread").appendChild(d);
+  return d;
+}
+
+const renderMd = (text) => DOMPurify.sanitize(marked.parse(text, { breaks: false, gfm: true }));
+
+async function sendChat(text, file) {
+  if (!state.ai) { toast("AI is off: add your Anthropic key"); openAiSettings(); return; }
+  if (state.busy) return;
+  setBusy(true);
+  try {
+    if (!state.sessionId) {
+      state.sessionId = (await (await fetch(`/api/session?mode=${state.mode}`, { method: "POST" })).json()).session_id;
+    }
+    const img = file ? await prepImage(file) : null;
+    const userHtml = (img ? `<img src="${URL.createObjectURL(img)}" alt="Uploaded chart">` : "") + esc(text);
+    addMsg("user", userHtml);
+    const ai = addMsg("ai", `<div class="status"><span class="dot"></span><span class="st">Thinking...</span></div><div class="body"></div>`);
+    ai.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    const fd = new FormData();
+    fd.append("session_id", state.sessionId);
+    fd.append("message", text);
+    if (img) fd.append("image", img, "chart.jpg");
+    const headers = state.userKey ? { "X-Anthropic-Key": state.userKey } : {};
+    const r = await fetch("/api/chat", { method: "POST", body: fd, headers });
+    if (!r.ok) {
+      const b = await r.json().catch(() => ({}));
+      throw new Error(b.detail || `Request failed (${r.status})`);
+    }
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "", acc = "", pending = false;
+    const body = ai.querySelector(".body");
+    const flush = () => { body.innerHTML = renderMd(acc); pending = false; };
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const line = buf.slice(0, i).replace(/^data: /, "");
+        buf = buf.slice(i + 2);
+        let ev;
+        try { ev = JSON.parse(line); } catch { continue; }
+        if (ev.type === "text") {
+          acc += ev.text;
+          if (!pending) { pending = true; requestAnimationFrame(flush); }
+          ai.querySelector(".st") && (ai.querySelector(".st").textContent = "Writing...");
+        } else if (ev.type === "status") {
+          const st = ai.querySelector(".st");
+          if (st) st.textContent = ev.text;
+        } else if (ev.type === "trade") {
+          if (!state.tpack || state.tpack.symbol !== ev.symbol || ev.broker_price) showTradeFor(ev.symbol, ev.broker_price);
+        } else if (ev.type === "ticker") {
+          if (!state.pack || state.pack.ticker !== ev.ticker) showDashboardFor(ev.ticker);
+        } else if (ev.type === "error") {
+          addMsg("err", esc(ev.text));
+        }
+      }
+    }
+    flush();
+    ai.querySelector(".status")?.remove();
+    if (!acc.trim()) ai.remove();
+  } catch (e) {
+    addMsg("err", esc(e.message));
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function showDashboardFor(ticker) {
+  try {
+    const { pack } = await loadPack(ticker);  // keep the current chat session
+    renderPack(pack);
+    $("#tickerInput").value = ticker;
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+// ---------- dashboard ----------
+function renderPack(p) {
+  state.pack = p;
+  Tip.hide();
+  $("#tdash").hidden = true;
+  $("#empty").hidden = true;
+  $("#dash").hidden = false;
+  const q = p.quote || {};
+  $("#qName").textContent = `${p.ticker} · ${p.name || ""}`;
+  $("#qSub").textContent = [p.sector, p.industry, q.market_cap ? `Mkt cap ${money(q.market_cap)}` : null].filter(Boolean).join(" · ");
+  $("#qPrice").textContent = isNum(q.price) ? `$${num(q.price)}` : "";
+  const chg = isNum(q.price) && isNum(q.prev_close) ? (q.price / q.prev_close - 1) * 100 : null;
+  const qc = $("#qChg");
+  qc.textContent = chg === null ? "" : pct(chg, 2);
+  qc.className = `mono ${chg > 0 ? "up" : chg < 0 ? "down" : ""}`;
+
+  renderBias(p.bias || {});
+  drawChart();
+  renderLevels(p.levels);
+  renderMomentum(p);
+  renderBigMoney(p.big_money || {});
+  renderFundamentals(p.fundamentals || {});
+}
+
+function renderBias(b, ids = { overall: "#biasOverall", align: "#biasAlign", grid: "#biasGrid" }) {
+  const o = $(ids.overall);
+  o.textContent = b.overall_bias ? `${b.overall_bias} (${b.overall_score > 0 ? "+" : ""}${b.overall_score})` : "n/a";
+  o.className = `pill metric ${biasClass(b.overall_bias)}`;
+  $(ids.align).textContent = b.alignment || b.error || "";
+  $(ids.grid).innerHTML = (b.timeframes || []).map((f) => {
+    if (f.error) return `<div class="tf"><div class="tf-name">${esc(f.timeframe)}</div><div class="muted small">${esc(f.error)}</div></div>`;
+    const w = Math.min(50, (Math.abs(f.score) / 7) * 50);
+    const color = f.score > 0 ? "var(--bull)" : f.score < 0 ? "var(--bear)" : "var(--muted)";
+    const pos = f.score >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
+    return `<div class="tf metric" data-m="bias" data-tf="${esc(f.timeframe)}" tabindex="0">
+      <div class="tf-h"><span class="tf-name">${esc(f.timeframe)}</span><span class="tf-label" style="color:${color}">${esc(f.bias)}</span></div>
+      <div class="meter" role="img" aria-label="Score ${f.score} of 7"><i style="${pos};background:${color}"></i></div>
+      <ul>${(f.reasons || []).slice(0, 4).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+      <div class="lv mono">S ${num(f.support)} · R ${num(f.resistance)}</div>
+    </div>`;
+  }).join("");
+}
+
+function drawChart() {
+  const el = $("#chart");
+  if (state.chart) { state.chart.remove(); state.chart = null; }
+  const data = state.pack?.series?.[state.tf] || [];
+  const lv = state.pack?.levels;
+  const lines = [];
+  if (lv && state.tf !== "1M") {
+    if (isNum(lv.stop)) lines.push({ price: lv.stop, color: cssVar("--bear"), title: "Stop", style: 2 });
+    if (isNum(lv.t1)) lines.push({ price: lv.t1, color: cssVar("--bull"), title: "T1", style: 2 });
+  }
+  const n = { "1H": 120, "1D": 130, "1W": 120, "1M": 120 }[state.tf];
+  state.chart = candleChart(el, data, { intraday: state.tf === "1H", lines, visible: n });
+}
+
+function candleChart(el, data, { intraday = false, lines = [], ema50 = true, visible = 130 } = {}) {
+  if (!data.length || !window.LightweightCharts) { el.innerHTML = `<p class="muted">No chart data.</p>`; return null; }
+  el.innerHTML = "";
+  const text = cssVar("--muted"), grid = cssVar("--border");
+  const chart = LightweightCharts.createChart(el, {
+    autoSize: true,
+    layout: { background: { type: "solid", color: "transparent" }, textColor: text, fontFamily: "Inter, system-ui, sans-serif" },
+    grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+    rightPriceScale: { borderColor: grid },
+    timeScale: { borderColor: grid, timeVisible: intraday, secondsVisible: false },
+    localization: { timeFormatter: (t) => new Date(t * 1000).toLocaleString([], intraday ? { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" } : { year: "numeric", month: "short", day: "numeric" }) },
+    crosshair: { mode: 0 },
+    // Let the mouse wheel and vertical swipes scroll the page; drag and pinch still pan/zoom the chart
+    handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+    handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: true },
+  });
+  const bull = cssVar("--bull"), bear = cssVar("--bear");
+  const prec = Math.abs(data[data.length - 1].c) < 5 ? 5 : 2;
+  const candles = chart.addCandlestickSeries({ upColor: bull, downColor: bear, borderVisible: false, wickUpColor: bull, wickDownColor: bear,
+    priceFormat: { type: "price", precision: prec, minMove: 1 / 10 ** prec } });
+  candles.setData(data.map((d) => ({ time: d.t, open: d.o, high: d.h, low: d.l, close: d.c })));
+  const line = (key, color) => {
+    const s = chart.addLineSeries({ color, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    s.setData(data.map((d) => ({ time: d.t, value: d[key] })));
+  };
+  line("e8", cssVar("--e8"));
+  line("e21", cssVar("--e21"));
+  if (ema50) line("e50", cssVar("--e50"));
+  if (data.some((d) => d.v > 0)) {
+    const vol = chart.addHistogramSeries({ priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
+    chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+    vol.setData(data.map((d) => ({ time: d.t, value: d.v, color: d.c >= d.o ? `${bull}55` : `${bear}55` })));
+  }
+  for (const l of lines) {
+    if (isNum(l.price)) candles.createPriceLine({ price: l.price, color: l.color, lineWidth: 1, lineStyle: l.style ?? 2, title: l.title });
+  }
+  chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, data.length - visible), to: data.length + 2 });
+  return chart;
+}
+
+function renderLevels(lv) {
+  if (!lv) { $("#levels").innerHTML = `<p class="muted">Not available.</p>`; return; }
+  const cell = (k, v, cls = "", id = "") => `<div class="lvl metric" data-m="${id}" tabindex="0"><div class="k"><i class="dot-${metricLevel(id, state.pack)}" aria-hidden="true"></i>${k}</div><div class="v mono ${cls}">${v}</div></div>`;
+  $("#levels").innerHTML =
+    cell("Entry (last close)", isNum(lv.entry) ? `$${num(lv.entry)}` : "n/a", "", "entry") +
+    cell(`Stop${isNum(lv.risk_pct) ? ` · ${lv.risk_pct}% risk` : ""}`, isNum(lv.stop) ? `$${num(lv.stop)}` : "n/a", "down", "stop") +
+    cell("Target 1 (2R)", isNum(lv.t1) ? `$${num(lv.t1)}` : "n/a", "up", "t1") +
+    cell("Target 2", isNum(lv.t2) ? `$${num(lv.t2)}` : "n/a", "up", "t2");
+}
+
+function kv(rows, pack = state.pack) {
+  return rows.map(([k, v, id]) => {
+    const lvl = id ? metricLevel(id, pack) : "";
+    const attrs = id ? ` class="metric" data-m="${id}" tabindex="0"` : "";
+    return `<div${attrs}><span>${id ? `<i class="dot-${lvl}" aria-hidden="true"></i>` : ""}${esc(k)}</span><span class="mono v-${lvl}">${esc(v)}</span></div>`;
+  }).join("");
+}
+
+function renderMomentum(p) {
+  const d = p.technicals?.daily || {};
+  const o = p.technicals?.options_positioning || {};
+  const e = p.technicals?.earnings_volume || {};
+  const m = p.technicals?.estimate_momentum || {};
+  const yes = (x) => (x === true ? "Yes" : x === false ? "No" : "n/a");
+  $("#momentum").innerHTML = kv([
+    ["RVOL (50d)", `${num(d.rvol50)}x${d.rvol_basis && d.rvol_basis !== "full session" ? " proj." : ""}`, "rvol"],
+    ["Max RVOL 10d", `${num(d.max_rvol_last10)}x`, "rvol10"],
+    ["Above 8 EMA", yes(d.above_ema8), "ema8"],
+    ["Above 20 EMA", yes(d.above_ema20), "ema20"],
+    ["From 52w high", pct(d.pct_from_52w_high), "hi52"],
+    ["Money flow (CMF)", num(d.cmf20), "cmf"],
+    ["Up/down volume", num(d.updown_vol20), "updown"],
+    ["Put/call volume", num(o.put_call_volume), "pcr"],
+    ["Analyst revisions 30d", isNum(m.analyst_score_30d) ? (m.analyst_score_30d > 0 ? `+${m.analyst_score_30d}` : `${m.analyst_score_30d}`) : "n/a", "revisions"],
+    ["Next earnings", e.next_earnings ? e.next_earnings.slice(0, 10) : "n/a", "earnings"],
+  ]);
+}
+
+function table(el, head, rows, empty) {
+  const th = head.map(([h, c]) => `<th class="${c || ""}">${esc(h)}</th>`).join("");
+  const body = rows.length
+    ? rows.map((r) => `<tr>${r.map(([v, c]) => `<td class="${c || ""}">${v}</td>`).join("")}</tr>`).join("")
+    : `<tr><td class="empty-row" colspan="${head.length}">${esc(empty)}</td></tr>`;
+  el.innerHTML = `<thead><tr>${th}</tr></thead><tbody>${body}</tbody>`;
+}
+
+function renderBigMoney(b) {
+  const ad = b.acc_dist || {};
+  const pill = $("#adPill");
+  pill.textContent = ad.verdict ? `${ad.verdict} · ${ad.accumulation_days}A / ${ad.distribution_days}D` : "n/a";
+  pill.className = `pill metric ${ad.verdict === "Accumulation" ? "bull" : ad.verdict === "Distribution" ? "bear" : "neutral"}`;
+  $("#bmSummary").innerHTML = (b.summary || [b.error || "No data"]).map((s) => `<li>${esc(s)}</li>`).join("");
+  const readCls = (r) => (r === "Buying" ? "up" : r === "Selling" ? "down" : "");
+  table($("#fpTable"), [["Date"], ["Read"], ["RVOL", "num"], ["Change", "num"], ["Close in range", "num"]],
+    (b.volume_footprints || []).map((f) => [[esc(f.date)], [`<span class="${readCls(f.read)}">${esc(f.read)}</span>`],
+      [`${num(f.rvol)}x`, "num"], [pct(f.change_pct, 2), "num"], [`${f.close_in_range_pct}%`, "num"]]),
+    "No sessions above 2x average volume.");
+  table($("#optTable"), [["Side"], ["Expiry"], ["Strike", "num"], [""], ["Volume", "num"], ["OI", "num"], ["Premium", "num"]],
+    (b.big_options_trades || []).map((o) => [[`<span class="${o.side === "CALL" ? "up" : "down"}">${esc(o.side)}</span>`],
+      [`${esc(o.exp)} (${o.dte}d)`], [num(o.strike), "num"], [esc(o.moneyness)], [num(o.volume, 0), "num"], [num(o.oi, 0), "num"], [money(o.premium_usd), "num"]]),
+    "No unusual trades over $250K premium today.");
+  table($("#instTable"), [["Holder"], ["% held", "num"], ["Value", "num"], ["Change", "num"]],
+    (b.top_institutions || []).map((h) => [[esc(h.holder)], [`${num(h.pct_held)}%`, "num"], [money(h.value_usd), "num"],
+      [`<span class="${h.change_pct > 0 ? "up" : h.change_pct < 0 ? "down" : ""}">${pct(h.change_pct)}</span>`, "num"]]),
+    "No 13F data.");
+  table($("#insTable"), [["Date"], ["Insider"], ["Type"], ["Value", "num"]],
+    (b.insider_transactions || []).slice(0, 10).map((t) => [[esc(t.date)], [`${esc(t.insider)}<br><span class="muted small">${esc(t.role)}</span>`],
+      [`<span class="${t.type === "Buy" ? "up" : t.type === "Sale" ? "down" : ""}">${esc(t.type)}</span>`], [t.value_usd ? money(t.value_usd) : "n/a", "num"]]),
+    "No recent insider filings.");
+  const o6 = b.insider_6m;
+  $("#bmNote").textContent = [o6 ? `Insiders, last 6 months: net ${num(o6.net_shares, 0)} shares.` : "", b.not_covered || ""].filter(Boolean).join(" ");
+}
+
+function renderFundamentals(f) {
+  const og = f.oglove || {}, sn = f.safety_net || {}, mf = f.magic_formula || {};
+  const pill = $("#ogPill");
+  pill.textContent = og.verdict ? `O'Glove: ${og.verdict}` : "n/a";
+  pill.className = `pill metric ${og.verdict === "PASS" ? "bull" : og.verdict === "FAIL" ? "bear" : "neutral"}`;
+  $("#fundKv").innerHTML = f.error ? `<p class="muted">${esc(f.error)}</p>` : kv([
+    ["ROIC", ratioPct(sn.roic), "roic"],
+    ["PEG", num(sn.peg_yahoo ?? sn.peg_forward), "peg"],
+    ["Forward P/E", num(sn.forward_pe, 1), "fpe"],
+    ["FCF yield", ratioPct(sn.fcf_yield, 2), "fcfy"],
+    ["FCF / net income (3y)", num(og.fcf_to_ni_3y), "fcfni"],
+    ["Accruals ratio", ratioPct(og.accruals_ratio), "accruals"],
+    ["Current ratio", num(sn.current_ratio), "curr"],
+    ["Net debt / FCF", num(sn.net_debt_to_fcf, 1), "ndfcf"],
+    ["Earnings yield (EBIT/EV)", ratioPct(mf.earnings_yield), "ey"],
+    ["Return on capital", ratioPct(mf.return_on_capital, 0), "roc"],
+  ]);
+  const flags = [...(og.flags || []), ...(sn.flags || [])];
+  $("#flags").innerHTML = flags.map(([sev, msg]) => `<li class="${esc(sev)}"><b>${esc(sev)}</b>${esc(msg)}</li>`).join("");
+}
+
+init();

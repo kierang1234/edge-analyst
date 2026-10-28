@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Edge Analyst</title>
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Edge Analyst">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-180.png">
+<link rel="icon" href="/static/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="/static/styles.css">
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Edge Analyst home">
+    <img src="/static/icon-192.png" alt="" width="28" height="28"><span>Edge Analyst</span>
+  </a>
+  <div class="mode" role="tablist" aria-label="Mode">
+    <button type="button" role="tab" data-mode="invest" class="on" aria-selected="true">Invest</button>
+    <button type="button" role="tab" data-mode="trade" aria-selected="false">Trade</button>
+  </div>
+  <button type="button" id="aiStatus" class="ai-status" title="AI settings" aria-haspopup="dialog">AI</button>
+</header>
+
+<main id="main">
+  <section class="search">
+    <form id="searchForm" autocomplete="off">
+      <input id="tickerInput" type="text" inputmode="text" autocapitalize="characters" spellcheck="false"
+             placeholder="Ticker, e.g. NVDA" aria-label="Ticker symbol" maxlength="12">
+      <button type="submit" class="btn primary">Analyze</button>
+      <label class="btn icon" title="Upload a chart screenshot" aria-label="Upload a chart screenshot">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+        <input id="chartUpload" type="file" accept="image/*" hidden>
+      </label>
+    </form>
+  </section>
+
+  <section id="empty" class="empty">
+    <h1 id="emptyTitle">Read the market like an institution.</h1>
+    <p id="emptyText">Enter a ticker or upload a chart screenshot. You get a multi-timeframe bias, earnings quality, big-money
+      footprints and a trade plan, and you can ask follow-up questions.</p>
+    <div class="chips" id="quickPicks"></div>
+    <label class="dropzone" id="dropzone">
+      <input type="file" accept="image/*" id="dropInput" hidden>
+      <strong>Drop a chart screenshot</strong><span id="dropHint">or tap to choose a photo</span>
+    </label>
+  </section>
+
+  <section id="dash" class="dash" hidden>
+    <div class="quote card">
+      <div>
+        <div class="q-name" id="qName"></div>
+        <div class="q-sub" id="qSub"></div>
+      </div>
+      <div class="q-px">
+        <div class="mono big" id="qPrice"></div>
+        <div class="mono" id="qChg"></div>
+      </div>
+    </div>
+
+    <p class="key small"><span><i class="dot-good"></i>Supportive</span><span><i class="dot-ok"></i>Mixed</span><span><i class="dot-bad"></i>Warning</span>
+      <span class="key-hint">Hover, or press and hold on a phone, any metric to see what it means.</span></p>
+
+    <div class="card">
+      <div class="card-h"><h2>Market bias</h2><span class="pill metric" id="biasOverall" data-m="bias" tabindex="0"></span></div>
+      <p class="muted" id="biasAlign"></p>
+      <div class="bias-grid" id="biasGrid"></div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="card-h">
+        <h2>Chart</h2>
+        <div class="tabs" id="tfTabs" role="tablist">
+          <button data-tf="1H" role="tab">1H</button><button data-tf="1D" role="tab" class="on">1D</button>
+          <button data-tf="1W" role="tab">1W</button><button data-tf="1M" role="tab">1M</button>
+        </div>
+      </div>
+      <div id="chart" class="chart"></div>
+      <div class="legend"><span class="l8">8 EMA</span><span class="l21">21 EMA</span><span class="l50">50 EMA</span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><h2>Trade levels</h2><span class="muted small">mechanical</span></div>
+        <div class="levels" id="levels"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Momentum</h2></div>
+        <div class="kv" id="momentum"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Big money</h2><span class="pill metric" id="adPill" data-m="accdist" tabindex="0"></span></div>
+      <ul class="bullets" id="bmSummary"></ul>
+      <div class="sub-h">Institutional-volume sessions (60 days)</div>
+      <div class="table-wrap"><table id="fpTable"></table></div>
+      <div class="sub-h">Large options trades today</div>
+      <div class="table-wrap"><table id="optTable"></table></div>
+      <div class="sub-h">Top institutions, latest 13F change</div>
+      <div class="table-wrap"><table id="instTable"></table></div>
+      <div class="sub-h">Insider transactions</div>
+      <div class="table-wrap"><table id="insTable"></table></div>
+      <p class="muted small" id="bmNote"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Fundamentals &amp; earnings quality</h2><span class="pill metric" id="ogPill" data-m="oglove" tabindex="0"></span></div>
+      <div class="kv" id="fundKv"></div>
+      <ul class="flags" id="flags"></ul>
+    </div>
+  </section>
+
+  <section id="tdash" class="dash" hidden>
+    <div class="quote card">
+      <div>
+        <div class="q-name" id="tName"></div>
+        <div class="q-sub" id="tSub"></div>
+      </div>
+      <div class="q-px">
+        <div class="mono big" id="tPrice"></div>
+        <div class="small" id="tAge"></div>
+      </div>
+      <form id="brokerForm" class="broker" autocomplete="off">
+        <label for="brokerPrice">Your Trading 212 price</label>
+        <div class="broker-row">
+          <input id="brokerPrice" type="text" inputmode="decimal" placeholder="e.g. 29185.4">
+          <button type="submit" class="btn small-btn">Align levels</button>
+          <button type="button" class="btn small-btn ghost" id="brokerClear" hidden>Clear</button>
+          <button type="button" class="btn small-btn ghost" id="tRefresh" title="Refresh data">Refresh</button>
+        </div>
+        <div class="small muted" id="brokerNote">Optional: shifts every level to match your broker's price exactly. Data refreshes every minute.</div>
+      </form>
+    </div>
+
+    <p class="key small"><span><i class="dot-good"></i>Supportive</span><span><i class="dot-ok"></i>Mixed</span><span><i class="dot-bad"></i>Warning</span>
+      <span class="key-hint">Hover, or press and hold on a phone, any number to see what it means.</span></p>
+
+    <div class="card plan-card">
+      <div class="card-h"><h2>Trade plan</h2><span class="dir metric" id="tDir" data-m="tdir" tabindex="0"></span></div>
+      <p class="why" id="tWhy"></p>
+      <div class="plan-grid" id="tPlan"></div>
+      <div class="alt" id="tAlt"></div>
+      <div class="sizer">
+        <div class="sub-h">Position size</div>
+        <div class="sizer-row">
+          <label>Account <span class="cur-wrap"><select id="cur" aria-label="Currency"><option>£</option><option>$</option><option>€</option></select>
+            <input id="acct" type="text" inputmode="decimal" placeholder="5000"></span></label>
+          <label>Risk per trade <span class="cur-wrap"><input id="riskPct" type="text" inputmode="decimal" placeholder="1"><span>%</span></span></label>
+        </div>
+        <div class="size-out metric" id="tSize" data-m="tsize" tabindex="0"></div>
+      </div>
+      <p class="muted small">Mechanical levels from intraday structure (VWAP, prior-day and opening-range levels, pivots, 15-minute ATR). Not backtested. CFDs are leveraged and most retail CFD accounts lose money.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Market bias</h2><span class="pill metric" id="tBiasOverall" data-m="bias" tabindex="0"></span></div>
+      <p class="muted" id="tBiasAlign"></p>
+      <div class="bias-grid" id="tBiasGrid"></div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="card-h">
+        <h2>Chart</h2>
+        <div class="tabs" id="ttfTabs" role="tablist">
+          <button data-tf="5m">5m</button><button data-tf="15m" class="on">15m</button><button data-tf="1H">1H</button>
+          <button data-tf="4H">4H</button><button data-tf="1D">1D</button><button data-tf="TV" title="Live TradingView chart">TradingView</button>
+        </div>
+      </div>
+      <div id="tchart" class="chart"></div>
+      <div class="legend" id="tLegend"><span class="l8">8 EMA</span><span class="l21">21 EMA</span><span class="lvw">VWAP</span><span class="lplan">Entry / stop / targets</span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><h2>Key levels</h2><span class="muted small">distance in 15m ATRs</span></div>
+        <div class="table-wrap"><table id="tLevels"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Volatility &amp; context</h2></div>
+        <div class="kv" id="tCtx"></div>
+        <ul class="bullets small" id="tNotes"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="thread" class="thread" aria-live="polite"></section>
+
+  <footer class="site-foot">
+    <p>Edge Analyst gives general market information and mechanical levels. It is not financial advice and
+      doesn't know your circumstances: do your own research. Market data from Yahoo Finance, may be delayed.
+      Charts by TradingView. CFDs are complex leveraged products and most retail CFD accounts lose money.</p>
+  </footer>
+</main>
+
+<form id="composer" class="composer" autocomplete="off">
+  <label class="btn icon" title="Attach a chart screenshot" aria-label="Attach a chart screenshot">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.5 6.5v10.25a4.5 4.5 0 0 1-9 0V5.5a3 3 0 0 1 6 0v10.25a1.5 1.5 0 0 1-3 0V6.5H9v9.25a3 3 0 0 0 6 0V5.5a4.5 4.5 0 0 0-9 0v11.25a6 6 0 0 0 12 0V6.5h-1.5Z"/></svg>
+    <input id="attachInput" type="file" accept="image/*" hidden>
+  </label>
+  <div class="compose-box">
+    <div id="attachPreview" class="attach-preview" hidden></div>
+    <textarea id="msgInput" rows="1" placeholder="Ask about this stock or chart..." aria-label="Message"></textarea>
+  </div>
+  <button type="submit" class="btn primary send" aria-label="Send">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+  </button>
+</form>
+
+<dialog id="aiDialog" class="sheet" aria-labelledby="aiTitle">
+  <form id="aiForm" method="dialog">
+    <h2 id="aiTitle">AI analysis</h2>
+    <p>Charts, bias, levels, big-money data and trade plans work for everyone. To also get written verdicts,
+      chart-screenshot reading and chat, add your own Anthropic API key. You pay Anthropic directly for what
+      you use, usually a few cents to about 20 cents per full analysis.</p>
+    <label for="aiKey">Anthropic API key</label>
+    <input id="aiKey" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+    <p class="small muted">Kept only in this browser. It's sent to this site only when you ask the AI something,
+      used for that one request, and never saved on the server. Get a key at
+      <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+    <p class="small" id="aiServerNote" hidden>This server also has its own key, so AI works without one.</p>
+    <div class="sheet-actions">
+      <button type="button" class="btn ghost" id="aiRemove">Remove key</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="aiCancel">Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/static/insights.js"></script>
+<script src="/static/trade.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

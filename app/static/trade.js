@@ -1,0 +1,248 @@
+"use strict";
+// Trade (day-trading) mode: loading, rendering, broker alignment, sizing, auto-refresh.
+// Relies on helpers and `state` defined in app.js (loaded after this file; called later).
+
+const TRADE_QUICK = ["US100", "US500", "US30", "GOLD", "OIL", "EURUSD", "GBPUSD", "BTCUSD", "DE40", "UK100", "QQQ", "SPY"];
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+};
+
+async function fetchTrade(symbol, { price = null, keepSession = false } = {}) {
+  const q = new URLSearchParams({ symbol });
+  if (price) q.set("price", price);
+  else if (state.offset) q.set("offset", state.offset);
+  if (keepSession && state.sessionId) q.set("session_id", state.sessionId);
+  const r = await fetch(`/api/trade?${q}`);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || `Couldn't load ${symbol}`);
+  return body;
+}
+
+async function loadTrade(raw, { price = null, analyze = true } = {}) {
+  if (state.busy) return;
+  const sym = raw.trim();
+  $("#tickerInput").value = sym.toUpperCase();
+  setBusy(true);
+  toast(`Pulling live levels for ${sym.toUpperCase()}...`, 20000);
+  try {
+    if (!price && state.tpack && state.tpack.symbol !== sym.toUpperCase()) state.offset = null;
+    const { session_id, pack } = await fetchTrade(sym, { price });
+    state.sessionId = session_id;
+    state.offset = pack.broker_offset || null;
+    $("#thread").innerHTML = "";
+    renderTrade(pack);
+    history.replaceState(null, "", `?m=trade&t=${encodeURIComponent(pack.symbol)}`);
+    $("#toast").hidden = true;
+    if (state.ai && analyze) {
+      setBusy(false);
+      const at = pack.broker_offset ? ` My Trading 212 price is ${pack.price}.` : "";
+      await sendChat(`Give me today's trade plan for ${pack.symbol}.${at}`, null);
+    }
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function refreshTrade({ price = null } = {}) {
+  if (!state.tpack) return;
+  try {
+    const { pack } = await fetchTrade(state.tpack.symbol, { price, keepSession: true });
+    state.offset = pack.broker_offset || null;
+    renderTrade(pack, { keepChart: state.ttf === "TV" });
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+// Called when Claude reads an instrument (and maybe a live price) from a screenshot
+async function showTradeFor(symbol, brokerPrice) {
+  try {
+    const { pack } = await fetchTrade(symbol, { price: brokerPrice || null, keepSession: true });
+    state.offset = pack.broker_offset || null;
+    renderTrade(pack);
+    $("#tickerInput").value = pack.symbol;
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function startAutoRefresh() {
+  clearInterval(state.tTimer);
+  state.tTimer = setInterval(() => {
+    if (state.mode === "trade" && state.tpack && !state.busy && document.visibilityState === "visible") refreshTrade();
+  }, 60000);
+}
+
+// ---------- render ----------
+function renderTrade(p, { keepChart = false } = {}) {
+  state.tpack = p;
+  Tip.hide();
+  $("#empty").hidden = true;
+  $("#dash").hidden = true;
+  $("#tdash").hidden = false;
+  $("#tName").textContent = `${p.symbol} · ${p.name}`;
+  $("#tSub").textContent = `${p.kind} · data: ${p.feed}`;
+  $("#tPrice").textContent = fmtPx(p.price);
+  const age = p.data_age_min;
+  const a = $("#tAge");
+  a.textContent = p.broker_offset ? `Aligned to your Trading 212 price (offset ${p.broker_offset > 0 ? "+" : ""}${fmtPx(p.broker_offset)})`
+    : `Feed ${p.price_source}, ${age < 1 ? "live" : `${Math.round(age)} min old`}`;
+  a.className = `small ${p.broker_offset ? "age-ok" : age <= 5 ? "age-ok" : age <= 20 ? "age-warn" : "age-bad"}`;
+  $("#brokerClear").hidden = !p.broker_offset;
+
+  // plan
+  const dir = $("#tDir");
+  dir.textContent = p.direction === "WAIT" ? `WAIT · ${p.lean} lean` : p.direction;
+  dir.className = `dir metric ${p.direction}`;
+  $("#tWhy").textContent = p.why;
+  const pl = p.plan;
+  const sideWord = pl.side === "long" ? "Buy" : "Sell";
+  const entryLabel = pl.style === "breakout" ? `${sideWord} trigger (${pl.side === "long" ? "above" : "below"})` : `${sideWord} zone`;
+  const entryVal = pl.style === "breakout" ? fmtPx(pl.entry) : `${fmtPx(pl.entry_zone[0])} – ${fmtPx(pl.entry_zone[1])}`;
+  const cell = (id, k, v, sub, cls = "") => `<div class="lvl metric" data-m="${id}" tabindex="0"><div class="k"><i class="dot-${metricLevel(id, p)}" aria-hidden="true"></i>${k}</div><div class="v mono ${cls}">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+  $("#tPlan").innerHTML =
+    cell("tentry", entryLabel, entryVal, pl.style === "breakout" ? "on a 5–15m close through" : `ideal fill ${fmtPx(pl.entry)}`) +
+    cell("tstop", "Stop-loss", fmtPx(pl.stop), `${distLabel(p, pl.risk_points)} risk`, "down") +
+    cell("ttp1", "Take-profit 1", fmtPx(pl.tp1), `${pl.rr_tp1}R · take partials`, "up") +
+    cell("ttp2", "Take-profit 2", fmtPx(pl.tp2), `${pl.rr_tp2}R · runner`, "up");
+  const alt = p.alt_plan;
+  $("#tAlt").innerHTML = alt
+    ? `<b>${alt.side === "long" ? "Long" : "Short"} instead</b> ${alt.side === "long" ? "above" : "below"} <span class="mono">${fmtPx(alt.entry)}</span>: stop <span class="mono down">${fmtPx(alt.stop)}</span>, TP1 <span class="mono up">${fmtPx(alt.tp1)}</span> (${alt.rr_tp1}R), TP2 <span class="mono up">${fmtPx(alt.tp2)}</span> (${alt.rr_tp2}R).`
+    : "";
+  updateSize();
+
+  // bias (map day-trade fields onto the shared renderer)
+  renderBias({ overall_bias: p.bias.htf_bias, overall_score: p.bias.htf_score,
+    alignment: `Higher timeframes (1H/4H/Daily): ${p.bias.htf_bias} · short-term (5m/15m): ${p.bias.ltf_bias}. ${p.bias.alignment}.`,
+    timeframes: p.bias.timeframes }, { overall: "#tBiasOverall", align: "#tBiasAlign", grid: "#tBiasGrid" });
+
+  if (!keepChart) drawTradeChart();
+  renderTradeLevels(p);
+  const ctx = [
+    ["Price vs VWAP", `${p.price >= p.vwap ? "Above" : "Below"} (${fmtPx(p.vwap)})`, "vwap"],
+    ["ATR (15m)", fmtPx(p.atr_15m), "atr15"],
+    ["ATR (daily)", fmtPx(p.atr_daily), "atrd"],
+    ["Today's range vs ATR", isNum(p.day_range_vs_atr) ? `${Math.round(p.day_range_vs_atr * 100)}%` : "n/a", "rng"],
+    ["US cash session", p.in_cash_session ? "Open" : "Closed", null],
+  ];
+  $("#tCtx").innerHTML = kv(ctx, p);
+  $("#tNotes").innerHTML = (p.notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
+}
+
+// FX is quoted in pips (0.0001, or 0.01 for JPY pairs); everything else in points (1.0 price move)
+const pipSize = (p) => (p.kind === "fx" ? (/JPY/.test(p.symbol) ? 0.01 : 0.0001) : null);
+const distLabel = (p, d) => {
+  const pip = pipSize(p);
+  return pip ? `${(d / pip).toFixed(1)} pips` : `${fmtPx(d)} pts`;
+};
+
+function fmtPx(x, ref = state.tpack?.price ?? x) {
+  if (!isNum(x)) return "n/a";
+  const a = Math.abs(ref);  // decimals follow the instrument's price, not the number itself
+  const d = a < 5 ? 5 : a < 50 ? 4 : 2;
+  return x.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function renderTradeLevels(p) {
+  const rows = [];
+  let placed = false;
+  for (const l of p.levels) {
+    if (!placed && l.price < p.price) {
+      rows.push(`<tr class="now"><td>Current price</td><td class="num">${fmtPx(p.price)}</td><td class="num">—</td></tr>`);
+      placed = true;
+    }
+    const cls = l.price > p.price ? "down" : "up";
+    rows.push(`<tr><td>${esc(l.name)}</td><td class="num ${cls}">${fmtPx(l.price)}</td><td class="num">${l.dist_atr15 > 0 ? "+" : ""}${num(l.dist_atr15, 1)}</td></tr>`);
+  }
+  if (!placed) rows.push(`<tr class="now"><td>Current price</td><td class="num">${fmtPx(p.price)}</td><td class="num">—</td></tr>`);
+  $("#tLevels").innerHTML = `<thead><tr><th>Level</th><th class="num">Price</th><th class="num">ATRs away</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+}
+
+function updateSize() {
+  const p = state.tpack;
+  const out = $("#tSize");
+  if (!p) return;
+  const acct = parseFloat(($("#acct").value || "").replace(/,/g, ""));
+  const pct = parseFloat($("#riskPct").value || "1");
+  const cur = $("#cur").value;
+  store.set("qs_acct", $("#acct").value);
+  store.set("qs_risk", $("#riskPct").value);
+  store.set("qs_cur", cur);
+  if (!isNum(acct) || !isNum(pct) || acct <= 0 || pct <= 0) { out.innerHTML = ""; return; }
+  const risk = (acct * pct) / 100;
+  const qty = risk / p.plan.risk_points;  // units of the instrument: P/L per 1.0 price move
+  const pip = pipSize(p);
+  const qtyTxt = qty >= 100 ? Math.round(qty).toLocaleString() : qty.toFixed(qty < 1 ? 3 : 2);
+  const per = pip ? `${cur}${(qty * pip).toFixed(2)} per pip` : `${cur}${qty < 1 ? qty.toFixed(3) : qty.toFixed(2)} per point`;
+  out.innerHTML = `Risking <b>${cur}${risk.toFixed(2)}</b> with a ${distLabel(p, p.plan.risk_points)} stop: ` +
+    `quantity ≈ <b class="mono">${qtyTxt} units</b> (${per}). ` +
+    `At TP1 that's about <span class="up">+${cur}${(qty * Math.abs(p.plan.tp1 - p.plan.entry)).toFixed(2)}</span>. ` +
+    `<span class="muted small">Before currency conversion; check the instrument's quantity rules in Trading 212.</span>`;
+}
+
+function drawTradeChart() {
+  const el = $("#tchart");
+  if (state.tchart) { state.tchart.remove(); state.tchart = null; }
+  $("#tLegend").hidden = state.ttf === "TV";
+  if (state.ttf === "TV") { drawTradingView(el); return; }
+  const p = state.tpack;
+  const data = p?.series?.[state.ttf] || [];
+  const pl = p.plan;
+  const lines = [
+    { price: p.vwap, color: cssVar("--e50"), title: "VWAP", style: 0 },
+    { price: pl.style === "breakout" ? pl.entry : pl.entry, color: cssVar("--accent"), title: "Entry", style: 2 },
+    { price: pl.stop, color: cssVar("--bear"), title: "Stop", style: 2 },
+    { price: pl.tp1, color: cssVar("--bull"), title: "TP1", style: 2 },
+    { price: pl.tp2, color: cssVar("--bull"), title: "TP2", style: 2 },
+  ];
+  state.tchart = candleChart(el, data, { intraday: state.ttf !== "1D", lines, ema50: false, visible: 160 });
+}
+
+let tvLoading = null;
+function drawTradingView(el) {
+  el.innerHTML = `<div id="tvw" class="tv-wrap"></div>`;
+  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const make = () => new window.TradingView.widget({
+    container_id: "tvw", symbol: state.tpack.tv_symbol, interval: "15", autosize: true,
+    theme: dark ? "dark" : "light", style: "1", timezone: "Etc/UTC", allow_symbol_change: true,
+    hide_side_toolbar: false, withdateranges: true, studies: ["VWAP@tv-basicstudies"],
+  });
+  if (window.TradingView) { make(); return; }
+  tvLoading = tvLoading || new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://s3.tradingview.com/tv.js";
+    s.onload = res;
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+  tvLoading.then(make).catch(() => { el.innerHTML = `<p class="muted">Couldn't load TradingView. Check your connection.</p>`; });
+}
+
+function initTrade() {
+  document.querySelectorAll("#ttfTabs button").forEach((b) => b.addEventListener("click", () => {
+    state.ttf = b.dataset.tf;
+    document.querySelectorAll("#ttfTabs button").forEach((x) => x.classList.toggle("on", x === b));
+    drawTradeChart();
+  }));
+  $("#brokerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = parseFloat(($("#brokerPrice").value || "").replace(/,/g, ""));
+    if (!isNum(v) || v <= 0) { toast("Enter your Trading 212 price as a number"); return; }
+    await refreshTrade({ price: v });
+    toast(`Levels aligned to ${fmtPx(v)}`);
+  });
+  $("#brokerClear").addEventListener("click", async () => {
+    state.offset = null;
+    $("#brokerPrice").value = "";
+    await refreshTrade();
+  });
+  $("#tRefresh").addEventListener("click", () => refreshTrade());
+  $("#acct").value = store.get("qs_acct") || "";
+  $("#riskPct").value = store.get("qs_risk") || "1";
+  $("#cur").value = store.get("qs_cur") || "£";
+  ["#acct", "#riskPct", "#cur"].forEach((id) => $(id).addEventListener("input", updateSize));
+  startAutoRefresh();
+}

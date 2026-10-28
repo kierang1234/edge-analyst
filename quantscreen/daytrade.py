@@ -1,0 +1,298 @@
+"""Day-trading engine: 7-timeframe bias, intraday levels, and a mechanical
+long/short plan (entry zone, stop, two take-profits) sized in ATR.
+
+These rules are standard intraday structure (VWAP, prior-day and overnight
+levels, pivots, 15-minute swing stops). They have NOT been backtested the way
+the swing signals were.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from .bias import _alignment, _label, _resample, score_frame
+from .instruments import resolve
+from .providers import YahooProvider
+
+ET = "America/New_York"
+TF_WEIGHTS_HTF = {"4H": 0.35, "1H": 0.35, "Daily": 0.30}
+
+
+def _prices(sym: str, period: str, interval: str) -> pd.DataFrame:
+    df = YahooProvider(sym).prices(period, interval)
+    if df is None or df.empty:
+        return pd.DataFrame()
+    df = df[["Open", "High", "Low", "Close", "Volume"]].copy()
+    df.index = df.index.tz_convert(ET) if df.index.tz is not None else df.index.tz_localize(ET)
+    return df.dropna(subset=["Close"])
+
+
+def _basis(cash5: pd.DataFrame, fut5: pd.DataFrame) -> float:
+    """Median cash-minus-futures gap over overlapping 5-minute bars (recent sessions)."""
+    j = cash5[["Close"]].join(fut5[["Close"]], how="inner", lsuffix="_c", rsuffix="_f").iloc[-240:]
+    return float((j["Close_c"] - j["Close_f"]).median()) if len(j) >= 10 else 0.0
+
+
+def _shift(df: pd.DataFrame, b: float) -> pd.DataFrame:
+    out = df.copy()
+    for c in ("Open", "High", "Low", "Close"):
+        out[c] = out[c] + b
+    return out
+
+
+def _atr(df: pd.DataFrame, n: int = 14) -> float:
+    c = df["Close"]
+    tr = pd.concat([df["High"] - df["Low"], (df["High"] - c.shift()).abs(), (df["Low"] - c.shift()).abs()], axis=1).max(axis=1)
+    return float(tr.iloc[-n:].mean())
+
+
+def _trading_day(idx: pd.DatetimeIndex, session: str) -> pd.Index:
+    """Label each bar with its trading day. Futures/FX days start the prior evening (ET)."""
+    if session == "us_fut":
+        return (idx + pd.Timedelta(hours=6)).date  # 18:00 ET rolls to the next day
+    if session == "fx":
+        return (idx + pd.Timedelta(hours=7)).date  # 17:00 ET roll
+    if session == "crypto":
+        return idx.tz_convert("UTC").date
+    return idx.date
+
+
+def _vwap(df: pd.DataFrame) -> float:
+    v = df["Volume"].replace(0, np.nan)
+    if v.notna().sum() < 3:  # indices/FX often report no volume: fall back to a typical-price average
+        return float(((df["High"] + df["Low"] + df["Close"]) / 3).mean())
+    tp = (df["High"] + df["Low"] + df["Close"]) / 3
+    return float((tp * v).sum() / v.sum())
+
+
+def _series(df: pd.DataFrame, n: int) -> list:
+    df = df.iloc[-n:]
+    c = df["Close"]
+    e8, e21, e50 = (c.ewm(span=s, adjust=False).mean() for s in (8, 21, 50))
+    return [{"t": int(t.timestamp()), "o": round(float(r.Open), 5), "h": round(float(r.High), 5),
+             "l": round(float(r.Low), 5), "c": round(float(r.Close), 5), "v": int(r.Volume or 0),
+             "e8": round(float(a), 5), "e21": round(float(b), 5), "e50": round(float(d), 5)}
+            for t, r, a, b, d in zip(df.index, df.itertuples(), e8, e21, e50)]
+
+
+def _round(x: float, px: float) -> float:
+    d = 5 if px < 5 else 4 if px < 50 else 2
+    return round(float(x), d)
+
+
+def build_plan(price: float, side: str, levels: list, atr15: float, swing_lo: float, swing_hi: float,
+               zone: tuple, mode: str) -> dict:
+    """mode 'pullback': enter in zone with the trend; 'breakout': enter on a break of a level."""
+    lo, hi = sorted(zone)
+    if mode == "breakout":
+        # Trigger just through the level; the stop goes back on the other side of it (~1 ATR)
+        entry = hi if side == "long" else lo
+        risk = 1.1 * atr15
+        stop = entry - risk if side == "long" else entry + risk
+        pool = [l["price"] for l in levels]
+        above = sorted(x for x in pool if x > entry + 0.25 * risk) if side == "long" else \
+            sorted((x for x in pool if x < entry - 0.25 * risk), reverse=True)
+    elif side == "long":
+        entry = min(price, hi)
+        stop = min(swing_lo, lo - 0.5 * atr15) - 0.1 * atr15
+        risk = entry - stop
+        risk = min(max(risk, 0.75 * atr15), 3.0 * atr15)
+        stop = entry - risk
+        above = sorted(l["price"] for l in levels if l["price"] > entry + 0.25 * risk)
+    else:
+        entry = max(price, lo)
+        stop = max(swing_hi, hi + 0.5 * atr15) + 0.1 * atr15
+        risk = stop - entry
+        risk = min(max(risk, 0.75 * atr15), 3.0 * atr15)
+        stop = entry + risk
+        above = sorted((l["price"] for l in levels if l["price"] < entry - 0.25 * risk), reverse=True)
+    sgn = 1 if side == "long" else -1
+    # TP1: first level 1.5R-3R away (realistic for one session), else 2R; TP2: next level >= 2.5R, else 3R+
+    tp1 = next((x for x in above if 1.5 * risk <= abs(x - entry) <= 3 * risk), entry + sgn * 2 * risk)
+    tp2 = next((x for x in above if abs(x - entry) >= max(2.5 * risk, abs(tp1 - entry) + 0.5 * risk)),
+               entry + sgn * max(3 * risk, abs(tp1 - entry) + risk))  # always beyond TP1
+    return {"side": side, "style": mode, "entry_zone": [_round(lo, price), _round(hi, price)],
+            "entry": _round(entry, price), "stop": _round(stop, price), "tp1": _round(tp1, price),
+            "tp2": _round(tp2, price), "risk_points": _round(risk, price),
+            "rr_tp1": round(abs(tp1 - entry) / risk, 2), "rr_tp2": round(abs(tp2 - entry) / risk, 2)}
+
+
+def trade_pack(query: str, broker_price: float | None = None, offset: float | None = None) -> dict:
+    """broker_price pins the current price to the user's broker; offset (from an earlier
+    broker_price) keeps that alignment on later refreshes as the feed moves."""
+    spec = resolve(query)
+    session = spec["session"]
+    cash, fut = spec["cash"], spec.get("fut")
+
+    c5, c15, c1h = _prices(cash, "5d", "5m"), _prices(cash, "60d", "15m"), _prices(cash, "730d", "1h")
+    daily = _prices(cash, "max", "1d")
+    if daily.empty or c15.empty:
+        raise ValueError(f"No intraday data for {spec['symbol']} ({cash})")
+    basis = 0.0
+    feed_note = f"{cash}"
+    if fut:
+        f5, f15, f1h = _prices(fut, "5d", "5m"), _prices(fut, "60d", "15m"), _prices(fut, "730d", "1h")
+        if not f15.empty:
+            basis = _basis(c5, f5)
+            i5, i15, i1h = _shift(f5, basis), _shift(f15, basis), _shift(f1h, basis)
+            feed_note = f"{fut} futures shifted {basis:+.2f} to {cash} cash level (24h bars)"
+            day_session = "us_fut"
+        else:
+            i5, i15, i1h, day_session = c5, c15, c1h, "local"
+    else:
+        i5, i15, i1h = c5, c15, c1h
+        day_session = {"fx": "fx", "crypto": "crypto"}.get(session, "local")
+
+    now = pd.Timestamp.now(tz=ET)
+    # Freshest price: cash bar if it's recent (cash session open), else the 24h feed
+    cash_age = (now - c5.index[-1]).total_seconds() / 60 if len(c5) else 1e9
+    feed_age = (now - i5.index[-1]).total_seconds() / 60 if len(i5) else 1e9
+    if cash_age <= feed_age + 2:
+        price, age, src = float(c5["Close"].iloc[-1]), cash_age, cash
+    else:
+        price, age, src = float(i5["Close"].iloc[-1]), feed_age, (fut or cash)
+
+    # ---- trading-day structure ----
+    days = pd.Series(_trading_day(i15.index, day_session), index=i15.index)
+    today_key = days.iloc[-1]
+    today = i15[days == today_key]
+    prior_keys = [k for k in pd.unique(days) if k != today_key]
+    if session == "us" and spec["kind"] == "index":
+        d = daily[daily.index.date < now.date()] if daily.index[-1].date() == now.date() else daily
+        pd_bar = d.iloc[-1]  # prior regular-session day from the cash index
+        pdh, pdl, pdc = float(pd_bar["High"]), float(pd_bar["Low"]), float(pd_bar["Close"])
+    else:
+        prev = i15[days == prior_keys[-1]] if prior_keys else today
+        pdh, pdl, pdc = float(prev["High"].max()), float(prev["Low"].min()), float(prev["Close"].iloc[-1])
+
+    levels = [{"name": "Prior day high (PDH)", "price": pdh}, {"name": "Prior day low (PDL)", "price": pdl},
+              {"name": "Prior day close (PDC)", "price": pdc},
+              {"name": "Today high", "price": max(float(today["High"].max()), price)},  # live price may lead the bars
+              {"name": "Today low", "price": min(float(today["Low"].min()), price)},
+              {"name": "Today open", "price": float(today["Open"].iloc[0])}]
+
+    rth_open = now.normalize() + pd.Timedelta(hours=9, minutes=30)
+    in_rth = session == "us" and now.weekday() < 5 and rth_open <= now < now.normalize() + pd.Timedelta(hours=16)
+    vwap_anchor = "session"
+    if session == "us" and fut and now >= rth_open and now.weekday() < 5:
+        on = i5[(i5.index >= rth_open - pd.Timedelta(hours=15, minutes=30)) & (i5.index < rth_open)]
+        if len(on):
+            levels += [{"name": "Overnight high (ONH)", "price": float(on["High"].max())},
+                       {"name": "Overnight low (ONL)", "price": float(on["Low"].min())}]
+        rth = i5[i5.index >= rth_open]
+        if len(rth) >= 3:
+            orb = rth.iloc[:3]  # first 15 minutes
+            levels += [{"name": "Opening range high (15m)", "price": float(orb["High"].max())},
+                       {"name": "Opening range low (15m)", "price": float(orb["Low"].min())}]
+            vwap = _vwap(rth)
+            vwap_anchor = "09:30 ET"
+        else:
+            vwap = _vwap(i5[pd.Series(_trading_day(i5.index, day_session), index=i5.index) == today_key])
+    else:
+        vwap = _vwap(i5[pd.Series(_trading_day(i5.index, day_session), index=i5.index) == today_key])
+    levels.append({"name": f"VWAP ({vwap_anchor})", "price": vwap})
+
+    pp = (pdh + pdl + pdc) / 3
+    levels += [{"name": "Pivot (P)", "price": pp}, {"name": "R1", "price": 2 * pp - pdl}, {"name": "S1", "price": 2 * pp - pdh},
+               {"name": "R2", "price": pp + (pdh - pdl)}, {"name": "S2", "price": pp - (pdh - pdl)}]
+    wk = _resample(daily.tz_localize(None) if daily.index.tz is not None else daily, "W-FRI")
+    if len(wk) >= 2:
+        pw = wk.iloc[-2] if wk.index[-1].date() >= now.date() else wk.iloc[-1]
+        levels += [{"name": "Prior week high", "price": float(pw["High"])}, {"name": "Prior week low", "price": float(pw["Low"])}]
+
+    # ---- volatility ----
+    atr15 = _atr(i15)
+    atr_d = _atr(daily)
+    day_range = max(float(today["High"].max()), price) - min(float(today["Low"].min()), price)
+
+    # ---- broker alignment: shift everything to the user's live price ----
+    if offset and not (broker_price and broker_price > 0):
+        broker_price = price + offset
+    offset = 0.0
+    if broker_price and broker_price > 0:
+        offset = broker_price - price
+        price = broker_price
+        for l in levels:
+            l["price"] += offset
+        vwap += offset
+        i5, i15, i1h = _shift(i5, offset), _shift(i15, offset), _shift(i1h, offset)
+        daily = _shift(daily, offset)
+
+    for l in levels:
+        l["price"] = _round(l["price"], price)
+        l["side"] = "resistance" if l["price"] > price else "support"
+        l["dist_atr15"] = round((l["price"] - price) / atr15, 2) if atr15 else None
+        l["dist_pct"] = round((l["price"] / price - 1) * 100, 3)
+    levels.sort(key=lambda x: -x["price"])
+
+    # ---- 7-timeframe bias ----
+    d_naive = daily.tz_localize(None) if daily.index.tz is not None else daily
+    h4 = i1h.resample("4h", offset="2h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna()
+    frames = {"5m": i5.iloc[-400:], "15m": i15.iloc[-400:], "1H": i1h.iloc[-500:], "4H": h4.iloc[-300:],
+              "Daily": d_naive.iloc[-500:], "Weekly": _resample(d_naive, "W-FRI").iloc[-300:],
+              "Monthly": _resample(d_naive, "ME").iloc[-240:]}
+    tfs = [score_frame(df, name) for name, df in frames.items()]
+    sc = {f["timeframe"]: f["score"] for f in tfs if "score" in f}
+    htf = sum(sc.get(k, 0) * w for k, w in TF_WEIGHTS_HTF.items())
+    ltf = (sc.get("15m", 0) + sc.get("5m", 0)) / 2
+
+    # ---- plan ----
+    e21_15 = float(i15["Close"].ewm(span=21, adjust=False).mean().iloc[-1])
+    swing_lo = float(i15["Low"].iloc[-12:].min())
+    swing_hi = float(i15["High"].iloc[-12:].max())
+    lv_prices = [{"price": l["price"]} for l in levels]
+    res = min((l["price"] for l in levels if l["price"] > price + 0.2 * atr15), default=price + atr15)
+    sup = max((l["price"] for l in levels if l["price"] < price - 0.2 * atr15), default=price - atr15)
+    vw_lo, vw_hi = min(vwap, e21_15), max(vwap, e21_15)
+    long_bo = lambda lvl: build_plan(price, "long", lv_prices, atr15, sup, res, (lvl, lvl + 0.1 * atr15), "breakout")
+    short_bo = lambda lvl: build_plan(price, "short", lv_prices, atr15, sup, res, (lvl - 0.1 * atr15, lvl), "breakout")
+    if htf >= 2 and ltf >= 0 and price >= vwap:
+        direction, lean = "LONG", "bullish"
+        zone = (vw_lo, vw_hi) if vw_hi < price else (price - 0.5 * atr15, price)
+        primary, alt = build_plan(price, "long", lv_prices, atr15, swing_lo, swing_hi, zone, "pullback"), None
+        why = "Higher timeframes bullish, short-term not fighting it, price above VWAP: buy pullbacks toward VWAP / 21-EMA."
+    elif htf <= -2 and ltf <= 0 and price <= vwap:
+        direction, lean = "SHORT", "bearish"
+        zone = (vw_lo, vw_hi) if vw_lo > price else (price, price + 0.5 * atr15)
+        primary, alt = build_plan(price, "short", lv_prices, atr15, swing_lo, swing_hi, zone, "pullback"), None
+        why = "Higher timeframes bearish, short-term not fighting it, price below VWAP: sell rallies toward VWAP / 21-EMA."
+    elif htf <= -2:
+        direction, lean = "WAIT", "bearish"
+        primary, alt = short_bo(min(vwap, sup) if price > vwap else sup), long_bo(res)
+        why = ("Higher timeframes bearish, but intraday price is holding above VWAP / bouncing. Wait: short only on a "
+               "break back below the trigger; the long is counter-trend (smaller size).")
+    elif htf >= 2:
+        direction, lean = "WAIT", "bullish"
+        primary, alt = long_bo(max(vwap, res) if price < vwap else res), short_bo(sup)
+        why = ("Higher timeframes bullish, but intraday price is below VWAP / pulling back. Wait: buy only on a "
+               "reclaim above the trigger; the short is counter-trend (smaller size).")
+    else:
+        direction, lean = "WAIT", "neutral"
+        primary, alt = long_bo(res), short_bo(sup)
+        why = "No higher-timeframe trend: trade the break of the nearest level either way, or stand aside."
+
+    stretch = (price - vwap) / atr15 if atr15 else 0
+    notes = []
+    if day_range > 0.9 * atr_d:
+        notes.append(f"Today's range is {day_range / atr_d:.0%} of the average daily range: much of the day's move may be done. Favour mean-reversion over chasing.")
+    if abs(stretch) > 2:
+        notes.append(f"Price is {abs(stretch):.1f} ATR(15m) {'above' if stretch > 0 else 'below'} VWAP: stretched. Wait for a pullback before entering.")
+    if age > 20:
+        notes.append(f"Latest bar is {age:.0f} minutes old (market closed or delayed feed). Enter your live Trading 212 price to align levels.")
+    if spec.get("note"):
+        notes.append(spec["note"])
+
+    return {
+        "mode": "trade", "symbol": spec["symbol"], "name": spec["name"], "kind": spec["kind"],
+        "tv_symbol": spec["tv"], "feed": feed_note, "price": _round(price, price), "price_source": src,
+        "data_age_min": round(age, 1), "in_cash_session": in_rth, "broker_offset": _round(offset, price),
+        "atr_15m": _round(atr15, price), "atr_daily": _round(atr_d, price),
+        "day_range_vs_atr": round(day_range / atr_d, 2) if atr_d else None,
+        "vwap": _round(vwap, price), "ema21_15m": _round(e21_15, price),
+        "bias": {"timeframes": tfs, "htf_score": round(htf, 1), "htf_bias": _label(htf),
+                 "ltf_score": round(ltf, 1), "ltf_bias": _label(ltf), "alignment": _alignment(sc)},
+        "direction": direction, "lean": lean, "why": why, "plan": primary, "alt_plan": alt, "levels": levels, "notes": notes,
+        "series": {"5m": _series(i5, 400), "15m": _series(i15, 400), "1H": _series(i1h, 400),
+                   "4H": _series(h4, 300), "1D": _series(daily, 300)},
+        "built_at": now.isoformat(timespec="seconds"),
+    }

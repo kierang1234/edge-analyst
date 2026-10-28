@@ -1,0 +1,157 @@
+"""Builds the per-ticker data pack the website renders and Claude reasons over."""
+from __future__ import annotations
+
+import math
+import re
+import time
+from datetime import date, datetime
+
+import numpy as np
+import pandas as pd
+
+from quantscreen.bias import _resample, multi_timeframe
+from quantscreen.bigmoney import big_money
+from quantscreen.daytrade import trade_pack
+from quantscreen.flow import phase3
+from quantscreen.providers import YahooProvider
+from quantscreen.quality import phase1
+from quantscreen.screener import trade_levels
+
+TICKER_RE = re.compile(r"^[A-Z0-9][A-Z0-9.\-=^]{0,11}$")
+_PACKS: dict = {}  # ticker -> (built_at, pack)
+
+
+def _trim(cache: dict, keep: int = 60) -> None:
+    """Drop the oldest entries so memory stays bounded on small hosts."""
+    if len(cache) > keep:
+        for k in sorted(cache, key=lambda k: cache[k][0])[: len(cache) - keep]:
+            cache.pop(k, None)
+
+
+def clean_ticker(t: str) -> str:
+    t = (t or "").strip().upper().lstrip("$")
+    if not TICKER_RE.match(t):
+        raise ValueError(f"'{t}' doesn't look like a ticker symbol")
+    return t
+
+
+def jsonable(x):
+    """Recursively convert numpy/pandas values to JSON-safe Python types."""
+    if isinstance(x, dict):
+        return {str(k): jsonable(v) for k, v in x.items() if not str(k).startswith("_")}
+    if isinstance(x, (list, tuple)):
+        return [jsonable(v) for v in x]
+    if isinstance(x, (np.bool_, bool)):
+        return bool(x)
+    if isinstance(x, (np.integer,)):
+        return int(x)
+    if isinstance(x, (float, np.floating)):
+        return None if math.isnan(x) or math.isinf(x) else round(float(x), 4)
+    if isinstance(x, (pd.Timestamp, datetime, date)):
+        return str(x)[:19]
+    return x
+
+
+def _series(df: pd.DataFrame, n: int) -> list:
+    df = df.dropna(subset=["Close"]).iloc[-n:]
+    c = df["Close"]
+    e8, e21, e50 = (c.ewm(span=s, adjust=False).mean() for s in (8, 21, 50))
+    idx = df.index.tz_localize(None) if getattr(df.index, "tz", None) is not None else df.index
+    return [{"t": int(pd.Timestamp(t).timestamp()), "o": round(float(r.Open), 4), "h": round(float(r.High), 4),
+             "l": round(float(r.Low), 4), "c": round(float(r.Close), 4), "v": int(r.Volume),
+             "e8": round(float(a), 4), "e21": round(float(b), 4), "e50": round(float(d), 4)}
+            for t, r, a, b, d in zip(idx, df.itertuples(), e8, e21, e50)]
+
+
+def _safe(fn, *a):
+    try:
+        return fn(*a)
+    except Exception as e:  # one failing section shouldn't sink the page
+        return {"error": f"{type(e).__name__}: {e}"}
+
+
+def build_pack(ticker: str, max_age_s: int = 300) -> dict:
+    ticker = clean_ticker(ticker)
+    hit = _PACKS.get(ticker)
+    if hit and time.time() - hit[0] < max_age_s:
+        return hit[1]
+    y = YahooProvider(ticker)
+    try:
+        daily = y.prices("max")
+    except Exception:
+        daily = None
+    if daily is None or daily.empty:
+        raise ValueError(f"No price data found for {ticker}")
+    info = y.info()
+    p3 = _safe(phase3, ticker)
+    frame = p3.pop("_frame", None) if isinstance(p3, dict) else None
+    d = daily.copy()
+    d.index = d.index.tz_localize(None) if d.index.tz is not None else d.index
+    pack = {
+        "ticker": ticker,
+        "name": info.get("shortName") or info.get("longName") or ticker,
+        "sector": info.get("sector"), "industry": info.get("industry"),
+        "quote": {"price": info.get("currentPrice") or info.get("regularMarketPrice") or float(d["Close"].iloc[-1]),
+                  "prev_close": info.get("previousClose"), "market_cap": info.get("marketCap"),
+                  "forward_pe": info.get("forwardPE"), "beta": info.get("beta"),
+                  "fifty_two_week_high": info.get("fiftyTwoWeekHigh"), "fifty_two_week_low": info.get("fiftyTwoWeekLow"),
+                  "short_pct_float": info.get("shortPercentOfFloat"),
+                  "analyst_target": info.get("targetMeanPrice"), "recommendation": info.get("recommendationKey")},
+        "bias": _safe(multi_timeframe, ticker),
+        "fundamentals": _safe(phase1, ticker),
+        "technicals": p3,
+        "big_money": _safe(big_money, ticker),
+        "levels": trade_levels(frame) if frame is not None else None,
+        "series": {
+            "1H": _series(y.prices("60d", "1h"), 400),
+            "1D": _series(d, 300),
+            "1W": _series(_resample(d, "W-FRI"), 260),
+            "1M": _series(_resample(d, "ME"), 240),
+        },
+        "built_at": datetime.now().isoformat(timespec="seconds"),
+    }
+    pack = jsonable(pack)
+    _PACKS[ticker] = (time.time(), pack)
+    _trim(_PACKS)
+    return pack
+
+
+def ai_view(pack: dict) -> dict:
+    """Compact copy for Claude: no chart series, trimmed lists."""
+    v = {k: val for k, val in pack.items() if k != "series"}
+    bm = dict(v.get("big_money") or {})
+    for k, n in (("volume_footprints", 8), ("insider_transactions", 8), ("top_institutions", 10)):
+        if isinstance(bm.get(k), list):
+            bm[k] = bm[k][:n]
+    v["big_money"] = bm
+    tech = dict(v.get("technicals") or {})
+    flow = dict(tech.get("intraday_flow") or {})
+    if isinstance(flow.get("days"), list):
+        flow["days"] = flow["days"][-3:]
+    tech["intraday_flow"] = flow
+    v["technicals"] = tech
+    s = pack.get("series", {}).get("1D", [])
+    v["recent_daily_bars"] = [{k: b[k] for k in ("t", "o", "h", "l", "c", "v")} for b in s[-15:]]
+    return v
+
+
+_TRADES: dict = {}  # (symbol, broker_price) -> (built_at, pack)
+
+
+def build_trade(query: str, broker_price: float | None = None, offset: float | None = None, max_age_s: int = 45) -> dict:
+    key = ((query or "").strip().upper(), round(broker_price, 6) if broker_price else None, round(offset or 0, 6))
+    hit = _TRADES.get(key)
+    if hit and time.time() - hit[0] < max_age_s:
+        return hit[1]
+    pack = jsonable(trade_pack(query, broker_price, offset))
+    _TRADES[key] = (time.time(), pack)
+    _trim(_TRADES)
+    return pack
+
+
+def trade_ai_view(pack: dict) -> dict:
+    v = {k: val for k, val in pack.items() if k != "series"}
+    s = pack.get("series", {})
+    v["recent_15m_bars"] = [{k: b[k] for k in ("t", "o", "h", "l", "c")} for b in s.get("15m", [])[-16:]]
+    v["recent_1h_bars"] = [{k: b[k] for k in ("t", "o", "h", "l", "c")} for b in s.get("1H", [])[-12:]]
+    return v

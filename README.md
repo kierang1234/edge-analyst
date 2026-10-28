@@ -1,0 +1,120 @@
+# Edge Analyst (web app)
+
+Enter a ticker or upload a chart screenshot. You get:
+- **Market bias** on the 1-hour, daily, weekly and monthly charts, with reasons and an alignment read
+- **Interactive charts** with EMAs, volume, and stop / target lines
+- **Big-money tracking:** accumulation vs distribution days, institutional-volume sessions, large options trades, top-10 holder 13F changes, and insider trades
+- **Fundamentals:** O'Glove earnings quality, ROIC, PEG, and Greenblatt inputs
+- **A Claude-written verdict** in your framework's format, then follow-up questions in chat
+
+```bash
+.venv/bin/pip install -r requirements.txt
+export ANTHROPIC_API_KEY=sk-ant-...      # enables AI verdicts, chart reading and chat
+.venv/bin/python -m app                  # open http://localhost:8000
+.venv/bin/python -m app --lan            # also prints a link for your phone on the same Wi-Fi
+```
+
+**Two modes** (toggle at the top):
+- **Invest:** stocks, using the long-term framework above.
+- **Trade:** day trading CFDs and ETFs. Type a broker-style name (US100, NAS100, US500, US30, DE40, UK100, GOLD, OIL, EURUSD, GBPUSD, BTCUSD) or an ETF (QQQ, SPY). You get:
+  - bias on 5m, 15m, 1H, 4H, Daily, Weekly and Monthly
+  - key intraday levels: VWAP, prior day high/low/close, overnight high/low, opening range, pivots, prior week high/low
+  - a LONG / SHORT / WAIT plan with entry, stop-loss, TP1 and TP2
+  - a position-size calculator
+  - an embedded live TradingView chart
+
+  **"Your Trading 212 price":** the data comes from Yahoo (cash indices, or futures shifted to cash level, about 1-15 minutes behind). Type your live Trading 212 price and every level shifts to match your broker. The alignment holds through the automatic refresh every minute.
+
+  **Screenshots:** Trading 212 or TradingView screenshots are read in full (price, bid/ask, spread, timeframe, indicators, open positions), and the live price on screen aligns the levels automatically. The trade levels are mechanical intraday structure and have not been backtested.
+
+**On your phone:** open the `--lan` link, then use Share → Add to Home Screen (iPhone) or the menu's Install app option (Android). It opens full-screen like an app.
+
+**Without an API key:** ticker data, bias, charts and big-money panels all still work. Chart-screenshot reading and chat need the key.
+
+**Cost:** each AI answer uses Claude Opus 5.5 at medium effort, with web search for news. Set `QS_MODEL` / `QS_EFFORT` to change these.
+
+**Public website (Render):** this repo includes `render.yaml`. In Render, choose New → Blueprint, pick this repository, and apply. Render builds it and gives a permanent `https://<name>.onrender.com` address.
+- The public site has no password. Set `QS_PASSWORD` in Render's environment if you ever want one.
+- AI is off on the server. Visitors add their own Anthropic key with the **AI** button at the top. It's kept in their browser and sent only with their own AI requests, so you're never billed for other people's usage. To pay for AI for everyone instead, set `ANTHROPIC_API_KEY` in Render.
+- On Render's free plan the site sleeps after 15 minutes without visitors, and the next visit takes about a minute to wake it.
+- Per-visitor rate limits: 60 data requests and 8 AI requests per minute.
+
+**Not covered:** dark-pool prints and real-time block trades. Those need a paid feed (Polygon, Unusual Whales). The app tells you this in the Big Money card.
+
+---
+
+# quantscreen
+
+Automates the quantitative parts of the two-phase stock framework: O'Glove earnings quality, Greenblatt magic formula, the valuation safety net, volume and order-flow analysis, and a backtest of RVOL + revisions signals. The screening strategy built from the books is in [FINVIZ_STRATEGY.md](FINVIZ_STRATEGY.md).
+
+## Setup
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+Optional second data sources, used to cross-check Yahoo's net income, operating cash flow and FCF:
+
+```bash
+export FMP_API_KEY=your_key            # financialmodelingprep.com (free tier works)
+export ALPHAVANTAGE_API_KEY=your_key   # alphavantage.co (free tier: 25 calls/day)
+```
+
+## Commands
+
+```bash
+.venv/bin/python -m quantscreen analyze NVDA
+```
+Full data pack:
+- O'Glove flags, ROIC, PEG and FCF yield, Greenblatt inputs
+- 8/20/50 EMAs, RVOL (time-of-day projected while the market is open), CMF, OBV, up/down volume
+- Estimated intraday order flow per day: net buy/sell delta, last-hour delta, VWAP, large prints
+- Forward positioning: options put/call, unusual activity, expected earnings-day volume, EPS revision trend
+- Mechanical stop and targets
+
+```bash
+.venv/bin/python -m quantscreen screen GOOGL BE INTC AVGO SOFI NOW
+.venv/bin/python -m quantscreen screen --file finviz_export.csv --out ranked.csv
+```
+Your original `screen_stocks()` watchlist screen, extended (see below).
+
+```bash
+.venv/bin/python -m quantscreen backtest                       # 66-stock default universe
+.venv/bin/python -m quantscreen backtest --rvol 2.5 --holds 20 40 60 --file my_list.txt
+.venv/bin/python -m quantscreen backtest --variants V6 V8 --stops none ema20 sma50 atr2 atr3 --outdir results/stops
+```
+Stop rules (fixed ones are set at the signal-day close; trailing ones use only prior-day data):
+- `ema20`: below min(20-EMA, 10-day swing low), max 12% risk
+- `sma50`: below the 50-day SMA
+- `atr2` / `atr3`: 2× or 3× ATR(14) below entry
+- `trail_ema20` (trailing): exit at the next open after the first close below the 20-EMA, with the `ema20` stop as an intraday floor
+- `chand3` (trailing): chandelier stop at the highest high since the signal minus 3× ATR(14); it only moves up and triggers intraday
+
+Gaps through a stop fill at the open.
+Writes `results/backtest_trades.csv` and `results/backtest_summary.csv`.
+
+```bash
+.venv/bin/python -m quantscreen sources AAPL
+```
+Compares Yahoo against FMP / Alpha Vantage.
+
+## What changed from your `screen_stocks()` code
+
+| Original | Now |
+|---|---|
+| RVOL = today's volume / 20-day average. Mid-session this is today's *partial* volume, so every stock reads ~0.2–0.5 before lunch and breakouts are missed | Uses the closing value after hours. During market hours it projects the full-day volume from the 60-day intraday volume curve |
+| Forward P/E collected but not used in the filter | Phase 1 gate: O'Glove verdict, PEG / FCF-yield safety net, ROIC. `Actionable` requires no FAIL |
+| Above 8-EMA only | Above 8 **and** 20 EMA, with a steep-downtrend veto (your Phase 3 rule) |
+| — | Greenblatt Magic rank across the list, analyst revision score, entry / stop / T1 / T2 |
+| — | Reads a Finviz CSV export or a plain ticker list |
+
+## About "order flow"
+
+Yahoo provides price-and-volume bars, not the tape. Buy/sell pressure here is *estimated*: each 1-minute bar's volume is split by where it closed within its range, falling back to the tick rule. Treat it as a directional read, not exact aggressor volume. For true trade-by-trade flow you'd need a paid feed (Polygon.io, Databento); the `providers.py` pattern makes that a drop-in addition. "Projected" flow is time-of-day volume projection, options positioning, and historical earnings-reaction volume. Nobody can see future orders.
+
+## Backtest design notes
+
+- **Point-in-time:** the signal uses only data known at the signal day's close. Entry is the next day's open.
+- **Revision proxies:** Yahoo has dated analyst upgrades and price-target changes, and dated EPS surprises, but no history of consensus *estimates*. So "positive revisions" is tested two ways: net analyst actions over the past 30 days, and the latest earnings beat (within 63 sessions).
+- **Signals and baseline:** a 20-session cooldown per ticker stops one event being counted many times. Each variant is compared against a random-entry baseline on the same stocks and against SPY.
+- **Survivorship bias:** the default universe is today's stocks. Compare rows to each other, not to zero.

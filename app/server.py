@@ -1,0 +1,136 @@
+"""Local web server: python -m app  (then open http://localhost:8000)."""
+from __future__ import annotations
+
+import base64
+import json
+import warnings
+from pathlib import Path
+from typing import Optional
+
+warnings.filterwarnings("ignore")
+
+from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile  # noqa: E402
+from fastapi.responses import FileResponse, StreamingResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+
+from .auth import do_login, guard, login_page  # noqa: E402
+from .limits import rate_limit  # noqa: E402
+from .ai import MODEL, ai_available, chat_stream, new_session, update_session  # noqa: E402
+from .pack import build_pack, build_trade, clean_ticker  # noqa: E402
+from quantscreen.instruments import QUICK_MARKETS  # noqa: E402
+
+STATIC = Path(__file__).parent / "static"
+IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+
+app = FastAPI(title="Edge Analyst")
+app.middleware("http")(rate_limit)
+app.middleware("http")(guard)  # password lock when .access-password / QS_PASSWORD is set
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+@app.get("/login")
+def login_form(next: str = "/"):
+    return login_page(next_url=next)
+
+
+@app.post("/login")
+async def login(request: Request):
+    return await do_login(request)
+
+
+@app.get("/")
+def index():
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    return FileResponse(STATIC / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+def sw():
+    return FileResponse(STATIC / "sw.js", media_type="application/javascript")
+
+
+@app.get("/api/status")
+def status():
+    # ai: the server has its own key. byok: visitors may supply theirs (always allowed).
+    return {"ai": ai_available(), "byok": True, "model": MODEL}
+
+
+def _market_hint(q: str) -> Optional[str]:
+    from quantscreen.instruments import ALIASES, FX_RE, INSTRUMENTS
+    k = "".join(ch for ch in (q or "").upper() if ch.isalnum() or ch == "&")
+    k = ALIASES.get(k, k)
+    if k in INSTRUMENTS or FX_RE.match(k):
+        etf = {"US100": "QQQ", "US500": "SPY", "US30": "DIA", "US2000": "IWM", "GOLD": "GLD", "SILVER": "SLV", "OIL": "USO"}.get(k)
+        return (f"{q.upper()} is a market, not a stock. Switch to Trade mode to analyse {k}"
+                + (f", or look up the {etf} ETF here." if etf else "."))
+    return None
+
+
+@app.get("/api/analyze")
+def analyze(ticker: str):
+    hint = _market_hint(ticker)
+    try:
+        t = clean_ticker(ticker)
+        pack = build_pack(t)
+    except ValueError as e:
+        raise HTTPException(400, hint or str(e))
+    except Exception as e:
+        raise HTTPException(502, f"Data source error for {ticker}: {e}")
+    return {"session_id": new_session(t), "pack": pack}
+
+
+@app.get("/api/trade")
+def trade(symbol: str, price: Optional[float] = None, offset: Optional[float] = None, session_id: Optional[str] = None):
+    """price: the user's live broker price (sets the offset). offset: keep an earlier alignment on refresh.
+    session_id: refresh inside an existing chat session instead of starting a new one."""
+    try:
+        pack = build_trade(symbol, price if price and price > 0 else None, offset)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(502, f"Data source error for {symbol}: {e}")
+    off = pack.get("broker_offset") or None
+    if session_id and update_session(session_id, pack["symbol"], off):
+        return {"session_id": session_id, "pack": pack}
+    return {"session_id": new_session(pack["symbol"], "trade", off), "pack": pack}
+
+
+@app.get("/api/markets")
+def markets():
+    return {"quick": QUICK_MARKETS}
+
+
+@app.post("/api/session")
+def session(mode: str = "invest"):
+    return {"session_id": new_session(mode=mode)}
+
+
+@app.post("/api/chat")
+async def chat(session_id: str = Form(...), message: str = Form(""), image: Optional[UploadFile] = File(None),
+               x_anthropic_key: Optional[str] = Header(None)):
+    # A visitor's own key arrives per request and is used only to call Claude for this reply: never logged or stored.
+    key = (x_anthropic_key or "").strip() or None
+    if key and (not key.startswith("sk-ant-") or len(key) > 300):
+        raise HTTPException(400, "That doesn't look like an Anthropic API key (it should start with sk-ant-).")
+    if len(message) > 8000:
+        raise HTTPException(400, "Message is too long.")
+    img = None
+    if image is not None and image.filename:
+        if image.content_type not in IMAGE_TYPES:
+            raise HTTPException(400, "Upload a PNG, JPEG, WebP or GIF image")
+        data = await image.read()
+        if len(data) > 5 * 1024 * 1024:
+            raise HTTPException(400, "Image is over 5 MB")
+        img = (image.content_type, base64.standard_b64encode(data).decode())
+
+    def events():
+        for ev in chat_stream(session_id, message, img, key):
+            yield f"data: {json.dumps(ev)}\n\n"
+        yield 'data: {"type": "done"}\n\n'
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

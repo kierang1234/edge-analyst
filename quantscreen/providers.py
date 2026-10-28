@@ -1,0 +1,312 @@
+"""Data providers. Every provider returns financial statements in one normalized
+schema (rows = fiscal period end, ascending; columns below) so the analytics
+never care where the numbers came from.
+
+Yahoo Finance needs no key. Alpha Vantage and Financial Modeling Prep are used
+when ALPHAVANTAGE_API_KEY / FMP_API_KEY are set, and serve as cross-checks.
+"""
+from __future__ import annotations
+
+import os
+import pickle
+import time
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import requests
+
+warnings.filterwarnings("ignore")
+import yfinance as yf  # noqa: E402
+
+FIELDS = [
+    "revenue", "net_income", "ebit", "operating_income", "unusual_items", "pretax_income", "tax", "operating_cf",
+    "capex", "fcf", "receivables", "inventory", "current_assets",
+    "current_liabilities", "total_assets", "total_debt", "cash", "equity",
+    "net_ppe",
+]
+
+CACHE_DIR = Path(os.environ.get("QS_CACHE", Path.cwd() / ".cache"))
+
+
+def _cached(key: str, max_age_hours: float, fn):
+    """Pickle cache so backtests over many tickers don't re-download."""
+    CACHE_DIR.mkdir(exist_ok=True)
+    path = CACHE_DIR / (key.replace("/", "_") + ".pkl")
+    if path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600:
+        with open(path, "rb") as f:
+            return pickle.load(f)
+    val = fn()
+    with open(path, "wb") as f:
+        pickle.dump(val, f)
+    return val
+
+
+def _num(x):
+    if x is None or x == "None" or x == "":
+        return np.nan
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return np.nan
+
+
+def _finish(df: pd.DataFrame) -> pd.DataFrame:
+    for c in FIELDS:
+        if c not in df.columns:
+            df[c] = np.nan
+    df = df[FIELDS].sort_index()
+    # capex is always stored as a positive spend; FCF derived if missing
+    df["capex"] = df["capex"].abs()
+    df["fcf"] = df["fcf"].fillna(df["operating_cf"] - df["capex"])
+    return df
+
+
+# --------------------------------------------------------------------- Yahoo
+_YF_MAP = {
+    "revenue": ["Total Revenue", "Operating Revenue"],
+    "net_income": ["Net Income Common Stockholders", "Net Income",
+                   "Net Income From Continuing Operation Net Minority Interest"],
+    "ebit": ["EBIT", "Operating Income"],
+    "operating_income": ["Operating Income", "Total Operating Income As Reported"],
+    "unusual_items": ["Total Unusual Items"],
+    "pretax_income": ["Pretax Income"],
+    "tax": ["Tax Provision"],
+    "operating_cf": ["Operating Cash Flow"],
+    "capex": ["Capital Expenditure"],
+    "fcf": ["Free Cash Flow"],
+    "receivables": ["Accounts Receivable", "Receivables"],
+    "inventory": ["Inventory"],
+    "current_assets": ["Current Assets"],
+    "current_liabilities": ["Current Liabilities"],
+    "total_assets": ["Total Assets"],
+    "total_debt": ["Total Debt"],
+    "cash": ["Cash And Cash Equivalents",
+             "Cash Cash Equivalents And Short Term Investments"],
+    "equity": ["Stockholders Equity", "Common Stock Equity"],
+    "net_ppe": ["Net PPE"],
+}
+
+
+class YahooProvider:
+    name = "yahoo"
+
+    def __init__(self, symbol: str):
+        self.symbol = symbol.upper()
+        self.t = yf.Ticker(self.symbol)
+
+    def statements(self, freq: str = "annual") -> pd.DataFrame:
+        def load():
+            q = freq == "quarterly"
+            frames = [self.t.quarterly_income_stmt if q else self.t.income_stmt,
+                      self.t.quarterly_cashflow if q else self.t.cashflow,
+                      self.t.quarterly_balance_sheet if q else self.t.balance_sheet]
+            raw = pd.concat([f for f in frames if f is not None and not f.empty])
+            raw = raw[~raw.index.duplicated()]
+            out = {}
+            for field, names in _YF_MAP.items():
+                for n in names:
+                    if n in raw.index and raw.loc[n].notna().any():
+                        out[field] = raw.loc[n]
+                        break
+            df = pd.DataFrame(out)
+            df.index = pd.to_datetime(df.index)
+            return _finish(df.astype(float))
+        return _cached(f"yf_{freq}_v{len(FIELDS)}_{self.symbol}", 24, load)
+
+    def info(self) -> dict:
+        return _cached(f"yf_info_{self.symbol}", 6, lambda: self.t.info or {})
+
+    def prices(self, period: str = "max", interval: str = "1d") -> pd.DataFrame:
+        age = 12 if interval == "1d" else 0.05
+        return _cached(f"yf_px_{self.symbol}_{period}_{interval}", age,
+                       lambda: self.t.history(period=period, interval=interval,
+                                              auto_adjust=True))
+
+    def earnings_history(self) -> pd.DataFrame:
+        """Columns: eps_estimate, eps_actual, surprise_pct; index = announce time."""
+        def load():
+            ed = self.t.get_earnings_dates(limit=60)
+            if ed is None or ed.empty:
+                return pd.DataFrame(columns=["eps_estimate", "eps_actual", "surprise_pct"])
+            ed = ed.rename(columns={"EPS Estimate": "eps_estimate",
+                                    "Reported EPS": "eps_actual",
+                                    "Surprise(%)": "surprise_pct"})
+            return ed[["eps_estimate", "eps_actual", "surprise_pct"]].sort_index()
+        return _cached(f"yf_earn_{self.symbol}", 24, load)
+
+    def analyst_actions(self) -> pd.DataFrame:
+        """Dated upgrades/downgrades and price-target changes (point-in-time)."""
+        def load():
+            ud = self.t.upgrades_downgrades
+            if ud is None or ud.empty:
+                return pd.DataFrame()
+            return ud.sort_index()
+        return _cached(f"yf_ud_{self.symbol}", 24, load)
+
+    def estimate_trends(self) -> dict:
+        def load():
+            out = {}
+            for k in ("eps_trend", "eps_revisions", "earnings_estimate"):
+                try:
+                    out[k] = getattr(self.t, k)
+                except Exception:
+                    out[k] = None
+            return out
+        return _cached(f"yf_est_{self.symbol}", 6, load)
+
+    def option_chains(self, max_days: int = 45) -> list:
+        def load():
+            chains = []
+            today = pd.Timestamp.today().normalize()
+            for exp in (self.t.options or [])[:8]:
+                if (pd.Timestamp(exp) - today).days > max_days:
+                    break
+                oc = self.t.option_chain(exp)
+                chains.append((exp, oc.calls, oc.puts))
+            return chains
+        return _cached(f"yf_opt_{self.symbol}", 0.25, load)
+
+
+# ------------------------------------------------------------- Alpha Vantage
+class AlphaVantageProvider:
+    name = "alphavantage"
+    URL = "https://www.alphavantage.co/query"
+
+    def __init__(self, symbol: str, key: str | None = None):
+        self.symbol = symbol.upper()
+        self.key = key or os.environ.get("ALPHAVANTAGE_API_KEY")
+
+    @property
+    def available(self) -> bool:
+        return bool(self.key)
+
+    def _get(self, function: str) -> dict:
+        def load():
+            for attempt in range(3):
+                time.sleep(1.2)  # free/demo tiers allow ~1 request per second
+                r = requests.get(self.URL, params={"function": function,
+                                                   "symbol": self.symbol,
+                                                   "apikey": self.key}, timeout=30)
+                r.raise_for_status()
+                data = r.json()
+                msg = data.get("Information") or data.get("Note")
+                if not msg:
+                    return data
+                if "per second" not in msg:
+                    break
+            raise RuntimeError(msg)
+        return _cached(f"av_{function}_{self.symbol}", 24, load)
+
+    def statements(self, freq: str = "annual") -> pd.DataFrame:
+        key = "annualReports" if freq == "annual" else "quarterlyReports"
+        rows = {}
+        for fn in ("INCOME_STATEMENT", "CASH_FLOW", "BALANCE_SHEET"):
+            for rep in self._get(fn).get(key, []):
+                rows.setdefault(rep["fiscalDateEnding"], {}).update(rep)
+        recs = {}
+        for d, r in rows.items():
+            debt = _num(r.get("shortLongTermDebtTotal"))
+            if np.isnan(debt):
+                debt = np.nansum([_num(r.get("shortTermDebt")), _num(r.get("longTermDebt"))])
+            recs[pd.Timestamp(d)] = {
+                "revenue": _num(r.get("totalRevenue")),
+                "net_income": _num(r.get("netIncome")),
+                "ebit": _num(r.get("ebit")),
+                "operating_income": _num(r.get("operatingIncome")),
+                "pretax_income": _num(r.get("incomeBeforeTax")),
+                "tax": _num(r.get("incomeTaxExpense")),
+                "operating_cf": _num(r.get("operatingCashflow")),
+                "capex": _num(r.get("capitalExpenditures")),
+                "receivables": _num(r.get("currentNetReceivables")),
+                "inventory": _num(r.get("inventory")),
+                "current_assets": _num(r.get("totalCurrentAssets")),
+                "current_liabilities": _num(r.get("totalCurrentLiabilities")),
+                "total_assets": _num(r.get("totalAssets")),
+                "total_debt": debt,
+                "cash": _num(r.get("cashAndCashEquivalentsAtCarryingValue")),
+                "equity": _num(r.get("totalShareholderEquity")),
+                "net_ppe": _num(r.get("propertyPlantEquipment")),
+            }
+        return _finish(pd.DataFrame.from_dict(recs, orient="index"))
+
+    def earnings_history(self) -> pd.DataFrame:
+        recs = {}
+        for q in self._get("EARNINGS").get("quarterlyEarnings", []):
+            ts = pd.Timestamp(q["reportedDate"])
+            if q.get("reportTime") == "post-market":
+                ts += pd.Timedelta(hours=16)
+            recs[ts] = {"eps_estimate": _num(q.get("estimatedEPS")),
+                        "eps_actual": _num(q.get("reportedEPS")),
+                        "surprise_pct": _num(q.get("surprisePercentage"))}
+        return pd.DataFrame.from_dict(recs, orient="index").sort_index()
+
+
+# ------------------------------------------------- Financial Modeling Prep
+class FMPProvider:
+    """Uses FMP's /stable API. Written to FMP's documented field names but not
+    exercised without a key; run `python -m quantscreen sources TICKER` once
+    you set FMP_API_KEY to confirm it lines up with Yahoo."""
+    name = "fmp"
+    URL = "https://financialmodelingprep.com/stable/"
+
+    def __init__(self, symbol: str, key: str | None = None):
+        self.symbol = symbol.upper()
+        self.key = key or os.environ.get("FMP_API_KEY")
+
+    @property
+    def available(self) -> bool:
+        return bool(self.key)
+
+    def _get(self, endpoint: str, **params):
+        def load():
+            p = {"symbol": self.symbol, "apikey": self.key, **params}
+            r = requests.get(self.URL + endpoint, params=p, timeout=30)
+            r.raise_for_status()
+            return r.json()
+        tag = "_".join(f"{k}{v}" for k, v in params.items())
+        return _cached(f"fmp_{endpoint}_{tag}_{self.symbol}", 24, load)
+
+    def statements(self, freq: str = "annual") -> pd.DataFrame:
+        period = "annual" if freq == "annual" else "quarter"
+        rows = {}
+        for ep in ("income-statement", "cash-flow-statement", "balance-sheet-statement"):
+            for rep in self._get(ep, period=period, limit=10):
+                rows.setdefault(rep["date"], {}).update(rep)
+        recs = {}
+        for d, r in rows.items():
+            recs[pd.Timestamp(d)] = {
+                "revenue": _num(r.get("revenue")),
+                "net_income": _num(r.get("netIncome")),
+                "ebit": _num(r.get("ebit", r.get("operatingIncome"))),
+                "operating_income": _num(r.get("operatingIncome")),
+                "pretax_income": _num(r.get("incomeBeforeTax")),
+                "tax": _num(r.get("incomeTaxExpense")),
+                "operating_cf": _num(r.get("operatingCashFlow")),
+                "capex": _num(r.get("capitalExpenditure")),
+                "fcf": _num(r.get("freeCashFlow")),
+                "receivables": _num(r.get("netReceivables", r.get("accountsReceivables"))),
+                "inventory": _num(r.get("inventory")),
+                "current_assets": _num(r.get("totalCurrentAssets")),
+                "current_liabilities": _num(r.get("totalCurrentLiabilities")),
+                "total_assets": _num(r.get("totalAssets")),
+                "total_debt": _num(r.get("totalDebt")),
+                "cash": _num(r.get("cashAndCashEquivalents")),
+                "equity": _num(r.get("totalStockholdersEquity")),
+                "net_ppe": _num(r.get("propertyPlantEquipmentNet")),
+            }
+        return _finish(pd.DataFrame.from_dict(recs, orient="index"))
+
+    def earnings_history(self) -> pd.DataFrame:
+        recs = {}
+        for q in self._get("earnings", limit=60):
+            est, act = _num(q.get("epsEstimated")), _num(q.get("epsActual"))
+            sp = (act - est) / abs(est) * 100 if est and not np.isnan(est) else np.nan
+            recs[pd.Timestamp(q["date"])] = {"eps_estimate": est, "eps_actual": act,
+                                             "surprise_pct": sp}
+        return pd.DataFrame.from_dict(recs, orient="index").sort_index()
+
+
+def secondary_providers(symbol: str) -> list:
+    return [p for p in (FMPProvider(symbol), AlphaVantageProvider(symbol)) if p.available]
