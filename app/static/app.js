@@ -367,7 +367,7 @@ function renderPack(p) {
   $("#empty").hidden = true;
   $("#dash").hidden = false;
   const q = p.quote || {};
-  $("#qName").textContent = `${p.ticker} · ${p.name || ""}`;
+  $("#qName").textContent = p.name && p.name !== p.ticker ? `${p.ticker} · ${p.name}` : p.ticker;
   $("#qSub").textContent = [p.sector, p.industry, q.market_cap ? `Mkt cap ${money(q.market_cap)}` : null].filter(Boolean).join(" · ");
   $("#qPrice").textContent = isNum(q.price) ? `$${num(q.price)}` : "";
   const chg = isNum(q.price) && isNum(q.prev_close) ? (q.price / q.prev_close - 1) * 100 : null;
