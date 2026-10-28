@@ -24,6 +24,8 @@ function loadProviderSettings() {
   state.ollamaUrl = pstore.get("qs_ol", OLLAMA_DEFAULT_URL);
   state.ollamaModel = pstore.get("qs_om", OLLAMA_DEFAULT_MODEL);
   if (!state.provider) state.provider = state.userKey || state.serverAI ? "claude" : "off";
+  state.cturns = [];  // Gemini / local conversation, kept per market
+  state.cKey = null;
 }
 
 function providerReady(p = state.provider) {
@@ -41,9 +43,9 @@ When a chart screenshot is attached, answer in this structure (Markdown, written
 2. **Bias**: the trend on each timeframe you can judge, using the live data below for the others.
 3. **Key levels**: the 4-6 that matter today and what you expect at each.
 4. **Trade plan**: Long / Short / Wait, entry zone or trigger, **stop-loss**, **take-profit 1** and **take-profit 2**, reward:risk, invalidation; the opposite scenario in one line.
-5. **Timing & risk**: session timing, whether the move is stretched, sizing as risk per point.
+5. **Timing & risk**: session timing and whether the move is stretched. Don't suggest a position size or lot size unless the user gives their account size and risk.
 For follow-up questions, answer directly and briefly. The LIVE DATA below is authoritative for prices and levels; quote it, never invent numbers, and say where the chart and the data disagree. Stops go beyond structure and outside normal noise; take partials at TP1 and move the stop to breakeven.
-End a full plan with one short line: general information, not financial advice; CFDs are leveraged and most retail CFD accounts lose money.`,
+Close a full plan with this sentence, exactly: _General information, not financial advice. CFDs are leveraged and most retail CFD accounts lose money._`,
   invest: `You are a stock analyst inside the Edge Analyst app, blending value investing (Graham, Greenblatt, Buffett, Lynch, O'Glove earnings quality) with volume-momentum timing.
 For a full analysis answer in this structure (Markdown, written for a phone screen):
 1. **Verdict**: Buy / Conditional Buy / Hold / Avoid, one line each for short term (1-8 weeks), medium term (3-6 months), long term (1+ years).
@@ -52,7 +54,7 @@ For a full analysis answer in this structure (Markdown, written for a phone scre
 4. **Big money**: accumulation or distribution, volume footprints.
 5. **Trade plan**: entry zone or trigger, stop-loss, target 1 and 2, holding window, what would change the view.
 For follow-up questions, answer directly and briefly. The LIVE DATA below is authoritative; quote it, never invent numbers. Never recommend buying into a steep downtrend or below the 8-day EMA unless a volume washout has tested hard support.
-End a full analysis with one short line: general information, not financial advice.`,
+Close a full analysis with this sentence, exactly: _General information, not financial advice._`,
 };
 
 function clientSystem() {
@@ -177,8 +179,6 @@ async function streamOllama(turns, onText, signal) {
 }
 
 // ---------- chat for Gemini / Local ----------
-state.cturns = [];
-state.cKey = null;
 
 async function clientChat(text, file) {
   if (state.busy) return;
