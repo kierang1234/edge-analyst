@@ -67,3 +67,75 @@ def resolve(query: str) -> dict:
 
 
 QUICK_MARKETS = ["US100", "US500", "US30", "GOLD", "OIL", "EURUSD", "GBPUSD", "BTCUSD", "DE40", "UK100", "QQQ", "SPY"]
+
+
+# ---------------------------------------------------------------- screenshot text
+# Display names as Trading 212 / TradingView show them (matched longest-first in OCR text)
+NAME_PHRASES = {
+    "US TECH 100": "US100", "NASDAQ 100": "US100", "NAS100USD": "US100", "NAS100": "US100", "US100": "US100", "USTEC": "US100", "NQ1!": "US100",
+    "US 500": "US500", "S&P 500": "US500", "SPX500USD": "US500", "SPX500": "US500", "US500": "US500", "ES1!": "US500",
+    "US WALL ST 30": "US30", "WALL STREET 30": "US30", "WALL STREET": "US30", "DOW JONES": "US30", "US30USD": "US30", "US 30": "US30", "US30": "US30", "YM1!": "US30",
+    "US SMALL CAP 2000": "US2000", "RUSSELL 2000": "US2000", "US2000USD": "US2000", "US2000": "US2000",
+    "GERMANY 40": "DE40", "GERMANY40": "DE40", "GER40": "DE40", "DE40": "DE40", "DE30EUR": "DE40", "DAX": "DE40",
+    "UK 100": "UK100", "UK100GBP": "UK100", "UK100": "UK100", "FTSE 100": "UK100",
+    "JAPAN 225": "JP225", "JP225USD": "JP225", "JP225": "JP225", "NIKKEI": "JP225",
+    "XAUUSD": "GOLD", "GOLD": "GOLD", "XAGUSD": "SILVER", "SILVER": "SILVER",
+    "BRENT CRUDE": "BRENT", "UKOIL": "BRENT", "BCOUSD": "BRENT", "BRENT": "BRENT",
+    "WTI CRUDE": "OIL", "CRUDE OIL": "OIL", "WTICOUSD": "OIL", "USOIL": "OIL", "OIL": "OIL",
+    "NATURAL GAS": "NATGAS", "NATGAS": "NATGAS",
+    "BITCOIN": "BTCUSD", "BTCUSD": "BTCUSD", "BTC/USD": "BTCUSD", "ETHEREUM": "ETHUSD", "ETHUSD": "ETHUSD", "ETH/USD": "ETHUSD",
+}
+_STOP = {"USD", "EUR", "GBP", "OPEN", "HIGH", "LOW", "CLOSE", "VOL", "VOLUME", "BUY", "SELL", "EMA", "SMA", "RSI", "MACD",
+         "VWAP", "ATR", "BB", "CFD", "ETF", "ISA", "THE", "AND", "INC", "LTD", "PLC", "CORP", "NYSE", "NASDAQ", "AMEX",
+         "LSE", "BATS", "ARCA", "OTC", "TV", "ALL", "MAX", "YTD", "LIVE", "DAY", "WEEK", "PRO", "NEW", "P", "L", "D", "W", "M",
+         "H", "AM", "PM", "ET", "UTC", "GMT", "BST", "SL", "TP", "QTY", "AVG", "PNL", "P&L", "LONG", "SHORT", "MARKET", "LIMIT",
+         "STOP", "ORDER", "ORDERS", "OK", "CANCEL", "CHART", "NEWS", "ABOUT", "INVEST", "TRADE", "RESULT", "RETURN"}
+_NUM_RE = re.compile(r"(?<![\d.])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\d{2,7})(?![\d.])")  # "O343.10" counts
+_TF_RE = re.compile(r"\b(1|3|5|15|30|45)\s?(m|min)\b|\b(1|2|4)\s?(h|H)\b|\b(1)?\s?(D|W|M)\b(?=\s|$|[·•|,])", re.I)
+
+
+def screen_text_parts(text: str) -> dict:
+    """Pull candidate instruments, tickers, numbers and a timeframe out of OCR text."""
+    up = " ".join((text or "").upper().split())
+    found = []
+    for phrase in sorted(NAME_PHRASES, key=len, reverse=True):
+        if re.search(r"(?<![A-Z0-9])" + re.escape(phrase) + r"(?![A-Z0-9])", up):
+            sym = NAME_PHRASES[phrase]
+            if sym not in found:
+                found.append(sym)
+    fx = [m.group(1) + m.group(2) for m in re.finditer(r"\b([A-Z]{3})\s?/?\s?([A-Z]{3})\b", up) if FX_RE.match(m.group(1) + m.group(2))]
+    tickers = []
+    for m in re.finditer(r"(?:\b(?:NASDAQ|NYSE|AMEX|BATS|ARCA|LSE|OTC)\s?:\s?|\$)([A-Z]{1,5}(?:\.[A-Z])?)\b", up):  # NASDAQ:AAPL / $AAPL
+        tickers.append(m.group(1))
+    for m in re.finditer(r"\b([A-Z]{1,5})\b", up):
+        w = m.group(1)
+        if w not in _STOP and w not in tickers and len(w) >= 2:
+            tickers.append(w)
+    nums = []
+    for m in _NUM_RE.finditer(text or ""):
+        try:
+            v = float(re.sub(r"[,\s]", "", m.group(1)))
+        except ValueError:
+            continue
+        if v > 0:
+            nums.append(v)
+    tf = _TF_RE.search(text or "")
+    # TradingView's O/H/L/C legend: the current price is the C value (OCR often blurs the O/H parts)
+    quote = None
+    c = re.search(r"L\s?\d[\d, .]*\s+C\s?(\d[\d,]*\.\d+)", text or "")
+    if c:
+        try:
+            quote = float(c.group(1).replace(",", ""))
+        except ValueError:
+            pass
+    return {"quote": quote, "instruments": found + [f for f in fx if f not in found], "tickers": tickers[:12], "numbers": nums,
+            "timeframe": tf.group(0).strip() if tf else None}
+
+
+def closest_price(nums: list, ref: float, tol: float = 0.04, quote: float | None = None):
+    """The OCR number that is most plausibly the live price: TradingView's C value when present,
+    otherwise the on-screen number nearest the (near-live) feed price."""
+    if quote and ref and abs(quote / ref - 1) <= tol:
+        return quote
+    near = [n for n in nums if ref and abs(n / ref - 1) <= tol]
+    return min(near, key=lambda n: abs(n - ref)) if near else None

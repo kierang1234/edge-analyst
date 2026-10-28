@@ -100,6 +100,7 @@ async function init() {
     ta.value = "";
     ta.style.height = "auto";
     setAttach(null);
+    if (file && !state.ai) { readScreenshot(file); return; }  // no key: read it on-device instead
     sendChat(text || "Analyze this chart.", file);
   });
   document.querySelectorAll("#tfTabs button").forEach((b) => b.addEventListener("click", () => {
@@ -112,6 +113,7 @@ async function init() {
     if (state.tpack) drawTradeChart();
   });
   Tip.bind(document.body);
+  initClaudeHandoff();
   if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
@@ -155,7 +157,7 @@ function initAiSettings() {
 }
 
 // ---------- mode ----------
-function setMode(mode, { load = null } = {}) {
+function setMode(mode, { load = null, keepThread = false } = {}) {
   mode = mode === "trade" ? "trade" : "invest";
   const changed = mode !== state.mode;
   state.mode = mode;
@@ -181,7 +183,7 @@ function setMode(mode, { load = null } = {}) {
     b.onclick = () => (state.mode === "trade" ? loadTrade(t) : analyzeTicker(t));
     qp.appendChild(b);
   });
-  if (changed || load) {
+  if ((changed || load) && !keepThread) {
     Tip.hide();
     state.sessionId = null;
     $("#thread").innerHTML = "";
@@ -202,7 +204,7 @@ async function loadPack(ticker) {
   return body;
 }
 
-async function analyzeTicker(raw) {
+async function analyzeTicker(raw, { keepThread = false } = {}) {
   if (state.busy) return;
   const t = raw.trim().toUpperCase().replace(/^\$/, "");
   $("#tickerInput").value = t;
@@ -211,11 +213,11 @@ async function analyzeTicker(raw) {
   try {
     const { session_id, pack } = await loadPack(t);
     state.sessionId = session_id;
-    $("#thread").innerHTML = "";
+    if (!keepThread) $("#thread").innerHTML = "";
     renderPack(pack);
     history.replaceState(null, "", `?t=${encodeURIComponent(t)}`);
     $("#toast").hidden = true;
-    if (state.ai) {
+    if (state.ai && !keepThread) {
       setBusy(false);
       await sendChat(`Give me the full analysis of ${t}.`, null);
     }
@@ -227,7 +229,12 @@ async function analyzeTicker(raw) {
 }
 
 async function startChartSession(file) {
-  if (!state.ai) { toast("Chart reading needs AI: add your Anthropic key"); openAiSettings(); return; }
+  if (!state.ai) {  // no key: read the screenshot's text on-device instead
+    $("#thread").innerHTML = "";
+    $("#empty").hidden = true;
+    await readScreenshot(file);
+    return;
+  }
   $("#thread").innerHTML = "";
   $("#dash").hidden = true;
   $("#tdash").hidden = true;

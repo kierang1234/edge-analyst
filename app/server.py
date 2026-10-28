@@ -99,6 +99,41 @@ def trade(symbol: str, price: Optional[float] = None, offset: Optional[float] = 
     return {"session_id": new_session(pack["symbol"], "trade", off), "pack": pack}
 
 
+@app.post("/api/screen-text")
+async def screen_text(request: Request):
+    """Match on-device OCR text from a screenshot to a market and its live price (no AI)."""
+    from quantscreen.instruments import closest_price, screen_text_parts
+    from quantscreen.providers import YahooProvider
+    body = await request.json()
+    text, mode = str(body.get("text", ""))[:20000], body.get("mode", "trade")
+    parts = screen_text_parts(text)
+    if mode == "trade" or parts["instruments"]:
+        for sym in parts["instruments"][:3]:
+            try:
+                pack = build_trade(sym)
+            except Exception:
+                continue
+            feed = pack.get("price")
+            return {"mode": "trade", "symbol": pack["symbol"], "name": pack["name"], "feed_price": feed,
+                    "price": closest_price(parts["numbers"], feed, quote=parts["quote"]), "timeframe": parts["timeframe"]}
+    # Stocks: try the ticker-looking words, keep the first one Yahoo knows; prefer one whose price appears on screen
+    best = None
+    for t in parts["tickers"][:6]:
+        try:
+            df = YahooProvider(t).prices("5d", "1d")
+            last = float(df["Close"].iloc[-1])
+        except Exception:
+            continue
+        px = closest_price(parts["numbers"], last, 0.05, parts["quote"])
+        cand = {"mode": "invest", "symbol": t, "feed_price": round(last, 4), "price": px, "timeframe": parts["timeframe"]}
+        if px:
+            return cand
+        best = best or cand
+    if best:
+        return best
+    raise HTTPException(404, "Couldn't find a market or ticker in that screenshot. Type it in the search box instead.")
+
+
 @app.get("/api/markets")
 def markets():
     return {"quick": QUICK_MARKETS}

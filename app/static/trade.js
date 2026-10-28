@@ -19,7 +19,7 @@ async function fetchTrade(symbol, { price = null, keepSession = false } = {}) {
   return body;
 }
 
-async function loadTrade(raw, { price = null, analyze = true } = {}) {
+async function loadTrade(raw, { price = null, analyze = true, keepThread = false } = {}) {
   if (state.busy) return;
   const sym = raw.trim();
   $("#tickerInput").value = sym.toUpperCase();
@@ -30,8 +30,9 @@ async function loadTrade(raw, { price = null, analyze = true } = {}) {
     const { session_id, pack } = await fetchTrade(sym, { price });
     state.sessionId = session_id;
     state.offset = pack.broker_offset || null;
-    $("#thread").innerHTML = "";
+    if (!keepThread) $("#thread").innerHTML = "";
     renderTrade(pack);
+    if (price) $("#brokerPrice").value = price;
     history.replaceState(null, "", `?m=trade&t=${encodeURIComponent(pack.symbol)}`);
     $("#toast").hidden = true;
     if (state.ai && analyze) {
