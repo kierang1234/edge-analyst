@@ -220,18 +220,58 @@
 <dialog id="aiDialog" class="sheet" aria-labelledby="aiTitle">
   <form id="aiForm" method="dialog">
     <h2 id="aiTitle">AI analysis</h2>
-    <p>Charts, bias, levels, big-money data and trade plans work for everyone. To also get written verdicts,
-      chart-screenshot reading and chat, add your own Anthropic API key. You pay Anthropic directly for what
-      you use, usually a few cents to about 20 cents per full analysis.</p>
-    <label for="aiKey">Anthropic API key</label>
-    <input id="aiKey" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
-    <p class="small muted">Kept only in this browser. It's sent to this site only when you ask the AI something,
-      used for that one request, and never saved on the server. Get a key at
-      <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
-    <p class="small" id="aiServerNote" hidden>This server also has its own key, so AI works without one.</p>
+    <p class="small">Charts, bias, levels and trade plans work without AI. Pick an AI to also read chart screenshots,
+      write verdicts and answer questions.</p>
+    <div class="seg" id="provSeg" role="group" aria-label="AI provider">
+      <button type="button" data-p="claude" aria-pressed="false">Claude</button>
+      <button type="button" data-p="gemini" aria-pressed="false">Gemini <span class="free">free</span></button>
+      <button type="button" data-p="local" aria-pressed="false">Local <span class="free">free</span></button>
+      <button type="button" data-p="off" aria-pressed="false">Off</button>
+    </div>
+
+    <div data-panel="claude" class="panel">
+      <p class="small">Best quality, with live-data lookups and web search. Uses your Anthropic API key; you pay
+        Anthropic per answer (a few cents to about 20 cents for a full analysis).</p>
+      <label for="aiKey">Anthropic API key</label>
+      <input id="aiKey" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+      <p class="small muted">Kept in this browser and sent to this site only with your own AI requests; never saved on the server.
+        Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+      <p class="small" id="aiServerNote" hidden>This server also has its own key, so Claude works without one.</p>
+    </div>
+
+    <div data-panel="gemini" class="panel" hidden>
+      <p class="small">Free with a Google account, within Google's daily limits. Reads screenshots alongside the live data on screen.
+        Google may use free-tier requests to improve its models, and it reads charts less reliably than Claude.</p>
+      <label for="gemKey">Gemini API key</label>
+      <input id="gemKey" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">
+      <p class="small muted">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.
+        The key stays in this browser and goes straight to Google: this site's server never sees it.</p>
+    </div>
+
+    <div data-panel="local" class="panel" hidden>
+      <p class="small">Free and private: a vision model runs on your own computer with Ollama. Works only in a browser on that
+        computer, while it's on. Reads charts less reliably than Claude.</p>
+      <ol class="small steps">
+        <li>Install Ollama from <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a>.</li>
+        <li>In Terminal, download the model (about 6 GB): <code id="olPull">ollama pull qwen2.5vl:7b</code></li>
+        <li>Quit the Ollama app, then start it so it accepts this site: <code id="olOrigins"></code></li>
+      </ol>
+      <div class="two">
+        <label for="olUrl">Ollama address<input id="olUrl" type="text" autocomplete="off" spellcheck="false"></label>
+        <label for="olModel">Model<input id="olModel" type="text" autocomplete="off" spellcheck="false"></label>
+      </div>
+    </div>
+
+    <div data-panel="off" class="panel" hidden>
+      <p class="small">No AI. Screenshots are still read on your device for the market and price, and you can hand a chart
+        to Claude with "Analyse in Claude app".</p>
+    </div>
+
+    <p class="small" id="provTest" role="status"></p>
     <div class="sheet-actions">
-      <button type="button" class="btn ghost" id="aiRemove">Remove key</button>
+      <button type="button" class="btn ghost" id="aiForget">Remove keys</button>
       <span class="spacer"></span>
+      <button type="button" class="btn" id="provTestBtn">Test</button>
       <button type="button" class="btn" id="aiCancel">Cancel</button>
       <button type="submit" class="btn primary">Save</button>
     </div>
@@ -242,6 +282,7 @@
 <script src="/static/insights.js"></script>
 <script src="/static/trade.js"></script>
 <script src="/static/ocr.js"></script>
+<script src="/static/aiproviders.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

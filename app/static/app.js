@@ -54,7 +54,7 @@ async function init() {
     state.serverAI = !!s.ai;
   } catch { state.serverAI = false; }
   try { state.userKey = localStorage.getItem("qs_ak") || null; } catch { state.userKey = null; }
-  initAiSettings();
+  initProviderSettings();
   refreshAi();
   const params = new URLSearchParams(location.search);
   let saved = null;
@@ -117,44 +117,17 @@ async function init() {
   if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
-// ---------- AI key (visitor-supplied) ----------
+// ---------- AI provider (Claude / Gemini / Local / off) ----------
 function refreshAi() {
-  state.ai = state.serverAI || !!state.userKey;
+  state.ai = providerReady();
   const pill = $("#aiStatus");
-  pill.textContent = state.ai ? "AI on" : "AI off";
+  pill.textContent = state.ai ? `AI: ${PROVIDER_LABEL[state.provider]}` : "AI off";
   pill.className = `ai-status ${state.ai ? "on" : "off"}`;
-  pill.title = state.ai ? "AI settings" : "Turn on AI analysis with your own Anthropic key";
-  $("#msgInput").placeholder = state.ai ? MODE_COPY[state.mode].chat : "AI is off: tap AI at the top to add your key";
+  pill.title = "AI settings";
+  $("#msgInput").placeholder = state.ai ? MODE_COPY[state.mode].chat : "AI is off: tap AI at the top to pick one";
 }
 
-function openAiSettings() {
-  $("#aiKey").value = state.userKey || "";
-  $("#aiRemove").hidden = !state.userKey;
-  $("#aiServerNote").hidden = !state.serverAI;
-  $("#aiDialog").showModal();
-  $("#aiKey").focus();
-}
-
-function initAiSettings() {
-  $("#aiStatus").addEventListener("click", openAiSettings);
-  $("#aiCancel").addEventListener("click", () => $("#aiDialog").close());
-  $("#aiRemove").addEventListener("click", () => {
-    state.userKey = null;
-    try { localStorage.removeItem("qs_ak"); } catch { /* private mode */ }
-    $("#aiDialog").close();
-    refreshAi();
-    toast("API key removed from this browser");
-  });
-  $("#aiForm").addEventListener("submit", (e) => {
-    const k = $("#aiKey").value.trim();
-    if (!k) { e.preventDefault(); toast("Paste your key, or use Remove key"); return; }
-    if (!k.startsWith("sk-ant-")) { e.preventDefault(); toast("Anthropic keys start with sk-ant-"); return; }
-    state.userKey = k;
-    try { localStorage.setItem("qs_ak", k); } catch { toast("Saved for this visit only (browser storage is blocked)"); }
-    refreshAi();
-    toast("AI is on");
-  });
-}
+function openAiSettings() { openProviderSettings(); }
 
 // ---------- mode ----------
 function setMode(mode, { load = null, keepThread = false } = {}) {
@@ -229,6 +202,20 @@ async function analyzeTicker(raw, { keepThread = false } = {}) {
 }
 
 async function startChartSession(file) {
+  if (state.ai && state.provider !== "claude") {  // Gemini / local model: they identify the market first
+    $("#thread").innerHTML = "";
+    $("#dash").hidden = true;
+    $("#tdash").hidden = true;
+    $("#empty").hidden = true;
+    state.pack = null;
+    state.tpack = null;
+    state.offset = null;
+    const ask = state.mode === "trade"
+      ? "Read this chart screenshot and give me the bias on every timeframe and a trade plan with entry, stop-loss and take-profits."
+      : "Analyze this chart screenshot: read the trend, levels, patterns and volume, then give the verdict and a trade plan.";
+    await clientChat(ask, file);
+    return;
+  }
   if (!state.ai) {  // no key: read the screenshot's text on-device instead
     $("#thread").innerHTML = "";
     $("#empty").hidden = true;
@@ -292,7 +279,8 @@ function addMsg(cls, html) {
 const renderMd = (text) => DOMPurify.sanitize(marked.parse(text, { breaks: false, gfm: true }));
 
 async function sendChat(text, file) {
-  if (!state.ai) { toast("AI is off: add your Anthropic key"); openAiSettings(); return; }
+  if (!state.ai) { toast("AI is off: pick one in AI settings"); openAiSettings(); return; }
+  if (state.provider === "gemini" || state.provider === "local") return clientChat(text, file);
   if (state.busy) return;
   setBusy(true);
   try {

@@ -60,6 +60,18 @@ async function ocrText(file, onProgress) {
   }
 }
 
+// Identify the market and live price in a screenshot (on-device OCR + server matching)
+async function ocrMatch(file, onProgress) {
+  const text = await ocrText(file, onProgress);
+  if (!text.trim()) throw new Error("Couldn't read any text in that image.");
+  const r = await fetch("/api/screen-text", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, mode: state.mode }),
+  });
+  const m = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(m.detail || "Couldn't match a market in that screenshot.");
+  return m;
+}
+
 // The no-key screenshot path: OCR -> match market -> load it aligned to the screenshot price
 async function readScreenshot(file) {
   if (state.busy) return;
@@ -70,19 +82,12 @@ async function readScreenshot(file) {
   bubble.scrollIntoView({ behavior: "smooth", block: "start" });
   const st = bubble.querySelector(".st"), body = bubble.querySelector(".body");
   try {
-    const text = await ocrText(file, (p) => { st.textContent = `Reading the screenshot on your device... ${p}%`; });
-    if (!text.trim()) throw new Error("Couldn't read any text in that image.");
-    st.textContent = "Matching the market...";
-    const r = await fetch("/api/screen-text", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, mode: state.mode }),
-    });
-    const m = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(m.detail || "Couldn't match a market in that screenshot.");
+    const m = await ocrMatch(file, (p) => { st.textContent = p < 100 ? `Reading the screenshot on your device... ${p}%` : "Matching the market..."; });
     const priceTxt = m.price ? ` at <b class="mono">${num(m.price, m.price < 5 ? 5 : 2)}</b>` : "";
     body.innerHTML = `<p>Read from your screenshot: <b>${esc(m.symbol)}</b>${priceTxt}${m.timeframe ? ` · ${esc(m.timeframe)} chart` : ""}.` +
       (m.price ? " Levels are aligned to that price." : " I couldn't read a price, so levels use the live feed.") + `</p>` +
       `<p class="small muted">Read on your device with text recognition, which reads the numbers and names but not the chart's shapes. ` +
-      `For a full read of the chart itself, use one of these (they run on your own Claude plan, no API key):</p>` +
+      `For a full read of the chart itself, turn on Gemini (free) or a local model in AI settings, or use one of these on your own Claude plan:</p>` +
       claudeButtons();
     wireClaudeButtons(body);
     bubble.querySelector(".status")?.remove();

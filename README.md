@@ -29,6 +29,14 @@ export ANTHROPIC_API_KEY=sk-ant-...      # enables AI verdicts, chart reading an
 
 **On your phone:** open the `--lan` link, then use Share → Add to Home Screen (iPhone) or the menu's Install app option (Android). It opens full-screen like an app.
 
+**AI options** (the **AI** button at the top):
+- **Claude:** your Anthropic key. Best quality, with live-data lookups and web search.
+- **Gemini (free):** a free Google key from aistudio.google.com/apikey. Called straight from your browser, so the server never sees the key. Subject to Google's free-tier limits, and Google may use free-tier inputs.
+- **Local (free):** a vision model on your own computer through Ollama (`ollama pull qwen2.5vl:7b`). Private, but it only works in a browser on that computer. On the public site, start Ollama with `OLLAMA_ORIGINS="https://edge-analyst.onrender.com" ollama serve`.
+- **Off:** screenshots are still read on your device for the market and price.
+
+Gemini and Local get the screenshot plus the live data on screen: the site identifies the market first with on-device text reading.
+
 **Without an API key:** ticker data, bias, charts and big-money panels all still work. Chart-screenshot reading and chat need the key.
 
 **Cost:** each AI answer uses Claude Opus 5.5 at medium effort, with web search for news. Set `QS_MODEL` / `QS_EFFORT` to change these.
