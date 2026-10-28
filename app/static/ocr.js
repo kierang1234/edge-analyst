@@ -9,7 +9,7 @@
 //     viewer's own Claude plan.
 // Relies on helpers and `state` from app.js / trade.js.
 
-const CHART_READER_URL = "";  // set once the claude.ai Chart Reader is published
+const CHART_READER_URL = "https://claude.ai/artifact/L816j6hxZBBvG4Y3RaDVQ6";  // Edge Chart Reader on claude.ai
 const TESSERACT_SRC = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 let tesseractLoading = null;
 
