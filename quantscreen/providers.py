@@ -34,13 +34,29 @@ def _is_rate_limit(e: Exception) -> bool:
     return "Too Many Requests" in str(e) or "Rate limit" in str(e) or type(e).__name__ == "YFRateLimitError"
 
 
-def _retry(fn, tries: int = 3):
-    """Yahoo throttles cloud hosts in bursts: back off and retry instead of failing at once."""
+_COOLDOWN: dict = {}  # data type -> time until which we don't ask Yahoo again
+COOLDOWN_S = 600
+
+
+def _kind(key: str) -> str:
+    """Group cache keys by Yahoo data type: 'yf_px', 'yf_info', 'yf_opt', 'yf_holders', ..."""
+    return "_".join(key.split("_")[:2])
+
+
+def _retry(fn, kind: str = "", tries: int = 3):
+    """Yahoo throttles cloud hosts. Back off and retry; if a data type stays blocked, stop
+    asking for it for 10 minutes so pages don't wait on it."""
+    if _COOLDOWN.get(kind, 0) > time.time():
+        raise RuntimeError("Too Many Requests (cooling off)")
     for i in range(tries):
         try:
             return fn()
         except Exception as e:
-            if not _is_rate_limit(e) or i == tries - 1:
+            if not _is_rate_limit(e):
+                raise
+            if i == tries - 1:
+                if kind and kind != "yf_px":  # never cool off prices: everything depends on them
+                    _COOLDOWN[kind] = time.time() + COOLDOWN_S
                 raise
             time.sleep((2, 5, 10)[i])
 
@@ -57,7 +73,8 @@ def _cached(key: str, max_age_hours: float, fn):
     if path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600:
         with open(path, "rb") as f:
             return pickle.load(f)
-    val = _retry(fn)
+    kind = _kind(key)
+    val = _retry(fn, kind, tries=3 if kind == "yf_px" else 2)
     if not _empty(val):
         with open(path, "wb") as f:
             pickle.dump(val, f)

@@ -91,8 +91,13 @@ def holders(y: YahooProvider) -> dict:
                                      "net_shares": float(d.get("Net Shares Purchased (Sold)", 0) or 0)}
         except Exception:
             pass
+        if not out:  # every holder/insider lookup failed: report it rather than look empty
+            raise RuntimeError("Too Many Requests (holder data unavailable)")
         return out
-    return _cached(f"yf_holders_{y.symbol}", 12, load)
+    try:
+        return _cached(f"yf_holders_{y.symbol}", 12, load)
+    except Exception:
+        return {"holders_unavailable": True}
 
 
 def big_money(symbol: str) -> dict:

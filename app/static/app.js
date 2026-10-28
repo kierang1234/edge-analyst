@@ -524,15 +524,15 @@ function renderBigMoney(b) {
   table($("#optTable"), [["Side"], ["Expiry"], ["Strike", "num"], [""], ["Volume", "num"], ["OI", "num"], ["Premium", "num"]],
     (b.big_options_trades || []).map((o) => [[`<span class="${o.side === "CALL" ? "up" : "down"}">${esc(o.side)}</span>`],
       [`${esc(o.exp)} (${o.dte}d)`], [num(o.strike), "num"], [esc(o.moneyness)], [num(o.volume, 0), "num"], [num(o.oi, 0), "num"], [money(o.premium_usd), "num"]]),
-    "No unusual trades over $250K premium today.");
+    (b.options && b.options.put_call_volume != null) ? "No unusual trades over $250K premium today." : "Options data is temporarily unavailable from the data source.");
   table($("#instTable"), [["Holder"], ["% held", "num"], ["Value", "num"], ["Change", "num"]],
     (b.top_institutions || []).map((h) => [[esc(h.holder)], [`${num(h.pct_held)}%`, "num"], [money(h.value_usd), "num"],
       [`<span class="${h.change_pct > 0 ? "up" : h.change_pct < 0 ? "down" : ""}">${pct(h.change_pct)}</span>`, "num"]]),
-    "No 13F data.");
+    b.holders_unavailable ? "Holder data is temporarily unavailable from the data source." : "No 13F data.");
   table($("#insTable"), [["Date"], ["Insider"], ["Type"], ["Value", "num"]],
     (b.insider_transactions || []).slice(0, 10).map((t) => [[esc(t.date)], [`${esc(t.insider)}<br><span class="muted small">${esc(t.role)}</span>`],
       [`<span class="${t.type === "Buy" ? "up" : t.type === "Sale" ? "down" : ""}">${esc(t.type)}</span>`], [t.value_usd ? money(t.value_usd) : "n/a", "num"]]),
-    "No recent insider filings.");
+    b.holders_unavailable ? "Insider data is temporarily unavailable from the data source." : "No recent insider filings.");
   const o6 = b.insider_6m;
   $("#bmNote").textContent = [o6 ? `Insiders, last 6 months: net ${num(o6.net_shares, 0)} shares.` : "", b.not_covered || ""].filter(Boolean).join(" ");
 }
