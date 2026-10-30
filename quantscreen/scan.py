@@ -257,7 +257,7 @@ def _fundamentals(ticker: str, price: float) -> dict:
     return {"available": True, "points": pts, "score": _clamp((pts + 5) / 9 * 100), "good": good, "bad": bad,
             "oglove": v, "fail": v == "FAIL", "pass": v != "FAIL" and severe <= 1,
             "roic": sn.get("roic"), "fcf_to_ni_3y": og.get("fcf_to_ni_3y"),
-            "peg": sn.get("peg_yahoo") or sn.get("peg_forward") or sn.get("peg_trailing")}
+            "peg": next((x for x in (sn.get("peg_yahoo"), sn.get("peg_forward"), sn.get("peg_trailing")) if x and x == x), None)}
 
 
 def _invest_base(ticker: str, need_hourly: bool) -> dict:
