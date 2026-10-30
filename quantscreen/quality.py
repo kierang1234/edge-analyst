@@ -147,7 +147,9 @@ def magic_formula(annual: pd.DataFrame, quarterly: pd.DataFrame, info: dict) -> 
     }
 
 
-def safety_net(annual: pd.DataFrame, quarterly: pd.DataFrame, info: dict, trends: dict) -> dict:
+def safety_net(annual: pd.DataFrame, quarterly: pd.DataFrame, info: dict, trends: dict, price: float | None = None) -> dict:
+    """price: last close, used to rebuild market cap and P/E from the statements when the
+    company profile (info) is unavailable (Yahoo blocks it on some cloud hosts)."""
     out, flags = {}, []
     a = annual.iloc[-1]
     bs = quarterly.dropna(subset=["current_assets"]).iloc[-1] if quarterly["current_assets"].notna().any() else a
@@ -191,17 +193,32 @@ def safety_net(annual: pd.DataFrame, quarterly: pd.DataFrame, info: dict, trends
     # Valuation: PEG from forward P/E and consensus next-year growth
     fpe = info.get("forwardPE")
     growth = np.nan
-    est = trends.get("earnings_estimate")
+    est = (trends or {}).get("earnings_estimate")
     if est is not None and "+1y" in getattr(est, "index", []):
         growth = float(est.loc["+1y", "growth"]) * 100
     peg_calc = fpe / growth if fpe and growth and growth > 0 else np.nan
     peg = info.get("trailingPegRatio") or info.get("pegRatio")
     mcap = info.get("marketCap") or np.nan
-    fcf_yield = ttm_fcf / mcap if mcap and not np.isnan(ttm_fcf) else np.nan
+    shares = annual["shares"].dropna().iloc[-1] if "shares" in annual and annual["shares"].notna().any() else np.nan
+    if (not mcap or np.isnan(mcap)) and price and shares == shares:
+        mcap = price * shares
+    fcf_yield = ttm_fcf / mcap if mcap and not np.isnan(mcap) and not np.isnan(ttm_fcf) else np.nan
+    # Fallback PEG: trailing P/E over the 3-year net income growth rate
+    ttm_ni = _ttm(quarterly, "net_income")
+    ni = annual["net_income"].dropna()
+    peg_trailing = trailing_pe = np.nan
+    if mcap and not np.isnan(mcap) and ttm_ni and ttm_ni > 0:
+        trailing_pe = mcap / ttm_ni
+        if len(ni) >= 3 and ni.iloc[-3] > 0:
+            g = ((ttm_ni / ni.iloc[-3]) ** (1 / 2.5) - 1) * 100  # ~2.5 years from 3 annual reports back to TTM
+            peg_trailing = trailing_pe / g if g > 0 else np.nan
     out.update(forward_pe=fpe, next_year_eps_growth_pct=growth, peg_forward=peg_calc,
-               peg_yahoo=peg, price_to_book=info.get("priceToBook"), fcf_yield=fcf_yield)
-    peg_used = peg if peg else peg_calc
-    if peg_used and not np.isnan(peg_used) and peg_used < 1.5:
+               peg_yahoo=peg, peg_trailing=peg_trailing, trailing_pe=trailing_pe,
+               price_to_book=info.get("priceToBook"), fcf_yield=fcf_yield, market_cap=mcap)
+    peg_used = peg if peg else peg_calc if peg_calc == peg_calc else peg_trailing
+    if (not peg_used or np.isnan(peg_used)) and np.isnan(fcf_yield):
+        flags.append(("WARN", "Valuation not checkable: no P/E, growth or market cap data right now."))
+    elif peg_used and not np.isnan(peg_used) and peg_used < 1.5:
         flags.append(("OK", f"PEG {peg_used:.2f} < 1.5."))
     elif not np.isnan(fcf_yield) and fcf_yield >= 0.04:
         flags.append(("WARN", f"PEG {peg_used if peg_used else float('nan'):.2f} rich, but FCF yield "
@@ -246,15 +263,29 @@ FIN_REASON = ("Financial company: operating cash flow mixes in loan/deposit flow
               "receivables tests don't apply. Use book value, credit quality, and ROE instead.")
 
 
-def phase1(symbol: str) -> dict:
+def phase1(symbol: str, price: float | None = None) -> dict:
     y = YahooProvider(symbol)
     annual, quarterly = y.statements("annual"), y.statements("quarterly")
-    info, trends = y.info(), y.estimate_trends()
+    try:
+        info = y.info() or {}
+    except Exception:  # profile blocked on some cloud hosts: statements still work
+        info = {}
+    try:
+        trends = y.estimate_trends() or {}
+    except Exception:
+        trends = {}
+    if price is None:
+        price = info.get("currentPrice")
+    if price is None:
+        try:
+            price = float(y.prices("5d")["Close"].iloc[-1])
+        except Exception:
+            price = None
     is_fin = info.get("sector") in FINANCIAL_SECTORS
     return {
         "oglove": not_applicable(FIN_REASON) if is_fin else oglove(annual, quarterly),
         "magic_formula": magic_formula(annual, quarterly, info),
-        "safety_net": safety_net(annual, quarterly, info, trends),
+        "safety_net": safety_net(annual, quarterly, info, trends, price),
         "source_cross_check": cross_check(symbol, annual),
         "info": {k: info.get(k) for k in ("shortName", "sector", "industry", "marketCap",
                                           "currentPrice", "heldPercentInsiders",

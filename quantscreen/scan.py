@@ -1,20 +1,27 @@
-"""Ranked scans: score every market (Trade) or stock (Invest) for today's setup
-quality, with the reasons behind each score and a plan to draw on its chart.
+"""Ranked scans: score every market (Trade) or stock (Invest) for a chosen holding
+period, with the reasons behind each score and a plan to draw on its chart.
 
-The score (0-100) ranks how many things line up: trend agreement across
-timeframes, momentum, room to the target, reward:risk, and whether the entry
-is ready now. It is a ranking of setup quality, not a calibrated probability.
-Only the Invest breakout pattern (V6/V8) has backtest numbers behind it.
+Trade horizons (15 min .. 1 week) change which timeframes count as "the trend",
+which chart the entry and stop come from, and how far the targets are.
+Invest horizons follow the user's 3-phase framework: Phase 1 (ROIC, balance sheet,
+O'Glove earnings quality, valuation) weighs more the longer the hold; Phase 3
+(RVOL, 8/20 EMA alignment, steep-downtrend veto) sets the timing and the plan.
+Phase 2 (moat, management, growth engine) can't be scored from data: the AI review
+covers it.
+
+The score (0-100) ranks how much lines up. It is not a calibrated probability.
 """
 from __future__ import annotations
 
-import numpy as np
+import time
+
 import pandas as pd
 
 from .bias import _resample, score_frame
 from .flow import daily_indicators
 from .providers import YahooProvider
-from .screener import market_open_now, trade_levels
+from .quality import FINANCIAL_SECTORS, phase1
+from .screener import market_open_now
 
 TRADE_UNIVERSE = ["US100", "US500", "US30", "US2000", "DE40", "UK100", "GOLD", "SILVER", "OIL",
                   "EURUSD", "GBPUSD", "USDJPY", "BTCUSD", "ETHUSD", "QQQ", "SPY"]
@@ -25,6 +32,35 @@ INVEST_UNIVERSE = ["NVDA", "AAPL", "MSFT", "AMZN", "GOOGL", "META", "AVGO", "TSL
 # 60-day results from results/backtest_summary.csv (no stop): share of signals up after 60 sessions
 BACKTEST_60D = {"V6": 63.5, "V8": 65.8, "baseline": 62.4}
 
+# exec: the chart the entry/stop come from. trend: timeframe weights for "the trend".
+# swing: bars for the swing stop. risk: stop distance bounds in exec-chart ATRs.
+TRADE_HORIZONS = {
+    "15m": {"label": "15 minutes", "hold": "15-30 minutes", "exec": "5m", "trend": {"5m": .3, "15m": .4, "1H": .3},
+            "swing": 12, "risk": (.8, 2.5), "intraday": True},
+    "1h": {"label": "1 hour", "hold": "about 1 hour", "exec": "15m", "trend": {"15m": .3, "1H": .4, "4H": .3},
+           "swing": 12, "risk": (.8, 2.5), "intraday": True},
+    "hours": {"label": "A few hours", "hold": "2-4 hours", "exec": "1H", "trend": {"1H": .35, "4H": .35, "Daily": .3},
+              "swing": 10, "risk": (.8, 2.5), "intraday": True},
+    "day": {"label": "1 day", "hold": "the rest of the session, up to 1 day", "exec": "1H",
+            "trend": {"4H": .3, "Daily": .4, "Weekly": .3}, "swing": 16, "risk": (1, 3), "intraday": True},
+    "week": {"label": "1 week", "hold": "3-5 trading days", "exec": "1D", "trend": {"Daily": .4, "Weekly": .4, "Monthly": .2},
+             "swing": 7, "risk": (.8, 2.5), "intraday": False},
+}
+INVEST_HORIZONS = {
+    "day": {"label": "1 day", "hold": "1 day", "exec": "1H", "trend": {"1H": .4, "Daily": .4, "Weekly": .2},
+            "swing": 14, "risk": (.8, 2.5), "cap": .05, "fund_w": 0.0},
+    "week": {"label": "1 week", "hold": "3-5 trading days", "exec": "1D", "trend": {"Daily": .6, "Weekly": .4},
+             "swing": 7, "risk": (.8, 2.5), "cap": .08, "fund_w": .1},
+    "st": {"label": "1-8 weeks", "hold": "1-8 weeks (short term)", "exec": "1D", "trend": {"Daily": .5, "Weekly": .5},
+           "swing": 10, "risk": (.5, 4), "cap": .12, "fund_w": .25},
+    "mt": {"label": "3-6 months", "hold": "3-6 months (medium term)", "exec": "1W", "trend": {"Daily": .2, "Weekly": .5, "Monthly": .3},
+           "swing": 10, "risk": (.8, 3), "cap": .20, "fund_w": .45},
+    "lt": {"label": "1+ years", "hold": "1 year or more (long term)", "exec": "1W", "trend": {"Weekly": .4, "Monthly": .6},
+           "swing": 26, "risk": (1, 5), "cap": .30, "fund_w": .65},
+}
+HORIZONS = {"trade": TRADE_HORIZONS, "invest": INVEST_HORIZONS}
+DEFAULT_HORIZON = {"trade": "hours", "invest": "st"}
+
 
 def grade(score: float) -> str:
     return "A" if score >= 70 else "B" if score >= 55 else "C" if score >= 40 else "D"
@@ -34,197 +70,412 @@ def _clamp(x: float) -> int:
     return int(round(max(0.0, min(100.0, x))))
 
 
-# ---------------------------------------------------------------- Trade (intraday)
-def score_trade(p: dict) -> dict:
-    """Score a trade pack (daytrade.trade_pack output) for today's setup quality."""
-    b = p.get("bias") or {}
-    htf, ltf = b.get("htf_score") or 0, b.get("ltf_score") or 0
-    plan = p.get("plan") or {}
-    side = plan.get("side", "long")
-    sgn = 1 if side == "long" else -1
-    tfs = [f for f in b.get("timeframes", []) if "score" in f]
-    agree = sum(1 for f in tfs if f["score"] * sgn >= 2)
-    against = sum(1 for f in tfs if f["score"] * sgn <= -2)
-    ready = p.get("direction") in ("LONG", "SHORT")
-    rr = plan.get("rr_tp1") or 0
-    used = p.get("day_range_vs_atr") or 0
-    atr15 = p.get("atr_15m") or 0
-    stretch = (p["price"] - p["vwap"]) / atr15 if atr15 else 0
-    age = p.get("data_age_min") or 0
-    word = "bullish" if sgn > 0 else "bearish"
+def _rnd(x: float, ref: float) -> float:
+    return round(float(x), 5 if ref < 5 else 4 if ref < 50 else 2)
 
-    pros, cons = [], []
-    s = min(abs(htf) / 5, 1) * 30 if htf * sgn > 0 else 0
-    if htf * sgn >= 2:
-        pros.append(f"4H, 1H and daily trend {word} (score {htf:+.1f} of 7)")
-    elif abs(htf) < 2:
-        cons.append("No clear higher-timeframe trend: a breakout trade either way")
+
+# ---------------------------------------------------------------- shared plan maths
+def _frame(series: list) -> pd.DataFrame:
+    df = pd.DataFrame(series)
+    return df.rename(columns={"o": "Open", "h": "High", "l": "Low", "c": "Close", "v": "Volume"})
+
+
+def _atr(df: pd.DataFrame, n: int = 14) -> float:
+    c = df["Close"]
+    tr = pd.concat([df["High"] - df["Low"], (df["High"] - c.shift()).abs(), (df["Low"] - c.shift()).abs()], axis=1).max(axis=1)
+    return float(tr.iloc[-n:].mean())
+
+
+def _pivots(df: pd.DataFrame, k: int = 3) -> tuple:
+    h, l = df["High"], df["Low"]
+    hi = h[h == h.rolling(2 * k + 1, center=True).max()].dropna().tolist()
+    lo = l[l == l.rolling(2 * k + 1, center=True).min()].dropna().tolist()
+    return hi, lo
+
+
+def build_plan(df: pd.DataFrame, side: str, price: float, cfg: dict, extra_levels: list = (),
+               cap: float | None = None) -> dict:
+    """Entry, stop and two targets from one chart (the horizon's execution timeframe).
+    Long: buy now if price is within 1 ATR of the 21-EMA, else on a pullback toward it; stop below
+    the swing low / 21-EMA; targets at the next resistance 1.5-4R away, else 2R and 3.5R."""
+    atr = _atr(df)
+    e21 = float(df["Close"].ewm(span=21, adjust=False).mean().iloc[-1])
+    n = cfg["swing"]
+    lo_r, hi_r = cfg["risk"]
+    sgn = 1 if side == "long" else -1
+    stretched = (price - e21) * sgn > 1.0 * atr
+    # Stretched: wait for a pullback toward the 21-EMA, but no more than 1.5 ATR (after a gap the EMA can be far away)
+    entry = price - sgn * min(abs(price - (e21 + sgn * 0.25 * atr)), 1.5 * atr) if stretched else price
+    if side == "long":
+        stop = min(float(df["Low"].iloc[-n:].min()), e21) - 0.25 * atr
+        risk = entry - stop
     else:
-        cons.append("Counter-trend: the higher timeframes point the other way")
-    if ltf * sgn > 0:
-        s += min(abs(ltf) / 4, 1) * 15
-        pros.append(f"5m and 15m momentum agree ({ltf:+.1f})")
-    elif ltf * sgn < 0:
+        stop = max(float(df["High"].iloc[-n:].max()), e21) + 0.25 * atr
+        risk = stop - entry
+    risk = min(max(risk, lo_r * atr), hi_r * atr)
+    if cap:
+        risk = min(risk, cap * entry)
+    stop = entry - sgn * risk
+    piv_hi, piv_lo = _pivots(df.iloc[-150:])
+    pool = list(extra_levels) + (piv_hi + [float(df["High"].iloc[-60:].max())] if side == "long"
+                                 else piv_lo + [float(df["Low"].iloc[-60:].min())])
+    ahead = sorted({x for x in pool if (x - entry) * sgn > 0.25 * risk}, key=lambda x: abs(x - entry))
+    tp1 = next((x for x in ahead if 1.5 * risk <= abs(x - entry) <= 4 * risk), entry + sgn * 2 * risk)
+    tp2 = next((x for x in ahead if abs(x - entry) >= max(3 * risk, abs(tp1 - entry) + risk)),
+               entry + sgn * max(3.5 * risk, abs(tp1 - entry) + risk))
+    r = lambda x: _rnd(x, price)
+    return {"side": side, "entry": r(entry), "stop": r(stop), "tp1": r(tp1), "tp2": r(tp2),
+            "entry_note": (f"{'Buy a dip' if sgn > 0 else 'Sell a bounce'} to {r(entry)} (toward the 21-EMA at {r(e21)})" if stretched
+                           else f"{'Buy' if sgn > 0 else 'Sell'} near the current price"),
+            "risk_points": r(risk), "risk_pct": round(risk / entry * 100, 2),
+            "rr_tp1": round(abs(tp1 - entry) / risk, 1), "rr_tp2": round(abs(tp2 - entry) / risk, 1),
+            "atr": r(atr), "stretch_atr": round((price - e21) / atr, 2) if atr else 0, "stretched": stretched}
+
+
+TF_NAME = {"1D": "daily", "1W": "weekly"}
+
+
+def _trend(scores: dict, weights: dict) -> float:
+    w = {k: v for k, v in weights.items() if k in scores}
+    tot = sum(w.values()) or 1
+    return sum(scores[k] * v for k, v in w.items()) / tot
+
+
+# ---------------------------------------------------------------- Trade
+def trade_card(p: dict, horizon: str) -> dict:
+    """Score a trade pack (daytrade.trade_pack output) for a holding period."""
+    cfg = TRADE_HORIZONS[horizon]
+    tfs = [f for f in (p.get("bias") or {}).get("timeframes", []) if "score" in f]
+    sc = {f["timeframe"]: f["score"] for f in tfs}
+    trend = _trend(sc, cfg["trend"])
+    exec_tf = cfg["exec"]
+    mom = sc.get(exec_tf if exec_tf != "1D" else "Daily", 0)
+    side = "long" if trend > 0 or (trend == 0 and mom >= 0) else "short"
+    sgn = 1 if side == "long" else -1
+    word = "bullish" if sgn > 0 else "bearish"
+    price = p["price"]
+    df = _frame(p["series"][exec_tf])
+    levels = [l["price"] for l in p.get("levels", [])]
+    plan = build_plan(df, side, price, cfg, levels)
+    names = " / ".join(cfg["trend"])
+    tfn = TF_NAME.get(exec_tf, exec_tf)
+    pros, cons = [], []
+
+    s = min(abs(trend) / 5, 1) * 30 if trend * sgn > 0 else 0
+    if abs(trend) >= 2:
+        pros.append(f"{names} trend {word} (score {trend:+.1f} of 7)")
+    else:
+        cons.append(f"No clear {names} trend: a range, trade breaks only")
+    if mom * sgn >= 2:
+        s += min(abs(mom) / 5, 1) * 15
+        pros.append(f"{tfn.capitalize()} momentum agrees ({mom:+.0f})")
+    elif mom * sgn <= -2:
         s -= 10
-        cons.append(f"5m and 15m momentum is against it right now ({ltf:+.1f})")
-    s += agree / 7 * 15 - against / 7 * 10
-    if agree >= 5:
-        pros.append(f"{agree} of 7 timeframes line up {word}")
+        cons.append(f"{tfn.capitalize()} momentum is against it right now ({mom:+.0f})")
+    agree = sum(1 for k in cfg["trend"] if sc.get(k, 0) * sgn >= 2)
+    s += agree / len(cfg["trend"]) * 15
+    if agree == len(cfg["trend"]):
+        pros.append(f"All of {names} line up {word}")
+    vwap = p.get("vwap")
+    on_side = (price - vwap) * sgn >= 0 if vwap else True
+    ready = abs(trend) >= 2 and mom * sgn > -2 and (on_side or not cfg["intraday"]) and not plan["stretched"]
     if ready:
         s += 20
-        pros.append(f"Entry ready now: price is {'above' if sgn > 0 else 'below'} VWAP with the trend")
+        pros.append(f"Entry ready: {('price ' + ('above' if sgn > 0 else 'below') + ' VWAP, ') if cfg['intraday'] else ''}"
+                    f"near the {tfn} 21-EMA")
     else:
         s += 5
-        trig = plan.get("entry")
-        cons.append(f"Not triggered yet: waits for a {'break above' if sgn > 0 else 'break below'} {trig}")
-    s += min(rr / 3, 1) * 10
-    if rr >= 2:
-        pros.append(f"TP1 is {rr:.1f}R away (reward vs risk)")
-    if used < 0.6:
-        s += 10
-        pros.append(f"Only {used:.0%} of the normal daily range used: room to move")
-    elif used < 0.9:
-        s += 5
+        if cfg["intraday"] and not on_side:
+            cons.append(f"Price is {'below' if sgn > 0 else 'above'} VWAP: wait for it to reclaim {vwap}")
+        if plan["stretched"]:
+            cons.append(f"Stretched {abs(plan['stretch_atr']):.1f} ATR from the {tfn} 21-EMA: wait for the pullback to {plan['entry']}")
+    s += min(plan["rr_tp1"] / 3, 1) * 10
+    if plan["rr_tp1"] >= 2:
+        pros.append(f"TP1 is {plan['rr_tp1']}R away (reward vs risk)")
+    used = p.get("day_range_vs_atr") or 0
+    if cfg["intraday"]:
+        if used < 0.6:
+            s += 10
+            pros.append(f"Only {used:.0%} of the normal daily range used: room to move")
+        elif used < 0.9:
+            s += 5
+        else:
+            s -= 12 if used >= 1.2 else 5
+            cons.append(f"{used:.0%} of the normal daily range already used: late in the day's move")
     else:
-        s -= 12 if used >= 1.2 else 5
-        cons.append(f"{used:.0%} of the normal daily range already used: late in the move")
-    if abs(stretch) > 2:
-        s -= min(10 + (abs(stretch) - 2) * 4, 25)
-        cons.append(f"Stretched {abs(stretch):.1f} ATR from VWAP: chasing risk, wait for a pullback")
-    if age > 20:
+        wk = sc.get("Weekly", 0) * sgn
+        s += 10 if wk >= 4 else 5 if wk >= 2 else 0
+    age = p.get("data_age_min") or 0
+    if age > 20 and cfg["intraday"]:
         s -= 5
         cons.append(f"Market closed or feed delayed ({age:.0f} min old): re-check at the open")
     score = _clamp(s)
-    return {"score": score, "grade": grade(score), "side": side, "ready": ready, "pros": pros, "cons": cons}
-
-
-def trade_card(p: dict) -> dict:
-    sc = score_trade(p)
-    plan = p.get("plan") or {}
-    s15 = (p.get("series") or {}).get("15m", [])[-110:]
+    direction = ("LONG" if sgn > 0 else "SHORT") if ready else "WAIT"
     return {
-        "symbol": p["symbol"], "name": p.get("name"), "kind": p.get("kind"), "price": p["price"],
-        "direction": p.get("direction"), "lean": p.get("lean"), "why": p.get("why"),
-        "htf_bias": (p.get("bias") or {}).get("htf_bias"), "ltf_bias": (p.get("bias") or {}).get("ltf_bias"),
-        "vwap": p.get("vwap"), "plan": plan, "data_age_min": p.get("data_age_min"),
-        "tf": "15m", "series": s15, **sc,
+        "symbol": p["symbol"], "name": p.get("name"), "kind": p.get("kind"), "price": price,
+        "horizon": horizon, "hold": cfg["hold"], "direction": direction, "side": side, "ready": ready,
+        "verdict": direction if ready else f"WAIT · {side}",
+        "trend_label": f"{names}: {word if abs(trend) >= 2 else 'neutral'} ({trend:+.1f})",
+        "vwap": vwap if cfg["intraday"] else None, "plan": plan, "tf": exec_tf,
+        "series": p["series"][exec_tf][-110:], "score": score, "grade": grade(score), "pros": pros, "cons": cons,
     }
 
 
-# ---------------------------------------------------------------- Invest (daily swing)
-def _short_levels(df: pd.DataFrame) -> dict:
-    r = df.iloc[-1]
-    entry = float(r["Close"])
-    stop = max(float(r["ema20"]), float(df["High"].iloc[-10:].max())) + 0.25 * float(r["atr14"])
-    stop = min(stop, entry * 1.12)
-    risk = stop - entry
-    return {"entry": round(entry, 2), "stop": round(stop, 2), "t1": round(entry - 2 * risk, 2),
-            "t2": round(entry - 3.5 * risk, 2), "risk_pct": round(risk / entry * 100, 1)}
+# ---------------------------------------------------------------- Invest (3-phase framework)
+_BASE: dict = {}  # ticker -> (built_at, base data) so switching horizon doesn't refetch
 
 
-def invest_card(ticker: str) -> dict:
-    px = YahooProvider(ticker).prices("2y")
+def _fundamentals(ticker: str, price: float) -> dict:
+    """Phase 1 summary: points from -5 to +4 and plain-English findings."""
+    try:
+        p1 = phase1(ticker, price)
+    except Exception as e:
+        return {"available": False, "note": f"Fundamentals unavailable right now ({type(e).__name__})"}
+    og, sn = p1["oglove"], p1["safety_net"]
+    pts, good, bad = 0, [], []
+    for lvl, txt in sn["flags"]:
+        if lvl == "OK":
+            pts += 1
+            good.append(txt.rstrip("."))
+        elif lvl == "SEVERE":
+            pts -= 1
+            bad.append(txt.rstrip("."))
+        elif "not checkable" in txt:
+            bad.append(txt.rstrip("."))
+    v = og.get("verdict")
+    if v == "PASS":
+        pts += 1
+        good.append(f"O'Glove earnings quality PASS (FCF/net income {og.get('fcf_to_ni_3y', float('nan')):.2f} over 3y)")
+    elif v == "FAIL":
+        pts -= 2
+        worst = next((t for l, t in og.get("flags", []) if l == "SEVERE"), "")
+        bad.append(f"O'Glove FAIL: {worst.rstrip('.')}")
+    elif v == "CAUTION":
+        warn = next((t for l, t in og.get("flags", []) if l == "WARN"), "")
+        bad.append(f"O'Glove caution: {warn.rstrip('.')}")
+    severe = sum(1 for l, _ in sn["flags"] if l == "SEVERE")
+    return {"available": True, "points": pts, "score": _clamp((pts + 5) / 9 * 100), "good": good, "bad": bad,
+            "oglove": v, "fail": v == "FAIL", "pass": v != "FAIL" and severe <= 1,
+            "roic": sn.get("roic"), "fcf_to_ni_3y": og.get("fcf_to_ni_3y"),
+            "peg": sn.get("peg_yahoo") or sn.get("peg_forward") or sn.get("peg_trailing")}
+
+
+def _invest_base(ticker: str, need_hourly: bool) -> dict:
+    hit = _BASE.get(ticker)
+    if hit and time.time() - hit[0] < 300 and (hit[1].get("h1") is not None or not need_hourly):
+        return hit[1]
+    y = YahooProvider(ticker)
+    px = y.prices("max")
     if px is None or len(px) < 120:
         raise ValueError("not enough price history")
-    df = daily_indicators(px)
-    d = df.index.tz_localize(None) if df.index.tz is not None else df.index
-    dn = df.set_axis(d)
-    daily_b = score_frame(dn, "Daily")
-    weekly_b = score_frame(_resample(dn, "W-FRI"), "Weekly")
-    ds, ws = daily_b.get("score", 0), weekly_b.get("score", 0)
+    px = px.copy()
+    px.index = px.index.tz_localize(None) if px.index.tz is not None else px.index
+    df = daily_indicators(px.iloc[-800:])
+    wk, mo = _resample(px, "W-FRI"), _resample(px, "ME")
+    h1 = None
+    if need_hourly:
+        h1 = y.prices("60d", "1h")
+        h1.index = h1.index.tz_localize(None) if h1.index.tz is not None else h1.index
+    price = float(df["Close"].iloc[-1])
+    sector = None
+    try:
+        sector = (y.info() or {}).get("sector")
+    except Exception:
+        pass
+    base = {"df": df, "wk": wk, "mo": mo, "h1": h1, "price": price, "sector": sector,
+            "fund": _fundamentals(ticker, price) if sector not in FINANCIAL_SECTORS else
+            {"available": False, "note": "Bank/insurer: O'Glove and ROIC checks don't apply"}}
+    _BASE[ticker] = (time.time(), base)
+    if len(_BASE) > 80:
+        for k in sorted(_BASE, key=lambda k: _BASE[k][0])[:20]:
+            _BASE.pop(k, None)
+    return base
+
+
+def _series_out(df: pd.DataFrame, n: int) -> list:
+    df = df.dropna(subset=["Close"]).iloc[-(n + 60):]
+    c = df["Close"]
+    e8, e21, e50 = (c.ewm(span=s, adjust=False).mean() for s in (8, 21, 50))
+    out = [{"t": int(pd.Timestamp(t).timestamp()), "o": round(float(r.Open), 4), "h": round(float(r.High), 4),
+            "l": round(float(r.Low), 4), "c": round(float(r.Close), 4), "v": int(r.Volume or 0),
+            "e8": round(float(a), 4), "e21": round(float(b), 4), "e50": round(float(d), 4)}
+           for t, r, a, b, d in zip(df.index, df.itertuples(), e8, e21, e50)]
+    return out[-n:]
+
+
+def _tech(base: dict) -> dict:
+    """Phase 3 facts from the daily chart."""
+    df = base["df"]
     r, prev = df.iloc[-1], df.iloc[-2]
     c = float(r["Close"])
     rvol = float(r["rvol"]) if r["rvol"] == r["rvol"] else 0.0
-    vol_note = "normal"
+    projected = False
     if market_open_now() and df.index[-1].date() == pd.Timestamp.now(tz="America/New_York").date():
-        # Today's bar is still forming: scale its volume up by the share of the session gone (front-loaded curve)
         now = pd.Timestamp.now(tz="America/New_York")
         frac = (now - now.normalize() - pd.Timedelta(hours=9, minutes=30)) / pd.Timedelta(hours=6, minutes=30)
-        rvol /= max(0.2, min(1.0, float(frac) ** 0.7))
-        vol_note = "normal (projected for the full day)"
-    up_day = c > float(prev["Close"])
-    high50 = c >= float(df["Close"].iloc[-50:].max())
-    off_high = (c / float(r["high52w"]) - 1) * 100
-    cmf = float(r["cmf20"]) if r["cmf20"] == r["cmf20"] else 0.0
-    above = c > float(r["ema8"]) and c > float(r["ema20"])
-    steep_down = c < float(r["ema20"]) < float(r["ema50"]) and float(df["ema20"].iloc[-1]) < float(df["ema20"].iloc[-6])
-    trend = 0.6 * ds + 0.4 * ws
-    side = "short" if trend <= -2 and steep_down else "long"
+        rvol /= max(0.2, min(1.0, float(frac) ** 0.7))  # today's bar is still forming: project the full day
+        projected = True
+    rvol5 = max(rvol, float(df["rvol"].iloc[-6:-1].max()))
+    return {
+        "price": c, "change_pct": (c / float(prev["Close"]) - 1) * 100, "up_day": c > float(prev["Close"]),
+        "rvol": rvol, "rvol5": rvol5, "rvol_projected": projected,
+        "above8": c > float(r["ema8"]), "above20": c > float(r["ema20"]), "above50": c > float(r["ema50"]),
+        "above200": c > float(r["sma200"]) if r["sma200"] == r["sma200"] else None,
+        "steep_down": c < float(r["ema20"]) < float(r["ema50"]) and float(df["ema20"].iloc[-1]) < float(df["ema20"].iloc[-6]),
+        "high50": c >= float(df["Close"].iloc[-50:].max()),
+        "off_high": (c / float(r["high52w"]) - 1) * 100, "cmf": float(r["cmf20"]) if r["cmf20"] == r["cmf20"] else 0.0,
+        "scores": {}}
+
+
+def _verdict(h: str, side: str, score: int, t: dict, fund: dict, ready: bool) -> tuple:
+    """Framework verdict for one horizon, and what would change it."""
+    long_ok = t["above8"] and t["above20"] and not t["steep_down"]
+    f_ok = fund.get("pass", True) if fund.get("available") else True
+    if h in ("st", "mt", "lt") and fund.get("fail"):
+        return "Avoid", "O'Glove earnings-quality FAIL: a potential value trap whatever the chart says"
+    if side == "short":
+        if h in ("mt", "lt"):
+            return "Avoid", "Downtrend: no buy until the weekly trend turns (a weekly close back above the 21-week EMA)"
+        return ("Sell", "Downtrend with sellers in control: short or stay out") if score >= 55 else \
+            ("Avoid", "Weak and choppy: no edge either way")
+    if h == "lt":
+        if fund.get("available") and fund["points"] >= 2 and score >= 60 and t["above200"] is not False:
+            return "Definitive Buy", ""
+        if score >= 50 and t["above200"] is not False:
+            return "Conditional Buy", ("Fundamentals unverified right now: confirm Phase 1" if not fund.get("available")
+                                       else "Buy in stages or on pullbacks; not every Phase 1 check passes")
+        return "Avoid", "Long-term case not there: weak fundamentals or below the 200-day average"
+    if not long_ok:
+        return ("Conditional Buy", "Buy only on a close back above the 8 and 20-day EMAs") if score >= 50 else \
+            ("Avoid", "Below the 8/20 EMA or in a steep downtrend: the framework says don't buy yet")
+    need_vol = h in ("day", "week", "st") and t["rvol5"] < 2
+    if score >= 70 and ready and f_ok and not need_vol:
+        return "Definitive Buy", ""
+    if score >= 50:
+        cond = []
+        if need_vol:
+            cond.append("an institutional volume surge (RVOL 2x+)")
+        if not ready:
+            cond.append("the pullback entry")
+        if not f_ok:
+            cond.append("Phase 1 red flags cleared")
+        return "Conditional Buy", ("Wait for " + " and ".join(cond)) if cond else "Size down: only a moderate setup"
+    return "Avoid", "Too little lines up for this holding period"
+
+
+def _score_invest(h: str, base: dict, t: dict) -> dict:
+    cfg = INVEST_HORIZONS[h]
+    df, fund = base["df"], base["fund"]
+    frames = {"Daily": df, "Weekly": base["wk"], "Monthly": base["mo"]}
+    if base.get("h1") is not None:
+        frames["1H"] = base["h1"]
+    sc = t["scores"]
+    for k in cfg["trend"]:
+        if k not in sc and k in frames:
+            sc[k] = score_frame(frames[k], k).get("score", 0)
+    trend = _trend(sc, cfg["trend"])
+    side = "short" if trend <= -2 and (t["steep_down"] or not t["above20"]) else "long"
     sgn = 1 if side == "long" else -1
     word = "bullish" if sgn > 0 else "bearish"
-
+    names = " / ".join(cfg["trend"])
+    exec_df = {"1H": base.get("h1"), "1D": df, "1W": base["wk"]}[cfg["exec"]]
+    plan = build_plan(exec_df, side, t["price"], cfg, [float(df["high52w"].iloc[-1])] if sgn > 0 else [], cfg["cap"])
     pros, cons = [], []
-    s = min(max(trend * sgn, 0) / 5, 1) * 30
+
+    # ---- Phase 3: technical & momentum ----
+    s = min(max(trend * sgn, 0) / 5, 1) * 35
     if trend * sgn >= 2:
-        pros.append(f"Daily and weekly trend {word} (daily {ds:+.1f}, weekly {ws:+.1f})")
-    elif trend * sgn <= -2:
-        cons.append("Trend is against this side")
+        pros.append(f"{names} trend {word} ({trend:+.1f} of 7)")
     else:
-        cons.append("No clear daily/weekly trend")
+        cons.append(f"No clear {names} trend ({trend:+.1f})")
     if side == "long":
-        if above:
+        if t["above8"] and t["above20"]:
             s += 15
-            pros.append("Above the 8 and 20 EMA (your Phase 3 trend rule)")
+            pros.append("Above the 8 and 20-day EMAs (Phase 3 rule)")
         else:
-            cons.append("Below the 8 or 20 EMA: wait for a reclaim")
-        if high50:
-            s += 12
-            pros.append("New 50-day closing high: breakout")
-        if -8 <= off_high <= 0:
-            s += 8
-            pros.append(f"{abs(off_high):.1f}% from the 52-week high: near highs, little overhead supply")
-        elif off_high < -30:
-            cons.append(f"{abs(off_high):.0f}% below the 52-week high")
-        if steep_down:
-            s -= 15
+            cons.append("Below the 8 or 20-day EMA: the framework says wait")
+        if t["steep_down"]:
+            s -= 20
             cons.append("Steep downtrend (below a falling 20-EMA)")
+        if h in ("mt", "lt"):
+            if t["above200"]:
+                s += 10
+                pros.append("Above the 200-day average: long-term uptrend")
+            elif t["above200"] is False:
+                s -= 10
+                cons.append("Below the 200-day average")
+        if t["high50"]:
+            s += 10
+            pros.append("New 50-day closing high: breakout")
+        if -8 <= t["off_high"] <= 0:
+            s += 5
+            pros.append(f"{abs(t['off_high']):.1f}% from the 52-week high: little overhead supply")
     else:
-        pros.append("Below a falling 20 and 50 EMA: sell-the-rally setup")
         s += 15
-    if rvol >= 2 and (up_day if sgn > 0 else not up_day):
-        s += min(rvol / 4, 1) * 15
-        pros.append(f"Volume {rvol:.1f}x {vol_note} on a{'n up' if sgn > 0 else ' down'} day: big money involved")
-    elif rvol >= 1.3:
-        s += 4
-    elif rvol < 0.7:
-        cons.append(f"Light volume ({rvol:.1f}x {vol_note})")
-    if cmf * sgn > 0.05:
+        pros.append("Below a falling 20-day EMA: sellers in control")
+    vol_word = "projected for today" if t["rvol_projected"] else "today"
+    if t["rvol5"] >= 2 and h in ("day", "week", "st"):
+        s += min(t["rvol5"] / 3, 1) * 15
+        pros.append(f"Institutional volume: RVOL {t['rvol5']:.1f}x in the last 5 days (framework wants 2-3x)")
+    elif h in ("day", "week", "st"):
+        cons.append(f"No volume surge: RVOL {t['rvol']:.1f}x {vol_word}, framework wants 2-3x")
+    if t["cmf"] * sgn > 0.05:
         s += 8
-        pros.append(f"Money flow (CMF {cmf:+.2f}) shows {'accumulation' if sgn > 0 else 'distribution'}")
-    elif cmf * sgn < -0.05:
+        pros.append(f"Money flow (CMF {t['cmf']:+.2f}) shows {'accumulation' if sgn > 0 else 'distribution'}")
+    elif t["cmf"] * sgn < -0.05:
         s -= 5
-        cons.append(f"Money flow (CMF {cmf:+.2f}) disagrees")
-    lv = trade_levels(df) if side == "long" else _short_levels(df)
-    risk = lv.get("risk_pct")
-    if risk == risk and risk is not None:
-        if risk <= 6:
-            s += 7
-            pros.append(f"Tight stop: {risk}% risk")
-        elif risk >= 10:
-            cons.append(f"Wide stop: {risk}% risk, size down")
+        cons.append(f"Money flow (CMF {t['cmf']:+.2f}) disagrees")
+    s += min(plan["rr_tp1"] / 3, 1) * 7
+    ready = not plan["stretched"]
+    if not ready:
+        cons.append(f"Extended from the {TF_NAME.get(cfg['exec'], cfg['exec'])} 21-EMA: better entry on a pullback to {plan['entry']}")
+    if plan["risk_pct"] >= cfg["cap"] * 100 * 0.95:
+        cons.append(f"Stop capped at {cfg['cap']:.0%} risk: size down")
     pattern = None
-    if side == "long" and rvol >= 3 and up_day and high50:
+    if side == "long" and t["rvol"] >= 3 and t["up_day"] and t["high50"]:
         pattern = "V6"
-        s += 5
-        pros.append(f"Matches the backtested V6 breakout: {BACKTEST_60D['V6']}% of past cases were up 60 days later "
-                    f"(vs {BACKTEST_60D['baseline']}% for any day)")
-    score = _clamp(s)
-    bars = df.iloc[-120:]
-    e8, e21, e50 = (df["Close"].ewm(span=n, adjust=False).mean().iloc[-120:] for n in (8, 21, 50))
-    series = [{"t": int(pd.Timestamp(t).timestamp()), "o": round(float(b.Open), 4), "h": round(float(b.High), 4),
-               "l": round(float(b.Low), 4), "c": round(float(b.Close), 4), "v": int(b.Volume),
-               "e8": round(float(a), 4), "e21": round(float(m), 4), "e50": round(float(z), 4)}
-              for t, b, a, m, z in zip(bars.index.tz_localize(None) if bars.index.tz is not None else bars.index,
-                                       bars.itertuples(), e8, e21, e50)]
+        pros.append(f"Matches the backtested V6 breakout: {BACKTEST_60D['V6']}% of past cases were up 60 days "
+                    f"later (vs {BACKTEST_60D['baseline']}% for any day)")
+    tech_score = _clamp(s)
+
+    # ---- Phase 1: fundamentals, weighted by holding period ----
+    w = cfg["fund_w"]
+    if fund.get("available"):
+        fs = fund["score"]
+        if w >= .25 or fund.get("fail"):
+            pros += [f"Phase 1: {x}" for x in fund["good"][:3]]
+            cons += [f"Phase 1: {x}" for x in fund["bad"][:3]]
+    else:
+        fs = 50
+        if w > 0:
+            cons.append(fund.get("note", "Fundamentals unavailable"))
+    score = _clamp(tech_score * (1 - w) + fs * w)
+    if w >= .25 and fund.get("fail"):
+        score = min(score, 39)
+    verdict, condition = _verdict(h, side, score, t, fund, ready)
+    if verdict == "Avoid":
+        score = min(score, 45)
+    return {"horizon": h, "hold": cfg["hold"], "side": side, "plan": plan, "score": score, "grade": grade(score),
+            "verdict": verdict, "condition": condition, "ready": ready, "pros": pros, "cons": cons, "pattern": pattern,
+            "trend_label": f"{names}: {word if abs(trend) >= 2 else 'neutral'} ({trend:+.1f})", "tf": cfg["exec"]}
+
+
+def invest_card(ticker: str, horizon: str) -> dict:
+    base = _invest_base(ticker, need_hourly=horizon == "day")
+    t = _tech(base)
+    main = _score_invest(horizon, base, t)
+    # The framework's three verdicts, whatever horizon is being scanned
+    terms = {h: (main if h == horizon else _score_invest(h, base, t)) for h in ("st", "mt", "lt")}
+    exec_df = {"1H": base.get("h1"), "1D": base["df"], "1W": base["wk"]}[main["tf"]]
+    fund = base["fund"]
     return {
-        "symbol": ticker, "name": ticker, "price": round(c, 2), "change_pct": round((c / float(prev["Close"]) - 1) * 100, 2),
-        "side": side, "direction": "LONG" if side == "long" else "SHORT", "ready": above if side == "long" else True,
-        "daily_bias": daily_b.get("bias"), "weekly_bias": weekly_b.get("bias"), "rvol": round(rvol, 2),
-        "pattern": pattern, "plan": {"side": side, "entry": lv["entry"], "stop": lv["stop"], "tp1": lv["t1"],
-                                     "tp2": lv["t2"], "risk_pct": lv.get("risk_pct"),
-                                     "rr_tp1": 2.0, "rr_tp2": round(abs(lv["t2"] - lv["entry"]) / abs(lv["entry"] - lv["stop"]), 1)
-                                     if lv["stop"] == lv["stop"] and lv["entry"] != lv["stop"] else None},
-        "tf": "1D", "series": series, "score": score, "grade": grade(score), "pros": pros, "cons": cons,
+        "symbol": ticker, "name": ticker, "price": round(t["price"], 2), "change_pct": round(t["change_pct"], 2),
+        "rvol": round(t["rvol"], 2),
+        "direction": {"Definitive Buy": "BUY", "Conditional Buy": "BUY?", "Sell": "SELL", "Avoid": "AVOID"}[main["verdict"]],
+        **main,
+        "terms": {h: {"verdict": v["verdict"], "score": v["score"]} for h, v in terms.items()},
+        "fundamentals": {k: fund.get(k) for k in ("available", "oglove", "roic", "fcf_to_ni_3y", "peg", "note")},
+        "series": _series_out(exec_df, 110 if main["tf"] == "1H" else 120 if main["tf"] == "1D" else 160),
     }
 
 

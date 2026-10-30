@@ -160,20 +160,21 @@ def trade_ai_view(pack: dict) -> dict:
     return v
 
 
-_SCANS: dict = {}  # (mode, tickers) -> (built_at, cards, failed)
+_SCANS: dict = {}  # (mode, horizon, tickers) -> (built_at, cards, failed)
 
 
-def run_scan(mode: str, tickers: list | None = None, progress=None, max_age_s: int = 180):
+def run_scan(mode: str, horizon: str, tickers: list | None = None, progress=None, max_age_s: int = 180):
     """Score every market / stock and return them best first. progress(done, total, symbol) is called as each finishes."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
     from quantscreen.scan import INVEST_UNIVERSE, TRADE_UNIVERSE, invest_card, rank, trade_card
     trade = mode == "trade"
     universe = tickers or (TRADE_UNIVERSE if trade else INVEST_UNIVERSE)
-    key = (mode, tuple(universe))
+    key = (mode, horizon, tuple(universe))
     hit = _SCANS.get(key)
     if hit and time.time() - hit[0] < max_age_s:
         return hit[1], hit[2]
-    job = (lambda s: trade_card(build_trade(s))) if trade else (lambda s: invest_card(clean_ticker(s)))
+    job = (lambda s: trade_card(build_trade(s, max_age_s=120), horizon)) if trade else \
+        (lambda s: invest_card(clean_ticker(s), horizon))
     cards, failed = [], []
     with ThreadPoolExecutor(max_workers=4) as ex:
         futs = {ex.submit(job, s): s for s in universe}
@@ -185,6 +186,12 @@ def run_scan(mode: str, tickers: list | None = None, progress=None, max_age_s: i
                 failed.append({"symbol": sym, "error": str(e)[:120]})
             if progress:
                 progress(i, len(universe), sym)
+    retry, failed = failed, []
+    for f in retry:  # one more try, one at a time: parallel requests are what Yahoo throttles
+        try:
+            cards.append(jsonable(job(f["symbol"])))
+        except Exception:
+            failed.append(f)
     cards = rank(cards)
     _SCANS[key] = (time.time(), cards, failed)
     _trim(_SCANS, 10)

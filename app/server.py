@@ -135,12 +135,15 @@ async def screen_text(request: Request):
 
 
 @app.get("/api/scan")
-def scan(mode: str = "trade", tickers: str = ""):
+def scan(mode: str = "trade", horizon: str = "", tickers: str = ""):
     """Rank markets (trade) or stocks (invest) by today's setup score. Streams NDJSON:
     progress lines while it works, then one result line."""
     import queue
     import threading
+    from quantscreen.scan import DEFAULT_HORIZON, HORIZONS
     mode = "trade" if mode == "trade" else "invest"
+    if horizon not in HORIZONS[mode]:
+        horizon = DEFAULT_HORIZON[mode]
     syms = []
     for raw in tickers.replace(" ", ",").split(","):
         if raw.strip():
@@ -154,9 +157,10 @@ def scan(mode: str = "trade", tickers: str = ""):
 
     def work():
         try:
-            cards, failed = run_scan(mode, list(dict.fromkeys(syms)) or None,
+            cards, failed = run_scan(mode, horizon, list(dict.fromkeys(syms)) or None,
                                      lambda i, n, sym: q.put({"type": "progress", "done": i, "total": n, "symbol": sym}))
-            q.put({"type": "result", "mode": mode, "cards": cards, "failed": failed})
+            q.put({"type": "result", "mode": mode, "horizon": horizon, "label": HORIZONS[mode][horizon]["label"],
+                   "cards": cards, "failed": failed})
         except Exception as e:
             q.put({"type": "error", "text": f"Scan failed: {e}"})
         q.put(None)

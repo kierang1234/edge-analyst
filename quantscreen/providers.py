@@ -24,7 +24,7 @@ FIELDS = [
     "revenue", "net_income", "ebit", "operating_income", "unusual_items", "pretax_income", "tax", "operating_cf",
     "capex", "fcf", "receivables", "inventory", "current_assets",
     "current_liabilities", "total_assets", "total_debt", "cash", "equity",
-    "net_ppe",
+    "net_ppe", "shares",
 ]
 
 CACHE_DIR = Path(os.environ.get("QS_CACHE", Path.cwd() / ".cache"))
@@ -124,6 +124,7 @@ _YF_MAP = {
              "Cash Cash Equivalents And Short Term Investments"],
     "equity": ["Stockholders Equity", "Common Stock Equity"],
     "net_ppe": ["Net PPE"],
+    "shares": ["Diluted Average Shares", "Ordinary Shares Number", "Share Issued"],
 }
 
 

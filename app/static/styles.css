@@ -293,7 +293,7 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .scan-cta { display: block; margin: 0 auto 24px; }
 .scan-head .card-h { margin-bottom: 4px; }
 .scan-form { display: flex; gap: 8px; margin-top: 10px; }
-.scan-form input { flex: 1; min-width: 0; }
+.scan-form input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
 .scan-progress { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 .scan-progress .bar { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .scan-progress .bar i { display: block; height: 100%; width: 3%; background: var(--accent); transition: width .3s; }
@@ -321,3 +321,11 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .scan-card .claude-actions { margin-top: 12px; }
 .lentry::before { background: var(--accent); } .lstop::before { background: var(--bear); } .ltp::before { background: var(--bull); }
 .legend { flex-wrap: wrap; }
+.scan-horizon { justify-content: flex-start; margin: 6px 0 4px; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.dir.COND { background: var(--neutral-bg); color: var(--neutral); }
+.dir.AVOID { background: var(--surface-2); color: var(--muted); }
+.terms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 8px; }
+.term { background: var(--surface-2); border-radius: 10px; padding: 6px 8px; display: grid; gap: 2px; font-size: 13px; }
+.v-LONG { color: var(--bull); } .v-COND { color: var(--neutral); } .v-SHORT { color: var(--bear); } .v-AVOID, .v-WAIT { color: var(--muted); }
+.scan-plan .lvl .sub { font-size: 12px; color: var(--muted); }

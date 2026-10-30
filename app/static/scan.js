@@ -1,14 +1,40 @@
 "use strict";
-// Scan: rank every market (Trade) or stock (Invest) by today's setup score, best first,
+// Scan: rank every market (Trade) or stock (Invest) for a chosen holding period, best first,
 // with the reasons and a chart marked with entry / stop / take-profits for each.
+// Invest follows the 3-phase framework (fundamentals gate, then volume-momentum timing).
 // Relies on helpers and `state` from app.js / trade.js.
 
-const scan = { cards: [], charts: [], observer: null, running: false };
+const scan = { cards: [], charts: [], observer: null, running: false, horizon: {}, label: "" };
 
-const SCAN_COPY = {
-  trade: { title: "Today's best day-trade setups", sub: "Indices, gold, oil, FX and crypto ranked by how much lines up right now: trend on 7 timeframes, momentum, VWAP, room left in the day's range and reward vs risk. Charts are 15-minute." },
-  invest: { title: "Today's best stock setups", sub: "Liquid US stocks ranked by daily and weekly trend, the 8/20 EMA rule, breakouts, volume and money flow, and stop distance. Charts are daily. Add your own list to scan those instead." },
+// Keys match quantscreen/scan.py TRADE_HORIZONS / INVEST_HORIZONS
+const SCAN_HORIZONS = {
+  trade: [["15m", "15 min"], ["1h", "1 hour"], ["hours", "A few hours"], ["day", "1 day"], ["week", "1 week"]],
+  invest: [["day", "1 day"], ["week", "1 week"], ["st", "1-8 weeks"], ["mt", "3-6 months"], ["lt", "1+ years"]],
 };
+const SCAN_DEFAULT = { trade: "hours", invest: "st" };
+const SCAN_COPY = {
+  trade: { title: "Best setups for your hold", sub: "Indices, gold, oil, FX and crypto ranked for how long you want to be in the trade. The holding time sets which timeframes count as the trend, which chart the entry and stop come from, and how far the targets are." },
+  invest: { title: "Best stocks for your hold", sub: "Ranked with your 3-phase framework. Phase 1 (ROIC, balance sheet, O'Glove earnings quality, valuation) counts for more the longer you hold. Phase 3 (RVOL 2-3x, above the 8/20 EMAs, no steep downtrend) sets the timing. Phase 2 (moat, management, growth engine) needs the AI review: tap Ask AI." },
+};
+const VERDICT_CLASS = { "Definitive Buy": "LONG", "Conditional Buy": "COND", "Sell": "SHORT", "Avoid": "AVOID", LONG: "LONG", SHORT: "SHORT" };
+const TERM_NAME = { st: "Short term (1-8 wk)", mt: "Medium (3-6 mo)", lt: "Long (1+ yr)" };
+
+function scanHorizon() {
+  if (!scan.horizon[state.mode]) scan.horizon[state.mode] = store.get(`qs_scan_${state.mode}`) || SCAN_DEFAULT[state.mode];
+  return scan.horizon[state.mode];
+}
+
+function renderHorizonChips() {
+  const cur = scanHorizon();
+  $("#scanHorizon").innerHTML = SCAN_HORIZONS[state.mode].map(([k, label]) =>
+    `<button type="button" role="radio" aria-checked="${k === cur}" class="chip${k === cur ? " on" : ""}" data-h="${k}">${label}</button>`).join("");
+  $("#scanHorizon").querySelectorAll("[data-h]").forEach((b) => b.addEventListener("click", () => {
+    if (scan.running) return;
+    scan.horizon[state.mode] = b.dataset.h;
+    store.set(`qs_scan_${state.mode}`, b.dataset.h);
+    runScan();
+  }));
+}
 
 function showScanView() {
   $("#empty").hidden = true;
@@ -19,6 +45,7 @@ function showScanView() {
   $("#scanTitle").textContent = c.title;
   $("#scanSub").textContent = c.sub;
   $("#scanTickers").placeholder = state.mode === "trade" ? "Optional: your own list, e.g. US100, GOLD, EURUSD" : "Optional: your own list, e.g. NVDA, AMD, TSLA";
+  renderHorizonChips();
 }
 
 function closeScan() {
@@ -47,7 +74,7 @@ async function runScan() {
   bar.style.width = "3%";
   st.textContent = "Starting the scan...";
   $("#scanView").scrollIntoView({ behavior: "smooth", block: "start" });
-  const q = new URLSearchParams({ mode: state.mode, tickers: $("#scanTickers").value.trim() });
+  const q = new URLSearchParams({ mode: state.mode, horizon: scanHorizon(), tickers: $("#scanTickers").value.trim() });
   try {
     const r = await fetch(`/api/scan?${q}`);
     if (!r.ok) {
@@ -79,6 +106,7 @@ async function runScan() {
     }
     if (!result) throw new Error("The scan didn't finish. Try again.");
     scan.cards = result.cards;
+    scan.label = result.label;
     renderScan(result);
   } catch (e) {
     $("#scanList").innerHTML = `<div class="card"><p>${esc(friendlyErr(e))}</p></div>`;
@@ -90,7 +118,7 @@ async function runScan() {
 
 function scoreClass(s) { return s >= 70 ? "good" : s >= 55 ? "ok" : s >= 40 ? "meh" : "bad"; }
 
-function renderScan({ mode, cards, failed }) {
+function renderScan({ mode, cards, failed, label }) {
   const list = $("#scanList");
   if (!cards.length) {
     list.innerHTML = `<div class="card"><p>No results. The data source may be busy: try again in a minute.</p></div>`;
@@ -109,9 +137,9 @@ function renderScan({ mode, cards, failed }) {
   }, { rootMargin: "200px" });
   list.querySelectorAll(".scan-chart").forEach((el) => scan.observer.observe(el));
   const miss = failed?.length ? ` Couldn't load: ${failed.map((f) => f.symbol).join(", ")}.` : "";
-  $("#scanFoot").textContent = "The score (0-100) ranks how many factors line up today. It is not a probability or a guarantee: " +
-    (mode === "trade" ? "the intraday levels are mechanical and not backtested. CFDs are leveraged and most retail CFD accounts lose money."
-      : "only the V6 breakout pattern has backtest results behind it. Check the full analysis (earnings quality, big money) before buying.") +
+  $("#scanFoot").textContent = `Ranked for a ${label} hold. The score (0-100) ranks how many factors line up. It is not a probability or a guarantee: ` +
+    (mode === "trade" ? "the levels are mechanical and not backtested. CFDs are leveraged and most retail CFD accounts lose money."
+      : "only the V6 breakout pattern has backtest results behind it, and Phase 2 (moat, management) isn't scored. Check the full analysis before buying.") +
     " Not financial advice." + miss;
 }
 
@@ -119,18 +147,17 @@ function scanCard(c, i, mode) {
   const p = c.plan || {};
   const ref = c.price;
   const fx = (x) => (mode === "trade" ? fmtPx(x, ref) : isNum(x) ? `$${num(x)}` : "n/a");
-  const dir = c.direction === "WAIT" ? `WAIT · ${p.side === "short" ? "short" : "long"} trigger` : c.direction;
-  const dirCls = c.direction === "WAIT" ? "WAIT" : c.direction;
-  const entryLbl = mode === "trade" ? (p.style === "breakout" ? "Entry (on break)" : "Entry zone") : "Entry";
-  const entryVal = mode === "trade" && p.style !== "breakout" && p.entry_zone
-    ? `${fx(p.entry_zone[0])} – ${fx(p.entry_zone[1])}` : fx(p.entry);
+  const vcls = VERDICT_CLASS[c.verdict] || "WAIT";
   const sub = mode === "trade"
-    ? `${esc(c.name || "")} · trend ${esc(c.htf_bias || "n/a")}, short-term ${esc(c.ltf_bias || "n/a")}`
-    : `Daily ${esc(c.daily_bias || "n/a")} · weekly ${esc(c.weekly_bias || "n/a")} · volume ${num(c.rvol, 1)}x` +
+    ? `${esc(c.name || "")} · ${esc(c.trend_label || "")}`
+    : `${esc(c.trend_label || "")} · volume ${num(c.rvol, 1)}x` +
       (isNum(c.change_pct) ? ` · <span class="${c.change_pct >= 0 ? "up" : "down"}">${pct(c.change_pct, 2)}</span> today` : "");
   const pros = (c.pros || []).map((t) => `<li class="pro">${esc(t)}</li>`).join("");
   const cons = (c.cons || []).map((t) => `<li class="con">${esc(t)}</li>`).join("");
-  const riskTxt = mode === "trade" ? (p.risk_points ? ` · risk ${fmtPx(p.risk_points, ref)}` : "") : (isNum(p.risk_pct) ? ` · ${p.risk_pct}% risk` : "");
+  const riskTxt = mode === "trade" ? (p.risk_points ? ` · risk ${fmtPx(p.risk_points, ref)}` : "") : (isNum(p.risk_pct) ? ` · ${num(p.risk_pct, 1)}% risk` : "");
+  const terms = c.terms ? `<div class="terms">${Object.entries(c.terms).map(([k, v]) =>
+    `<span class="term"><span class="small muted">${TERM_NAME[k]}</span><b class="v-${VERDICT_CLASS[v.verdict] || "WAIT"}">${esc(v.verdict)}</b></span>`).join("")}</div>` : "";
+  const sideWord = p.side === "short" ? "Short / sell" : "Buy";
   return `<article class="card scan-card">
     <div class="scan-top">
       <div class="rank">#${i + 1}</div>
@@ -140,13 +167,16 @@ function scanCard(c, i, mode) {
       </div>
       <div class="score ${scoreClass(c.score)}" title="Setup score out of 100"><b>${c.score}</b><span>${esc(c.grade)}</span></div>
     </div>
-    <div class="scan-dir"><span class="dir ${dirCls}">${esc(dir)}</span>${c.pattern ? `<span class="pill bull">${esc(c.pattern)} breakout</span>` : ""}</div>
-    ${c.why && mode === "trade" ? `<p class="why small">${esc(c.why)}</p>` : ""}
+    <div class="scan-dir"><span class="dir ${vcls}">${esc(c.verdict)}</span>${c.pattern ? `<span class="pill bull">${esc(c.pattern)} breakout</span>` : ""}
+      <span class="small muted">Hold: ${esc(c.hold)}</span></div>
+    ${c.condition ? `<p class="why small">${esc(c.condition)}.</p>` : ""}
+    ${terms}
     <ul class="reasons">${pros}${cons}</ul>
     <div class="scan-chart" data-i="${i}"></div>
-    <div class="legend small"><span class="lentry">Entry</span><span class="lstop">Stop</span><span class="ltp">TP1 / TP2</span>${mode === "trade" ? `<span class="lvw">VWAP</span>` : ""}</div>
+    <div class="legend small"><span class="lentry">Entry</span><span class="lstop">Stop</span><span class="ltp">TP1 / TP2</span>${isNum(c.vwap) ? `<span class="lvw">VWAP</span>` : ""}
+      <span>${esc({ "5m": "5-minute", "15m": "15-minute", "1H": "1-hour", "1D": "daily", "1W": "weekly" }[c.tf] || c.tf)} chart</span></div>
     <div class="plan-grid scan-plan">
-      <div class="lvl"><div class="k">${entryLbl}</div><div class="v mono">${entryVal}</div></div>
+      <div class="lvl"><div class="k">${sideWord}: entry</div><div class="v mono">${fx(p.entry)}</div><div class="sub">${esc(p.entry_note || "")}</div></div>
       <div class="lvl"><div class="k">Stop-loss${riskTxt}</div><div class="v mono down">${fx(p.stop)}</div></div>
       <div class="lvl"><div class="k">Take-profit 1${isNum(p.rr_tp1) ? ` · ${p.rr_tp1}R` : ""}</div><div class="v mono up">${fx(p.tp1)}</div></div>
       <div class="lvl"><div class="k">Take-profit 2${isNum(p.rr_tp2) ? ` · ${p.rr_tp2}R` : ""}</div><div class="v mono up">${fx(p.tp2)}</div></div>
@@ -167,9 +197,10 @@ function drawScanChart(el, c) {
     { price: p.tp2, color: cssVar("--bull"), title: "TP2", style: 2 },
   ];
   if (isNum(c.vwap)) lines.push({ price: c.vwap, color: cssVar("--e50"), title: "VWAP", style: 0 });
+  const daily = c.tf === "1D" || c.tf === "1W";
   // fit: keep the stop and both targets in view, not just the candles
-  const ch = candleChart(el, c.series || [], { intraday: c.tf !== "1D", lines, ema50: c.tf === "1D",
-    visible: c.tf === "1D" ? 90 : 80, fit: lines.map((l) => l.price).filter(isNum) });
+  const ch = candleChart(el, c.series || [], { intraday: !daily, lines, ema50: daily,
+    visible: c.tf === "1W" ? 120 : c.tf === "1D" ? 90 : 80, fit: lines.map((l) => l.price).filter(isNum) });
   if (ch) scan.charts.push(ch);
 }
 
@@ -182,7 +213,9 @@ function openFromScan(sym) {
 
 function scanSummaryLine(c) {
   const p = c.plan || {};
-  return `${c.symbol} (score ${c.score}/100, ${c.direction}${c.direction === "WAIT" ? ` ${p.side} trigger` : ""}): entry ${p.entry}, stop ${p.stop}, TP1 ${p.tp1}, TP2 ${p.tp2}. ` +
+  const terms = c.terms ? ` Framework verdicts: ${Object.entries(c.terms).map(([k, v]) => `${TERM_NAME[k]} ${v.verdict}`).join(", ")}.` : "";
+  return `${c.symbol} (score ${c.score}/100, ${c.verdict}${c.condition ? `: ${c.condition}` : ""}). Plan: ${p.side} entry ${p.entry} (${p.entry_note}), ` +
+    `stop ${p.stop}, TP1 ${p.tp1} (${p.rr_tp1}R), TP2 ${p.tp2} (${p.rr_tp2}R).${terms} ` +
     `For: ${(c.pros || []).join("; ") || "none"}. Against: ${(c.cons || []).join("; ") || "none"}.`;
 }
 
@@ -191,9 +224,15 @@ function askAboutScan(i) {
   if (!c) return;
   if (!state.ai) { toast("AI is off: pick one in AI settings (Gemini and Local are free)"); openAiSettings(); return; }
   const others = scan.cards.slice(0, 5).filter((x) => x !== c).map((x) => `${x.symbol} ${x.score}`).join(", ");
-  const text = `From my scan, ${c.symbol} ranked #${i + 1}. ${scanSummaryLine(c)} Other top scores: ${others}. ` +
-    `Check this setup against the live data: is it worth taking today, where exactly would you enter, put the stop-loss and take profit, and what would make you skip it?`;
-  openFromScanThenAsk(c.symbol, text);
+  const head = `I want to hold for ${scan.label} (${c.hold}). My scan ranked ${c.symbol} #${i + 1}. ${scanSummaryLine(c)} Other top scores: ${others}. `;
+  const ask = state.mode === "trade"
+    ? "Check this setup against the live data for that holding time: is it worth taking, exactly where to enter, put the stop-loss and take profit, and what would make you skip it?"
+    : "Run it through my full 3-phase framework (Phase 1 quant screen and valuation safety net, Phase 2 moat, management and growth engine, " +
+      "Phase 3 RVOL, 8/20 EMA alignment and timing) and answer in my required format: 1. Strategy Verdict (Definitive Buy / Conditional Buy / Sell / Avoid) " +
+      "with Short-Term, Medium-Term and Long-Term lines; 2. Fundamental & Earnings Quality Audit (valuation, FCF vs net income, moat); " +
+      "3. Technical & Momentum Status (RVOL, EMA alignment, safety floor); 4. Exact Actionable Trade Plan (entry zone or trigger, stop-loss, " +
+      `profit targets 1 and 2, expected holding window). Focus the trade plan on my ${scan.label} hold.`;
+  openFromScanThenAsk(c.symbol, head + ask);
 }
 
 async function openFromScanThenAsk(sym, text) {
