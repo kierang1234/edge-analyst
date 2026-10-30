@@ -48,6 +48,7 @@ window.fetch = async (...args) => {
 
 async function init() {
   initTrade();
+  initScan();
   document.querySelectorAll(".mode button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
   try {
     const s = await (await fetch("/api/status")).json();
@@ -163,6 +164,8 @@ function setMode(mode, { load = null, keepThread = false } = {}) {
     $("#tickerInput").value = "";
     $("#dash").hidden = true;
     $("#tdash").hidden = true;
+    $("#scanView").hidden = true;
+    clearScanCharts();
     $("#empty").hidden = false;
     history.replaceState(null, "", mode === "trade" ? "?m=trade" : "/");
   }
@@ -360,6 +363,7 @@ function renderPack(p) {
   Tip.hide();
   $("#tdash").hidden = true;
   $("#empty").hidden = true;
+  if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
   $("#dash").hidden = false;
   const q = p.quote || {};
   $("#qName").textContent = p.name && p.name !== p.ticker ? `${p.ticker} · ${p.name}` : p.ticker;
@@ -411,7 +415,7 @@ function drawChart() {
   state.chart = candleChart(el, data, { intraday: state.tf === "1H", lines, visible: n });
 }
 
-function candleChart(el, data, { intraday = false, lines = [], ema50 = true, visible = 130 } = {}) {
+function candleChart(el, data, { intraday = false, lines = [], ema50 = true, visible = 130, fit = null } = {}) {
   if (!data.length || !window.LightweightCharts) { el.innerHTML = `<p class="muted">No chart data.</p>`; return null; }
   el.innerHTML = "";
   const text = cssVar("--muted"), grid = cssVar("--border");
@@ -431,6 +435,13 @@ function candleChart(el, data, { intraday = false, lines = [], ema50 = true, vis
   const prec = Math.abs(data[data.length - 1].c) < 5 ? 5 : 2;
   const candles = chart.addCandlestickSeries({ upColor: bull, downColor: bear, borderVisible: false, wickUpColor: bull, wickDownColor: bear,
     priceFormat: { type: "price", precision: prec, minMove: 1 / 10 ** prec } });
+  if (fit?.length) {  // widen the autoscale range to include these prices (e.g. a plan's stop and targets)
+    candles.applyOptions({ autoscaleInfoProvider: (orig) => {
+      const r = orig();
+      if (!r) return r;
+      return { ...r, priceRange: { minValue: Math.min(r.priceRange.minValue, ...fit), maxValue: Math.max(r.priceRange.maxValue, ...fit) } };
+    } });
+  }
   candles.setData(data.map((d) => ({ time: d.t, open: d.o, high: d.h, low: d.l, close: d.c })));
   const line = (key, color) => {
     const s = chart.addLineSeries({ color, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });

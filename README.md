@@ -27,6 +27,11 @@ export ANTHROPIC_API_KEY=sk-ant-...      # enables AI verdicts, chart reading an
 
   **Screenshots:** Trading 212 or TradingView screenshots are read in full (price, bid/ask, spread, timeframe, indicators, open positions), and the live price on screen aligns the levels automatically. The trade levels are mechanical intraday structure and have not been backtested.
 
+**Scan** (the Scan button, in either mode): ranks a list best-first by today's setup score (0-100), with the reasons for and against, and a chart of each with its entry, stop-loss and take-profit lines.
+- Trade: 16 markets (indices, gold, silver, oil, FX, crypto, QQQ/SPY), scored on the 7-timeframe trend, short-term momentum, VWAP side, range used today, stretch from VWAP and reward:risk. 15-minute charts.
+- Invest: 30 liquid US stocks (or your own list of up to 40), scored on the daily/weekly trend, the 8/20 EMA rule, 50-day breakouts, volume, money flow and stop distance. Daily charts.
+- The score ranks how much lines up; it is not a probability. Only the V6 breakout pattern has backtest numbers (63.5% up after 60 days vs 62.4% for any day). Results are cached for 3 minutes.
+
 **On your phone:** open the `--lan` link, then use Share → Add to Home Screen (iPhone) or the menu's Install app option (Android). It opens full-screen like an app.
 
 **AI options** (the **AI** button at the top):

@@ -158,3 +158,34 @@ def trade_ai_view(pack: dict) -> dict:
     v["recent_15m_bars"] = [{k: b[k] for k in ("t", "o", "h", "l", "c")} for b in s.get("15m", [])[-16:]]
     v["recent_1h_bars"] = [{k: b[k] for k in ("t", "o", "h", "l", "c")} for b in s.get("1H", [])[-12:]]
     return v
+
+
+_SCANS: dict = {}  # (mode, tickers) -> (built_at, cards, failed)
+
+
+def run_scan(mode: str, tickers: list | None = None, progress=None, max_age_s: int = 180):
+    """Score every market / stock and return them best first. progress(done, total, symbol) is called as each finishes."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    from quantscreen.scan import INVEST_UNIVERSE, TRADE_UNIVERSE, invest_card, rank, trade_card
+    trade = mode == "trade"
+    universe = tickers or (TRADE_UNIVERSE if trade else INVEST_UNIVERSE)
+    key = (mode, tuple(universe))
+    hit = _SCANS.get(key)
+    if hit and time.time() - hit[0] < max_age_s:
+        return hit[1], hit[2]
+    job = (lambda s: trade_card(build_trade(s))) if trade else (lambda s: invest_card(clean_ticker(s)))
+    cards, failed = [], []
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs = {ex.submit(job, s): s for s in universe}
+        for i, f in enumerate(as_completed(futs), 1):
+            sym = futs[f]
+            try:
+                cards.append(jsonable(f.result()))
+            except Exception as e:
+                failed.append({"symbol": sym, "error": str(e)[:120]})
+            if progress:
+                progress(i, len(universe), sym)
+    cards = rank(cards)
+    _SCANS[key] = (time.time(), cards, failed)
+    _trim(_SCANS, 10)
+    return cards, failed

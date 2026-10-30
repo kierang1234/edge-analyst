@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from .auth import do_login, guard, login_page  # noqa: E402
 from .limits import rate_limit  # noqa: E402
 from .ai import MODEL, ai_available, chat_stream, new_session, update_session  # noqa: E402
-from .pack import build_pack, build_trade, clean_ticker  # noqa: E402
+from .pack import build_pack, build_trade, clean_ticker, run_scan  # noqa: E402
 from quantscreen.instruments import QUICK_MARKETS  # noqa: E402
 
 STATIC = Path(__file__).parent / "static"
@@ -132,6 +132,43 @@ async def screen_text(request: Request):
     if best:
         return best
     raise HTTPException(404, "Couldn't find a market or ticker in that screenshot. Type it in the search box instead.")
+
+
+@app.get("/api/scan")
+def scan(mode: str = "trade", tickers: str = ""):
+    """Rank markets (trade) or stocks (invest) by today's setup score. Streams NDJSON:
+    progress lines while it works, then one result line."""
+    import queue
+    import threading
+    mode = "trade" if mode == "trade" else "invest"
+    syms = []
+    for raw in tickers.replace(" ", ",").split(","):
+        if raw.strip():
+            try:
+                syms.append(raw.strip().upper() if mode == "trade" else clean_ticker(raw))
+            except ValueError:
+                raise HTTPException(400, f"'{raw.strip()}' doesn't look like a ticker symbol")
+    if len(syms) > 40:
+        raise HTTPException(400, "Scan up to 40 symbols at a time.")
+    q: queue.Queue = queue.Queue()
+
+    def work():
+        try:
+            cards, failed = run_scan(mode, list(dict.fromkeys(syms)) or None,
+                                     lambda i, n, sym: q.put({"type": "progress", "done": i, "total": n, "symbol": sym}))
+            q.put({"type": "result", "mode": mode, "cards": cards, "failed": failed})
+        except Exception as e:
+            q.put({"type": "error", "text": f"Scan failed: {e}"})
+        q.put(None)
+
+    threading.Thread(target=work, daemon=True).start()
+
+    def lines():
+        while (ev := q.get()) is not None:
+            yield json.dumps(ev) + "\n"
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @app.get("/api/markets")

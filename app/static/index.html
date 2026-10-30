@@ -36,6 +36,7 @@
       <input id="tickerInput" type="text" inputmode="text" autocapitalize="characters" spellcheck="false"
              placeholder="Ticker, e.g. NVDA" aria-label="Ticker symbol" maxlength="12">
       <button type="submit" class="btn primary">Analyze</button>
+      <button type="button" class="btn" id="scanBtn" title="Rank today's best setups">Scan</button>
       <label class="btn icon" title="Upload a chart screenshot" aria-label="Upload a chart screenshot">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
         <input id="chartUpload" type="file" accept="image/*" hidden>
@@ -48,6 +49,7 @@
     <p id="emptyText">Enter a ticker or upload a chart screenshot. You get a multi-timeframe bias, earnings quality, big-money
       footprints and a trade plan, and you can ask follow-up questions.</p>
     <div class="chips" id="quickPicks"></div>
+    <button type="button" class="btn primary scan-cta" id="scanCta">Scan for today's best setups</button>
     <label class="dropzone" id="dropzone">
       <input type="file" accept="image/*" id="dropInput" hidden>
       <strong>Drop a chart screenshot</strong><span id="dropHint">or tap to choose a photo</span>
@@ -194,6 +196,21 @@
     </div>
   </section>
 
+  <section id="scanView" class="dash" hidden>
+    <div class="card scan-head">
+      <div class="card-h"><h2 id="scanTitle">Today's best setups</h2><button type="button" class="btn small-btn ghost" id="scanClose">Close</button></div>
+      <p class="small muted" id="scanSub"></p>
+      <form id="scanForm" class="scan-form" autocomplete="off">
+        <input id="scanTickers" type="text" autocapitalize="characters" spellcheck="false" aria-label="Symbols to scan"
+               placeholder="Optional: your own list, e.g. NVDA, AMD, TSLA">
+        <button type="submit" class="btn small-btn">Rescan</button>
+      </form>
+      <div class="scan-progress" id="scanProgress" hidden><div class="bar"><i id="scanBar"></i></div><span class="small muted" id="scanStatus"></span></div>
+    </div>
+    <div id="scanList" class="scan-list"></div>
+    <p class="muted small" id="scanFoot"></p>
+  </section>
+
   <section id="thread" class="thread" aria-live="polite"></section>
 
   <footer class="site-foot">
@@ -282,6 +299,7 @@
 <script src="/static/insights.js"></script>
 <script src="/static/trade.js"></script>
 <script src="/static/ocr.js"></script>
+<script src="/static/scan.js"></script>
 <script src="/static/aiproviders.js"></script>
 <script src="/static/app.js"></script>
 </body>

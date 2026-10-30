@@ -288,3 +288,36 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 #provTest:empty { display: none; }
 .msg .via { margin-top: 8px; }
 .sheet { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* ---------- scan ---------- */
+.scan-cta { display: block; margin: 0 auto 24px; }
+.scan-head .card-h { margin-bottom: 4px; }
+.scan-form { display: flex; gap: 8px; margin-top: 10px; }
+.scan-form input { flex: 1; min-width: 0; }
+.scan-progress { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.scan-progress .bar { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.scan-progress .bar i { display: block; height: 100%; width: 3%; background: var(--accent); transition: width .3s; }
+.scan-list { display: grid; gap: 14px; }
+.scan-top { display: flex; align-items: center; gap: 12px; }
+.rank { font-size: 15px; font-weight: 800; color: var(--muted); min-width: 30px; }
+.scan-id { flex: 1; min-width: 0; }
+.scan-px { font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+.score { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; line-height: 1; flex: none; }
+.score b { font-size: 22px; } .score span { font-size: 11px; font-weight: 700; letter-spacing: .05em; }
+.score.good { background: var(--bull-bg); color: var(--bull); }
+.score.ok { background: color-mix(in srgb, var(--bull-bg) 50%, var(--neutral-bg)); color: var(--bull); }
+.score.meh { background: var(--neutral-bg); color: var(--neutral); }
+.score.bad { background: var(--bear-bg); color: var(--bear); }
+.scan-dir { display: flex; gap: 8px; align-items: center; margin: 12px 0 6px; flex-wrap: wrap; }
+.scan-dir .dir { font-size: 12px; padding: 4px 10px; }
+.reasons { list-style: none; margin: 8px 0 10px; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.reasons li { padding-left: 22px; position: relative; }
+.reasons li::before { position: absolute; left: 0; top: 0; font-weight: 800; }
+.reasons .pro::before { content: "✓"; color: var(--bull); }
+.reasons .con::before { content: "!"; color: var(--neutral); left: 5px; }
+.scan-chart { height: 240px; width: 100%; }
+.scan-plan { margin-top: 10px; }
+.scan-plan .v { font-size: 16px; }
+.scan-card .claude-actions { margin-top: 12px; }
+.lentry::before { background: var(--accent); } .lstop::before { background: var(--bear); } .ltp::before { background: var(--bull); }
+.legend { flex-wrap: wrap; }

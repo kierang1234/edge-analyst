@@ -73,7 +73,7 @@ async function showTradeFor(symbol, brokerPrice) {
 function startAutoRefresh() {
   clearInterval(state.tTimer);
   state.tTimer = setInterval(() => {
-    if (state.mode === "trade" && state.tpack && !state.busy && document.visibilityState === "visible") refreshTrade();
+    if (state.mode === "trade" && state.tpack && !state.busy && $("#scanView").hidden && document.visibilityState === "visible") refreshTrade();
   }, 60000);
 }
 
@@ -83,6 +83,7 @@ function renderTrade(p, { keepChart = false } = {}) {
   Tip.hide();
   $("#empty").hidden = true;
   $("#dash").hidden = true;
+  if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
   $("#tdash").hidden = false;
   $("#tName").textContent = `${p.symbol} · ${p.name}`;
   $("#tSub").textContent = `${p.kind} · data: ${p.feed}`;
