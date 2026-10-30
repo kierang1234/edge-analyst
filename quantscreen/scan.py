@@ -15,10 +15,13 @@ from __future__ import annotations
 
 import time
 
+import numpy as np
 import pandas as pd
+from numpy.lib.stride_tricks import sliding_window_view
 
 from .bias import _resample, score_frame
 from .flow import daily_indicators
+from .instruments import resolve
 from .providers import YahooProvider
 from .quality import FINANCIAL_SECTORS, phase1
 from .screener import market_open_now
@@ -35,27 +38,27 @@ BACKTEST_60D = {"V6": 63.5, "V8": 65.8, "baseline": 62.4}
 # exec: the chart the entry/stop come from. trend: timeframe weights for "the trend".
 # swing: bars for the swing stop. risk: stop distance bounds in exec-chart ATRs.
 TRADE_HORIZONS = {
-    "15m": {"label": "15 minutes", "hold": "15-30 minutes", "exec": "5m", "trend": {"5m": .3, "15m": .4, "1H": .3},
+    "15m": {"bars": 6, "label": "15 minutes", "hold": "15-30 minutes", "exec": "5m", "trend": {"5m": .3, "15m": .4, "1H": .3},
             "swing": 12, "risk": (.8, 2.5), "intraday": True},
-    "1h": {"label": "1 hour", "hold": "about 1 hour", "exec": "15m", "trend": {"15m": .3, "1H": .4, "4H": .3},
+    "1h": {"bars": 5, "label": "1 hour", "hold": "about 1 hour", "exec": "15m", "trend": {"15m": .3, "1H": .4, "4H": .3},
            "swing": 12, "risk": (.8, 2.5), "intraday": True},
-    "hours": {"label": "A few hours", "hold": "2-4 hours", "exec": "1H", "trend": {"1H": .35, "4H": .35, "Daily": .3},
+    "hours": {"bars": 4, "label": "A few hours", "hold": "2-4 hours", "exec": "1H", "trend": {"1H": .35, "4H": .35, "Daily": .3},
               "swing": 10, "risk": (.8, 2.5), "intraday": True},
-    "day": {"label": "1 day", "hold": "the rest of the session, up to 1 day", "exec": "1H",
+    "day": {"bars": 12, "label": "1 day", "hold": "the rest of the session, up to 1 day", "exec": "1H",
             "trend": {"4H": .3, "Daily": .4, "Weekly": .3}, "swing": 16, "risk": (1, 3), "intraday": True},
-    "week": {"label": "1 week", "hold": "3-5 trading days", "exec": "1D", "trend": {"Daily": .4, "Weekly": .4, "Monthly": .2},
+    "week": {"bars": 5, "label": "1 week", "hold": "3-5 trading days", "exec": "1D", "trend": {"Daily": .4, "Weekly": .4, "Monthly": .2},
              "swing": 7, "risk": (.8, 2.5), "intraday": False},
 }
 INVEST_HORIZONS = {
-    "day": {"label": "1 day", "hold": "1 day", "exec": "1H", "trend": {"1H": .4, "Daily": .4, "Weekly": .2},
+    "day": {"bars": 7, "label": "1 day", "hold": "1 day", "exec": "1H", "trend": {"1H": .4, "Daily": .4, "Weekly": .2},
             "swing": 14, "risk": (.8, 2.5), "cap": .05, "fund_w": 0.0},
-    "week": {"label": "1 week", "hold": "3-5 trading days", "exec": "1D", "trend": {"Daily": .6, "Weekly": .4},
+    "week": {"bars": 5, "label": "1 week", "hold": "3-5 trading days", "exec": "1D", "trend": {"Daily": .6, "Weekly": .4},
              "swing": 7, "risk": (.8, 2.5), "cap": .08, "fund_w": .1},
-    "st": {"label": "1-8 weeks", "hold": "1-8 weeks (short term)", "exec": "1D", "trend": {"Daily": .5, "Weekly": .5},
+    "st": {"bars": 40, "label": "1-8 weeks", "hold": "1-8 weeks (short term)", "exec": "1D", "trend": {"Daily": .5, "Weekly": .5},
            "swing": 10, "risk": (.5, 4), "cap": .12, "fund_w": .25},
-    "mt": {"label": "3-6 months", "hold": "3-6 months (medium term)", "exec": "1W", "trend": {"Daily": .2, "Weekly": .5, "Monthly": .3},
+    "mt": {"bars": 26, "label": "3-6 months", "hold": "3-6 months (medium term)", "exec": "1W", "trend": {"Daily": .2, "Weekly": .5, "Monthly": .3},
            "swing": 10, "risk": (.8, 3), "cap": .20, "fund_w": .45},
-    "lt": {"label": "1+ years", "hold": "1 year or more (long term)", "exec": "1W", "trend": {"Weekly": .4, "Monthly": .6},
+    "lt": {"bars": 52, "label": "1+ years", "hold": "1 year or more (long term)", "exec": "1W", "trend": {"Weekly": .4, "Monthly": .6},
            "swing": 26, "risk": (1, 5), "cap": .30, "fund_w": .65},
 }
 HORIZONS = {"trade": TRADE_HORIZONS, "invest": INVEST_HORIZONS}
@@ -112,7 +115,10 @@ def build_plan(df: pd.DataFrame, side: str, price: float, cfg: dict, extra_level
     else:
         stop = max(float(df["High"].iloc[-n:].max()), e21) + 0.25 * atr
         risk = stop - entry
-    risk = min(max(risk, lo_r * atr), hi_r * atr)
+    # Size to the holding window: price typically travels about ATR x sqrt(bars) in that time, so
+    # keep the stop within 0.6 of that move and TP1 (2R) about one move away, or it rarely gets hit
+    move = atr * cfg["bars"] ** 0.5
+    risk = min(max(risk, lo_r * atr), hi_r * atr, 0.6 * move)
     if cap:
         risk = min(risk, cap * entry)
     stop = entry - sgn * risk
@@ -120,9 +126,10 @@ def build_plan(df: pd.DataFrame, side: str, price: float, cfg: dict, extra_level
     pool = list(extra_levels) + (piv_hi + [float(df["High"].iloc[-60:].max())] if side == "long"
                                  else piv_lo + [float(df["Low"].iloc[-60:].min())])
     ahead = sorted({x for x in pool if (x - entry) * sgn > 0.25 * risk}, key=lambda x: abs(x - entry))
-    tp1 = next((x for x in ahead if 1.5 * risk <= abs(x - entry) <= 4 * risk), entry + sgn * 2 * risk)
-    tp2 = next((x for x in ahead if abs(x - entry) >= max(3 * risk, abs(tp1 - entry) + risk)),
-               entry + sgn * max(3.5 * risk, abs(tp1 - entry) + risk))
+    reach1, reach2 = max(1.2 * move, 1.5 * risk), max(2 * move, 2.5 * risk)
+    tp1 = next((x for x in ahead if 1.5 * risk <= abs(x - entry) <= min(4 * risk, reach1)), entry + sgn * 2 * risk)
+    tp2 = next((x for x in ahead if max(2.5 * risk, abs(tp1 - entry) + risk) <= abs(x - entry) <= reach2),
+               entry + sgn * max(min(3.5 * risk, reach2), abs(tp1 - entry) + risk))
     r = lambda x: _rnd(x, price)
     return {"side": side, "entry": r(entry), "stop": r(stop), "tp1": r(tp1), "tp2": r(tp2),
             "entry_note": (f"{'Buy a dip' if sgn > 0 else 'Sell a bounce'} to {r(entry)} (toward the 21-EMA at {r(e21)})" if stretched
@@ -132,13 +139,85 @@ def build_plan(df: pd.DataFrame, side: str, price: float, cfg: dict, extra_level
             "atr": r(atr), "stretch_atr": round((price - e21) / atr, 2) if atr else 0, "stretched": stretched}
 
 
-TF_NAME = {"1D": "daily", "1W": "weekly"}
+TF_NAME = {"5m": "5-minute", "15m": "15-minute", "1H": "1-hour", "1D": "daily", "1W": "weekly"}
 
 
 def _trend(scores: dict, weights: dict) -> float:
     w = {k: v for k, v in weights.items() if k in scores}
     tot = sum(w.values()) or 1
     return sum(scores[k] * v for k, v in w.items()) / tot
+
+
+# ---------------------------------------------------------------- odds from history
+def hit_odds(df: pd.DataFrame, plan: dict, bars: int, max_signals: int = 4000) -> dict:
+    """How often the same plan worked on this chart before. Every past bar where the trend was set
+    up the same way (close on the plan's side of the 21-EMA, 8-EMA on that side of the 21, 21-EMA
+    sloping that way) is a sample: enter at the next bar's open with the plan's stop and targets
+    in ATR / R terms, then see what got hit first within the holding window. A bar that touches
+    both the stop and a target counts as stopped (conservative). Not hit within the window:
+    closed at the window's last close."""
+    sgn = 1 if plan["side"] == "long" else -1
+    if not plan.get("atr") or not plan.get("risk_points"):
+        return {"n": 0}
+    df = df.dropna(subset=["Open", "High", "Low", "Close"])
+    o, h, l, c = (df[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))
+    if len(c) < bars + 80:
+        return {"n": 0}
+    cs = df["Close"]
+    e8, e21 = cs.ewm(span=8, adjust=False).mean().to_numpy(), cs.ewm(span=21, adjust=False).mean().to_numpy()
+    tr = np.maximum(h - l, np.maximum(np.abs(h - np.roll(c, 1)), np.abs(l - np.roll(c, 1))))
+    atr = pd.Series(tr).rolling(14).mean().to_numpy()
+    slope = e21 - np.roll(e21, 5)
+    cond = (sgn * (c - e21) > 0) & (sgn * (e8 - e21) > 0) & (sgn * slope > 0) & (atr > 0)
+    cond[:60] = False
+    idx = np.nonzero(cond[: len(c) - bars - 1])[0][-max_signals:]
+    if len(idx) < 30:
+        return {"n": int(len(idx))}
+    risk_atr = plan["risk_points"] / plan["atr"]
+    entry, risk = o[idx + 1], risk_atr * atr[idx]
+    H, L = sliding_window_view(h[1:], bars)[idx], sliding_window_view(l[1:], bars)[idx]
+    fav, adv = (H, L) if sgn > 0 else (-L, -H)  # favourable / adverse extremes, in long terms
+    e, r = (sgn * entry)[:, None], risk[:, None]
+
+    def first(mask):
+        return np.where(mask.any(1), mask.argmax(1), bars)
+
+    t_stop = first(adv <= e - r)
+    t1, t2 = first(fav >= e + plan["rr_tp1"] * r), first(fav >= e + plan["rr_tp2"] * r)
+    hit1, hit2, stopped = t1 < t_stop, t2 < t_stop, (t_stop < bars) & ~(t1 < t_stop)
+    end_r = sgn * (c[idx + bars] - entry) / risk
+    result = np.where(hit1, plan["rr_tp1"], np.where(stopped, -1.0, np.clip(end_r, -1, plan["rr_tp1"])))
+    return {"n": int(len(idx)), "p_tp1": round(float(hit1.mean()) * 100, 1), "p_tp2": round(float(hit2.mean()) * 100, 1),
+            "p_stop": round(float(stopped.mean()) * 100, 1), "p_profit": round(float((result > 0).mean()) * 100, 1),
+            "exp_r": round(float(result.mean()), 2)}
+
+
+def odds_notes(odds: dict, pros: list, cons: list) -> None:
+    if odds.get("n", 0) < 30:
+        cons.append("Not enough similar past setups on this chart to estimate the odds")
+        return
+    if odds["exp_r"] > 0.15:
+        pros.append(f"History favours it: past setups like this averaged {odds['exp_r']:+.2f}R")
+    elif odds["exp_r"] < 0:
+        cons.append(f"Past setups like this lost on average ({odds['exp_r']:+.2f}R): negative edge")
+
+
+_HIST_TF = {"5m": ("60d", "5m"), "15m": ("60d", "15m"), "1H": ("730d", "1h"), "1D": ("max", "1d")}
+
+
+def _trade_history(symbol: str, tf: str, fallback: list) -> pd.DataFrame:
+    """Longer history than the trade pack keeps, for the odds. Levels don't matter (odds are in
+    ATR / R terms), so the raw futures or cash feed is fine."""
+    try:
+        spec = resolve(symbol)
+        period, interval = _HIST_TF[tf]
+        for feed in [x for x in (spec.get("fut"), spec["cash"]) if x]:
+            df = YahooProvider(feed).prices(period, interval)
+            if df is not None and len(df) > 200:
+                return df.iloc[-2600:] if tf == "1D" else df
+    except Exception:
+        pass
+    return _frame(fallback)
 
 
 # ---------------------------------------------------------------- Trade
@@ -209,6 +288,8 @@ def trade_card(p: dict, horizon: str) -> dict:
     if age > 20 and cfg["intraday"]:
         s -= 5
         cons.append(f"Market closed or feed delayed ({age:.0f} min old): re-check at the open")
+    odds = hit_odds(_trade_history(p["symbol"], exec_tf, p["series"][exec_tf]), plan, cfg["bars"])
+    odds_notes(odds, pros, cons)
     score = _clamp(s)
     direction = ("LONG" if sgn > 0 else "SHORT") if ready else "WAIT"
     return {
@@ -218,6 +299,7 @@ def trade_card(p: dict, horizon: str) -> dict:
         "trend_label": f"{names}: {word if abs(trend) >= 2 else 'neutral'} ({trend:+.1f})",
         "vwap": vwap if cfg["intraday"] else None, "plan": plan, "tf": exec_tf,
         "series": p["series"][exec_tf][-110:], "score": score, "grade": grade(score), "pros": pros, "cons": cons,
+        "odds": odds,
     }
 
 
@@ -282,7 +364,7 @@ def _invest_base(ticker: str, need_hourly: bool) -> dict:
         sector = (y.info() or {}).get("sector")
     except Exception:
         pass
-    base = {"df": df, "wk": wk, "mo": mo, "h1": h1, "price": price, "sector": sector,
+    base = {"df": df, "px": px, "wk": wk, "mo": mo, "h1": h1, "price": price, "sector": sector,
             "fund": _fundamentals(ticker, price) if sector not in FINANCIAL_SECTORS else
             {"available": False, "note": "Bank/insurer: O'Glove and ROIC checks don't apply"}}
     _BASE[ticker] = (time.time(), base)
@@ -436,6 +518,9 @@ def _score_invest(h: str, base: dict, t: dict) -> dict:
         pattern = "V6"
         pros.append(f"Matches the backtested V6 breakout: {BACKTEST_60D['V6']}% of past cases were up 60 days "
                     f"later (vs {BACKTEST_60D['baseline']}% for any day)")
+    hist = {"1H": base.get("h1"), "1D": base["px"].iloc[-2600:], "1W": base["wk"].iloc[-1100:]}[cfg["exec"]]
+    odds = hit_odds(hist, plan, cfg["bars"])
+    odds_notes(odds, pros, cons)
     tech_score = _clamp(s)
 
     # ---- Phase 1: fundamentals, weighted by holding period ----
@@ -457,6 +542,7 @@ def _score_invest(h: str, base: dict, t: dict) -> dict:
         score = min(score, 45)
     return {"horizon": h, "hold": cfg["hold"], "side": side, "plan": plan, "score": score, "grade": grade(score),
             "verdict": verdict, "condition": condition, "ready": ready, "pros": pros, "cons": cons, "pattern": pattern,
+            "odds": odds,
             "trend_label": f"{names}: {word if abs(trend) >= 2 else 'neutral'} ({trend:+.1f})", "tf": cfg["exec"]}
 
 
@@ -473,11 +559,17 @@ def invest_card(ticker: str, horizon: str) -> dict:
         "rvol": round(t["rvol"], 2),
         "direction": {"Definitive Buy": "BUY", "Conditional Buy": "BUY?", "Sell": "SELL", "Avoid": "AVOID"}[main["verdict"]],
         **main,
-        "terms": {h: {"verdict": v["verdict"], "score": v["score"]} for h, v in terms.items()},
+        "terms": {h: {"verdict": v["verdict"], "score": v["score"], "p_profit": v["odds"].get("p_profit")} for h, v in terms.items()},
         "fundamentals": {k: fund.get(k) for k in ("available", "oglove", "roic", "fcf_to_ni_3y", "peg", "note")},
         "series": _series_out(exec_df, 110 if main["tf"] == "1H" else 120 if main["tf"] == "1D" else 160),
     }
 
 
 def rank(cards: list) -> list:
-    return sorted(cards, key=lambda c: (-c["score"], -int(bool(c.get("ready")))))
+    """Most likely to be profitable first: chance of a profit from similar past setups, then the
+    average result. Setups the framework says to Avoid, or with too little history, go last."""
+    def key(c):
+        o = c.get("odds") or {}
+        known = o.get("n", 0) >= 30
+        return (c.get("verdict") == "Avoid", not known, -(o.get("p_profit") or 0), -(o.get("exp_r") or -9), -c["score"])
+    return sorted(cards, key=key)

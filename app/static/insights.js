@@ -347,6 +347,15 @@ const METRICS = {
     what: "The next level at least 2.5R away (or 3R if none). For the runner after TP1, with the stop at breakeven.",
     rate(p) { const pl = p.plan; if (!pl) return NA; return { level: "good", value: `${pl.tp2} (${pl.rr_tp2}R)`, here: "Trail the runner behind 15-minute swing points, or exit at this level.", long: "", short: "" }; },
   },
+  podds: {
+    title: "Chance of profit",
+    what: "How often this exact plan made money on this market before. Every past time the trend was set up the same way (price, 8-EMA and rising/falling 21-EMA lined up on the same side), the same stop and targets, in ATR terms, were tested from the next bar's open over your holding time. Profit = TP1 hit before the stop, or in profit when the time ran out.",
+    rate(c) { const o = c.odds; if (!o || !(o.n >= 30)) return NA;
+      const level = o.p_profit >= 55 && o.exp_r > 0 ? "good" : o.p_profit >= 45 && o.exp_r >= 0 ? "ok" : "bad";
+      return { level, value: `${Math.round(o.p_profit)}% profitable · average ${o.exp_r > 0 ? "+" : ""}${o.exp_r}R`,
+        here: `From ${o.n.toLocaleString()} similar past setups: ${o.p_tp1}% hit TP1, ${o.p_tp2}% reached TP2, ${o.p_stop}% were stopped out. The average result matters as much as the hit rate: a 40% chance with 2R wins can still pay, and a 60% chance with a negative average can't.`,
+        long: "History, not a promise: news, gaps, spreads and slippage aren't in it, and a pullback entry may not fill.", short: "" }; },
+  },
   tsize: {
     title: "Position size",
     what: "Money at risk ÷ stop distance = the quantity to trade. On a Trading 212 CFD, quantity × price move ≈ your profit or loss, so this keeps a stop-out to exactly the amount you chose to risk. FX is shown per pip (0.0001; 0.01 for JPY pairs).",
@@ -393,7 +402,9 @@ const Tip = (() => {
   }
   function show(target) {
     const id = target.dataset.m, m = METRICS[id];
-    const pack = state.mode === "trade" ? state.tpack : state.pack;  // `state` is app.js's global
+    // Scan cards rate their own result; elsewhere the loaded pack (`state` is app.js's global)
+    const pack = target.dataset.i !== undefined && typeof scan !== "undefined" ? scan.cards[+target.dataset.i]
+      : state.mode === "trade" ? state.tpack : state.pack;
     if (!m || !pack) return;
     const r = m.rate(pack, target);
     const t = ensure();

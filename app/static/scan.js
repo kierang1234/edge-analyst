@@ -117,6 +117,22 @@ async function runScan() {
 }
 
 function scoreClass(s) { return s >= 70 ? "good" : s >= 55 ? "ok" : s >= 40 ? "meh" : "bad"; }
+function oddsClass(p) { return p >= 60 ? "good" : p >= 50 ? "ok" : p >= 40 ? "meh" : "bad"; }
+function oddsRating(p) { return p >= 65 ? "High" : p >= 55 ? "Good" : p >= 45 ? "Fair" : "Low"; }
+
+// "Chance of profit" badge and the odds line, from similar past setups on the same chart
+function oddsHtml(o, i) {
+  if (!o || !(o.n >= 30)) return { badge: "", line: `<p class="odds small muted">Odds: not enough similar past setups on this chart to estimate.</p>` };
+  const r = o.exp_r;
+  return {
+    badge: `<div class="score ${oddsClass(o.p_profit)} metric" data-m="podds" data-i="${i}" tabindex="0" title="Chance of profit"><b>${Math.round(o.p_profit)}%</b><span>${oddsRating(o.p_profit)}</span></div>`,
+    line: `<div class="odds">
+      <span><b class="up">${num(o.p_tp1, 0)}%</b> hit TP1</span><span><b class="up">${num(o.p_tp2, 0)}%</b> hit TP2</span>
+      <span><b class="down">${num(o.p_stop, 0)}%</b> stopped</span>
+      <span><b class="${r > 0 ? "up" : r < 0 ? "down" : ""}">${r > 0 ? "+" : ""}${num(r, 2)}R</b> average</span>
+      <span class="small muted">from ${o.n.toLocaleString()} similar past setups</span></div>`,
+  };
+}
 
 function renderScan({ mode, cards, failed, label }) {
   const list = $("#scanList");
@@ -137,10 +153,13 @@ function renderScan({ mode, cards, failed, label }) {
   }, { rootMargin: "200px" });
   list.querySelectorAll(".scan-chart").forEach((el) => scan.observer.observe(el));
   const miss = failed?.length ? ` Couldn't load: ${failed.map((f) => f.symbol).join(", ")}.` : "";
-  $("#scanFoot").textContent = `Ranked for a ${label} hold. The score (0-100) ranks how many factors line up. It is not a probability or a guarantee: ` +
-    (mode === "trade" ? "the levels are mechanical and not backtested. CFDs are leveraged and most retail CFD accounts lose money."
-      : "only the V6 breakout pattern has backtest results behind it, and Phase 2 (moat, management) isn't scored. Check the full analysis before buying.") +
-    " Not financial advice." + miss;
+  $("#scanFoot").textContent = `Ranked for a ${label} hold, most likely to be profitable first` +
+    (mode === "invest" ? " (anything the framework rates Avoid goes last)" : "") +
+    ". The odds come from this market's own history: every past time its trend was set up the same way, the same stop and targets " +
+    "(in ATR terms) were tested from the next bar's open over the same holding time. A bar touching both the stop and a target counts as " +
+    "stopped. Not hit in time: closed at the end. It's the past, not a promise: news, gaps and spreads change results, and a pullback " +
+    "entry may never fill. " + (mode === "trade" ? "CFDs are leveraged and most retail CFD accounts lose money. " :
+      "Phase 2 (moat, management) isn't scored. ") + "Not financial advice." + miss;
 }
 
 function scanCard(c, i, mode) {
@@ -156,8 +175,9 @@ function scanCard(c, i, mode) {
   const cons = (c.cons || []).map((t) => `<li class="con">${esc(t)}</li>`).join("");
   const riskTxt = mode === "trade" ? (p.risk_points ? ` · risk ${fmtPx(p.risk_points, ref)}` : "") : (isNum(p.risk_pct) ? ` · ${num(p.risk_pct, 1)}% risk` : "");
   const terms = c.terms ? `<div class="terms">${Object.entries(c.terms).map(([k, v]) =>
-    `<span class="term"><span class="small muted">${TERM_NAME[k]}</span><b class="v-${VERDICT_CLASS[v.verdict] || "WAIT"}">${esc(v.verdict)}</b></span>`).join("")}</div>` : "";
+    `<span class="term"><span class="small muted">${TERM_NAME[k]}</span><b class="v-${VERDICT_CLASS[v.verdict] || "WAIT"}">${esc(v.verdict)}</b>${isNum(v.p_profit) ? `<span class="small muted">${Math.round(v.p_profit)}% profit odds</span>` : ""}</span>`).join("")}</div>` : "";
   const sideWord = p.side === "short" ? "Short / sell" : "Buy";
+  const odds = oddsHtml(c.odds, i);
   return `<article class="card scan-card">
     <div class="scan-top">
       <div class="rank">#${i + 1}</div>
@@ -165,10 +185,11 @@ function scanCard(c, i, mode) {
         <div class="q-name">${esc(c.symbol)} <span class="mono scan-px">${fx(c.price)}</span></div>
         <div class="q-sub small">${sub}</div>
       </div>
-      <div class="score ${scoreClass(c.score)}" title="Setup score out of 100"><b>${c.score}</b><span>${esc(c.grade)}</span></div>
+      ${odds.badge || `<div class="score ${scoreClass(c.score)}" title="Setup score out of 100"><b>${c.score}</b><span>${esc(c.grade)}</span></div>`}
     </div>
+    ${odds.line}
     <div class="scan-dir"><span class="dir ${vcls}">${esc(c.verdict)}</span>${c.pattern ? `<span class="pill bull">${esc(c.pattern)} breakout</span>` : ""}
-      <span class="small muted">Hold: ${esc(c.hold)}</span></div>
+      <span class="small muted">Hold: ${esc(c.hold)} · setup score ${c.score}/100</span></div>
     ${c.condition ? `<p class="why small">${esc(c.condition)}.</p>` : ""}
     ${terms}
     <ul class="reasons">${pros}${cons}</ul>
@@ -213,9 +234,11 @@ function openFromScan(sym) {
 
 function scanSummaryLine(c) {
   const p = c.plan || {};
+  const o = c.odds || {};
+  const odds = o.n >= 30 ? ` Historical odds for this plan on this chart (${o.n} similar past setups): ${o.p_profit}% ended in profit, ${o.p_tp1}% hit TP1, ${o.p_tp2}% TP2, ${o.p_stop}% stopped, average ${o.exp_r}R.` : "";
   const terms = c.terms ? ` Framework verdicts: ${Object.entries(c.terms).map(([k, v]) => `${TERM_NAME[k]} ${v.verdict}`).join(", ")}.` : "";
   return `${c.symbol} (score ${c.score}/100, ${c.verdict}${c.condition ? `: ${c.condition}` : ""}). Plan: ${p.side} entry ${p.entry} (${p.entry_note}), ` +
-    `stop ${p.stop}, TP1 ${p.tp1} (${p.rr_tp1}R), TP2 ${p.tp2} (${p.rr_tp2}R).${terms} ` +
+    `stop ${p.stop}, TP1 ${p.tp1} (${p.rr_tp1}R), TP2 ${p.tp2} (${p.rr_tp2}R).${odds}${terms} ` +
     `For: ${(c.pros || []).join("; ") || "none"}. Against: ${(c.cons || []).join("; ") || "none"}.`;
 }
 

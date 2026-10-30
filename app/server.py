@@ -28,6 +28,15 @@ app.middleware("http")(guard)  # password lock when .access-password / QS_PASSWO
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
+@app.middleware("http")
+async def revalidate_static(request: Request, call_next):
+    """Without Cache-Control, browsers reuse old JS/CSS after a deploy. no-cache = always check the ETag (cheap 304s)."""
+    resp = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/") or request.url.path == "/sw.js":
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 @app.get("/login")
 def login_form(next: str = "/"):
     return login_page(next_url=next)
@@ -38,9 +47,26 @@ async def login(request: Request):
     return await do_login(request)
 
 
+def _versioned_index() -> str:
+    """index.html with ?v=<content hash> on our JS/CSS, so a deploy can't leave browsers on old files."""
+    import hashlib
+    import re
+    html = (STATIC / "index.html").read_text()
+
+    def tag(m):
+        f = STATIC / m.group(1)
+        v = hashlib.md5(f.read_bytes()).hexdigest()[:10] if f.exists() else "0"
+        return f'/static/{m.group(1)}?v={v}"'
+    return re.sub(r'/static/([\w.-]+\.(?:js|css))"', tag, html)
+
+
+_INDEX = _versioned_index()
+
+
 @app.get("/")
 def index():
-    return FileResponse(STATIC / "index.html")
+    from fastapi.responses import HTMLResponse
+    return HTMLResponse(_INDEX, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/manifest.webmanifest")

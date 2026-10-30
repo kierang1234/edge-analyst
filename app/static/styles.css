@@ -329,3 +329,6 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .term { background: var(--surface-2); border-radius: 10px; padding: 6px 8px; display: grid; gap: 2px; font-size: 13px; }
 .v-LONG { color: var(--bull); } .v-COND { color: var(--neutral); } .v-SHORT { color: var(--bear); } .v-AVOID, .v-WAIT { color: var(--muted); }
 .scan-plan .lvl .sub { font-size: 12px; color: var(--muted); }
+.odds { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; font-size: 13px; padding: 8px 10px; background: var(--surface-2); border-radius: 10px; }
+.odds b { font-family: "JetBrains Mono", monospace; }
+.term .small { font-size: 11px; }
