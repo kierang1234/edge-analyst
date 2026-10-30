@@ -49,6 +49,7 @@ window.fetch = async (...args) => {
 async function init() {
   initTrade();
   initScan();
+  initOrderFlow();
   document.querySelectorAll(".mode button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
   try {
     const s = await (await fetch("/api/status")).json();
@@ -365,6 +366,7 @@ function renderPack(p) {
   $("#empty").hidden = true;
   if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
   $("#dash").hidden = false;
+  loadOrderFlow("invest", p.ticker);
   const q = p.quote || {};
   $("#qName").textContent = p.name && p.name !== p.ticker ? `${p.ticker} · ${p.name}` : p.ticker;
   $("#qSub").textContent = [p.sector, p.industry, q.market_cap ? `Mkt cap ${money(q.market_cap)}` : null].filter(Boolean).join(" · ");

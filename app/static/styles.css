@@ -332,3 +332,33 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .odds { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; font-size: 13px; padding: 8px 10px; background: var(--surface-2); border-radius: 10px; }
 .odds b { font-family: "JetBrains Mono", monospace; }
 .term .small { font-size: 11px; }
+
+/* ---------- order flow ---------- */
+.of-stats { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 10px; }
+.of-split { flex: 1 1 200px; min-width: 160px; }
+.of-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--surface-2); }
+.of-bar .b { background: var(--bull); } .of-bar .s { background: var(--bear); }
+.of-split-l { display: flex; justify-content: space-between; margin-top: 4px; font-weight: 600; }
+.kv-mini { display: grid; gap: 2px; }
+.kv-mini b { font-size: 15px; }
+.of-wrap { display: grid; grid-template-columns: 1fr 150px; gap: 10px; }
+.of-chart { height: 380px; min-width: 0; }
+.of-profile { display: flex; flex-direction: column; justify-content: stretch; height: 380px; font-size: 10px; }
+.of-prof-h { margin-bottom: 4px; }
+.of-profile .pr { flex: 1; display: flex; align-items: center; position: relative; min-height: 4px; border-radius: 2px; }
+.of-profile .pr.va { background: color-mix(in srgb, var(--neutral) 10%, transparent); }
+.of-profile .pr i { height: 70%; display: block; }
+.of-profile .pr .b { background: color-mix(in srgb, var(--bull) 75%, transparent); border-radius: 2px 0 0 2px; }
+.of-profile .pr .s { background: color-mix(in srgb, var(--bear) 75%, transparent); border-radius: 0 2px 2px 0; }
+.of-profile .pr.poc { outline: 2px solid var(--accent); outline-offset: -1px; }
+.of-profile .pl { position: absolute; right: 2px; color: var(--muted); font-size: 10px; background: var(--surface); padding: 0 2px; border-radius: 3px; }
+.of-reads { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 5px; font-size: 14px; }
+.of-reads li { display: flex; gap: 8px; align-items: baseline; }
+.of-reads i { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
+.lof-b::before { background: var(--bull); } .lof-s::before { background: var(--bear); } .lof-c::before { background: var(--e21); }
+.lof-poc::before { background: var(--accent); } .lof-va::before { background: var(--neutral); }
+@media (max-width: 620px) {
+  .of-wrap { grid-template-columns: 1fr; }
+  .of-chart { height: 320px; }
+  .of-profile { height: 220px; }
+}

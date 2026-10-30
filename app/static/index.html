@@ -90,6 +90,14 @@
       <div class="legend"><span class="l8">8 EMA</span><span class="l21">21 EMA</span><span class="l50">50 EMA</span></div>
     </div>
 
+    <div class="card of-card" data-of="invest">
+      <div class="card-h">
+        <h2>Order flow</h2>
+        <div class="tabs" role="tablist"><button data-r="today" class="on" role="tab">Today</button><button data-r="5d" role="tab">5 days</button></div>
+      </div>
+      <div class="of-body"><p class="muted small">Loading order flow...</p></div>
+    </div>
+
     <div class="grid2">
       <div class="card">
         <div class="card-h"><h2>Trade levels</h2><span class="muted small">mechanical</span></div>
@@ -181,6 +189,14 @@
       </div>
       <div id="tchart" class="chart"></div>
       <div class="legend" id="tLegend"><span class="l8">8 EMA</span><span class="l21">21 EMA</span><span class="lvw">VWAP</span><span class="lplan">Entry / stop / targets</span></div>
+    </div>
+
+    <div class="card of-card" data-of="trade">
+      <div class="card-h">
+        <h2>Order flow</h2>
+        <div class="tabs" role="tablist"><button data-r="today" class="on" role="tab">Today</button><button data-r="5d" role="tab">5 days</button></div>
+      </div>
+      <div class="of-body"><p class="muted small">Loading order flow...</p></div>
     </div>
 
     <div class="grid2">
@@ -302,6 +318,7 @@
 <script src="/static/trade.js"></script>
 <script src="/static/ocr.js"></script>
 <script src="/static/scan.js"></script>
+<script src="/static/orderflow.js"></script>
 <script src="/static/aiproviders.js"></script>
 <script src="/static/app.js"></script>
 </body>

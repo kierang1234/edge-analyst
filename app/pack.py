@@ -196,3 +196,19 @@ def run_scan(mode: str, horizon: str, tickers: list | None = None, progress=None
     _SCANS[key] = (time.time(), cards, failed)
     _trim(_SCANS, 10)
     return cards, failed
+
+
+_FLOWS: dict = {}  # (mode, symbol, range, price) -> (built_at, data)
+
+
+def build_order_flow(symbol: str, mode: str, rng: str, price: float | None, max_age_s: int = 60) -> dict:
+    from quantscreen.orderflow import order_flow
+    sym = symbol.strip().upper() if mode == "trade" else clean_ticker(symbol)
+    key = (mode, sym, rng, round(price, 6) if price else None)
+    hit = _FLOWS.get(key)
+    if hit and time.time() - hit[0] < max_age_s:
+        return hit[1]
+    data = jsonable(order_flow(sym, mode, rng, price))
+    _FLOWS[key] = (time.time(), data)
+    _trim(_FLOWS, 30)
+    return data

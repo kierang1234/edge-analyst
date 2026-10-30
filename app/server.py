@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from .auth import do_login, guard, login_page  # noqa: E402
 from .limits import rate_limit  # noqa: E402
 from .ai import MODEL, ai_available, chat_stream, new_session, update_session  # noqa: E402
-from .pack import build_pack, build_trade, clean_ticker, run_scan  # noqa: E402
+from .pack import build_order_flow, build_pack, build_trade, clean_ticker, run_scan  # noqa: E402
 from quantscreen.instruments import QUICK_MARKETS  # noqa: E402
 
 STATIC = Path(__file__).parent / "static"
@@ -199,6 +199,18 @@ def scan(mode: str = "trade", horizon: str = "", tickers: str = ""):
 
     return StreamingResponse(lines(), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.get("/api/orderflow")
+def orderflow(symbol: str, mode: str = "invest", range: str = "today", price: Optional[float] = None):
+    """Estimated buy/sell flow, cumulative delta and volume profile. price: align the levels to
+    the price the dashboard shows (cash index, or the user's broker price)."""
+    try:
+        return build_order_flow(symbol, "trade" if mode == "trade" else "invest", range, price if price and price > 0 else None)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(502, f"Order flow unavailable for {symbol}: {e}")
 
 
 @app.get("/api/markets")

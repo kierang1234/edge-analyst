@@ -34,6 +34,10 @@ export ANTHROPIC_API_KEY=sk-ant-...      # enables AI verdicts, chart reading an
 - **Odds and ranking:** each result shows its chance of profit, how often it hit TP1 / TP2 / the stop, and the average result in R, from that market's own history: every past bar where the trend was set up the same way, the same stop and targets (in ATR terms) tested from the next bar's open over the same holding time (a bar touching both stop and target counts as stopped). Results are ranked by chance of profit, then average R; anything the framework rates Avoid goes last. Stops and targets are sized to the holding time (stop within 0.6x, TP1 about 1.2x the typical move over the hold) so targets are reachable.
 - The setup score ranks how much lines up. Only the V6 breakout pattern has backtest numbers (63.5% up after 60 days vs 62.4% for any day). Results are cached for 3 minutes.
 
+**Order flow** (a card on every stock and market): estimated buy vs sell volume, net and latest delta, candles with per-bar delta and cumulative delta, a volume profile with the POC and 70% value area, large prints (5x a normal bar), and a plain-English read (who's in control, divergences, price vs value area). Today (1-minute bars, merged to keep under 400 points) or 5 days (5-minute).
+- Volume comes from the futures for indices, gold and oil, from CME currency futures for FX (EURUSD -> 6E; USD-first pairs inverted), and from the exchange for stocks and crypto. DAX and FTSE have no volume on the feed, so price activity stands in for it (labelled).
+- Each bar's volume is split into buyers and sellers by where it closed in its range. That's an estimate, not the tape or the order book.
+
 **On your phone:** open the `--lan` link, then use Share → Add to Home Screen (iPhone) or the menu's Install app option (Android). It opens full-screen like an app.
 
 **AI options** (the **AI** button at the top):

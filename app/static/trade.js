@@ -85,6 +85,7 @@ function renderTrade(p, { keepChart = false } = {}) {
   $("#dash").hidden = true;
   if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
   $("#tdash").hidden = false;
+  loadOrderFlow("trade", p.symbol, p.price);
   $("#tName").textContent = `${p.symbol} · ${p.name}`;
   $("#tSub").textContent = `${p.kind} · data: ${p.feed}`;
   $("#tPrice").textContent = fmtPx(p.price);
