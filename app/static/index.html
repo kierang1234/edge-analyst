@@ -69,6 +69,18 @@
       <div class="handoff" data-handoff></div>
     </div>
 
+
+    <div class="card live-card" data-live="invest">
+      <div class="card-h"><h2>Live status</h2><span class="live-age small"></span></div>
+      <div class="live-call"></div>
+      <div class="live-conf"></div>
+      <ul class="of-reads live-why"></ul>
+      <div class="sub-h">Live buy / sell flow</div>
+      <div class="live-flow"></div>
+      <details class="live-log"><summary>Status changes</summary><ol></ol></details>
+      <p class="muted small">Updates every 20 seconds while this page is open. Flow is estimated from 1-minute bars. A status is a rule-based read of the plan, not advice.</p>
+    </div>
+
     <p class="key small"><span><i class="dot-good"></i>Supportive</span><span><i class="dot-ok"></i>Mixed</span><span><i class="dot-bad"></i>Warning</span>
       <span class="key-hint">Hover, or press and hold on a phone, any metric to see what it means.</span></p>
 
@@ -88,6 +100,9 @@
       </div>
       <div id="chart" class="chart"></div>
       <div class="legend"><span class="l8">8 EMA</span><span class="l21">21 EMA</span><span class="l50">50 EMA</span></div>
+      <div class="smc-toggles small" data-smc-toggles></div>
+      <div class="sub-h">Smart money on this chart</div>
+      <ul class="of-reads" id="smcCtx"></ul>
     </div>
 
     <div class="card of-card" data-of="invest">
@@ -153,6 +168,18 @@
       </form>
     </div>
 
+
+    <div class="card live-card" data-live="trade">
+      <div class="card-h"><h2>Live status</h2><span class="live-age small"></span></div>
+      <div class="live-call"></div>
+      <div class="live-conf"></div>
+      <ul class="of-reads live-why"></ul>
+      <div class="sub-h">Live buy / sell flow</div>
+      <div class="live-flow"></div>
+      <details class="live-log"><summary>Status changes</summary><ol></ol></details>
+      <p class="muted small">Updates every 10 seconds while this page is open. Flow is estimated from 1-minute bars. A status is a rule-based read of the plan, not advice.</p>
+    </div>
+
     <p class="key small"><span><i class="dot-good"></i>Supportive</span><span><i class="dot-ok"></i>Mixed</span><span><i class="dot-bad"></i>Warning</span>
       <span class="key-hint">Hover, or press and hold on a phone, any number to see what it means.</span></p>
 
@@ -189,6 +216,9 @@
       </div>
       <div id="tchart" class="chart"></div>
       <div class="legend" id="tLegend"><span class="l8">8 EMA</span><span class="l21">21 EMA</span><span class="lvw">VWAP</span><span class="lplan">Entry / stop / targets</span></div>
+      <div class="smc-toggles small" data-smc-toggles></div>
+      <div class="sub-h">Smart money on this chart</div>
+      <ul class="of-reads" id="tSmcCtx"></ul>
     </div>
 
     <div class="card of-card" data-of="trade">
@@ -319,6 +349,8 @@
 <script src="/static/ocr.js"></script>
 <script src="/static/scan.js"></script>
 <script src="/static/orderflow.js"></script>
+<script src="/static/smc.js"></script>
+<script src="/static/live.js"></script>
 <script src="/static/aiproviders.js"></script>
 <script src="/static/app.js"></script>
 </body>

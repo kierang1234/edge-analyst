@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 
 LIMITS = {  # path prefix -> requests per minute
     "/api/chat": int(os.environ.get("QS_CHAT_PER_MIN", "8")),
+    "/api/live": int(os.environ.get("QS_LIVE_PER_MIN", "40")),  # its own bucket: the dashboards poll it
     "/api/": int(os.environ.get("QS_API_PER_MIN", "60")),
 }
 _hits: dict = defaultdict(deque)

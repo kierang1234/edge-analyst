@@ -49,6 +49,8 @@ window.fetch = async (...args) => {
 async function init() {
   initTrade();
   initScan();
+  initSmc();
+  initLive();
   initOrderFlow();
   document.querySelectorAll(".mode button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
   try {
@@ -167,6 +169,7 @@ function setMode(mode, { load = null, keepThread = false } = {}) {
     $("#tdash").hidden = true;
     $("#scanView").hidden = true;
     clearScanCharts();
+    stopLive();
     $("#empty").hidden = false;
     history.replaceState(null, "", mode === "trade" ? "?m=trade" : "/");
   }
@@ -299,7 +302,7 @@ async function sendChat(text, file) {
 
     const fd = new FormData();
     fd.append("session_id", state.sessionId);
-    fd.append("message", text);
+    fd.append("message", text + (typeof liveSummary === "function" ? liveSummary() : ""));  // what the screen shows right now
     if (img) fd.append("image", img, "chart.jpg");
     const headers = state.userKey ? { "X-Anthropic-Key": state.userKey } : {};
     const r = await fetch("/api/chat", { method: "POST", body: fd, headers });
@@ -367,6 +370,7 @@ function renderPack(p) {
   if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
   $("#dash").hidden = false;
   loadOrderFlow("invest", p.ticker);
+  startLive("invest", p.ticker);
   const q = p.quote || {};
   $("#qName").textContent = p.name && p.name !== p.ticker ? `${p.ticker} · ${p.name}` : p.ticker;
   $("#qSub").textContent = [p.sector, p.industry, q.market_cap ? `Mkt cap ${money(q.market_cap)}` : null].filter(Boolean).join(" · ");
@@ -414,10 +418,11 @@ function drawChart() {
     if (isNum(lv.t1)) lines.push({ price: lv.t1, color: cssVar("--bull"), title: "T1", style: 2 });
   }
   const n = { "1H": 120, "1D": 130, "1W": 120, "1M": 120 }[state.tf];
-  state.chart = candleChart(el, data, { intraday: state.tf === "1H", lines, visible: n });
+  state.chart = candleChart(el, data, { intraday: state.tf === "1H", lines, visible: n, smc: true });
+  renderSmcContext("#smcCtx", state.chart?._zones, state.pack?.quote?.price ?? data[data.length - 1]?.c);
 }
 
-function candleChart(el, data, { intraday = false, lines = [], ema50 = true, visible = 130, fit = null } = {}) {
+function candleChart(el, data, { intraday = false, lines = [], ema50 = true, visible = 130, fit = null, smc = false } = {}) {
   if (!data.length || !window.LightweightCharts) { el.innerHTML = `<p class="muted">No chart data.</p>`; return null; }
   el.innerHTML = "";
   const text = cssVar("--muted"), grid = cssVar("--border");
@@ -445,6 +450,8 @@ function candleChart(el, data, { intraday = false, lines = [], ema50 = true, vis
     } });
   }
   candles.setData(data.map((d) => ({ time: d.t, open: d.o, high: d.h, low: d.l, close: d.c })));
+  chart._candles = candles;  // for live updates and smart-money overlays
+  chart._last = { ...data[data.length - 1] };
   const line = (key, color) => {
     const s = chart.addLineSeries({ color, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     s.setData(data.map((d) => ({ time: d.t, value: d[key] })));
@@ -460,7 +467,17 @@ function candleChart(el, data, { intraday = false, lines = [], ema50 = true, vis
   for (const l of lines) {
     if (isNum(l.price)) candles.createPriceLine({ price: l.price, color: l.color, lineWidth: 1, lineStyle: l.style ?? 2, title: l.title });
   }
-  chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, data.length - visible), to: data.length + 2 });
+  const frame = () => chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, data.length - visible), to: data.length + 2 });
+  frame();
+  // A chart created before its box has a real width (hidden tab, page still laying out) keeps a tiny
+  // bar spacing and shows a mostly empty chart: re-frame it when the width first settles
+  if (window.ResizeObserver) {
+    let w = el.clientWidth;
+    const ro = new ResizeObserver(() => { if (Math.abs(el.clientWidth - w) > 40) { w = el.clientWidth; frame(); } });
+    ro.observe(el);
+    setTimeout(() => ro.disconnect(), 4000);
+  }
+  if (smc) chart._zones = applySmc(chart, data.slice(-300));
   return chart;
 }
 
@@ -567,3 +584,12 @@ function renderFundamentals(f) {
 }
 
 init();
+
+// Smart-money read under a chart
+function renderSmcContext(sel, zones, price) {
+  const el = $(sel);
+  if (!el) return;
+  const items = isNum(price) ? smcContext(zones, price) : [];
+  el.innerHTML = items.length ? items.map((x) => `<li><i class="dot-${x.level}" aria-hidden="true"></i>${esc(x.text)}</li>`).join("")
+    : `<li class="muted">No active order blocks, gaps or liquidity pools near the price on this timeframe.</li>`;
+}

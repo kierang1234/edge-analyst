@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from .auth import do_login, guard, login_page  # noqa: E402
 from .limits import rate_limit  # noqa: E402
 from .ai import MODEL, ai_available, chat_stream, new_session, update_session  # noqa: E402
-from .pack import build_order_flow, build_pack, build_trade, clean_ticker, run_scan  # noqa: E402
+from .pack import build_live, build_order_flow, build_pack, build_trade, clean_ticker, run_scan  # noqa: E402
 from quantscreen.instruments import QUICK_MARKETS  # noqa: E402
 
 STATIC = Path(__file__).parent / "static"
@@ -199,6 +199,17 @@ def scan(mode: str = "trade", horizon: str = "", tickers: str = ""):
 
     return StreamingResponse(lines(), media_type="application/x-ndjson",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.get("/api/live")
+def live(symbol: str, mode: str = "invest", offset: Optional[float] = None):
+    """Latest 1-minute bars, price and buy/sell flow; the dashboards poll this every 10-20 s."""
+    try:
+        return build_live(symbol, "trade" if mode == "trade" else "invest", offset)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(502, f"Live data unavailable for {symbol}: {e}")
 
 
 @app.get("/api/orderflow")

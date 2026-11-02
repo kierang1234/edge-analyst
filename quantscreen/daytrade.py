@@ -285,6 +285,7 @@ def trade_pack(query: str, broker_price: float | None = None, offset: float | No
     return {
         "mode": "trade", "symbol": spec["symbol"], "name": spec["name"], "kind": spec["kind"],
         "tv_symbol": spec["tv"], "feed": feed_note, "price": _round(price, price), "price_source": src,
+        "basis": round(basis, 6) if src == fut else 0.0,
         "data_age_min": round(age, 1), "in_cash_session": in_rth, "broker_offset": _round(offset, price),
         "atr_15m": _round(atr15, price), "atr_daily": _round(atr_d, price),
         "day_range_vs_atr": round(day_range / atr_d, 2) if atr_d else None,

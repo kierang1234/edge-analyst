@@ -362,3 +362,27 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
   .of-chart { height: 320px; }
   .of-profile { height: 220px; }
 }
+
+/* ---------- live status ---------- */
+.live-card { border-left: 4px solid var(--accent); }
+.live-call { display: flex; gap: 12px; align-items: center; margin: 4px 0 10px; }
+.live-call .call { font-weight: 800; letter-spacing: .04em; padding: 8px 14px; border-radius: 10px; white-space: nowrap; font-size: 15px; background: var(--surface-2); color: var(--muted); }
+.call.BUYNOW, .call.BUY, .call.TAKEPROFIT { background: var(--bull-bg); color: var(--bull); }
+.call.SELLNOW, .call.SELLEXIT, .call.STOPHIT, .call.AVOID { background: var(--bear-bg); color: var(--bear); }
+.call.WAIT, .call.HOLD { background: var(--neutral-bg); color: var(--neutral); }
+.live-head { font-size: 15px; font-weight: 500; }
+.live-conf { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.live-conf .of-bar { flex: 1; height: 8px; }
+.live-conf .of-bar i { display: block; height: 100%; border-radius: 99px; }
+.live-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+.lf { display: grid; gap: 3px; background: var(--surface-2); border-radius: 10px; padding: 8px; }
+.lf-bar { position: relative; height: 8px; background: var(--surface); border-radius: 99px; overflow: hidden; }
+.lf-bar i { position: absolute; top: 0; height: 100%; }
+.lf-bar .b { background: var(--bull); } .lf-bar .s { background: var(--bear); }
+.live-log summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.live-log ol { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; font-size: 13px; max-height: 220px; overflow: auto; }
+.live-log li { display: flex; gap: 6px; align-items: baseline; }
+.live-log li i { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
+.smc-toggles { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 2px; }
+.smc-t { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; color: var(--muted); }
+@media (max-width: 520px) { .live-flow { grid-template-columns: repeat(2, 1fr); } .live-call { flex-direction: column; align-items: flex-start; } }

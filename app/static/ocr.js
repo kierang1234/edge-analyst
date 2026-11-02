@@ -135,7 +135,7 @@ function dataSummary() {
       `Bias: ${tf}. Higher-timeframe lean ${tp.bias?.htf_bias}, short-term ${tp.bias?.ltf_bias}.\n` +
       `Key levels: ${lv}.\n` +
       `Mechanical plan: ${tp.direction} (${tp.lean} lean): ${pl.side} ${pl.style}, entry ${pl.style === "breakout" ? pl.entry : pl.entry_zone?.join("-")}, stop ${pl.stop}, TP1 ${pl.tp1} (${pl.rr_tp1}R), TP2 ${pl.tp2} (${pl.rr_tp2}R).${alt}\n` +
-      (tp.notes?.length ? `Notes: ${tp.notes.join(" ")}\n` : "");
+      (tp.notes?.length ? `Notes: ${tp.notes.join(" ")}\n` : "") + liveSummary();
   }
   if (ip) {
     const b = ip.bias || {}, f = ip.fundamentals || {}, sn = f.safety_net || {}, og = f.oglove || {}, d = ip.technicals?.daily || {}, bm = ip.big_money || {}, lv = ip.levels || {};
@@ -145,7 +145,7 @@ function dataSummary() {
       `Momentum: RVOL ${d.rvol50}, above 8 EMA ${d.above_ema8}, above 20 EMA ${d.above_ema20}, ${d.pct_from_52w_high}% from 52w high, CMF ${d.cmf20}.\n` +
       `Fundamentals: ROIC ${sn.roic}, PEG ${sn.peg_yahoo ?? sn.peg_forward}, FCF/NI 3y ${og.fcf_to_ni_3y}, O'Glove ${og.verdict}${(og.flags || []).length ? ` (${og.flags.map((x) => x[1]).join(" ")})` : ""}.\n` +
       `Big money: ${(bm.summary || []).join(" ")}\n` +
-      `Mechanical levels: entry ${lv.entry}, stop ${lv.stop}, T1 ${lv.t1}, T2 ${lv.t2}.\n`;
+      `Mechanical levels: entry ${lv.entry}, stop ${lv.stop}, T1 ${lv.t1}, T2 ${lv.t2}.\n` + liveSummary();
   }
   return "";
 }

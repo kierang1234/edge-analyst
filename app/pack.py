@@ -113,6 +113,10 @@ def build_pack(ticker: str, max_age_s: int = 300) -> dict:
         },
         "built_at": datetime.now().isoformat(timespec="seconds"),
     }
+    try:
+        pack["odds"] = invest_odds(ticker, pack["levels"])
+    except Exception:
+        pack["odds"] = {"n": 0}
     pack = jsonable(pack)
     _PACKS[ticker] = (time.time(), pack)
     _trim(_PACKS)
@@ -147,6 +151,10 @@ def build_trade(query: str, broker_price: float | None = None, offset: float | N
     if hit and time.time() - hit[0] < max_age_s:
         return hit[1]
     pack = jsonable(trade_pack(query, broker_price, offset))
+    try:
+        pack["odds"] = jsonable(trade_odds(pack))
+    except Exception:
+        pack["odds"] = {"n": 0}
     _TRADES[key] = (time.time(), pack)
     _trim(_TRADES)
     return pack
@@ -201,7 +209,7 @@ def run_scan(mode: str, horizon: str, tickers: list | None = None, progress=None
 _FLOWS: dict = {}  # (mode, symbol, range, price) -> (built_at, data)
 
 
-def build_order_flow(symbol: str, mode: str, rng: str, price: float | None, max_age_s: int = 60) -> dict:
+def build_order_flow(symbol: str, mode: str, rng: str, price: float | None, max_age_s: int = 20) -> dict:
     from quantscreen.orderflow import order_flow
     sym = symbol.strip().upper() if mode == "trade" else clean_ticker(symbol)
     key = (mode, sym, rng, round(price, 6) if price else None)
@@ -212,3 +220,61 @@ def build_order_flow(symbol: str, mode: str, rng: str, price: float | None, max_
     _FLOWS[key] = (time.time(), data)
     _trim(_FLOWS, 30)
     return data
+
+
+def _with_atr(plan: dict, atr: float) -> dict:
+    return {**plan, "atr": atr}
+
+
+def trade_odds(pack: dict) -> dict:
+    """How the main trade plan did historically: same stop/targets in 15m-ATR terms, 4-hour window."""
+    from quantscreen.scan import _trade_history, hit_odds
+    pl = pack.get("plan") or {}
+    if not pl.get("risk_points") or not pack.get("atr_15m"):
+        return {"n": 0}
+    hist = _trade_history(pack["symbol"], "15m", pack["series"]["15m"])
+    return hit_odds(hist, _with_atr(pl, pack["atr_15m"]), 16)
+
+
+def invest_odds(ticker: str, levels: dict) -> dict:
+    """The invest levels (stop below 20-EMA / swing low, T1 2R) tested on daily history over 40 sessions."""
+    from quantscreen.scan import _atr, hit_odds
+    if not levels or not levels.get("stop") or not levels.get("entry") or levels["entry"] <= levels["stop"]:
+        return {"n": 0}
+    px = YahooProvider(ticker).prices("max").iloc[-2600:]
+    risk = levels["entry"] - levels["stop"]
+    plan = {"side": "long", "atr": _atr(px), "risk_points": risk, "rr_tp1": 2.0,
+            "rr_tp2": round((levels["t2"] - levels["entry"]) / risk, 2) if levels.get("t2") else 3.5}
+    return hit_odds(px, plan, 40)
+
+
+_LIVE_SPEC: dict = {}  # (mode, symbol, offset) -> (built_at, feeds)
+
+
+def build_live(symbol: str, mode: str, offset: float | None = None) -> dict:
+    """Fresh 1-minute price / volume / flow, on the same price basis as the dashboard."""
+    from quantscreen.live import bars_1m, live_tick, rvol_now
+    from quantscreen.orderflow import _feed
+    if mode == "invest":
+        t = clean_ticker(symbol)
+        out = live_tick(t)
+        try:
+            daily = YahooProvider(t).prices("1y")
+            today_v = float(bars_1m(t).pipe(lambda d: d[d.index.date == d.index[-1].date()])["Volume"].sum())
+            out["rvol_projected"] = rvol_now(daily, today_v)
+        except Exception:
+            out["rvol_projected"] = None
+        return jsonable(out)
+    key = (symbol.upper(), round(offset or 0, 6))
+    hit = _LIVE_SPEC.get(key)
+    if not hit or time.time() - hit[0] > 300:
+        pack = build_trade(symbol, None, offset, max_age_s=300)
+        hit = (time.time(), {"src": pack["price_source"], "shift": (pack.get("basis") or 0) + (pack.get("broker_offset") or 0),
+                             "symbol": pack["symbol"]})
+        _LIVE_SPEC[key] = hit
+        _trim(_LIVE_SPEC, 60)
+    spec = hit[1]
+    flow_feed, invert, _ = _feed(spec["symbol"], "trade")
+    out = live_tick(spec["src"], spec["shift"], flow_feed, invert)
+    out["symbol"] = spec["symbol"]
+    return jsonable(out)

@@ -86,6 +86,7 @@ function renderTrade(p, { keepChart = false } = {}) {
   if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
   $("#tdash").hidden = false;
   loadOrderFlow("trade", p.symbol, p.price);
+  startLive("trade", p.symbol);
   $("#tName").textContent = `${p.symbol} · ${p.name}`;
   $("#tSub").textContent = `${p.kind} · data: ${p.feed}`;
   $("#tPrice").textContent = fmtPx(p.price);
@@ -201,7 +202,8 @@ function drawTradeChart() {
     { price: pl.tp1, color: cssVar("--bull"), title: "TP1", style: 2 },
     { price: pl.tp2, color: cssVar("--bull"), title: "TP2", style: 2 },
   ];
-  state.tchart = candleChart(el, data, { intraday: state.ttf !== "1D", lines, ema50: false, visible: 160 });
+  state.tchart = candleChart(el, data, { intraday: state.ttf !== "1D", lines, ema50: false, visible: 160, smc: true });
+  renderSmcContext("#tSmcCtx", state.tchart?._zones, p.price);
 }
 
 let tvLoading = null;
