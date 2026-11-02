@@ -170,7 +170,9 @@ class YahooProvider:
             full = _cached(f"yf_px_{self.symbol}_max_1d", 0.25, lambda: load("max", "1d"))
             days = self._PERIOD_DAYS.get(period)
             return full if days is None else full[full.index >= full.index[-1] - pd.Timedelta(days=days)]
-        return _cached(f"yf_px_{self.symbol}_{period}_{interval}", 0.05, load)
+        # Short bars go stale fast: 1 minute for 1m-5m, 3 minutes otherwise
+        ttl = 1 / 60 if interval in ("1m", "2m", "5m") else 0.05
+        return _cached(f"yf_px_{self.symbol}_{period}_{interval}", ttl, load)
 
     def earnings_history(self) -> pd.DataFrame:
         """Columns: eps_estimate, eps_actual, surprise_pct; index = announce time."""

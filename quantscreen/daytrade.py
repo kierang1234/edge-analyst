@@ -24,7 +24,24 @@ def _prices(sym: str, period: str, interval: str) -> pd.DataFrame:
         return pd.DataFrame()
     df = df[["Open", "High", "Low", "Close", "Volume"]].copy()
     df.index = df.index.tz_convert(ET) if df.index.tz is not None else df.index.tz_localize(ET)
-    return df.dropna(subset=["Close"])
+    return _clean(df.dropna(subset=["Close"]))
+
+
+def _clean(df: pd.DataFrame) -> pd.DataFrame:
+    """Futures feeds sometimes print a bad tick (an open or wick far from the market). Cap anything
+    more than 8x the typical bar range away from the previous close / the bar's body."""
+    if len(df) < 20:
+        return df
+    lim = 8 * float((df["High"] - df["Low"]).median() or 0)
+    if lim <= 0:
+        return df
+    df = df.copy()
+    prev = df["Close"].shift().fillna(df["Open"])
+    df["Open"] = df["Open"].where((df["Open"] - prev).abs() <= lim, prev)
+    hi, lo = df[["Open", "Close"]].max(axis=1), df[["Open", "Close"]].min(axis=1)
+    df["High"] = np.minimum(df["High"], hi + lim)
+    df["Low"] = np.maximum(df["Low"], lo - lim)
+    return df
 
 
 def _basis(cash5: pd.DataFrame, fut5: pd.DataFrame) -> float:
@@ -225,10 +242,21 @@ def trade_pack(query: str, broker_price: float | None = None, offset: float | No
         l["dist_pct"] = round((l["price"] / price - 1) * 100, 3)
     levels.sort(key=lambda x: -x["price"])
 
+    # ---- charts for the bias and the plan ----
+    # Futures on Yahoo run ~10-15 min late. CFDs trade nearly 24 hours, so the trend keeps the 24-hour
+    # futures structure, but while the cash session is live and fresher, its newest 5m/15m bars are
+    # appended after the last futures bar so the charts and short-term trend match the live price.
+    use_cash = bool(fut) and in_rth and cash_age < feed_age - 2 and len(c5) > 10
+
+    def splice(f, c):
+        c = _shift(c, offset).assign(Volume=0)  # index "volume" isn't comparable with futures contracts
+        return pd.concat([f, c[c.index > f.index[-1]]]) if len(f) else c
+    b5, b15, b1h = (splice(i5, c5), splice(i15, c15), i1h) if use_cash else (i5, i15, i1h)
+
     # ---- 7-timeframe bias ----
     d_naive = daily.tz_localize(None) if daily.index.tz is not None else daily
     h4 = i1h.resample("4h", offset="2h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna()
-    frames = {"5m": i5.iloc[-400:], "15m": i15.iloc[-400:], "1H": i1h.iloc[-500:], "4H": h4.iloc[-300:],
+    frames = {"5m": b5.iloc[-400:], "15m": b15.iloc[-400:], "1H": b1h.iloc[-500:], "4H": h4.iloc[-300:],
               "Daily": d_naive.iloc[-500:], "Weekly": _resample(d_naive, "W-FRI").iloc[-300:],
               "Monthly": _resample(d_naive, "ME").iloc[-240:]}
     tfs = [score_frame(df, name) for name, df in frames.items()]
@@ -237,9 +265,9 @@ def trade_pack(query: str, broker_price: float | None = None, offset: float | No
     ltf = (sc.get("15m", 0) + sc.get("5m", 0)) / 2
 
     # ---- plan ----
-    e21_15 = float(i15["Close"].ewm(span=21, adjust=False).mean().iloc[-1])
-    swing_lo = float(i15["Low"].iloc[-12:].min())
-    swing_hi = float(i15["High"].iloc[-12:].max())
+    e21_15 = float(b15["Close"].ewm(span=21, adjust=False).mean().iloc[-1])
+    swing_lo = float(b15["Low"].iloc[-12:].min())
+    swing_hi = float(b15["High"].iloc[-12:].max())
     lv_prices = [{"price": l["price"]} for l in levels]
     res = min((l["price"] for l in levels if l["price"] > price + 0.2 * atr15), default=price + atr15)
     sup = max((l["price"] for l in levels if l["price"] < price - 0.2 * atr15), default=price - atr15)
@@ -293,7 +321,8 @@ def trade_pack(query: str, broker_price: float | None = None, offset: float | No
         "bias": {"timeframes": tfs, "htf_score": round(htf, 1), "htf_bias": _label(htf),
                  "ltf_score": round(ltf, 1), "ltf_bias": _label(ltf), "alignment": _alignment(sc)},
         "direction": direction, "lean": lean, "why": why, "plan": primary, "alt_plan": alt, "levels": levels, "notes": notes,
-        "series": {"5m": _series(i5, 400), "15m": _series(i15, 400), "1H": _series(i1h, 400),
+        "chart_feed": f"{fut} futures + latest {cash} cash bars" if use_cash else (f"{fut} futures" if fut else cash),
+        "series": {"5m": _series(b5, 400), "15m": _series(b15, 400), "1H": _series(b1h, 400),
                    "4H": _series(h4, 300), "1D": _series(daily, 300)},
         "built_at": now.isoformat(timespec="seconds"),
     }

@@ -120,8 +120,15 @@ function renderTrade(p, { keepChart = false } = {}) {
 
   // bias (map day-trade fields onto the shared renderer)
   renderBias({ overall_bias: p.bias.htf_bias, overall_score: p.bias.htf_score,
-    alignment: `Higher timeframes (1H/4H/Daily): ${p.bias.htf_bias} · short-term (5m/15m): ${p.bias.ltf_bias}. ${p.bias.alignment}.`,
+    alignment: `${p.bias.alignment}. Swing trend (1H/4H/Daily, sets the trade direction): ${p.bias.htf_bias}. ` +
+      `Intraday momentum (5m/15m, sets the timing): ${p.bias.ltf_bias}.` +
+      ((p.bias.htf_score <= -2 && p.bias.ltf_score >= 2) ? " Right now that's a bounce inside a down-move: shorts wait for it to fail; longs are counter-trend scalps." :
+       (p.bias.htf_score >= 2 && p.bias.ltf_score <= -2) ? " Right now that's a pullback inside an up-move: longs wait for it to turn back up." : "") +
+      (p.chart_feed ? ` Charts: ${p.chart_feed}.` : ""),
     timeframes: p.bias.timeframes }, { overall: "#tBiasOverall", align: "#tBiasAlign", grid: "#tBiasGrid" });
+  // Two views in the pill: the swing trend and today's momentum
+  const pill = $("#tBiasOverall");
+  pill.textContent = `Swing ${p.bias.htf_bias} · Intraday ${p.bias.ltf_bias}`;
 
   if (!keepChart) drawTradeChart();
   renderTradeLevels(p);
