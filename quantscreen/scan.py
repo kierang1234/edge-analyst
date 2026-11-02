@@ -255,9 +255,16 @@ def trade_card(p: dict, horizon: str) -> dict:
     s += agree / len(cfg["trend"]) * 15
     if agree == len(cfg["trend"]):
         pros.append(f"All of {names} line up {word}")
+    wk = sc.get("Weekly", 0) * sgn
+    if wk <= -2:
+        s -= 15
+        cons.append("Against the weekly trend: in testing these setups lost on average")
+    elif wk >= 2 and "Weekly" not in cfg["trend"]:
+        s += 5
+        pros.append("With the weekly trend (the reading that held up in testing)")
     vwap = p.get("vwap")
     on_side = (price - vwap) * sgn >= 0 if vwap else True
-    ready = abs(trend) >= 2 and mom * sgn > -2 and (on_side or not cfg["intraday"]) and not plan["stretched"]
+    ready = abs(trend) >= 2 and mom * sgn > -2 and (on_side or not cfg["intraday"]) and not plan["stretched"] and wk > -2
     if ready:
         s += 20
         pros.append(f"Entry ready: {('price ' + ('above' if sgn > 0 else 'below') + ' VWAP, ') if cfg['intraday'] else ''}"

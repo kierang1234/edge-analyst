@@ -5,7 +5,7 @@
 // confident. Changes in the call are logged with the time and flagged with a toast.
 // Relies on helpers and `state` from app.js / trade.js / smc.js / orderflow.js.
 
-const live = { mode: null, symbol: null, timer: null, busy: false, data: null, call: null, log: [], ticks: 0, vwapSide: null };
+const live = { mode: null, symbol: null, timer: null, busy: false, data: null, call: null, log: [], ticks: 0, vwapSide: null, entered: null };
 const LIVE_MS = { trade: 10000, invest: 20000 };
 const TF_SEC = { "5m": 300, "15m": 900, "1H": 3600 };
 
@@ -14,7 +14,7 @@ function liveCard() { return document.querySelector(`[data-live="${live.mode}"]`
 function startLive(mode, symbol) {
   if (live.mode === mode && live.symbol === symbol && live.timer) return;
   stopLive();
-  Object.assign(live, { mode, symbol, data: null, call: null, log: [], ticks: 0, vwapSide: null });
+  Object.assign(live, { mode, symbol, data: null, call: null, log: [], ticks: 0, vwapSide: null, entered: null });
   const card = liveCard();
   if (card) {
     card.querySelector(".live-log ol").innerHTML = "";
@@ -102,12 +102,22 @@ function liveStatusTrade(p, d) {
   let call, tone, head;
   const beyond = (x) => (px - x) * sgn > 0;
   const lastClosed = d.bars?.[d.bars.length - 2];
-  if ((px - pl.stop) * sgn <= 0) {
-    call = "STOP HIT"; tone = "bad"; head = `Through the stop at ${fp(pl.stop)}: the ${pl.side} setup has failed. Stand aside.`;
-  } else if (beyond(pl.tp2) || px === pl.tp2) {
-    call = "TAKE PROFIT"; tone = "good"; head = `TP2 ${fp(pl.tp2)} reached: close the runner or trail it tight.`;
-  } else if (beyond(pl.tp1) || px === pl.tp1) {
-    call = "TAKE PROFIT"; tone = "good"; head = `TP1 ${fp(pl.tp1)} hit: bank part and move the stop to breakeven (${fp(pl.entry)}).`;
+  // Stop / target states only mean something once the entry has actually triggered this session
+  const key = `${p.symbol}|${pl.side}|${pl.entry}`;
+  const entered = live.entered === key;
+  const triggerPassed = pl.style === "breakout" ? beyond(pl.entry) : true;
+  if ((px - pl.stop) * sgn <= 0 && (entered || pl.style !== "breakout")) {
+    call = entered ? "STOP HIT" : "SETUP FAILED"; tone = "bad";
+    head = entered ? `Through the stop at ${fp(pl.stop)}: the ${pl.side} trade is stopped out.`
+      : `Price went through ${fp(pl.stop)} before an entry: this ${pl.side} setup is off. Wait for a new plan.`;
+  } else if (triggerPassed && (beyond(pl.tp1) || px === pl.tp1)) {
+    if (entered) {
+      call = "TAKE PROFIT"; tone = "good";
+      head = beyond(pl.tp2) ? `TP2 ${fp(pl.tp2)} reached: close the runner or trail it tight.`
+        : `TP1 ${fp(pl.tp1)} hit: bank part and move the stop to breakeven (${fp(pl.entry)}).`;
+    } else {
+      call = "MISSED"; tone = "ok"; head = `Price already reached TP1 ${fp(pl.tp1)} without a proper entry: don't chase it. Wait for the next setup.`;
+    }
   } else if (pl.style === "breakout") {
     const confirmed = lastClosed && (lastClosed.c - pl.entry) * sgn > 0;
     const flowOk = !isNum(f5) || f5 * sgn > -5;
@@ -152,12 +162,23 @@ function liveStatusTrade(p, d) {
     why.push({ level: right ? "good" : "bad", text: `${right ? "On the right side of" : "Wrong side of"} VWAP ${fp(vwap)} for a ${pl.side}` });
   }
   if (Math.abs(p.bias?.htf_score || 0) >= 4 && (p.bias.htf_score > 0) === buy) { conf += 6; }
+  // The weekly trend was the one bias reading that held up in testing
+  const wk = (p.bias?.timeframes || []).find((f) => f.timeframe === "Weekly")?.score;
+  if (isNum(wk)) {
+    if (wk * sgn >= 2) { conf += 8; why.push({ level: "good", text: `With the weekly trend (${wk > 0 ? "+" : ""}${wk}): the bias reading that held up in testing` }); }
+    else if (wk * sgn <= -2) {
+      conf -= 15;
+      why.push({ level: "bad", text: `Against the weekly trend (${wk > 0 ? "+" : ""}${wk}): setups like this lost on average in testing` });
+      if (call === "BUY NOW" || call === "SELL NOW") { call = "WAIT"; tone = "ok"; head = `Trigger hit, but it's against the weekly trend: skip, or small size only. ${head}`; }
+    }
+  }
   const z = state.tchart?._zones;
   for (const x of smcContext(z, px).slice(0, 3)) {
     if (x.level === (buy ? "good" : "bad") && /order block|fair value gap/.test(x.text)) conf += 8;
     if (x.level === (buy ? "bad" : "good") && /Price is (at|filling)/.test(x.text)) conf -= 8;
     why.push(x);
   }
+  if (call === "BUY NOW" || call === "SELL NOW") live.entered = key;
   if (isNum(p.odds?.p_profit) && p.odds.n >= 30) why.push({ level: p.odds.exp_r > 0 ? "good" : "bad", text: `History of this plan here: ${Math.round(p.odds.p_profit)}% profitable, ${p.odds.p_tp1}% reached TP1, average ${p.odds.exp_r > 0 ? "+" : ""}${p.odds.exp_r}R (${p.odds.n} past setups)` });
   return { call, tone, head, why, conf: Math.max(0, Math.min(100, Math.round(conf))) };
 }

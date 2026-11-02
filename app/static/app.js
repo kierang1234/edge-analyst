@@ -392,7 +392,8 @@ function renderBias(b, ids = { overall: "#biasOverall", align: "#biasAlign", gri
   const o = $(ids.overall);
   o.textContent = b.overall_bias ? `${b.overall_bias} (${b.overall_score > 0 ? "+" : ""}${b.overall_score})` : "n/a";
   o.className = `pill metric ${biasClass(b.overall_bias)}`;
-  $(ids.align).textContent = b.alignment || b.error || "";
+  $(ids.align).textContent = (b.alignment || b.error || "") +
+    " Tested on 12 markets and 20 stocks: the weekly reading predicted the next 1-3 months modestly; 5m-4H readings did not predict direction on their own, so use them for timing.";
   $(ids.grid).innerHTML = (b.timeframes || []).map((f) => {
     if (f.error) return `<div class="tf"><div class="tf-name">${esc(f.timeframe)}</div><div class="muted small">${esc(f.error)}</div></div>`;
     const w = Math.min(50, (Math.abs(f.score) / 7) * 50);

@@ -42,6 +42,8 @@ export ANTHROPIC_API_KEY=sk-ant-...      # enables AI verdicts, chart reading an
 - Volume comes from the futures for indices, gold and oil, from CME currency futures for FX (EURUSD -> 6E; USD-first pairs inverted), and from the exchange for stocks and crypto. DAX and FTSE have no volume on the feed, so price activity stands in for it (labelled).
 - Each bar's volume is split into buyers and sellers by where it closed in its range. That's an estimate, not the tape or the order book.
 
+**Accuracy testing:** see [research/RESULTS.md](research/RESULTS.md). In short: the weekly trend is the only bias reading that predicted direction (modestly); 5m-4H readings didn't, so they're used for timing. LONG/SHORT calls now require the weekly trend not to be against the trade, which turned the short rule from 0.00R to +0.036R per trade in a 2-year test.
+
 **On your phone:** open the `--lan` link, then use Share → Add to Home Screen (iPhone) or the menu's Install app option (Android). It opens full-screen like an app.
 
 **AI options** (the **AI** button at the top):

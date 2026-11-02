@@ -131,7 +131,9 @@ def build_plan(price: float, side: str, levels: list, atr15: float, swing_lo: fl
     return {"side": side, "style": mode, "entry_zone": [_round(lo, price), _round(hi, price)],
             "entry": _round(entry, price), "stop": _round(stop, price), "tp1": _round(tp1, price),
             "tp2": _round(tp2, price), "risk_points": _round(risk, price),
-            "rr_tp1": round(abs(tp1 - entry) / risk, 2), "rr_tp2": round(abs(tp2 - entry) / risk, 2)}
+            # R:R from the rounded prices the user actually sees
+            "rr_tp1": round(abs(_round(tp1, price) - _round(entry, price)) / max(abs(_round(entry, price) - _round(stop, price)), 1e-12), 2),
+            "rr_tp2": round(abs(_round(tp2, price) - _round(entry, price)) / max(abs(_round(entry, price) - _round(stop, price)), 1e-12), 2)}
 
 
 def trade_pack(query: str, broker_price: float | None = None, offset: float | None = None) -> dict:
@@ -274,16 +276,29 @@ def trade_pack(query: str, broker_price: float | None = None, offset: float | No
     vw_lo, vw_hi = min(vwap, e21_15), max(vwap, e21_15)
     long_bo = lambda lvl: build_plan(price, "long", lv_prices, atr15, sup, res, (lvl, lvl + 0.1 * atr15), "breakout")
     short_bo = lambda lvl: build_plan(price, "short", lv_prices, atr15, sup, res, (lvl - 0.1 * atr15, lvl), "breakout")
-    if htf >= 2 and ltf >= 0 and price >= vwap:
+    # The weekly trend is the filter that held up in testing (2y of 1H bars and 60d of 15m bars, 12
+    # markets): setups against it lost on average, so they are never the primary call.
+    wk = sc.get("Weekly", 0)
+    if htf >= 2 and ltf >= 0 and price >= vwap and wk > -2:
         direction, lean = "LONG", "bullish"
         zone = (vw_lo, vw_hi) if vw_hi < price else (price - 0.5 * atr15, price)
         primary, alt = build_plan(price, "long", lv_prices, atr15, swing_lo, swing_hi, zone, "pullback"), None
-        why = "Higher timeframes bullish, short-term not fighting it, price above VWAP: buy pullbacks toward VWAP / 21-EMA."
-    elif htf <= -2 and ltf <= 0 and price <= vwap:
+        why = "Higher timeframes bullish, weekly trend not against it, short-term not fighting it, price above VWAP: buy pullbacks toward VWAP / 21-EMA."
+    elif htf <= -2 and ltf <= 0 and price <= vwap and wk < 2:
         direction, lean = "SHORT", "bearish"
         zone = (vw_lo, vw_hi) if vw_lo > price else (price, price + 0.5 * atr15)
         primary, alt = build_plan(price, "short", lv_prices, atr15, swing_lo, swing_hi, zone, "pullback"), None
-        why = "Higher timeframes bearish, short-term not fighting it, price below VWAP: sell rallies toward VWAP / 21-EMA."
+        why = "Higher timeframes bearish, weekly trend not against it, short-term not fighting it, price below VWAP: sell rallies toward VWAP / 21-EMA."
+    elif htf >= 2 and wk <= -2:
+        direction, lean = "WAIT", "neutral"
+        primary, alt = long_bo(max(vwap, res) if price < vwap else res), short_bo(sup)
+        why = ("Intraday trend is up but the weekly trend is down. Longs against the weekly trend lost on average in "
+               "testing: stand aside, or take only the break above the trigger with small size.")
+    elif htf <= -2 and wk >= 2:
+        direction, lean = "WAIT", "neutral"
+        primary, alt = short_bo(min(vwap, sup) if price > vwap else sup), long_bo(res)
+        why = ("Intraday trend is down but the weekly trend is up: this is a pullback in an uptrend. Shorts against the "
+               "weekly trend lost on average in testing. Wait for the dip to finish and look for a long, or stand aside.")
     elif htf <= -2:
         direction, lean = "WAIT", "bearish"
         primary, alt = short_bo(min(vwap, sup) if price > vwap else sup), long_bo(res)

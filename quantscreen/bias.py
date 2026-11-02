@@ -11,7 +11,9 @@ import pandas as pd
 
 from .providers import YahooProvider
 
-WEIGHTS = {"1H": 0.15, "Daily": 0.35, "Weekly": 0.30, "Monthly": 0.20}
+# Tested on 12 markets + 20 stocks (2y of 1H, full daily/weekly history): the weekly reading predicted
+# the next 4-13 weeks modestly; daily barely; 1H not at all. Weights follow the evidence.
+WEIGHTS = {"1H": 0.05, "Daily": 0.25, "Weekly": 0.45, "Monthly": 0.25}
 
 
 def _label(score: float) -> str:

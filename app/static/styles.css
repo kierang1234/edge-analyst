@@ -368,8 +368,8 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .live-call { display: flex; gap: 12px; align-items: center; margin: 4px 0 10px; }
 .live-call .call { font-weight: 800; letter-spacing: .04em; padding: 8px 14px; border-radius: 10px; white-space: nowrap; font-size: 15px; background: var(--surface-2); color: var(--muted); }
 .call.BUYNOW, .call.BUY, .call.TAKEPROFIT { background: var(--bull-bg); color: var(--bull); }
-.call.SELLNOW, .call.SELLEXIT, .call.STOPHIT, .call.AVOID { background: var(--bear-bg); color: var(--bear); }
-.call.WAIT, .call.HOLD { background: var(--neutral-bg); color: var(--neutral); }
+.call.SELLNOW, .call.SELLEXIT, .call.STOPHIT, .call.SETUPFAILED, .call.AVOID { background: var(--bear-bg); color: var(--bear); }
+.call.WAIT, .call.HOLD, .call.MISSED { background: var(--neutral-bg); color: var(--neutral); }
 .live-head { font-size: 15px; font-weight: 500; }
 .live-conf { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
 .live-conf .of-bar { flex: 1; height: 8px; }
