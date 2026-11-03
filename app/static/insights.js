@@ -350,7 +350,16 @@ const METRICS = {
   podds: {
     title: "Chance of profit",
     what: "How often this exact plan made money on this market before. Every past time the trend was set up the same way (price, 8-EMA and rising/falling 21-EMA lined up on the same side), the same stop and targets, in ATR terms, were tested from the next bar's open over your holding time. Profit = TP1 hit before the stop, or in profit when the time ran out.",
-    rate(c) { const o = c.odds; if (!o || !(o.n >= 30)) return NA;
+    rate(c) { const o = c.odds;
+      if (o && "edge_r" in c) {  // trade scan: the tested plan after spreads
+        const e = c.edge_r, pool = o.pooled || {};
+        return { level: o.has_edge ? (e >= 0.1 ? "good" : "ok") : "bad", value: `${e > 0 ? "+" : ""}${e}R expected per trade after spreads`,
+          here: `${o.n ? `On ${c.symbol}: ${o.n} past trades with this plan, ${o.p_profit}% profitable, ${o.p_tp1}% hit the target, ${o.p_stop}% stopped, ${o.own_r > 0 ? "+" : ""}${o.own_r}R average after spreads. ` : ""}` +
+            `On all 16 markets, on the part of history the plan wasn't tuned on: ${pool.os > 0 ? "+" : ""}${pool.os}R per trade. The expected figure blends the two, leaning on the all-markets result while this market's sample is small.`,
+          long: "R = multiples of what you risk. +0.10R means risking £100 a trade made about £10 per trade on average over many trades, with long losing runs along the way.",
+          short: "Negative means the plan lost money after spreads: skip it or treat it as practice." };
+      }
+      if (!o || !(o.n >= 30)) return NA;
       const level = o.p_profit >= 55 && o.exp_r > 0 ? "good" : o.p_profit >= 45 && o.exp_r >= 0 ? "ok" : "bad";
       return { level, value: `${Math.round(o.p_profit)}% profitable · average ${o.exp_r > 0 ? "+" : ""}${o.exp_r}R`,
         here: `From ${o.n.toLocaleString()} similar past setups: ${o.p_tp1}% hit TP1, ${o.p_tp2}% reached TP2, ${o.p_stop}% were stopped out. The average result matters as much as the hit rate: a 40% chance with 2R wins can still pay, and a 60% chance with a negative average can't.`,

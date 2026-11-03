@@ -22,6 +22,7 @@ from numpy.lib.stride_tricks import sliding_window_view
 from .bias import _resample, score_frame
 from .flow import daily_indicators
 from .instruments import resolve
+from .plans import ENTRY_TEXT, TEMPLATES, cost_for, market_edge, pooled
 from .providers import YahooProvider
 from .quality import FINANCIAL_SECTORS, phase1
 from .screener import market_open_now
@@ -63,6 +64,7 @@ INVEST_HORIZONS = {
 }
 HORIZONS = {"trade": TRADE_HORIZONS, "invest": INVEST_HORIZONS}
 DEFAULT_HORIZON = {"trade": "hours", "invest": "st"}
+MIN_EDGE_R = 0.03  # below this the expected result is within noise of zero
 
 
 def grade(score: float) -> str:
@@ -220,10 +222,63 @@ def _trade_history(symbol: str, tf: str, fallback: list) -> pd.DataFrame:
     return _frame(fallback)
 
 
+def _daily_for(symbol: str) -> pd.DataFrame | None:
+    try:
+        spec = resolve(symbol)
+        for feed in [x for x in (spec.get("fut"), spec["cash"]) if x]:
+            d = YahooProvider(feed).prices("max")
+            if d is not None and len(d) > 200:
+                return d
+    except Exception:
+        pass
+    return None
+
+
+def template_plan(df: pd.DataFrame, side: str, price: float, tpl: dict) -> dict:
+    """The tested plan on the dashboard's own chart. Breakout: buy stop above the last 20 closed
+    bars' high (sell stop below the low); trend: enter at the price. Stop = template ATRs from the
+    entry, TP1 = the tested target (rr x risk), TP2 = a runner 1.5R further."""
+    atr = _atr(df.iloc[:-1])
+    sgn = 1 if side == "long" else -1
+    risk = tpl["stop"] * atr
+    closed = df.iloc[-21:-1]
+    e21 = df["Close"].ewm(span=21, adjust=False).mean()
+    sloped = sgn * (e21.iloc[-2] - e21.iloc[-7]) > 0
+    if tpl["entry"] == "breakout":
+        trig = float(closed["High"].max()) if sgn > 0 else float(closed["Low"].min())
+        past = (price - trig) * sgn  # how far beyond the trigger price already is
+        if past < 0:
+            entry, status = trig, "pending" if -past <= 1.5 * atr else "far"
+        else:
+            entry, status = (price, "now") if past <= 0.5 * risk else (trig, "late")
+    else:
+        e8 = df["Close"].ewm(span=8, adjust=False).mean()
+        on = sgn * (df["Close"].iloc[-2] - e21.iloc[-2]) > 0 and sgn * (e8.iloc[-2] - e21.iloc[-2]) > 0
+        entry, status, trig = price, "now" if on else "far", None
+    if not sloped:
+        status = "far" if status != "late" else status
+    stop, tp1, tp2 = entry - sgn * risk, entry + sgn * tpl["rr"] * risk, entry + sgn * (tpl["rr"] + 1.5) * risk
+    r = lambda x: _rnd(x, price)
+    verb = "Buy" if sgn > 0 else "Sell"
+    note = {
+        "now": f"{verb} now: {'just broke ' + ('above' if sgn > 0 else 'below') + f' {r(trig)}' if trig is not None else 'trend setup active'}",
+        "pending": f"{verb} stop at {r(entry)}: only if price breaks {'above' if sgn > 0 else 'below'} the last 20 bars' {'high' if sgn > 0 else 'low'}",
+        "far": (f"No setup yet: the break level {r(trig)} is {abs(price - trig) / atr:.1f} ATR away" if trig is not None
+                else "No setup yet: wait for the trend setup on this chart"),
+        "late": f"Missed: price is already {abs(price - entry) / risk:.1f}R past {r(entry)}. Don't chase; wait for a new break",
+    }[status]
+    return {"side": side, "entry": r(entry), "stop": r(stop), "tp1": r(tp1), "tp2": r(tp2), "entry_note": note,
+            "status": status, "trigger": r(trig) if trig is not None else None, "rule": ENTRY_TEXT[tpl["entry"]],
+            "stop_atr": tpl["stop"], "risk_points": r(risk), "risk_pct": round(risk / entry * 100, 2),
+            "rr_tp1": tpl["rr"], "rr_tp2": tpl["rr"] + 1.5, "atr": r(atr), "stretched": status == "late"}
+
+
 # ---------------------------------------------------------------- Trade
 def trade_card(p: dict, horizon: str) -> dict:
-    """Score a trade pack (daytrade.trade_pack output) for a holding period."""
+    """Score a trade pack (daytrade.trade_pack output) for a holding period, with the plan that
+    tested best for that holding time and this market's own record with it after spreads."""
     cfg = TRADE_HORIZONS[horizon]
+    tpl = TEMPLATES[horizon]
     tfs = [f for f in (p.get("bias") or {}).get("timeframes", []) if "score" in f]
     sc = {f["timeframe"]: f["score"] for f in tfs}
     trend = _trend(sc, cfg["trend"])
@@ -234,8 +289,7 @@ def trade_card(p: dict, horizon: str) -> dict:
     word = "bullish" if sgn > 0 else "bearish"
     price = p["price"]
     df = _frame(p["series"][exec_tf])
-    levels = [l["price"] for l in p.get("levels", [])]
-    plan = build_plan(df, side, price, cfg, levels)
+    plan = template_plan(df, side, price, tpl)
     names = " / ".join(cfg["trend"])
     tfn = TF_NAME.get(exec_tf, exec_tf)
     pros, cons = [], []
@@ -244,70 +298,82 @@ def trade_card(p: dict, horizon: str) -> dict:
     if abs(trend) >= 2:
         pros.append(f"{names} trend {word} (score {trend:+.1f} of 7)")
     else:
-        cons.append(f"No clear {names} trend: a range, trade breaks only")
+        cons.append(f"No clear {names} trend: a range, breaks often fail")
     if mom * sgn >= 2:
         s += min(abs(mom) / 5, 1) * 15
         pros.append(f"{tfn.capitalize()} momentum agrees ({mom:+.0f})")
     elif mom * sgn <= -2:
         s -= 10
         cons.append(f"{tfn.capitalize()} momentum is against it right now ({mom:+.0f})")
-    agree = sum(1 for k in cfg["trend"] if sc.get(k, 0) * sgn >= 2)
-    s += agree / len(cfg["trend"]) * 15
-    if agree == len(cfg["trend"]):
-        pros.append(f"All of {names} line up {word}")
     wk = sc.get("Weekly", 0) * sgn
     if wk <= -2:
         s -= 15
-        cons.append("Against the weekly trend: in testing these setups lost on average")
-    elif wk >= 2 and "Weekly" not in cfg["trend"]:
-        s += 5
+        cons.append("Against the weekly trend: the tested plans skip these")
+    elif wk >= 2:
+        s += 10
         pros.append("With the weekly trend (the reading that held up in testing)")
-    vwap = p.get("vwap")
-    on_side = (price - vwap) * sgn >= 0 if vwap else True
-    ready = abs(trend) >= 2 and mom * sgn > -2 and (on_side or not cfg["intraday"]) and not plan["stretched"] and wk > -2
-    if ready:
-        s += 20
-        pros.append(f"Entry ready: {('price ' + ('above' if sgn > 0 else 'below') + ' VWAP, ') if cfg['intraday'] else ''}"
-                    f"near the {tfn} 21-EMA")
-    else:
-        s += 5
-        if cfg["intraday"] and not on_side:
-            cons.append(f"Price is {'below' if sgn > 0 else 'above'} VWAP: wait for it to reclaim {vwap}")
-        if plan["stretched"]:
-            cons.append(f"Stretched {abs(plan['stretch_atr']):.1f} ATR from the {tfn} 21-EMA: wait for the pullback to {plan['entry']}")
-    s += min(plan["rr_tp1"] / 3, 1) * 10
-    if plan["rr_tp1"] >= 2:
-        pros.append(f"TP1 is {plan['rr_tp1']}R away (reward vs risk)")
+    st = plan["status"]
+    s += {"now": 25, "pending": 15, "far": 0, "late": -5}[st]
+    if st in ("far", "late"):
+        cons.append(plan["entry_note"])
     used = p.get("day_range_vs_atr") or 0
-    if cfg["intraday"]:
-        if used < 0.6:
-            s += 10
-            pros.append(f"Only {used:.0%} of the normal daily range used: room to move")
-        elif used < 0.9:
-            s += 5
-        else:
-            s -= 12 if used >= 1.2 else 5
-            cons.append(f"{used:.0%} of the normal daily range already used: late in the day's move")
-    else:
-        wk = sc.get("Weekly", 0) * sgn
-        s += 10 if wk >= 4 else 5 if wk >= 2 else 0
+    if cfg["intraday"] and used >= 1.2:
+        s -= 8
+        cons.append(f"{used:.0%} of the normal daily range already used: late in the day's move")
     age = p.get("data_age_min") or 0
     if age > 20 and cfg["intraday"]:
         s -= 5
         cons.append(f"Market closed or feed delayed ({age:.0f} min old): re-check at the open")
-    odds = hit_odds(_trade_history(p["symbol"], exec_tf, p["series"][exec_tf]), plan, cfg["bars"])
-    odds_notes(odds, pros, cons)
+
+    odds = {"n": 0, "pooled": pooled(tpl, sgn)}
+    daily = _daily_for(p["symbol"])
+    hist = _trade_history(p["symbol"], exec_tf, p["series"][exec_tf])
+    if daily is not None and len(hist) > 200:
+        try:
+            odds = market_edge(hist, daily, sgn, tpl, cfg["bars"], cost_for(p["symbol"], price) * _scale(hist, price))
+        except Exception:
+            pass
+    pool = odds["pooled"]
+    edge = odds.get("exp_r", pool["exp_r"])
+    odds["cost_r"] = round(cost_for(p["symbol"], price) / max(float(plan["risk_points"]), 1e-12), 3)
+    if pool["holds_up"]:
+        pros.append(f"This plan made money for {cfg['label'].lower()} holds after spreads, including on data it wasn't tuned on "
+                    f"({pool['os']:+.2f}R per trade)")
+    else:
+        cons.append(f"No plan tested for {cfg['label'].lower()} holds made money after spreads on data it wasn't tuned on "
+                    f"(best: {pool['os']:+.2f}R per trade): treat any trade here as a coin flip that pays the spread")
+    if odds.get("n", 0) >= 20:
+        (pros if odds["own_r"] > 0 else cons).append(
+            f"On {p['symbol']} itself: {odds['n']} past trades, {odds['p_profit']:.0f}% profitable, {odds['own_r']:+.2f}R average after spreads")
+    # One market's record alone is mostly noise (per-market tuning failed out-of-sample), so it
+    # counts only if it made money in both halves of its history
+    own_ok = (odds.get("own_is") or 0) > 0 and (odds.get("own_os") or 0) > 0 and odds.get("n", 0) >= 20
+    has_edge = edge >= MIN_EDGE_R and (pool["holds_up"] or own_ok)
+    odds["has_edge"] = has_edge
+    s += max(-20, min(20, edge * 100))
+    # The tested rule is the whole filter (break + 21-EMA slope + weekly trend): extra untested
+    # conditions would make the record above describe a different plan
+    ready = st in ("now", "pending") and wk > -2 and has_edge
+    direction = ("LONG" if sgn > 0 else "SHORT") if ready else "WAIT" if has_edge else "NO EDGE"
+    verdict = {"LONG": "LONG", "SHORT": "SHORT", "WAIT": f"WAIT · {side}", "NO EDGE": f"NO EDGE · {side}"}[direction]
+    if ready and st == "pending":
+        verdict += " on break"
     score = _clamp(s)
-    direction = ("LONG" if sgn > 0 else "SHORT") if ready else "WAIT"
     return {
         "symbol": p["symbol"], "name": p.get("name"), "kind": p.get("kind"), "price": price,
         "horizon": horizon, "hold": cfg["hold"], "direction": direction, "side": side, "ready": ready,
-        "verdict": direction if ready else f"WAIT · {side}",
+        "verdict": verdict, "edge_r": edge,
         "trend_label": f"{names}: {word if abs(trend) >= 2 else 'neutral'} ({trend:+.1f})",
-        "vwap": vwap if cfg["intraday"] else None, "plan": plan, "tf": exec_tf,
+        "vwap": p.get("vwap") if cfg["intraday"] else None, "plan": plan, "tf": exec_tf,
         "series": p["series"][exec_tf][-110:], "score": score, "grade": grade(score), "pros": pros, "cons": cons,
         "odds": odds,
     }
+
+
+def _scale(hist: pd.DataFrame, price: float) -> float:
+    """The cost table is in the dashboard's price units; history can be on another scale (FX futures)."""
+    last = float(hist["Close"].iloc[-1])
+    return last / price if price and last and 0.2 < last / price < 5 else 1.0
 
 
 # ---------------------------------------------------------------- Invest (3-phase framework)
@@ -577,6 +643,8 @@ def rank(cards: list) -> list:
     average result. Setups the framework says to Avoid, or with too little history, go last."""
     def key(c):
         o = c.get("odds") or {}
+        if "edge_r" in c:  # trade: tested edge after spreads, then whether the entry is live
+            return (c["direction"] == "NO EDGE", not c.get("ready"), -c["edge_r"], -c["score"])
         known = o.get("n", 0) >= 30
         return (c.get("verdict") == "Avoid", not known, -(o.get("p_profit") or 0), -(o.get("exp_r") or -9), -c["score"])
     return sorted(cards, key=key)

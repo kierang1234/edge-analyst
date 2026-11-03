@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from .auth import do_login, guard, login_page  # noqa: E402
 from .limits import rate_limit  # noqa: E402
 from .ai import MODEL, ai_available, chat_stream, new_session, update_session  # noqa: E402
-from .pack import build_live, build_order_flow, build_pack, build_trade, clean_ticker, run_scan  # noqa: E402
+from .pack import build_live, build_live_many, build_order_flow, build_pack, build_trade, clean_ticker, run_scan  # noqa: E402
 from quantscreen.instruments import QUICK_MARKETS  # noqa: E402
 
 STATIC = Path(__file__).parent / "static"
@@ -161,9 +161,10 @@ async def screen_text(request: Request):
 
 
 @app.get("/api/scan")
-def scan(mode: str = "trade", horizon: str = "", tickers: str = ""):
+def scan(mode: str = "trade", horizon: str = "", tickers: str = "", fresh: int = 0):
     """Rank markets (trade) or stocks (invest) by today's setup score. Streams NDJSON:
-    progress lines while it works, then one result line."""
+    progress lines while it works, then one result line. fresh=1: the scan view's automatic
+    re-rank, which rebuilds anything older than a minute."""
     import queue
     import threading
     from quantscreen.scan import DEFAULT_HORIZON, HORIZONS
@@ -184,7 +185,8 @@ def scan(mode: str = "trade", horizon: str = "", tickers: str = ""):
     def work():
         try:
             cards, failed = run_scan(mode, horizon, list(dict.fromkeys(syms)) or None,
-                                     lambda i, n, sym: q.put({"type": "progress", "done": i, "total": n, "symbol": sym}))
+                                     lambda i, n, sym: q.put({"type": "progress", "done": i, "total": n, "symbol": sym}),
+                                     max_age_s=60 if fresh else 180)
             q.put({"type": "result", "mode": mode, "horizon": horizon, "label": HORIZONS[mode][horizon]["label"],
                    "cards": cards, "failed": failed})
         except Exception as e:
@@ -210,6 +212,15 @@ def live(symbol: str, mode: str = "invest", offset: Optional[float] = None):
         raise HTTPException(400, str(e))
     except Exception as e:
         raise HTTPException(502, f"Live data unavailable for {symbol}: {e}")
+
+
+@app.get("/api/livescan")
+def livescan(symbols: str, mode: str = "trade"):
+    """Live ticks for every card in a scan (up to 40 symbols); the scan view polls this."""
+    syms = [s.strip().upper() for s in symbols.split(",") if s.strip()][:40]
+    if not syms:
+        raise HTTPException(400, "No symbols")
+    return build_live_many(syms, "trade" if mode == "trade" else "invest")
 
 
 @app.get("/api/orderflow")

@@ -7,3 +7,4 @@ __pycache__/
 .DS_Store
 results_backtest_log.txt
 results/*_log.txt
+research/plan_study.pkl

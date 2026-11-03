@@ -170,6 +170,7 @@ function setMode(mode, { load = null, keepThread = false } = {}) {
     $("#scanView").hidden = true;
     clearScanCharts();
     stopLive();
+    if (typeof stopScanLive === "function") stopScanLive();
     $("#empty").hidden = false;
     history.replaceState(null, "", mode === "trade" ? "?m=trade" : "/");
   }

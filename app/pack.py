@@ -181,7 +181,7 @@ def run_scan(mode: str, horizon: str, tickers: list | None = None, progress=None
     hit = _SCANS.get(key)
     if hit and time.time() - hit[0] < max_age_s:
         return hit[1], hit[2]
-    job = (lambda s: trade_card(build_trade(s, max_age_s=120), horizon)) if trade else \
+    job = (lambda s: trade_card(build_trade(s, max_age_s=min(120, max_age_s)), horizon)) if trade else \
         (lambda s: invest_card(clean_ticker(s), horizon))
     cards, failed = [], []
     with ThreadPoolExecutor(max_workers=4) as ex:
@@ -251,13 +251,16 @@ def invest_odds(ticker: str, levels: dict) -> dict:
 _LIVE_SPEC: dict = {}  # (mode, symbol, offset) -> (built_at, feeds)
 
 
-def build_live(symbol: str, mode: str, offset: float | None = None) -> dict:
-    """Fresh 1-minute price / volume / flow, on the same price basis as the dashboard."""
+def build_live(symbol: str, mode: str, offset: float | None = None, lite: bool = False) -> dict:
+    """Fresh 1-minute price / volume / flow, on the same price basis as the dashboard.
+    lite: skip the projected RVOL (an extra daily download), for the scan's many cards."""
     from quantscreen.live import bars_1m, live_tick, rvol_now
     from quantscreen.orderflow import _feed
     if mode == "invest":
         t = clean_ticker(symbol)
         out = live_tick(t)
+        if lite:
+            return jsonable(out)
         try:
             daily = YahooProvider(t).prices("1y")
             today_v = float(bars_1m(t).pipe(lambda d: d[d.index.date == d.index[-1].date()])["Volume"].sum())
@@ -278,3 +281,19 @@ def build_live(symbol: str, mode: str, offset: float | None = None) -> dict:
     out = live_tick(spec["src"], spec["shift"], flow_feed, invert)
     out["symbol"] = spec["symbol"]
     return jsonable(out)
+
+
+def build_live_many(symbols: list, mode: str) -> dict:
+    """Live ticks for every card in a scan: price, session range, VWAP, flow and the last few
+    1-minute bars. A symbol that fails just reports its error."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(sym):
+        try:
+            d = build_live(sym, mode, lite=True)
+            return sym, {k: d.get(k) for k in ("price", "t", "age_s", "has_volume", "session_high", "session_low",
+                                               "session_open", "vwap", "flow")} | {"bars": d.get("bars", [])[-30:]}
+        except Exception as e:
+            return sym, {"error": str(e)[:120]}
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        return dict(ex.map(one, symbols))

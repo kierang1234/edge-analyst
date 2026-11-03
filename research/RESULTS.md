@@ -44,3 +44,22 @@ an explanation. The scan penalises counter-weekly setups and the live status dow
 Honest bottom line: even the best intraday rules average only a few hundredths of an R per trade before spreads.
 The day-trade signals are a disciplined framework, not a proven money-maker; position sizing and skipping
 counter-trend trades matter more than any single signal.
+
+## Trade plans after spreads, out-of-sample (plan_study.py, Nov 2026)
+
+16 scan markets x 5 holding times. Rules: entry {trend continuation, pullback to 21-EMA, 20-bar breakout}
+x {no filter, weekly trend not against} x stop {0.75, 1, 1.5, 2 ATR} x target {1, 1.5, 2, 3R}, both sides.
+One trade at a time, entry next bar's open, typical CFD spread charged, gaps through the stop filled at the open.
+Chosen on the first 60% of each history, judged on the last 40%.
+
+| Hold | Old plan (trend, 1.5 ATR, 2R) | Best plan in-sample | Same plan out-of-sample |
+|---|---|---|---|
+| 15 min | -0.27R | breakout, 2 ATR, 3R: -0.18R | -0.20R |
+| 1 hour | -0.15R | trend, 2 ATR, 3R: -0.11R | -0.10R |
+| A few hours | -0.04R | breakout + weekly, 2 ATR, 3R: -0.01R | -0.03R |
+| 1 day | -0.05R | breakout + weekly, 2 ATR, 3R: +0.01R | -0.05R |
+| 1 week | +0.03R | breakout + weekly, 1 ATR, 3R: +0.12R | **+0.06R (longs +0.10R)** |
+
+Before spreads the intraday rules were about 0R; the spread turns them negative (worst on 15m, where stops are small).
+Tuning the plan per market looked great in-sample and lost out-of-sample (overfitting), so the scan now uses one plan
+per holding time and only trusts a single market's record if it made money in both halves of its history.
