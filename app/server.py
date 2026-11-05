@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from .auth import do_login, guard, login_page  # noqa: E402
 from .limits import rate_limit  # noqa: E402
 from .ai import MODEL, ai_available, chat_stream, new_session, update_session  # noqa: E402
-from .pack import build_live, build_live_many, build_order_flow, build_pack, build_trade, clean_ticker, run_scan  # noqa: E402
+from .pack import build_live, build_live_many, build_order_flow, build_setups, build_pack, build_trade, clean_ticker, run_scan  # noqa: E402
 from quantscreen.instruments import QUICK_MARKETS  # noqa: E402
 
 STATIC = Path(__file__).parent / "static"
@@ -241,6 +241,15 @@ def livescan(symbols: str, mode: str = "trade"):
     if not syms:
         raise HTTPException(400, "No symbols")
     return build_live_many(syms, "trade" if mode == "trade" else "invest")
+
+
+@app.get("/api/setups")
+def setups_view():
+    """Prompt 6: approved setups only ('No trade' when none), with near-misses and today's state."""
+    try:
+        return build_setups()
+    except Exception as e:
+        raise HTTPException(502, f"Setups unavailable: {e}")
 
 
 # ---------------------------------------------------------------- journal (local only)

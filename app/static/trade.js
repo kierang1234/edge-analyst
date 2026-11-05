@@ -84,7 +84,7 @@ function renderTrade(p, { keepChart = false } = {}) {
   $("#empty").hidden = true;
   $("#dash").hidden = true;
   if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
-  $("#journalView").hidden = true;
+  $("#journalView").hidden = true; $("#setupsView").hidden = true;
   $("#tdash").hidden = false;
   loadOrderFlow("trade", p.symbol, p.price);
   startLive("trade", p.symbol);
@@ -102,6 +102,8 @@ function renderTrade(p, { keepChart = false } = {}) {
   const dir = $("#tDir");
   dir.textContent = p.direction === "WAIT" ? `WAIT · ${p.lean} lean` : p.direction;
   dir.className = `dir metric ${p.direction}`;
+  $("#tDirNv")?.remove();
+  if (p.direction !== "WAIT") dir.insertAdjacentHTML("afterend", `<span id="tDirNv"> ${nvTag()}</span>`);
   $("#tWhy").textContent = p.why;
   const pl = p.plan;
   const sideWord = pl.side === "long" ? "Buy" : "Sell";

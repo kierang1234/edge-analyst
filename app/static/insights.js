@@ -348,7 +348,7 @@ const METRICS = {
     rate(p) { const pl = p.plan; if (!pl) return NA; return { level: "good", value: `${pl.tp2} (${pl.rr_tp2}R)`, here: "Trail the runner behind 15-minute swing points, or exit at this level.", long: "", short: "" }; },
   },
   podds: {
-    title: "Chance of profit",
+    title: "Chance of profit (in-sample, not validated)",
     what: "How often this exact plan made money on this market before. Every past time the trend was set up the same way (price, 8-EMA and rising/falling 21-EMA lined up on the same side), the same stop and targets, in ATR terms, were tested from the next bar's open over your holding time. Profit = TP1 hit before the stop, or in profit when the time ran out.",
     rate(c) { const o = c.odds;
       if (o && "edge_r" in c) {  // trade scan: the tested plan after spreads

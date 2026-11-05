@@ -37,6 +37,7 @@
              placeholder="Ticker, e.g. NVDA" aria-label="Ticker symbol" maxlength="12">
       <button type="submit" class="btn primary">Analyze</button>
       <button type="button" class="btn" id="scanBtn" title="Rank today's best setups">Scan</button>
+      <button type="button" class="btn" id="setupsBtn" title="Validated setups only: no trade unless one passed">Setups</button>
       <button type="button" class="btn" id="journalBtn" title="Every plan and how it turned out">Journal</button>
       <label class="btn icon" title="Upload a chart screenshot" aria-label="Upload a chart screenshot">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
@@ -261,6 +262,15 @@
     <p class="muted small" id="scanFoot"></p>
   </section>
 
+  <section id="setupsView" class="dash" hidden>
+    <div class="card">
+      <div class="card-h"><h2>Validated setups</h2><button type="button" class="btn small-btn ghost" id="setupsClose">Close</button></div>
+      <div id="setupsVerdict"></div>
+    </div>
+    <div id="setupsList"></div>
+    <p class="small muted" id="setupsFoot"></p>
+  </section>
+
   <section id="journalView" class="dash" hidden>
     <div class="card">
       <div class="card-h"><h2>Journal</h2><span><button type="button" class="btn small-btn" id="journalSettle">Settle now</button>
@@ -401,6 +411,7 @@
 <script src="/static/ocr.js"></script>
 <script src="/static/scan.js"></script>
 <script src="/static/journal.js"></script>
+<script src="/static/setups.js"></script>
 <script src="/static/orderflow.js"></script>
 <script src="/static/smc.js"></script>
 <script src="/static/live.js"></script>

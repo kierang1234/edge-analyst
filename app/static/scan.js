@@ -45,7 +45,7 @@ function showScanView() {
   $("#empty").hidden = true;
   $("#dash").hidden = true;
   $("#tdash").hidden = true;
-  $("#journalView").hidden = true;
+  $("#journalView").hidden = true; $("#setupsView").hidden = true;
   $("#scanView").hidden = false;
   const c = SCAN_COPY[state.mode];
   $("#scanTitle").textContent = c.title;
@@ -57,7 +57,7 @@ function showScanView() {
 function closeScan() {
   stopScanLive();
   clearScanCharts();
-  $("#scanView").hidden = true; $("#journalView").hidden = true;
+  $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true;
   if (state.mode === "trade" && state.tpack) $("#tdash").hidden = false;
   else if (state.mode === "invest" && state.pack) $("#dash").hidden = false;
   else $("#empty").hidden = false;
@@ -152,9 +152,9 @@ const rCls = (x) => (x > 0 ? "up" : x < 0 ? "down" : "");
 // Trade: the tested plan's record after spreads, on this market and on all markets
 function edgeHtml(c, i) {
   const o = c.odds || {}, pool = o.pooled || {};
-  const tag = o.has_edge ? (pool.holds_up ? "Tested edge" : "This market only") : "No edge";
+  const tag = o.has_edge ? (pool.holds_up ? "In-sample edge" : "This market only") : "No edge";
   const badge = `<div class="score ${o.has_edge ? (c.edge_r >= 0.1 ? "good" : "ok") : "bad"} metric" data-m="podds" data-i="${i}" tabindex="0"
-    title="Expected result per trade after spreads"><b>${fR(c.edge_r)}</b><span>${tag}</span></div>`;
+    title="Expected result per trade after spreads, from an earlier in-sample study. Not validated: see Setups."><b>${fR(c.edge_r)}</b><span>${tag}</span></div>`;
   const own = o.n >= 1 ? `<span><b>${o.n}</b> past trades on ${esc(c.symbol)}</span>
       <span><b class="${o.p_profit >= 50 ? "up" : "down"}">${num(o.p_profit, 0)}%</b> profitable</span>
       <span><b class="up">${num(o.p_tp1, 0)}%</b> hit TP1</span><span><b class="down">${num(o.p_stop, 0)}%</b> stopped</span>
@@ -172,7 +172,7 @@ function oddsHtml(o, i) {
   const r = o.exp_r;
   return {
     badge: `<div class="score ${oddsClass(o.p_profit)} metric" data-m="podds" data-i="${i}" tabindex="0" title="Chance of profit"><b>${Math.round(o.p_profit)}%</b><span>${oddsRating(o.p_profit)}</span></div>`,
-    line: `<div class="odds">
+    line: `<div class="odds"><span class="small muted">In-sample, untested:</span>
       <span><b class="up">${num(o.p_tp1, 0)}%</b> hit TP1</span><span><b class="up">${num(o.p_tp2, 0)}%</b> hit TP2</span>
       <span><b class="down">${num(o.p_stop, 0)}%</b> stopped</span>
       <span><b class="${r > 0 ? "up" : r < 0 ? "down" : ""}">${r > 0 ? "+" : ""}${num(r, 2)}R</b> average</span>
@@ -192,9 +192,9 @@ function renderScan({ mode, cards, failed, label }) {
        Every entry, stop and target rule tried lost money on the part of history it wasn't tuned on (the best one:
        ${fR(cards[0]?.odds?.pooled?.os ?? 0)} per trade). The cards below track the least-bad tested plan live, but treat them as practice.
        The <b>1 week</b> hold is the only one that held up (+0.10R per trade on longs). <button type="button" class="linkish" data-goweek>Switch to 1 week</button></div>`
-    : mode === "trade" ? `<div class="card scan-ok small"><b>${edge} of ${cards.length} markets have a tested edge for this hold.</b> The plan (buy a break of the
-       last 20 days' high with the weekly trend, stop 1 ATR, take profit at 3R) made money after spreads across the 16 markets combined, including on
-       data it wasn't tuned on. Longs held up (+0.10R per trade); shorts didn't, so a short needs that market's own record to back it.</div>` : "";
+    : mode === "trade" ? `<div class="card scan-ok small"><b>${edge} of ${cards.length} markets look positive in an earlier in-sample study for this hold.</b> The plan (buy a break of the
+       last 20 days' high with the weekly trend, stop 1 ATR, take profit at 3R) made money after spreads across the 16 markets in that study. It has <b>not</b>
+       passed the later out-of-sample validation, where nothing was approved: treat every card as a rule-based signal, not a tested edge.</div>` : "";
   list.innerHTML = banner + cards.map((c, i) => scanCard(c, i, mode)).join("");
   list.querySelector("[data-goweek]")?.addEventListener("click", () => {
     scan.horizon[state.mode] = "week";
@@ -214,7 +214,7 @@ function renderScan({ mode, cards, failed, label }) {
   list.querySelectorAll(".scan-chart").forEach((el) => scan.observer.observe(el));
   const miss = failed?.length ? ` Couldn't load: ${failed.map((f) => f.symbol).join(", ")}.` : "";
   if (mode === "trade") {
-    $("#scanFoot").textContent = `Ranked for a ${label} hold: markets with a tested edge after spreads first, live entries before ` +
+    $("#scanFoot").textContent = `Ranked for a ${label} hold: markets with a positive in-sample study result first (not validated), live entries before ` +
       "ones still waiting, then by expected result per trade. Each plan was tested on this market's history one trade at a time: entry at " +
       "the next bar's open, the spread charged, a gap through the stop filled at the open, and a bar touching both the stop and target " +
       "counted as stopped. The expected result blends this market's record with the all-markets result, because one market's record alone " +
@@ -258,7 +258,7 @@ function scanCard(c, i, mode) {
       ${odds.badge || `<div class="score ${scoreClass(c.score)}" title="Setup score out of 100"><b>${c.score}</b><span>${esc(c.grade)}</span></div>`}
     </div>
     ${odds.line}
-    <div class="scan-dir"><span class="dir ${vcls}">${esc(c.verdict)}</span>${c.pattern ? `<span class="pill bull">${esc(c.pattern)} breakout</span>` : ""}
+    <div class="scan-dir"><span class="dir ${vcls}">${esc(c.verdict)}</span>${/LONG|SHORT|Buy|Sell/.test(c.verdict || "") ? nvTag() : ""}${c.pattern ? `<span class="pill bull">${esc(c.pattern)} breakout</span>` : ""}
       <span class="small muted">Hold: ${esc(c.hold)} · setup score ${c.score}/100</span></div>
     ${c.condition ? `<p class="why small">${esc(c.condition)}.</p>` : ""}
     ${p.rule ? `<p class="why small">Plan: ${esc(p.rule)}; stop ${p.stop_atr} ATR, take profit at ${p.rr_tp1}R.</p>` : ""}
@@ -413,7 +413,7 @@ function renderScanLive(c, d, prev) {
 function openFromScan(sym) {
   stopScanLive();
   clearScanCharts();
-  $("#scanView").hidden = true; $("#journalView").hidden = true;
+  $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true;
   if (state.mode === "trade") loadTrade(sym);
   else analyzeTicker(sym);
 }
@@ -426,7 +426,7 @@ function scanSummaryLine(c) {
   const pool = o.pooled;
   const edge = pool ? ` Tested plan (${p.rule}; stop ${p.stop_atr} ATR, target ${p.rr_tp1}R): on ${c.symbol}'s history ${o.n || 0} past trades, ` +
     `${o.p_profit ?? "n/a"}% profitable, ${o.own_r ?? "n/a"}R average after spreads (older half ${o.own_is ?? "n/a"}R, recent ${o.own_os ?? "n/a"}R); ` +
-    `all 16 markets on data it wasn't tuned on ${pool.os}R per trade. Blended expectation ${c.edge_r}R per trade; ${o.has_edge ? "counts as a tested edge" : "no tested edge"}.` : odds;
+    `all 16 markets on data it wasn't tuned on ${pool.os}R per trade. Blended expectation ${c.edge_r}R per trade (earlier in-sample study, NOT validated: no setup passed the out-of-sample validation).` : odds;
   const d = scan.live[c.symbol];
   const live = d ? ` LIVE NOW (${d.age_s > 90 ? `${Math.round(d.age_s / 60)} min delayed` : "real time"}): price ${d.price}, ` +
     `session high ${d.session_high} / low ${d.session_low}, VWAP ${d.vwap}, flow 5m ${d.flow?.["5m"]?.delta_pct ?? "n/a"}% / 15m ` +
@@ -444,9 +444,9 @@ function askAboutScan(i) {
   const others = scan.cards.slice(0, 5).filter((x) => x !== c).map((x) => `${x.symbol} ${x.score}`).join(", ");
   const head = `I want to hold for ${scan.label} (${c.hold}). My scan ranked ${c.symbol} #${i + 1}. ${scanSummaryLine(c)} Other top scores: ${others}. `;
   const ask = state.mode === "trade"
-    ? "Check this setup against the live data above and the live chart for that holding time. Only recommend a trade if the tested edge after " +
-      "spreads is positive; if it isn't, say so plainly. Is it worth taking right now, exactly where to enter (or the trigger to wait for), " +
-      "the stop-loss, the take profit, how much of my account to risk, and what would make you skip it?"
+    ? "Check this against the app's validation results (no setup is approved) and the live data above. Does it match an approved setup? " +
+      "If not, say \"No approved setup: no trade\" and tell me what would have to happen for one to appear. Quote no odds that aren't from a " +
+      "results file. If I still want to paper-trade it for practice, give the full trade-idea format and log it in the journal."
     : "Run it through my full 3-phase framework (Phase 1 quant screen and valuation safety net, Phase 2 moat, management and growth engine, " +
       "Phase 3 RVOL, 8/20 EMA alignment and timing) and answer in my required format: 1. Strategy Verdict (Definitive Buy / Conditional Buy / Sell / Avoid) " +
       "with Short-Term, Medium-Term and Long-Term lines; 2. Fundamental & Earnings Quality Audit (valuation, FCF vs net income, moat); " +
@@ -458,7 +458,7 @@ function askAboutScan(i) {
 async function openFromScanThenAsk(sym, text) {
   stopScanLive();
   clearScanCharts();
-  $("#scanView").hidden = true; $("#journalView").hidden = true;
+  $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true;
   if (state.mode === "trade") await loadTrade(sym, { analyze: false });
   else {
     // Invest: load the dashboard without the automatic full write-up, then ask the scan question

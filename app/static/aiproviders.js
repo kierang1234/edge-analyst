@@ -57,9 +57,12 @@ For follow-up questions, answer directly and briefly. The LIVE DATA below is aut
 Close a full analysis with this sentence, exactly: _General information, not financial advice._`,
 };
 
+// Same evidence rules as the server's Claude prompt (app/ai.py EVIDENCE)
+const CLIENT_EVIDENCE = `EVIDENCE RULES (override everything above): No setup passed the app's out-of-sample validation (5 Nov 2026), so nothing is approved and every LONG / SHORT / BUY NOW the app shows is a rule-based signal, not a tested edge. For "should I take this trade" the default answer is "No approved setup: no trade", then what would need to happen. Never give a win rate, probability or odds unless it's in the data below from a results file, with sample size and whether it's in-sample; the app's odds and confidence numbers are in-sample or hand-weighted: call them "in-sample, untested". Never give odds of your own; write "untested". Say what you can't read on a screenshot, and when data is missing or delayed. If the user still wants a trade idea, label it "paper / practice only" and give: setup ID (or "none: discretionary, untested"), market, timeframe, entry trigger, stop, target 1, target 2, cost-adjusted reward-to-risk, measured win rate and expectancy with sample size (or "untested"), what invalidates it, and upcoming event risk.`;
+
 function clientSystem() {
   const data = typeof dataSummary === "function" ? dataSummary() : "";
-  return CLIENT_FRAME[state.mode] + "\n\n" + (data ? data : "No live market data is loaded right now; work from the screenshot and the user's message.");
+  return CLIENT_FRAME[state.mode] + "\n\n" + CLIENT_EVIDENCE + "\n\n" + (data ? data : "No live market data is loaded right now; work from the screenshot and the user's message.");
 }
 
 const blobToB64 = (blob) => new Promise((res, rej) => {

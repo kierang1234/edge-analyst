@@ -329,3 +329,32 @@ def build_live_many(symbols: list, mode: str) -> dict:
             return sym, {"error": str(e)[:120]}
     with ThreadPoolExecutor(max_workers=6) as ex:
         return dict(ex.map(one, symbols))
+
+
+_SETUPS: dict = {}  # "scan" -> (built_at, data)
+
+
+def build_setups(max_age_s: int = 600) -> dict:
+    """Prompt 6 page: 'No trade' unless a setup is Approved, plus near-misses with today's state.
+    Locally, near-miss signals are logged to the journal as paper plans (the forward test)."""
+    from quantscreen import journal
+    from quantscreen.bt.scanner import scan
+    hit = _SETUPS.get("scan")
+    if hit and time.time() - hit[0] < max_age_s:
+        return hit[1]
+
+    def log(item, st, cfg):
+        if not journal.enabled():
+            return
+        try:
+            from quantscreen.journal.log import log_plan
+            log_plan(journal.Journal(), source="forward", setup_id=f"forward.{item['setup']}", market=st["symbol"],
+                     direction="long", entry_type="market", entry=st["entry_ref"], stop=st["stop"], tp1=st["tp1"],
+                     tp2=st.get("tp2"), settle_tf="1d", max_hold_bars=cfg["exit"]["max_bars"], trigger_window_bars=1,
+                     timeframe="1D", horizon=item["setup"], verdict="Watch (not approved): paper only",
+                     snapshot={"needs": st["needs"], "checks": st.get("checks"), "bar": st.get("bar")}, price=st["close"])
+        except Exception as e:
+            print(f"journal: couldn't log forward plan: {e}")
+    data = jsonable(scan(journal_log=log))
+    _SETUPS["scan"] = (time.time(), data)
+    return data

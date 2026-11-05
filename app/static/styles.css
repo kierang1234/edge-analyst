@@ -417,3 +417,8 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .jform label.check { flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: 13px; }
 .jform input:not([type=checkbox]), .jform select, #journalFilter { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); min-width: 0; }
 .warn-line { color: var(--neutral); }
+
+/* Setups (validated only) */
+.no-trade { padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--neutral); background: var(--neutral-bg); line-height: 1.55; }
+.ok-trade { padding: 12px 14px; border-radius: 10px; border-left: 4px solid var(--bull); background: var(--bull-bg); }
+.nv-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .03em; padding: 2px 6px; border-radius: 6px; background: var(--surface-2); color: var(--muted); vertical-align: middle; }

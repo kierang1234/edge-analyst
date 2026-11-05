@@ -6,14 +6,14 @@ const journal = { data: null };
 
 function showJournal() {
   if (typeof stopScanLive === "function") stopScanLive();
-  for (const id of ["#empty", "#dash", "#tdash", "#scanView"]) $(id).hidden = true;
+  for (const id of ["#empty", "#dash", "#tdash", "#scanView", "#setupsView"]) $(id).hidden = true;
   $("#journalView").hidden = false;
   loadJournal(true);
   $("#journalView").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function closeJournal() {
-  $("#journalView").hidden = true;
+  $("#journalView").hidden = true; $("#setupsView").hidden = true;
   if (state.mode === "trade" && state.tpack) $("#tdash").hidden = false;
   else if (state.mode === "invest" && state.pack) $("#dash").hidden = false;
   else $("#empty").hidden = false;

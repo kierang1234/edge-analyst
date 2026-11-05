@@ -256,7 +256,8 @@ function renderLive(d) {
   // status
   const st = trade ? liveStatusTrade(p, d) : liveStatusInvest(p, d);
   const cls = st.call.replace(/[^A-Z]/g, "");
-  card.querySelector(".live-call").innerHTML = `<span class="call ${cls}">${esc(st.call)}</span><div class="live-head">${esc(st.head)}</div>`;
+  const action = /BUY|SELL/.test(st.call) && !/HOLD/.test(st.call);
+  card.querySelector(".live-call").innerHTML = `<span class="call ${cls}">${esc(st.call)}</span>${action ? " " + nvTag() : ""}<div class="live-head">${esc(st.head)}</div>`;
   card.querySelector(".live-conf").innerHTML = `<span class="small muted">Confidence</span><div class="of-bar conf"><i style="width:${st.conf}%;background:${st.conf >= 60 ? "var(--bull)" : st.conf >= 45 ? "var(--neutral)" : "var(--bear)"}"></i></div><b class="mono">${st.conf}</b>`;
   card.querySelector(".live-why").innerHTML = st.why.map((x) => `<li><i class="dot-${x.level}" aria-hidden="true"></i>${esc(x.text)}</li>`).join("");
   // flow strip
@@ -296,6 +297,6 @@ function liveSummary() {
   const z = (live.mode === "trade" ? state.tchart : state.chart)?._zones;
   const smc = smcContext(z, d.price).map((x) => x.text).join("; ");
   return `\nLIVE NOW (${new Date().toLocaleTimeString()}, feed ${d.age_s <= 90 ? "live" : `delayed ${Math.round(d.age_s / 60)} min`}): price ${d.price}, session VWAP ${d.vwap}, ` +
-    `session high ${d.session_high} / low ${d.session_low}.${flow} App status: ${st.call} (confidence ${st.conf}/100): ${st.head}` +
+    `session high ${d.session_high} / low ${d.session_low}.${flow} App status: ${st.call} (rule-based signal, NOT validated: no setup passed out-of-sample validation; confidence score is hand-weighted, untested) (confidence ${st.conf}/100): ${st.head}` +
     (smc ? ` Smart-money zones on the chart: ${smc}.` : "") + "\n";
 }

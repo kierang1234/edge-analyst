@@ -29,6 +29,14 @@ const money = (x) => {
 const biasClass = (label) => (/bull/i.test(label || "") ? "bull" : /bear/i.test(label || "") ? "bear" : "neutral");
 const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
+// Every BUY / SELL / LONG / SHORT the site shows is a rule-based signal, not a validated edge: no setup
+// passed validation (VALIDATION.md, 5 Nov 2026). The tag says so and opens the Setups page.
+const NV_TITLE = "Not validated: no setup passed the out-of-sample validation (5 Nov 2026). This is a rule-based signal, not a tested edge. Tap for Setups.";
+function nvTag() {
+  return `<button type="button" class="nv-tag" data-nv title="${NV_TITLE}">NOT VALIDATED</button>`;
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-nv]") && typeof showSetups === "function") showSetups(); });
+
 function toast(msg, ms = 3500) {
   const t = $("#toast");
   t.textContent = msg;
@@ -50,6 +58,7 @@ async function init() {
   initTrade();
   initScan();
   initJournal();
+  initSetups();
   initSmc();
   initLive();
   initOrderFlow();
@@ -168,7 +177,7 @@ function setMode(mode, { load = null, keepThread = false } = {}) {
     $("#tickerInput").value = "";
     $("#dash").hidden = true;
     $("#tdash").hidden = true;
-    $("#scanView").hidden = true; $("#journalView").hidden = true;
+    $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true;
     clearScanCharts();
     stopLive();
     if (typeof stopScanLive === "function") stopScanLive();
@@ -370,7 +379,7 @@ function renderPack(p) {
   $("#tdash").hidden = true;
   $("#empty").hidden = true;
   if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
-  $("#journalView").hidden = true;
+  $("#journalView").hidden = true; $("#setupsView").hidden = true;
   $("#dash").hidden = false;
   loadOrderFlow("invest", p.ticker);
   startLive("invest", p.ticker);
