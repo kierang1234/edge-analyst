@@ -1,0 +1,45 @@
+{
+  "written": "2026-11-05, before any forward evaluation code was written or run, and before any bar after 2026-11-05 existed",
+  "purpose": "Part B forward test. Prompt 5 approved nothing (VALIDATION.md). These setups are re-tested, unchanged, on data that did not exist when they were designed or validated.",
+  "evaluation_data": {
+    "signals": "only signals whose signal bar is strictly after 2026-11-05 (UTC date), i.e. signal bar open timestamp >= 2026-11-06T00:00:00Z; weekly rotation: the ranking week's bar must open on or after that date",
+    "start_utc": "2026-11-06T00:00:00+00:00",
+    "trades_counted": "closed trades only; a trade still open at the end of the data (exit_reason end_of_data) is not counted until it closes",
+    "warm_up": "earlier bars (including the Prompt 5 holdout window) feed indicator warm-up only (200-SMA, ATR, 26-week momentum). No trade, return or statistic from before the start is counted, reported or compared. The holdout is never claimed (claim_holdout is not called) and never evaluated again.",
+    "source": "quantscreen.data.store.BarStore().load (provider yahoo), completed bars only; intraday setups use regular-session bars"
+  },
+  "criteria": {
+    "file": "validation/criteria.json",
+    "rule": "the same approved_requires_all rules as Prompt 5, applied to the forward trades in place of the holdout trades (min_holdout_trades / min_holdout_weeks_portfolio read as forward trades / weeks). PBO uses the existing development value from backtests/validation/dev.json. Not copied here so the two cannot drift."
+  },
+  "revalidation_trigger": {
+    "trades": 100,
+    "weeks_portfolio": 100,
+    "rule": "each hypothesis is judged once, when it first reaches its trigger. Not before."
+  },
+  "progress_note": "Any result before a hypothesis reaches its trigger is progress only, not evidence. It must not be quoted as a win rate or expectancy, and no setup may be traded because of it.",
+  "estimated_date": {
+    "method": "trigger minus trades so far, divided by the hypothesis's trades per calendar day on development data, added to the forward data's last bar date (or the start date if no bars yet)",
+    "rate_source": "the latest development run's trades (backtests/runs/<setup>/*/trades.csv, development data only), same group (QQQ or stocks)",
+    "rate_window": "the last 5 years of development data before the holdout start (all of it when shorter, e.g. orb_1h); earlier years are left out because today's stock list had far fewer listed members then, which would understate the current rate",
+    "note": "an estimate for planning, not a forecast of results"
+  },
+  "hypotheses": [
+    {"id": "daily_pullback_uptrend_qqq", "setup": "daily_pullback_uptrend", "config": "setups/daily_pullback_uptrend.json",
+     "config_hash": "b08d5bbdd470", "group": "QQQ", "unit": "trades",
+     "caveat": "QQQ is a labelled proxy for the Trading 212 US Tech 100 CFD"},
+    {"id": "daily_pullback_uptrend_stocks", "setup": "daily_pullback_uptrend", "config": "setups/daily_pullback_uptrend.json",
+     "config_hash": "b08d5bbdd470", "group": "stocks", "unit": "trades",
+     "caveat": "today's Nasdaq-100 stock list (survivorship bias), pooled; capped at Watch by the criteria"},
+    {"id": "tight_base_breakout_stocks", "setup": "tight_base_breakout", "config": "setups/tight_base_breakout.json",
+     "config_hash": "de42685ac948", "group": "stocks", "unit": "trades",
+     "caveat": "today's Nasdaq-100 stock list (survivorship bias), pooled; capped at Watch by the criteria"},
+    {"id": "orb_1h_qqq", "setup": "orb_1h", "config": "setups/orb_1h.json",
+     "config_hash": "609d7bf210d5", "group": "QQQ", "unit": "trades",
+     "caveat": "QQQ is a labelled proxy for the Trading 212 US Tech 100 CFD"},
+    {"id": "weekly_momentum_rotation", "setup": "weekly_momentum_rotation", "config": "setups/weekly_momentum_rotation.json",
+     "config_hash": "cf12f85ac07c", "group": "stocks (portfolio)", "unit": "weeks",
+     "metric": "weekly net return minus QQQ",
+     "caveat": "today's Nasdaq-100 stock list (survivorship bias); capped at Watch by the criteria"}
+  ]
+}
