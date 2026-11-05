@@ -51,6 +51,16 @@ upcoming event risk.
   in their own editor. Never ask for, read, print or commit them.
 - Tests: `.venv/bin/python -m pytest tests -q` (no network).
 
+## Journal (`quantscreen/journal/`)
+- `data/journal.db` (SQLite, gitignored), local only: off on Render unless `QS_JOURNAL=1`.
+- Every scan card, trade-dashboard plan and invest level is logged automatically (one open plan per
+  source / setup / market / horizon / side), plus hand entries and imports. Plans not taken count too.
+- `settle.py` settles from later bars: completed bars, stop first on a bar touching both, gaps fill at
+  the open, R against the planned risk, cost subtracted. The local server settles every 10 minutes.
+- Win rates and expectancy quoted to the user about the system's real results come from
+  `quantscreen.journal.stats.report` (cite the sample size; under 30 trades is too few to judge).
+- `python -m quantscreen.journal settle | report | import FILE --format t212|generic`.
+
 ## Running it
 - Local: `.venv/bin/python -m app --port 8000`, then http://localhost:8000.
 - Deploy: pushing `main` redeploys https://edge-analyst.onrender.com (Render, `render.yaml`).

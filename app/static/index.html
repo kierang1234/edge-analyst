@@ -37,6 +37,7 @@
              placeholder="Ticker, e.g. NVDA" aria-label="Ticker symbol" maxlength="12">
       <button type="submit" class="btn primary">Analyze</button>
       <button type="button" class="btn" id="scanBtn" title="Rank today's best setups">Scan</button>
+      <button type="button" class="btn" id="journalBtn" title="Every plan and how it turned out">Journal</button>
       <label class="btn icon" title="Upload a chart screenshot" aria-label="Upload a chart screenshot">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
         <input id="chartUpload" type="file" accept="image/*" hidden>
@@ -260,6 +261,56 @@
     <p class="muted small" id="scanFoot"></p>
   </section>
 
+  <section id="journalView" class="dash" hidden>
+    <div class="card">
+      <div class="card-h"><h2>Journal</h2><span><button type="button" class="btn small-btn" id="journalSettle">Settle now</button>
+        <button type="button" class="btn small-btn ghost" id="journalClose">Close</button></span></div>
+      <p class="small muted">Every plan the scan and dashboards make is recorded here, taken or not, then settled from later bars:
+        did it trigger, hit the stop or target, and the R it made after costs. A bar touching both the stop and target counts as stopped.
+        Mark the ones you actually took. Saved on this computer only (data/journal.db).</p>
+      <div id="journalStats"></div>
+    </div>
+    <div class="card"><h2>By group</h2><div id="journalGroups"></div></div>
+    <div class="card"><div class="card-h"><h2>Plans</h2>
+        <select id="journalFilter" aria-label="Filter plans"><option value="all">All</option><option value="open">Open</option>
+          <option value="triggered">Triggered</option><option value="not_triggered">Not triggered</option><option value="taken">Taken</option></select></div>
+      <div class="table-wrap"><table class="jtable" id="journalPlans"></table></div></div>
+    <div class="card"><h2>Your real trades</h2><div id="journalTrades"></div></div>
+    <div class="card">
+      <h2>Add a trade or plan by hand</h2>
+      <form id="journalForm" class="jform" autocomplete="off">
+        <label>Market<input name="market" required placeholder="US100, QQQ, NVDA"></label>
+        <label>Direction<select name="direction"><option value="long">Long</option><option value="short">Short</option></select></label>
+        <label>Timeframe<select name="timeframe"><option>15m</option><option>1h</option><option value="1d">Daily</option><option value="1w">Weekly</option></select></label>
+        <label>Setup<input name="setup_id" placeholder="e.g. ORB 15m, Stoch RSI"></label>
+        <label>Entry<input name="entry" inputmode="decimal" required></label>
+        <label>Stop<input name="stop" inputmode="decimal" required></label>
+        <label>Target 1<input name="tp1" inputmode="decimal" required></label>
+        <label>Target 2<input name="tp2" inputmode="decimal"></label>
+        <label>Opened (your time)<input name="created" type="datetime-local"></label>
+        <label>Exit price (if closed)<input name="exit_price" inputmode="decimal"></label>
+        <label>Closed at<input name="closed" type="datetime-local"></label>
+        <label class="check"><input type="checkbox" name="taken" checked> I took it</label>
+        <label class="check"><input type="checkbox" name="off_system"> Off-system (not from a system setup)</label>
+        <label class="wide">Notes<input name="notes"></label>
+        <button type="submit" class="btn primary">Add to journal</button>
+      </form>
+      <p class="small muted">Leave the exit empty to let the journal settle it from later bars. Market prices are on your chart's basis:
+        for US100 use the price the dashboard shows (it matches your broker once you've set your broker price).</p>
+      <h3 class="sub-h">Import a file</h3>
+      <form id="journalImport" class="jform" autocomplete="off">
+        <label>Format<select name="fmt"><option value="generic">Template CSV (FX Replay, CFDs, anything)</option>
+          <option value="t212">Trading 212 history export</option></select></label>
+        <label>Broker / source<input name="broker" value="FX Replay"></label>
+        <label class="wide">File<input type="file" name="file" accept=".csv,text/csv" required></label>
+        <button type="submit" class="btn">Import</button>
+      </form>
+      <p class="small muted">Template columns: date_open, date_close, symbol, side, entry, stop, exit, qty, fees, setup, notes
+        (see data/journal_template.csv). The Trading 212 importer follows their documented export format but hasn't been tested on
+        one of your files yet: check the first import.</p>
+    </div>
+  </section>
+
   <section id="thread" class="thread" aria-live="polite"></section>
 
   <footer class="site-foot">
@@ -349,6 +400,7 @@
 <script src="/static/trade.js"></script>
 <script src="/static/ocr.js"></script>
 <script src="/static/scan.js"></script>
+<script src="/static/journal.js"></script>
 <script src="/static/orderflow.js"></script>
 <script src="/static/smc.js"></script>
 <script src="/static/live.js"></script>

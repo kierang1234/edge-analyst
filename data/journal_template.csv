@@ -1,0 +1,2 @@
+date_open,date_close,symbol,side,entry,stop,exit,qty,fees,setup,notes
+2026-11-03 14:45,2026-11-03 16:10,US100,long,27850,27810,27930,1,1.8,ORB 15m,example row: delete me

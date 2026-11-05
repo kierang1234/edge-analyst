@@ -23,6 +23,26 @@ STATIC = Path(__file__).parent / "static"
 IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 
 app = FastAPI(title="Edge Analyst")
+
+
+@app.on_event("startup")
+def _journal_settler():
+    """Local only: settle open journal plans every 10 minutes while the server runs."""
+    import threading
+    import time as _t
+    from quantscreen import journal
+    if not journal.enabled():
+        return
+
+    def loop():
+        from quantscreen.journal.settle import settle_open
+        while True:
+            try:
+                settle_open(journal.Journal())
+            except Exception as e:
+                print(f"journal settle failed: {e}")
+            _t.sleep(600)
+    threading.Thread(target=loop, daemon=True, name="journal-settle").start()
 app.middleware("http")(rate_limit)
 app.middleware("http")(guard)  # password lock when .access-password / QS_PASSWORD is set
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -221,6 +241,96 @@ def livescan(symbols: str, mode: str = "trade"):
     if not syms:
         raise HTTPException(400, "No symbols")
     return build_live_many(syms, "trade" if mode == "trade" else "invest")
+
+
+# ---------------------------------------------------------------- journal (local only)
+def _journal():
+    from quantscreen import journal
+    if not journal.enabled():
+        raise HTTPException(404, "The journal is local only: run the site on your Mac (localhost:8000) to record and view it.")
+    return journal.Journal()
+
+
+@app.get("/api/journal")
+def journal_view(settle: int = 0, limit: int = 300):
+    from quantscreen.journal.settle import settle_open
+    from quantscreen.journal.stats import report, trade_report
+    j = _journal()
+    settled = settle_open(j) if settle else None
+    plans = j.plans(limit=100000)
+    out_plans = [{k: v for k, v in p.items() if k != "snapshot"} for p in plans[:limit]]
+    return {"report": report(plans), "trades_report": trade_report(j.trades(100000)), "plans": out_plans,
+            "trades": j.trades(limit), "settled_now": settled}
+
+
+@app.post("/api/journal/plan")
+async def journal_add(request: Request):
+    """Hand entry: a plan (settled automatically) or, with exit price, a finished trade."""
+    import time as _t
+    from quantscreen.journal.log import log_plan
+    from quantscreen.journal.settle import session_name
+    j = _journal()
+    b = await request.json()
+    try:
+        f = lambda k: float(b[k]) if b.get(k) not in (None, "") else None
+        direction = "short" if str(b.get("direction", "long")).lower() == "short" else "long"
+        entry, stop, tp1 = f("entry"), f("stop"), f("tp1")
+        created = int(pd_ts(b["created"]).timestamp()) if b.get("created") else int(_t.time())
+        tf = b.get("timeframe") or "15m"
+        pid = log_plan(j, source="manual", setup_id=(b.get("setup_id") or "manual").strip()[:60], market=str(b["market"]).upper()[:20],
+                       direction=direction, entry_type=b.get("entry_type") or "market", entry=entry, stop=stop, tp1=tp1, tp2=f("tp2"),
+                       settle_tf="1d" if tf in ("1d", "1w") else "15m", max_hold_bars=int(b.get("max_hold_bars") or 16),
+                       timeframe=tf, horizon=b.get("horizon") or "manual", taken=1 if b.get("taken") else 0,
+                       off_system=1 if b.get("off_system") else 0, notes=(b.get("notes") or "")[:500], created_utc=created,
+                       price_feed=(b.get("price_feed") or b["market"]).upper())
+    except (KeyError, ValueError, TypeError) as e:
+        raise HTTPException(400, f"Check the fields: {e}")
+    if pid is None:
+        raise HTTPException(400, "Those levels don't make a valid plan (stop must be on the losing side, target on the winning side).")
+    exit_px = f("exit_price")
+    if exit_px is not None:  # a finished trade: settle it at the price you got
+        sgn = 1 if direction == "long" else -1
+        risk = abs(entry - stop)
+        p = j.get(pid)
+        gross = sgn * (exit_px - entry) / risk
+        j.update_plan(pid, status="settled", triggered=1, fill_price=entry, exit_price=exit_px, exit_reason="manual",
+                      trigger_utc=created, exit_utc=int(pd_ts(b["closed"]).timestamp()) if b.get("closed") else created,
+                      gross_r=round(gross, 4), realised_r=round(gross - (p["cost_points"] or 0) / risk, 4),
+                      session=session_name(pd_ts(created)), settled_utc=int(_t.time()))
+    return {"id": pid}
+
+
+def pd_ts(x):
+    import pandas as pd
+    t = pd.Timestamp(x, unit="s", tz="UTC") if isinstance(x, (int, float)) else pd.Timestamp(x)
+    return t.tz_localize("Europe/Dublin") if t.tzinfo is None else t
+
+
+@app.post("/api/journal/{pid}/taken")
+async def journal_taken(pid: int, request: Request):
+    j = _journal()
+    b = await request.json()
+    state = b.get("state")
+    if state not in ("taken", "skipped", "off_system"):
+        raise HTTPException(400, "state must be taken, skipped or off_system")
+    if not j.get(pid):
+        raise HTTPException(404, "No such plan")
+    j.update_plan(pid, taken=1 if state in ("taken", "off_system") else 0, off_system=1 if state == "off_system" else 0)
+    return {"ok": True}
+
+
+@app.post("/api/journal/import")
+async def journal_import(file: UploadFile = File(...), fmt: str = Form("generic"), broker: str = Form("FX Replay")):
+    from quantscreen.journal.importers import import_generic, import_trading212
+    j = _journal()
+    raw = await file.read()
+    if len(raw) > 5_000_000:
+        raise HTTPException(400, "File too large (5 MB max)")
+    text = raw.decode("utf-8-sig", errors="replace")
+    try:
+        return import_trading212(j, text) if fmt == "t212" else import_generic(j, text, broker[:40])
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.get("/api/orderflow")

@@ -401,3 +401,19 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .scan-warn { border-left: 4px solid var(--bear); line-height: 1.55; }
 .scan-ok { border-left: 4px solid var(--bull); line-height: 1.55; }
 .linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+/* Journal */
+.jtable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.jtable th, .jtable td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.jtable th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.jtable tr.thin td { color: var(--muted); }
+.jtable select { font: inherit; font-size: 12px; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.jstats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 600px) { .jstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.jform { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-items: end; margin: 8px 0; }
+.jform label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.jform label.wide { grid-column: 1 / -1; }
+.jform label.check { flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: 13px; }
+.jform input:not([type=checkbox]), .jform select, #journalFilter { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); min-width: 0; }
+.warn-line { color: var(--neutral); }

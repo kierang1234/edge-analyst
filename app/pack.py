@@ -118,6 +118,7 @@ def build_pack(ticker: str, max_age_s: int = 300) -> dict:
     except Exception:
         pack["odds"] = {"n": 0}
     pack = jsonable(pack)
+    journal_log("invest", pack)
     _PACKS[ticker] = (time.time(), pack)
     _trim(_PACKS)
     return pack
@@ -142,6 +143,24 @@ def ai_view(pack: dict) -> dict:
     return v
 
 
+def journal_log(kind: str, *args) -> None:
+    """Record plans in the local journal (data/journal.db). Off on the public site; never breaks a page."""
+    from quantscreen import journal
+    if not journal.enabled():
+        return
+    try:
+        from quantscreen.journal import log as jl
+        j = journal.Journal()
+        if kind == "scan":
+            jl.log_scan_cards(j, *args)
+        elif kind == "dashboard":
+            jl.log_trade_pack(j, *args)
+        elif kind == "invest":
+            jl.log_invest_levels(j, *args)
+    except Exception as e:  # the journal is a side record: report, don't fail the request
+        print(f"journal: couldn't log {kind}: {type(e).__name__}: {e}")
+
+
 _TRADES: dict = {}  # (symbol, broker_price) -> (built_at, pack)
 
 
@@ -157,6 +176,7 @@ def build_trade(query: str, broker_price: float | None = None, offset: float | N
         pack["odds"] = {"n": 0}
     _TRADES[key] = (time.time(), pack)
     _trim(_TRADES)
+    journal_log("dashboard", pack)
     return pack
 
 
@@ -181,8 +201,17 @@ def run_scan(mode: str, horizon: str, tickers: list | None = None, progress=None
     hit = _SCANS.get(key)
     if hit and time.time() - hit[0] < max_age_s:
         return hit[1], hit[2]
-    job = (lambda s: trade_card(build_trade(s, max_age_s=min(120, max_age_s)), horizon)) if trade else \
-        (lambda s: invest_card(clean_ticker(s), horizon))
+    def trade_job(s):
+        pack = build_trade(s, max_age_s=min(120, max_age_s))
+        card = trade_card(pack, horizon)
+        # the price basis the plan is on, so the journal settles it on the same prices
+        card["feed"] = {"src": pack["price_source"], "shift": (pack.get("basis") or 0) + (pack.get("broker_offset") or 0)}
+        return card
+
+    def invest_job(s):
+        t = clean_ticker(s)
+        return {**invest_card(t, horizon), "feed": {"src": t, "shift": 0.0}}
+    job = trade_job if trade else invest_job
     cards, failed = [], []
     with ThreadPoolExecutor(max_workers=4) as ex:
         futs = {ex.submit(job, s): s for s in universe}
@@ -201,6 +230,7 @@ def run_scan(mode: str, horizon: str, tickers: list | None = None, progress=None
         except Exception:
             failed.append(f)
     cards = rank(cards)
+    journal_log("scan", cards, mode, horizon)
     _SCANS[key] = (time.time(), cards, failed)
     _trim(_SCANS, 10)
     return cards, failed

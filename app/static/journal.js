@@ -1,0 +1,124 @@
+"use strict";
+// Journal: every plan logged by the scan / dashboards / by hand, settled from later bars.
+// Local only (the public site has no persistent disk). Relies on helpers from app.js.
+
+const journal = { data: null };
+
+function showJournal() {
+  if (typeof stopScanLive === "function") stopScanLive();
+  for (const id of ["#empty", "#dash", "#tdash", "#scanView"]) $(id).hidden = true;
+  $("#journalView").hidden = false;
+  loadJournal(true);
+  $("#journalView").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeJournal() {
+  $("#journalView").hidden = true;
+  if (state.mode === "trade" && state.tpack) $("#tdash").hidden = false;
+  else if (state.mode === "invest" && state.pack) $("#dash").hidden = false;
+  else $("#empty").hidden = false;
+}
+
+async function loadJournal(settle = false) {
+  $("#journalStats").innerHTML = `<p class="muted">${settle ? "Settling open plans from the latest bars..." : "Loading..."}</p>`;
+  try {
+    const r = await fetch(`/api/journal?settle=${settle ? 1 : 0}`);
+    const b = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(b.detail || `Journal unavailable (${r.status})`);
+    journal.data = b;
+    renderJournal();
+  } catch (e) {
+    $("#journalStats").innerHTML = `<p>${esc(friendlyErr(e))}</p>`;
+    for (const id of ["#journalGroups", "#journalTrades"]) $(id).innerHTML = "";
+    $("#journalPlans").innerHTML = "";
+  }
+}
+
+const jR = (x) => (isNum(x) ? `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${num(x, 2)}R</span>` : "–");
+const jTime = (t) => (t ? new Date(t * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
+
+function statCells(s) {
+  if (!s || !s.n) return `<p class="muted">No settled trades yet.</p>`;
+  const cell = (k, v) => `<div class="lvl"><div class="k">${k}</div><div class="v mono">${v}</div></div>`;
+  return `<div class="plan-grid jstats">${cell("Trades", s.n)}${cell("Win rate", `${num(s.win_rate, 0)}%`)}${cell("Expectancy", jR(s.expectancy))}
+    ${cell("Avg win / loss", `${jR(s.avg_win)} / ${jR(s.avg_loss)}`)}${cell("Max drawdown", `${num(s.max_drawdown, 1)}R`)}
+    ${cell("Longest losing run", s.longest_losing_streak)}${cell("Total", jR(s.total_r))}${cell("Profit factor", s.profit_factor ?? "–")}</div>`;
+}
+
+function renderJournal() {
+  const { report: rep, trades_report: tr, settled_now: sn } = journal.data;
+  const c = rep.counts || {};
+  const warn = rep.overall?.n && !rep.overall.enough ? `<p class="small warn-line">Only ${rep.overall.n} settled trade${rep.overall.n === 1 ? "" : "s"}: too few to judge. Under 30 trades, a few lucky or unlucky ones swing every number here.</p>` : "";
+  $("#journalStats").innerHTML = statCells(rep.overall) + warn +
+    `<p class="small muted">${c.logged || 0} plans logged · ${c.open || 0} still open · ${c.triggered || 0} triggered · ${c.not_triggered || 0} never triggered` +
+    `${c.no_data ? ` · ${c.no_data} too old to settle` : ""}${sn ? ` · just settled ${sn.settled}` : ""}. Expectancy is after costs` +
+    `${isNum(rep.overall?.gross_expectancy) ? ` (before costs: ${num(rep.overall.gross_expectancy, 3)}R)` : ""}.</p>`;
+  const names = { setup_id: "Setup", settle_tf: "Timeframe", session: "Session at entry", taken: "Taken vs skipped" };
+  $("#journalGroups").innerHTML = Object.entries(rep.groups || {}).map(([k, rows]) => `<h3 class="sub-h">${names[k] || k}</h3>
+    <div class="table-wrap"><table class="jtable"><tr><th></th><th>Trades</th><th>Win %</th><th>Expectancy</th><th>Avg win</th><th>Avg loss</th><th>Max DD</th><th>Losing run</th></tr>
+    ${rows.map((g) => `<tr${g.enough ? "" : ` class="thin"`}><td>${esc(g.key)}</td><td>${g.n}</td><td>${num(g.win_rate, 0)}%</td><td>${jR(g.expectancy)}</td>
+      <td>${jR(g.avg_win)}</td><td>${jR(g.avg_loss)}</td><td>${num(g.max_drawdown, 1)}R</td><td>${g.longest_losing_streak}</td></tr>`).join("")}</table></div>`).join("") ||
+    `<p class="muted">Groups appear once plans settle.</p>`;
+  renderJournalPlans();
+  $("#journalTrades").innerHTML = tr?.n ? `<p class="small">${tr.n} trades · P&L ${num(tr.pnl, 2)} · ${num(tr.win_rate_pnl, 0)}% profitable.
+      ${tr.with_stop?.n ? "With a recorded stop:" : "Record a stop to measure them in R."}</p>${tr.with_stop?.n ? statCells(tr.with_stop) : ""}
+    <div class="table-wrap"><table class="jtable"><tr><th>Opened</th><th>Market</th><th>Side</th><th>Entry</th><th>Exit</th><th>R</th><th>P&L</th><th>Setup</th></tr>
+    ${journal.data.trades.slice(0, 50).map((t) => `<tr><td>${jTime(t.open_utc)}</td><td>${esc(t.symbol)}</td><td>${esc(t.side)}</td><td>${num(t.open_price)}</td>
+      <td>${num(t.close_price)}</td><td>${jR(t.r)}</td><td>${num(t.pnl, 2)}</td><td>${esc(t.setup_id || "")}</td></tr>`).join("")}</table></div>`
+    : `<p class="muted">No imported or hand-entered trades yet.</p>`;
+}
+
+function renderJournalPlans() {
+  const f = $("#journalFilter").value;
+  const keep = (p) => f === "all" || (f === "open" && p.status === "open") || (f === "triggered" && p.triggered === 1) ||
+    (f === "not_triggered" && p.exit_reason === "not_triggered") || (f === "taken" && p.taken === 1);
+  const rows = journal.data.plans.filter(keep).slice(0, 150);
+  const outcome = (p) => p.status === "open" ? `<span class="muted">open</span>` :
+    p.exit_reason === "not_triggered" ? `<span class="muted">not triggered</span>` : p.exit_reason === "no_data" ? `<span class="muted">no data</span>` :
+      `${esc(p.exit_reason)} ${jR(p.realised_r)}`;
+  $("#journalPlans").innerHTML = `<tr><th>Made</th><th>Market</th><th>Setup</th><th>Said</th><th>Plan</th><th>Outcome</th><th>MFE / MAE</th><th>You</th></tr>` +
+    (rows.map((p) => `<tr data-id="${p.id}"><td>${jTime(p.created_utc)}</td><td>${esc(p.market)}</td><td class="small">${esc(p.setup_id)}</td>
+      <td class="small">${esc(p.verdict || "")}</td>
+      <td class="small mono">${p.direction === "long" ? "▲" : "▼"} ${esc(p.entry_type)} ${num(p.entry)} · S ${num(p.stop)} · T ${num(p.tp1)}</td>
+      <td>${outcome(p)}</td><td class="small">${isNum(p.mfe_r) ? `${num(p.mfe_r, 1)} / ${num(p.mae_r, 1)}R` : ""}</td>
+      <td><select data-taken aria-label="Did you take it"><option value="skipped"${!p.taken ? " selected" : ""}>Skipped</option>
+        <option value="taken"${p.taken && !p.off_system ? " selected" : ""}>Took it</option><option value="off_system"${p.off_system ? " selected" : ""}>Off-system</option></select></td></tr>`).join("") ||
+      `<tr><td colspan="8" class="muted">Nothing here yet. Run a scan or open a dashboard: their plans are recorded automatically.</td></tr>`);
+  $("#journalPlans").querySelectorAll("[data-taken]").forEach((s) => s.addEventListener("change", async () => {
+    const id = s.closest("tr").dataset.id;
+    const r = await fetch(`/api/journal/${id}/taken`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: s.value }) });
+    if (r.ok) { toast("Saved"); loadJournal(false); } else toast("Couldn't save that");
+  }));
+}
+
+async function submitJournalForm(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = Object.fromEntries(fd.entries());
+  body.taken = fd.get("taken") === "on";
+  body.off_system = fd.get("off_system") === "on";
+  const r = await fetch("/api/journal/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const b = await r.json().catch(() => ({}));
+  if (!r.ok) { toast(b.detail || "Couldn't add it"); return; }
+  toast("Added to the journal");
+  e.target.reset();
+  loadJournal(true);
+}
+
+async function submitJournalImport(e) {
+  e.preventDefault();
+  const r = await fetch("/api/journal/import", { method: "POST", body: new FormData(e.target) });
+  const b = await r.json().catch(() => ({}));
+  if (!r.ok) { toast(b.detail || "Import failed"); return; }
+  toast(`Imported ${b.added} trades${b.duplicates ? ` (${b.duplicates} already there)` : ""}`, 5000);
+  loadJournal(false);
+}
+
+function initJournal() {
+  $("#journalBtn").addEventListener("click", showJournal);
+  $("#journalClose").addEventListener("click", closeJournal);
+  $("#journalSettle").addEventListener("click", () => loadJournal(true));
+  $("#journalFilter").addEventListener("change", renderJournalPlans);
+  $("#journalForm").addEventListener("submit", submitJournalForm);
+  $("#journalImport").addEventListener("submit", submitJournalImport);
+}

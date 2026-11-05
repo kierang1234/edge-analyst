@@ -84,6 +84,7 @@ function renderTrade(p, { keepChart = false } = {}) {
   $("#empty").hidden = true;
   $("#dash").hidden = true;
   if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
+  $("#journalView").hidden = true;
   $("#tdash").hidden = false;
   loadOrderFlow("trade", p.symbol, p.price);
   startLive("trade", p.symbol);
