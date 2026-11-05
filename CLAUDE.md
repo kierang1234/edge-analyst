@@ -61,6 +61,16 @@ upcoming event risk.
   `quantscreen.journal.stats.report` (cite the sample size; under 30 trades is too few to judge).
 - `python -m quantscreen.journal settle | report | import FILE --format t212|generic`.
 
+## Backtests (`quantscreen/bt/`, `setups/`)
+- Setups are JSON files in `setups/`, written and committed BEFORE they're run. Never edit one after
+  seeing results: copy it to a new id or bump `version`, so it's a new variant in `backtests/registry.csv`.
+- Development data only: `bt.split.load_dev` stops at the holdout start in `backtests/holdout.json`
+  (70% of each timeframe's QQQ history, fixed). Only Prompt 5's validation may read the holdout, once.
+- `python -m quantscreen.bt run --all` then `report` writes `BACKTEST.md`;
+  `python -m quantscreen.bt show <setup> --best 5 --worst 5` prints trades bar by bar.
+- Engine semantics match the journal's settlement (tested): completed bars, next-bar fills, stop-first,
+  gap fills, costs in R. Quote backtest numbers only with trades, date range and "in-sample (development)".
+
 ## Running it
 - Local: `.venv/bin/python -m app --port 8000`, then http://localhost:8000.
 - Deploy: pushing `main` redeploys https://edge-analyst.onrender.com (Render, `render.yaml`).

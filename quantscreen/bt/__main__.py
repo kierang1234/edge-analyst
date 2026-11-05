@@ -1,0 +1,51 @@
+"""python -m quantscreen.bt run setups/orb_15m.json [...] | run --all | report"""
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+import warnings
+from pathlib import Path
+
+from .report import write_report
+from .run import load_config, run_setup
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m quantscreen.bt")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("configs", nargs="*")
+    r.add_argument("--all", action="store_true")
+    r.add_argument("--reps", type=int, default=200)
+    sub.add_parser("report")
+    sh = sub.add_parser("show", help="print trades bar by bar")
+    sh.add_argument("setup")
+    sh.add_argument("--sample", type=int, default=0)
+    sh.add_argument("--best", type=int, default=0)
+    sh.add_argument("--worst", type=int, default=0)
+    sh.add_argument("--seed", type=int, default=0)
+    a = ap.parse_args(argv)
+    warnings.simplefilter("ignore")
+    if a.cmd == "show":
+        from .show import show
+        cfg = load_config(ROOT / "setups" / f"{a.setup}.json")
+        print(show(a.setup, cfg["timeframe"], a.sample, a.best, a.worst, a.seed))
+        return 0
+    if a.cmd == "run":
+        paths = sorted((ROOT / "setups").glob("*.json")) if a.all else [Path(p) for p in a.configs]
+        for p in paths:
+            t = time.time()
+            res = run_setup(load_config(p), reps=a.reps)
+            e = res.get("expectancy") or {}
+            print(f"{res['setup']:<26} {res.get('trades', 0):>6} trades  gross {e.get('gross')}  net {e.get('shares')}  "
+                  f"({time.time() - t:.0f}s)", flush=True)
+    write_report()
+    print(f"Wrote {ROOT / 'BACKTEST.md'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

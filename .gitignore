@@ -12,3 +12,4 @@ research/plan_study.pkl
 .env.*
 data/*.db
 data/*.db-journal
+backtests/runs/*/*/trades.csv

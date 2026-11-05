@@ -1,0 +1,99 @@
+{
+ "setup": "edge_breakout_score",
+ "timeframe": "1d",
+ "hypothesis": "Edge Breakout's 'Primed' stocks (score 65+) do better than 'Building' (45-64) and 'Weak' (<45) on the app's own swing plan.",
+ "symbols": 39,
+ "kind": "buckets",
+ "holdout_start": "2018-07-18 00:00:00+00:00",
+ "trades": 5063,
+ "data_from": "1972-07-24 00:00:00+00:00",
+ "data_to": "2018-07-17 00:00:00+00:00",
+ "omitted": [
+  "30-min volume acceleration",
+  "5-min volume spikes",
+  "short interest",
+  "earnings dates"
+ ],
+ "caveats": [
+  "share count is today's (look-ahead)",
+  "VWAP only where hourly bars exist (~last 3 years)",
+  "fixed list of large US stocks, not the app's whole-market movers (survivorship bias)"
+ ],
+ "buckets": [
+  {
+   "bucket": "Primed",
+   "signals": 0,
+   "trades": 0
+  },
+  {
+   "bucket": "Building",
+   "signals": 64,
+   "trades": 41,
+   "gross": {
+    "n": 41,
+    "win_rate": 61.0,
+    "avg_win": 1.387,
+    "avg_loss": -0.96,
+    "expectancy": 0.471,
+    "total_r": 19.32,
+    "profit_factor": 2.26,
+    "max_drawdown": 7.22,
+    "longest_losing_streak": 7,
+    "enough": true
+   },
+   "net_shares": {
+    "n": 41,
+    "win_rate": 61.0,
+    "avg_win": 1.378,
+    "avg_loss": -0.97,
+    "expectancy": 0.462,
+    "total_r": 18.94,
+    "profit_factor": 2.22,
+    "max_drawdown": 7.29,
+    "longest_losing_streak": 7,
+    "enough": true
+   },
+   "fwd1_net_pct": 0.224,
+   "fwd5_net_pct": 1.304,
+   "fwd5_up_pct": 56.2
+  },
+  {
+   "bucket": "Weak",
+   "signals": 56638,
+   "trades": 5022,
+   "gross": {
+    "n": 5022,
+    "win_rate": 50.3,
+    "avg_win": 1.249,
+    "avg_loss": -0.899,
+    "expectancy": 0.182,
+    "total_r": 914.13,
+    "profit_factor": 1.41,
+    "max_drawdown": 24.22,
+    "longest_losing_streak": 15,
+    "enough": true
+   },
+   "net_shares": {
+    "n": 5022,
+    "win_rate": 50.2,
+    "avg_win": 1.242,
+    "avg_loss": -0.907,
+    "expectancy": 0.172,
+    "total_r": 862.02,
+    "profit_factor": 1.38,
+    "max_drawdown": 24.75,
+    "longest_losing_streak": 15,
+    "enough": true
+   },
+   "fwd1_net_pct": -0.046,
+   "fwd5_net_pct": 0.123,
+   "fwd5_up_pct": 51.0
+  }
+ ],
+ "expectancy": {
+  "gross": 0.1844,
+  "shares": 0.174
+ },
+ "run_id": "edge_breakout_score-20261105-160103",
+ "run_at": "2026-11-05 16:01:03"
+}
