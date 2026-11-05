@@ -1,0 +1,170 @@
+{
+ "setup": "daily_pullback_uptrend",
+ "timeframe": "1d",
+ "hypothesis": "In an uptrend (above the 200-SMA, rising 50-SMA), a dip that touches the 21-EMA and closes above it resumes the trend.",
+ "config_hash": "b08d5bbdd470",
+ "symbols": 30,
+ "holdout_start": "2018-07-18 00:00:00+00:00",
+ "data_from": "1972-06-01 00:00:00+00:00",
+ "data_to": "2018-07-17 00:00:00+00:00",
+ "trades": 4334,
+ "gross": {
+  "n": 4334,
+  "win_rate": 52.8,
+  "avg_win": 1.056,
+  "avg_loss": -0.864,
+  "expectancy": 0.15,
+  "total_r": 649.35,
+  "profit_factor": 1.37,
+  "max_drawdown": 51.49,
+  "longest_losing_streak": 19,
+  "enough": true
+ },
+ "net_shares": {
+  "n": 4334,
+  "win_rate": 52.3,
+  "avg_win": 1.042,
+  "avg_loss": -0.881,
+  "expectancy": 0.125,
+  "total_r": 539.75,
+  "profit_factor": 1.3,
+  "max_drawdown": 54.99,
+  "longest_losing_streak": 19,
+  "enough": true
+ },
+ "net_us100_cfd_est": {
+  "n": 133,
+  "win_rate": 47.4,
+  "avg_win": 0.953,
+  "avg_loss": -0.958,
+  "expectancy": -0.053,
+  "total_r": -7.04,
+  "profit_factor": 0.9,
+  "max_drawdown": 24.24,
+  "longest_losing_streak": 8,
+  "enough": true
+ },
+ "by_market": [
+  {
+   "market": "QQQ",
+   "trades": 133,
+   "gross": {
+    "n": 133,
+    "win_rate": 48.1,
+    "avg_win": 1.113,
+    "avg_loss": -0.871,
+    "expectancy": 0.084,
+    "total_r": 11.12,
+    "profit_factor": 1.19,
+    "max_drawdown": 16.26,
+    "longest_losing_streak": 8,
+    "enough": true
+   },
+   "net_shares": {
+    "n": 133,
+    "win_rate": 48.1,
+    "avg_win": 1.091,
+    "avg_loss": -0.892,
+    "expectancy": 0.062,
+    "total_r": 8.24,
+    "profit_factor": 1.13,
+    "max_drawdown": 17.37,
+    "longest_losing_streak": 8,
+    "enough": true
+   },
+   "net_us100_cfd_est": {
+    "n": 133,
+    "win_rate": 47.4,
+    "avg_win": 0.953,
+    "avg_loss": -0.958,
+    "expectancy": -0.053,
+    "total_r": -7.04,
+    "profit_factor": 0.9,
+    "max_drawdown": 24.24,
+    "longest_losing_streak": 8,
+    "enough": true
+   }
+  },
+  {
+   "market": "stocks (pooled)",
+   "trades": 4201,
+   "gross": {
+    "n": 4201,
+    "win_rate": 53.0,
+    "avg_win": 1.054,
+    "avg_loss": -0.864,
+    "expectancy": 0.152,
+    "total_r": 638.22,
+    "profit_factor": 1.37,
+    "max_drawdown": 50.75,
+    "longest_losing_streak": 18,
+    "enough": true
+   },
+   "net_shares": {
+    "n": 4201,
+    "win_rate": 52.4,
+    "avg_win": 1.041,
+    "avg_loss": -0.88,
+    "expectancy": 0.127,
+    "total_r": 531.52,
+    "profit_factor": 1.3,
+    "max_drawdown": 54.08,
+    "longest_losing_streak": 18,
+    "enough": true
+   }
+  }
+ ],
+ "by_side": [
+  {
+   "side": "long",
+   "trades": 4334,
+   "net_shares": {
+    "n": 4334,
+    "win_rate": 52.3,
+    "avg_win": 1.042,
+    "avg_loss": -0.881,
+    "expectancy": 0.125,
+    "total_r": 539.75,
+    "profit_factor": 1.3,
+    "max_drawdown": 54.99,
+    "longest_losing_streak": 19,
+    "enough": true
+   }
+  }
+ ],
+ "exit_reasons": {
+  "stop": 1732,
+  "tp1+time": 1576,
+  "time": 728,
+  "tp2": 283,
+  "end_of_data": 8,
+  "tp1+end_of_data": 7
+ },
+ "expectancy": {
+  "gross": 0.15,
+  "shares": 0.125,
+  "cfd": -0.053
+ },
+ "orders": 12231,
+ "random": {
+  "reps": 200,
+  "gross_mean": 0.12606272194223211,
+  "gross_p5_p95": [
+   0.10421974017528488,
+   0.14938953241615144
+  ],
+  "net_shares_mean": 0.1014136606347002,
+  "net_us100_cfd_est_mean": 0.04876180801443944,
+  "pctl_gross": 95.0,
+  "pctl_net_shares": 94.5,
+  "pctl_net_us100_cfd_est": 93.0
+ },
+ "buy_hold": {
+  "qqq_total_pct": 298.1708524945632,
+  "median_total_pct": 10911.520681345217,
+  "median_avg_hold_pct": 1.6643748696239713,
+  "hold_bars": 15
+ },
+ "run_id": "daily_pullback_uptrend-20261105-165110",
+ "run_at": "2026-11-05 16:51:10"
+}

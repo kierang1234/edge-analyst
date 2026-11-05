@@ -1,0 +1,184 @@
+{
+ "setup": "vwap_pullback_1h",
+ "timeframe": "1h",
+ "hypothesis": "Same as vwap_pullback_15m on hourly bars.",
+ "config_hash": "49b8374f327d",
+ "symbols": 31,
+ "holdout_start": "2025-12-21 00:00:00+00:00",
+ "data_from": "2023-12-08 14:30:00+00:00",
+ "data_to": "2025-12-19 20:30:00+00:00",
+ "trades": 2155,
+ "gross": {
+  "n": 2155,
+  "win_rate": 46.6,
+  "avg_win": 0.614,
+  "avg_loss": -0.627,
+  "expectancy": -0.049,
+  "total_r": -105.02,
+  "profit_factor": 0.85,
+  "max_drawdown": 107.89,
+  "longest_losing_streak": 12,
+  "enough": true
+ },
+ "net_shares": {
+  "n": 2155,
+  "win_rate": 41.5,
+  "avg_win": 0.563,
+  "avg_loss": -0.696,
+  "expectancy": -0.173,
+  "total_r": -372.2,
+  "profit_factor": 0.58,
+  "max_drawdown": 372.8,
+  "longest_losing_streak": 14,
+  "enough": true
+ },
+ "net_us100_cfd_est": {
+  "n": 58,
+  "win_rate": 46.6,
+  "avg_win": 0.433,
+  "avg_loss": -0.557,
+  "expectancy": -0.096,
+  "total_r": -5.56,
+  "profit_factor": 0.68,
+  "max_drawdown": 8.38,
+  "longest_losing_streak": 8,
+  "enough": true
+ },
+ "by_market": [
+  {
+   "market": "QQQ",
+   "trades": 58,
+   "gross": {
+    "n": 58,
+    "win_rate": 53.4,
+    "avg_win": 0.409,
+    "avg_loss": -0.602,
+    "expectancy": -0.062,
+    "total_r": -3.59,
+    "profit_factor": 0.78,
+    "max_drawdown": 7.42,
+    "longest_losing_streak": 4,
+    "enough": true
+   },
+   "net_shares": {
+    "n": 58,
+    "win_rate": 46.6,
+    "avg_win": 0.447,
+    "avg_loss": -0.544,
+    "expectancy": -0.083,
+    "total_r": -4.79,
+    "profit_factor": 0.72,
+    "max_drawdown": 8.0,
+    "longest_losing_streak": 8,
+    "enough": true
+   },
+   "net_us100_cfd_est": {
+    "n": 58,
+    "win_rate": 46.6,
+    "avg_win": 0.433,
+    "avg_loss": -0.557,
+    "expectancy": -0.096,
+    "total_r": -5.56,
+    "profit_factor": 0.68,
+    "max_drawdown": 8.38,
+    "longest_losing_streak": 8,
+    "enough": true
+   }
+  },
+  {
+   "market": "stocks (pooled)",
+   "trades": 2097,
+   "gross": {
+    "n": 2097,
+    "win_rate": 46.4,
+    "avg_win": 0.621,
+    "avg_loss": -0.628,
+    "expectancy": -0.048,
+    "total_r": -101.43,
+    "profit_factor": 0.86,
+    "max_drawdown": 103.15,
+    "longest_losing_streak": 11,
+    "enough": true
+   },
+   "net_shares": {
+    "n": 2097,
+    "win_rate": 41.4,
+    "avg_win": 0.567,
+    "avg_loss": -0.699,
+    "expectancy": -0.175,
+    "total_r": -367.41,
+    "profit_factor": 0.57,
+    "max_drawdown": 368.01,
+    "longest_losing_streak": 13,
+    "enough": true
+   }
+  }
+ ],
+ "by_side": [
+  {
+   "side": "long",
+   "trades": 1102,
+   "net_shares": {
+    "n": 1102,
+    "win_rate": 44.4,
+    "avg_win": 0.543,
+    "avg_loss": -0.699,
+    "expectancy": -0.148,
+    "total_r": -162.75,
+    "profit_factor": 0.62,
+    "max_drawdown": 165.05,
+    "longest_losing_streak": 14,
+    "enough": true
+   }
+  },
+  {
+   "side": "short",
+   "trades": 1053,
+   "net_shares": {
+    "n": 1053,
+    "win_rate": 38.6,
+    "avg_win": 0.587,
+    "avg_loss": -0.692,
+    "expectancy": -0.199,
+    "total_r": -209.45,
+    "profit_factor": 0.53,
+    "max_drawdown": 209.87,
+    "longest_losing_streak": 13,
+    "enough": true
+   }
+  }
+ ],
+ "exit_reasons": {
+  "session_close": 1225,
+  "stop": 521,
+  "tp1+session_close": 317,
+  "tp2": 92
+ },
+ "expectancy": {
+  "gross": -0.049,
+  "shares": -0.173,
+  "cfd": -0.096
+ },
+ "orders": 2539,
+ "random": {
+  "reps": 200,
+  "gross_mean": -0.009197280189194502,
+  "gross_p5_p95": [
+   -0.039473764959758635,
+   0.02647275829100635
+  ],
+  "net_shares_mean": -0.13166594577328683,
+  "net_us100_cfd_est_mean": -0.13205215491200825,
+  "pctl_gross": 2.0,
+  "pctl_net_shares": 1.5,
+  "pctl_net_us100_cfd_est": 1.5
+ },
+ "buy_hold": {
+  "qqq_total_pct": 57.39895444122014,
+  "median_total_pct": 58.41733513410521,
+  "median_avg_hold_pct": 0.015097890978212129,
+  "hold_bars": 1
+ },
+ "run_id": "vwap_pullback_1h-20261105-181041",
+ "run_at": "2026-11-05 18:10:41"
+}

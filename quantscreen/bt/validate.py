@@ -165,6 +165,24 @@ def _folds(cfg, t, k=5) -> list:
 
 
 # ---------------------------------------------------------------- dev steps
+MIN_RISK_ATR = 0.1
+
+
+def delay_check(cfg: dict, dl: pd.DataFrame) -> dict:
+    """Entry one bar later. A late fill can land almost on the stop; with a near-zero risk the cost in
+    R explodes (one trade scored -24,659R). Nobody would take a trade with a stop under 0.1 ATR away, so
+    those are left out and counted."""
+    out = {}
+    for g, x in groups(cfg, dl).items():
+        dropped = 0
+        if "risk_atr" in x and len(x):
+            keep = x["risk_atr"].isna() | (x["risk_atr"] >= MIN_RISK_ATR)
+            dropped = int((~keep).sum())
+            x = x[keep]
+        r = _metric(cfg, x) if len(x) else np.array([])
+        out[g] = {"n": int(len(r)), "expectancy": float(r.mean()) if len(r) else None,
+                  "median": float(np.median(r)) if len(r) else None, "dropped_tiny_risk": dropped}
+    return out
 def dev_checks(cfg: dict, store: BarStore) -> dict:
     rot = cfg["entry"]["rule"] == "rotation"
     data = None if rot else _data(cfg, store)
@@ -172,8 +190,7 @@ def dev_checks(cfg: dict, store: BarStore) -> dict:
     base = run(cfg)
     res = {"setup": cfg["id"], "config_hash": config_hash(cfg), "folds": _folds(cfg, base)}
     res["folds_positive"] = sum(1 for f in res["folds"] if (f["expectancy"] or 0) > 0)
-    dl = run(cfg, 1)
-    res["delay1"] = {g: {"n": int(len(x)), "expectancy": float(_metric(cfg, x).mean()) if len(x) else None} for g, x in groups(cfg, dl).items()}
+    res["delay1"] = delay_check(cfg, run(cfg, 1))
     res["base"] = {g: {"n": int(len(x)), "expectancy": float(_metric(cfg, x).mean()) if len(x) else None} for g, x in groups(cfg, base).items()}
     variants = [("base", base)]
     vrows = []

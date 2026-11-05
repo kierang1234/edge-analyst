@@ -1,0 +1,1584 @@
+{
+ "_meta": {
+  "var_trials": 0.05762510588205016,
+  "trials_in_variance": 265
+ },
+ "daily_pullback_uptrend": {
+  "setup": "daily_pullback_uptrend",
+  "config_hash": "b08d5bbdd470",
+  "holdout_start": "2018-07-18 00:00:00+00:00",
+  "n_trials": 136,
+  "high_vol_threshold": 0.23765073847337798,
+  "groups": {
+   "QQQ": {
+    "n": 46,
+    "expectancy": 0.14206413041804292,
+    "ci": [
+     -0.17689399769408737,
+     0.4623101807304148
+    ],
+    "iid_ci": [
+     -0.170475452528524,
+     0.4679371353482992
+    ],
+    "days": 46,
+    "win_rate": 54.347826086956516,
+    "dsr": {
+     "dsr": 0.00033947775170384276,
+     "sharpe": 0.13024235847619203,
+     "sr0": 0.6330070501612413,
+     "skew": 0.13232745802425616,
+     "kurtosis": 1.566875693190235,
+     "n_trials": 136,
+     "t": 46
+    },
+    "costs_doubled": 0.13905717708534773,
+    "without_best5": -0.07137843001161964,
+    "cfd_est_expectancy": 0.046291773099753165,
+    "regimes": {
+     "bull": {
+      "n": 46,
+      "expectancy": 0.14206413041804292
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 11,
+      "expectancy": 0.06749165235316995
+     }
+    },
+    "label": "Watch",
+    "checks": {
+     "sample": {
+      "pass": false,
+      "value": "46 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.17689399769408737, 0.4623101807304148]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.00033947775170384276"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO 0.62004662004662"
+     },
+     "costs_doubled": {
+      "pass": true,
+      "value": "0.13905717708534773"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "0.046291773099753165"
+     },
+     "not_survivorship_biased": {
+      "pass": true,
+      "value": "QQQ"
+     }
+    }
+   },
+   "stocks": {
+    "n": 1426,
+    "expectancy": 0.1649195660005207,
+    "ci": [
+     0.09575402444115184,
+     0.234736405480201
+    ],
+    "iid_ci": [
+     0.10573865120447377,
+     0.2225442604191098
+    ],
+    "days": 858,
+    "win_rate": 53.92706872370267,
+    "dsr": {
+     "dsr": 0.0,
+     "sharpe": 0.16715188875826836,
+     "sr0": 0.6330070501612413,
+     "skew": 0.2955571906533004,
+     "kurtosis": 2.8834201982587806,
+     "n_trials": 136,
+     "t": 858
+    },
+    "costs_doubled": 0.15261033615647068,
+    "without_best5": 0.15242722643560955,
+    "regimes": {
+     "bull": {
+      "n": 1306,
+      "expectancy": 0.1835898097604182
+     },
+     "bear": {
+      "n": 120,
+      "expectancy": -0.03827492025303068
+     },
+     "high_vol": {
+      "n": 301,
+      "expectancy": 0.0472384210359532
+     }
+    },
+    "label": "Watch",
+    "checks": {
+     "sample": {
+      "pass": true,
+      "value": "1426 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": true,
+      "value": "95% CI [0.09575402444115184, 0.234736405480201]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.0"
+     },
+     "pbo": {
+      "pass": true,
+      "value": "PBO 0.2601398601398601"
+     },
+     "costs_doubled": {
+      "pass": true,
+      "value": "0.15261033615647068"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "None"
+     },
+     "not_survivorship_biased": {
+      "pass": false,
+      "value": "today's Nasdaq-100 stocks: capped at Watch"
+     }
+    }
+   }
+  }
+ },
+ "edge_breakout_score": {
+  "setup": "edge_breakout_score",
+  "untestable": "no 'Primed' signals can be rebuilt from the available history (see BACKTEST.md)",
+  "groups": {}
+ },
+ "failed_breakout_15m": {
+  "setup": "failed_breakout_15m",
+  "config_hash": "6fb870ec5e1c",
+  "holdout_start": "2026-10-11 00:00:00+00:00",
+  "n_trials": 136,
+  "high_vol_threshold": 0.23765073847337798,
+  "groups": {
+   "QQQ": {
+    "n": 10,
+    "expectancy": -0.4953941314285192,
+    "ci": [
+     -0.9010289954649066,
+     -0.13902091603821282
+    ],
+    "iid_ci": [
+     -0.9136952057380032,
+     0.016977587701417884
+    ],
+    "days": 9,
+    "win_rate": 20.0,
+    "dsr": {
+     "dsr": 5.292604429096848e-05,
+     "sharpe": -1.066691984154865,
+     "sr0": 0.6330070501612413,
+     "skew": 0.40241848961870436,
+     "kurtosis": 1.3815050126354993,
+     "n_trials": 136,
+     "t": 9
+    },
+    "costs_doubled": -0.5091372203820432,
+    "without_best5": -1.018906686066111,
+    "cfd_est_expectancy": -0.5042176910029493,
+    "regimes": {
+     "bull": {
+      "n": 10,
+      "expectancy": -0.4953941314285192
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 0,
+      "expectancy": null
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": false,
+      "value": "10 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.9010289954649066, -0.13902091603821282]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 5.292604429096848e-05"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO None"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.5091372203820432"
+     },
+     "cfd_costs": {
+      "pass": false,
+      "value": "-0.5042176910029493"
+     },
+     "not_survivorship_biased": {
+      "pass": true,
+      "value": "QQQ"
+     }
+    }
+   },
+   "stocks": {
+    "n": 306,
+    "expectancy": -0.2537942870850599,
+    "ci": [
+     -0.3856975830796223,
+     -0.12799818486255782
+    ],
+    "iid_ci": [
+     -0.3486356005199252,
+     -0.156556329423265
+    ],
+    "days": 19,
+    "win_rate": 40.19607843137255,
+    "dsr": {
+     "dsr": 3.461853215203092e-08,
+     "sharpe": -0.749335604896338,
+     "sr0": 0.6330070501612413,
+     "skew": -0.0479885596456645,
+     "kurtosis": 2.556622879508937,
+     "n_trials": 136,
+     "t": 19
+    },
+    "costs_doubled": -0.34154957522767226,
+    "without_best5": -0.2818830721244963,
+    "regimes": {
+     "bull": {
+      "n": 306,
+      "expectancy": -0.2537942870850599
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 0,
+      "expectancy": null
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": true,
+      "value": "306 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.3856975830796223, -0.12799818486255782]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 3.461853215203092e-08"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO None"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.34154957522767226"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "None"
+     },
+     "not_survivorship_biased": {
+      "pass": false,
+      "value": "today's Nasdaq-100 stocks: capped at Watch"
+     }
+    }
+   }
+  }
+ },
+ "failed_breakout_1h": {
+  "setup": "failed_breakout_1h",
+  "config_hash": "9fcdc35a511c",
+  "holdout_start": "2025-12-21 00:00:00+00:00",
+  "n_trials": 136,
+  "high_vol_threshold": 0.23765073847337798,
+  "groups": {
+   "QQQ": {
+    "n": 97,
+    "expectancy": -0.10249887361474747,
+    "ci": [
+     -0.2384441182479713,
+     0.03337157136736498
+    ],
+    "iid_ci": [
+     -0.2350410407928883,
+     0.02721258737666717
+    ],
+    "days": 96,
+    "win_rate": 34.02061855670103,
+    "dsr": {
+     "dsr": 4.674038933671909e-14,
+     "sharpe": -0.1689790411848306,
+     "sr0": 0.6330070501612413,
+     "skew": 0.5154223691822919,
+     "kurtosis": 2.9390662841279602,
+     "n_trials": 136,
+     "t": 96
+    },
+    "costs_doubled": -0.11242026263530082,
+    "without_best5": -0.1882191116228481,
+    "cfd_est_expectancy": -0.10886876377408466,
+    "regimes": {
+     "bull": {
+      "n": 90,
+      "expectancy": -0.10098462499901946
+     },
+     "bear": {
+      "n": 7,
+      "expectancy": -0.12196778438839348
+     },
+     "high_vol": {
+      "n": 21,
+      "expectancy": -0.3105942442619189
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": false,
+      "value": "97 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.2384441182479713, 0.03337157136736498]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 4.674038933671909e-14"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO 0.7935508935508936"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.11242026263530082"
+     },
+     "cfd_costs": {
+      "pass": false,
+      "value": "-0.10886876377408466"
+     },
+     "not_survivorship_biased": {
+      "pass": true,
+      "value": "QQQ"
+     }
+    }
+   },
+   "stocks": {
+    "n": 3151,
+    "expectancy": -0.07494607735118528,
+    "ci": [
+     -0.10032097745577973,
+     -0.0492339448123207
+    ],
+    "iid_ci": [
+     -0.09774678953249673,
+     -0.05142699015750936
+    ],
+    "days": 218,
+    "win_rate": 44.303395747381785,
+    "dsr": {
+     "dsr": 0.0,
+     "sharpe": -0.4104202938078681,
+     "sr0": 0.6330070501612413,
+     "skew": 0.22403932689758188,
+     "kurtosis": 2.8885102233097832,
+     "n_trials": 136,
+     "t": 218
+    },
+    "costs_doubled": -0.13353075653540672,
+    "without_best5": -0.07740342776749796,
+    "regimes": {
+     "bull": {
+      "n": 2982,
+      "expectancy": -0.0763796915857539
+     },
+     "bear": {
+      "n": 169,
+      "expectancy": -0.04964999659684403
+     },
+     "high_vol": {
+      "n": 660,
+      "expectancy": -0.06506409247793103
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": true,
+      "value": "3151 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.10032097745577973, -0.0492339448123207]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.0"
+     },
+     "pbo": {
+      "pass": true,
+      "value": "PBO 0.002097902097902098"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.13353075653540672"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "None"
+     },
+     "not_survivorship_biased": {
+      "pass": false,
+      "value": "today's Nasdaq-100 stocks: capped at Watch"
+     }
+    }
+   }
+  }
+ },
+ "orb_15m": {
+  "setup": "orb_15m",
+  "config_hash": "9e6299a7ab6f",
+  "holdout_start": "2026-10-11 00:00:00+00:00",
+  "n_trials": 136,
+  "high_vol_threshold": 0.23765073847337798,
+  "groups": {
+   "QQQ": {
+    "n": 18,
+    "expectancy": 0.20747404792465082,
+    "ci": [
+     -0.1839798337472209,
+     0.6027290865961433
+    ],
+    "iid_ci": [
+     -0.19186073056837544,
+     0.5931253501234723
+    ],
+    "days": 18,
+    "win_rate": 50.0,
+    "dsr": {
+     "dsr": 0.05064446800895067,
+     "sharpe": 0.23736431835270955,
+     "sr0": 0.6330070501612413,
+     "skew": 0.0835209339807243,
+     "kurtosis": 1.7711520336621647,
+     "n_trials": 136,
+     "t": 18
+    },
+    "costs_doubled": 0.2005502796762326,
+    "without_best5": -0.20437213793130654,
+    "cfd_est_expectancy": 0.20302873858945947,
+    "regimes": {
+     "bull": {
+      "n": 18,
+      "expectancy": 0.20747404792465082
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 0,
+      "expectancy": null
+     }
+    },
+    "label": "Watch",
+    "checks": {
+     "sample": {
+      "pass": false,
+      "value": "18 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.1839798337472209, 0.6027290865961433]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.05064446800895067"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO None"
+     },
+     "costs_doubled": {
+      "pass": true,
+      "value": "0.2005502796762326"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "0.20302873858945947"
+     },
+     "not_survivorship_biased": {
+      "pass": true,
+      "value": "QQQ"
+     }
+    }
+   },
+   "stocks": {
+    "n": 463,
+    "expectancy": -0.005972109785474723,
+    "ci": [
+     -0.09939277993578119,
+     0.08548216592031505
+    ],
+    "iid_ci": [
+     -0.07026640847115556,
+     0.05998297747899987
+    ],
+    "days": 19,
+    "win_rate": 52.05183585313174,
+    "dsr": {
+     "dsr": 0.0028773980894288287,
+     "sharpe": -0.017403621695285677,
+     "sr0": 0.6330070501612413,
+     "skew": -0.08917486180405827,
+     "kurtosis": 2.5998427662036208,
+     "n_trials": 136,
+     "t": 19
+    },
+    "costs_doubled": -0.04241773744734367,
+    "without_best5": -0.02213706330384363,
+    "regimes": {
+     "bull": {
+      "n": 463,
+      "expectancy": -0.005972109785474723
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 0,
+      "expectancy": null
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": true,
+      "value": "463 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.09939277993578119, 0.08548216592031505]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.0028773980894288287"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO None"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.04241773744734367"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "None"
+     },
+     "not_survivorship_biased": {
+      "pass": false,
+      "value": "today's Nasdaq-100 stocks: capped at Watch"
+     }
+    }
+   }
+  }
+ },
+ "orb_1h": {
+  "setup": "orb_1h",
+  "config_hash": "609d7bf210d5",
+  "holdout_start": "2025-12-21 00:00:00+00:00",
+  "n_trials": 136,
+  "high_vol_threshold": 0.23765073847337798,
+  "groups": {
+   "QQQ": {
+    "n": 185,
+    "expectancy": 0.019701560688518163,
+    "ci": [
+     -0.08387375461520451,
+     0.12523277659323853
+    ],
+    "iid_ci": [
+     -0.08202887239645919,
+     0.12476580189281399
+    ],
+    "days": 185,
+    "win_rate": 47.02702702702703,
+    "dsr": {
+     "dsr": 1.1102230246251565e-16,
+     "sharpe": 0.027514426338594692,
+     "sr0": 0.6330070501612413,
+     "skew": 0.17840346778915944,
+     "kurtosis": 2.1637265548453257,
+     "n_trials": 136,
+     "t": 185
+    },
+    "costs_doubled": 0.013527248877718036,
+    "without_best5": -0.021298093645124853,
+    "cfd_est_expectancy": 0.015737429460237637,
+    "regimes": {
+     "bull": {
+      "n": 174,
+      "expectancy": 0.023779573787740933
+     },
+     "bear": {
+      "n": 11,
+      "expectancy": -0.044805191971914814
+     },
+     "high_vol": {
+      "n": 39,
+      "expectancy": -0.03957121231811918
+     }
+    },
+    "label": "Watch",
+    "checks": {
+     "sample": {
+      "pass": true,
+      "value": "185 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.08387375461520451, 0.12523277659323853]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 1.1102230246251565e-16"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO 0.5081585081585082"
+     },
+     "costs_doubled": {
+      "pass": true,
+      "value": "0.013527248877718036"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "0.015737429460237637"
+     },
+     "not_survivorship_biased": {
+      "pass": true,
+      "value": "QQQ"
+     }
+    }
+   },
+   "stocks": {
+    "n": 4427,
+    "expectancy": -0.02081186315429256,
+    "ci": [
+     -0.048121694294913864,
+     0.00571013707529546
+    ],
+    "iid_ci": [
+     -0.038178521146990656,
+     -0.0035202390924686565
+    ],
+    "days": 218,
+    "win_rate": 47.752428281002935,
+    "dsr": {
+     "dsr": 0.0,
+     "sharpe": -0.13242918760006295,
+     "sr0": 0.6330070501612413,
+     "skew": 0.21829146406371452,
+     "kurtosis": 3.6699454278684955,
+     "n_trials": 136,
+     "t": 218
+    },
+    "costs_doubled": -0.05417771934974441,
+    "without_best5": -0.022513658697941415,
+    "regimes": {
+     "bull": {
+      "n": 4176,
+      "expectancy": -0.019969747166144927
+     },
+     "bear": {
+      "n": 251,
+      "expectancy": -0.034822525969051527
+     },
+     "high_vol": {
+      "n": 906,
+      "expectancy": -0.041885888376733973
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": true,
+      "value": "4427 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.048121694294913864, 0.00571013707529546]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.0"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO 0.8655788655788655"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.05417771934974441"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "None"
+     },
+     "not_survivorship_biased": {
+      "pass": false,
+      "value": "today's Nasdaq-100 stocks: capped at Watch"
+     }
+    }
+   }
+  }
+ },
+ "stochrsi_vol_15m": {
+  "setup": "stochrsi_vol_15m",
+  "config_hash": "ca902fb18af6",
+  "holdout_start": "2026-10-11 00:00:00+00:00",
+  "n_trials": 136,
+  "high_vol_threshold": 0.23765073847337798,
+  "groups": {
+   "QQQ": {
+    "n": 2,
+    "expectancy": 0.269444748411805,
+    "ci": [
+     -1.0088496558535756,
+     1.5477391526771855
+    ],
+    "iid_ci": [
+     -1.0088496558535756,
+     1.5477391526771855
+    ],
+    "days": 2,
+    "win_rate": 50.0,
+    "dsr": {
+     "dsr": null
+    },
+    "costs_doubled": 0.26157540712974925,
+    "without_best5": null,
+    "cfd_est_expectancy": 0.2643923470303865,
+    "regimes": {
+     "bull": {
+      "n": 2,
+      "expectancy": 0.269444748411805
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 0,
+      "expectancy": null
+     }
+    },
+    "label": "Watch",
+    "checks": {
+     "sample": {
+      "pass": false,
+      "value": "2 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-1.0088496558535756, 1.5477391526771855]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR None"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO None"
+     },
+     "costs_doubled": {
+      "pass": true,
+      "value": "0.26157540712974925"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "0.2643923470303865"
+     },
+     "not_survivorship_biased": {
+      "pass": true,
+      "value": "QQQ"
+     }
+    }
+   },
+   "stocks": {
+    "n": 97,
+    "expectancy": 0.12276706354836821,
+    "ci": [
+     -0.07836933630186886,
+     0.3558610453611608
+    ],
+    "iid_ci": [
+     -0.10372037305256523,
+     0.3597246570703964
+    ],
+    "days": 18,
+    "win_rate": 52.57731958762887,
+    "dsr": {
+     "dsr": 0.028051606493552095,
+     "sharpe": 0.20356180728577733,
+     "sr0": 0.6330070501612413,
+     "skew": 0.8233631611889659,
+     "kurtosis": 3.5870743183655693,
+     "n_trials": 136,
+     "t": 18
+    },
+    "costs_doubled": 0.05345667141473779,
+    "without_best5": 0.022366631653320975,
+    "regimes": {
+     "bull": {
+      "n": 97,
+      "expectancy": 0.12276706354836821
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 0,
+      "expectancy": null
+     }
+    },
+    "label": "Watch",
+    "checks": {
+     "sample": {
+      "pass": false,
+      "value": "97 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.07836933630186886, 0.3558610453611608]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.028051606493552095"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO None"
+     },
+     "costs_doubled": {
+      "pass": true,
+      "value": "0.05345667141473779"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "None"
+     },
+     "not_survivorship_biased": {
+      "pass": false,
+      "value": "today's Nasdaq-100 stocks: capped at Watch"
+     }
+    }
+   }
+  }
+ },
+ "stochrsi_vol_1h": {
+  "setup": "stochrsi_vol_1h",
+  "config_hash": "706a93994c58",
+  "holdout_start": "2025-12-21 00:00:00+00:00",
+  "n_trials": 136,
+  "high_vol_threshold": 0.23765073847337798,
+  "groups": {
+   "QQQ": {
+    "n": 7,
+    "expectancy": -0.2644460413005864,
+    "ci": [
+     -0.5600379005094661,
+     0.02506418147948673
+    ],
+    "iid_ci": [
+     -0.5515506615833893,
+     0.025064181479486726
+    ],
+    "days": 7,
+    "win_rate": 14.285714285714285,
+    "dsr": {
+     "dsr": 0.0015354393471616046,
+     "sharpe": -0.6170995150348237,
+     "sr0": 0.6330070501612413,
+     "skew": -0.061244412826367965,
+     "kurtosis": 2.130081062629521,
+     "n_trials": 136,
+     "t": 7
+    },
+    "costs_doubled": -0.2701285012533287,
+    "without_best5": -0.7866514149424948,
+    "cfd_est_expectancy": -0.26809438586794637,
+    "regimes": {
+     "bull": {
+      "n": 7,
+      "expectancy": -0.2644460413005864
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 0,
+      "expectancy": null
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": false,
+      "value": "7 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.5600379005094661, 0.02506418147948673]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.0015354393471616046"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO 0.5614607614607615"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.2701285012533287"
+     },
+     "cfd_costs": {
+      "pass": false,
+      "value": "-0.26809438586794637"
+     },
+     "not_survivorship_biased": {
+      "pass": true,
+      "value": "QQQ"
+     }
+    }
+   },
+   "stocks": {
+    "n": 197,
+    "expectancy": -0.03558982102673312,
+    "ci": [
+     -0.13028017960986682,
+     0.059444372466938754
+    ],
+    "iid_ci": [
+     -0.1334444143151747,
+     0.06332841633207745
+    ],
+    "days": 119,
+    "win_rate": 44.16243654822335,
+    "dsr": {
+     "dsr": 3.397282455352979e-14,
+     "sharpe": -0.067699958028111,
+     "sr0": 0.6330070501612413,
+     "skew": 0.43735116914150335,
+     "kurtosis": 3.3268165131884224,
+     "n_trials": 136,
+     "t": 119
+    },
+    "costs_doubled": -0.0711631446675649,
+    "without_best5": -0.08488181059225801,
+    "regimes": {
+     "bull": {
+      "n": 186,
+      "expectancy": -0.04766499504551052
+     },
+     "bear": {
+      "n": 11,
+      "expectancy": 0.16859039419986657
+     },
+     "high_vol": {
+      "n": 20,
+      "expectancy": -0.16061725421395975
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": true,
+      "value": "197 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.13028017960986682, 0.059444372466938754]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 3.397282455352979e-14"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO 0.7707847707847708"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.0711631446675649"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "None"
+     },
+     "not_survivorship_biased": {
+      "pass": false,
+      "value": "today's Nasdaq-100 stocks: capped at Watch"
+     }
+    }
+   }
+  }
+ },
+ "tight_base_breakout": {
+  "setup": "tight_base_breakout",
+  "config_hash": "de42685ac948",
+  "holdout_start": "2018-07-18 00:00:00+00:00",
+  "n_trials": 136,
+  "high_vol_threshold": 0.23765073847337798,
+  "groups": {
+   "QQQ": {
+    "n": 6,
+    "expectancy": 0.5992912241465302,
+    "ci": [
+     -0.4506084505760491,
+     1.6766359260033628
+    ],
+    "iid_ci": [
+     -0.4506084505760491,
+     1.6491908988691097
+    ],
+    "days": 6,
+    "win_rate": 66.66666666666666,
+    "dsr": {
+     "dsr": 0.3149437198965348,
+     "sharpe": 0.4170541228037179,
+     "sr0": 0.6330070501612413,
+     "skew": 0.06028034888619532,
+     "kurtosis": 1.67371300895456,
+     "n_trials": 136,
+     "t": 6
+    },
+    "costs_doubled": 0.596016469633713,
+    "without_best5": -1.0038564651191089,
+    "cfd_est_expectancy": 0.4572931103609612,
+    "regimes": {
+     "bull": {
+      "n": 6,
+      "expectancy": 0.5992912241465302
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 1,
+      "expectancy": -1.001950069767493
+     }
+    },
+    "label": "Watch",
+    "checks": {
+     "sample": {
+      "pass": false,
+      "value": "6 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.4506084505760491, 1.6766359260033628]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.3149437198965348"
+     },
+     "pbo": {
+      "pass": true,
+      "value": "PBO 0.2191919191919192"
+     },
+     "costs_doubled": {
+      "pass": true,
+      "value": "0.596016469633713"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "0.4572931103609612"
+     },
+     "not_survivorship_biased": {
+      "pass": true,
+      "value": "QQQ"
+     }
+    }
+   },
+   "stocks": {
+    "n": 366,
+    "expectancy": 0.05496338312255415,
+    "ci": [
+     -0.07664056270528671,
+     0.18339219237132065
+    ],
+    "iid_ci": [
+     -0.07109634210343067,
+     0.18551335323108867
+    ],
+    "days": 286,
+    "win_rate": 47.540983606557376,
+    "dsr": {
+     "dsr": 0.0,
+     "sharpe": 0.060055983554877665,
+     "sr0": 0.6330070501612413,
+     "skew": 0.4906154799911762,
+     "kurtosis": 2.852288472187502,
+     "n_trials": 136,
+     "t": 286
+    },
+    "costs_doubled": 0.04288094135880077,
+    "without_best5": 0.012479042474551253,
+    "regimes": {
+     "bull": {
+      "n": 341,
+      "expectancy": 0.06977355371590435
+     },
+     "bear": {
+      "n": 25,
+      "expectancy": -0.14704734377074297
+     },
+     "high_vol": {
+      "n": 37,
+      "expectancy": -0.18402027666376009
+     }
+    },
+    "label": "Watch",
+    "checks": {
+     "sample": {
+      "pass": true,
+      "value": "366 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.07664056270528671, 0.18339219237132065]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.0"
+     },
+     "pbo": {
+      "pass": true,
+      "value": "PBO 0.10372960372960373"
+     },
+     "costs_doubled": {
+      "pass": true,
+      "value": "0.04288094135880077"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "None"
+     },
+     "not_survivorship_biased": {
+      "pass": false,
+      "value": "today's Nasdaq-100 stocks: capped at Watch"
+     }
+    }
+   }
+  }
+ },
+ "vwap_pullback_15m": {
+  "setup": "vwap_pullback_15m",
+  "config_hash": "1f3aee9f182d",
+  "holdout_start": "2026-10-11 00:00:00+00:00",
+  "n_trials": 136,
+  "high_vol_threshold": 0.23765073847337798,
+  "groups": {
+   "QQQ": {
+    "n": 7,
+    "expectancy": -0.8906490516314316,
+    "ci": [
+     -1.037823802244927,
+     -0.5389607727909849
+    ],
+    "iid_ci": [
+     -1.0404827133080927,
+     -0.6088925357642971
+    ],
+    "days": 5,
+    "win_rate": 0.0,
+    "dsr": {
+     "dsr": 0.018109364164404895,
+     "sharpe": -1.9217183137093488,
+     "sr0": 0.6330070501612413,
+     "skew": 1.4972152678860848,
+     "kurtosis": 3.2463590311574344,
+     "n_trials": 136,
+     "t": 5
+    },
+    "costs_doubled": -0.9241552461200061,
+    "without_best5": -1.0467182744249883,
+    "cfd_est_expectancy": -0.912161238897495,
+    "regimes": {
+     "bull": {
+      "n": 7,
+      "expectancy": -0.8906490516314316
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 0,
+      "expectancy": null
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": false,
+      "value": "7 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-1.037823802244927, -0.5389607727909849]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.018109364164404895"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO None"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.9241552461200061"
+     },
+     "cfd_costs": {
+      "pass": false,
+      "value": "-0.912161238897495"
+     },
+     "not_survivorship_biased": {
+      "pass": true,
+      "value": "QQQ"
+     }
+    }
+   },
+   "stocks": {
+    "n": 285,
+    "expectancy": -0.07860853363444138,
+    "ci": [
+     -0.22421036132954011,
+     0.07050847413501371
+    ],
+    "iid_ci": [
+     -0.20249850260226077,
+     0.04569427997026831
+    ],
+    "days": 18,
+    "win_rate": 40.70175438596491,
+    "dsr": {
+     "dsr": 0.0005027740551776794,
+     "sharpe": -0.169652830705764,
+     "sr0": 0.6330070501612413,
+     "skew": 0.04115081073945059,
+     "kurtosis": 1.766058472242289,
+     "n_trials": 136,
+     "t": 18
+    },
+    "costs_doubled": -0.27373960821150123,
+    "without_best5": -0.10590049491233396,
+    "regimes": {
+     "bull": {
+      "n": 285,
+      "expectancy": -0.07860853363444138
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 0,
+      "expectancy": null
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": true,
+      "value": "285 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.22421036132954011, 0.07050847413501371]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.0005027740551776794"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO None"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.27373960821150123"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "None"
+     },
+     "not_survivorship_biased": {
+      "pass": false,
+      "value": "today's Nasdaq-100 stocks: capped at Watch"
+     }
+    }
+   }
+  }
+ },
+ "vwap_pullback_1h": {
+  "setup": "vwap_pullback_1h",
+  "config_hash": "49b8374f327d",
+  "holdout_start": "2025-12-21 00:00:00+00:00",
+  "n_trials": 136,
+  "high_vol_threshold": 0.23765073847337798,
+  "groups": {
+   "QQQ": {
+    "n": 20,
+    "expectancy": -0.20921652287610626,
+    "ci": [
+     -0.4744427395803621,
+     0.07359421032843598
+    ],
+    "iid_ci": [
+     -0.47531073645427857,
+     0.06764846751488406
+    ],
+    "days": 20,
+    "win_rate": 35.0,
+    "dsr": {
+     "dsr": 3.137426233645879e-05,
+     "sharpe": -0.3217993002781461,
+     "sr0": 0.6330070501612413,
+     "skew": 0.175399459013248,
+     "kurtosis": 1.9634148645098382,
+     "n_trials": 136,
+     "t": 20
+    },
+    "costs_doubled": -0.22461967250820097,
+    "without_best5": -0.48985199668806484,
+    "cfd_est_expectancy": -0.21910590137553002,
+    "regimes": {
+     "bull": {
+      "n": 20,
+      "expectancy": -0.20921652287610626
+     },
+     "bear": {
+      "n": 0,
+      "expectancy": null
+     },
+     "high_vol": {
+      "n": 0,
+      "expectancy": null
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": false,
+      "value": "20 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.4744427395803621, 0.07359421032843598]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 3.137426233645879e-05"
+     },
+     "pbo": {
+      "pass": true,
+      "value": "PBO 0.25314685314685315"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.22461967250820097"
+     },
+     "cfd_costs": {
+      "pass": false,
+      "value": "-0.21910590137553002"
+     },
+     "not_survivorship_biased": {
+      "pass": true,
+      "value": "QQQ"
+     }
+    }
+   },
+   "stocks": {
+    "n": 945,
+    "expectancy": -0.12397161919456028,
+    "ci": [
+     -0.17978968734628964,
+     -0.06772504495988708
+    ],
+    "iid_ci": [
+     -0.17244307052330943,
+     -0.07671052700431703
+    ],
+    "days": 215,
+    "win_rate": 43.7037037037037,
+    "dsr": {
+     "dsr": 0.0,
+     "sharpe": -0.21511744804538954,
+     "sr0": 0.6330070501612413,
+     "skew": 0.4553487638550523,
+     "kurtosis": 3.839386404721143,
+     "n_trials": 136,
+     "t": 215
+    },
+    "costs_doubled": -0.23048152181490267,
+    "without_best5": -0.13227410319871213,
+    "regimes": {
+     "bull": {
+      "n": 889,
+      "expectancy": -0.13760996076239818
+     },
+     "bear": {
+      "n": 56,
+      "expectancy": 0.09253705319486606
+     },
+     "high_vol": {
+      "n": 155,
+      "expectancy": -0.07844747427967719
+     }
+    },
+    "label": "Rejected",
+    "checks": {
+     "sample": {
+      "pass": true,
+      "value": "945 trades (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": false,
+      "value": "95% CI [-0.17978968734628964, -0.06772504495988708]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.0"
+     },
+     "pbo": {
+      "pass": true,
+      "value": "PBO 0.0"
+     },
+     "costs_doubled": {
+      "pass": false,
+      "value": "-0.23048152181490267"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "None"
+     },
+     "not_survivorship_biased": {
+      "pass": false,
+      "value": "today's Nasdaq-100 stocks: capped at Watch"
+     }
+    }
+   }
+  }
+ },
+ "weekly_momentum_rotation": {
+  "setup": "weekly_momentum_rotation",
+  "config_hash": "cf12f85ac07c",
+  "holdout_start": "2018-07-12 00:00:00+00:00",
+  "n_trials": 136,
+  "high_vol_threshold": 0.23765073847337798,
+  "groups": {
+   "stocks (portfolio)": {
+    "n": 428,
+    "expectancy": 0.004390197337621796,
+    "ci": [
+     0.0015567477847027566,
+     0.007386162236879645
+    ],
+    "iid_ci": [
+     0.0015896449525215238,
+     0.007352309523038816
+    ],
+    "days": 428,
+    "win_rate": 50.93457943925234,
+    "dsr": {
+     "dsr": 0.0,
+     "sharpe": 0.14114275708599883,
+     "sr0": 0.6330070501612413,
+     "skew": 0.5963490932342734,
+     "kurtosis": 5.123557747913001,
+     "n_trials": 136,
+     "t": 428
+    },
+    "costs_doubled": 0.004289262758182544,
+    "without_best5": 0.003069182339677806,
+    "regimes": {
+     "bull": {
+      "n": 340,
+      "expectancy": 0.004396996144990797
+     },
+     "bear": {
+      "n": 88,
+      "expectancy": 0.004363929218241565
+     },
+     "high_vol": {
+      "n": 129,
+      "expectancy": 0.0009147235943057534
+     }
+    },
+    "label": "Watch",
+    "checks": {
+     "sample": {
+      "pass": true,
+      "value": "428 weeks (need 100)"
+     },
+     "bootstrap_lower_above_0": {
+      "pass": true,
+      "value": "95% CI [0.0015567477847027566, 0.007386162236879645]"
+     },
+     "deflated_sharpe": {
+      "pass": false,
+      "value": "DSR 0.0"
+     },
+     "pbo": {
+      "pass": false,
+      "value": "PBO 0.8561771561771562"
+     },
+     "costs_doubled": {
+      "pass": true,
+      "value": "0.004289262758182544"
+     },
+     "cfd_costs": {
+      "pass": true,
+      "value": "None"
+     },
+     "not_survivorship_biased": {
+      "pass": false,
+      "value": "today's Nasdaq-100 stocks: capped at Watch"
+     }
+    }
+   }
+  }
+ }
+}

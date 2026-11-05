@@ -1,0 +1,53 @@
+{
+ "setup": "weekly_momentum_rotation",
+ "timeframe": "1w",
+ "hypothesis": "Holding the 5 stocks with the strongest 26-week return (skipping the last week), rebalanced weekly, beats holding QQQ.",
+ "symbols": 29,
+ "holdout_start": "2018-07-12 00:00:00+00:00",
+ "kind": "portfolio",
+ "data_from": "1999-03-08 00:00:00+00:00",
+ "data_to": "2018-06-25 00:00:00+00:00",
+ "trades": 978,
+ "strategy_gross": {
+  "weeks": 978,
+  "cagr_pct": 40.11,
+  "vol_pct": 33.18,
+  "sharpe": 1.19,
+  "max_drawdown_pct": 59.4,
+  "total_pct": 56727.3
+ },
+ "strategy_net": {
+  "weeks": 978,
+  "cagr_pct": 39.42,
+  "vol_pct": 33.18,
+  "sharpe": 1.17,
+  "max_drawdown_pct": 59.9,
+  "total_pct": 51741.7
+ },
+ "qqq_buy_hold": {
+  "weeks": 978,
+  "cagr_pct": 8.14,
+  "vol_pct": 25.66,
+  "sharpe": 0.44,
+  "max_drawdown_pct": 82.9,
+  "total_pct": 335.9
+ },
+ "random_baskets": {
+  "reps": 200,
+  "median_cagr_pct": 19.29,
+  "p5_p95_cagr_pct": [
+   12.76,
+   27.27
+  ],
+  "pctl_strategy": 100.0
+ },
+ "beat_qqq_weeks_pct": 57.3,
+ "avg_turnover": 0.16,
+ "expectancy": {
+  "gross": 0.7573,
+  "shares": 0.7479,
+  "unit": "% per week"
+ },
+ "run_id": "weekly_momentum_rotation-20261105-181132",
+ "run_at": "2026-11-05 18:11:32"
+}

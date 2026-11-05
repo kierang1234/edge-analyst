@@ -6,7 +6,20 @@
       "1999-03-10T00:00:00+00:00",
       "2026-11-04T00:00:00+00:00"
     ],
-    "used": []
+    "used": [
+      {
+        "setup": "daily_pullback_uptrend",
+        "config_hash": "b08d5bbdd470",
+        "at": "2026-11-05 18:19:30",
+        "forced_repeat": false
+      },
+      {
+        "setup": "tight_base_breakout",
+        "config_hash": "de42685ac948",
+        "at": "2026-11-05 18:19:35",
+        "forced_repeat": false
+      }
+    ]
   },
   "1h": {
     "holdout_start": "2025-12-21T00:00:00+00:00",
@@ -15,7 +28,32 @@
       "2023-12-08T09:00:00+00:00",
       "2026-11-05T14:30:00+00:00"
     ],
-    "used": []
+    "used": [
+      {
+        "setup": "failed_breakout_1h",
+        "config_hash": "9fcdc35a511c",
+        "at": "2026-11-05 18:19:31",
+        "forced_repeat": false
+      },
+      {
+        "setup": "orb_1h",
+        "config_hash": "609d7bf210d5",
+        "at": "2026-11-05 18:19:32",
+        "forced_repeat": false
+      },
+      {
+        "setup": "stochrsi_vol_1h",
+        "config_hash": "706a93994c58",
+        "at": "2026-11-05 18:19:33",
+        "forced_repeat": false
+      },
+      {
+        "setup": "vwap_pullback_1h",
+        "config_hash": "49b8374f327d",
+        "at": "2026-11-05 18:19:36",
+        "forced_repeat": false
+      }
+    ]
   },
   "15m": {
     "holdout_start": "2026-10-11T00:00:00+00:00",
@@ -24,7 +62,32 @@
       "2026-08-13T08:00:00+00:00",
       "2026-11-05T15:30:00+00:00"
     ],
-    "used": []
+    "used": [
+      {
+        "setup": "failed_breakout_15m",
+        "config_hash": "6fb870ec5e1c",
+        "at": "2026-11-05 18:19:31",
+        "forced_repeat": false
+      },
+      {
+        "setup": "orb_15m",
+        "config_hash": "9e6299a7ab6f",
+        "at": "2026-11-05 18:19:32",
+        "forced_repeat": false
+      },
+      {
+        "setup": "stochrsi_vol_15m",
+        "config_hash": "ca902fb18af6",
+        "at": "2026-11-05 18:19:33",
+        "forced_repeat": false
+      },
+      {
+        "setup": "vwap_pullback_15m",
+        "config_hash": "1f3aee9f182d",
+        "at": "2026-11-05 18:19:36",
+        "forced_repeat": false
+      }
+    ]
   },
   "1w": {
     "holdout_start": "2018-07-12T00:00:00+00:00",
@@ -33,6 +96,13 @@
       "1999-03-10T00:00:00+00:00",
       "2026-10-26T00:00:00+00:00"
     ],
-    "used": []
+    "used": [
+      {
+        "setup": "weekly_momentum_rotation",
+        "config_hash": "cf12f85ac07c",
+        "at": "2026-11-05 18:19:38",
+        "forced_repeat": false
+      }
+    ]
   }
 }

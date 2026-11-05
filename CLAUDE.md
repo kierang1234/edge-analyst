@@ -71,6 +71,15 @@ upcoming event risk.
 - Engine semantics match the journal's settlement (tested): completed bars, next-bar fills, stop-first,
   gap fills, costs in R. Quote backtest numbers only with trades, date range and "in-sample (development)".
 
+## Validation (Prompt 5)
+- `VALIDATION.md` is the authority on whether any setup may be traded. As of 5 Nov 2026 **nothing is Approved**:
+  the answer for every tested setup is "no trade". Watch is not a recommendation.
+- Criteria: `validation/criteria.json` (fixed before the holdout). The holdout has been used once per setup
+  (`backtests/holdout.json`); never re-run it. Any change to a setup is a new hypothesis that needs fresh data
+  (data arriving after 5 Nov 2026) or paper trading.
+- `python -m quantscreen.bt validate dev | holdout | report`; holdout refuses a second use unless `--force`,
+  which is logged and reported.
+
 ## Running it
 - Local: `.venv/bin/python -m app --port 8000`, then http://localhost:8000.
 - Deploy: pushing `main` redeploys https://edge-analyst.onrender.com (Render, `render.yaml`).

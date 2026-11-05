@@ -1,0 +1,184 @@
+{
+ "setup": "stochrsi_vol_15m",
+ "timeframe": "15m",
+ "hypothesis": "Stoch RSI turning up from oversold, with the trend (above the 50-EMA) and on above-normal volume for the time of day, leads to a bounce. Standard version, chosen by the user before testing.",
+ "config_hash": "ca902fb18af6",
+ "symbols": 31,
+ "holdout_start": "2026-10-11 00:00:00+00:00",
+ "data_from": "2026-08-13 13:30:00+00:00",
+ "data_to": "2026-10-09 19:45:00+00:00",
+ "trades": 141,
+ "gross": {
+  "n": 141,
+  "win_rate": 40.4,
+  "avg_win": 0.904,
+  "avg_loss": -0.764,
+  "expectancy": -0.089,
+  "total_r": -12.58,
+  "profit_factor": 0.8,
+  "max_drawdown": 17.3,
+  "longest_losing_streak": 8,
+  "enough": true
+ },
+ "net_shares": {
+  "n": 141,
+  "win_rate": 39.0,
+  "avg_win": 0.841,
+  "avg_loss": -0.833,
+  "expectancy": -0.18,
+  "total_r": -25.42,
+  "profit_factor": 0.65,
+  "max_drawdown": 25.42,
+  "longest_losing_streak": 8,
+  "enough": true
+ },
+ "net_us100_cfd_est": {
+  "n": 7,
+  "win_rate": 42.9,
+  "avg_win": 0.977,
+  "avg_loss": -1.026,
+  "expectancy": -0.167,
+  "total_r": -1.17,
+  "profit_factor": 0.71,
+  "max_drawdown": 3.47,
+  "longest_losing_streak": 3,
+  "enough": false
+ },
+ "by_market": [
+  {
+   "market": "QQQ",
+   "trades": 7,
+   "gross": {
+    "n": 7,
+    "win_rate": 42.9,
+    "avg_win": 1.014,
+    "avg_loss": -1.0,
+    "expectancy": -0.137,
+    "total_r": -0.96,
+    "profit_factor": 0.76,
+    "max_drawdown": 3.35,
+    "longest_losing_streak": 3,
+    "enough": false
+   },
+   "net_shares": {
+    "n": 7,
+    "win_rate": 42.9,
+    "avg_win": 0.991,
+    "avg_loss": -1.016,
+    "expectancy": -0.155,
+    "total_r": -1.09,
+    "profit_factor": 0.73,
+    "max_drawdown": 3.42,
+    "longest_losing_streak": 3,
+    "enough": false
+   },
+   "net_us100_cfd_est": {
+    "n": 7,
+    "win_rate": 42.9,
+    "avg_win": 0.977,
+    "avg_loss": -1.026,
+    "expectancy": -0.167,
+    "total_r": -1.17,
+    "profit_factor": 0.71,
+    "max_drawdown": 3.47,
+    "longest_losing_streak": 3,
+    "enough": false
+   }
+  },
+  {
+   "market": "stocks (pooled)",
+   "trades": 134,
+   "gross": {
+    "n": 134,
+    "win_rate": 40.3,
+    "avg_win": 0.898,
+    "avg_loss": -0.752,
+    "expectancy": -0.087,
+    "total_r": -11.63,
+    "profit_factor": 0.81,
+    "max_drawdown": 14.35,
+    "longest_losing_streak": 7,
+    "enough": true
+   },
+   "net_shares": {
+    "n": 134,
+    "win_rate": 38.8,
+    "avg_win": 0.832,
+    "avg_loss": -0.824,
+    "expectancy": -0.182,
+    "total_r": -24.33,
+    "profit_factor": 0.64,
+    "max_drawdown": 24.33,
+    "longest_losing_streak": 7,
+    "enough": true
+   }
+  }
+ ],
+ "by_side": [
+  {
+   "side": "long",
+   "trades": 77,
+   "net_shares": {
+    "n": 77,
+    "win_rate": 33.8,
+    "avg_win": 0.92,
+    "avg_loss": -0.852,
+    "expectancy": -0.254,
+    "total_r": -19.56,
+    "profit_factor": 0.55,
+    "max_drawdown": 23.52,
+    "longest_losing_streak": 8,
+    "enough": true
+   }
+  },
+  {
+   "side": "short",
+   "trades": 64,
+   "net_shares": {
+    "n": 64,
+    "win_rate": 45.3,
+    "avg_win": 0.77,
+    "avg_loss": -0.806,
+    "expectancy": -0.092,
+    "total_r": -5.87,
+    "profit_factor": 0.79,
+    "max_drawdown": 7.67,
+    "longest_losing_streak": 6,
+    "enough": true
+   }
+  }
+ ],
+ "exit_reasons": {
+  "session_close": 59,
+  "stop": 52,
+  "time": 20,
+  "tp1": 10
+ },
+ "expectancy": {
+  "gross": -0.089,
+  "shares": -0.18,
+  "cfd": -0.167
+ },
+ "orders": 145,
+ "random": {
+  "reps": 200,
+  "gross_mean": -0.004969513418236888,
+  "gross_p5_p95": [
+   -0.12133764920496806,
+   0.10944746844189304
+  ],
+  "net_shares_mean": -0.09595812521043116,
+  "net_us100_cfd_est_mean": -0.09644505913180895,
+  "pctl_gross": 13.0,
+  "pctl_net_shares": 12.5,
+  "pctl_net_us100_cfd_est": 12.5
+ },
+ "buy_hold": {
+  "qqq_total_pct": 3.246199290246743,
+  "median_total_pct": 2.73362095884353,
+  "median_avg_hold_pct": 0.018199883425606557,
+  "hold_bars": 6
+ },
+ "run_id": "stochrsi_vol_15m-20261105-171251",
+ "run_at": "2026-11-05 17:12:51"
+}
