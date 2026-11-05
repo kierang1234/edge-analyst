@@ -51,6 +51,7 @@ def report(plans: list, by: tuple = ("setup_id", "settle_tf", "session", "taken"
         if col not in t:
             continue
         out["groups"][col] = [{"key": str(k), **summarise(g["realised_r"].to_numpy())} for k, g in t.groupby(col)]
+    out["groups"].update(confluence_groups(t))
     out["note"] = (f"{len(t)} settled trades. Under {MIN_SAMPLE} trades a group is too small to judge: "
                    "a few lucky or unlucky trades swing the numbers.")
     return out
@@ -68,3 +69,16 @@ def trade_report(trades: list) -> dict:
            "with_stop": summarise(with_r["r"].to_numpy())}
     out["by_setup"] = [{"key": k, **summarise(g["r"].dropna().to_numpy()), "trades": len(g)} for k, g in df.groupby("setup_id")]
     return out
+
+
+def confluence_groups(t: pd.DataFrame) -> dict:
+    """Results by each ticked confluence, and by how many were ticked (hand-entered trades only)."""
+    if "confluences" not in t or t["confluences"].fillna("").str.len().sum() == 0:
+        return {}
+    c = t[t["confluences"].fillna("") != ""]
+    lists = c["confluences"].str.split(",").apply(lambda xs: [x.strip() for x in xs if x.strip()])
+    long = c.assign(conf=lists).explode("conf")
+    by = [{"key": str(k), **summarise(g["realised_r"].to_numpy())} for k, g in long.groupby("conf")]
+    cnt = c.assign(k=lists.str.len().astype(str) + " confluences")
+    by_n = [{"key": k, **summarise(g["realised_r"].to_numpy())} for k, g in cnt.groupby("k")]
+    return {"confluence": by, "confluence_count": by_n}

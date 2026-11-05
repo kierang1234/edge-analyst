@@ -59,7 +59,11 @@ upcoming event risk.
   the open, R against the planned risk, cost subtracted. The local server settles every 10 minutes.
 - Win rates and expectancy quoted to the user about the system's real results come from
   `quantscreen.journal.stats.report` (cite the sample size; under 30 trades is too few to judge).
-- `python -m quantscreen.journal settle | report | import FILE --format t212|generic`.
+- `python -m quantscreen.journal settle | report | import FILE --format t212|generic | migrate | where`.
+- Storage: `Journal()` uses Postgres when `DATABASE_URL` is set (env or .env), else `data/journal.db`;
+  `Journal(path)` is always SQLite. Never print `DATABASE_URL` or `QS_JOURNAL_PASSWORD`.
+- Only the Mac auto-logs plans (`journal.autolog()`); the website never logs visitors' activity.
+- Render auto-deploy is off: after pushing, the user presses Manual Deploy (or asks you to remind them).
 
 ## Backtests (`quantscreen/bt/`, `setups/`)
 - Setups are JSON files in `setups/`, written and committed BEFORE they're run. Never edit one after

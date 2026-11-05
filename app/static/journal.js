@@ -4,6 +4,76 @@
 
 const journal = { data: null };
 
+// The journal password (set as QS_JOURNAL_PASSWORD on the server) is kept in this browser and sent
+// with every journal request. On the Mac with no password set, none is needed.
+function jKey() { try { return localStorage.getItem("qs_jkey") || ""; } catch { return ""; } }
+async function jfetch(url, opts = {}) {
+  const r = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), "X-Journal-Key": jKey() } });
+  if (r.status === 401) {
+    journalAskPassword();
+    throw new Error("Journal password needed");
+  }
+  return r;
+}
+function journalAskPassword() {
+  $("#journalStats").innerHTML = `<form id="jkeyForm" class="jform"><label>Journal password<input type="password" name="k" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit">Open journal</button></form>
+    <p class="small muted">Your trades are private: the site needs the journal password you set (QS_JOURNAL_PASSWORD). It's remembered on this device.</p>`;
+  $("#jkeyForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    try { localStorage.setItem("qs_jkey", e.target.k.value); } catch { /* private mode */ }
+    loadJournal(false);
+  });
+}
+
+// Shrink a screenshot in the browser before upload: JPEG, at most 1600 px wide (about 150-300 KB)
+function shrinkImage(file, maxW = 1600) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, maxW / img.width);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s);
+      c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      res({ data: c.toDataURL("image/jpeg", 0.82), w: c.width, h: c.height });
+    };
+    img.onerror = () => rej(new Error("That file isn't an image"));
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function showShot(id) {
+  const r = await jfetch(`/api/journal/screenshot/${id}`);
+  if (!r.ok) { toast("Couldn't load the screenshot"); return; }
+  const url = URL.createObjectURL(await r.blob());
+  const box = document.createElement("div");
+  box.className = "shot-view";
+  box.innerHTML = `<img src="${url}" alt="Trade screenshot"><button type="button" class="btn small-btn">Close</button>`;
+  box.addEventListener("click", () => { URL.revokeObjectURL(url); box.remove(); });
+  document.body.appendChild(box);
+}
+
+async function attachShot(pid) {
+  const inp = document.createElement("input");
+  inp.type = "file";
+  inp.accept = "image/*";
+  inp.onchange = async () => {
+    if (!inp.files[0]) return;
+    try {
+      const s = await shrinkImage(inp.files[0]);
+      const r = await jfetch(`/api/journal/${pid}/screenshot`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: s.data, w: s.w, h: s.h }) });
+      const b = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(b.detail || "Upload failed");
+      toast("Screenshot saved");
+      loadJournal(false);
+    } catch (e) { toast(friendlyErr(e)); }
+  };
+  inp.click();
+}
+
 function showJournal() {
   if (typeof stopScanLive === "function") stopScanLive();
   for (const id of ["#empty", "#dash", "#tdash", "#scanView", "#setupsView"]) $(id).hidden = true;
@@ -22,12 +92,13 @@ function closeJournal() {
 async function loadJournal(settle = false) {
   $("#journalStats").innerHTML = `<p class="muted">${settle ? "Settling open plans from the latest bars..." : "Loading..."}</p>`;
   try {
-    const r = await fetch(`/api/journal?settle=${settle ? 1 : 0}`);
+    const r = await jfetch(`/api/journal?settle=${settle ? 1 : 0}`);
     const b = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(b.detail || `Journal unavailable (${r.status})`);
     journal.data = b;
     renderJournal();
   } catch (e) {
+    if (/password needed/i.test(e.message)) return;  // the password form is showing
     $("#journalStats").innerHTML = `<p>${esc(friendlyErr(e))}</p>`;
     for (const id of ["#journalGroups", "#journalTrades"]) $(id).innerHTML = "";
     $("#journalPlans").innerHTML = "";
@@ -46,14 +117,16 @@ function statCells(s) {
 }
 
 function renderJournal() {
-  const { report: rep, trades_report: tr, settled_now: sn } = journal.data;
+  const { report: rep, trades_report: tr, settled_now: sn, storage: st } = journal.data;
   const c = rep.counts || {};
   const warn = rep.overall?.n && !rep.overall.enough ? `<p class="small warn-line">Only ${rep.overall.n} settled trade${rep.overall.n === 1 ? "" : "s"}: too few to judge. Under 30 trades, a few lucky or unlucky ones swing every number here.</p>` : "";
   $("#journalStats").innerHTML = statCells(rep.overall) + warn +
     `<p class="small muted">${c.logged || 0} plans logged · ${c.open || 0} still open · ${c.triggered || 0} triggered · ${c.not_triggered || 0} never triggered` +
     `${c.no_data ? ` · ${c.no_data} too old to settle` : ""}${sn ? ` · just settled ${sn.settled}` : ""}. Expectancy is after costs` +
-    `${isNum(rep.overall?.gross_expectancy) ? ` (before costs: ${num(rep.overall.gross_expectancy, 3)}R)` : ""}.</p>`;
-  const names = { setup_id: "Setup", settle_tf: "Timeframe", session: "Session at entry", taken: "Taken vs skipped" };
+    `${isNum(rep.overall?.gross_expectancy) ? ` (before costs: ${num(rep.overall.gross_expectancy, 3)}R)` : ""}.</p>` +
+    (st ? `<p class="small muted">Saved in: ${esc(st.where)} · ${st.screenshots} screenshots (${num(st.bytes / 1e6, 1)} MB).</p>` : "");
+  const names = { setup_id: "Setup", settle_tf: "Timeframe", session: "Session at entry", taken: "Taken vs skipped",
+    confluence: "By confluence (trades where it was ticked)", confluence_count: "By number of confluences" };
   $("#journalGroups").innerHTML = Object.entries(rep.groups || {}).map(([k, rows]) => `<h3 class="sub-h">${names[k] || k}</h3>
     <div class="table-wrap"><table class="jtable"><tr><th></th><th>Trades</th><th>Win %</th><th>Expectancy</th><th>Avg win</th><th>Avg loss</th><th>Max DD</th><th>Losing run</th></tr>
     ${rows.map((g) => `<tr${g.enough ? "" : ` class="thin"`}><td>${esc(g.key)}</td><td>${g.n}</td><td>${num(g.win_rate, 0)}%</td><td>${jR(g.expectancy)}</td>
@@ -76,17 +149,22 @@ function renderJournalPlans() {
   const outcome = (p) => p.status === "open" ? `<span class="muted">open</span>` :
     p.exit_reason === "not_triggered" ? `<span class="muted">not triggered</span>` : p.exit_reason === "no_data" ? `<span class="muted">no data</span>` :
       `${esc(p.exit_reason)} ${jR(p.realised_r)}`;
-  $("#journalPlans").innerHTML = `<tr><th>Made</th><th>Market</th><th>Setup</th><th>Said</th><th>Plan</th><th>Outcome</th><th>MFE / MAE</th><th>You</th></tr>` +
+  $("#journalPlans").innerHTML = `<tr><th>Made</th><th>Market</th><th>Setup</th><th>Said</th><th>Plan</th><th>Outcome</th><th>MFE / MAE</th><th>Chart · confluences</th><th>You</th></tr>` +
     (rows.map((p) => `<tr data-id="${p.id}"><td>${jTime(p.created_utc)}</td><td>${esc(p.market)}</td><td class="small">${esc(p.setup_id)}</td>
       <td class="small">${esc(p.verdict || "")}</td>
       <td class="small mono">${p.direction === "long" ? "▲" : "▼"} ${esc(p.entry_type)} ${num(p.entry)} · S ${num(p.stop)} · T ${num(p.tp1)}</td>
       <td>${outcome(p)}</td><td class="small">${isNum(p.mfe_r) ? `${num(p.mfe_r, 1)} / ${num(p.mae_r, 1)}R` : ""}</td>
+      <td class="small">${(p.screenshots || []).map((s) => `<button type="button" class="linkish" data-shot="${s.id}">📷</button>`).join(" ")}
+        <button type="button" class="linkish" data-attach="${p.id}" title="Add a screenshot">+📷</button>
+        ${p.confluences ? `<div class="muted">${esc(p.confluences.split(",").join(" · "))}</div>` : ""}</td>
       <td><select data-taken aria-label="Did you take it"><option value="skipped"${!p.taken ? " selected" : ""}>Skipped</option>
         <option value="taken"${p.taken && !p.off_system ? " selected" : ""}>Took it</option><option value="off_system"${p.off_system ? " selected" : ""}>Off-system</option></select></td></tr>`).join("") ||
-      `<tr><td colspan="8" class="muted">Nothing here yet. Run a scan or open a dashboard: their plans are recorded automatically.</td></tr>`);
+      `<tr><td colspan="9" class="muted">Nothing here yet. Run a scan or open a dashboard: their plans are recorded automatically.</td></tr>`);
+  $("#journalPlans").querySelectorAll("[data-shot]").forEach((b) => b.addEventListener("click", () => showShot(b.dataset.shot)));
+  $("#journalPlans").querySelectorAll("[data-attach]").forEach((b) => b.addEventListener("click", () => attachShot(b.dataset.attach)));
   $("#journalPlans").querySelectorAll("[data-taken]").forEach((s) => s.addEventListener("change", async () => {
     const id = s.closest("tr").dataset.id;
-    const r = await fetch(`/api/journal/${id}/taken`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: s.value }) });
+    const r = await jfetch(`/api/journal/${id}/taken`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: s.value }) });
     if (r.ok) { toast("Saved"); loadJournal(false); } else toast("Couldn't save that");
   }));
 }
@@ -97,7 +175,18 @@ async function submitJournalForm(e) {
   const body = Object.fromEntries(fd.entries());
   body.taken = fd.get("taken") === "on";
   body.off_system = fd.get("off_system") === "on";
-  const r = await fetch("/api/journal/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  body.confluences = [...fd.getAll("conf"), ...(fd.get("conf_other") ? [fd.get("conf_other")] : [])];
+  delete body.conf;
+  delete body.conf_other;
+  delete body.shot;
+  const file = fd.get("shot");
+  if (file && file.size) {
+    try {
+      const s = await shrinkImage(file);
+      Object.assign(body, { screenshot: s.data, shot_w: s.w, shot_h: s.h });
+    } catch (err) { toast(friendlyErr(err)); return; }
+  }
+  const r = await jfetch("/api/journal/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const b = await r.json().catch(() => ({}));
   if (!r.ok) { toast(b.detail || "Couldn't add it"); return; }
   toast("Added to the journal");
@@ -107,7 +196,7 @@ async function submitJournalForm(e) {
 
 async function submitJournalImport(e) {
   e.preventDefault();
-  const r = await fetch("/api/journal/import", { method: "POST", body: new FormData(e.target) });
+  const r = await jfetch("/api/journal/import", { method: "POST", body: new FormData(e.target) });
   const b = await r.json().catch(() => ({}));
   if (!r.ok) { toast(b.detail || "Import failed"); return; }
   toast(`Imported ${b.added} trades${b.duplicates ? ` (${b.duplicates} already there)` : ""}`, 5000);

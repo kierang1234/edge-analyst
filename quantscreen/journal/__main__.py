@@ -22,9 +22,18 @@ def main(argv=None) -> int:
     im.add_argument("file")
     im.add_argument("--format", choices=("t212", "generic"), required=True)
     im.add_argument("--broker", default="FX Replay")
+    sub.add_parser("migrate", help="copy data/journal.db into the online database (DATABASE_URL)")
+    sub.add_parser("where", help="say where the journal is stored")
     a = ap.parse_args(argv)
     warnings.simplefilter("ignore")
     j = Journal()
+    if a.cmd == "where":
+        print(f"Journal storage: {j.describe()}")
+        return 0
+    if a.cmd == "migrate":
+        from .migrate import migrate
+        print(migrate(dst=j))
+        return 0
     if a.cmd == "settle":
         print(settle_open(j))
     elif a.cmd == "report":

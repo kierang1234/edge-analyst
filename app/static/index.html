@@ -302,6 +302,19 @@
         <label>Closed at<input name="closed" type="datetime-local"></label>
         <label class="check"><input type="checkbox" name="taken" checked> I took it</label>
         <label class="check"><input type="checkbox" name="off_system"> Off-system (not from a system setup)</label>
+        <fieldset class="wide jconf"><legend>Confluences (tick what lined up)</legend>
+          <label class="check"><input type="checkbox" name="conf" value="VWAP"> VWAP</label>
+          <label class="check"><input type="checkbox" name="conf" value="Prior-day high/low"> Prior-day high/low</label>
+          <label class="check"><input type="checkbox" name="conf" value="Opening range"> Opening range</label>
+          <label class="check"><input type="checkbox" name="conf" value="Higher-timeframe trend"> Higher-timeframe trend</label>
+          <label class="check"><input type="checkbox" name="conf" value="Order block / FVG"> Order block / FVG</label>
+          <label class="check"><input type="checkbox" name="conf" value="Liquidity sweep"> Liquidity sweep</label>
+          <label class="check"><input type="checkbox" name="conf" value="Volume / RVOL"> Volume / RVOL</label>
+          <label class="check"><input type="checkbox" name="conf" value="Key level"> Key level (round number, pivot)</label>
+          <label class="check"><input type="checkbox" name="conf" value="News / catalyst"> News / catalyst</label>
+          <label>Other<input name="conf_other" placeholder="e.g. Stoch RSI cross"></label>
+        </fieldset>
+        <label class="wide">Chart screenshot (marked up)<input type="file" name="shot" accept="image/*"></label>
         <label class="wide">Notes<input name="notes"></label>
         <button type="submit" class="btn primary">Add to journal</button>
       </form>

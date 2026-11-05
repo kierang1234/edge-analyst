@@ -243,8 +243,8 @@ def _run_tool(name: str, args: dict):
 def _log_idea(args: dict):
     """Journal a paper trade idea on the right price basis (local site only)."""
     from quantscreen import journal
-    if not journal.enabled():
-        return "Not logged: the journal only runs on the user's Mac (local site). Tell the user to log it there.", False, None
+    if not journal.autolog():
+        return "Not logged: AI ideas are only logged from the user's Mac (local site). Tell the user to log it there.", False, None
     try:
         from quantscreen.instruments import resolve
         from quantscreen.journal.log import log_plan

@@ -10,7 +10,7 @@ from typing import Optional
 warnings.filterwarnings("ignore")
 
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile  # noqa: E402
-from fastapi.responses import FileResponse, StreamingResponse  # noqa: E402
+from fastapi.responses import FileResponse, Response, StreamingResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from .auth import do_login, guard, login_page  # noqa: E402
@@ -252,24 +252,40 @@ def setups_view():
         raise HTTPException(502, f"Setups unavailable: {e}")
 
 
-# ---------------------------------------------------------------- journal (local only)
-def _journal():
+# ---------------------------------------------------------------- journal (Mac, or the online database)
+def _journal(request: Request):
     from quantscreen import journal
+    from .journal_auth import check
     if not journal.enabled():
-        raise HTTPException(404, "The journal is local only: run the site on your Mac (localhost:8000) to record and view it.")
+        raise HTTPException(404, "The journal isn't set up on this site: use the Mac version (localhost:8000), or add an "
+                                 "online database (DATABASE_URL) in Render's environment.")
+    check(request)
     return journal.Journal()
 
 
+def _image(data_url: str) -> tuple:
+    """'data:image/jpeg;base64,...' -> (bytes, mime)."""
+    try:
+        head, b64 = data_url.split(",", 1)
+        mime = head.split(":")[1].split(";")[0]
+        return base64.b64decode(b64, validate=True), mime
+    except Exception:
+        raise HTTPException(400, "That screenshot couldn't be read")
+
+
 @app.get("/api/journal")
-def journal_view(settle: int = 0, limit: int = 300):
+def journal_view(request: Request, settle: int = 0, limit: int = 300):
     from quantscreen.journal.settle import settle_open
     from quantscreen.journal.stats import report, trade_report
-    j = _journal()
+    j = _journal(request)
     settled = settle_open(j) if settle else None
     plans = j.plans(limit=100000)
     out_plans = [{k: v for k, v in p.items() if k != "snapshot"} for p in plans[:limit]]
+    shots = j.screenshots_for([p["id"] for p in out_plans])
+    for p in out_plans:
+        p["screenshots"] = shots.get(int(p["id"]), [])
     return {"report": report(plans), "trades_report": trade_report(j.trades(100000)), "plans": out_plans,
-            "trades": j.trades(limit), "settled_now": settled}
+            "trades": j.trades(limit), "settled_now": settled, "storage": {**j.storage_used(), "where": j.describe()}}
 
 
 @app.post("/api/journal/plan")
@@ -278,7 +294,7 @@ async def journal_add(request: Request):
     import time as _t
     from quantscreen.journal.log import log_plan
     from quantscreen.journal.settle import session_name
-    j = _journal()
+    j = _journal(request)
     b = await request.json()
     try:
         f = lambda k: float(b[k]) if b.get(k) not in (None, "") else None
@@ -292,10 +308,20 @@ async def journal_add(request: Request):
                        timeframe=tf, horizon=b.get("horizon") or "manual", taken=1 if b.get("taken") else 0,
                        off_system=1 if b.get("off_system") else 0, notes=(b.get("notes") or "")[:500], created_utc=created,
                        price_feed=(b.get("price_feed") or b["market"]).upper())
+        conf = b.get("confluences") or []
+        conf = [str(x).strip().replace(",", " ")[:40] for x in (conf if isinstance(conf, list) else [conf]) if str(x).strip()]
     except (KeyError, ValueError, TypeError) as e:
         raise HTTPException(400, f"Check the fields: {e}")
     if pid is None:
         raise HTTPException(400, "Those levels don't make a valid plan (stop must be on the losing side, target on the winning side).")
+    if conf:
+        j.update_plan(pid, confluences=",".join(conf[:20]))
+    if b.get("screenshot"):
+        data, mime = _image(b["screenshot"])
+        try:
+            j.add_screenshot(pid, data, mime, b.get("shot_w"), b.get("shot_h"), b.get("shot_caption"))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
     exit_px = f("exit_price")
     if exit_px is not None:  # a finished trade: settle it at the price you got
         sgn = 1 if direction == "long" else -1
@@ -315,9 +341,32 @@ def pd_ts(x):
     return t.tz_localize("Europe/Dublin") if t.tzinfo is None else t
 
 
+@app.post("/api/journal/{pid}/screenshot")
+async def journal_shot_add(pid: int, request: Request):
+    j = _journal(request)
+    if not j.get(pid):
+        raise HTTPException(404, "No such plan")
+    b = await request.json()
+    data, mime = _image(b.get("image", ""))
+    try:
+        sid = j.add_screenshot(pid, data, mime, b.get("w"), b.get("h"), b.get("caption"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"id": sid}
+
+
+@app.get("/api/journal/screenshot/{sid}")
+def journal_shot(sid: int, request: Request):
+    j = _journal(request)
+    s = j.screenshot(sid)
+    if not s:
+        raise HTTPException(404, "No such screenshot")
+    return Response(s["data"], media_type=s["mime"], headers={"Cache-Control": "private, max-age=86400"})
+
+
 @app.post("/api/journal/{pid}/taken")
 async def journal_taken(pid: int, request: Request):
-    j = _journal()
+    j = _journal(request)
     b = await request.json()
     state = b.get("state")
     if state not in ("taken", "skipped", "off_system"):
@@ -329,9 +378,10 @@ async def journal_taken(pid: int, request: Request):
 
 
 @app.post("/api/journal/import")
-async def journal_import(file: UploadFile = File(...), fmt: str = Form("generic"), broker: str = Form("FX Replay")):
+async def journal_import(request: Request, file: UploadFile = File(...), fmt: str = Form("generic"),
+                         broker: str = Form("FX Replay")):
     from quantscreen.journal.importers import import_generic, import_trading212
-    j = _journal()
+    j = _journal(request)
     raw = await file.read()
     if len(raw) > 5_000_000:
         raise HTTPException(400, "File too large (5 MB max)")

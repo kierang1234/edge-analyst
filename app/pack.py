@@ -146,7 +146,7 @@ def ai_view(pack: dict) -> dict:
 def journal_log(kind: str, *args) -> None:
     """Record plans in the local journal (data/journal.db). Off on the public site; never breaks a page."""
     from quantscreen import journal
-    if not journal.enabled():
+    if not journal.autolog():
         return
     try:
         from quantscreen.journal import log as jl
@@ -344,7 +344,7 @@ def build_setups(max_age_s: int = 600) -> dict:
         return hit[1]
 
     def log(item, st, cfg):
-        if not journal.enabled():
+        if not journal.autolog():
             return
         try:
             from quantscreen.journal.log import log_plan
