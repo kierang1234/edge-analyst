@@ -26,20 +26,19 @@ def _metrics(r: np.ndarray) -> dict:
             "max_drawdown_pct": round(float(dd.max()) * 100, 1), "total_pct": round(float(eq[-1] - 1) * 100, 1)}
 
 
-def run_rotation(cfg: dict, store: BarStore | None = None, reps: int = 200, seed: int = 7) -> dict:
-    store = store or BarStore()
+def rotation_weeks(cfg: dict, frames: dict, qqq: pd.DataFrame, reps: int = 0, seed: int = 7, delay: int = 0) -> tuple:
+    """Weekly rows (week, picks, gross, net, qqq, turnover) for the strategy, and `reps` random-basket
+    return series. frames: symbol -> weekly bars; qqq: QQQ weekly bars."""
     e = cfg["entry"]
-    syms = universe(cfg["universe"])
-    frames = {s: load_dev(s, "1w", store) for s in syms}
     frames = {s: f for s, f in frames.items() if len(f) > e["lookback_weeks"] + 5}
     C = pd.DataFrame({s: f["Close"] for s, f in frames.items()}).sort_index()
     O = pd.DataFrame({s: f["Open"] for s, f in frames.items()}).reindex(C.index)
-    q = load_dev("QQQ", "1w", store)
-    qo = q["Open"].reindex(C.index)
+    qo = qqq["Open"].reindex(C.index)
     mom = C.shift(e["skip_weeks"]) / C.shift(e["skip_weeks"] + e["lookback_weeks"]) - 1
     rt = (cost_row("STOCK")["round_trip"] or 0) / 100  # % of value per round trip
-    fwd = O.shift(-2) / O.shift(-1) - 1  # bought at next week's open, sold at the open after
-    qfwd = (qo.shift(-2) / qo.shift(-1) - 1)
+    # bought at next week's open, sold at the open after (delay: buy `delay` weeks later still)
+    fwd = O.shift(-2 - delay) / O.shift(-1 - delay) - 1
+    qfwd = (qo.shift(-2 - delay) / qo.shift(-1 - delay) - 1)
     rows, prev = [], set()
     rng = np.random.default_rng(seed)
     rand = [[] for _ in range(reps)]
@@ -53,13 +52,20 @@ def run_rotation(cfg: dict, store: BarStore | None = None, reps: int = 200, seed
         turnover = len(set(pick) - prev) / e["top"]
         gross = float(f[pick].mean())
         rows.append({"week": C.index[w], "picks": " ".join(pick), "gross": gross, "net": gross - turnover * rt,
-                     "qqq": float(qfwd.iloc[w]), "turnover": turnover})
+                     "cost": turnover * rt, "qqq": float(qfwd.iloc[w]), "turnover": turnover})
         prev = set(pick)
         names = list(m.index)
         for k in range(reps):
             rp = rng.choice(names, e["top"], replace=False)
             rand[k].append(float(f[rp].mean()) - rt)  # a random basket changes almost completely each week
-    t = pd.DataFrame(rows)
+    return pd.DataFrame(rows), rand, len(frames)
+
+
+def run_rotation(cfg: dict, store: BarStore | None = None, reps: int = 200, seed: int = 7) -> dict:
+    store = store or BarStore()
+    frames = {s: load_dev(s, "1w", store) for s in universe(cfg["universe"])}
+    t, rand, nsym = rotation_weeks(cfg, frames, load_dev("QQQ", "1w", store), reps, seed)
+    frames = range(nsym)
     res = {"setup": cfg["id"], "timeframe": "1w", "hypothesis": cfg["hypothesis"], "symbols": len(frames),
            "holdout_start": str(holdout_start("1w", store)), "kind": "portfolio",
            "data_from": str(t["week"].iloc[0]) if len(t) else None, "data_to": str(t["week"].iloc[-1]) if len(t) else None,

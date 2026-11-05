@@ -1,0 +1,1343 @@
+{
+ "daily_pullback_uptrend": {
+  "setup": "daily_pullback_uptrend",
+  "config_hash": "b08d5bbdd470",
+  "folds": [
+   {
+    "from": "1973-05-21",
+    "to": "1982-05-31",
+    "n": 89,
+    "expectancy": 0.10945318022511681
+   },
+   {
+    "from": "1982-05-31",
+    "to": "1991-06-10",
+    "n": 484,
+    "expectancy": 0.15135205059893328
+   },
+   {
+    "from": "1991-06-10",
+    "to": "2000-06-19",
+    "n": 990,
+    "expectancy": 0.13625554902137904
+   },
+   {
+    "from": "2000-06-19",
+    "to": "2009-06-29",
+    "n": 1023,
+    "expectancy": 0.0677874649190702
+   },
+   {
+    "from": "2009-06-29",
+    "to": "2018-07-10",
+    "n": 1748,
+    "expectancy": 0.1774980547524729
+   }
+  ],
+  "folds_positive": 5,
+  "delay1": {
+   "QQQ": {
+    "n": 124,
+    "expectancy": 0.11323710416378749
+   },
+   "stocks": {
+    "n": 4182,
+    "expectancy": 0.1148381793182409
+   }
+  },
+  "base": {
+   "QQQ": {
+    "n": 133,
+    "expectancy": 0.06344937338763355
+   },
+   "stocks": {
+    "n": 4201,
+    "expectancy": 0.14021974023329223
+   }
+  },
+  "nearby": [
+   {
+    "variant": "nearby entry.sma_long=150",
+    "n": 4504,
+    "expectancy": 0.1428739732668732
+   },
+   {
+    "variant": "nearby entry.sma_long=250",
+    "n": 4228,
+    "expectancy": 0.13231620330167074
+   },
+   {
+    "variant": "nearby entry.sma_mid=38",
+    "n": 4094,
+    "expectancy": 0.1274816596109866
+   },
+   {
+    "variant": "nearby entry.sma_mid=62",
+    "n": 4479,
+    "expectancy": 0.12903399639302862
+   },
+   {
+    "variant": "nearby entry.slope_days=8",
+    "n": 4335,
+    "expectancy": 0.1393828885721181
+   },
+   {
+    "variant": "nearby entry.slope_days=12",
+    "n": 4349,
+    "expectancy": 0.13733924078197135
+   },
+   {
+    "variant": "nearby entry.ema=16",
+    "n": 4888,
+    "expectancy": 0.12081703910676243
+   },
+   {
+    "variant": "nearby entry.ema=26",
+    "n": 3892,
+    "expectancy": 0.15119267792684646
+   },
+   {
+    "variant": "nearby stop.atr_mult=1.5",
+    "n": 4734,
+    "expectancy": 0.13498786052678782
+   },
+   {
+    "variant": "nearby stop.atr_mult=2.5",
+    "n": 4130,
+    "expectancy": 0.13820215867128102
+   },
+   {
+    "variant": "nearby targets.0.r=0.75",
+    "n": 4334,
+    "expectancy": 0.12884489081105344
+   },
+   {
+    "variant": "nearby targets.0.r=1.25",
+    "n": 4334,
+    "expectancy": 0.1513796878950996
+   },
+   {
+    "variant": "nearby targets.1.r=2.25",
+    "n": 4358,
+    "expectancy": 0.1349828531226402
+   },
+   {
+    "variant": "nearby targets.1.r=3.75",
+    "n": 4326,
+    "expectancy": 0.14006487677003684
+   },
+   {
+    "variant": "nearby exit.max_bars=11",
+    "n": 4861,
+    "expectancy": 0.11430603890436478
+   },
+   {
+    "variant": "nearby exit.max_bars=19",
+    "n": 3989,
+    "expectancy": 0.1531754561373936
+   }
+  ],
+  "nearby_positive": 16,
+  "pbo": {
+   "pbo": 0.21693861693861693,
+   "splits": 12870,
+   "variants": 17,
+   "periods": 547
+  },
+  "sharpe_var": 7.905606455864071e-05
+ },
+ "failed_breakout_15m": {
+  "setup": "failed_breakout_15m",
+  "config_hash": "6fb870ec5e1c",
+  "folds": [
+   {
+    "from": "2026-08-14",
+    "to": "2026-08-25",
+    "n": 137,
+    "expectancy": -0.16930027659295616
+   },
+   {
+    "from": "2026-08-25",
+    "to": "2026-09-06",
+    "n": 142,
+    "expectancy": -0.042920308471989195
+   },
+   {
+    "from": "2026-09-06",
+    "to": "2026-09-17",
+    "n": 117,
+    "expectancy": -0.130751979747465
+   },
+   {
+    "from": "2026-09-17",
+    "to": "2026-09-28",
+    "n": 139,
+    "expectancy": -0.07733058025253942
+   },
+   {
+    "from": "2026-09-28",
+    "to": "2026-10-09",
+    "n": 176,
+    "expectancy": -0.153762533680723
+   }
+  ],
+  "folds_positive": 0,
+  "delay1": {
+   "QQQ": {
+    "n": 19,
+    "expectancy": -0.4222565411700697
+   },
+   "stocks": {
+    "n": 657,
+    "expectancy": -0.7844987159835147
+   }
+  },
+  "base": {
+   "QQQ": {
+    "n": 19,
+    "expectancy": -0.38175622617198646
+   },
+   "stocks": {
+    "n": 692,
+    "expectancy": -0.10859045030686898
+   }
+  },
+  "nearby": [
+   {
+    "variant": "nearby stop.atr_buffer=0.075",
+    "n": 711,
+    "expectancy": -0.11689465656991341
+   },
+   {
+    "variant": "nearby stop.atr_buffer=0.125",
+    "n": 711,
+    "expectancy": -0.113147022894802
+   },
+   {
+    "variant": "nearby targets.0.r=0.75",
+    "n": 711,
+    "expectancy": -0.12052768072518576
+   },
+   {
+    "variant": "nearby targets.0.r=1.25",
+    "n": 711,
+    "expectancy": -0.11074664065923005
+   },
+   {
+    "variant": "nearby targets.1.r=1.5",
+    "n": 714,
+    "expectancy": -0.11089625530238477
+   },
+   {
+    "variant": "nearby targets.1.r=2.5",
+    "n": 709,
+    "expectancy": -0.11223951978168205
+   }
+  ],
+  "nearby_positive": 0,
+  "pbo": {
+   "pbo": null,
+   "reason": "need >= 2 variants and >= 16 periods (have 7, 3)"
+  },
+  "sharpe_var": 6.59101168376854e-05
+ },
+ "failed_breakout_1h": {
+  "setup": "failed_breakout_1h",
+  "config_hash": "9fcdc35a511c",
+  "folds": [
+   {
+    "from": "2023-12-12",
+    "to": "2024-05-08",
+    "n": 1551,
+    "expectancy": -0.09246113252116886
+   },
+   {
+    "from": "2024-05-08",
+    "to": "2024-10-02",
+    "n": 1607,
+    "expectancy": -0.10197117700345515
+   },
+   {
+    "from": "2024-10-02",
+    "to": "2025-02-27",
+    "n": 1429,
+    "expectancy": -0.12277814615927383
+   },
+   {
+    "from": "2025-02-27",
+    "to": "2025-07-25",
+    "n": 1575,
+    "expectancy": -0.08350175218631321
+   },
+   {
+    "from": "2025-07-25",
+    "to": "2025-12-19",
+    "n": 1656,
+    "expectancy": -0.0975467826430396
+   }
+  ],
+  "folds_positive": 0,
+  "delay1": {
+   "QQQ": {
+    "n": 233,
+    "expectancy": -0.045030268420057924
+   },
+   "stocks": {
+    "n": 6971,
+    "expectancy": -3.689856688227975
+   }
+  },
+  "base": {
+   "QQQ": {
+    "n": 259,
+    "expectancy": -0.09407109849526535
+   },
+   "stocks": {
+    "n": 7559,
+    "expectancy": -0.09940642758123176
+   }
+  },
+  "nearby": [
+   {
+    "variant": "nearby stop.atr_buffer=0.075",
+    "n": 7818,
+    "expectancy": -0.11335014551258442
+   },
+   {
+    "variant": "nearby stop.atr_buffer=0.125",
+    "n": 7816,
+    "expectancy": -0.09473002261423795
+   },
+   {
+    "variant": "nearby targets.0.r=0.75",
+    "n": 7818,
+    "expectancy": -0.10098216796525818
+   },
+   {
+    "variant": "nearby targets.0.r=1.25",
+    "n": 7818,
+    "expectancy": -0.09639332999803467
+   },
+   {
+    "variant": "nearby targets.1.r=1.5",
+    "n": 7827,
+    "expectancy": -0.10025847585343475
+   },
+   {
+    "variant": "nearby targets.1.r=2.5",
+    "n": 7814,
+    "expectancy": -0.0982718518799919
+   }
+  ],
+  "nearby_positive": 0,
+  "pbo": {
+   "pbo": 0.001320901320901321,
+   "splits": 12870,
+   "variants": 7,
+   "periods": 25
+  },
+  "sharpe_var": 0.000131879395058429
+ },
+ "orb_15m": {
+  "setup": "orb_15m",
+  "config_hash": "9e6299a7ab6f",
+  "folds": [
+   {
+    "from": "2026-08-13",
+    "to": "2026-08-24",
+    "n": 213,
+    "expectancy": -0.1104683386247547
+   },
+   {
+    "from": "2026-08-24",
+    "to": "2026-09-05",
+    "n": 212,
+    "expectancy": -0.038861980871355985
+   },
+   {
+    "from": "2026-09-05",
+    "to": "2026-09-16",
+    "n": 167,
+    "expectancy": -0.10220438391054898
+   },
+   {
+    "from": "2026-09-16",
+    "to": "2026-09-28",
+    "n": 170,
+    "expectancy": 0.10962347075764348
+   },
+   {
+    "from": "2026-09-28",
+    "to": "2026-10-09",
+    "n": 238,
+    "expectancy": -0.09809537255431415
+   }
+  ],
+  "folds_positive": 1,
+  "delay1": {
+   "QQQ": {
+    "n": 38,
+    "expectancy": -0.15508740168762172
+   },
+   "stocks": {
+    "n": 930,
+    "expectancy": -0.07432595987755759
+   }
+  },
+  "base": {
+   "QQQ": {
+    "n": 39,
+    "expectancy": -0.07440851827985938
+   },
+   "stocks": {
+    "n": 961,
+    "expectancy": -0.05270073320611317
+   }
+  },
+  "nearby": [
+   {
+    "variant": "nearby entry.range_minutes=22",
+    "n": 1151,
+    "expectancy": -0.054058920617698035
+   },
+   {
+    "variant": "nearby entry.range_minutes=38",
+    "n": 1000,
+    "expectancy": -0.05354733682398927
+   },
+   {
+    "variant": "nearby entry.min_range_pct=0.075",
+    "n": 1000,
+    "expectancy": -0.05354733682398927
+   },
+   {
+    "variant": "nearby entry.min_range_pct=0.125",
+    "n": 1000,
+    "expectancy": -0.05354733682398927
+   },
+   {
+    "variant": "nearby targets.0.r=0.75",
+    "n": 1000,
+    "expectancy": -0.05254601646861068
+   },
+   {
+    "variant": "nearby targets.0.r=1.25",
+    "n": 1000,
+    "expectancy": -0.051806100061483104
+   },
+   {
+    "variant": "nearby targets.1.r=1.5",
+    "n": 1000,
+    "expectancy": -0.0514840810730933
+   },
+   {
+    "variant": "nearby targets.1.r=2.5",
+    "n": 1000,
+    "expectancy": -0.05556822311761409
+   }
+  ],
+  "nearby_positive": 0,
+  "pbo": {
+   "pbo": null,
+   "reason": "need >= 2 variants and >= 16 periods (have 9, 3)"
+  },
+  "sharpe_var": 1.4814647078400989e-05
+ },
+ "orb_1h": {
+  "setup": "orb_1h",
+  "config_hash": "609d7bf210d5",
+  "folds": [
+   {
+    "from": "2023-12-08",
+    "to": "2024-05-05",
+    "n": 2201,
+    "expectancy": -0.03990579823198707
+   },
+   {
+    "from": "2024-05-05",
+    "to": "2024-09-30",
+    "n": 2293,
+    "expectancy": -0.011300333316546124
+   },
+   {
+    "from": "2024-09-30",
+    "to": "2025-02-25",
+    "n": 2201,
+    "expectancy": -0.012388497540646656
+   },
+   {
+    "from": "2025-02-25",
+    "to": "2025-07-24",
+    "n": 2311,
+    "expectancy": -0.07306819489742754
+   },
+   {
+    "from": "2025-07-24",
+    "to": "2025-12-19",
+    "n": 2357,
+    "expectancy": -0.010780302922074795
+   }
+  ],
+  "folds_positive": 0,
+  "delay1": {
+   "QQQ": {
+    "n": 439,
+    "expectancy": 0.014970237807511253
+   },
+   "stocks": {
+    "n": 10613,
+    "expectancy": -0.05086426765066124
+   }
+  },
+  "base": {
+   "QQQ": {
+    "n": 425,
+    "expectancy": 0.050170569755638175
+   },
+   "stocks": {
+    "n": 10938,
+    "expectancy": -0.03260227407495325
+   }
+  },
+  "nearby": [
+   {
+    "variant": "nearby entry.range_minutes=45",
+    "n": 11363,
+    "expectancy": -0.029506396346536335
+   },
+   {
+    "variant": "nearby entry.range_minutes=75",
+    "n": 11363,
+    "expectancy": -0.029506396346536335
+   },
+   {
+    "variant": "nearby entry.min_range_pct=0.075",
+    "n": 11363,
+    "expectancy": -0.029506396346536335
+   },
+   {
+    "variant": "nearby entry.min_range_pct=0.125",
+    "n": 11363,
+    "expectancy": -0.029506396346536335
+   },
+   {
+    "variant": "nearby targets.0.r=0.75",
+    "n": 11363,
+    "expectancy": -0.02847367468668111
+   },
+   {
+    "variant": "nearby targets.0.r=1.25",
+    "n": 11363,
+    "expectancy": -0.029704055574773385
+   },
+   {
+    "variant": "nearby targets.1.r=1.5",
+    "n": 11363,
+    "expectancy": -0.029072012461376102
+   },
+   {
+    "variant": "nearby targets.1.r=2.5",
+    "n": 11363,
+    "expectancy": -0.029073597896853914
+   }
+  ],
+  "nearby_positive": 0,
+  "pbo": {
+   "pbo": 0.6441336441336442,
+   "splits": 12870,
+   "variants": 9,
+   "periods": 25
+  },
+  "sharpe_var": 2.0236897248521764e-07
+ },
+ "stochrsi_vol_15m": {
+  "setup": "stochrsi_vol_15m",
+  "config_hash": "ca902fb18af6",
+  "folds": [
+   {
+    "from": "2026-08-20",
+    "to": "2026-08-30",
+    "n": 16,
+    "expectancy": -0.24887450410692666
+   },
+   {
+    "from": "2026-08-30",
+    "to": "2026-09-09",
+    "n": 33,
+    "expectancy": -0.25184299329036214
+   },
+   {
+    "from": "2026-09-09",
+    "to": "2026-09-19",
+    "n": 37,
+    "expectancy": -0.2758076733467287
+   },
+   {
+    "from": "2026-09-19",
+    "to": "2026-09-29",
+    "n": 31,
+    "expectancy": 0.0718757838056648
+   },
+   {
+    "from": "2026-09-29",
+    "to": "2026-10-09",
+    "n": 24,
+    "expectancy": -0.21471440407831022
+   }
+  ],
+  "folds_positive": 1,
+  "delay1": {
+   "QQQ": {
+    "n": 7,
+    "expectancy": -0.32725126555347517
+   },
+   "stocks": {
+    "n": 125,
+    "expectancy": -0.1893247999210313
+   }
+  },
+  "base": {
+   "QQQ": {
+    "n": 7,
+    "expectancy": -0.1554447981161351
+   },
+   "stocks": {
+    "n": 134,
+    "expectancy": -0.18160132515830318
+   }
+  },
+  "nearby": [
+   {
+    "variant": "nearby entry.rsi=10",
+    "n": 139,
+    "expectancy": -0.10881723395497862
+   },
+   {
+    "variant": "nearby entry.rsi=18",
+    "n": 140,
+    "expectancy": -0.18143390646828464
+   },
+   {
+    "variant": "nearby entry.stoch=10",
+    "n": 157,
+    "expectancy": -0.21309428340509676
+   },
+   {
+    "variant": "nearby entry.stoch=18",
+    "n": 127,
+    "expectancy": -0.09166017633383416
+   },
+   {
+    "variant": "nearby entry.k=2",
+    "n": 153,
+    "expectancy": -0.11702040080017191
+   },
+   {
+    "variant": "nearby entry.k=4",
+    "n": 139,
+    "expectancy": -0.15090745635592973
+   },
+   {
+    "variant": "nearby entry.d=2",
+    "n": 141,
+    "expectancy": -0.18030277417039417
+   },
+   {
+    "variant": "nearby entry.d=4",
+    "n": 141,
+    "expectancy": -0.18030277417039417
+   },
+   {
+    "variant": "nearby entry.low=15",
+    "n": 134,
+    "expectancy": -0.11602583177460593
+   },
+   {
+    "variant": "nearby entry.low=25",
+    "n": 144,
+    "expectancy": -0.11505297998413501
+   },
+   {
+    "variant": "nearby entry.high=75",
+    "n": 147,
+    "expectancy": -0.18775045486688402
+   },
+   {
+    "variant": "nearby entry.high=85",
+    "n": 131,
+    "expectancy": -0.22959040176241688
+   },
+   {
+    "variant": "nearby entry.ema=38",
+    "n": 141,
+    "expectancy": -0.1756777773832902
+   },
+   {
+    "variant": "nearby entry.ema=62",
+    "n": 149,
+    "expectancy": -0.17407930042816666
+   },
+   {
+    "variant": "nearby entry.min_slot_rvol=1.125",
+    "n": 294,
+    "expectancy": -0.13590475134252442
+   },
+   {
+    "variant": "nearby entry.min_slot_rvol=1.875",
+    "n": 85,
+    "expectancy": -0.28671915481870364
+   },
+   {
+    "variant": "nearby stop.atr_mult=1.125",
+    "n": 141,
+    "expectancy": -0.1340599511765159
+   },
+   {
+    "variant": "nearby stop.atr_mult=1.875",
+    "n": 141,
+    "expectancy": -0.1447587966182467
+   },
+   {
+    "variant": "nearby targets.0.r=1.5",
+    "n": 141,
+    "expectancy": -0.13784221110422465
+   },
+   {
+    "variant": "nearby targets.0.r=2.5",
+    "n": 141,
+    "expectancy": -0.16087266197515585
+   },
+   {
+    "variant": "nearby exit.max_bars=12",
+    "n": 141,
+    "expectancy": -0.18780306922800702
+   },
+   {
+    "variant": "nearby exit.max_bars=20",
+    "n": 140,
+    "expectancy": -0.16298992704036955
+   }
+  ],
+  "nearby_positive": 0,
+  "pbo": {
+   "pbo": null,
+   "reason": "need >= 2 variants and >= 16 periods (have 23, 3)"
+  },
+  "sharpe_var": 0.0022441717739627148
+ },
+ "stochrsi_vol_1h": {
+  "setup": "stochrsi_vol_1h",
+  "config_hash": "706a93994c58",
+  "folds": [
+   {
+    "from": "2023-12-15",
+    "to": "2024-05-10",
+    "n": 77,
+    "expectancy": -0.12330071617207522
+   },
+   {
+    "from": "2024-05-10",
+    "to": "2024-10-04",
+    "n": 97,
+    "expectancy": -0.09770234267451602
+   },
+   {
+    "from": "2024-10-04",
+    "to": "2025-02-28",
+    "n": 87,
+    "expectancy": 0.11550999856892835
+   },
+   {
+    "from": "2025-02-28",
+    "to": "2025-07-25",
+    "n": 81,
+    "expectancy": 0.10942215782421649
+   },
+   {
+    "from": "2025-07-25",
+    "to": "2025-12-19",
+    "n": 106,
+    "expectancy": 0.008860163039588247
+   }
+  ],
+  "folds_positive": 3,
+  "delay1": {
+   "QQQ": {
+    "n": 12,
+    "expectancy": -0.013735145156984374
+   },
+   "stocks": {
+    "n": 388,
+    "expectancy": -0.00993509364927204
+   }
+  },
+  "base": {
+   "QQQ": {
+    "n": 16,
+    "expectancy": 0.02002037359601605
+   },
+   "stocks": {
+    "n": 432,
+    "expectancy": 0.001296605507501286
+   }
+  },
+  "nearby": [
+   {
+    "variant": "nearby entry.rsi=10",
+    "n": 467,
+    "expectancy": -0.007279981048596225
+   },
+   {
+    "variant": "nearby entry.rsi=18",
+    "n": 433,
+    "expectancy": 0.007179989405501515
+   },
+   {
+    "variant": "nearby entry.stoch=10",
+    "n": 533,
+    "expectancy": -0.0208056779240869
+   },
+   {
+    "variant": "nearby entry.stoch=18",
+    "n": 446,
+    "expectancy": -0.0007393417552956867
+   },
+   {
+    "variant": "nearby entry.k=2",
+    "n": 506,
+    "expectancy": -0.016039255395989806
+   },
+   {
+    "variant": "nearby entry.k=4",
+    "n": 406,
+    "expectancy": 0.0063078022603437955
+   },
+   {
+    "variant": "nearby entry.d=2",
+    "n": 448,
+    "expectancy": 0.0019653115106625313
+   },
+   {
+    "variant": "nearby entry.d=4",
+    "n": 448,
+    "expectancy": 0.0019653115106625313
+   },
+   {
+    "variant": "nearby entry.low=15",
+    "n": 428,
+    "expectancy": -0.04133342378659254
+   },
+   {
+    "variant": "nearby entry.low=25",
+    "n": 485,
+    "expectancy": 0.0024756549214207495
+   },
+   {
+    "variant": "nearby entry.high=75",
+    "n": 473,
+    "expectancy": -0.0018210646700517641
+   },
+   {
+    "variant": "nearby entry.high=85",
+    "n": 418,
+    "expectancy": 0.0151256053215691
+   },
+   {
+    "variant": "nearby entry.ema=38",
+    "n": 451,
+    "expectancy": 0.013699588607537129
+   },
+   {
+    "variant": "nearby entry.ema=62",
+    "n": 443,
+    "expectancy": -0.015699886692131668
+   },
+   {
+    "variant": "nearby entry.min_slot_rvol=1.125",
+    "n": 975,
+    "expectancy": -0.009880182144818945
+   },
+   {
+    "variant": "nearby entry.min_slot_rvol=1.875",
+    "n": 255,
+    "expectancy": 0.0315709523542639
+   },
+   {
+    "variant": "nearby stop.atr_mult=1.125",
+    "n": 448,
+    "expectancy": 0.01080854737498721
+   },
+   {
+    "variant": "nearby stop.atr_mult=1.875",
+    "n": 447,
+    "expectancy": -0.011721073081003338
+   },
+   {
+    "variant": "nearby targets.0.r=1.5",
+    "n": 448,
+    "expectancy": -0.006735528728909125
+   },
+   {
+    "variant": "nearby targets.0.r=2.5",
+    "n": 448,
+    "expectancy": 0.00491547787130913
+   },
+   {
+    "variant": "nearby exit.max_bars=12",
+    "n": 448,
+    "expectancy": 0.0019653115106625313
+   },
+   {
+    "variant": "nearby exit.max_bars=20",
+    "n": 448,
+    "expectancy": 0.0019653115106625313
+   }
+  ],
+  "nearby_positive": 12,
+  "pbo": {
+   "pbo": 0.8586635586635587,
+   "splits": 12870,
+   "variants": 23,
+   "periods": 25
+  },
+  "sharpe_var": 0.0003651793675975927
+ },
+ "tight_base_breakout": {
+  "setup": "tight_base_breakout",
+  "config_hash": "de42685ac948",
+  "folds": [
+   {
+    "from": "1972-11-14",
+    "to": "1982-01-02",
+    "n": 44,
+    "expectancy": 0.32896175800669714
+   },
+   {
+    "from": "1982-01-02",
+    "to": "1991-02-20",
+    "n": 140,
+    "expectancy": 0.3556146454002951
+   },
+   {
+    "from": "1991-02-20",
+    "to": "2000-04-09",
+    "n": 151,
+    "expectancy": 0.3314493051121047
+   },
+   {
+    "from": "2000-04-09",
+    "to": "2009-05-28",
+    "n": 245,
+    "expectancy": 0.08233520575113062
+   },
+   {
+    "from": "2009-05-28",
+    "to": "2018-07-16",
+    "n": 595,
+    "expectancy": 0.1651770477196286
+   }
+  ],
+  "folds_positive": 5,
+  "delay1": {
+   "QQQ": {
+    "n": 13,
+    "expectancy": 0.21766654449808595
+   },
+   "stocks": {
+    "n": 1167,
+    "expectancy": -2.7932107042642564
+   }
+  },
+  "base": {
+   "QQQ": {
+    "n": 13,
+    "expectancy": 0.1927287200596126
+   },
+   "stocks": {
+    "n": 1162,
+    "expectancy": 0.19815508452813665
+   }
+  },
+  "nearby": [
+   {
+    "variant": "nearby entry.base_days=11",
+    "n": 1598,
+    "expectancy": 0.21811362942347082
+   },
+   {
+    "variant": "nearby entry.base_days=19",
+    "n": 886,
+    "expectancy": 0.2070767227378202
+   },
+   {
+    "variant": "nearby entry.max_range_pct=8",
+    "n": 767,
+    "expectancy": 0.24049088287971185
+   },
+   {
+    "variant": "nearby entry.max_range_pct=12",
+    "n": 1526,
+    "expectancy": 0.22497983998072102
+   },
+   {
+    "variant": "nearby entry.vol_mult=1.125",
+    "n": 1862,
+    "expectancy": 0.18318085932126518
+   },
+   {
+    "variant": "nearby entry.vol_mult=1.875",
+    "n": 757,
+    "expectancy": 0.21685255916488008
+   },
+   {
+    "variant": "nearby entry.sma=38",
+    "n": 1191,
+    "expectancy": 0.201141039244407
+   },
+   {
+    "variant": "nearby entry.sma=62",
+    "n": 1147,
+    "expectancy": 0.19983262719511027
+   },
+   {
+    "variant": "nearby stop.max_atr=1.875",
+    "n": 1199,
+    "expectancy": 0.187908058968352
+   },
+   {
+    "variant": "nearby stop.max_atr=3.125",
+    "n": 1166,
+    "expectancy": 0.17130659145371446
+   },
+   {
+    "variant": "nearby targets.0.r=1.5",
+    "n": 1175,
+    "expectancy": 0.18599745619410948
+   },
+   {
+    "variant": "nearby targets.0.r=2.5",
+    "n": 1175,
+    "expectancy": 0.20301502677973526
+   },
+   {
+    "variant": "nearby targets.1.r=3.0",
+    "n": 1177,
+    "expectancy": 0.19324769132207023
+   },
+   {
+    "variant": "nearby targets.1.r=5.0",
+    "n": 1175,
+    "expectancy": 0.20083399066236998
+   },
+   {
+    "variant": "nearby exit.max_bars=15",
+    "n": 1226,
+    "expectancy": 0.13394728676961046
+   },
+   {
+    "variant": "nearby exit.max_bars=25",
+    "n": 1128,
+    "expectancy": 0.23994223401507941
+   }
+  ],
+  "nearby_positive": 16,
+  "pbo": {
+   "pbo": 0.06254856254856254,
+   "splits": 12870,
+   "variants": 17,
+   "periods": 550
+  },
+  "sharpe_var": 0.00031991839035569946
+ },
+ "vwap_pullback_15m": {
+  "setup": "vwap_pullback_15m",
+  "config_hash": "1f3aee9f182d",
+  "folds": [
+   {
+    "from": "2026-08-13",
+    "to": "2026-08-25",
+    "n": 140,
+    "expectancy": -0.28477592708674626
+   },
+   {
+    "from": "2026-08-25",
+    "to": "2026-09-05",
+    "n": 176,
+    "expectancy": -0.24151150072558905
+   },
+   {
+    "from": "2026-09-05",
+    "to": "2026-09-16",
+    "n": 145,
+    "expectancy": -0.1502994528960778
+   },
+   {
+    "from": "2026-09-16",
+    "to": "2026-09-28",
+    "n": 121,
+    "expectancy": 0.13449867501701865
+   },
+   {
+    "from": "2026-09-28",
+    "to": "2026-10-09",
+    "n": 174,
+    "expectancy": -0.12300401188132487
+   }
+  ],
+  "folds_positive": 1,
+  "delay1": {
+   "QQQ": {
+    "n": 30,
+    "expectancy": 0.06891832030544379
+   },
+   "stocks": {
+    "n": 650,
+    "expectancy": -0.28716782074694364
+   }
+  },
+  "base": {
+   "QQQ": {
+    "n": 38,
+    "expectancy": -0.10267669324474155
+   },
+   "stocks": {
+    "n": 718,
+    "expectancy": -0.1467893017225216
+   }
+  },
+  "nearby": [
+   {
+    "variant": "nearby entry.trend_bars=3",
+    "n": 912,
+    "expectancy": -0.14459711299712777
+   },
+   {
+    "variant": "nearby entry.trend_bars=5",
+    "n": 586,
+    "expectancy": -0.1849433327553655
+   },
+   {
+    "variant": "nearby stop.atr_buffer=0.1875",
+    "n": 767,
+    "expectancy": -0.20275553000964366
+   },
+   {
+    "variant": "nearby stop.atr_buffer=0.3125",
+    "n": 747,
+    "expectancy": -0.12645197243039744
+   },
+   {
+    "variant": "nearby targets.0.r=0.75",
+    "n": 756,
+    "expectancy": -0.16223652115787415
+   },
+   {
+    "variant": "nearby targets.0.r=1.25",
+    "n": 756,
+    "expectancy": -0.12335132404128511
+   },
+   {
+    "variant": "nearby targets.1.r=1.5",
+    "n": 780,
+    "expectancy": -0.14578445954510671
+   },
+   {
+    "variant": "nearby targets.1.r=2.5",
+    "n": 744,
+    "expectancy": -0.18081992056005505
+   }
+  ],
+  "nearby_positive": 0,
+  "pbo": {
+   "pbo": null,
+   "reason": "need >= 2 variants and >= 16 periods (have 9, 3)"
+  },
+  "sharpe_var": 0.0007208502177495366
+ },
+ "vwap_pullback_1h": {
+  "setup": "vwap_pullback_1h",
+  "config_hash": "49b8374f327d",
+  "folds": [
+   {
+    "from": "2023-12-12",
+    "to": "2024-05-08",
+    "n": 436,
+    "expectancy": -0.17229385121337704
+   },
+   {
+    "from": "2024-05-08",
+    "to": "2024-10-02",
+    "n": 464,
+    "expectancy": -0.17526962890634473
+   },
+   {
+    "from": "2024-10-02",
+    "to": "2025-02-27",
+    "n": 406,
+    "expectancy": -0.14046662582803968
+   },
+   {
+    "from": "2025-02-27",
+    "to": "2025-07-25",
+    "n": 428,
+    "expectancy": -0.13054458621110854
+   },
+   {
+    "from": "2025-07-25",
+    "to": "2025-12-19",
+    "n": 442,
+    "expectancy": -0.23782323698331093
+   }
+  ],
+  "folds_positive": 0,
+  "delay1": {
+   "QQQ": {
+    "n": 35,
+    "expectancy": -0.1403713718381721
+   },
+   "stocks": {
+    "n": 1071,
+    "expectancy": -0.3496638581422855
+   }
+  },
+  "base": {
+   "QQQ": {
+    "n": 58,
+    "expectancy": -0.08271073956694047
+   },
+   "stocks": {
+    "n": 2118,
+    "expectancy": -0.17453654758161274
+   }
+  },
+  "nearby": [
+   {
+    "variant": "nearby entry.trend_bars=3",
+    "n": 4140,
+    "expectancy": -0.17513781947230497
+   },
+   {
+    "variant": "nearby entry.trend_bars=5",
+    "n": 928,
+    "expectancy": -0.1621300020134781
+   },
+   {
+    "variant": "nearby stop.atr_buffer=0.1875",
+    "n": 2176,
+    "expectancy": -0.1860793907490612
+   },
+   {
+    "variant": "nearby stop.atr_buffer=0.3125",
+    "n": 2176,
+    "expectancy": -0.15224502481371407
+   },
+   {
+    "variant": "nearby targets.0.r=0.75",
+    "n": 2176,
+    "expectancy": -0.17733451643826822
+   },
+   {
+    "variant": "nearby targets.0.r=1.25",
+    "n": 2176,
+    "expectancy": -0.1706163972755564
+   },
+   {
+    "variant": "nearby targets.1.r=1.5",
+    "n": 2176,
+    "expectancy": -0.17387201395852972
+   },
+   {
+    "variant": "nearby targets.1.r=2.5",
+    "n": 2176,
+    "expectancy": -0.1721658425190559
+   }
+  ],
+  "nearby_positive": 0,
+  "pbo": {
+   "pbo": 0.0,
+   "splits": 12870,
+   "variants": 9,
+   "periods": 25
+  },
+  "sharpe_var": 0.00012953975502994245
+ },
+ "weekly_momentum_rotation": {
+  "setup": "weekly_momentum_rotation",
+  "config_hash": "cf12f85ac07c",
+  "folds": [
+   {
+    "from": "1999-03-08",
+    "to": "2003-01-15",
+    "n": 190,
+    "expectancy": 0.007233169701246258
+   },
+   {
+    "from": "2003-01-15",
+    "to": "2006-11-25",
+    "n": 198,
+    "expectancy": 0.006041762180965469
+   },
+   {
+    "from": "2006-11-25",
+    "to": "2010-10-05",
+    "n": 194,
+    "expectancy": 0.005465539560143836
+   },
+   {
+    "from": "2010-10-05",
+    "to": "2014-08-15",
+    "n": 194,
+    "expectancy": 0.0029481922214819527
+   },
+   {
+    "from": "2014-08-15",
+    "to": "2018-06-25",
+    "n": 202,
+    "expectancy": 0.004990272322438093
+   }
+  ],
+  "folds_positive": 5,
+  "delay1": {
+   "stocks (portfolio)": {
+    "n": 978,
+    "expectancy": 0.005260113305373882
+   }
+  },
+  "base": {
+   "stocks (portfolio)": {
+    "n": 978,
+    "expectancy": 0.005328088067316819
+   }
+  },
+  "nearby": [
+   {
+    "variant": "nearby entry.lookback_weeks=20",
+    "n": 978,
+    "expectancy": 0.004388642834265954
+   },
+   {
+    "variant": "nearby entry.lookback_weeks=32",
+    "n": 978,
+    "expectancy": 0.0050664173160160746
+   },
+   {
+    "variant": "nearby entry.top=4",
+    "n": 978,
+    "expectancy": 0.005215291641776503
+   },
+   {
+    "variant": "nearby entry.top=6",
+    "n": 978,
+    "expectancy": 0.0046099068034938726
+   }
+  ],
+  "nearby_positive": 4,
+  "pbo": {
+   "pbo": 0.8561771561771562,
+   "splits": 12870,
+   "variants": 5,
+   "periods": 232
+  },
+  "sharpe_var": 0.00014343528927085846
+ }
+}

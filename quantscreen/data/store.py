@@ -70,6 +70,7 @@ class BarStore:
         df.index = pd.DatetimeIndex(pd.to_datetime(df.pop("ts_utc"), unit="s", utc=True))
         df = df.rename(columns={"open": "Open", "high": "High", "low": "Low", "close": "Close", "volume": "Volume",
                                 "session": "Session"})
+        df["Session"] = label_sessions(df.index, tf)  # recomputed: labels improve without re-downloading
         if sessions:
             df = df[df["Session"].isin(sessions)]
         return df

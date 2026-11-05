@@ -43,7 +43,9 @@ def random_entries(data: dict, cfg: dict, trades: pd.DataFrame, reps: int = REPS
                 orders.append({"i": int(i), "side": sgn, "type": "market", "stop_dist": float(rng.choice(ratios)) * a[i],
                                "valid_until": int(i) + 1, "exit_by": int(last[i]) if intraday and cfg["exit"].get("session_close") else None,
                                "max_bars": cfg["exit"].get("max_bars")})
-            t = run_orders(df, orders, cfg["targets"], sym, "random", tuple(cfg["costs"]))[:k]
+            t = run_orders(df, orders, cfg["targets"], sym, "random", tuple(cfg["costs"]))
+            if len(t) > k:  # spread over the whole period like the setup's own trades
+                t = [t[x] for x in sorted(rng.choice(len(t), size=k, replace=False))]
             rs += t
         if not rs:
             continue

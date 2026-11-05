@@ -21,6 +21,9 @@ def main(argv=None) -> int:
     r.add_argument("--all", action="store_true")
     r.add_argument("--reps", type=int, default=200)
     sub.add_parser("report")
+    va = sub.add_parser("validate", help="Prompt 5: dev checks, the one-time holdout run, or the report")
+    va.add_argument("step", choices=("dev", "holdout", "report"))
+    va.add_argument("--force", action="store_true", help="re-use the holdout (logged as a forced repeat)")
     sh = sub.add_parser("show", help="print trades bar by bar")
     sh.add_argument("setup")
     sh.add_argument("--sample", type=int, default=0)
@@ -29,6 +32,16 @@ def main(argv=None) -> int:
     sh.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
     warnings.simplefilter("ignore")
+    if a.cmd == "validate":
+        from . import validate as v
+        if a.step == "dev":
+            v.run_dev()
+        elif a.step == "holdout":
+            v.run_holdout(a.force)
+        from .validation_report import write_validation
+        write_validation()
+        print(f"Wrote {ROOT / 'VALIDATION.md'}")
+        return 0
     if a.cmd == "show":
         from .show import show
         cfg = load_config(ROOT / "setups" / f"{a.setup}.json")

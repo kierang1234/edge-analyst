@@ -46,3 +46,26 @@ def load_dev(symbol: str, tf: str, store: BarStore | None = None, provider: str 
     df = store.load(symbol, tf, provider, end=cut - pd.Timedelta(seconds=1))
     assert df.empty or df.index[-1] < cut
     return df
+
+
+def claim_holdout(setup_id: str, cfg_hash: str, tf: str, force: bool = False, path: Path | None = None) -> None:
+    """Record that this setup config is about to see the holdout. A second claim for the same config
+    raises unless force=True (which is recorded too, and reported)."""
+    path = path or HOLDOUT_FILE
+    data = json.loads(path.read_text())
+    if tf not in data:
+        raise HoldoutError(f"No holdout set for {tf}")
+    used = data[tf].setdefault("used", [])
+    prior = [u for u in used if u["setup"] == setup_id and u["config_hash"] == cfg_hash]
+    if prior and not force:
+        raise HoldoutError(f"{setup_id} ({cfg_hash}) already used the {tf} holdout on {prior[0]['at']}: "
+                           "any re-run is a new hypothesis and needs fresh data")
+    used.append({"setup": setup_id, "config_hash": cfg_hash, "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                 "forced_repeat": bool(prior)})
+    path.write_text(json.dumps(data, indent=2) + "\n")
+
+
+def load_full(symbol: str, tf: str, store: BarStore | None = None, provider: str = "yahoo") -> pd.DataFrame:
+    """Development + holdout bars. Only for a run that has claimed the holdout (indicators need the
+    earlier bars to warm up; trades are kept only if signalled on or after the holdout start)."""
+    return (store or BarStore()).load(symbol, tf, provider)

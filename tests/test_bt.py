@@ -188,3 +188,24 @@ def test_registry_new_hash_on_change(tmp_path):
     assert registry.variants_tried("x", p) == 1
     registry.register({**cfg, "entry": {"a": 2}}, {}, p)
     assert registry.variants_tried("x", p) == 2
+
+
+def test_half_day_bars_after_13_are_not_regular():
+    from quantscreen.data.sessions import label_sessions
+    i = pd.DatetimeIndex([pd.Timestamp(f"2024-11-29 {t}", tz="America/New_York") for t in ("12:30", "13:00", "15:00")])
+    assert list(label_sessions(i, "1h")) == ["regular", "post", "post"]
+    normal = pd.DatetimeIndex([pd.Timestamp("2024-11-27 15:00", tz="America/New_York")])
+    assert label_sessions(normal, "1h")[0] == "regular"
+
+
+def test_oco_triggering_both_sides_counts_as_a_loss():
+    df = day([[100, 101, 99, 100], [100, 102, 98, 100]])
+    od = [{"i": 0, "type": "oco", "entry_long": 101, "entry_short": 99, "stop_long": 99, "stop_short": 101, "valid_until": 1}]
+    t = run_orders(df, od, [{"r": 1, "size": 1}])[0]
+    assert t["exit_reason"] == "oco_both_sides" and t["gross_r"] == -1.0 and t["net_r_shares"] < -1.0
+
+
+def test_pre_decimal_costs_are_wider():
+    from quantscreen.bt.costs import trade_cost
+    assert trade_cost("shares", "AAPL", 100, 0, 1, pd.Timestamp("2000-06-01")) == pytest.approx(0.30)
+    assert trade_cost("shares", "AAPL", 100, 0, 1, pd.Timestamp("2010-06-01")) == pytest.approx(0.06)

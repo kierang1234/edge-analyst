@@ -42,8 +42,8 @@ def _fill(order, o, h, l, n):
                 return j, sgn, (min(e, o[j]) if sgn > 0 else max(e, o[j])), e, order["stop"]
         if t == "oco":
             up, dn = h[j] >= order["entry_long"], l[j] <= order["entry_short"]
-            if up and dn:
-                return None  # both triggered in one bar: can't know which came first
+            if up and dn:  # both triggered in one bar: assume the worst (filled, then stopped on the other side)
+                return ("both", j)
             if up:
                 return j, 1, max(order["entry_long"], o[j]), order["entry_long"], order["stop_long"]
             if dn:
@@ -52,7 +52,10 @@ def _fill(order, o, h, l, n):
 
 
 def run_orders(df: pd.DataFrame, orders: list, targets: list, symbol: str = "", setup: str = "",
-               profiles: tuple = ("shares",), daily: bool = False) -> list:
+               profiles: tuple = ("shares",), daily: bool = False, delay: int = 0) -> list:
+    """delay: treat every signal as `delay` bars later (stress test: a slower entry)."""
+    if delay:
+        orders = [{**od, "i": od["i"] + delay, "valid_until": od["valid_until"] + delay} for od in orders]
     o, h, l, c = (df[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))
     n = len(df)
     idx = df.index
@@ -63,6 +66,19 @@ def run_orders(df: pd.DataFrame, orders: list, targets: list, symbol: str = "", 
             continue
         f = _fill(od, o, h, l, n)
         if f is None:
+            continue
+        if f[0] == "both":
+            j = f[1]
+            risk = abs(od["entry_long"] - od["stop_long"])
+            fill = od["entry_long"]
+            rec = {"symbol": symbol, "setup": setup, "side": "long", "signal_time": idx[od["i"]], "fill_time": idx[j],
+                   "exit_time": idx[j], "signal_i": od["i"], "fill_i": j, "exit_i": j, "entry_ref": fill, "fill": fill,
+                   "stop": od["stop_long"], "risk": risk, "risk_atr": risk / od["atr"] if od.get("atr") else None,
+                   "exit_reason": "oco_both_sides", "nights": 0, "gross_r": -1.0, "mfe_r": 0.0, "mae_r": 1.0, "legs": "both sides in one bar"}
+            for p in profiles:
+                rec[f"net_r_{p}"] = -1.0 - trade_cost(p, symbol, fill, 0, 1, idx[j]) / risk
+            trades.append(rec)
+            busy_until = j
             continue
         j, sgn, fill, ref, stop = f
         risk = abs(ref - stop)
@@ -122,7 +138,7 @@ def run_orders(df: pd.DataFrame, orders: list, targets: list, symbol: str = "", 
                "gross_r": gross, "mfe_r": mfe, "mae_r": mae,
                "legs": ";".join(f"{a}@{px:.4f}x{sz:g}" for a, _, px, sz in legs)}
         for p in profiles:
-            rec[f"net_r_{p}"] = gross - trade_cost(p, symbol, fill, nights, sgn) / risk
+            rec[f"net_r_{p}"] = gross - trade_cost(p, symbol, fill, nights, sgn, idx[j]) / risk
         trades.append(rec)
         busy_until = exit_bar
     return trades

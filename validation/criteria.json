@@ -4,20 +4,41 @@
   "approved_requires_all": {
     "min_holdout_trades": 100,
     "min_holdout_weeks_portfolio": 100,
-    "bootstrap": {"confidence": 0.95, "resamples": 10000, "rule": "lower bound of holdout net expectancy > 0 (rotation: weekly net return minus QQQ)"},
+    "bootstrap": {
+      "confidence": 0.95,
+      "resamples": 10000,
+      "rule": "lower bound of holdout net expectancy > 0, resampling whole signal days (trades on the same day are not independent) (rotation: weekly net return minus QQQ, resampling weeks)"
+    },
     "deflated_sharpe_min": 0.95,
     "deflated_sharpe_trials": "every distinct variant in backtests/registry.csv, all setups",
     "pbo_max": 0.5,
     "costs_doubled": "holdout net expectancy > 0 with every cost doubled",
-    "survivorship": "results on today's Nasdaq-100 stock list are capped at Watch; QQQ-only results can be Approved"
+    "survivorship": "results on today's Nasdaq-100 stock list are capped at Watch; QQQ-only results can be Approved",
+    "deflated_sharpe_series": "one value per signal day (mean R that day)",
+    "deflated_sharpe_trial_variance": "variance of the daily-series Sharpes of every variant run, pooled across all setups",
+    "pbo_by_market": "computed separately for QQQ and for stocks; exact duplicate variants removed",
+    "cfd_costs": "QQQ only: holdout net expectancy > 0 with the estimated US Tech 100 CFD costs (spread + overnight funding)"
   },
   "watch": "holdout net expectancy > 0 but fails at least one Approved rule",
   "rejected": "everything else (including untestable setups)",
   "market_groups": "setups on the QQQ + stocks universe are labelled separately for QQQ and for stocks (pooled)",
   "nearby_parameters": "each numeric parameter x0.75 and x1.25, one at a time; every variant registered",
-  "pbo": {"method": "CSCV", "blocks": 16, "series": "monthly net R per variant on development data"},
-  "walk_forward": {"folds": 5, "data": "development only"},
-  "regimes": {"bull": "QQQ close above its 200-day SMA at the signal", "bear": "below it",
-              "high_vol": "QQQ 20-day realised volatility in the top third of its development history"},
-  "holdout_policy": "one run per setup config; logged in backtests/holdout.json and the registry; any later change is a new hypothesis needing fresh data"
+  "pbo": {
+    "method": "CSCV",
+    "blocks": 16,
+    "series": "monthly net R per variant on development data"
+  },
+  "walk_forward": {
+    "folds": 5,
+    "data": "development only",
+    "note": "fixed parameters, so these are time slices checking stability, not a refitting walk-forward"
+  },
+  "regimes": {
+    "bull": "QQQ close above its 200-day SMA at the signal",
+    "bear": "below it",
+    "high_vol": "QQQ 20-day realised volatility in the top third of its development history"
+  },
+  "holdout_policy": "one run per setup config; logged in backtests/holdout.json and the registry; any later change is a new hypothesis needing fresh data",
+  "amended": "2026-11-05, after the first sceptical review and BEFORE the holdout was read. Every change makes Approved harder, none easier. Reasons: reviewer findings 4-7 (see VALIDATION.md).",
+  "costs_note": "trades before 9 Apr 2001 (fractional prices) are charged 0.30% of price round trip"
 }
