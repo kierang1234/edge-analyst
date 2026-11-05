@@ -1,0 +1,23 @@
+{
+  "written": "2026-11-05, before any validation run and before the holdout was touched",
+  "default_label": "Rejected",
+  "approved_requires_all": {
+    "min_holdout_trades": 100,
+    "min_holdout_weeks_portfolio": 100,
+    "bootstrap": {"confidence": 0.95, "resamples": 10000, "rule": "lower bound of holdout net expectancy > 0 (rotation: weekly net return minus QQQ)"},
+    "deflated_sharpe_min": 0.95,
+    "deflated_sharpe_trials": "every distinct variant in backtests/registry.csv, all setups",
+    "pbo_max": 0.5,
+    "costs_doubled": "holdout net expectancy > 0 with every cost doubled",
+    "survivorship": "results on today's Nasdaq-100 stock list are capped at Watch; QQQ-only results can be Approved"
+  },
+  "watch": "holdout net expectancy > 0 but fails at least one Approved rule",
+  "rejected": "everything else (including untestable setups)",
+  "market_groups": "setups on the QQQ + stocks universe are labelled separately for QQQ and for stocks (pooled)",
+  "nearby_parameters": "each numeric parameter x0.75 and x1.25, one at a time; every variant registered",
+  "pbo": {"method": "CSCV", "blocks": 16, "series": "monthly net R per variant on development data"},
+  "walk_forward": {"folds": 5, "data": "development only"},
+  "regimes": {"bull": "QQQ close above its 200-day SMA at the signal", "bear": "below it",
+              "high_vol": "QQQ 20-day realised volatility in the top third of its development history"},
+  "holdout_policy": "one run per setup config; logged in backtests/holdout.json and the registry; any later change is a new hypothesis needing fresh data"
+}
