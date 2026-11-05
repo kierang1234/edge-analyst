@@ -103,7 +103,9 @@ def sw():
 @app.get("/api/status")
 def status():
     # ai: the server has its own key. byok: visitors may supply theirs (always allowed).
-    return {"ai": ai_available(), "byok": True, "model": MODEL}
+    import os
+    # commit: which version is live (Render sets RENDER_GIT_COMMIT), so a deploy can be confirmed
+    return {"ai": ai_available(), "byok": True, "model": MODEL, "commit": os.environ.get("RENDER_GIT_COMMIT", "")[:7] or None}
 
 
 def _market_hint(q: str) -> Optional[str]:

@@ -63,7 +63,9 @@ upcoming event risk.
 - Storage: `Journal()` uses Postgres when `DATABASE_URL` is set (env or .env), else `data/journal.db`;
   `Journal(path)` is always SQLite. Never print `DATABASE_URL` or `QS_JOURNAL_PASSWORD`.
 - Only the Mac auto-logs plans (`journal.autolog()`); the website never logs visitors' activity.
-- Render auto-deploy is off: after pushing, the user presses Manual Deploy (or asks you to remind them).
+- Render auto-deploy is off. When the user asks for a website update: commit, push, then run
+  `.venv/bin/python -m app.deploy` (uses RENDER_DEPLOY_HOOK_URL from .env.local; never print it) and
+  report when it's live. Without the hook, ask the user to press Manual Deploy.
 
 ## Backtests (`quantscreen/bt/`, `setups/`)
 - Setups are JSON files in `setups/`, written and committed BEFORE they're run. Never edit one after
