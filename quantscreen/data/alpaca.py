@@ -21,10 +21,16 @@ _TF = {"15m": "15Min", "1h": "1Hour", "1d": "1Day"}
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def load_dotenv(path: Path = ROOT / ".env") -> None:
-    """Minimal .env reader: KEY=VALUE lines, existing environment wins. Values are never echoed."""
-    if not path.exists():
-        return
+def load_dotenv(path: Path | None = None) -> None:
+    """Minimal .env reader: KEY=VALUE lines from .env, then .env.local (what `neon link` writes when there's
+    no .env). The existing environment and earlier files win. Values are never echoed."""
+    paths = [path] if path is not None else [ROOT / ".env", ROOT / ".env.local"]
+    for p in paths:
+        if p.exists():
+            _read_env(p)
+
+
+def _read_env(path: Path) -> None:
     for line in path.read_text().splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
