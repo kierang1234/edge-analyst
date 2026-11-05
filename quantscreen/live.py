@@ -100,16 +100,3 @@ def live_tick(price_feed: str, shift: float = 0.0, flow_feed: str | None = None,
         "bars": out_bars,
         "server_time": int(time.time()),
     }
-
-
-def rvol_now(daily: pd.DataFrame, today_volume: float) -> float | None:
-    """Today's volume so far vs the 20-day average, projected to a full session (stocks)."""
-    try:
-        avg = float(daily["Volume"].iloc[-21:-1].mean())
-        now = pd.Timestamp.now(tz="America/New_York")
-        frac = (now - now.normalize() - pd.Timedelta(hours=9, minutes=30)) / pd.Timedelta(hours=6, minutes=30)
-        frac = max(0.05, min(1.0, float(frac)))
-        return round(today_volume / max(frac ** 0.7, 0.2) / avg, 2) if avg else None
-    except Exception:
-        return None
-

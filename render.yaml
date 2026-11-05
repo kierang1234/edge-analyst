@@ -15,3 +15,5 @@ services:
         value: ""
       - key: QS_MAX_SESSIONS
         value: "150"
+      - key: QS_TRUST_PROXY   # Render's proxy sets X-Forwarded-For: use it for per-visitor rate limits
+        value: "1"

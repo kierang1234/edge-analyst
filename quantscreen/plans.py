@@ -11,12 +11,8 @@ import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view
 
 from .bias import _resample
+from .data.costs import round_trip
 
-# Typical round-trip cost (spread + slippage) in price units for a retail CFD / stock account
-COST = {"US100": 2.0, "US500": 0.6, "US30": 3.0, "US2000": 0.5, "DE40": 1.6, "UK100": 1.2, "JP225": 10.0,
-        "GOLD": 0.4, "SILVER": 0.035, "OIL": 0.04, "EURUSD": 0.0001, "GBPUSD": 0.00015, "USDJPY": 0.015,
-        "BTCUSD": 45.0, "ETHUSD": 3.0, "QQQ": 0.03, "SPY": 0.03}
-STOCK_COST_PCT = 0.0006  # stocks without an entry above: 0.06% of price round trip
 
 ENTRY_TEXT = {
     "trend": "trend continuation: close and 8-EMA on the trend side of a sloping 21-EMA",
@@ -26,7 +22,9 @@ ENTRY_TEXT = {
 
 
 def cost_for(symbol: str, price: float) -> float:
-    return COST.get(symbol.upper(), STOCK_COST_PCT * price)
+    """Round-trip spread + slippage in price units, from data/costs.csv (estimates until you fill
+    in your broker's figures)."""
+    return round_trip(symbol, price)
 
 
 def atr_series(df: pd.DataFrame, n: int = 14) -> pd.Series:

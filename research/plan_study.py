@@ -15,7 +15,7 @@ import numpy as np, pandas as pd
 from quantscreen.instruments import resolve
 from quantscreen.providers import YahooProvider
 from quantscreen.scan import TRADE_UNIVERSE, TRADE_HORIZONS, _HIST_TF
-from quantscreen.plans import COST, signals, simulate, weekly_score
+from quantscreen.plans import cost_for, signals, simulate, weekly_score
 
 SPLIT = 0.6
 STOPS = (0.75, 1.0, 1.5, 2.0)
@@ -46,7 +46,7 @@ for hz, cfg in TRADE_HORIZONS.items():
         for (ent, flt), side in itertools.product(itertools.product(("trend", "pullback", "breakout"), ("none", "weekly")), (1, -1)):
             sig = signals(df, ent, side, wk if flt == "weekly" else None)
             for st, rr in itertools.product(STOPS, RRS):
-                res, t = simulate(df, sig, side, st, rr, win, COST.get(sym, 0))
+                res, t = simulate(df, sig, side, st, rr, win, cost_for(sym, float(df["Close"].iloc[-1])))
                 if len(res) == 0:
                     continue
                 ins = t < cut

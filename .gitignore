@@ -8,3 +8,7 @@ __pycache__/
 results_backtest_log.txt
 results/*_log.txt
 research/plan_study.pkl
+.env
+.env.*
+data/*.db
+data/*.db-journal

@@ -1,0 +1,19 @@
+market,instrument,broker,unit,spread,slippage,estimate_total,overnight_long_pct_yr,overnight_short_pct_yr,commission,confirmed,source,notes
+US100,US Tech 100 CFD,Trading 212,points,,,2.0,,,0,false,estimate,"FILL IN: your Trading 212 spread at your usual time, slippage you see, and overnight fee (long and short, % a year). estimate_total is used until spread is filled."
+US500,US 500 CFD,Trading 212,points,,,0.6,,,0,false,estimate,FILL IN if you trade it
+US30,US Wall St 30 CFD,Trading 212,points,,,3.0,,,0,false,estimate,FILL IN if you trade it
+US2000,US Small Cap 2000 CFD,Trading 212,points,,,0.5,,,0,false,estimate,FILL IN if you trade it
+DE40,Germany 40 CFD,Trading 212,points,,,1.6,,,0,false,estimate,FILL IN if you trade it
+UK100,UK 100 CFD,Trading 212,points,,,1.2,,,0,false,estimate,FILL IN if you trade it
+JP225,Japan 225 CFD,Trading 212,points,,,10.0,,,0,false,estimate,FILL IN if you trade it
+GOLD,Gold CFD,Trading 212,points,,,0.4,,,0,false,estimate,FILL IN if you trade it
+SILVER,Silver CFD,Trading 212,points,,,0.035,,,0,false,estimate,FILL IN if you trade it
+OIL,Oil CFD,Trading 212,points,,,0.04,,,0,false,estimate,FILL IN if you trade it
+EURUSD,EUR/USD CFD,Trading 212,points,,,0.0001,,,0,false,estimate,FILL IN if you trade it
+GBPUSD,GBP/USD CFD,Trading 212,points,,,0.00015,,,0,false,estimate,FILL IN if you trade it
+USDJPY,USD/JPY CFD,Trading 212,points,,,0.015,,,0,false,estimate,FILL IN if you trade it
+BTCUSD,Bitcoin CFD,Trading 212,points,,,45.0,,,0,false,estimate,FILL IN if you trade it
+ETHUSD,Ethereum CFD,Trading 212,points,,,3.0,,,0,false,estimate,FILL IN if you trade it
+QQQ,Invesco QQQ (shares),any share broker,points,0.01,0.02,0.03,0,0,0,false,estimate,"Proxy for US Tech 100. Shares: no overnight fee. Typical 1-cent spread plus slippage."
+SPY,SPDR S&P 500 ETF (shares),any share broker,points,0.01,0.02,0.03,0,0,0,false,estimate,Shares: no overnight fee
+STOCK,US stock (shares),any share broker,pct,0.02,0.04,0.06,0,0,0,false,estimate,Default for any other US stock: % of price round trip

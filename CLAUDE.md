@@ -36,6 +36,21 @@ upcoming event risk.
 - `results/`: the original RVOL event-study backtest output.
 - `AUDIT.md`: what exists, what is tested, and the gaps, ranked by cost.
 
+## Data layer (`quantscreen/data/`)
+- Providers behind one interface (`BarProvider.bars(symbol, tf)`, tf = 15m / 1h / 1d / 1w): `yahoo`
+  (default) and `alpaca` (only when paper keys are in `.env`). Completed bars only, UTC bar-open
+  timestamps, split/dividend adjusted, session-labelled (pre / regular / post).
+- Store: `data/bars.db` (SQLite, gitignored). `python -m quantscreen.data update` then
+  `python -m quantscreen.data report` rewrites `DATA_QUALITY.md`. Check that report before trusting a test.
+- QQQ is a labelled proxy for the Trading 212 US Tech 100 CFD; the stock list is today's members
+  (survivorship bias). Both caveats must travel with any result built on them.
+- RVOL: `data/rvol.py`, against the same time of day over the previous 20 sessions.
+- Costs: `data/costs.csv` is the single cost table (the scan reads it). Rows with `confirmed=false` are
+  estimates; say so whenever a cost-adjusted number uses one.
+- Alpaca keys: the user adds `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (paper account) to `.env`
+  in their own editor. Never ask for, read, print or commit them.
+- Tests: `.venv/bin/python -m pytest tests -q` (no network).
+
 ## Running it
 - Local: `.venv/bin/python -m app --port 8000`, then http://localhost:8000.
 - Deploy: pushing `main` redeploys https://edge-analyst.onrender.com (Render, `render.yaml`).

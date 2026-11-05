@@ -254,17 +254,19 @@ _LIVE_SPEC: dict = {}  # (mode, symbol, offset) -> (built_at, feeds)
 def build_live(symbol: str, mode: str, offset: float | None = None, lite: bool = False) -> dict:
     """Fresh 1-minute price / volume / flow, on the same price basis as the dashboard.
     lite: skip the projected RVOL (an extra daily download), for the scan's many cards."""
-    from quantscreen.live import bars_1m, live_tick, rvol_now
+    from quantscreen.data.rvol import rvol_now
+    from quantscreen.live import live_tick
     from quantscreen.orderflow import _feed
     if mode == "invest":
         t = clean_ticker(symbol)
         out = live_tick(t)
         if lite:
             return jsonable(out)
-        try:
-            daily = YahooProvider(t).prices("1y")
-            today_v = float(bars_1m(t).pipe(lambda d: d[d.index.date == d.index[-1].date()])["Volume"].sum())
-            out["rvol_projected"] = rvol_now(daily, today_v)
+        try:  # volume so far today vs the same time of day over the last 20 sessions (completed 15m bars)
+            b15 = YahooProvider(t).prices("60d", "15m")
+            if len(b15) and b15.index[-1] + pd.Timedelta(minutes=15) > pd.Timestamp.now(tz=b15.index.tz):
+                b15 = b15.iloc[:-1]  # still forming
+            out["rvol_projected"] = rvol_now(b15, "15m")
         except Exception:
             out["rvol_projected"] = None
         return jsonable(out)

@@ -19,11 +19,22 @@ LIMITS = {  # path prefix -> requests per minute
 _hits: dict = defaultdict(deque)
 
 
+# Forwarded headers are only trustworthy behind a proxy that sets them (Render). Anywhere else a
+# client could send its own and dodge the limits, so they're ignored unless QS_TRUST_PROXY=1.
+TRUST_PROXY = os.environ.get("QS_TRUST_PROXY", "") == "1"
+
+
 def client_ip(request: Request) -> str:
-    for h in ("cf-connecting-ip", "x-forwarded-for"):
-        v = request.headers.get(h)
+    if TRUST_PROXY:
+        # Render sits behind Cloudflare, which overwrites CF-Connecting-IP with the real address.
+        # Failing that, the proxy appends the address it saw as the LAST x-forwarded-for entry;
+        # earlier entries can be anything the client sent
+        v = request.headers.get("cf-connecting-ip")
         if v:
-            return v.split(",")[0].strip()
+            return v.strip()
+        v = request.headers.get("x-forwarded-for")
+        if v:
+            return v.split(",")[-1].strip()
     return request.client.host if request.client else "?"
 
 
