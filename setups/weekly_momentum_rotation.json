@@ -1,0 +1,25 @@
+{
+  "id": "weekly_momentum_rotation",
+  "timeframe": "1w",
+  "hypothesis": "Holding the 5 stocks with the strongest 26-week return (skipping the last week), rebalanced weekly, beats holding QQQ.",
+  "direction": "long",
+  "entry": {
+    "rule": "rotation",
+    "lookback_weeks": 26,
+    "skip_weeks": 1,
+    "top": 5
+  },
+  "stop": {
+    "rule": "none"
+  },
+  "targets": [],
+  "exit": {
+    "rebalance": "weekly"
+  },
+  "universe": "nasdaq100_stocks",
+  "costs": [
+    "shares"
+  ],
+  "version": 1,
+  "written": "2026-11-05, before any test run"
+}

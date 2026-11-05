@@ -1,0 +1,37 @@
+{
+  "id": "tight_base_breakout",
+  "timeframe": "1d",
+  "hypothesis": "A close above a tight 15-day base on 1.5x normal volume, above the 50-SMA, starts a move.",
+  "direction": "long",
+  "entry": {
+    "rule": "tight_base",
+    "base_days": 15,
+    "max_range_pct": 10,
+    "vol_mult": 1.5,
+    "sma": 50
+  },
+  "stop": {
+    "rule": "base_low",
+    "max_atr": 2.5
+  },
+  "targets": [
+    {
+      "r": 2,
+      "size": 0.5
+    },
+    {
+      "r": 4,
+      "size": 0.5
+    }
+  ],
+  "exit": {
+    "max_bars": 20
+  },
+  "universe": "nasdaq100",
+  "costs": [
+    "shares",
+    "us100_cfd_est"
+  ],
+  "version": 1,
+  "written": "2026-11-05, before any test run"
+}

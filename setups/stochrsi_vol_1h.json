@@ -1,0 +1,38 @@
+{
+  "id": "stochrsi_vol_1h",
+  "timeframe": "1h",
+  "hypothesis": "Same as stochrsi_vol_15m on hourly bars.",
+  "direction": "both",
+  "entry": {
+    "rule": "stochrsi_vol",
+    "rsi": 14,
+    "stoch": 14,
+    "k": 3,
+    "d": 3,
+    "low": 20,
+    "high": 80,
+    "ema": 50,
+    "min_slot_rvol": 1.5
+  },
+  "stop": {
+    "rule": "atr",
+    "atr_mult": 1.5
+  },
+  "targets": [
+    {
+      "r": 2,
+      "size": 1.0
+    }
+  ],
+  "exit": {
+    "max_bars": 16,
+    "session_close": true
+  },
+  "universe": "nasdaq100",
+  "costs": [
+    "shares",
+    "us100_cfd_est"
+  ],
+  "version": 1,
+  "written": "2026-11-05, before any test run"
+}

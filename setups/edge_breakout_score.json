@@ -1,0 +1,33 @@
+{
+  "id": "edge_breakout_score",
+  "timeframe": "1d",
+  "hypothesis": "Edge Breakout's 'Primed' stocks (score 65+) do better than 'Building' (45-64) and 'Weak' (<45) on the app's own swing plan.",
+  "direction": "long",
+  "entry": {
+    "rule": "edge_breakout",
+    "valid_days": 3,
+    "source": "github.com/kierang1234/edge-breakout app.py score() and swing_levels()"
+  },
+  "stop": {
+    "rule": "edge_breakout_swing"
+  },
+  "targets": [
+    {
+      "r": 2,
+      "size": 0.5
+    },
+    {
+      "r": 4,
+      "size": 0.5
+    }
+  ],
+  "exit": {
+    "max_bars": 20
+  },
+  "universe": "nasdaq100_stocks+invest",
+  "costs": [
+    "shares"
+  ],
+  "version": 1,
+  "written": "2026-11-05, before any test run"
+}

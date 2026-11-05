@@ -1,0 +1,35 @@
+{
+  "id": "orb_15m",
+  "timeframe": "15m",
+  "hypothesis": "A break of the 09:30-10:00 opening range keeps going in the break's direction.",
+  "direction": "both",
+  "entry": {
+    "rule": "orb",
+    "range_minutes": 30,
+    "valid_until": "12:00",
+    "min_range_pct": 0.1
+  },
+  "stop": {
+    "rule": "range_other_side"
+  },
+  "targets": [
+    {
+      "r": 1,
+      "size": 0.5
+    },
+    {
+      "r": 2,
+      "size": 0.5
+    }
+  ],
+  "exit": {
+    "session_close": true
+  },
+  "universe": "nasdaq100",
+  "costs": [
+    "shares",
+    "us100_cfd_est"
+  ],
+  "version": 1,
+  "written": "2026-11-05, before any test run"
+}

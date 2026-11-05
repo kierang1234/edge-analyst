@@ -1,0 +1,38 @@
+{
+  "id": "failed_breakout_15m",
+  "timeframe": "15m",
+  "hypothesis": "A break of the prior day's high (low) that closes back inside within 2 bars reverses.",
+  "direction": "both",
+  "entry": {
+    "rule": "failed_breakout",
+    "within_bars": 2,
+    "window": [
+      "10:00",
+      "15:00"
+    ]
+  },
+  "stop": {
+    "rule": "break_extreme",
+    "atr_buffer": 0.1
+  },
+  "targets": [
+    {
+      "r": 1,
+      "size": 0.5
+    },
+    {
+      "r": 2,
+      "size": 0.5
+    }
+  ],
+  "exit": {
+    "session_close": true
+  },
+  "universe": "nasdaq100",
+  "costs": [
+    "shares",
+    "us100_cfd_est"
+  ],
+  "version": 1,
+  "written": "2026-11-05, before any test run"
+}

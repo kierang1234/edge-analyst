@@ -1,0 +1,38 @@
+{
+  "id": "vwap_pullback_1h",
+  "timeframe": "1h",
+  "hypothesis": "Same as vwap_pullback_15m on hourly bars.",
+  "direction": "both",
+  "entry": {
+    "rule": "vwap_pullback",
+    "trend_bars": 4,
+    "window": [
+      "10:30",
+      "14:30"
+    ]
+  },
+  "stop": {
+    "rule": "signal_extreme",
+    "atr_buffer": 0.25
+  },
+  "targets": [
+    {
+      "r": 1,
+      "size": 0.5
+    },
+    {
+      "r": 2,
+      "size": 0.5
+    }
+  ],
+  "exit": {
+    "session_close": true
+  },
+  "universe": "nasdaq100",
+  "costs": [
+    "shares",
+    "us100_cfd_est"
+  ],
+  "version": 1,
+  "written": "2026-11-05, before any test run"
+}

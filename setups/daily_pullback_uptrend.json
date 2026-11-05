@@ -1,0 +1,37 @@
+{
+  "id": "daily_pullback_uptrend",
+  "timeframe": "1d",
+  "hypothesis": "In an uptrend (above the 200-SMA, rising 50-SMA), a dip that touches the 21-EMA and closes above it resumes the trend.",
+  "direction": "long",
+  "entry": {
+    "rule": "daily_pullback",
+    "sma_long": 200,
+    "sma_mid": 50,
+    "slope_days": 10,
+    "ema": 21
+  },
+  "stop": {
+    "rule": "atr",
+    "atr_mult": 2.0
+  },
+  "targets": [
+    {
+      "r": 1,
+      "size": 0.5
+    },
+    {
+      "r": 3,
+      "size": 0.5
+    }
+  ],
+  "exit": {
+    "max_bars": 15
+  },
+  "universe": "nasdaq100",
+  "costs": [
+    "shares",
+    "us100_cfd_est"
+  ],
+  "version": 1,
+  "written": "2026-11-05, before any test run"
+}
