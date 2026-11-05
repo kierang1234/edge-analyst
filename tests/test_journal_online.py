@@ -123,3 +123,24 @@ def test_postgres_backend_round_trip():
         c.execute("DELETE FROM screenshots WHERE plan_id=?", (pid,))
         c.execute("DELETE FROM trades WHERE import_key=?", (f"k-{pid}",))
         c.execute("DELETE FROM plans WHERE id=?", (pid,))
+
+
+def test_dedupe_query_is_portable_sql():
+    import inspect
+    from quantscreen.journal import log
+    assert "IFNULL" not in inspect.getsource(log)  # Postgres has no IFNULL; COALESCE works on both
+
+
+@pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="set TEST_DATABASE_URL to test against Postgres")
+def test_postgres_parallel_open_and_dedupe():
+    from concurrent.futures import ThreadPoolExecutor
+    url = os.environ["TEST_DATABASE_URL"]
+    with ThreadPoolExecutor(6) as ex:
+        list(ex.map(lambda _: Journal(url=url), range(12)))  # no deadlock
+    j = Journal(url=url)
+    tag = f"pgdedupe-{pd.Timestamp.now().value}"
+    a = log_plan(j, source="scan", setup_id=tag, market="QQQ", direction="long", entry_type="market", entry=100, stop=99, tp1=102)
+    b = log_plan(j, source="scan", setup_id=tag, market="QQQ", direction="long", entry_type="market", entry=101, stop=100, tp1=103)
+    assert a is not None and b is None
+    with j.conn() as c:
+        c.execute("DELETE FROM plans WHERE setup_id=?", (tag,))

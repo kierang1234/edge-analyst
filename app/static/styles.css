@@ -426,3 +426,6 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .jconf legend { font-size: 12px; color: var(--muted); padding: 0 4px; }
 .shot-view { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; }
 .shot-view img { max-width: 100%; max-height: 85vh; border-radius: 8px; }
+.shot-log { margin: 6px 0 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.shot-read { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); line-height: 1.6; }
+.jform .need { outline: 2px solid var(--bear); }

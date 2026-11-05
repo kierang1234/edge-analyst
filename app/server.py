@@ -1,6 +1,7 @@
 """Local web server: python -m app  (then open http://localhost:8000)."""
 from __future__ import annotations
 
+import anthropic
 import base64
 import json
 import warnings
@@ -300,13 +301,18 @@ async def journal_add(request: Request):
         f = lambda k: float(b[k]) if b.get(k) not in (None, "") else None
         direction = "short" if str(b.get("direction", "long")).lower() == "short" else "long"
         entry, stop, tp1 = f("entry"), f("stop"), f("tp1")
+        note = (b.get("notes") or "")[:500]
+        if tp1 is None and f("exit_price") is not None and entry is not None and stop is not None:
+            # a closed trade with no target on record: a 1R placeholder keeps the plan valid; realised R uses the exit
+            tp1 = entry + (1 if direction == "long" else -1) * abs(entry - stop)
+            note = (note + " | target not recorded (1R placeholder)").strip(" |")
         created = int(pd_ts(b["created"]).timestamp()) if b.get("created") else int(_t.time())
         tf = b.get("timeframe") or "15m"
         pid = log_plan(j, source="manual", setup_id=(b.get("setup_id") or "manual").strip()[:60], market=str(b["market"]).upper()[:20],
                        direction=direction, entry_type=b.get("entry_type") or "market", entry=entry, stop=stop, tp1=tp1, tp2=f("tp2"),
                        settle_tf="1d" if tf in ("1d", "1w") else "15m", max_hold_bars=int(b.get("max_hold_bars") or 16),
                        timeframe=tf, horizon=b.get("horizon") or "manual", taken=1 if b.get("taken") else 0,
-                       off_system=1 if b.get("off_system") else 0, notes=(b.get("notes") or "")[:500], created_utc=created,
+                       off_system=1 if b.get("off_system") else 0, notes=note, created_utc=created,
                        price_feed=(b.get("price_feed") or b["market"]).upper())
         conf = b.get("confluences") or []
         conf = [str(x).strip().replace(",", " ")[:40] for x in (conf if isinstance(conf, list) else [conf]) if str(x).strip()]
@@ -339,6 +345,41 @@ def pd_ts(x):
     import pandas as pd
     t = pd.Timestamp(x, unit="s", tz="UTC") if isinstance(x, (int, float)) else pd.Timestamp(x)
     return t.tz_localize("Europe/Dublin") if t.tzinfo is None else t
+
+
+@app.get("/api/journal/extract-spec")
+def journal_extract_spec():
+    """The instructions and JSON schema, so Gemini / local models in the browser read screenshots the same way."""
+    from .trade_extract import PROMPT, SCHEMA
+    return {"prompt": PROMPT, "schema": SCHEMA}
+
+
+@app.post("/api/journal/extract")
+async def journal_extract(request: Request, x_anthropic_key: Optional[str] = Header(None)):
+    """Read a trade off a screenshot. With {"image": dataURL} Claude reads it here (your key, or the
+    server's); with {"result": {...}} (Gemini or a local model ran in the browser) it's only cleaned up."""
+    from .ai import MODEL, ai_available
+    from .trade_extract import extract_with_claude, normalise
+    _journal(request)
+    b = await request.json()
+    if isinstance(b.get("result"), dict):
+        return normalise(b["result"])
+    key = (x_anthropic_key or "").strip() or None
+    if key and (not key.startswith("sk-ant-") or len(key) > 300):
+        raise HTTPException(400, "That doesn't look like an Anthropic API key (it should start with sk-ant-).")
+    if not key and not ai_available():
+        raise HTTPException(400, "No AI set up to read screenshots: add your Claude key, or pick Gemini or Local, in AI settings.")
+    data, mime = _image(b.get("image", ""))
+    if len(data) > 5_000_000:
+        raise HTTPException(400, "Screenshot too large")
+    try:
+        return normalise(extract_with_claude(data, mime, key, MODEL))
+    except anthropic.AuthenticationError:
+        raise HTTPException(401, "Your Anthropic API key was rejected. Check it in AI settings.")
+    except (ValueError, KeyError) as e:
+        raise HTTPException(422, f"Couldn't read a trade from that screenshot: {e}")
+    except anthropic.APIError as e:
+        raise HTTPException(502, f"Claude couldn't read the screenshot right now ({type(e).__name__}). Try again.")
 
 
 @app.post("/api/journal/{pid}/screenshot")

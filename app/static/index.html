@@ -287,7 +287,16 @@
       <div class="table-wrap"><table class="jtable" id="journalPlans"></table></div></div>
     <div class="card"><h2>Your real trades</h2><div id="journalTrades"></div></div>
     <div class="card">
-      <h2>Add a trade or plan by hand</h2>
+      <h2>Add a trade</h2>
+      <div class="shot-log">
+        <label class="btn primary">📸 Log a trade from a screenshot<input type="file" id="shotLogFile" accept="image/*" hidden></label>
+        <label class="check small"><input type="checkbox" id="shotLogAuto"> Add it straight away when everything needed was read</label>
+        <p class="small muted">Use a Trading 212, FX Replay or TradingView screenshot that shows the position or order: entry, stop loss, take profit,
+          and the exit or result if it's closed. The AI you picked in AI settings reads it and fills in the form below; check it, add your
+          confluences, then tap Add to journal. The screenshot is attached to the trade.</p>
+        <div id="shotLogResult"></div>
+      </div>
+      <h3 class="sub-h">Or enter it by hand</h3>
       <form id="journalForm" class="jform" autocomplete="off">
         <label>Market<input name="market" required placeholder="US100, QQQ, NVDA"></label>
         <label>Direction<select name="direction"><option value="long">Long</option><option value="short">Short</option></select></label>

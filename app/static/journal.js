@@ -169,6 +169,109 @@ function renderJournalPlans() {
   }));
 }
 
+// ---------- log a trade from a screenshot ----------
+const TF_MAP = { "1m": "15m", "5m": "15m", "15m": "15m", "30m": "1h", "1h": "1h", "4h": "1h", "1d": "1d", "d": "1d", "1w": "1w", "w": "1w" };
+
+function toLocalInput(s) {
+  if (!s) return "";
+  const d = new Date(s);
+  if (isNaN(d)) return "";
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+async function extractInBrowser(dataUrl) {
+  const spec = await (await fetch("/api/journal/extract-spec")).json();
+  const ask = `${spec.prompt}\n\nReply with JSON only, matching this JSON schema exactly:\n${JSON.stringify(spec.schema)}`;
+  const b64 = dataUrl.split(",")[1];
+  let text;
+  if (state.provider === "gemini") {
+    if (!state.geminiModel) { state.geminiModel = await pickGeminiModel(state.geminiKey); pstore.set("qs_gm", state.geminiModel); }
+    const r = await fetch(`${GEMINI_API}/models/${state.geminiModel}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": state.geminiKey },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: ask }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+        generationConfig: { temperature: 0, responseMimeType: "application/json" } }),
+    });
+    if (!r.ok) throw new Error(r.status === 429 ? "Gemini's free limit is used up for now." : `Gemini error ${r.status}`);
+    const j = await r.json();
+    text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+  } else {
+    let r;
+    try {
+      r = await fetch(`${ollamaBase()}/api/chat`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: state.ollamaModel, stream: false, format: "json", options: { temperature: 0 },
+          messages: [{ role: "user", content: ask, images: [b64] }] }) });
+    } catch { throw new Error(ollamaReachError()); }
+    if (!r.ok) throw new Error(`Ollama error ${r.status}`);
+    text = (await r.json()).message?.content || "";
+  }
+  let result;
+  try { result = JSON.parse(text.replace(/^```(json)?|```$/g, "").trim()); } catch { throw new Error("The AI's answer wasn't readable. Try again, or a clearer screenshot."); }
+  return result;
+}
+
+async function logFromScreenshot(file) {
+  const box = $("#shotLogResult");
+  if (!providerReady()) { box.innerHTML = `<p class="small">Pick an AI first (AI button at the top): Claude with your key, Gemini (free) or Local.</p>`; openAiSettings(); return; }
+  box.innerHTML = `<p class="small muted">Reading the screenshot with ${esc(PROVIDER_LABEL[state.provider])}...</p>`;
+  try {
+    const s = await shrinkImage(file, 2000);
+    let r;
+    if (state.provider === "claude") {
+      r = await jfetch("/api/journal/extract", { method: "POST", body: JSON.stringify({ image: s.data }),
+        headers: { "Content-Type": "application/json", ...(state.userKey ? { "X-Anthropic-Key": state.userKey } : {}) } });
+    } else {
+      const result = await extractInBrowser(s.data);
+      r = await jfetch("/api/journal/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ result }) });
+    }
+    const t = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(t.detail || `Couldn't read it (${r.status})`);
+    fillFromExtract(t, file);
+  } catch (e) {
+    if (/password needed/i.test(e.message)) return;
+    box.innerHTML = `<p class="small down">${esc(friendlyErr(e))}</p>`;
+  }
+}
+
+function fillFromExtract(t, file) {
+  const f = $("#journalForm");
+  const set = (name, v) => { if (v !== null && v !== undefined && v !== "") f[name].value = v; };
+  f.reset();
+  set("market", t.market);
+  set("direction", t.direction);
+  const tf = TF_MAP[(t.timeframe || "").toLowerCase().replace(/\s/g, "")];
+  if (tf) f.timeframe.value = tf;
+  set("entry", t.entry_price);
+  set("stop", t.stop_loss);
+  set("tp1", t.take_profit_1);
+  set("tp2", t.take_profit_2);
+  set("exit_price", t.exit_price);
+  set("created", toLocalInput(t.opened_at));
+  set("closed", toLocalInput(t.closed_at));
+  f.taken.checked = true;
+  const bits = [t.platform, t.quantity != null ? `qty ${t.quantity}` : null,
+    t.profit_loss != null ? `P&L ${t.profit_loss}${t.currency ? " " + t.currency : ""}` : null, t.notes].filter(Boolean);
+  set("notes", `From screenshot: ${bits.join(" · ")}`.slice(0, 480));
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  f.shot.files = dt.files;
+  const need = { market: "market", direction: "direction", entry_price: "entry", stop_loss: "stop" };
+  f.querySelectorAll(".need").forEach((el) => el.classList.remove("need"));
+  for (const k of t.missing_required || []) f[need[k]]?.classList.add("need");
+  if (!t.take_profit_1 && t.exit_price == null) f.tp1.classList.add("need");
+  const missing = (t.missing_required || []).map((k) => need[k]);
+  if (!t.take_profit_1 && t.exit_price == null) missing.push("target 1 (or the exit price if it's closed)");
+  $("#shotLogResult").innerHTML = `<div class="shot-read small">
+    <b>Read:</b> ${esc(t.instrument || "?")} → ${esc(t.market || "?")} · ${esc(t.direction || "?")} · entry ${t.entry_price ?? "?"} · stop ${t.stop_loss ?? "?"}
+    · TP ${t.take_profit_1 ?? "–"}${t.take_profit_2 ? ` / ${t.take_profit_2}` : ""} · exit ${t.exit_price ?? "–"} (${esc(t.status || "?")})
+    ${missing.length ? `<div class="down">Fill in: ${esc(missing.join(", "))} (highlighted below).</div>` : `<div class="up">Everything needed was read. Check it, tick your confluences, then tap Add to journal.</div>`}
+    ${(t.warnings || []).map((w) => `<div class="down">${esc(w)}</div>`).join("")}
+    ${(t.not_visible || []).length ? `<div class="muted">Not visible: ${esc(t.not_visible.join(", "))}</div>` : ""}</div>`;
+  f.scrollIntoView({ behavior: "smooth", block: "start" });
+  const auto = (() => { try { return localStorage.getItem("qs_shotauto") === "1"; } catch { return false; } })();
+  if (auto && !missing.length && !(t.warnings || []).length) f.requestSubmit();
+}
+
 async function submitJournalForm(e) {
   e.preventDefault();
   const fd = new FormData(e.target);
@@ -191,6 +294,7 @@ async function submitJournalForm(e) {
   if (!r.ok) { toast(b.detail || "Couldn't add it"); return; }
   toast("Added to the journal");
   e.target.reset();
+  $("#shotLogResult").innerHTML = "";
   loadJournal(true);
 }
 
@@ -210,4 +314,8 @@ function initJournal() {
   $("#journalFilter").addEventListener("change", renderJournalPlans);
   $("#journalForm").addEventListener("submit", submitJournalForm);
   $("#journalImport").addEventListener("submit", submitJournalImport);
+  $("#shotLogFile").addEventListener("change", (e) => { if (e.target.files[0]) logFromScreenshot(e.target.files[0]); e.target.value = ""; });
+  try { $("#shotLogAuto").checked = localStorage.getItem("qs_shotauto") === "1"; } catch { /* private mode */ }
+  $("#shotLogAuto").addEventListener("change", (e) => { try { localStorage.setItem("qs_shotauto", e.target.checked ? "1" : "0"); } catch { /* private mode */ } });
+  $("#journalForm").addEventListener("input", (e) => e.target.classList?.remove("need"));
 }

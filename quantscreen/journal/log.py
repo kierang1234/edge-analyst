@@ -36,7 +36,7 @@ def log_plan(j: Journal, *, source: str, setup_id: str, market: str, direction: 
     if source != "manual":  # the scan re-ranks every few minutes: keep the first version until it settles
         with j.conn() as c:
             dup = c.execute("SELECT id FROM plans WHERE status='open' AND source=? AND setup_id=? AND market=? "
-                            "AND IFNULL(horizon,'')=? AND direction=? AND created_utc>?",
+                            "AND COALESCE(horizon,'')=? AND direction=? AND created_utc>?",
                             (source, setup_id, market.upper(), horizon or "", direction, now - DEDUPE_S)).fetchone()
         if dup:
             return None

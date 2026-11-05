@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sqlite3
+import threading
 import time
 from pathlib import Path
 
@@ -64,6 +65,8 @@ TYPES = {
     "pg": {"pk": "BIGSERIAL PRIMARY KEY", "int": "BIGINT", "real": "DOUBLE PRECISION", "blob": "BYTEA"},
 }
 SNAPSHOT_MAX = 4000
+_READY: set = set()          # databases whose schema this process has already set up
+_READY_LOCK = threading.Lock()
 SHOT_MAX_BYTES = 1_500_000
 
 
@@ -142,18 +145,31 @@ class Journal:
         self.path = Path(path) if path is not None else DB_PATH
         if self.kind == "sqlite":
             self.path.parent.mkdir(parents=True, exist_ok=True)
-        t = TYPES[self.kind]
-        with self.conn() as c:
-            for ddl in (_PLANS, _TRADES, _SHOTS):
-                c.execute(ddl.format(**t))
-            for ix in _INDEXES:
-                c.execute(ix)
-            self._add_missing_columns(c)
+        self._ensure_schema()
+
+    def _ensure_schema(self) -> None:
+        """Create tables once per process. Schema changes take table locks in Postgres, so running them on
+        every Journal() from parallel threads (a scan) deadlocks."""
+        key = self.url or str(self.path)
+        with _READY_LOCK:
+            if key in _READY:
+                return
+            t = TYPES[self.kind]
+            with self.conn() as c:
+                for ddl in (_PLANS, _TRADES, _SHOTS):
+                    c.execute(ddl.format(**t))
+                for ix in _INDEXES:
+                    c.execute(ix)
+                self._add_missing_columns(c)
+            _READY.add(key)
 
     def _add_missing_columns(self, c) -> None:
         """Databases created before a column existed get it added (SQLite has no ADD COLUMN IF NOT EXISTS)."""
         if self.kind == "pg":
-            c.execute("ALTER TABLE plans ADD COLUMN IF NOT EXISTS confluences TEXT")
+            have = {r["column_name"] for r in c.execute(
+                "SELECT column_name FROM information_schema.columns WHERE table_name='plans'").fetchall()}
+            if "confluences" not in have:
+                c.execute("ALTER TABLE plans ADD COLUMN confluences TEXT")
             return
         cols = {r[1] for r in c.execute("PRAGMA table_info(plans)").fetchall()}
         if "confluences" not in cols:
