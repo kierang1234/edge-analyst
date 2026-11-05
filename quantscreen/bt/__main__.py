@@ -1,4 +1,4 @@
-"""python -m quantscreen.bt run setups/orb_15m.json [...] | run --all | report"""
+"""python -m quantscreen.bt run setups/orb_15m.json [...] | run --all | report | validate ... | show ... | forward"""
 from __future__ import annotations
 
 import argparse
@@ -24,6 +24,7 @@ def main(argv=None) -> int:
     va = sub.add_parser("validate", help="Prompt 5: dev checks, the one-time holdout run, or the report")
     va.add_argument("step", choices=("dev", "holdout", "report"))
     va.add_argument("--force", action="store_true", help="re-use the holdout (logged as a forced repeat)")
+    sub.add_parser("forward", help="Part B: progress of the pre-registered forward test (validation/forward.json)")
     sh = sub.add_parser("show", help="print trades bar by bar")
     sh.add_argument("setup")
     sh.add_argument("--sample", type=int, default=0)
@@ -41,6 +42,16 @@ def main(argv=None) -> int:
         from .validation_report import write_validation
         write_validation()
         print(f"Wrote {ROOT / 'VALIDATION.md'}")
+        return 0
+    if a.cmd == "forward":
+        from .forward import OUT_MD, run_forward
+        for r in run_forward():
+            p = r["progress"]
+            e = r["expectancy_so_far"]
+            print(f"{r['setup']:<26} {r['group']:<18} {p['n']:>3} of {p['trigger']} {r['unit']:<6} "
+                  f"net so far {'none yet' if e is None else round(e, 3)}  est. trigger date {p['eta'] or 'unknown'}")
+        print("Too early to judge: progress only, not evidence, until each hypothesis reaches its trigger.")
+        print(f"Wrote {OUT_MD}")
         return 0
     if a.cmd == "show":
         from .show import show

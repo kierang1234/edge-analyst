@@ -80,6 +80,17 @@ upcoming event risk.
 - `python -m quantscreen.bt validate dev | holdout | report`; holdout refuses a second use unless `--force`,
   which is logged and reported.
 
+## Forward test (Part B)
+- Pre-registration: `validation/forward.json` (written 5 Nov 2026, before the code). Five hypotheses, configs
+  unchanged and pinned by hash: `daily_pullback_uptrend` (QQQ; stocks pooled), `tight_base_breakout` (stocks),
+  `orb_1h` (QQQ), `weekly_momentum_rotation`. Criteria: `validation/criteria.json`, applied to forward trades.
+- Counts only closed trades whose signal bar opens on or after 2026-11-06 UTC. Earlier bars are indicator warm-up
+  only; the forward test never calls `claim_holdout` and never evaluates holdout bars.
+- `python -m quantscreen.bt forward` writes `FORWARD.md`: trades so far of 100 (weeks for the rotation), net
+  expectancy so far, and an estimated date from the development trade rate (last 5 years of dev data).
+- Judge each hypothesis once, at its trigger. Before that every forward number is progress, not evidence: never quote
+  it as a win rate or expectancy, and the answer stays "no trade". A changed setup needs a new pre-registration.
+
 ## Running it
 - Local: `.venv/bin/python -m app --port 8000`, then http://localhost:8000.
 - Deploy: pushing `main` redeploys https://edge-analyst.onrender.com (Render, `render.yaml`).

@@ -1,0 +1,204 @@
+"""Part B forward test: the pre-registered hypotheses in validation/forward.json, run unchanged on
+bars that did not exist when they were designed or validated.
+
+Rules (from the pre-registration):
+- only signals whose signal bar opens on or after the forward start (strictly after 2026-11-05 UTC)
+  are counted, and only closed trades (a trade still open at the end of the data waits);
+- earlier bars are loaded for indicator warm-up only; nothing before the start is evaluated, and the
+  holdout is never claimed or read for results;
+- progress is reported against the re-validation trigger (100 trades / 100 weeks). Before the trigger
+  it is progress, not evidence.
+"""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from ..data.store import BarStore
+from .registry import config_hash
+from .rotation import rotation_weeks
+from .run import load_config, universe
+from .split import holdout_start
+from .validate import trades_for
+
+ROOT = Path(__file__).resolve().parents[2]
+PREREG = ROOT / "validation" / "forward.json"
+RUNS = ROOT / "backtests" / "runs"
+OUT_MD = ROOT / "FORWARD.md"
+# calendar days of bars loaded before the start, for indicator warm-up only (200-SMA, ATR, 26-week momentum)
+WARM_UP_DAYS = {"1d": 450, "1h": 30, "15m": 15, "1w": 400}
+RATE_WINDOW_DAYS = 5 * 365
+
+
+def load_prereg(path: Path | None = None) -> dict:
+    return json.loads((path or PREREG).read_text())
+
+
+def forward_start(prereg: dict) -> pd.Timestamp:
+    return pd.Timestamp(prereg["evaluation_data"]["start_utc"])
+
+
+# ---------------------------------------------------------------- forward trades
+def _in_group(symbol: str, group: str) -> bool:
+    return symbol == "QQQ" if group == "QQQ" else symbol != "QQQ"
+
+
+def forward_data(cfg: dict, group: str, store, start: pd.Timestamp) -> dict:
+    """Bars from (start - warm-up) on, for the hypothesis's symbols only."""
+    tf = cfg["timeframe"]
+    since = start - pd.Timedelta(days=WARM_UP_DAYS[tf])
+    out = {}
+    for s in universe(cfg["universe"]):
+        if not _in_group(s, group):
+            continue
+        df = store.load(s, tf, start=since)
+        if tf in ("15m", "1h"):
+            df = df[df["Session"] == "regular"]
+        if len(df) > 60:
+            out[s] = df
+    return out
+
+
+def closed_forward_trades(cfg: dict, data: dict, start: pd.Timestamp) -> pd.DataFrame:
+    """Trades signalled on or after `start`, closed by the end of the data."""
+    t = trades_for(cfg, data, since=start)
+    if t.empty:
+        return t
+    t = t[pd.to_datetime(t["signal_time"], utc=True) >= start]  # belt and braces: since= already does this
+    return t[~t["exit_reason"].astype(str).str.contains("end_of_data")].reset_index(drop=True)
+
+
+def forward_rotation(cfg: dict, store, start: pd.Timestamp) -> pd.DataFrame:
+    """Completed rotation weeks ranked on a week that opens on or after `start`."""
+    since = start - pd.Timedelta(days=WARM_UP_DAYS["1w"])
+    frames = {s: store.load(s, "1w", start=since) for s in universe(cfg["universe"])}
+    t, _, _ = rotation_weeks(cfg, frames, store.load("QQQ", "1w", start=since))
+    if t.empty:
+        return t
+    t = t[pd.to_datetime(t["week"], utc=True) >= start]
+    return t.assign(excess=t["net"] - t["qqq"]).reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- progress maths
+def dev_rate(times, holdout: pd.Timestamp, window_days: int = RATE_WINDOW_DAYS) -> dict:
+    """Trades per calendar day over the last `window_days` of development data before `holdout`
+    (all of it when the development data is shorter)."""
+    ts = pd.to_datetime(pd.Series(times), utc=True)
+    ts = ts[ts < holdout]
+    if ts.empty:
+        return {"n": 0, "days": 0, "per_day": None, "from": None, "to": str(holdout.date())}
+    frm = max(ts.min(), holdout - pd.Timedelta(days=window_days))
+    days = (holdout - frm).total_seconds() / 86400
+    n = int((ts >= frm).sum())
+    return {"n": n, "days": round(days, 1), "per_day": n / days if days > 0 else None,
+            "from": str(frm.date()), "to": str(holdout.date())}
+
+
+def progress(n: int, trigger: int, per_day: float | None, as_of: pd.Timestamp) -> dict:
+    remaining = max(trigger - n, 0)
+    if remaining == 0:
+        return {"n": n, "trigger": trigger, "remaining": 0, "pct": 100.0, "days_left": 0, "eta": str(as_of.date())}
+    if not per_day:
+        return {"n": n, "trigger": trigger, "remaining": remaining, "pct": round(n / trigger * 100, 1),
+                "days_left": None, "eta": None}
+    days = remaining / per_day
+    return {"n": n, "trigger": trigger, "remaining": remaining, "pct": round(n / trigger * 100, 1),
+            "days_left": round(days, 1), "eta": str((as_of + pd.Timedelta(days=days)).date())}
+
+
+def latest_dev_trades(setup_id: str, cfg_hash: str, runs: Path | None = None) -> pd.DataFrame:
+    """The newest development run of this config (result.json config_hash; the rotation run has none)."""
+    runs = runs or RUNS
+    dirs = sorted((runs / setup_id).glob(f"{setup_id}-*"), reverse=True)
+    for d in dirs:
+        res = d / "result.json"
+        if not (d / "trades.csv").exists() or not res.exists():
+            continue
+        h = json.loads(res.read_text()).get("config_hash")
+        if h in (None, cfg_hash):
+            return pd.read_csv(d / "trades.csv")
+    raise FileNotFoundError(f"No development run of {setup_id} ({cfg_hash}) in {runs}: run python -m quantscreen.bt run")
+
+
+# ---------------------------------------------------------------- driver
+def evaluate(h: dict, store, start: pd.Timestamp, prereg: dict, runs: Path | None = None) -> dict:
+    cfg = load_config(ROOT / h["config"])
+    got = config_hash(cfg)
+    if got != h["config_hash"]:
+        raise RuntimeError(f"{h['config']} changed after pre-registration ({got} != {h['config_hash']}): "
+                           "a changed setup is a new hypothesis and needs its own pre-registration")
+    rot = cfg["entry"]["rule"] == "rotation"
+    tf = cfg["timeframe"]
+    trig = prereg["revalidation_trigger"]["weeks_portfolio" if rot else "trades"]
+    if rot:
+        t = forward_rotation(cfg, store, start)
+        last_bar = store.load("QQQ", "1w", start=start - pd.Timedelta(days=14)).index.max()
+        r = t["excess"].to_numpy(float) * 100 if len(t) else np.array([])
+    else:
+        data = forward_data(cfg, h["group"], store, start)
+        t = closed_forward_trades(cfg, data, start)
+        last_bar = max((df.index.max() for df in data.values()), default=pd.NaT)
+        r = t["net_r_shares"].to_numpy(float) if len(t) else np.array([])
+    dev = latest_dev_trades(cfg["id"], h["config_hash"], runs)
+    if not rot:
+        dev = dev[[_in_group(s, h["group"]) for s in dev["symbol"]]]
+    rate = dev_rate(dev["week" if rot else "signal_time"], holdout_start(tf))
+    as_of = start if pd.isna(last_bar) or last_bar < start else last_bar.normalize()
+    return {"id": h["id"], "setup": cfg["id"], "group": h["group"], "timeframe": tf, "unit": h["unit"],
+            "config_hash": got, "caveat": h.get("caveat"),
+            "unit_expectancy": "% a week vs QQQ" if rot else "R (shares costs)",
+            "expectancy_so_far": float(r.mean()) if len(r) else None,
+            "data_through": None if pd.isna(last_bar) else str(last_bar),
+            "dev_rate": rate, "progress": progress(int(len(r)), trig, rate["per_day"], as_of)}
+
+
+def run_forward(store=None, prereg_path: Path | None = None, runs: Path | None = None,
+                out_md: Path | None = None) -> list:
+    store = store or BarStore()
+    prereg = load_prereg(prereg_path)
+    start = forward_start(prereg)
+    rows = [evaluate(h, store, start, prereg, runs) for h in prereg["hypotheses"]]
+    (out_md or OUT_MD).write_text(render(rows, prereg))
+    return rows
+
+
+def _fmt_e(row) -> str:
+    e = row["expectancy_so_far"]
+    if e is None:
+        return "none yet"
+    return f"{e:+.2f}%/wk" if row["unit"] == "weeks" else f"{e:+.3f}R"
+
+
+def render(rows: list, prereg: dict) -> str:
+    start = prereg["evaluation_data"]["start_utc"][:10]
+    out = ["# Forward test (Part B)", "",
+           f"Run {time.strftime('%Y-%m-%d %H:%M')}. Pre-registration: `validation/forward.json` (written 2026-11-05, before "
+           f"this code). Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after {start} UTC only.",
+           "", "**It is too early to judge any of these. Each hypothesis is judged once, when it reaches its trigger "
+           "(100 trades, or 100 weeks for the rotation); until then the numbers below are progress, not evidence, "
+           "and the answer for every setup stays \"no trade\" (see VALIDATION.md).**", "",
+           "| Hypothesis | Market | TF | So far | Net expectancy so far (progress only) | Data through | "
+           "Dev rate (window) | Est. date to trigger |",
+           "|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        p, d = r["progress"], r["dev_rate"]
+        rate = (f"{d['per_day'] * 30:.1f} {r['unit']}/30 days ({d['n']} in {d['from']} to {d['to']})"
+                if d["per_day"] else "no development trades")
+        out.append(f"| {r['setup']} | {r['group']} | {r['timeframe']} | {p['n']} of {p['trigger']} {r['unit']} | {_fmt_e(r)} | "
+                   f"{(r['data_through'] or 'no bars')[:16]} | {rate} | {p['eta'] or 'unknown'} |")
+    out += ["", "## Notes", "",
+            "- Net expectancy uses the shares cost profile in `data/costs.csv`; every row there is `confirmed=false`, "
+            "so costs are estimates.",
+            "- Estimated dates divide the trades still needed by the setup's trades per calendar day over the last "
+            "5 years of development data (all of it for orb_1h, which has about 2 years). They are planning estimates, "
+            "not forecasts, and the stock rate depends on how often the market is in the setup's regime.",
+            "- QQQ is a labelled proxy for the Trading 212 US Tech 100 CFD. Stock results use today's Nasdaq-100 list "
+            "(survivorship bias) and are capped at Watch by the criteria.",
+            "- Bars before the start (including the Prompt 5 holdout window) are loaded only to warm up indicators. "
+            "The holdout is not claimed and no result from it is used.",
+            "- Re-run: `python -m quantscreen.data update` then `python -m quantscreen.bt forward`.", ""]
+    return "\n".join(out)
