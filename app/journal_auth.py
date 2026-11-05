@@ -36,6 +36,8 @@ def check(request: Request) -> None:
     if len(recent) >= LOCK_TRIES:
         raise HTTPException(429, "Too many wrong journal passwords. Try again in 15 minutes.")
     given = request.headers.get("x-journal-key", "")
+    if not given:  # no password sent yet (the page asking for it): not a wrong guess
+        raise HTTPException(401, "Journal password needed")
     if not hmac.compare_digest(given.encode(), pw.encode()):
         recent.append(now)
         _fails[ip] = recent

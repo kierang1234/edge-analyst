@@ -94,6 +94,10 @@ def test_journal_password(monkeypatch):
     monkeypatch.setattr(journal_auth, "journal_password", lambda: "s3cret")
     journal_auth._fails.clear()
     journal_auth.check(req("s3cret"))
+    for _ in range(10):  # opening the page without a password isn't a wrong guess
+        with pytest.raises(HTTPException) as e:
+            journal_auth.check(req(None))
+        assert e.value.status_code == 401
     with pytest.raises(HTTPException) as e:
         journal_auth.check(req("nope"))
     assert e.value.status_code == 401
