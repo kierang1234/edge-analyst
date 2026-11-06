@@ -1,0 +1,47 @@
+{
+  "id": "congress_buy_follow",
+  "timeframe": "1d",
+  "hypothesis": "After a House member's periodic transaction report discloses a purchase of at least $15,001 (shares or options) in a Nasdaq-100 stock, the stock rises over the next 20 trading days.",
+  "direction": "long",
+  "entry": {
+    "rule": "event",
+    "source": "congress",
+    "filter": {
+      "type": [
+        "purchase"
+      ],
+      "asset_type_any": [
+        "ST",
+        "OP",
+        ""
+      ],
+      "min_amount_low": 15001
+    },
+    "public_date": "filing_date",
+    "lag_days": 1,
+    "timing": "public date = filing date + 1 calendar day (posting delay); signal bar = last daily bar dated on or before it; market fill at the next open"
+  },
+  "stop": {
+    "rule": "atr",
+    "atr_mult": 2.0
+  },
+  "targets": [
+    {
+      "r": 1,
+      "size": 0.5
+    },
+    {
+      "r": 3,
+      "size": 0.5
+    }
+  ],
+  "exit": {
+    "max_bars": 20
+  },
+  "universe": "nasdaq100_stocks",
+  "costs": [
+    "shares"
+  ],
+  "version": 1,
+  "written": "2026-11-06, before any test run on this data"
+}

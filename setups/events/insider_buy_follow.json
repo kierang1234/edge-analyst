@@ -1,0 +1,44 @@
+{
+  "id": "insider_buy_follow",
+  "timeframe": "1d",
+  "hypothesis": "After an officer or director files a Form 4 for an open-market purchase of at least $100k in a Nasdaq-100 stock, the stock rises over the next 20 trading days.",
+  "direction": "long",
+  "entry": {
+    "rule": "event",
+    "source": "insider",
+    "filter": {
+      "code": "P",
+      "relationship_any": [
+        "Officer",
+        "Director"
+      ],
+      "min_value": 100000
+    },
+    "public_date": "filing_date",
+    "lag_days": 0,
+    "timing": "signal bar = last daily bar dated on or before the public date; market fill at the next bar's open"
+  },
+  "stop": {
+    "rule": "atr",
+    "atr_mult": 2.0
+  },
+  "targets": [
+    {
+      "r": 1,
+      "size": 0.5
+    },
+    {
+      "r": 3,
+      "size": 0.5
+    }
+  ],
+  "exit": {
+    "max_bars": 20
+  },
+  "universe": "nasdaq100_stocks",
+  "costs": [
+    "shares"
+  ],
+  "version": 1,
+  "written": "2026-11-06, before any test run on this data"
+}
