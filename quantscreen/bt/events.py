@@ -141,7 +141,8 @@ def render(results: list) -> str:
         ns = r.get("net_shares") or {}
         rnd = r.get("random") or {}
         bh = r.get("buy_hold") or {}
-        bh_txt = f"{bh.get('avg_hold_return_pct')}% avg over {bh.get('hold_bars')} bars" if bh.get("avg_hold_return_pct") is not None else "n/a"
+        bh_txt = (f"{bh['median_avg_hold_pct']:+.2f}% median stock, any {bh.get('hold_bars')}-bar hold"
+                  if bh.get("median_avg_hold_pct") is not None else "n/a")
         out.append(f"| {r['setup']} | {ev.get('in_development', 0)} | {ev.get('first') or '-'} to {ev.get('last') or '-'} | "
                    f"{r.get('trades', 0)} | {ns.get('win_rate', 'n/a')}{'%' if ns.get('win_rate') is not None else ''} | "
                    f"{_f(ns.get('expectancy'))}R | {_f(rnd.get('net_shares_mean'))}R | {rnd.get('pctl_net_shares', 'n/a')} | {bh_txt} |")

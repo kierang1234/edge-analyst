@@ -102,6 +102,13 @@ def test_parse_ptr_text_old_and_new_layouts():
     assert b[0]["trans_date"] == pd.Timestamp("2025-01-14") and b[2]["amount_high"] is None
 
 
+def test_parse_ptr_text_scrambled_capitals():
+    # 2014-2018 PDFs extract with odd capitals: "sPapple Inc. (aaPl)P ..."
+    t = "amount sPapple Inc. (aaPl)P 02/2/2018 02/2/2018 $100,001 - $250,000 FIlINg sTaTus: New"
+    x = congress.parse_ptr_text(t)
+    assert [(r["ticker"], r["type"], r["owner"], r["amount_low"]) for r in x] == [("AAPL", "purchase", "SP", 100001)]
+
+
 def test_parse_house_index_keeps_ptrs():
     xml = ("<FinancialDisclosure><Member><Last>Pelosi</Last><First>Nancy</First><FilingType>P</FilingType>"
            "<StateDst>CA11</StateDst><Year>2025</Year><FilingDate>1/17/2025</FilingDate><DocID>20026590</DocID></Member>"

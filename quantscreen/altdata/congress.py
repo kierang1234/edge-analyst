@@ -21,7 +21,8 @@ INDEX = "https://disclosures-clerk.house.gov/public_disc/financial-pdfs/{year}FD
 PDF = "https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/{year}/{doc}.pdf"
 TYPES = {"P": "purchase", "S": "sale", "S (partial)": "sale (partial)", "E": "exchange"}
 # "...Company (TICK) [ST] P 01/04/2016 01/15/2016 $15,001 - $50,000"; owner codes SP / JT / DC may come first
-LINE = re.compile(r"\((?P<tick>[A-Z][A-Z0-9.\-]{0,6})\)\s*(?:\[(?P<asset>[A-Z]{2})\]\s*)?"
+# older PDFs extract with scrambled capitals ("Apple Inc. (aaPl)"), so tickers / codes match in any case
+LINE = re.compile(r"\((?P<tick>[A-Za-z][A-Za-z0-9.\-]{0,6})\)\s*(?:\[(?P<asset>[A-Za-z]{2})\]\s*)?"
                   r"(?P<type>S \(partial\)|P|S|E)\s+(?P<tdate>\d{1,2}/\d{1,2}/\d{4})\s*(?P<ndate>\d{1,2}/\d{1,2}/\d{4})\s*"
                   r"\$(?P<lo>[\d,]+)(?:\s*-\s*\$(?P<hi>[\d,]+)|\s*\+|)")
 
@@ -47,10 +48,11 @@ def parse_ptr_text(text: str) -> list:
         lo = int(m.group("lo").replace(",", ""))
         hi = int(m.group("hi").replace(",", "")) if m.group("hi") else None
         before = t[max(0, m.start() - 120):m.start()]
-        owner = (re.findall(r"\b(SP|JT|DC)\b", before) or ["self"])[-1]
-        out.append({"line": k, "ticker": m.group("tick").replace(".", "-"), "type": TYPES[m.group("type")],
+        codes = re.findall(r"(?:^|[\s.,)])(SP|JT|DC)(?=[A-Z\s])", before, re.I)
+        owner = codes[-1].upper() if codes else "self"
+        out.append({"line": k, "ticker": m.group("tick").upper().replace(".", "-"), "type": TYPES[m.group("type")],
                     "trans_date": pd.to_datetime(m.group("tdate"), format="%m/%d/%Y", errors="coerce"),
-                    "amount_low": lo, "amount_high": hi, "asset_type": m.group("asset") or "", "owner": owner})
+                    "amount_low": lo, "amount_high": hi, "asset_type": (m.group("asset") or "").upper(), "owner": owner})
     return out
 
 
