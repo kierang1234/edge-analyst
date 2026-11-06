@@ -464,3 +464,7 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .lib-conf li.yes b { color: var(--bull); }
 .lib-conf li.no b { color: var(--bear); }
 .lib-conf li.na { opacity: .6; }
+
+.alt-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 10px 0; }
+.alt-bar .tabs { flex-wrap: wrap; }
+.alt-bar input { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border, #ccc); background: var(--surface); color: var(--text); min-width: 0; flex: 1 1 180px; max-width: 280px; }

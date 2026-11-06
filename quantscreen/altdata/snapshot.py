@@ -1,0 +1,93 @@
+"""A compact, committed copy of the alt data for the website (Render has no data/altdata.db).
+
+`python -m quantscreen.altdata snapshot` writes backtests/altdata/snapshot.json: upcoming scheduled events,
+recent insider / congress filings and contracts (by PUBLIC date), and the event-study results. The site
+shows its as-of time; refresh it on the Mac, commit, push and deploy."""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import pandas as pd
+
+from .store import AltStore
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "backtests" / "altdata" / "snapshot.json"
+RUNS = ROOT / "backtests" / "runs"
+EVENT_SETUPS = ("insider_buy_follow", "congress_buy_follow", "pelosi_follow", "gov_contract_follow")
+
+
+def _clean(df: pd.DataFrame) -> list:
+    return json.loads(df.to_json(orient="records", date_format="iso")) if len(df) else []
+
+
+def _studies() -> list:
+    out = []
+    for s in EVENT_SETUPS:
+        runs = sorted((RUNS / s).glob(f"{s}-*/result.json"))
+        if not runs:
+            continue
+        r = json.loads(runs[-1].read_text())
+        ns = r.get("net_shares") or {}
+        out.append({"setup": s, "hypothesis": r.get("hypothesis"), "trades": r.get("trades", 0),
+                    "events": r.get("events"), "win_rate": ns.get("win_rate"), "expectancy": ns.get("expectancy"),
+                    "random_mean": (r.get("random") or {}).get("net_shares_mean"),
+                    "pctl_vs_random": (r.get("random") or {}).get("pctl_net_shares"), "run_at": r.get("run_at")})
+    return out
+
+
+def build(store: AltStore | None = None, now: pd.Timestamp | None = None, days_back: int = 180, days_ahead: int = 120) -> dict:
+    store = store or AltStore()
+    now = now or pd.Timestamp.now(tz="UTC")
+    lo, lo_c = (now - pd.Timedelta(days=days_back)).strftime("%Y-%m-%d"), (now - pd.Timedelta(days=365)).strftime("%Y-%m-%d")
+    ev = store.load("events")
+    if len(ev):
+        ts = pd.to_datetime(ev["ts_utc"], utc=True)
+        ev = ev[(ts >= now - pd.Timedelta(days=2)) & (ts <= now + pd.Timedelta(days=days_ahead))].sort_values("ts_utc")
+    ins = store.load("insider", "filing_date >= ?", (lo,))
+    if len(ins):  # every purchase; sales of $1M+ (routine plan sales are many and small)
+        ins = ins[(ins["code"] == "P") | (pd.to_numeric(ins["value"], errors="coerce") >= 1e6)]
+        ins = ins.sort_values(["filing_date", "value"], ascending=[False, False])
+    cg = store.load("congress", "filing_date >= ?", (lo,))
+    cg = cg.sort_values(["filing_date", "doc_id", "line"], ascending=[False, True, True]) if len(cg) else cg
+    ct = store.load("contracts", "public_date >= ? AND public_date <= ?", (lo_c, now.strftime("%Y-%m-%d")))
+    ct = ct.sort_values("public_date", ascending=False) if len(ct) else ct
+    log = store.fetch_log()
+    last = {f: (pd.Timestamp(int(g["fetched_at"].max()), unit="s", tz="UTC").isoformat() if len(g) else None)
+            for f, g in log.groupby("feed")} if len(log) else {}
+    return {"generated_at": now.isoformat(), "fetched": last, "events": _clean(ev.drop(columns=[], errors="ignore")),
+            "insider": _clean(ins), "congress": _clean(cg), "contracts": _clean(ct), "studies": _studies(),
+            "notes": {"public_date": "Filings are listed by the date they became public. Insider trades are filed within "
+                                     "2 business days; members of Congress have up to 45 days.",
+                      "not_validated": "None of these filings is a trading signal. The event setups built on them are "
+                                       "in-sample only and not approved (EVENTS.md); the answer stays \"no trade\".",
+                      "survivorship": "Stocks: today's Nasdaq-100 list.",
+                      "gaps": "House: electronic filings only (scanned paper filings skipped). Senate: not fetched. "
+                              "Contracts: $10M+ obligations; public date assumed (+90 days Defense, +5 others)."}}
+
+
+def write(store: AltStore | None = None, path: Path | None = None) -> Path:
+    path = path or OUT
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(build(store), separators=(",", ":")) + "\n")
+    return path
+
+
+def load_for_site(store_path: Path | None = None, committed: Path | None = None) -> dict:
+    """The live local database when it has data (the Mac), else the committed snapshot (Render)."""
+    from .store import DB_PATH
+    db = Path(store_path or DB_PATH)
+    if db.exists():
+        st = AltStore(db)
+        if len(st.load("events")):
+            d = build(st)
+            d["source"] = "local database"
+            return d
+    f = Path(committed or OUT)
+    if not f.exists():
+        return {}
+    d = json.loads(f.read_text())
+    d["source"] = "snapshot"
+    return d

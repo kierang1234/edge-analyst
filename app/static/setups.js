@@ -14,7 +14,7 @@ const FAIL_TEXT = {
 
 function showSetups() {
   if (typeof stopScanLive === "function") stopScanLive();
-  for (const id of ["#empty", "#dash", "#tdash", "#scanView", "#journalView", "#libraryView"]) $(id).hidden = true;
+  for (const id of ["#empty", "#dash", "#tdash", "#scanView", "#journalView", "#libraryView", "#altView"]) $(id).hidden = true;
   $("#setupsView").hidden = false;
   loadSetups();
   $("#setupsView").scrollIntoView({ behavior: "smooth", block: "start" });

@@ -147,20 +147,28 @@ def update(store: AltStore | None = None, symbols: list | None = None) -> dict:
     return out
 
 
-def event_risk(symbol: str | None, start, end, store: AltStore | None = None) -> list:
-    """Scheduled events between start and end (UTC): every economic / FOMC event, plus the symbol's earnings.
-    QQQ (the US Tech 100 proxy) gets the earnings of its largest members too."""
-    store = store or AltStore()
+BIG_QQQ = ("AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "AVGO", "TSLA")
+
+
+def filter_events(events: list, symbol: str | None, start, end) -> list:
+    """events: dicts with ts_utc, kind, name, symbol, source. Every economic / FOMC event in [start, end], plus the
+    symbol's earnings. QQQ (the US Tech 100 proxy) gets the earnings of its largest members too."""
     start, end = pd.Timestamp(start), pd.Timestamp(end)
     start = start.tz_localize("UTC") if start.tz is None else start
     end = end.tz_localize("UTC") if end.tz is None else end
-    ev = store.load("events")
-    if ev.empty:
-        return []
-    ev["ts"] = pd.to_datetime(ev["ts_utc"], utc=True)
-    ev = ev[(ev["ts"] >= start) & (ev["ts"] <= end)]
-    big = {"AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "AVGO", "TSLA"}
-    syms = big if (symbol or "").upper() == "QQQ" else {(symbol or "").upper()}
-    ev = ev[(ev["kind"] != "earnings") | ev["symbol"].isin(syms)]
-    return [{"when_utc": r.ts_utc, "when_et": r.ts.tz_convert(ET).strftime("%a %d %b %H:%M ET"), "kind": r.kind,
-             "event": r.name, "source": r.source} for r in ev.sort_values("ts").itertuples()]
+    sym = (symbol or "").upper()
+    syms = set(BIG_QQQ) if sym in ("QQQ", "US100", "NDX", "NQ=F", "^NDX") else {sym}
+    out = []
+    for e in events:
+        ts = pd.Timestamp(e["ts_utc"])
+        if not (start <= ts <= end) or (e["kind"] == "earnings" and e.get("symbol") not in syms):
+            continue
+        out.append({"when_utc": e["ts_utc"], "when_et": ts.tz_convert(ET).strftime("%a %d %b %H:%M ET"), "kind": e["kind"],
+                    "event": e["name"], "symbol": e.get("symbol") or "", "source": e["source"]})
+    return sorted(out, key=lambda x: x["when_utc"])
+
+
+def event_risk(symbol: str | None, start, end, store: AltStore | None = None) -> list:
+    """Scheduled events between start and end (UTC) for a symbol, from data/altdata.db."""
+    ev = (store or AltStore()).load("events")
+    return filter_events(ev.to_dict("records"), symbol, start, end) if len(ev) else []

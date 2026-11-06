@@ -64,6 +64,7 @@ async function init() {
   initJournal();
   initSetups();
   initLibrary();
+  initFilings();
   initSmc();
   initLive();
   initOrderFlow();
@@ -182,7 +183,7 @@ function setMode(mode, { load = null, keepThread = false } = {}) {
     $("#tickerInput").value = "";
     $("#dash").hidden = true;
     $("#tdash").hidden = true;
-    $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true;
+    $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true;
     clearScanCharts();
     stopLive();
     if (typeof stopScanLive === "function") stopScanLive();
@@ -384,10 +385,11 @@ function renderPack(p) {
   $("#tdash").hidden = true;
   $("#empty").hidden = true;
   if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
-  $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true;
+  $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true;
   $("#dash").hidden = false;
   loadOrderFlow("invest", p.ticker);
   startLive("invest", p.ticker);
+  loadEventRisk($("#qEvents"), p.ticker);
   const q = p.quote || {};
   $("#qName").textContent = p.name && p.name !== p.ticker ? `${p.ticker} · ${p.name}` : p.ticker;
   $("#qSub").textContent = [p.sector, p.industry, q.market_cap ? `Mkt cap ${money(q.market_cap)}` : null].filter(Boolean).join(" · ");

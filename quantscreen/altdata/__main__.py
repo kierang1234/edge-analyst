@@ -1,4 +1,4 @@
-"""python -m quantscreen.altdata update [calendar insider congress contracts] | report | risk SYMBOL [--days N]"""
+"""python -m quantscreen.altdata update [calendar insider congress contracts] | report | snapshot | risk SYMBOL [--days N]"""
 from __future__ import annotations
 
 import argparse
@@ -19,6 +19,7 @@ def main(argv=None) -> int:
     up.add_argument("feeds", nargs="*", default=list(FEEDS), choices=FEEDS)
     up.add_argument("--since", default=None, help="insider: first quarter (2006q1); congress/contracts: first year")
     sub.add_parser("report", help="write ALTDATA.md")
+    sub.add_parser("snapshot", help="write backtests/altdata/snapshot.json for the website (commit it)")
     rk = sub.add_parser("risk", help="scheduled events in the next N days for a symbol")
     rk.add_argument("symbol")
     rk.add_argument("--days", type=int, default=14)
@@ -40,6 +41,10 @@ def main(argv=None) -> int:
             elif f == "contracts":
                 from .contracts import update
                 update(store, years=list(range(int(a.since or 2007), pd.Timestamp.now().year + 1)))
+    if a.cmd == "snapshot":
+        from .snapshot import write
+        print(f"Wrote {write(store)}")
+        return 0
     if a.cmd == "risk":
         from .calendar import event_risk
         now = pd.Timestamp.now(tz="UTC")

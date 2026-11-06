@@ -39,6 +39,7 @@
       <button type="button" class="btn" id="scanBtn" title="Rank today's best setups">Scan</button>
       <button type="button" class="btn" id="setupsBtn" title="Validated setups only: no trade unless one passed">Setups</button>
       <button type="button" class="btn" id="journalBtn" title="Every plan and how it turned out">Journal</button>
+      <button type="button" class="btn" id="filingsBtn" title="Economic calendar, insider and congress trades, government contracts (public filings, not signals)">Filings</button>
       <button type="button" class="btn" id="libraryBtn" title="Every past US100 (QQQ) trade the tested setups took, with charts and confluences">Library</button>
       <label class="btn icon" title="Upload a chart screenshot" aria-label="Upload a chart screenshot">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
@@ -71,6 +72,8 @@
       </div>
       <div class="handoff" data-handoff></div>
     </div>
+
+    <div class="card"><div class="card-h"><h2>Upcoming event risk</h2><span class="small muted">next 14 days</span></div><div id="qEvents"></div></div>
 
 
     <div class="card live-card" data-live="invest">
@@ -171,6 +174,8 @@
       </form>
     </div>
 
+
+    <div class="card"><div class="card-h"><h2>Upcoming event risk</h2><span class="small muted">next 14 days</span></div><div id="tEvents"></div></div>
 
     <div class="card live-card" data-live="trade">
       <div class="card-h"><h2>Live status</h2><span class="live-age small"></span></div>
@@ -279,6 +284,17 @@
     <div class="card"><h2>Trades</h2><div class="table-wrap"><table class="jtable" id="libTrades"></table></div>
       <p class="small muted" id="libMore"></p></div>
     <div class="card"><h2>Which confluences separated winners from losers?</h2><div id="libStudy"></div></div>
+  </section>
+
+  <section id="altView" class="dash" hidden>
+    <div class="card">
+      <div class="card-h"><h2>Filings &amp; event calendar</h2><button type="button" class="btn small-btn ghost" id="altClose">Close</button></div>
+      <p class="small" id="altIntro"></p>
+      <div class="alt-bar"><div class="tabs" id="altTabs" role="tablist"></div>
+        <input id="altSearch" type="search" placeholder="Filter: ticker, member, insider" aria-label="Filter rows"></div>
+      <div id="altBody"></div>
+      <p class="small muted" id="altFoot"></p>
+    </div>
   </section>
 
   <section id="setupsView" class="dash" hidden>
@@ -464,6 +480,7 @@
 <script src="/static/journal.js"></script>
 <script src="/static/setups.js"></script>
 <script src="/static/library.js"></script>
+<script src="/static/filings.js"></script>
 <script src="/static/orderflow.js"></script>
 <script src="/static/smc.js"></script>
 <script src="/static/live.js"></script>

@@ -545,6 +545,42 @@ async def journal_import(request: Request, file: UploadFile = File(...), fmt: st
         raise HTTPException(400, str(e))
 
 
+# ---------------------------------------------------------------- public alternative data (calendar, filings, contracts)
+_ALT: dict = {"t": 0.0, "d": None}
+
+
+def _altdata() -> dict:
+    """The Mac's data/altdata.db when it has data, else the committed snapshot (Render). Cached 10 minutes."""
+    import time as _t
+    if _ALT["d"] is None or _t.time() - _ALT["t"] > 600:
+        from quantscreen.altdata.snapshot import load_for_site
+        _ALT.update(d=load_for_site(), t=_t.time())
+    if not _ALT["d"]:
+        raise HTTPException(404, "No public data yet: run python -m quantscreen.altdata update, then snapshot")
+    return _ALT["d"]
+
+
+@app.get("/api/altdata")
+def altdata_view():
+    """Upcoming scheduled events, recent insider / congress filings (by public date), contracts, event studies."""
+    return _altdata()
+
+
+@app.get("/api/eventrisk")
+def eventrisk_view(symbol: str, days: int = 14):
+    """Scheduled events in the next `days` days that matter for this symbol (economic, FOMC, its earnings)."""
+    import pandas as _pd
+    from quantscreen.altdata.calendar import filter_events
+    d = _altdata()
+    days = max(1, min(int(days), 60))
+    now = _pd.Timestamp.now(tz="UTC")
+    gen = _pd.Timestamp(d["generated_at"])
+    age_days = (now - gen).total_seconds() / 86400
+    return {"symbol": symbol.upper(), "days": days, "as_of": d["generated_at"], "source": d.get("source"),
+            "stale": age_days > 7, "age_days": round(age_days, 1),
+            "events": filter_events(d.get("events", []), symbol, now, now + _pd.Timedelta(days=days))}
+
+
 @app.get("/api/orderflow")
 def orderflow(symbol: str, mode: str = "invest", range: str = "today", price: Optional[float] = None):
     """Estimated buy/sell flow, cumulative delta and volume profile. price: align the levels to

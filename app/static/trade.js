@@ -84,10 +84,11 @@ function renderTrade(p, { keepChart = false } = {}) {
   $("#empty").hidden = true;
   $("#dash").hidden = true;
   if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
-  $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true;
+  $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true;
   $("#tdash").hidden = false;
   loadOrderFlow("trade", p.symbol, p.price);
   startLive("trade", p.symbol);
+  if (!keepChart) loadEventRisk($("#tEvents"), p.symbol);
   $("#tName").textContent = `${p.symbol} · ${p.name}`;
   $("#tSub").textContent = `${p.kind} · data: ${p.feed}`;
   $("#tPrice").textContent = fmtPx(p.price);

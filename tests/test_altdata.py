@@ -142,3 +142,31 @@ def test_store_upsert_is_idempotent(tmp_path):
     st.log("contracts", "MSFT 2016", 1)
     assert st.fetched("contracts", "MSFT 2016") and not st.fetched("contracts", "MSFT 2017")
     json.dumps(st.load("contracts").to_dict("records"))
+
+
+def test_snapshot_falls_back_to_committed_file(tmp_path):
+    from quantscreen.altdata import snapshot
+    st = AltStore(tmp_path / "live.db")
+    st.upsert("events", pd.DataFrame([{"kind": "economic", "name": "CPI", "ts_utc": "2099-01-01T13:30:00+00:00",
+                                       "symbol": "", "source": "bls.gov"}]))
+    snap = tmp_path / "snap.json"
+    snapshot.write(st, snap)
+    d = snapshot.load_for_site(tmp_path / "missing.db", snap)  # Render: no database, the committed file
+    assert d["source"] == "snapshot" and set(d) >= {"events", "insider", "congress", "contracts", "studies", "notes"}
+    assert snapshot.load_for_site(tmp_path / "live.db", snap)["source"] == "local database"
+    assert snapshot.load_for_site(tmp_path / "missing.db", tmp_path / "none.json") == {}
+
+
+def test_api_eventrisk(monkeypatch):
+    from fastapi.testclient import TestClient
+    import app.server as srv
+    now = pd.Timestamp.now(tz="UTC")
+    data = {"generated_at": now.isoformat(), "source": "snapshot", "events": [
+        {"kind": "economic", "name": "CPI", "ts_utc": (now + pd.Timedelta(days=3)).isoformat(), "symbol": "", "source": "bls.gov"},
+        {"kind": "earnings", "name": "MSFT earnings", "ts_utc": (now + pd.Timedelta(days=5)).isoformat(), "symbol": "MSFT", "source": "yahoo"},
+        {"kind": "economic", "name": "GDP", "ts_utc": (now + pd.Timedelta(days=40)).isoformat(), "symbol": "", "source": "bea.gov"}]}
+    monkeypatch.setattr(srv, "_altdata", lambda: data)
+    c = TestClient(srv.app)
+    r = c.get("/api/eventrisk?symbol=QQQ&days=14").json()
+    assert [e["event"] for e in r["events"]] == ["CPI", "MSFT earnings"] and r["stale"] is False
+    assert [e["event"] for e in c.get("/api/eventrisk?symbol=NVDA").json()["events"]] == ["CPI"]

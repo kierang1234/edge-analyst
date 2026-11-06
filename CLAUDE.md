@@ -109,6 +109,10 @@ upcoming event risk.
   otherwise, an assumption). Never use an insider's or a member's trade date as an entry date: that is look-ahead
   (congress trades can be filed 45 days late).
 - `calendar.event_risk(symbol, start, end)` gives the "upcoming event risk" every trade idea must include.
+- Website: the Filings button (`app/static/filings.js`) and the "Upcoming event risk" card on both dashboards read
+  `/api/altdata` and `/api/eventrisk`: the Mac's `data/altdata.db`, else the committed `backtests/altdata/snapshot.json`
+  (Render). Refresh the site's copy: `update`, then `python -m quantscreen.altdata snapshot`, commit, push, deploy.
+  The page shows the snapshot date and flags it stale after 7 days.
 - Event setups: `setups/events/` (insider_buy_follow, congress_buy_follow, pelosi_follow, gov_contract_follow),
   committed before any run. `python -m quantscreen.bt events` runs them on development data only and writes
   `EVENTS.md` (in-sample, with a random-entry baseline on the same years). They are not in the Prompt 5 list and never
