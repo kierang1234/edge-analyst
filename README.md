@@ -46,6 +46,8 @@ export ANTHROPIC_API_KEY=sk-ant-...      # enables AI verdicts, chart reading an
 
 **Forward test** (`FORWARD.md`): five pre-registered hypotheses (`validation/forward.json`) re-tested unchanged on bars after 5 Nov 2026 only; `python -m quantscreen.bt forward` shows progress towards 100 trades each. Progress only, not evidence, until each reaches it.
 
+**Public alternative data** (`ALTDATA.md`, `EVENTS.md`): economic, FOMC and earnings calendar; SEC Form 4 insider trades; House members' disclosed trades (including Pelosi); federal contracts from USAspending. Each is stored with the date it became public and tested as a pre-registered event setup (entry only after the filing), in-sample on development data, then forward-tested. `python -m quantscreen.altdata update`, then `python -m quantscreen.bt events`.
+
 **Setups** (the Setups button; Prompt 6): only setups that passed validation may produce a trade, so today it says **No trade**, then shows the closest near-misses (daily pullback, tight-base breakout, weekly rotation: Watch, not approved) with today's state for each stock, what's still needed to trigger, and checks for earnings in the holding window, thin trading, stretch, a weekly trend against the trade and picks that are really one bet. Locally, near-miss signals are logged in the journal as paper plans. Every BUY / SELL / LONG / SHORT elsewhere on the site carries a **NOT VALIDATED** tag, in-sample odds are labelled as such, and the AI follows the evidence rules (no odds unless from a results file; "No approved setup: no trade" by default; paper ideas are logged in the journal).
 
 **Journal online and on your phone.**

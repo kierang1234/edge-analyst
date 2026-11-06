@@ -1,16 +1,20 @@
 # Forward test (Part B)
 
-Run 2026-11-06 09:15. Pre-registration: `validation/forward.json` (written 2026-11-05, before this code). Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after 2026-11-06 UTC only.
+Run 2026-11-06 21:33. Pre-registration: `validation/forward.json` (written 2026-11-05, before this code) and, for the event setups, `validation/forward_events.json`. Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after each row's start date (UTC) only.
 
 **It is too early to judge any of these. Each hypothesis is judged once, when it reaches its trigger (100 trades, or 100 weeks for the rotation); until then the numbers below are progress, not evidence, and the answer for every setup stays "no trade" (see VALIDATION.md).**
 
-| Hypothesis | Market | TF | So far | Net expectancy so far (progress only) | Data through | Dev rate (window) | Est. date to trigger |
-|---|---|---|---|---|---|---|---|
-| daily_pullback_uptrend | QQQ | 1d | 0 of 100 trades | none yet | 2026-11-04 00:00 | 0.8 trades/30 days (48 in 2013-07-19 to 2018-07-18) | 2037-04-04 |
-| daily_pullback_uptrend | stocks | 1d | 0 of 100 trades | none yet | 2026-11-04 00:00 | 16.8 trades/30 days (1019 in 2013-07-19 to 2018-07-18) | 2027-05-04 |
-| tight_base_breakout | stocks | 1d | 0 of 100 trades | none yet | 2026-11-04 00:00 | 6.1 trades/30 days (369 in 2013-07-19 to 2018-07-18) | 2028-03-14 |
-| orb_1h | QQQ | 1h | 0 of 100 trades | none yet | 2026-11-05 20:30 | 17.7 trades/30 days (437 in 2023-12-11 to 2025-12-21) | 2027-04-24 |
-| weekly_momentum_rotation | stocks (portfolio) | 1w | 0 of 100 weeks | none yet | 2026-10-26 00:00 | 4.3 weeks/30 days (259 in 2013-07-13 to 2018-07-12) | 2028-10-10 |
+| Hypothesis | Market | TF | From | So far | Net expectancy so far (progress only) | Data through | Dev rate (window) | Est. date to trigger |
+|---|---|---|---|---|---|---|---|---|
+| daily_pullback_uptrend | QQQ | 1d | 2026-11-06 | 0 of 100 trades | none yet | 2026-11-05 00:00 | 0.8 trades/30 days (48 in 2013-07-19 to 2018-07-18) | 2037-04-04 |
+| daily_pullback_uptrend | stocks | 1d | 2026-11-06 | 0 of 100 trades | none yet | 2026-11-05 00:00 | 16.8 trades/30 days (1019 in 2013-07-19 to 2018-07-18) | 2027-05-04 |
+| tight_base_breakout | stocks | 1d | 2026-11-06 | 0 of 100 trades | none yet | 2026-11-05 00:00 | 6.1 trades/30 days (369 in 2013-07-19 to 2018-07-18) | 2028-03-14 |
+| orb_1h | QQQ | 1h | 2026-11-06 | 0 of 100 trades | none yet | 2026-11-06 19:30 | 17.7 trades/30 days (437 in 2023-12-11 to 2025-12-21) | 2027-04-24 |
+| weekly_momentum_rotation | stocks (portfolio) | 1w | 2026-11-06 | 0 of 100 weeks | none yet | 2026-10-26 00:00 | 4.3 weeks/30 days (259 in 2013-07-13 to 2018-07-12) | 2028-10-10 |
+| insider_buy_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-11-05 00:00 | 0.5 trades/30 days (32 in 2013-07-19 to 2018-07-18) | 2042-06-19 |
+| congress_buy_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-11-05 00:00 | 1.7 trades/30 days (94 in 2014-01-15 to 2018-07-18) | 2031-08-23 |
+| pelosi_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-11-05 00:00 | 0.2 trades/30 days (5 in 2016-02-18 to 2018-07-18) | 2075-02-03 |
+| gov_contract_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-11-05 00:00 | 0.2 trades/30 days (13 in 2013-07-19 to 2018-07-18) | 2065-04-14 |
 
 ## Notes
 

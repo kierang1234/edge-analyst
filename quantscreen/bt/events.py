@@ -156,7 +156,9 @@ def render(results: list) -> str:
             "congress and Pelosi samples are short. Insider purchases by mega-cap executives are rare.",
             "- Contract public dates are an assumption (action date + 90 days for Defense, + 5 otherwise): "
             "USAspending does not say when each action was published.",
-            "- Every run is logged in `backtests/registry.csv` and counts as a trial for the Deflated Sharpe.",
+            "- Every run is logged in `backtests/registry.csv` and counts as a trial for the Deflated Sharpe. The first run "
+            "(2026-11-06 21:20) used a House-PDF parser that missed most 2014-2018 congress lines (scrambled capitals in "
+            "those PDFs); the parser was fixed and the data re-parsed, with no change to any setup, before this run.",
             "- Re-run: `python -m quantscreen.altdata update`, then `python -m quantscreen.bt events`.", ""]
     return "\n".join(out)
 

@@ -1,0 +1,26 @@
+# Alternative data (2026-11-06 21:34)
+
+Public information only. Nothing here is a trading signal: a pattern becomes one only after a pre-registered setup passes on it (`EVENTS.md`, `VALIDATION.md`). The stock list is today's Nasdaq-100 members (survivorship bias).
+
+| Feed | Rows | Public dates | Notes |
+|---|---|---|---|
+| events | 2986 | 2002-02-12 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
+| insider | 63972 | 2006-01-03 to 2026-09-30 | SEC Form 4, open-market purchases (P) and sales (S) only. Public date = filing date. Mega-cap insiders rarely buy on the open market, so purchases are few. |
+| congress | 1186 | 2014-01-07 to 2019-12-20 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
+| contracts | 101 | 2009-01-28 to 2026-10-12 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
+
+## Fetches
+
+2946 fetches logged, 1 failed.
+
+| Feed | Item | Error |
+|---|---|---|
+| calendar | bls | www.bls.gov needs a contact email: add QS_CONTACT_EMAIL=you@example.com to .env |
+
+## Insider open-market purchases by stock
+
+AMZN 103, NFLX 95, INTC 85, TSLA 62, PANW 53, ADI 40, TMUS 36, AVGO 33, AMAT 30, MSFT 29, NVDA 24, MRVL 22, AAPL 22, AMD 19, ADBE 18, QCOM 16, CRWD 14, TXN 14, AMGN 10, CSCO 9, GILD 8, MU 7, COST 6, PEP 5, BKNG 5, INTU 4, LRCX 3, GOOGL 3, ISRG 2
+
+## Congress: most active filers in the universe stocks
+
+Thomas MacArthur 145, Josh Gottheimer 121, Thomas J. Rooney 73, Lamar Smith 65, K. Michael Conaway 54, Alan S. Lowenthal 49, Scott H. Peters 42, Pete Sessions 42, Richard L. Hanna 37, Katherine M. Clark 37
