@@ -89,9 +89,34 @@ _POOL_IDLE_S = 120           # older idle connections are dropped (the database 
 _POOL_MAX = 4
 
 
-def _pg_take(url: str):
+class DatabaseUnreachable(RuntimeError):
+    """The online journal database can't be reached from this network right now."""
+
+
+UNREACHABLE = ("Can't reach the online journal database from this network right now. Some networks (work, school, "
+               "public Wi-Fi, some phone hotspots, VPNs) block its port, 5432: try another network. Nothing is lost: "
+               "the journal is stored online and the website still has it.")
+_PG_DOWN: dict = {}          # url -> time before which we don't try again (so pages don't each wait for a timeout)
+_PG_COOL_OFF_S = 60
+
+
+def _pg_connect(url: str):
     import psycopg
     from psycopg.rows import dict_row
+    if time.time() < _PG_DOWN.get(url, 0):
+        raise DatabaseUnreachable(UNREACHABLE)
+    try:
+        c = psycopg.connect(url, row_factory=dict_row, connect_timeout=6)
+    except psycopg.OperationalError as e:
+        if "password" in str(e).lower() or "authentication" in str(e).lower():
+            raise
+        _PG_DOWN[url] = time.time() + _PG_COOL_OFF_S
+        raise DatabaseUnreachable(UNREACHABLE) from None  # the driver's message names the host; keep it out of pages
+    _PG_DOWN.pop(url, None)
+    return c
+
+
+def _pg_take(url: str):
     now = time.time()
     with _POOL_LOCK:
         idle = _POOL.setdefault(url, [])
@@ -103,7 +128,7 @@ def _pg_take(url: str):
                 c.close()
             except Exception:
                 pass
-    return psycopg.connect(url, row_factory=dict_row, connect_timeout=15)
+    return _pg_connect(url)
 
 
 def _pg_give(url: str, c) -> None:
@@ -140,8 +165,7 @@ class _PgConn:
                 self.c.close()
             except Exception:
                 pass
-            from psycopg.rows import dict_row
-            self.c = psycopg.connect(self.url, row_factory=dict_row, connect_timeout=15)
+            self.c = _pg_connect(self.url)
             cur = self.c.cursor()
             cur.execute(to_pg(sql), tuple(params))
             return cur

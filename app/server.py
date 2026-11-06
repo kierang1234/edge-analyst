@@ -256,6 +256,15 @@ def setups_view():
 
 
 # ---------------------------------------------------------------- journal (Mac, or the online database)
+from quantscreen.journal.db import DatabaseUnreachable  # noqa: E402
+
+
+@app.exception_handler(DatabaseUnreachable)
+def _db_unreachable(request: Request, exc: DatabaseUnreachable):
+    from fastapi.responses import JSONResponse
+    return JSONResponse({"detail": str(exc)}, status_code=503)
+
+
 def _journal(request: Request):
     from quantscreen import journal
     from .journal_auth import check

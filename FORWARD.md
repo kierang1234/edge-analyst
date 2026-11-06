@@ -1,6 +1,6 @@
 # Forward test (Part B)
 
-Run 2026-11-05 21:52. Pre-registration: `validation/forward.json` (written 2026-11-05, before this code). Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after 2026-11-06 UTC only.
+Run 2026-11-06 09:15. Pre-registration: `validation/forward.json` (written 2026-11-05, before this code). Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after 2026-11-06 UTC only.
 
 **It is too early to judge any of these. Each hypothesis is judged once, when it reaches its trigger (100 trades, or 100 weeks for the rotation); until then the numbers below are progress, not evidence, and the answer for every setup stays "no trade" (see VALIDATION.md).**
 

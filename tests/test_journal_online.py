@@ -148,3 +148,16 @@ def test_postgres_parallel_open_and_dedupe():
     assert a is not None and b is None
     with j.conn() as c:
         c.execute("DELETE FROM plans WHERE setup_id=?", (tag,))
+
+
+def test_unreachable_database_fails_fast_with_a_clear_message():
+    import time as _t
+    from quantscreen.journal import db
+    url = "postgresql://nobody:nothing@127.0.0.1:1/none"  # nothing listens on port 1
+    with pytest.raises(db.DatabaseUnreachable, match="5432"):
+        Journal(url=url)
+    t = _t.time()
+    with pytest.raises(db.DatabaseUnreachable):  # cool-off: no second wait for a timeout
+        Journal(url=url)
+    assert _t.time() - t < 0.5
+    db._PG_DOWN.pop(url, None)
