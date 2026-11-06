@@ -113,6 +113,10 @@ upcoming event risk.
   `/api/altdata` and `/api/eventrisk`: the Mac's `data/altdata.db`, else the committed `backtests/altdata/snapshot.json`
   (Render). Refresh the site's copy: `update`, then `python -m quantscreen.altdata snapshot`, commit, push, deploy.
   The page shows the snapshot date and flags it stale after 7 days.
+- Scheduled refresh (Mac): launchd job `com.edgeanalyst.altdata-refresh` (~/Library/LaunchAgents) runs
+  `scripts/refresh_altdata.sh` Mondays and Thursdays 07:00: update, report, snapshot, commit only the snapshot and
+  ALTDATA.md, push (never forced; stops if main diverged), deploy. Log: `data/altdata_refresh.log`. Test without
+  committing: `scripts/refresh_altdata.sh --dry-run`. Stop it: `launchctl bootout gui/$(id -u)/com.edgeanalyst.altdata-refresh`.
 - Event setups: `setups/events/` (insider_buy_follow, congress_buy_follow, pelosi_follow, gov_contract_follow),
   committed before any run. `python -m quantscreen.bt events` runs them on development data only and writes
   `EVENTS.md` (in-sample, with a random-entry baseline on the same years). They are not in the Prompt 5 list and never

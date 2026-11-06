@@ -15,3 +15,4 @@ data/*.db-journal
 backtests/runs/*/*/trades.csv
 reports/
 .neon
+data/*.log
