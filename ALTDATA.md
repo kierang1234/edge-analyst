@@ -1,4 +1,4 @@
-# Alternative data (2026-11-06 21:55)
+# Alternative data (2026-11-06 21:58)
 
 Public information only. Nothing here is a trading signal: a pattern becomes one only after a pre-registered setup passes on it (`EVENTS.md`, `VALIDATION.md`). The stock list is today's Nasdaq-100 members (survivorship bias).
 
@@ -11,11 +11,13 @@ Public information only. Nothing here is a trading signal: a pattern becomes one
 
 ## Fetches
 
-6509 fetches logged, 1 failed.
+6571 fetches logged, 3 failed.
 
 | Feed | Item | Error |
 |---|---|---|
 | calendar | bls | www.bls.gov needs a contact email: add QS_CONTACT_EMAIL=you@example.com to .env |
+| calendar | bls | www.bls.gov needs a contact email: add QS_CONTACT_EMAIL=you@example.com to .env |
+| insider | update | www.sec.gov needs a contact email: add QS_CONTACT_EMAIL=you@example.com to .env |
 
 ## Insider open-market purchases by stock
 
