@@ -39,6 +39,7 @@
       <button type="button" class="btn" id="scanBtn" title="Rank today's best setups">Scan</button>
       <button type="button" class="btn" id="setupsBtn" title="Validated setups only: no trade unless one passed">Setups</button>
       <button type="button" class="btn" id="journalBtn" title="Every plan and how it turned out">Journal</button>
+      <button type="button" class="btn" id="libraryBtn" title="Every past US100 (QQQ) trade the tested setups took, with charts and confluences">Library</button>
       <label class="btn icon" title="Upload a chart screenshot" aria-label="Upload a chart screenshot">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
         <input id="chartUpload" type="file" accept="image/*" hidden>
@@ -262,6 +263,24 @@
     <p class="muted small" id="scanFoot"></p>
   </section>
 
+  <section id="libraryView" class="dash" hidden>
+    <div class="card">
+      <div class="card-h"><h2>Backtest library · US100 (QQQ)</h2><button type="button" class="btn small-btn ghost" id="libraryClose">Close</button></div>
+      <p class="small muted" id="libraryIntro">Loading...</p>
+      <div class="lib-filters">
+        <label>Setup<select id="libSetup"><option value="">All setups</option></select></label>
+        <label>Outcome<select id="libOutcome"><option value="">Wins and losses</option><option value="win">Wins</option><option value="loss">Losses</option></select></label>
+        <label>Must have<select id="libConf"><option value="">Any confluences</option></select></label>
+        <label>Sort<select id="libSort"><option value="new">Newest first</option><option value="best">Best R</option><option value="worst">Worst R</option><option value="conf">Most confluences</option></select></label>
+      </div>
+      <div id="libStats"></div>
+    </div>
+    <div id="libraryDetail" class="card jdetail" hidden></div>
+    <div class="card"><h2>Trades</h2><div class="table-wrap"><table class="jtable" id="libTrades"></table></div>
+      <p class="small muted" id="libMore"></p></div>
+    <div class="card"><h2>Which confluences separated winners from losers?</h2><div id="libStudy"></div></div>
+  </section>
+
   <section id="setupsView" class="dash" hidden>
     <div class="card">
       <div class="card-h"><h2>Validated setups</h2><button type="button" class="btn small-btn ghost" id="setupsClose">Close</button></div>
@@ -444,6 +463,7 @@
 <script src="/static/scan.js"></script>
 <script src="/static/journal.js"></script>
 <script src="/static/setups.js"></script>
+<script src="/static/library.js"></script>
 <script src="/static/orderflow.js"></script>
 <script src="/static/smc.js"></script>
 <script src="/static/live.js"></script>

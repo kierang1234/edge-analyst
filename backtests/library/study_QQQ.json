@@ -1,0 +1,1115 @@
+{
+ "all": {
+  "n": 1018,
+  "win_rate": 45.7,
+  "expectancy": -0.046,
+  "rows": [
+   {
+    "key": "vwap",
+    "label": "VWAP",
+    "n_with": 692,
+    "n_without": 180,
+    "win_with": 46.0,
+    "win_without": 43.3,
+    "exp_with": -0.038,
+    "exp_without": -0.076,
+    "diff": 0.038,
+    "ci": [
+     -0.11,
+     0.193
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "pdhl",
+    "label": "Prior-day high/low",
+    "n_with": 275,
+    "n_without": 741,
+    "win_with": 45.8,
+    "win_without": 45.5,
+    "exp_with": -0.06,
+    "exp_without": -0.041,
+    "diff": -0.019,
+    "ci": [
+     -0.135,
+     0.094
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "opening_range",
+    "label": "Opening range",
+    "n_with": 142,
+    "n_without": 729,
+    "win_with": 43.0,
+    "win_without": 46.0,
+    "exp_with": -0.12,
+    "exp_without": -0.03,
+    "diff": -0.09,
+    "ci": [
+     -0.215,
+     0.038
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "htf_trend",
+    "label": "Higher-timeframe trend",
+    "n_with": 551,
+    "n_without": 391,
+    "win_with": 49.5,
+    "win_without": 42.2,
+    "exp_with": -0.002,
+    "exp_without": -0.067,
+    "diff": 0.064,
+    "ci": [
+     -0.037,
+     0.169
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "fvg",
+    "label": "Order block / FVG",
+    "n_with": 369,
+    "n_without": 647,
+    "win_with": 50.7,
+    "win_without": 42.7,
+    "exp_with": -0.012,
+    "exp_without": -0.066,
+    "diff": 0.054,
+    "ci": [
+     -0.054,
+     0.166
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "sweep",
+    "label": "Liquidity sweep",
+    "n_with": 294,
+    "n_without": 720,
+    "win_with": 42.9,
+    "win_without": 46.7,
+    "exp_with": -0.074,
+    "exp_without": -0.035,
+    "diff": -0.038,
+    "ci": [
+     -0.15,
+     0.073
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "rvol",
+    "label": "Volume / RVOL",
+    "n_with": 100,
+    "n_without": 900,
+    "win_with": 49.0,
+    "win_without": 45.2,
+    "exp_with": 0.019,
+    "exp_without": -0.054,
+    "diff": 0.074,
+    "ci": [
+     -0.09,
+     0.239
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "key_level",
+    "label": "Key level",
+    "n_with": 282,
+    "n_without": 736,
+    "win_with": 39.7,
+    "win_without": 48.0,
+    "exp_with": -0.091,
+    "exp_without": -0.028,
+    "diff": -0.063,
+    "ci": [
+     -0.169,
+     0.048
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "ema_stack",
+    "label": "EMA stack",
+    "n_with": 453,
+    "n_without": 553,
+    "win_with": 48.3,
+    "win_without": 42.7,
+    "exp_with": -0.035,
+    "exp_without": -0.065,
+    "diff": 0.03,
+    "ci": [
+     -0.074,
+     0.133
+    ],
+    "clear": false,
+    "enough": true
+   }
+  ]
+ },
+ "orb_15m": {
+  "n": 40,
+  "win_rate": 45.0,
+  "expectancy": -0.103,
+  "rows": [
+   {
+    "key": "vwap",
+    "label": "VWAP",
+    "n_with": 27,
+    "n_without": 13,
+    "win_with": 51.9,
+    "win_without": 30.8,
+    "exp_with": 0.024,
+    "exp_without": -0.367,
+    "diff": 0.391,
+    "ci": [
+     -0.138,
+     0.864
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "htf_trend",
+    "label": "Higher-timeframe trend",
+    "n_with": 11,
+    "n_without": 10,
+    "win_with": 54.5,
+    "win_without": 40.0,
+    "exp_with": 0.078,
+    "exp_without": -0.091,
+    "diff": 0.169,
+    "ci": [
+     -0.498,
+     0.863
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "fvg",
+    "label": "Order block / FVG",
+    "n_with": 16,
+    "n_without": 23,
+    "win_with": 68.8,
+    "win_without": 26.1,
+    "exp_with": 0.158,
+    "exp_without": -0.291,
+    "diff": 0.449,
+    "ci": [
+     -0.059,
+     0.919
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "sweep",
+    "label": "Liquidity sweep",
+    "n_with": 13,
+    "n_without": 26,
+    "win_with": 38.5,
+    "win_without": 46.2,
+    "exp_with": -0.178,
+    "exp_without": -0.072,
+    "diff": -0.106,
+    "ci": [
+     -0.575,
+     0.373
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "key_level",
+    "label": "Key level",
+    "n_with": 11,
+    "n_without": 29,
+    "win_with": 27.3,
+    "win_without": 51.7,
+    "exp_with": -0.425,
+    "exp_without": 0.019,
+    "diff": -0.443,
+    "ci": [
+     -0.912,
+     0.097
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "ema_stack",
+    "label": "EMA stack",
+    "n_with": 16,
+    "n_without": 22,
+    "win_with": 43.8,
+    "win_without": 40.9,
+    "exp_with": -0.178,
+    "exp_without": -0.087,
+    "diff": -0.091,
+    "ci": [
+     -0.579,
+     0.419
+    ],
+    "clear": false,
+    "enough": false
+   }
+  ]
+ },
+ "vwap_pullback_15m": {
+  "n": 38,
+  "win_rate": 31.6,
+  "expectancy": -0.124,
+  "rows": [
+   {
+    "key": "pdhl",
+    "label": "Prior-day high/low",
+    "n_with": 6,
+    "n_without": 32,
+    "win_with": 16.7,
+    "win_without": 34.4,
+    "exp_with": -0.309,
+    "exp_without": -0.09,
+    "diff": -0.219,
+    "ci": [
+     -0.991,
+     0.613
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "opening_range",
+    "label": "Opening range",
+    "n_with": 13,
+    "n_without": 25,
+    "win_with": 30.8,
+    "win_without": 32.0,
+    "exp_with": -0.173,
+    "exp_without": -0.099,
+    "diff": -0.074,
+    "ci": [
+     -0.795,
+     0.654
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "htf_trend",
+    "label": "Higher-timeframe trend",
+    "n_with": 11,
+    "n_without": 11,
+    "win_with": 63.6,
+    "win_without": 36.4,
+    "exp_with": 0.572,
+    "exp_without": 0.04,
+    "diff": 0.532,
+    "ci": [
+     -0.42,
+     1.432
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "fvg",
+    "label": "Order block / FVG",
+    "n_with": 19,
+    "n_without": 19,
+    "win_with": 42.1,
+    "win_without": 21.1,
+    "exp_with": 0.227,
+    "exp_without": -0.475,
+    "diff": 0.702,
+    "ci": [
+     0.055,
+     1.353
+    ],
+    "clear": true,
+    "enough": false
+   },
+   {
+    "key": "key_level",
+    "label": "Key level",
+    "n_with": 24,
+    "n_without": 14,
+    "win_with": 33.3,
+    "win_without": 28.6,
+    "exp_with": -0.035,
+    "exp_without": -0.278,
+    "diff": 0.243,
+    "ci": [
+     -0.466,
+     0.959
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "ema_stack",
+    "label": "EMA stack",
+    "n_with": 21,
+    "n_without": 17,
+    "win_with": 33.3,
+    "win_without": 29.4,
+    "exp_with": -0.077,
+    "exp_without": -0.183,
+    "diff": 0.106,
+    "ci": [
+     -0.613,
+     0.766
+    ],
+    "clear": false,
+    "enough": false
+   }
+  ]
+ },
+ "failed_breakout_15m": {
+  "n": 19,
+  "win_rate": 21.1,
+  "expectancy": -0.391,
+  "rows": [
+   {
+    "key": "pdhl",
+    "label": "Prior-day high/low",
+    "n_with": 5,
+    "n_without": 14,
+    "win_with": 20.0,
+    "win_without": 21.4,
+    "exp_with": -0.485,
+    "exp_without": -0.357,
+    "diff": -0.128,
+    "ci": [
+     -0.878,
+     0.748
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "opening_range",
+    "label": "Opening range",
+    "n_with": 7,
+    "n_without": 12,
+    "win_with": 14.3,
+    "win_without": 25.0,
+    "exp_with": -0.614,
+    "exp_without": -0.26,
+    "diff": -0.354,
+    "ci": [
+     -0.993,
+     0.286
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "fvg",
+    "label": "Order block / FVG",
+    "n_with": 5,
+    "n_without": 14,
+    "win_with": 0.0,
+    "win_without": 28.6,
+    "exp_with": -0.737,
+    "exp_without": -0.267,
+    "diff": -0.471,
+    "ci": [
+     -1.055,
+     0.062
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "sweep",
+    "label": "Liquidity sweep",
+    "n_with": 13,
+    "n_without": 6,
+    "win_with": 15.4,
+    "win_without": 33.3,
+    "exp_with": -0.475,
+    "exp_without": -0.208,
+    "diff": -0.267,
+    "ci": [
+     -1.025,
+     0.476
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "key_level",
+    "label": "Key level",
+    "n_with": 10,
+    "n_without": 9,
+    "win_with": 30.0,
+    "win_without": 11.1,
+    "exp_with": -0.371,
+    "exp_without": -0.413,
+    "diff": 0.042,
+    "ci": [
+     -0.736,
+     0.789
+    ],
+    "clear": false,
+    "enough": false
+   }
+  ]
+ },
+ "stochrsi_vol_15m": {
+  "n": 7,
+  "win_rate": 42.9,
+  "expectancy": -0.167,
+  "rows": []
+ },
+ "orb_1h": {
+  "n": 437,
+  "win_rate": 50.8,
+  "expectancy": 0.023,
+  "rows": [
+   {
+    "key": "vwap",
+    "label": "VWAP",
+    "n_with": 359,
+    "n_without": 78,
+    "win_with": 51.5,
+    "win_without": 47.4,
+    "exp_with": 0.034,
+    "exp_without": -0.028,
+    "diff": 0.062,
+    "ci": [
+     -0.117,
+     0.248
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "pdhl",
+    "label": "Prior-day high/low",
+    "n_with": 85,
+    "n_without": 351,
+    "win_with": 54.1,
+    "win_without": 49.9,
+    "exp_with": 0.029,
+    "exp_without": 0.02,
+    "diff": 0.009,
+    "ci": [
+     -0.166,
+     0.175
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "htf_trend",
+    "label": "Higher-timeframe trend",
+    "n_with": 223,
+    "n_without": 197,
+    "win_with": 52.9,
+    "win_without": 47.7,
+    "exp_with": 0.031,
+    "exp_without": 0.012,
+    "diff": 0.018,
+    "ci": [
+     -0.133,
+     0.172
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "fvg",
+    "label": "Order block / FVG",
+    "n_with": 195,
+    "n_without": 241,
+    "win_with": 54.4,
+    "win_without": 47.7,
+    "exp_with": 0.036,
+    "exp_without": 0.01,
+    "diff": 0.026,
+    "ci": [
+     -0.13,
+     0.174
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "sweep",
+    "label": "Liquidity sweep",
+    "n_with": 102,
+    "n_without": 332,
+    "win_with": 43.1,
+    "win_without": 53.0,
+    "exp_with": -0.066,
+    "exp_without": 0.049,
+    "diff": -0.115,
+    "ci": [
+     -0.266,
+     0.061
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "rvol",
+    "label": "Volume / RVOL",
+    "n_with": 35,
+    "n_without": 398,
+    "win_with": 51.4,
+    "win_without": 50.5,
+    "exp_with": 0.074,
+    "exp_without": 0.016,
+    "diff": 0.059,
+    "ci": [
+     -0.176,
+     0.279
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "key_level",
+    "label": "Key level",
+    "n_with": 131,
+    "n_without": 306,
+    "win_with": 45.0,
+    "win_without": 53.3,
+    "exp_with": -0.034,
+    "exp_without": 0.047,
+    "diff": -0.081,
+    "ci": [
+     -0.231,
+     0.079
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "ema_stack",
+    "label": "EMA stack",
+    "n_with": 190,
+    "n_without": 240,
+    "win_with": 52.6,
+    "win_without": 48.8,
+    "exp_with": 0.025,
+    "exp_without": 0.018,
+    "diff": 0.008,
+    "ci": [
+     -0.141,
+     0.153
+    ],
+    "clear": false,
+    "enough": true
+   }
+  ]
+ },
+ "failed_breakout_1h": {
+  "n": 257,
+  "win_rate": 39.7,
+  "expectancy": -0.105,
+  "rows": [
+   {
+    "key": "vwap",
+    "label": "VWAP",
+    "n_with": 177,
+    "n_without": 80,
+    "win_with": 38.4,
+    "win_without": 42.5,
+    "exp_with": -0.127,
+    "exp_without": -0.057,
+    "diff": -0.07,
+    "ci": [
+     -0.297,
+     0.17
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "pdhl",
+    "label": "Prior-day high/low",
+    "n_with": 108,
+    "n_without": 149,
+    "win_with": 44.4,
+    "win_without": 36.2,
+    "exp_with": -0.041,
+    "exp_without": -0.152,
+    "diff": 0.112,
+    "ci": [
+     -0.088,
+     0.307
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "opening_range",
+    "label": "Opening range",
+    "n_with": 77,
+    "n_without": 180,
+    "win_with": 41.6,
+    "win_without": 38.9,
+    "exp_with": -0.129,
+    "exp_without": -0.095,
+    "diff": -0.034,
+    "ci": [
+     -0.222,
+     0.151
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "htf_trend",
+    "label": "Higher-timeframe trend",
+    "n_with": 114,
+    "n_without": 134,
+    "win_with": 41.2,
+    "win_without": 38.1,
+    "exp_with": -0.106,
+    "exp_without": -0.105,
+    "diff": -0.001,
+    "ci": [
+     -0.206,
+     0.193
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "fvg",
+    "label": "Order block / FVG",
+    "n_with": 28,
+    "n_without": 229,
+    "win_with": 39.3,
+    "win_without": 39.7,
+    "exp_with": -0.12,
+    "exp_without": -0.104,
+    "diff": -0.017,
+    "ci": [
+     -0.308,
+     0.24
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "sweep",
+    "label": "Liquidity sweep",
+    "n_with": 117,
+    "n_without": 140,
+    "win_with": 42.7,
+    "win_without": 37.1,
+    "exp_with": -0.036,
+    "exp_without": -0.163,
+    "diff": 0.128,
+    "ci": [
+     -0.066,
+     0.314
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "rvol",
+    "label": "Volume / RVOL",
+    "n_with": 18,
+    "n_without": 238,
+    "win_with": 44.4,
+    "win_without": 39.1,
+    "exp_with": 0.065,
+    "exp_without": -0.121,
+    "diff": 0.186,
+    "ci": [
+     -0.171,
+     0.538
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "key_level",
+    "label": "Key level",
+    "n_with": 75,
+    "n_without": 182,
+    "win_with": 36.0,
+    "win_without": 41.2,
+    "exp_with": -0.102,
+    "exp_without": -0.107,
+    "diff": 0.005,
+    "ci": [
+     -0.192,
+     0.188
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "ema_stack",
+    "label": "EMA stack",
+    "n_with": 79,
+    "n_without": 176,
+    "win_with": 41.8,
+    "win_without": 38.1,
+    "exp_with": -0.131,
+    "exp_without": -0.106,
+    "diff": -0.026,
+    "ci": [
+     -0.239,
+     0.156
+    ],
+    "clear": false,
+    "enough": true
+   }
+  ]
+ },
+ "stochrsi_vol_1h": {
+  "n": 16,
+  "win_rate": 50.0,
+  "expectancy": 0.016,
+  "rows": [
+   {
+    "key": "htf_trend",
+    "label": "Higher-timeframe trend",
+    "n_with": 11,
+    "n_without": 5,
+    "win_with": 54.5,
+    "win_without": 40.0,
+    "exp_with": 0.086,
+    "exp_without": -0.138,
+    "diff": 0.223,
+    "ci": [
+     -0.97,
+     1.127
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "fvg",
+    "label": "Order block / FVG",
+    "n_with": 11,
+    "n_without": 5,
+    "win_with": 54.5,
+    "win_without": 40.0,
+    "exp_with": -0.077,
+    "exp_without": 0.22,
+    "diff": -0.297,
+    "ci": [
+     -1.329,
+     0.64
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "sweep",
+    "label": "Liquidity sweep",
+    "n_with": 8,
+    "n_without": 8,
+    "win_with": 50.0,
+    "win_without": 50.0,
+    "exp_with": 0.104,
+    "exp_without": -0.072,
+    "diff": 0.176,
+    "ci": [
+     -0.622,
+     1.019
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "rvol",
+    "label": "Volume / RVOL",
+    "n_with": 5,
+    "n_without": 11,
+    "win_with": 60.0,
+    "win_without": 45.5,
+    "exp_with": 0.05,
+    "exp_without": 0.0,
+    "diff": 0.05,
+    "ci": [
+     -0.87,
+     0.857
+    ],
+    "clear": false,
+    "enough": false
+   }
+  ]
+ },
+ "vwap_pullback_1h": {
+  "n": 58,
+  "win_rate": 46.6,
+  "expectancy": -0.096,
+  "rows": [
+   {
+    "key": "pdhl",
+    "label": "Prior-day high/low",
+    "n_with": 10,
+    "n_without": 48,
+    "win_with": 30.0,
+    "win_without": 50.0,
+    "exp_with": -0.221,
+    "exp_without": -0.07,
+    "diff": -0.151,
+    "ci": [
+     -0.601,
+     0.341
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "opening_range",
+    "label": "Opening range",
+    "n_with": 31,
+    "n_without": 27,
+    "win_with": 51.6,
+    "win_without": 40.7,
+    "exp_with": -0.056,
+    "exp_without": -0.142,
+    "diff": 0.086,
+    "ci": [
+     -0.263,
+     0.426
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "htf_trend",
+    "label": "Higher-timeframe trend",
+    "n_with": 29,
+    "n_without": 29,
+    "win_with": 62.1,
+    "win_without": 31.0,
+    "exp_with": 0.129,
+    "exp_without": -0.321,
+    "diff": 0.45,
+    "ci": [
+     0.133,
+     0.785
+    ],
+    "clear": true,
+    "enough": false
+   },
+   {
+    "key": "fvg",
+    "label": "Order block / FVG",
+    "n_with": 32,
+    "n_without": 26,
+    "win_with": 59.4,
+    "win_without": 30.8,
+    "exp_with": -0.015,
+    "exp_without": -0.196,
+    "diff": 0.18,
+    "ci": [
+     -0.16,
+     0.518
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "sweep",
+    "label": "Liquidity sweep",
+    "n_with": 6,
+    "n_without": 52,
+    "win_with": 16.7,
+    "win_without": 50.0,
+    "exp_with": -0.71,
+    "exp_without": -0.025,
+    "diff": -0.685,
+    "ci": [
+     -1.085,
+     -0.231
+    ],
+    "clear": true,
+    "enough": false
+   },
+   {
+    "key": "rvol",
+    "label": "Volume / RVOL",
+    "n_with": 9,
+    "n_without": 49,
+    "win_with": 44.4,
+    "win_without": 46.9,
+    "exp_with": -0.175,
+    "exp_without": -0.082,
+    "diff": -0.093,
+    "ci": [
+     -0.56,
+     0.379
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "key_level",
+    "label": "Key level",
+    "n_with": 17,
+    "n_without": 41,
+    "win_with": 41.2,
+    "win_without": 48.8,
+    "exp_with": -0.103,
+    "exp_without": -0.093,
+    "diff": -0.011,
+    "ci": [
+     -0.335,
+     0.335
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "ema_stack",
+    "label": "EMA stack",
+    "n_with": 32,
+    "n_without": 26,
+    "win_with": 62.5,
+    "win_without": 26.9,
+    "exp_with": 0.137,
+    "exp_without": -0.383,
+    "diff": 0.521,
+    "ci": [
+     0.247,
+     0.797
+    ],
+    "clear": true,
+    "enough": false
+   }
+  ]
+ },
+ "daily_pullback_uptrend": {
+  "n": 133,
+  "win_rate": 47.4,
+  "expectancy": -0.053,
+  "rows": [
+   {
+    "key": "pdhl",
+    "label": "Prior-day high/low",
+    "n_with": 54,
+    "n_without": 79,
+    "win_with": 44.4,
+    "win_without": 49.4,
+    "exp_with": -0.141,
+    "exp_without": 0.008,
+    "diff": -0.149,
+    "ci": [
+     -0.515,
+     0.214
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "fvg",
+    "label": "Order block / FVG",
+    "n_with": 47,
+    "n_without": 86,
+    "win_with": 40.4,
+    "win_without": 51.2,
+    "exp_with": -0.184,
+    "exp_without": 0.018,
+    "diff": -0.202,
+    "ci": [
+     -0.526,
+     0.148
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "sweep",
+    "label": "Liquidity sweep",
+    "n_with": 30,
+    "n_without": 103,
+    "win_with": 60.0,
+    "win_without": 43.7,
+    "exp_with": 0.005,
+    "exp_without": -0.07,
+    "diff": 0.075,
+    "ci": [
+     -0.356,
+     0.437
+    ],
+    "clear": false,
+    "enough": true
+   },
+   {
+    "key": "rvol",
+    "label": "Volume / RVOL",
+    "n_with": 16,
+    "n_without": 117,
+    "win_with": 56.2,
+    "win_without": 46.2,
+    "exp_with": 0.04,
+    "exp_without": -0.066,
+    "diff": 0.106,
+    "ci": [
+     -0.426,
+     0.67
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "key_level",
+    "label": "Key level",
+    "n_with": 7,
+    "n_without": 126,
+    "win_with": 28.6,
+    "win_without": 48.4,
+    "exp_with": -0.354,
+    "exp_without": -0.036,
+    "diff": -0.318,
+    "ci": [
+     -0.991,
+     0.453
+    ],
+    "clear": false,
+    "enough": false
+   },
+   {
+    "key": "ema_stack",
+    "label": "EMA stack",
+    "n_with": 84,
+    "n_without": 49,
+    "win_with": 44.0,
+    "win_without": 53.1,
+    "exp_with": -0.1,
+    "exp_without": 0.028,
+    "diff": -0.128,
+    "ci": [
+     -0.497,
+     0.252
+    ],
+    "clear": false,
+    "enough": true
+   }
+  ]
+ },
+ "tight_base_breakout": {
+  "n": 13,
+  "win_rate": 46.2,
+  "expectancy": 0.033,
+  "rows": []
+ },
+ "_note": "In-sample (development data), 61 comparisons: at a 95% interval about 3 would look 'clear' by chance alone. A confluence that helps here must be written into a new pre-registered setup and proven on fresh data (the forward test) before it counts."
+}

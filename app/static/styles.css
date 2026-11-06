@@ -452,3 +452,15 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 @media (max-width: 600px) { .jdetail .jd-chart { height: 280px; } }
 .jshot-tags .ctag.you { background: var(--bull); color: #fff; }
 .jshot-tags .ctag.ai { background: var(--neutral); color: #fff; }
+
+/* Backtest library */
+.lib-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.lib-filters label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); gap: 4px; }
+.lib-filters select { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.lib-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .lib-cols { grid-template-columns: 1fr; } }
+.lib-conf { list-style: none; padding: 0; margin: 4px 0; }
+.lib-conf li { padding: 3px 0; }
+.lib-conf li.yes b { color: var(--bull); }
+.lib-conf li.no b { color: var(--bear); }
+.lib-conf li.na { opacity: .6; }

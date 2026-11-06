@@ -25,6 +25,7 @@ def main(argv=None) -> int:
     va.add_argument("step", choices=("dev", "holdout", "report"))
     va.add_argument("--force", action="store_true", help="re-use the holdout (logged as a forced repeat)")
     sub.add_parser("forward", help="Part B: progress of the pre-registered forward test (validation/forward.json)")
+    sub.add_parser("library", help="build the backtest library (QQQ trades, confluences, charts, study)")
     sh = sub.add_parser("show", help="print trades bar by bar")
     sh.add_argument("setup")
     sh.add_argument("--sample", type=int, default=0)
@@ -53,6 +54,10 @@ def main(argv=None) -> int:
         print("Too early to judge: progress only, not evidence, until each hypothesis reaches its trigger.")
         print(f"Wrote {OUT_MD}")
         return 0
+    if a.cmd == "library":
+        from .library import build
+        print(build())
+        return
     if a.cmd == "show":
         from .show import show
         cfg = load_config(ROOT / "setups" / f"{a.setup}.json")

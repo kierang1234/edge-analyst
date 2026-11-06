@@ -101,3 +101,11 @@ upcoming event risk.
 - Local: `.venv/bin/python -m app --port 8000`, then http://localhost:8000.
 - Deploy: pushing `main` redeploys https://edge-analyst.onrender.com (Render, `render.yaml`).
 - Research scripts run from the repo root, e.g. `.venv/bin/python research/plan_study.py`.
+
+## Backtest library (`quantscreen/bt/library.py`, Library button)
+- Every development-period trade the pre-registered setups took on QQQ (US100 proxy), winners and losers, with confluences at the
+  signal (past bars only), chart data and a confluence study. `python -m quantscreen.bt library` rebuilds `backtests/library/*.json`
+  (committed, so Render serves them) and `LIBRARY.md`. Uses `load_dev` only: never the holdout.
+- In-sample only. Never fill the journal with backtest trades, and never pick trades because they won. A confluence that looks
+  helpful is a hypothesis: write it into a new pre-registered setup and judge it on forward data.
+- TradingView has no public data API; don't scrape it.

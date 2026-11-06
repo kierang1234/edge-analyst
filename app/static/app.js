@@ -63,6 +63,7 @@ async function init() {
   initScan();
   initJournal();
   initSetups();
+  initLibrary();
   initSmc();
   initLive();
   initOrderFlow();
@@ -181,7 +182,7 @@ function setMode(mode, { load = null, keepThread = false } = {}) {
     $("#tickerInput").value = "";
     $("#dash").hidden = true;
     $("#tdash").hidden = true;
-    $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true;
+    $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true;
     clearScanCharts();
     stopLive();
     if (typeof stopScanLive === "function") stopScanLive();
@@ -383,7 +384,7 @@ function renderPack(p) {
   $("#tdash").hidden = true;
   $("#empty").hidden = true;
   if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
-  $("#journalView").hidden = true; $("#setupsView").hidden = true;
+  $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true;
   $("#dash").hidden = false;
   loadOrderFlow("invest", p.ticker);
   startLive("invest", p.ticker);

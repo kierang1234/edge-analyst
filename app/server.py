@@ -285,6 +285,54 @@ def _image(data_url: str) -> tuple:
         raise HTTPException(400, "That screenshot couldn't be read")
 
 
+_LIB: dict = {}
+
+
+def _library() -> dict:
+    """The backtest library files (built by `python -m quantscreen.bt library`, committed, so Render has them)."""
+    if not _LIB:
+        import json as _json
+        from quantscreen.bt.library import OUT, SYMBOL
+        f = OUT / f"trades_{SYMBOL}.json"
+        if not f.exists():
+            raise HTTPException(404, "The backtest library hasn't been built: run python -m quantscreen.bt library")
+        lib = _json.loads(f.read_text())
+        _LIB.update(lib, study=_json.loads((OUT / f"study_{SYMBOL}.json").read_text()), by_id={t["id"]: t for t in lib["trades"]},
+                    bars={}, dir=OUT, symbol=SYMBOL)
+    return _LIB
+
+
+@app.get("/api/library")
+def library_list():
+    """Every development trade (compact), the setups' rules and the confluence study. Research data, no journal."""
+    lib = _library()
+    keep = ("id", "setup", "tf", "side", "signal_time", "entry", "stop", "net_r", "win", "n_conf", "conf", "exit_reason")
+    return {"meta": lib["meta"], "study": lib["study"], "trades": [{k: t[k] for k in keep} for t in lib["trades"]]}
+
+
+@app.get("/api/library/trade")
+def library_trade(id: str):
+    """One trade with the bars around it (EMAs, VWAP, volume) for the chart."""
+    import json as _json
+    lib = _library()
+    t = lib["by_id"].get(id)
+    if not t:
+        raise HTTPException(404, "No such trade in the library")
+    tf = t["tf"]
+    if tf not in lib["bars"]:
+        b = _json.loads((lib["dir"] / f"bars_{lib['symbol']}_{tf}.json").read_text())
+        lib["bars"][tf] = (b["cols"], b["rows"], [r[0] for r in b["rows"]])
+    cols, rows, times = lib["bars"][tf]
+    import bisect
+    before, after = {"15m": 40, "1h": 30, "1d": 60}.get(tf, 40), {"15m": 12, "1h": 10, "1d": 15}.get(tf, 10)
+    a = max(0, bisect.bisect_left(times, t["signal_time"]) - before)
+    z = min(len(rows), bisect.bisect_right(times, t["exit_time"]) + after)
+    key = {"t": "t", "Open": "o", "High": "h", "Low": "l", "Close": "c", "Volume": "v", "e8": "e8", "e21": "e21", "e50": "e50", "vwap": "vwap"}
+    bars = [{key[c]: r[i] for i, c in enumerate(cols)} for r in rows[a:z]]
+    return {"trade": t, "setup": lib["meta"]["setups"].get(t["setup"]), "bars": bars, "confluences": lib["meta"]["confluences"],
+            "sample": lib["meta"]["sample"], "costs": lib["meta"]["costs"]}
+
+
 @app.get("/api/journal")
 def journal_view(request: Request, settle: int = 0, limit: int = 300):
     from quantscreen.journal.settle import settle_open
