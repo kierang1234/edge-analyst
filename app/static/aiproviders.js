@@ -113,22 +113,31 @@ async function geminiModelOrder() {
   return [state.geminiModel, ...geminiFallbacks.filter((m) => m !== state.geminiModel)].slice(0, 4);
 }
 
+const GEMINI_ATTEMPT_MS = 40000;  // a stuck attempt moves on instead of hanging
+
 async function geminiFetch(method, body, signal) {
   let last = 0;
-  for (const model of await geminiModelOrder()) {
-    for (const wait of [0, 1500, 4000]) {
+  const models = await geminiModelOrder();
+  for (const [mi, model] of models.entries()) {
+    for (const [ai, wait] of [0, 1500, 4000].entries()) {
       if (wait) await new Promise((res) => setTimeout(res, wait));
+      if (mi || ai) window.shotProgress?.(`Gemini is busy: trying ${mi ? `another model (${model})` : "again"}`);
+      const ctl = new AbortController();
+      const stop = setTimeout(() => ctl.abort(), GEMINI_ATTEMPT_MS);
+      signal?.addEventListener("abort", () => ctl.abort(), { once: true });
       let r;
       try {
         r = await fetch(`${GEMINI_API}/models/${model}:${method}`, {
-          method: "POST", signal, headers: { "Content-Type": "application/json", "x-goog-api-key": state.geminiKey }, body: JSON.stringify(body),
+          method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": state.geminiKey }, body: JSON.stringify(body),
         });
       } catch (e) {
-        // Safari reports an overloaded Google answer that lacks CORS headers as "Load failed": treat it like a 503
-        if (e.name === "AbortError") throw e;
+        clearTimeout(stop);
+        if (signal?.aborted) throw e;  // the user stopped it
+        // a timed-out attempt, or Safari reporting an overloaded answer without CORS headers as "Load failed"
         last = "network";
         continue;
       }
+      clearTimeout(stop);  // the limit is on getting an answer started; a chat stream may then run longer
       if (r.ok) return r;
       last = r.status;
       if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error("Google rejected the Gemini key. Check it in AI settings.");

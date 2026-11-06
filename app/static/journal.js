@@ -26,12 +26,15 @@ function journalAskPassword() {
   });
 }
 
-// Shrink a screenshot in the browser before upload: JPEG, at most 1600 px wide (about 150-300 KB)
-function shrinkImage(file, maxW = 1600) {
+// Shrink a screenshot in the browser: JPEG with its LONGEST side capped (phone screenshots are tall).
+// Stored copies keep 1800 px; for the AI to read, 1400 px reads the numbers just as well and is about
+// 10x faster (a 1179x2556 phone screenshot: 36 s -> 3.5 s on the local model, same answer).
+const READ_SIDE = 1400;
+function shrinkImage(file, maxSide = 1800) {
   return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => {
-      const s = Math.min(1, maxW / img.width);
+      const s = Math.min(1, maxSide / Math.max(img.width, img.height));
       const c = document.createElement("canvas");
       c.width = Math.round(img.width * s);
       c.height = Math.round(img.height * s);
@@ -224,10 +227,15 @@ async function siteFetch(url, opts, tries = 3) {
 async function logFromScreenshot(file) {
   const box = $("#shotLogResult");
   if (!providerReady()) { box.innerHTML = `<p class="small">Pick an AI first (AI button at the top): Claude with your key, Gemini (free) or Local.</p>`; openAiSettings(); return; }
-  box.innerHTML = `<p class="small muted">Reading the screenshot with ${esc(PROVIDER_LABEL[state.provider])}...</p>`;
+  const t0 = Date.now();
+  let note = `Reading the screenshot with ${PROVIDER_LABEL[state.provider]}`;
+  const tick = () => { box.innerHTML = `<p class="small muted">${esc(note)}... ${Math.round((Date.now() - t0) / 1000)}s</p>`; };
+  window.shotProgress = (msg) => { note = msg; tick(); };
+  tick();
+  const timer = setInterval(tick, 1000);
   let step = "prepare the image";
   try {
-    const s = await shrinkImage(file, 2000);
+    const s = await shrinkImage(file, READ_SIDE);
     let r;
     if (state.provider === "claude") {
       step = "read it with Claude";
@@ -237,12 +245,15 @@ async function logFromScreenshot(file) {
       step = `read it with ${PROVIDER_LABEL[state.provider]}`;
       const result = await extractInBrowser(s.data);
       step = "check the result on the site";
+      window.shotProgress?.("Checking what was read");
       r = await siteFetch("/api/journal/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ result }) });
     }
     const t = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(t.detail || `the site answered ${r.status}`);
+    clearInterval(timer);
     fillFromExtract(t, file);
   } catch (e) {
+    clearInterval(timer);
     if (/password needed/i.test(e.message)) return;
     const msg = e instanceof TypeError ? `network error (${e.message})` : e.message;
     box.innerHTML = `<p class="small down">Couldn't ${esc(step)}: ${esc(msg)}</p>`;
