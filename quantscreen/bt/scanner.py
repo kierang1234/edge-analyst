@@ -37,7 +37,11 @@ def labels() -> dict:
     ho = json.loads((VAL / "holdout.json").read_text())
     dev = json.loads((VAL / "dev.json").read_text()) if (VAL / "dev.json").exists() else {}
     meta = ho.pop("_meta", {})
-    validated_at = time.strftime("%Y-%m-%d", time.localtime((VAL / "holdout.json").stat().st_mtime))
+    # the date the holdout was last used, from its ledger (a file's modified time changes on every fresh checkout)
+    ledger = VAL.parent / "holdout.json"
+    used = [u.get("at", "") for tf in (json.loads(ledger.read_text()).values() if ledger.exists() else [])
+            if isinstance(tf, dict) for u in tf.get("used", [])]
+    validated_at = max(used)[:10] if used else None
     return {"groups": ho, "dev": dev, "meta": meta, "validated_at": validated_at}
 
 
