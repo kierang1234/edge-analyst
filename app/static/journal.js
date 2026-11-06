@@ -186,13 +186,8 @@ async function extractInBrowser(dataUrl) {
   const b64 = dataUrl.split(",")[1];
   let text;
   if (state.provider === "gemini") {
-    if (!state.geminiModel) { state.geminiModel = await pickGeminiModel(state.geminiKey); pstore.set("qs_gm", state.geminiModel); }
-    const r = await fetch(`${GEMINI_API}/models/${state.geminiModel}:generateContent`, {
-      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": state.geminiKey },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: ask }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
-        generationConfig: { temperature: 0, responseMimeType: "application/json" } }),
-    });
-    if (!r.ok) throw new Error(r.status === 429 ? "Gemini's free limit is used up for now." : `Gemini error ${r.status}`);
+    const r = await geminiFetch("generateContent", { contents: [{ role: "user", parts: [{ text: ask }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+      generationConfig: { temperature: 0, responseMimeType: "application/json" } });
     const j = await r.json();
     text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
   } else {

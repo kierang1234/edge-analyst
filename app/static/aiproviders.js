@@ -88,6 +88,49 @@ async function pickGeminiModel(key) {
   return pick.name.replace(/^models\//, "");
 }
 
+// Gemini's free tier often answers 503 ("model overloaded") at busy times. Retry briefly, then fall
+// back to the other Flash models on the key (each has its own capacity and quota).
+const GEMINI_RETRY = new Set([500, 502, 503, 504]);
+let geminiFallbacks = null;  // other usable model ids, best first
+
+async function geminiModelOrder() {
+  if (!state.geminiModel) {
+    state.geminiModel = await pickGeminiModel(state.geminiKey);
+    pstore.set("qs_gm", state.geminiModel);
+  }
+  if (!geminiFallbacks) {
+    try {
+      const r = await fetch(`${GEMINI_API}/models?pageSize=200`, { headers: { "x-goog-api-key": state.geminiKey } });
+      const { models = [] } = r.ok ? await r.json() : {};
+      const ver = (n) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || "0");
+      geminiFallbacks = models
+        .filter((m) => (m.supportedGenerationMethods || []).includes("generateContent") && /gemini-[\d.]+-flash/.test(m.name)
+          && !/(tts|image|live|audio|embedding|exp)/.test(m.name))
+        .map((m) => m.name.replace(/^models\//, ""))
+        .sort((a, b) => (/lite/.test(a) - /lite/.test(b)) || (/preview/.test(a) - /preview/.test(b)) || ver(b) - ver(a));
+    } catch { geminiFallbacks = []; }
+  }
+  return [state.geminiModel, ...geminiFallbacks.filter((m) => m !== state.geminiModel)].slice(0, 4);
+}
+
+async function geminiFetch(method, body, signal) {
+  let last = 0;
+  for (const model of await geminiModelOrder()) {
+    for (const wait of [0, 1500, 4000]) {
+      if (wait) await new Promise((res) => setTimeout(res, wait));
+      const r = await fetch(`${GEMINI_API}/models/${model}:${method}`, {
+        method: "POST", signal, headers: { "Content-Type": "application/json", "x-goog-api-key": state.geminiKey }, body: JSON.stringify(body),
+      });
+      if (r.ok) return r;
+      last = r.status;
+      if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error("Google rejected the Gemini key. Check it in AI settings.");
+      if (!GEMINI_RETRY.has(r.status)) break;  // 429 quota or 404 model: try the next model, not the same one again
+    }
+  }
+  if (last === 429) throw new Error("Gemini's free limit is used up for now. Try again later, or switch to Claude or Local in AI settings.");
+  throw new Error("Gemini is overloaded right now (that's on Google's side). Try again in a minute, or switch to Claude or Local in AI settings.");
+}
+
 async function streamGemini(turns, onText, signal) {
   if (!state.geminiModel) {
     state.geminiModel = await pickGeminiModel(state.geminiKey);
@@ -97,15 +140,9 @@ async function streamGemini(turns, onText, signal) {
     role: t.role === "assistant" ? "model" : "user",
     parts: [{ text: t.text }, ...(t.image ? [{ inline_data: { mime_type: t.image.type, data: t.image.b64 } }] : [])],
   }));
-  const r = await fetch(`${GEMINI_API}/models/${state.geminiModel}:streamGenerateContent?alt=sse`, {
-    method: "POST", signal,
-    headers: { "Content-Type": "application/json", "x-goog-api-key": state.geminiKey },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: clientSystem() }] }, contents, generationConfig: { temperature: 0.3 } }),
-  });
-  if (r.status === 429) throw new Error("Gemini's free-tier limit is used up for now. Try again later, or switch to Claude or Local in AI settings.");
-  if (r.status === 404) { state.geminiModel = null; pstore.set("qs_gm", null); throw new Error("That Gemini model is no longer available. Send again and a current one will be picked."); }
-  if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error("Google rejected the Gemini key. Check it in AI settings.");
-  if (!r.ok || !r.body) throw new Error(`Gemini error ${r.status}.`);
+  const r = await geminiFetch("streamGenerateContent?alt=sse",
+    { systemInstruction: { parts: [{ text: clientSystem() }] }, contents, generationConfig: { temperature: 0.3 } }, signal);
+  if (!r.body) throw new Error("Gemini returned no answer. Try again.");
   const reader = r.body.getReader(), dec = new TextDecoder();
   let buf = "", acc = "";
   for (;;) {
@@ -295,7 +332,7 @@ function initProviderSettings() {
     } else if (p === "gemini") {
       const k = $("#gemKey").value.trim();
       if (!k) { e.preventDefault(); toast("Paste your Gemini key"); return; }
-      if (k !== state.geminiKey) { state.geminiModel = null; pstore.set("qs_gm", null); }
+      if (k !== state.geminiKey) { state.geminiModel = null; geminiFallbacks = null; pstore.set("qs_gm", null); }
       state.geminiKey = k;
       pstore.set("qs_gk", k);
     } else if (p === "local") {
