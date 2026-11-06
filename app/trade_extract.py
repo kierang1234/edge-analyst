@@ -57,7 +57,8 @@ def extract_with_claude(image: bytes, mime: str, api_key: str | None, model: str
     client = anthropic.Anthropic(api_key=api_key, max_retries=1) if api_key else anthropic.Anthropic(max_retries=1)
     msg = client.beta.messages.create(
         model=model, max_tokens=4000,
-        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}},
+        # copying numbers needs little reasoning, so low effort answers faster
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
         betas=["server-side-fallback-2026-07-01"], fallbacks="default",
         messages=[{"role": "user", "content": [
             {"type": "image", "source": {"type": "base64", "media_type": mime, "data": base64.b64encode(image).decode()}},

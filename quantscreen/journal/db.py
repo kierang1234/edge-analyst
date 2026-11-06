@@ -83,18 +83,68 @@ def to_pg(sql: str) -> str:
     return sql.replace("?", "%s")
 
 
+_POOL: dict = {}             # url -> [(connection, last used)]: reused because each new connection costs ~1 s
+_POOL_LOCK = threading.Lock()
+_POOL_IDLE_S = 120           # older idle connections are dropped (the database may have slept and closed them)
+_POOL_MAX = 4
+
+
+def _pg_take(url: str):
+    import psycopg
+    from psycopg.rows import dict_row
+    now = time.time()
+    with _POOL_LOCK:
+        idle = _POOL.setdefault(url, [])
+        while idle:
+            c, used = idle.pop()
+            if not c.closed and not c.broken and now - used < _POOL_IDLE_S:
+                return c
+            try:
+                c.close()
+            except Exception:
+                pass
+    return psycopg.connect(url, row_factory=dict_row, connect_timeout=15)
+
+
+def _pg_give(url: str, c) -> None:
+    if c.closed or c.broken:
+        return
+    with _POOL_LOCK:
+        idle = _POOL.setdefault(url, [])
+        if len(idle) < _POOL_MAX:
+            idle.append((c, time.time()))
+            return
+    c.close()
+
+
 class _PgConn:
     """A psycopg connection that accepts SQLite-style SQL and returns dict rows."""
 
     def __init__(self, url: str):
-        import psycopg
-        from psycopg.rows import dict_row
-        self.c = psycopg.connect(url, row_factory=dict_row, connect_timeout=15)
+        self.url = url
+        self.c = _pg_take(url)
+        self._used = False
 
     def execute(self, sql: str, params=()):
-        cur = self.c.cursor()
-        cur.execute(to_pg(sql), tuple(params))
-        return cur
+        first, self._used = not self._used, True
+        try:
+            cur = self.c.cursor()
+            cur.execute(to_pg(sql), tuple(params))
+            return cur
+        except Exception as e:
+            import psycopg
+            if not (first and isinstance(e, psycopg.OperationalError)):
+                raise
+            # a pooled connection the server had already closed: reconnect once and retry
+            try:
+                self.c.close()
+            except Exception:
+                pass
+            from psycopg.rows import dict_row
+            self.c = psycopg.connect(self.url, row_factory=dict_row, connect_timeout=15)
+            cur = self.c.cursor()
+            cur.execute(to_pg(sql), tuple(params))
+            return cur
 
     def executemany(self, sql: str, rows):
         cur = self.c.cursor()
@@ -109,8 +159,12 @@ class _PgConn:
         return self
 
     def __exit__(self, et, ev, tb):
-        (self.c.rollback if et else self.c.commit)()
-        self.c.close()
+        try:
+            (self.c.rollback if et else self.c.commit)()
+        except Exception:
+            self.c.close()
+            raise
+        _pg_give(self.url, self.c)
 
 
 class _SqliteConn:

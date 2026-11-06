@@ -115,10 +115,13 @@ async function geminiModelOrder() {
 
 const GEMINI_ATTEMPT_MS = 40000;  // a stuck attempt moves on instead of hanging
 
+// body: the request, or (model, plain) => request when it depends on the model; plain=true asks for the
+// version without optional settings (used when a model rejects them).
 async function geminiFetch(method, body, signal) {
   let last = 0;
   const models = await geminiModelOrder();
   for (const [mi, model] of models.entries()) {
+    let plain = false;
     for (const [ai, wait] of [0, 1500, 4000].entries()) {
       if (wait) await new Promise((res) => setTimeout(res, wait));
       if (mi || ai) window.shotProgress?.(`Gemini is busy: trying ${mi ? `another model (${model})` : "again"}`);
@@ -128,7 +131,7 @@ async function geminiFetch(method, body, signal) {
       let r;
       try {
         r = await fetch(`${GEMINI_API}/models/${model}:${method}`, {
-          method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": state.geminiKey }, body: JSON.stringify(body),
+          method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": state.geminiKey }, body: JSON.stringify(typeof body === "function" ? body(model, plain) : body),
         });
       } catch (e) {
         clearTimeout(stop);
@@ -140,6 +143,10 @@ async function geminiFetch(method, body, signal) {
       clearTimeout(stop);  // the limit is on getting an answer started; a chat stream may then run longer
       if (r.ok) return r;
       last = r.status;
+      if (r.status === 400 && typeof body === "function" && !plain) {
+        const why = await r.clone().text().catch(() => "");
+        if (/thinking/i.test(why)) { plain = true; continue; }  // this model doesn't take the setting: send without it
+      }
       if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error("Google rejected the Gemini key. Check it in AI settings.");
       if (!GEMINI_RETRY.has(r.status)) break;  // 429 quota or 404 model: try the next model, not the same one again
     }

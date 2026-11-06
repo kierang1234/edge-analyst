@@ -188,7 +188,7 @@ function renderScan({ mode, cards, failed, label }) {
   }
   const edge = mode === "trade" ? cards.filter((c) => c.odds?.has_edge).length : 0;
   const banner = mode === "trade" && scanHorizon() !== "week"
-    ? `<div class="card scan-warn small"><b>Testing found no profitable plan for a ${esc(label.toLowerCase())} hold after spreads.</b>
+    ? `<div class="card scan-warn small"><b>Testing found no profitable plan for ${/^a /i.test(label) ? "" : "a "}${esc(label.toLowerCase())} hold after spreads.</b>
        Every entry, stop and target rule tried lost money on the part of history it wasn't tuned on (the best one:
        ${fR(cards[0]?.odds?.pooled?.os ?? 0)} per trade). The cards below track the least-bad tested plan live, but treat them as practice.
        The <b>1 week</b> hold is the only one that held up (+0.10R per trade on longs). <button type="button" class="linkish" data-goweek>Switch to 1 week</button></div>`

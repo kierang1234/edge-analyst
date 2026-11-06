@@ -183,22 +183,52 @@ function toLocalInput(s) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+// The reading instructions are kept in the browser, so a sleeping server doesn't hold up the AI.
+const SPEC_KEY = "qs_extract_spec";
+let extractSpec = null;
+async function getExtractSpec() {
+  if (extractSpec) return extractSpec;
+  try { extractSpec = JSON.parse(localStorage.getItem(SPEC_KEY) || "null"); } catch { /* private mode */ }
+  const fresh = siteFetch("/api/journal/extract-spec").then((r) => r.json()).then((j) => {
+    if (j && j.prompt && j.schema) { extractSpec = j; try { localStorage.setItem(SPEC_KEY, JSON.stringify(j)); } catch { /* private mode */ } }
+    return j;
+  });
+  if (extractSpec) { fresh.catch(() => {}); return extractSpec; }  // use the saved copy now; refresh it quietly
+  return fresh;
+}
+
+// Reading numbers off a screenshot needs no "thinking": turning it off saves Gemini 2.5/3 several seconds.
+function geminiNoThinking(model) {
+  if (/gemini-2\.5-flash/.test(model)) return { thinkingConfig: { thinkingBudget: 0 } };
+  if (/gemini-3/.test(model)) return { thinkingConfig: { thinkingLevel: "low" } };
+  return {};
+}
+
+// Load the local model into memory ahead of time (it takes a few seconds the first time).
+function warmLocalModel() {
+  if (state.provider !== "local" || !state.ollamaModel) return;
+  fetch(`${ollamaBase()}/api/chat`, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: state.ollamaModel, messages: [], keep_alive: "30m" }) }).catch(() => {});
+}
+
 async function extractInBrowser(dataUrl) {
-  const spec = await (await siteFetch("/api/journal/extract-spec")).json();
-  const ask = `${spec.prompt}\n\nReply with JSON only, matching this JSON schema exactly:\n${JSON.stringify(spec.schema)}`;
+  const spec = await getExtractSpec();
   const b64 = dataUrl.split(",")[1];
   let text;
   if (state.provider === "gemini") {
-    const r = await geminiFetch("generateContent", { contents: [{ role: "user", parts: [{ text: ask }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
-      generationConfig: { temperature: 0, responseMimeType: "application/json" } });
+    const ask = `${spec.prompt}\n\nReply with JSON only, matching this JSON schema exactly:\n${JSON.stringify(spec.schema)}`;
+    const r = await geminiFetch("generateContent", (model, plain) => ({
+      contents: [{ role: "user", parts: [{ text: ask }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+      generationConfig: { temperature: 0, responseMimeType: "application/json", ...(plain ? {} : geminiNoThinking(model)) } }));
     const j = await r.json();
     text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
   } else {
     let r;
     try {
       r = await fetch(`${ollamaBase()}/api/chat`, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: state.ollamaModel, stream: false, format: "json", options: { temperature: 0 },
-          messages: [{ role: "user", content: ask, images: [b64] }] }) });
+        // the schema goes in `format` (Ollama keeps the answer to it), so the prompt stays short
+        body: JSON.stringify({ model: state.ollamaModel, stream: false, format: spec.schema, keep_alive: "30m", options: { temperature: 0 },
+          messages: [{ role: "user", content: spec.prompt, images: [b64] }] }) });
     } catch { throw new Error(ollamaReachError()); }
     if (!r.ok) throw new Error(`Ollama error ${r.status}`);
     text = (await r.json()).message?.content || "";
@@ -233,6 +263,7 @@ async function logFromScreenshot(file) {
   window.shotProgress = (msg) => { note = msg; tick(); };
   tick();
   const timer = setInterval(tick, 1000);
+  fetch("/api/status").catch(() => {});  // wake the server (free plan sleeps) while the AI reads
   let step = "prepare the image";
   try {
     const s = await shrinkImage(file, READ_SIDE);
@@ -335,7 +366,7 @@ async function submitJournalImport(e) {
 }
 
 function initJournal() {
-  $("#journalBtn").addEventListener("click", showJournal);
+  $("#journalBtn").addEventListener("click", () => { showJournal(); warmLocalModel(); getExtractSpec().catch(() => {}); });
   $("#journalClose").addEventListener("click", closeJournal);
   $("#journalSettle").addEventListener("click", () => loadJournal(true));
   $("#journalFilter").addEventListener("change", renderJournalPlans);
