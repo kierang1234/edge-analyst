@@ -181,7 +181,7 @@ function toLocalInput(s) {
 }
 
 async function extractInBrowser(dataUrl) {
-  const spec = await (await fetch("/api/journal/extract-spec")).json();
+  const spec = await (await siteFetch("/api/journal/extract-spec")).json();
   const ask = `${spec.prompt}\n\nReply with JSON only, matching this JSON schema exactly:\n${JSON.stringify(spec.schema)}`;
   const b64 = dataUrl.split(",")[1];
   let text;
@@ -205,26 +205,47 @@ async function extractInBrowser(dataUrl) {
   return result;
 }
 
+// Same-origin requests can fail at the network level while the free server wakes up or restarts after a
+// deploy ("Load failed" in Safari, "Failed to fetch" in Chrome): retry a few times before giving up.
+async function siteFetch(url, opts, tries = 3) {
+  for (let i = 0; ; i++) {
+    try {
+      return await jfetch(url, opts);
+    } catch (e) {
+      if (!(e instanceof TypeError) || i >= tries - 1) {
+        if (e instanceof TypeError) throw new Error("couldn't reach the site (it may be waking up or restarting). Try again in a minute");
+        throw e;
+      }
+      await new Promise((res) => setTimeout(res, 4000));
+    }
+  }
+}
+
 async function logFromScreenshot(file) {
   const box = $("#shotLogResult");
   if (!providerReady()) { box.innerHTML = `<p class="small">Pick an AI first (AI button at the top): Claude with your key, Gemini (free) or Local.</p>`; openAiSettings(); return; }
   box.innerHTML = `<p class="small muted">Reading the screenshot with ${esc(PROVIDER_LABEL[state.provider])}...</p>`;
+  let step = "prepare the image";
   try {
     const s = await shrinkImage(file, 2000);
     let r;
     if (state.provider === "claude") {
-      r = await jfetch("/api/journal/extract", { method: "POST", body: JSON.stringify({ image: s.data }),
+      step = "read it with Claude";
+      r = await siteFetch("/api/journal/extract", { method: "POST", body: JSON.stringify({ image: s.data }),
         headers: { "Content-Type": "application/json", ...(state.userKey ? { "X-Anthropic-Key": state.userKey } : {}) } });
     } else {
+      step = `read it with ${PROVIDER_LABEL[state.provider]}`;
       const result = await extractInBrowser(s.data);
-      r = await jfetch("/api/journal/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ result }) });
+      step = "check the result on the site";
+      r = await siteFetch("/api/journal/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ result }) });
     }
     const t = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(t.detail || `Couldn't read it (${r.status})`);
+    if (!r.ok) throw new Error(t.detail || `the site answered ${r.status}`);
     fillFromExtract(t, file);
   } catch (e) {
     if (/password needed/i.test(e.message)) return;
-    box.innerHTML = `<p class="small down">${esc(friendlyErr(e))}</p>`;
+    const msg = e instanceof TypeError ? `network error (${e.message})` : e.message;
+    box.innerHTML = `<p class="small down">Couldn't ${esc(step)}: ${esc(msg)}</p>`;
   }
 }
 

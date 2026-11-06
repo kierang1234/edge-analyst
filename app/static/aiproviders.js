@@ -118,9 +118,17 @@ async function geminiFetch(method, body, signal) {
   for (const model of await geminiModelOrder()) {
     for (const wait of [0, 1500, 4000]) {
       if (wait) await new Promise((res) => setTimeout(res, wait));
-      const r = await fetch(`${GEMINI_API}/models/${model}:${method}`, {
-        method: "POST", signal, headers: { "Content-Type": "application/json", "x-goog-api-key": state.geminiKey }, body: JSON.stringify(body),
-      });
+      let r;
+      try {
+        r = await fetch(`${GEMINI_API}/models/${model}:${method}`, {
+          method: "POST", signal, headers: { "Content-Type": "application/json", "x-goog-api-key": state.geminiKey }, body: JSON.stringify(body),
+        });
+      } catch (e) {
+        // Safari reports an overloaded Google answer that lacks CORS headers as "Load failed": treat it like a 503
+        if (e.name === "AbortError") throw e;
+        last = "network";
+        continue;
+      }
       if (r.ok) return r;
       last = r.status;
       if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error("Google rejected the Gemini key. Check it in AI settings.");
@@ -128,6 +136,7 @@ async function geminiFetch(method, body, signal) {
     }
   }
   if (last === 429) throw new Error("Gemini's free limit is used up for now. Try again later, or switch to Claude or Local in AI settings.");
+  if (last === "network") throw new Error("Couldn't get through to Gemini (a network error, usually Google being overloaded). Try again in a minute, or switch to Claude or Local in AI settings.");
   throw new Error("Gemini is overloaded right now (that's on Google's side). Try again in a minute, or switch to Claude or Local in AI settings.");
 }
 
