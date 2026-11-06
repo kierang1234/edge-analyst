@@ -170,3 +170,20 @@ def test_api_eventrisk(monkeypatch):
     r = c.get("/api/eventrisk?symbol=QQQ&days=14").json()
     assert [e["event"] for e in r["events"]] == ["CPI", "MSFT earnings"] and r["stale"] is False
     assert [e["event"] for e in c.get("/api/eventrisk?symbol=NVDA").json()["events"]] == ["CPI"]
+
+
+def test_update_cli_runs_every_feed_and_survives_a_failure(monkeypatch, tmp_path):
+    from quantscreen.altdata import __main__ as cli, calendar as cal, congress as cg, contracts as ct, insider as ins, store
+    ran = []
+    monkeypatch.setattr(store, "DB_PATH", tmp_path / "a.db")
+    monkeypatch.setattr(cli, "ROOT", tmp_path)
+    monkeypatch.setattr(cal, "update", lambda *a, **k: ran.append("calendar") or {})
+    def no_contact(*a, **k):
+        ran.append("insider")
+        raise http.NeedsContact("no email")
+    monkeypatch.setattr(ins, "update", no_contact)
+    monkeypatch.setattr(cg, "update", lambda *a, **k: ran.append("congress"))
+    monkeypatch.setattr(ct, "update", lambda *a, **k: ran.append("contracts"))
+    assert cli.main(["update"]) == 1  # insider failed: reported, the rest still ran
+    assert ran == ["calendar", "insider", "congress", "contracts"]
+    assert (tmp_path / "ALTDATA.md").exists()

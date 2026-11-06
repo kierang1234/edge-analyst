@@ -16,7 +16,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m quantscreen.altdata")
     sub = ap.add_subparsers(dest="cmd", required=True)
     up = sub.add_parser("update", help="download public data into data/altdata.db")
-    up.add_argument("feeds", nargs="*", default=list(FEEDS), choices=FEEDS)
+    up.add_argument("feeds", nargs="*", help=f"any of {', '.join(FEEDS)} (default: all)")
     up.add_argument("--since", default=None, help="insider: first quarter (2006q1); congress/contracts: first year")
     sub.add_parser("report", help="write ALTDATA.md")
     sub.add_parser("snapshot", help="write backtests/altdata/snapshot.json for the website (commit it)")
@@ -28,19 +28,32 @@ def main(argv=None) -> int:
     from .store import AltStore
     store = AltStore()
     if a.cmd == "update":
-        for f in a.feeds:
-            if f == "calendar":
-                from .calendar import update
-                print("calendar:", update(store))
-            elif f == "insider":
-                from .insider import update
-                update(store, since=a.since or "2006q1")
-            elif f == "congress":
-                from .congress import update
-                update(store, years=list(range(int(a.since or 2013), pd.Timestamp.now().year + 1)))
-            elif f == "contracts":
-                from .contracts import update
-                update(store, years=list(range(int(a.since or 2007), pd.Timestamp.now().year + 1)))
+        bad = [f for f in a.feeds if f not in FEEDS]
+        if bad:
+            ap.error(f"unknown feed(s) {bad}: choose from {', '.join(FEEDS)}")
+        failed = []
+        for f in a.feeds or FEEDS:  # one feed failing (e.g. SEC without QS_CONTACT_EMAIL) must not stop the others
+            try:
+                if f == "calendar":
+                    from .calendar import update
+                    print("calendar:", update(store))
+                elif f == "insider":
+                    from .insider import update
+                    update(store, since=a.since or "2006q1")
+                elif f == "congress":
+                    from .congress import update
+                    update(store, years=list(range(int(a.since or 2013), pd.Timestamp.now().year + 1)))
+                elif f == "contracts":
+                    from .contracts import update
+                    update(store, years=list(range(int(a.since or 2007), pd.Timestamp.now().year + 1)))
+            except Exception as e:
+                store.log(f, "update", 0, str(e)[:200])
+                print(f"{f}: FAILED {str(e)[:160]}", flush=True)
+                failed.append(f)
+        from .report import write_report
+        write_report(store, ROOT / "ALTDATA.md")
+        print(f"Wrote {ROOT / 'ALTDATA.md'}")
+        return 1 if failed else 0
     if a.cmd == "snapshot":
         from .snapshot import write
         print(f"Wrote {write(store)}")
