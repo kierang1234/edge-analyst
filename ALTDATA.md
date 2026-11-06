@@ -1,4 +1,4 @@
-# Alternative data (2026-11-06 21:52)
+# Alternative data (2026-11-06 21:55)
 
 Public information only. Nothing here is a trading signal: a pattern becomes one only after a pre-registered setup passes on it (`EVENTS.md`, `VALIDATION.md`). The stock list is today's Nasdaq-100 members (survivorship bias).
 
