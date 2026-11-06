@@ -16,7 +16,8 @@ async function jfetch(url, opts = {}) {
   return r;
 }
 function journalAskPassword() {
-  $("#journalStats").innerHTML = `<form id="jkeyForm" class="jform"><label>Journal password<input type="password" name="k" autocomplete="current-password" required></label>
+  setJTab("mine");
+  $("#journalStatsMine").innerHTML = `<form id="jkeyForm" class="jform"><label>Journal password<input type="password" name="k" autocomplete="current-password" required></label>
     <button class="btn primary" type="submit">Open journal</button></form>
     <p class="small muted">Your trades are private: the site needs the journal password you set (QS_JOURNAL_PASSWORD). It's remembered on this device.</p>`;
   $("#jkeyForm").addEventListener("submit", (e) => {
@@ -102,9 +103,9 @@ async function loadJournal(settle = false) {
     renderJournal();
   } catch (e) {
     if (/password needed/i.test(e.message)) return;  // the password form is showing
-    $("#journalStats").innerHTML = `<p>${esc(friendlyErr(e))}</p>`;
-    for (const id of ["#journalGroups", "#journalTrades"]) $(id).innerHTML = "";
-    $("#journalPlans").innerHTML = "";
+    $("#journalStatsMine").innerHTML = $("#journalStats").innerHTML = `<p>${esc(friendlyErr(e))}</p>`;
+    for (const id of ["#journalGroups", "#journalGroupsMine", "#journalTrades"]) $(id).innerHTML = "";
+    $("#journalPlans").innerHTML = $("#journalMine").innerHTML = "";
   }
 }
 
@@ -119,22 +120,55 @@ function statCells(s) {
     ${cell("Longest losing run", s.longest_losing_streak)}${cell("Total", jR(s.total_r))}${cell("Profit factor", s.profit_factor ?? "–")}</div>`;
 }
 
+const tooFew = (o) => (o?.n && !o.enough ? `<p class="small warn-line">Only ${o.n} settled trade${o.n === 1 ? "" : "s"}: too few to judge. Under 30 trades, a few lucky or unlucky ones swing every number here.</p>` : "");
+
+function groupTables(groups, empty) {
+  const names = { setup_id: "Setup", settle_tf: "Timeframe", session: "Session at entry", taken: "Taken vs skipped",
+    confluence: "By confluence (trades where it was ticked)", confluence_count: "By number of confluences" };
+  return Object.entries(groups || {}).map(([k, rows]) => `<h3 class="sub-h">${names[k] || k}</h3>
+    <div class="table-wrap"><table class="jtable"><tr><th></th><th>Trades</th><th>Win %</th><th>Expectancy</th><th>Avg win</th><th>Avg loss</th><th>Max DD</th><th>Losing run</th></tr>
+    ${rows.map((g) => `<tr${g.enough ? "" : ` class="thin"`}><td>${esc(g.key)}</td><td>${g.n}</td><td>${num(g.win_rate, 0)}%</td><td>${jR(g.expectancy)}</td>
+      <td>${jR(g.avg_win)}</td><td>${jR(g.avg_loss)}</td><td>${num(g.max_drawdown, 1)}R</td><td>${g.longest_losing_streak}</td></tr>`).join("")}</table></div>`).join("") ||
+    `<p class="muted">${empty}</p>`;
+}
+
+function setJTab(tab) {
+  journal.tab = tab;
+  document.querySelectorAll("#journalView [data-jtab]").forEach((b) => { const on = b.dataset.jtab === tab; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  document.querySelectorAll("#journalView [data-jpane]").forEach((el) => { el.hidden = el.dataset.jpane !== tab; });
+}
+
+const OUTCOME = { win: "up", loss: "down", breakeven: "", open: "muted", "not triggered": "muted", "no data": "muted", unknown: "muted" };
+const outcomeCell = (p) => p.outcome === "win" || p.outcome === "loss" || p.outcome === "breakeven"
+  ? `<span class="${OUTCOME[p.outcome]}">${esc(p.outcome)}</span> ${jR(p.realised_r)}` : `<span class="muted">${esc(p.outcome || p.status)}</span>`;
+
+function renderMine() {
+  const rows = journal.data.plans.filter((p) => p.mine);
+  $("#journalMine").innerHTML = `<tr><th>Opened</th><th>Market</th><th>Setup</th><th>Plan</th><th>Result</th><th>Confluences</th><th></th></tr>` +
+    (rows.map((p) => `<tr data-id="${p.id}" class="jrow"><td>${jTime(p.created_utc)}</td><td>${esc(p.market)}</td><td class="small">${esc(p.setup_id)}</td>
+      <td class="small mono">${p.direction === "long" ? "▲" : "▼"} ${num(p.entry)} · S ${num(p.stop)} · T ${num(p.tp1)}${isNum(p.exit_price) ? ` · exit ${num(p.exit_price)}` : ""}</td>
+      <td>${outcomeCell(p)}</td>
+      <td class="small">${p.confluences ? esc(p.confluences.split(",").join(" · ")) : `<span class="muted">none ticked</span>`}</td>
+      <td class="small">${(p.screenshots || []).length ? "📷 " : ""}<button type="button" class="btn small-btn" data-view="${p.id}">View</button></td></tr>`).join("") ||
+      `<tr><td colspan="7" class="muted">No trades of yours yet. Log one below (a screenshot is quickest), or mark a system plan "Took it".</td></tr>`);
+  $("#journalMine").querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => showDetail(b.dataset.view)));
+}
+
 function renderJournal() {
-  const { report: rep, trades_report: tr, settled_now: sn, storage: st } = journal.data;
+  const { report: rep, report_mine: mine, trades_report: tr, settled_now: sn, storage: st } = journal.data;
   const c = rep.counts || {};
-  const warn = rep.overall?.n && !rep.overall.enough ? `<p class="small warn-line">Only ${rep.overall.n} settled trade${rep.overall.n === 1 ? "" : "s"}: too few to judge. Under 30 trades, a few lucky or unlucky ones swing every number here.</p>` : "";
-  $("#journalStats").innerHTML = statCells(rep.overall) + warn +
+  const mc = mine?.counts || {};
+  $("#journalStatsMine").innerHTML = statCells(mine?.overall) + tooFew(mine?.overall) +
+    `<p class="small muted">${mc.logged || 0} logged · ${mc.open || 0} still open. Results are after costs.</p>` +
+    (st ? `<p class="small muted">Saved in: ${esc(st.where)} · ${st.screenshots} screenshots (${num(st.bytes / 1e6, 1)} MB).</p>` : "");
+  $("#journalGroupsMine").innerHTML = groupTables(mine?.groups, "Groups appear once your trades settle. Tick confluences when you log trades to see which ones work for you.");
+  renderMine();
+  $("#journalStats").innerHTML = statCells(rep.overall) + tooFew(rep.overall) +
     `<p class="small muted">${c.logged || 0} plans logged · ${c.open || 0} still open · ${c.triggered || 0} triggered · ${c.not_triggered || 0} never triggered` +
     `${c.no_data ? ` · ${c.no_data} too old to settle` : ""}${sn ? ` · just settled ${sn.settled}` : ""}. Expectancy is after costs` +
     `${isNum(rep.overall?.gross_expectancy) ? ` (before costs: ${num(rep.overall.gross_expectancy, 3)}R)` : ""}.</p>` +
     (st ? `<p class="small muted">Saved in: ${esc(st.where)} · ${st.screenshots} screenshots (${num(st.bytes / 1e6, 1)} MB).</p>` : "");
-  const names = { setup_id: "Setup", settle_tf: "Timeframe", session: "Session at entry", taken: "Taken vs skipped",
-    confluence: "By confluence (trades where it was ticked)", confluence_count: "By number of confluences" };
-  $("#journalGroups").innerHTML = Object.entries(rep.groups || {}).map(([k, rows]) => `<h3 class="sub-h">${names[k] || k}</h3>
-    <div class="table-wrap"><table class="jtable"><tr><th></th><th>Trades</th><th>Win %</th><th>Expectancy</th><th>Avg win</th><th>Avg loss</th><th>Max DD</th><th>Losing run</th></tr>
-    ${rows.map((g) => `<tr${g.enough ? "" : ` class="thin"`}><td>${esc(g.key)}</td><td>${g.n}</td><td>${num(g.win_rate, 0)}%</td><td>${jR(g.expectancy)}</td>
-      <td>${jR(g.avg_win)}</td><td>${jR(g.avg_loss)}</td><td>${num(g.max_drawdown, 1)}R</td><td>${g.longest_losing_streak}</td></tr>`).join("")}</table></div>`).join("") ||
-    `<p class="muted">Groups appear once plans settle.</p>`;
+  $("#journalGroups").innerHTML = groupTables(rep.groups, "Groups appear once plans settle.");
   renderJournalPlans();
   $("#journalTrades").innerHTML = tr?.n ? `<p class="small">${tr.n} trades · P&L ${num(tr.pnl, 2)} · ${num(tr.win_rate_pnl, 0)}% profitable.
       ${tr.with_stop?.n ? "With a recorded stop:" : "Record a stop to measure them in R."}</p>${tr.with_stop?.n ? statCells(tr.with_stop) : ""}
@@ -147,22 +181,21 @@ function renderJournal() {
 function renderJournalPlans() {
   const f = $("#journalFilter").value;
   const keep = (p) => f === "all" || (f === "open" && p.status === "open") || (f === "triggered" && p.triggered === 1) ||
-    (f === "not_triggered" && p.exit_reason === "not_triggered") || (f === "taken" && p.taken === 1);
-  const rows = journal.data.plans.filter(keep).slice(0, 150);
-  const outcome = (p) => p.status === "open" ? `<span class="muted">open</span>` :
-    p.exit_reason === "not_triggered" ? `<span class="muted">not triggered</span>` : p.exit_reason === "no_data" ? `<span class="muted">no data</span>` :
-      `${esc(p.exit_reason)} ${jR(p.realised_r)}`;
-  $("#journalPlans").innerHTML = `<tr><th>Made</th><th>Market</th><th>Setup</th><th>Said</th><th>Plan</th><th>Outcome</th><th>MFE / MAE</th><th>Chart · confluences</th><th>You</th></tr>` +
+    (f === "not_triggered" && p.exit_reason === "not_triggered");
+  const rows = journal.data.plans.filter((p) => !p.mine && keep(p)).slice(0, 150);
+  $("#journalPlans").innerHTML = `<tr><th>Made</th><th>Market</th><th>Setup</th><th>Said</th><th>Plan</th><th>Outcome</th><th>MFE / MAE</th><th>Screenshots</th><th>You</th><th></th></tr>` +
     (rows.map((p) => `<tr data-id="${p.id}"><td>${jTime(p.created_utc)}</td><td>${esc(p.market)}</td><td class="small">${esc(p.setup_id)}</td>
       <td class="small">${esc(p.verdict || "")}</td>
       <td class="small mono">${p.direction === "long" ? "▲" : "▼"} ${esc(p.entry_type)} ${num(p.entry)} · S ${num(p.stop)} · T ${num(p.tp1)}</td>
-      <td>${outcome(p)}</td><td class="small">${isNum(p.mfe_r) ? `${num(p.mfe_r, 1)} / ${num(p.mae_r, 1)}R` : ""}</td>
+      <td>${outcomeCell(p)}</td><td class="small">${isNum(p.mfe_r) ? `${num(p.mfe_r, 1)} / ${num(p.mae_r, 1)}R` : ""}</td>
       <td class="small">${(p.screenshots || []).map((s) => `<button type="button" class="linkish" data-shot="${s.id}">📷</button>`).join(" ")}
         <button type="button" class="linkish" data-attach="${p.id}" title="Add a screenshot">+📷</button>
-        ${p.confluences ? `<div class="muted">${esc(p.confluences.split(",").join(" · "))}</div>` : ""}</td>
+</td>
       <td><select data-taken aria-label="Did you take it"><option value="skipped"${!p.taken ? " selected" : ""}>Skipped</option>
-        <option value="taken"${p.taken && !p.off_system ? " selected" : ""}>Took it</option><option value="off_system"${p.off_system ? " selected" : ""}>Off-system</option></select></td></tr>`).join("") ||
-      `<tr><td colspan="9" class="muted">Nothing here yet. Run a scan or open a dashboard: their plans are recorded automatically.</td></tr>`);
+        <option value="taken"${p.taken && !p.off_system ? " selected" : ""}>Took it</option><option value="off_system"${p.off_system ? " selected" : ""}>Off-system</option></select></td>
+      <td><button type="button" class="btn small-btn" data-view="${p.id}">View</button></td></tr>`).join("") ||
+      `<tr><td colspan="10" class="muted">Nothing here yet. Run a scan or open a dashboard: their plans are recorded automatically.</td></tr>`);
+  $("#journalPlans").querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => showDetail(b.dataset.view)));
   $("#journalPlans").querySelectorAll("[data-shot]").forEach((b) => b.addEventListener("click", () => showShot(b.dataset.shot)));
   $("#journalPlans").querySelectorAll("[data-attach]").forEach((b) => b.addEventListener("click", () => attachShot(b.dataset.attach)));
   $("#journalPlans").querySelectorAll("[data-taken]").forEach((s) => s.addEventListener("change", async () => {
@@ -184,7 +217,7 @@ function toLocalInput(s) {
 }
 
 // The reading instructions are kept in the browser, so a sleeping server doesn't hold up the AI.
-const SPEC_KEY = "qs_extract_spec";
+const SPEC_KEY = "qs_extract_spec_v3";  // bump when the schema changes, so old saved copies are ignored
 let extractSpec = null;
 async function getExtractSpec() {
   if (extractSpec) return extractSpec;
@@ -227,7 +260,7 @@ async function extractInBrowser(dataUrl) {
     try {
       r = await fetch(`${ollamaBase()}/api/chat`, { method: "POST", headers: { "Content-Type": "application/json" },
         // the schema goes in `format` (Ollama keeps the answer to it), so the prompt stays short
-        body: JSON.stringify({ model: state.ollamaModel, stream: false, format: spec.schema, keep_alive: "30m", options: { temperature: 0 },
+        body: JSON.stringify({ model: state.ollamaModel, stream: false, format: spec.schema, keep_alive: "30m", options: { temperature: 0, num_predict: 900 },  // a full answer is ~300 tokens
           messages: [{ role: "user", content: spec.prompt, images: [b64] }] }) });
     } catch { throw new Error(ollamaReachError()); }
     if (!r.ok) throw new Error(`Ollama error ${r.status}`);
@@ -254,17 +287,11 @@ async function siteFetch(url, opts, tries = 3) {
   }
 }
 
-async function logFromScreenshot(file) {
-  const box = $("#shotLogResult");
-  if (!providerReady()) { box.innerHTML = `<p class="small">Pick an AI first (AI button at the top): Claude with your key, Gemini (free) or Local.</p>`; openAiSettings(); return; }
-  const t0 = Date.now();
-  let note = `Reading the screenshot with ${PROVIDER_LABEL[state.provider]}`;
-  const tick = () => { box.innerHTML = `<p class="small muted">${esc(note)}... ${Math.round((Date.now() - t0) / 1000)}s</p>`; };
-  window.shotProgress = (msg) => { note = msg; tick(); };
-  tick();
-  const timer = setInterval(tick, 1000);
-  fetch("/api/status").catch(() => {});  // wake the server (free plan sleeps) while the AI reads
+// Read a trade, and what's marked on the chart, off a screenshot with the AI picked in AI settings.
+// Errors carry .step (what was being done) for the message.
+async function readScreenshot(file) {
   let step = "prepare the image";
+  fetch("/api/status").catch(() => {});  // wake the server (free plan sleeps) while the AI reads
   try {
     const s = await shrinkImage(file, READ_SIDE);
     let r;
@@ -281,13 +308,38 @@ async function logFromScreenshot(file) {
     }
     const t = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(t.detail || `the site answered ${r.status}`);
-    clearInterval(timer);
+    return t;
+  } catch (e) {
+    e.step = e.step || step;
+    throw e;
+  }
+}
+
+// A seconds counter in a box while the AI reads; returns stop().
+function readProgress(box) {
+  const t0 = Date.now();
+  let note = `Reading the screenshot with ${PROVIDER_LABEL[state.provider]}`;
+  const tick = () => { box.innerHTML = `<p class="small muted">${esc(note)}... ${Math.round((Date.now() - t0) / 1000)}s</p>`; };
+  window.shotProgress = (msg) => { note = msg; tick(); };
+  tick();
+  const timer = setInterval(tick, 1000);
+  return () => { clearInterval(timer); window.shotProgress = null; };
+}
+
+const readError = (e) => `Couldn't ${esc(e.step || "read it")}: ${esc(e instanceof TypeError ? `network error (${e.message})` : e.message)}`;
+
+async function logFromScreenshot(file) {
+  const box = $("#shotLogResult");
+  if (!providerReady()) { box.innerHTML = `<p class="small">Pick an AI first (AI button at the top): Claude with your key, Gemini (free) or Local.</p>`; openAiSettings(); return; }
+  const stop = readProgress(box);
+  try {
+    const t = await readScreenshot(file);
+    stop();
     fillFromExtract(t, file);
   } catch (e) {
-    clearInterval(timer);
+    stop();
     if (/password needed/i.test(e.message)) return;
-    const msg = e instanceof TypeError ? `network error (${e.message})` : e.message;
-    box.innerHTML = `<p class="small down">Couldn't ${esc(step)}: ${esc(msg)}</p>`;
+    box.innerHTML = `<p class="small down">${readError(e)}</p>`;
   }
 }
 
@@ -313,6 +365,9 @@ function fillFromExtract(t, file) {
   const dt = new DataTransfer();
   dt.items.add(file);
   f.shot.files = dt.files;
+  const seen = t.confluences_seen || [];
+  f.querySelectorAll('input[name="conf"]').forEach((c) => { c.checked = seen.includes(c.value); });
+  journal.pendingAnalysis = { confluences_seen: seen, indicators: t.indicators || [], chart_analysis: t.chart_analysis || null };
   const need = { market: "market", direction: "direction", entry_price: "entry", stop_loss: "stop" };
   f.querySelectorAll(".need").forEach((el) => el.classList.remove("need"));
   for (const k of t.missing_required || []) f[need[k]]?.classList.add("need");
@@ -324,10 +379,123 @@ function fillFromExtract(t, file) {
     · TP ${t.take_profit_1 ?? "–"}${t.take_profit_2 ? ` / ${t.take_profit_2}` : ""} · exit ${t.exit_price ?? "–"} (${esc(t.status || "?")})
     ${missing.length ? `<div class="down">Fill in: ${esc(missing.join(", "))} (highlighted below).</div>` : `<div class="up">Everything needed was read. Check it, tick your confluences, then tap Add to journal.</div>`}
     ${(t.warnings || []).map((w) => `<div class="down">${esc(w)}</div>`).join("")}
-    ${(t.not_visible || []).length ? `<div class="muted">Not visible: ${esc(t.not_visible.join(", "))}</div>` : ""}</div>`;
+    ${(t.not_visible || []).length ? `<div class="muted">Not visible: ${esc(t.not_visible.join(", "))}</div>` : ""}
+    ${seen.length ? `<div>Seen on the chart: ${seen.map((c) => `<span class="ctag ai">${esc(c)}</span>`).join(" ")} <span class="muted">(ticked below: untick any that weren't part of your reason)</span></div>` : ""}
+    ${(t.indicators || []).length ? `<div class="muted">Indicators / drawings: ${esc(t.indicators.join(", "))}</div>` : ""}
+    ${t.chart_analysis ? `<div class="muted">Chart: ${esc(t.chart_analysis)}</div>` : ""}</div>`;
   f.scrollIntoView({ behavior: "smooth", block: "start" });
   const auto = (() => { try { return localStorage.getItem("qs_shotauto") === "1"; } catch { return false; } })();
   if (auto && !missing.length && !(t.warnings || []).length) f.requestSubmit();
+}
+
+// ---------- one trade in detail: chart, your screenshot + confluences, what the system saw, why it ended so ----------
+async function showDetail(pid) {
+  const box = $("#journalDetail");
+  box.hidden = false;
+  box.innerHTML = `<p class="muted">Loading the trade and its chart...</p>`;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+  try {
+    const r = await jfetch(`/api/journal/${pid}/detail`);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || `Couldn't load it (${r.status})`);
+    renderDetail(d);
+  } catch (e) {
+    if (/password needed/i.test(e.message)) return;
+    box.innerHTML = `<p>${esc(friendlyErr(e))}</p><button type="button" class="btn small-btn" id="jdClose">Close</button>`;
+    $("#jdClose").addEventListener("click", closeDetail);
+  }
+}
+
+function closeDetail() {
+  const box = $("#journalDetail");
+  journal.detailChart?.remove?.();
+  journal.detailChart = null;
+  box.querySelectorAll("img[data-url]").forEach((i) => URL.revokeObjectURL(i.dataset.url));
+  box.hidden = true;
+  box.innerHTML = "";
+}
+
+const tagList = (xs, cls) => xs.map((x) => `<span class="ctag ${cls}">${esc(x)}</span>`).join(" ");
+
+function renderDetail(d) {
+  const p = d.plan, c = d.context || {}, ch = d.chart || {}, an = c.analysis || null;
+  const box = $("#journalDetail");
+  journal.detailChart?.remove?.();
+  const sys = [];
+  if (c.verdict) sys.push(`<p><b>Verdict then:</b> ${esc(c.verdict)}</p>`);
+  if (c.trend) sys.push(`<p><b>Trend:</b> ${esc(c.trend)}</p>`);
+  if (c.rule) sys.push(`<p><b>Strategy rule:</b> ${esc(c.rule)}</p>`);
+  if (c.entry_note) sys.push(`<p><b>Entry:</b> ${esc(c.entry_note)}</p>`);
+  if (c.pros?.length) sys.push(`<p><b>For it:</b></p><ul class="jlist pro">${c.pros.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
+  if (c.cons?.length) sys.push(`<p><b>Against it:</b></p><ul class="jlist con">${c.cons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
+  if (c.checks?.length) sys.push(`<ul class="jlist">${c.checks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
+  if (c.timeframes?.length) sys.push(`<div class="table-wrap"><table class="jtable"><tr><th>Timeframe</th><th>Bias</th><th>RSI</th><th>Structure</th><th>Indicators said</th></tr>
+    ${c.timeframes.map((t) => `<tr><td>${esc(t.tf)}</td><td>${esc(t.bias || "")}</td><td>${isNum(t.rsi) ? num(t.rsi, 0) : ""}</td><td class="small">${esc(t.structure || "")}</td>
+      <td class="small wrap">${esc((t.reasons || []).join(" · "))}</td></tr>`).join("")}</table></div>`);
+  if (isNum(c.vwap)) sys.push(`<p class="small muted">VWAP then: ${num(c.vwap)}${isNum(c.atr_15m) ? ` · 15m ATR ${num(c.atr_15m)}` : ""}${isNum(c.atr_daily) ? ` · daily ATR ${num(c.atr_daily)}` : ""}</p>`);
+  if (c.truncated) sys.push(`<p class="small muted">Only part of what the system saw was saved for this plan.</p>`);
+  const shots = d.screenshots || [];
+  const yourConf = c.confluences || [];
+  box.innerHTML = `<div class="card-h"><h2>${esc(p.market)} · ${p.direction === "long" ? "▲ Long" : "▼ Short"} · ${esc(p.setup_id)}</h2>
+      <button type="button" class="btn small-btn ghost" id="jdClose">Close</button></div>
+    <p class="jd-result">${outcomeCell(p)} <span class="small muted">· ${p.mine ? "your trade" : "system plan (paper)"} · made ${jTime(p.created_utc)}
+      · entry ${num(p.entry)} · stop ${num(p.stop)} · target ${num(p.tp1)}${isNum(p.tp2) ? ` / ${num(p.tp2)}` : ""}${isNum(p.exit_price) ? ` · exit ${num(p.exit_price)}` : ""}</span></p>
+    ${ch.error ? `<p class="small muted">${esc(ch.error)}</p>` : `<div class="jd-chart" id="jdChart"></div>
+      <p class="small muted">${esc(ch.note || "")} Lines: entry (blue), stop (red), targets (green). EMAs 8 / 21 / 50.</p>`}
+    <h3 class="sub-h">Why it ended this way</h3>
+    <ul class="jlist">${(d.explain || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    ${p.mine || shots.length || yourConf.length || an ? `<h3 class="sub-h">Your screenshot and confluences</h3>
+      <div class="jd-shots">${shots.map((sh) => `<figure class="jshot" data-sid="${sh.id}"><div class="jshot-img muted small">Loading screenshot...</div>
+        <figcaption class="jshot-tags">${tagList(yourConf, "you")} ${tagList((an?.confluences_seen || []).filter((x) => !yourConf.includes(x)), "ai")}</figcaption></figure>`).join("")
+        || `<p class="small muted">No screenshot on this trade. <button type="button" class="linkish" id="jdAttach">Add one</button></p>`}</div>
+      <p><b>You ticked:</b> ${yourConf.length ? tagList(yourConf, "you") : `<span class="muted">nothing</span>`}</p>
+      ${an ? `<p><b>Seen on the chart by the AI:</b> ${an.confluences_seen?.length ? tagList(an.confluences_seen, "ai") : `<span class="muted">none of the checklist</span>`}</p>
+        ${an.indicators?.length ? `<p class="small"><b>Indicators / drawings:</b> ${esc(an.indicators.join(", "))}</p>` : ""}
+        ${an.chart_analysis ? `<p class="small"><b>Chart read:</b> ${esc(an.chart_analysis)}</p>` : ""}` : ""}
+      ${shots.length ? `<button type="button" class="btn small-btn" id="jdAnalyse">${an ? "Analyse the screenshot again" : "Analyse the screenshot"}</button>
+        <span class="small muted">The AI lists the confluences and indicators drawn on it.</span><div id="jdAnalyseOut"></div>` : ""}` : ""}
+    ${sys.length ? `<h3 class="sub-h">What the system saw when it made the plan</h3>${sys.join("")}` : ""}
+    ${p.notes ? `<p class="small"><b>Notes:</b> ${esc(p.notes)}</p>` : ""}
+    <p class="small muted">Explanations come from the recorded levels and the bars it was settled on. One trade can't show whether a setup works: judge it over 30+ trades.</p>`;
+  $("#jdClose").addEventListener("click", closeDetail);
+  $("#jdAttach")?.addEventListener("click", () => attachShot(p.id));
+  $("#jdAnalyse")?.addEventListener("click", () => analyseShot(p.id, shots[0].id));
+  if (!ch.error && ch.bars?.length) {
+    const levels = (ch.lines || []).map((l) => l.price).filter(isNum);
+    journal.detailChart = candleChart($("#jdChart"), ch.bars, { intraday: ch.intraday, visible: ch.bars.length + 2, fit: levels,
+      lines: (ch.lines || []).map((l) => ({ price: l.price, color: l.color, title: l.title, style: 0 })) });
+    journal.detailChart?._candles?.setMarkers(ch.markers || []);
+  }
+  box.querySelectorAll(".jshot").forEach(async (fig) => {
+    try {
+      const r = await jfetch(`/api/journal/screenshot/${fig.dataset.sid}`);
+      if (!r.ok) throw new Error();
+      const url = URL.createObjectURL(await r.blob());
+      fig.querySelector(".jshot-img").outerHTML = `<img src="${url}" data-url="${url}" alt="Your trade screenshot" class="jshot-img">`;
+      fig.querySelector("img").addEventListener("click", () => showShot(fig.dataset.sid));
+    } catch { fig.querySelector(".jshot-img").textContent = "Couldn't load the screenshot."; }
+  });
+}
+
+async function analyseShot(pid, sid) {
+  const out = $("#jdAnalyseOut");
+  if (!providerReady()) { out.innerHTML = `<p class="small">Pick an AI first (AI button at the top).</p>`; openAiSettings(); return; }
+  const stop = readProgress(out);
+  try {
+    const r = await jfetch(`/api/journal/screenshot/${sid}`);
+    if (!r.ok) throw Object.assign(new Error("couldn't load the screenshot"), { step: "load the screenshot" });
+    const blob = await r.blob();
+    const t = await readScreenshot(new File([blob], "shot.jpg", { type: blob.type || "image/jpeg" }));
+    const s2 = await jfetch(`/api/journal/${pid}/analysis`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ analysis: { confluences_seen: t.confluences_seen, indicators: t.indicators, chart_analysis: t.chart_analysis } }) });
+    if (!s2.ok) throw Object.assign(new Error((await s2.json().catch(() => ({}))).detail || "couldn't save it"), { step: "save the analysis" });
+    stop();
+    showDetail(pid);
+  } catch (e) {
+    stop();
+    if (/password needed/i.test(e.message)) return;
+    out.innerHTML = `<p class="small down">${readError(e)}</p>`;
+  }
 }
 
 async function submitJournalForm(e) {
@@ -340,6 +508,7 @@ async function submitJournalForm(e) {
   delete body.conf;
   delete body.conf_other;
   delete body.shot;
+  if (journal.pendingAnalysis) body.analysis = journal.pendingAnalysis;
   const file = fd.get("shot");
   if (file && file.size) {
     try {
@@ -351,6 +520,7 @@ async function submitJournalForm(e) {
   const b = await r.json().catch(() => ({}));
   if (!r.ok) { toast(b.detail || "Couldn't add it"); return; }
   toast("Added to the journal");
+  journal.pendingAnalysis = null;
   e.target.reset();
   $("#shotLogResult").innerHTML = "";
   loadJournal(true);
@@ -376,4 +546,5 @@ function initJournal() {
   try { $("#shotLogAuto").checked = localStorage.getItem("qs_shotauto") === "1"; } catch { /* private mode */ }
   $("#shotLogAuto").addEventListener("change", (e) => { try { localStorage.setItem("qs_shotauto", e.target.checked ? "1" : "0"); } catch { /* private mode */ } });
   $("#journalForm").addEventListener("input", (e) => e.target.classList?.remove("need"));
+  document.querySelectorAll("#journalView [data-jtab]").forEach((b) => b.addEventListener("click", () => setJTab(b.dataset.jtab)));
 }

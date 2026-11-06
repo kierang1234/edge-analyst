@@ -14,6 +14,13 @@ import anthropic
 
 from quantscreen.instruments import resolve, screen_text_parts
 
+# The journal's confluence checklist (same values as the form's checkboxes)
+CONFLUENCES = ["VWAP", "Prior-day high/low", "Opening range", "Higher-timeframe trend", "Order block / FVG",
+               "Liquidity sweep", "Volume / RVOL", "Key level", "News / catalyst"]
+# Fields that can be listed as not visible. A fixed list with a cap stops small local models repeating names
+# until they run out of room (seen: 2,400 tokens of "profit_loss", "currency", ... and no closing bracket).
+READABLE = ["platform", "instrument", "direction", "quantity", "entry_price", "stop_loss", "take_profit_1", "take_profit_2",
+            "exit_price", "status", "opened_at", "closed_at", "profit_loss", "currency", "timeframe"]
 NUM = {"type": ["number", "null"]}
 STR = {"type": ["string", "null"]}
 SCHEMA = {
@@ -34,14 +41,30 @@ SCHEMA = {
         "profit_loss": NUM,
         "currency": STR,
         "timeframe": {**STR, "description": "Chart timeframe if visible: 1m, 5m, 15m, 1h, 4h, 1D..."},
-        "not_visible": {"type": "array", "items": {"type": "string"}, "description": "Fields you could not read"},
+        "confluences_seen": {"type": "array", "items": {"type": "string", "enum": CONFLUENCES}, "maxItems": len(CONFLUENCES),
+                             "description": "Checklist items visibly marked or drawn on the chart (lines, zones, labels, indicators)"},
+        "indicators": {"type": "array", "items": {"type": "string"}, "maxItems": 8,
+                       "description": "Indicators and drawings visible, e.g. 'VWAP', '9 EMA', 'Stoch RSI', 'FVG box', 'PDH line'"},
+        "chart_analysis": {**STR, "description": "2-3 sentences: what is marked on the chart and how the entry relates to it"},
+        "not_visible": {"type": "array", "items": {"type": "string", "enum": READABLE}, "maxItems": len(READABLE),
+                        "description": "Fields you could not read (each once)"},
         "notes": {**STR, "description": "Anything ambiguous, e.g. two possible entry prices"},
     },
     "required": ["platform", "instrument", "direction", "quantity", "entry_price", "stop_loss", "take_profit_1",
                  "take_profit_2", "exit_price", "status", "opened_at", "closed_at", "profit_loss", "currency",
-                 "timeframe", "not_visible", "notes"],
+                 "timeframe", "confluences_seen", "indicators", "chart_analysis", "not_visible", "notes"],
     "additionalProperties": False,
 }
+def _without(schema, keys=("maxItems",)):
+    """A copy of the schema without the given keywords (Claude's structured output gets no list caps)."""
+    if isinstance(schema, dict):
+        return {k: _without(v, keys) for k, v in schema.items() if k not in keys}
+    if isinstance(schema, list):
+        return [_without(v, keys) for v in schema]
+    return schema
+
+
+CLAUDE_SCHEMA = _without(SCHEMA)
 PROMPT = """This is a screenshot of a trade from a trading platform (Trading 212, FX Replay, TradingView or similar).
 Read the trade's details exactly as they appear and fill in the fields.
 
@@ -50,7 +73,11 @@ Read the trade's details exactly as they appear and fill in the fields.
 - direction: long for buy, short for sell. A long position has its stop below the entry; a short has it above.
 - If a field is not visible, set it to null and list its name in not_visible. Do not guess or calculate missing prices.
 - status: closed if an exit/close price or realised result is shown, open if it's a live position.
-- Use notes for anything uncertain."""
+- Use notes for anything uncertain.
+- confluences_seen: only checklist items you can actually see marked or drawn on the chart (a VWAP line, a prior-day
+  high/low line, an opening-range box, an order block or FVG zone, a swept high/low, volume bars, a labelled level).
+  Don't infer ones that aren't drawn. indicators: what's visible. chart_analysis: describe what's marked and where the
+  entry sits relative to it, in plain words; no opinion on whether it was a good trade."""
 
 
 def extract_with_claude(image: bytes, mime: str, api_key: str | None, model: str) -> dict:
@@ -58,7 +85,7 @@ def extract_with_claude(image: bytes, mime: str, api_key: str | None, model: str
     msg = client.beta.messages.create(
         model=model, max_tokens=4000,
         # copying numbers needs little reasoning, so low effort answers faster
-        output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": CLAUDE_SCHEMA}},
         betas=["server-side-fallback-2026-07-01"], fallbacks="default",
         messages=[{"role": "user", "content": [
             {"type": "image", "source": {"type": "base64", "media_type": mime, "data": base64.b64encode(image).decode()}},
@@ -92,6 +119,15 @@ def market_for(instrument: str | None) -> str | None:
         return t or None
 
 
+def analysis_part(d: dict) -> dict:
+    """The chart-reading part of an answer, cleaned: known confluences only, short strings."""
+    seen = [c for c in (d.get("confluences_seen") or []) if c in CONFLUENCES]
+    ind = [str(x)[:40] for x in (d.get("indicators") or []) if str(x).strip()][:12]
+    text = (d.get("chart_analysis") or "")
+    return {"confluences_seen": list(dict.fromkeys(seen)), "indicators": ind,
+            "chart_analysis": str(text)[:800] if text else None}
+
+
 def normalise(d: dict) -> dict:
     """Clean the model's answer: numbers, direction sanity, market symbol, and what's still missing."""
     out = {k: d.get(k) for k in SCHEMA["properties"]}
@@ -105,6 +141,8 @@ def normalise(d: dict) -> dict:
     if e and s and out["direction"] and ((s >= e) if out["direction"] == "long" else (s <= e)):
         warn.append("The stop is on the wrong side of the entry for this direction: check both")
     need = [k for k in ("market", "direction", "entry_price", "stop_loss") if not out.get(k)]
+    out.update(analysis_part(d))
+    out["not_visible"] = list(dict.fromkeys(x for x in (d.get("not_visible") or []) if x in READABLE))
     out["missing_required"] = need
     out["warnings"] = warn
     return out

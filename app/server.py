@@ -289,21 +289,69 @@ def _image(data_url: str) -> tuple:
 def journal_view(request: Request, settle: int = 0, limit: int = 300):
     from quantscreen.journal.settle import settle_open
     from quantscreen.journal.stats import report, trade_report
+    from quantscreen.journal.explain import is_mine, outcome
     j = _journal(request)
     settled = settle_open(j) if settle else None
     plans = j.plans(limit=100000)
+    mine = [p for p in plans if is_mine(p)]
+    system = [p for p in plans if not is_mine(p)]
     out_plans = [{k: v for k, v in p.items() if k != "snapshot"} for p in plans[:limit]]
     shots = j.screenshots_for([p["id"] for p in out_plans])
     for p in out_plans:
         p["screenshots"] = shots.get(int(p["id"]), [])
-    return {"report": report(plans), "trades_report": trade_report(j.trades(100000)), "plans": out_plans,
+        p["mine"] = is_mine(p)
+        p["outcome"] = outcome(p)
+    return {"report_mine": report(mine, by=("setup_id", "settle_tf", "session")), "report": report(system),
+            "trades_report": trade_report(j.trades(100000)), "plans": out_plans,
             "trades": j.trades(limit), "settled_now": settled, "storage": {**j.storage_used(), "where": j.describe()}}
+
+
+@app.get("/api/journal/{pid}/detail")
+def journal_detail(request: Request, pid: int):
+    """One plan: what was known when it was made, a chart of what price did, and why it ended as it did."""
+    from quantscreen.journal.chart import plan_chart
+    from quantscreen.journal.explain import context, explain, is_mine, outcome
+    j = _journal(request)
+    p = j.get(pid)
+    if not p:
+        raise HTTPException(404, "No such plan")
+    try:
+        chart = plan_chart(p)
+    except Exception as e:  # a feed that won't load: show the rest without the chart
+        chart = {"error": f"Couldn't load the price chart ({type(e).__name__})."}
+    plan = {k: v for k, v in p.items() if k != "snapshot"}
+    plan.update(mine=is_mine(p), outcome=outcome(p))
+    return {"plan": plan, "context": context(p), "explain": explain(p, chart.get("path")), "chart": chart,
+            "screenshots": j.screenshots_for([pid]).get(pid, [])}
+
+
+@app.post("/api/journal/{pid}/analysis")
+async def journal_analysis(request: Request, pid: int):
+    """Save what the AI read off a trade's screenshot (confluences it saw, indicators, a short read of the chart)."""
+    import json as _json
+    from app.trade_extract import analysis_part
+    j = _journal(request)
+    p = j.get(pid)
+    if not p:
+        raise HTTPException(404, "No such plan")
+    b = await request.json()
+    a = analysis_part(b.get("analysis") or {})
+    try:
+        snap = _json.loads(p["snapshot"]) if p.get("snapshot") else {}
+    except ValueError:
+        snap = {}
+    if not isinstance(snap, dict):
+        snap = {}
+    snap["analysis"] = a
+    j.update_plan(pid, snapshot=_json.dumps(snap, separators=(",", ":"))[:4000])
+    return {"ok": True, "analysis": a}
 
 
 @app.post("/api/journal/plan")
 async def journal_add(request: Request):
     """Hand entry: a plan (settled automatically) or, with exit price, a finished trade."""
     import time as _t
+    from quantscreen.journal.explain import feed_and_shift
     from quantscreen.journal.log import log_plan
     from quantscreen.journal.settle import session_name
     j = _journal(request)
@@ -319,12 +367,17 @@ async def journal_add(request: Request):
             note = (note + " | target not recorded (1R placeholder)").strip(" |")
         created = int(pd_ts(b["created"]).timestamp()) if b.get("created") else int(_t.time())
         tf = b.get("timeframe") or "15m"
+        feed, shift = (b["price_feed"], float(b.get("price_shift") or 0)) if b.get("price_feed") else feed_and_shift(str(b["market"]).upper())
         pid = log_plan(j, source="manual", setup_id=(b.get("setup_id") or "manual").strip()[:60], market=str(b["market"]).upper()[:20],
                        direction=direction, entry_type=b.get("entry_type") or "market", entry=entry, stop=stop, tp1=tp1, tp2=f("tp2"),
                        settle_tf="1d" if tf in ("1d", "1w") else "15m", max_hold_bars=int(b.get("max_hold_bars") or 16),
                        timeframe=tf, horizon=b.get("horizon") or "manual", taken=1 if b.get("taken") else 0,
                        off_system=1 if b.get("off_system") else 0, notes=note, created_utc=created,
-                       price_feed=(b.get("price_feed") or b["market"]).upper())
+                       price_feed=feed, price_shift=shift)
+        if pid is not None and isinstance(b.get("analysis"), dict):  # what the AI read off the screenshot, kept with the trade
+            import json as _json
+            from app.trade_extract import analysis_part
+            j.update_plan(pid, snapshot=_json.dumps({"analysis": analysis_part(b["analysis"])}, separators=(",", ":"))[:4000])
         conf = b.get("confluences") or []
         conf = [str(x).strip().replace(",", " ")[:40] for x in (conf if isinstance(conf, list) else [conf]) if str(x).strip()]
     except (KeyError, ValueError, TypeError) as e:
@@ -361,8 +414,8 @@ def pd_ts(x):
 @app.get("/api/journal/extract-spec")
 def journal_extract_spec():
     """The instructions and JSON schema, so Gemini / local models in the browser read screenshots the same way."""
-    from .trade_extract import PROMPT, SCHEMA
-    return {"prompt": PROMPT, "schema": SCHEMA}
+    from .trade_extract import CONFLUENCES, PROMPT, SCHEMA
+    return {"prompt": PROMPT, "schema": SCHEMA, "confluences": CONFLUENCES}
 
 
 @app.post("/api/journal/extract")

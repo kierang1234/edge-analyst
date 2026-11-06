@@ -429,3 +429,26 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .shot-log { margin: 6px 0 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .shot-read { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); line-height: 1.6; }
 .jform .need { outline: 2px solid var(--bear); }
+
+/* Journal: tabs, trade detail */
+.jtabs { display: flex; gap: 6px; margin: 4px 0 10px; }
+.jtab { font: inherit; font-weight: 600; font-size: 14px; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.jtab.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.jdetail .jd-chart { height: 360px; margin: 8px 0 4px; }
+.jd-result { margin: 4px 0 8px; }
+.jlist { margin: 4px 0 10px; padding-left: 20px; }
+.jlist li { margin: 3px 0; }
+.jlist.pro li::marker { content: "✓  "; color: var(--bull); }
+.jlist.con li::marker { content: "✗  "; color: var(--bear); }
+.ctag { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; margin: 2px 0; }
+.ctag.you { background: var(--bull-bg); color: var(--bull); }
+.ctag.ai { background: var(--neutral-bg); color: var(--neutral); }
+.jd-shots { display: grid; gap: 10px; }
+.jshot { position: relative; margin: 0; }
+.jshot img.jshot-img { width: 100%; max-height: 640px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); cursor: zoom-in; background: var(--surface-2); display: block; }
+.jshot-tags { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
+.jshot-tags .ctag { box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.jtable td.wrap { white-space: normal; min-width: 220px; }
+@media (max-width: 600px) { .jdetail .jd-chart { height: 280px; } }
+.jshot-tags .ctag.you { background: var(--bull); color: #fff; }
+.jshot-tags .ctag.ai { background: var(--neutral); color: #fff; }

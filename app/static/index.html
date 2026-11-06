@@ -275,18 +275,28 @@
     <div class="card">
       <div class="card-h"><h2>Journal</h2><span><button type="button" class="btn small-btn" id="journalSettle">Settle now</button>
         <button type="button" class="btn small-btn ghost" id="journalClose">Close</button></span></div>
-      <p class="small muted">Every plan the scan and dashboards make is recorded here, taken or not, then settled from later bars:
-        did it trigger, hit the stop or target, and the R it made after costs. A bar touching both the stop and target counts as stopped.
-        Mark the ones you actually took. Saved on this computer only (data/journal.db).</p>
-      <div id="journalStats"></div>
+      <div class="jtabs" role="tablist">
+        <button type="button" class="jtab on" data-jtab="mine" role="tab" aria-selected="true">Your trades</button>
+        <button type="button" class="jtab" data-jtab="system" role="tab" aria-selected="false">System plans</button>
+      </div>
+      <p class="small muted" data-jpane="mine">Trades you logged (by hand, from a screenshot or imported), plus any system plan you marked
+        "Took it". Tap a trade to see its chart, your screenshot and confluences, and why it won or lost.</p>
+      <p class="small muted" data-jpane="system" hidden>Every plan the scan and trade dashboards make on the Mac is recorded automatically,
+        taken or not, then settled from later bars: did it trigger, hit the stop or target, and the R after costs (a bar touching both
+        counts as stopped). These are the system's paper results, not your trades. Mark one "Took it" to move it to Your trades.</p>
+      <div id="journalStatsMine" data-jpane="mine"></div>
+      <div id="journalStats" data-jpane="system" hidden></div>
     </div>
-    <div class="card"><h2>By group</h2><div id="journalGroups"></div></div>
-    <div class="card"><div class="card-h"><h2>Plans</h2>
+    <div id="journalDetail" class="card jdetail" hidden></div>
+    <div class="card" data-jpane="mine"><h2>Your trades</h2><div class="table-wrap"><table class="jtable" id="journalMine"></table></div></div>
+    <div class="card" data-jpane="mine"><h2>By confluence and setup</h2><div id="journalGroupsMine"></div></div>
+    <div class="card" data-jpane="system" hidden><h2>By group</h2><div id="journalGroups"></div></div>
+    <div class="card" data-jpane="system" hidden><div class="card-h"><h2>System plans</h2>
         <select id="journalFilter" aria-label="Filter plans"><option value="all">All</option><option value="open">Open</option>
-          <option value="triggered">Triggered</option><option value="not_triggered">Not triggered</option><option value="taken">Taken</option></select></div>
+          <option value="triggered">Triggered</option><option value="not_triggered">Not triggered</option></select></div>
       <div class="table-wrap"><table class="jtable" id="journalPlans"></table></div></div>
-    <div class="card"><h2>Your real trades</h2><div id="journalTrades"></div></div>
-    <div class="card">
+    <div class="card" data-jpane="mine"><h2>Imported trades</h2><div id="journalTrades"></div></div>
+    <div class="card" data-jpane="mine">
       <h2>Add a trade</h2>
       <div class="shot-log">
         <label class="btn primary">📸 Log a trade from a screenshot<input type="file" id="shotLogFile" accept="image/*" hidden></label>

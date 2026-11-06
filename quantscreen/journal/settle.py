@@ -121,10 +121,14 @@ def settle_open(j: Journal, fetch=_bars) -> dict:
     cache: dict = {}
     done = still = failed = 0
     for p in open_:
-        key = (p["price_feed"], p["settle_tf"])
+        feed = p["price_feed"]
+        if p.get("source") in ("manual", "import") and not p.get("price_shift"):
+            from .explain import feed_for
+            feed = feed_for(feed)  # older hand entries stored the market name ("US100"), which has no bars
+        key = (feed, p["settle_tf"])
         try:
             if key not in cache:
-                cache[key] = fetch(p["price_feed"], p["settle_tf"], 0.0)
+                cache[key] = fetch(feed, p["settle_tf"], 0.0)
             res = settle_plan(p, cache[key] + (p["price_shift"] or 0.0))
         except Exception:
             failed += 1
