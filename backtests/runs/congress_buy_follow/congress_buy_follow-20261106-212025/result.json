@@ -1,0 +1,118 @@
+{
+ "setup": "congress_buy_follow",
+ "timeframe": "1d",
+ "hypothesis": "After a House member's periodic transaction report discloses a purchase of at least $15,001 (shares or options) in a Nasdaq-100 stock, the stock rises over the next 20 trading days.",
+ "config_hash": "fea99e2330ac",
+ "symbols": 29,
+ "holdout_start": "2018-07-18 00:00:00+00:00",
+ "data_from": "1972-06-01 00:00:00+00:00",
+ "data_to": "2018-07-17 00:00:00+00:00",
+ "trades": 50,
+ "gross": {
+  "n": 50,
+  "win_rate": 66.0,
+  "avg_win": 1.217,
+  "avg_loss": -0.804,
+  "expectancy": 0.53,
+  "total_r": 26.48,
+  "profit_factor": 2.94,
+  "max_drawdown": 3.54,
+  "longest_losing_streak": 6,
+  "enough": true
+ },
+ "net_shares": {
+  "n": 50,
+  "win_rate": 66.0,
+  "avg_win": 1.2,
+  "avg_loss": -0.823,
+  "expectancy": 0.512,
+  "total_r": 25.59,
+  "profit_factor": 2.83,
+  "max_drawdown": 3.68,
+  "longest_losing_streak": 6,
+  "enough": true
+ },
+ "by_market": [
+  {
+   "market": "stocks (pooled)",
+   "trades": 50,
+   "gross": {
+    "n": 50,
+    "win_rate": 66.0,
+    "avg_win": 1.217,
+    "avg_loss": -0.804,
+    "expectancy": 0.53,
+    "total_r": 26.48,
+    "profit_factor": 2.94,
+    "max_drawdown": 3.54,
+    "longest_losing_streak": 6,
+    "enough": true
+   },
+   "net_shares": {
+    "n": 50,
+    "win_rate": 66.0,
+    "avg_win": 1.2,
+    "avg_loss": -0.823,
+    "expectancy": 0.512,
+    "total_r": 25.59,
+    "profit_factor": 2.83,
+    "max_drawdown": 3.68,
+    "longest_losing_streak": 6,
+    "enough": true
+   }
+  }
+ ],
+ "by_side": [
+  {
+   "side": "long",
+   "trades": 50,
+   "net_shares": {
+    "n": 50,
+    "win_rate": 66.0,
+    "avg_win": 1.2,
+    "avg_loss": -0.823,
+    "expectancy": 0.512,
+    "total_r": 25.59,
+    "profit_factor": 2.83,
+    "max_drawdown": 3.68,
+    "longest_losing_streak": 6,
+    "enough": true
+   }
+  }
+ ],
+ "exit_reasons": {
+  "tp1+time": 25,
+  "stop": 17,
+  "tp2": 5,
+  "time": 3
+ },
+ "expectancy": {
+  "gross": 0.53,
+  "shares": 0.512,
+  "cfd": null
+ },
+ "events": {
+  "stored": 72,
+  "in_development": 69,
+  "first": "2014-01-16",
+  "last": "2018-06-04"
+ },
+ "random": {
+  "reps": 200,
+  "gross_mean": 0.27579027123439454,
+  "gross_p5_p95": [
+   0.040505661628842435,
+   0.5118402277143745
+  ],
+  "net_shares_mean": 0.2576004020039421,
+  "pctl_net_shares": 96.0
+ },
+ "buy_hold": {
+  "qqq_total_pct": null,
+  "median_total_pct": 195.2824578348638,
+  "median_avg_hold_pct": 2.0537403120596793,
+  "hold_bars": 20
+ },
+ "run_id": "congress_buy_follow-20261106-212025",
+ "run_at": "2026-11-06 21:20:25"
+}

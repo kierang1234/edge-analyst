@@ -1,0 +1,13 @@
+setup,timeframe,market,trades,gross_win_rate,gross_expectancy,gross_avg_win,gross_avg_loss,gross_profit_factor,gross_max_drawdown,gross_longest_losing_streak,net_shares_win_rate,net_shares_expectancy,net_shares_avg_win,net_shares_avg_loss,net_shares_profit_factor,net_shares_max_drawdown,net_shares_longest_losing_streak
+congress_buy_follow,1d,AAPL,2,100.0,1.196,1.196,,,0.0,0,100.0,1.181,1.181,,,0.0,0
+congress_buy_follow,1d,AMAT,2,100.0,1.439,1.439,,,0.0,0,100.0,1.429,1.429,,,0.0,0
+congress_buy_follow,1d,AMZN,6,66.7,0.301,0.951,-1.0,1.9,1.0,1,66.7,0.284,0.936,-1.02,1.84,1.05,1
+congress_buy_follow,1d,COST,3,33.3,-0.104,1.652,-0.981,0.84,1.96,2,33.3,-0.121,1.637,-1.0,0.82,2.0,2
+congress_buy_follow,1d,CSCO,2,50.0,1.0,2.0,0.0,,0.0,1,50.0,0.983,1.983,-0.018,110.92,0.02,1
+congress_buy_follow,1d,INTC,7,85.7,0.67,0.949,-1.0,5.69,1.0,1,85.7,0.653,0.933,-1.022,5.47,1.02,1
+congress_buy_follow,1d,META,3,33.3,-0.257,1.229,-1.0,0.61,2.0,2,33.3,-0.274,1.21,-1.016,0.6,2.03,2
+congress_buy_follow,1d,MSFT,12,75.0,0.657,1.098,-0.667,4.94,2.0,2,75.0,0.639,1.081,-0.685,4.74,2.04,2
+congress_buy_follow,1d,NFLX,1,0.0,-1.0,,-1.0,0.0,1.0,1,0.0,-1.011,,-1.011,0.0,1.01,1
+congress_buy_follow,1d,PEP,6,50.0,0.574,1.716,-0.568,3.02,1.71,3,50.0,0.549,1.691,-0.593,2.85,1.78,3
+congress_buy_follow,1d,QCOM,2,50.0,-0.021,0.958,-1.0,0.96,1.0,1,50.0,-0.045,0.925,-1.015,0.91,1.02,1
+congress_buy_follow,1d,TXN,4,75.0,0.879,1.505,-1.0,4.52,1.0,1,75.0,0.862,1.491,-1.023,4.37,1.02,1

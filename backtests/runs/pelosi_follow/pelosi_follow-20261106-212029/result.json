@@ -1,0 +1,19 @@
+{
+ "setup": "pelosi_follow",
+ "timeframe": "1d",
+ "hypothesis": "After Nancy Pelosi's periodic transaction report discloses a purchase (shares or options) in a Nasdaq-100 stock, the stock rises over the next 20 trading days.",
+ "config_hash": "be39e2cd1d96",
+ "symbols": 29,
+ "holdout_start": "2018-07-18 00:00:00+00:00",
+ "data_from": "1972-06-01 00:00:00+00:00",
+ "data_to": "2018-07-17 00:00:00+00:00",
+ "trades": 0,
+ "events": {
+  "stored": 0,
+  "in_development": 0,
+  "first": null,
+  "last": null
+ },
+ "run_id": "pelosi_follow-20261106-212029",
+ "run_at": "2026-11-06 21:20:29"
+}

@@ -1,0 +1,2 @@
+setup,timeframe,market,trades,gross_win_rate,gross_expectancy,gross_avg_win,gross_avg_loss,gross_profit_factor,gross_max_drawdown,gross_longest_losing_streak,net_shares_win_rate,net_shares_expectancy,net_shares_avg_win,net_shares_avg_loss,net_shares_profit_factor,net_shares_max_drawdown,net_shares_longest_losing_streak
+pelosi_follow,1d,AAPL,5,60.0,0.648,1.772,-1.039,2.56,1.08,1,60.0,0.63,1.753,-1.054,2.5,1.09,1

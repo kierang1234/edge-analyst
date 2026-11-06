@@ -1,0 +1,118 @@
+{
+ "setup": "gov_contract_follow",
+ "timeframe": "1d",
+ "hypothesis": "After a federal contract obligation of at least $10M to a Nasdaq-100 company becomes public (USAspending action date + 90 days for Defense, + 5 days otherwise), the stock rises over the next 20 trading days.",
+ "config_hash": "69518cbfb882",
+ "symbols": 29,
+ "holdout_start": "2018-07-18 00:00:00+00:00",
+ "data_from": "1972-06-01 00:00:00+00:00",
+ "data_to": "2018-07-17 00:00:00+00:00",
+ "trades": 17,
+ "gross": {
+  "n": 17,
+  "win_rate": 47.1,
+  "avg_win": 1.051,
+  "avg_loss": -0.97,
+  "expectancy": -0.019,
+  "total_r": -0.31,
+  "profit_factor": 0.96,
+  "max_drawdown": 5.75,
+  "longest_losing_streak": 5,
+  "enough": false
+ },
+ "net_shares": {
+  "n": 17,
+  "win_rate": 47.1,
+  "avg_win": 1.034,
+  "avg_loss": -0.987,
+  "expectancy": -0.036,
+  "total_r": -0.61,
+  "profit_factor": 0.93,
+  "max_drawdown": 5.86,
+  "longest_losing_streak": 5,
+  "enough": false
+ },
+ "by_market": [
+  {
+   "market": "stocks (pooled)",
+   "trades": 17,
+   "gross": {
+    "n": 17,
+    "win_rate": 47.1,
+    "avg_win": 1.051,
+    "avg_loss": -0.97,
+    "expectancy": -0.019,
+    "total_r": -0.31,
+    "profit_factor": 0.96,
+    "max_drawdown": 5.75,
+    "longest_losing_streak": 5,
+    "enough": false
+   },
+   "net_shares": {
+    "n": 17,
+    "win_rate": 47.1,
+    "avg_win": 1.034,
+    "avg_loss": -0.987,
+    "expectancy": -0.036,
+    "total_r": -0.61,
+    "profit_factor": 0.93,
+    "max_drawdown": 5.86,
+    "longest_losing_streak": 5,
+    "enough": false
+   }
+  }
+ ],
+ "by_side": [
+  {
+   "side": "long",
+   "trades": 17,
+   "net_shares": {
+    "n": 17,
+    "win_rate": 47.1,
+    "avg_win": 1.034,
+    "avg_loss": -0.987,
+    "expectancy": -0.036,
+    "total_r": -0.61,
+    "profit_factor": 0.93,
+    "max_drawdown": 5.86,
+    "longest_losing_streak": 5,
+    "enough": false
+   }
+  }
+ ],
+ "exit_reasons": {
+  "stop": 8,
+  "tp1+time": 6,
+  "time": 2,
+  "tp2": 1
+ },
+ "expectancy": {
+  "gross": -0.019,
+  "shares": -0.036,
+  "cfd": null
+ },
+ "events": {
+  "stored": 98,
+  "in_development": 22,
+  "first": "2009-01-28",
+  "last": "2017-12-28"
+ },
+ "random": {
+  "reps": 200,
+  "gross_mean": 0.26272991994397477,
+  "gross_p5_p95": [
+   -0.21394520646991172,
+   0.7345182586047345
+  ],
+  "net_shares_mean": 0.24641116355534431,
+  "pctl_net_shares": 18.5
+ },
+ "buy_hold": {
+  "qqq_total_pct": null,
+  "median_total_pct": 743.5000419616699,
+  "median_avg_hold_pct": 1.7728626723702543,
+  "hold_bars": 17
+ },
+ "run_id": "gov_contract_follow-20261106-213337",
+ "run_at": "2026-11-06 21:33:37"
+}

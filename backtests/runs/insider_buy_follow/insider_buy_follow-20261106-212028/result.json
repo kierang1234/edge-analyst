@@ -1,0 +1,118 @@
+{
+ "setup": "insider_buy_follow",
+ "timeframe": "1d",
+ "hypothesis": "After an officer or director files a Form 4 for an open-market purchase of at least $100k in a Nasdaq-100 stock, the stock rises over the next 20 trading days.",
+ "config_hash": "c4b99a0146e3",
+ "symbols": 29,
+ "holdout_start": "2018-07-18 00:00:00+00:00",
+ "data_from": "1972-06-01 00:00:00+00:00",
+ "data_to": "2018-07-17 00:00:00+00:00",
+ "trades": 75,
+ "gross": {
+  "n": 75,
+  "win_rate": 53.3,
+  "avg_win": 1.012,
+  "avg_loss": -0.832,
+  "expectancy": 0.151,
+  "total_r": 11.36,
+  "profit_factor": 1.39,
+  "max_drawdown": 5.82,
+  "longest_losing_streak": 4,
+  "enough": true
+ },
+ "net_shares": {
+  "n": 75,
+  "win_rate": 53.3,
+  "avg_win": 1.002,
+  "avg_loss": -0.843,
+  "expectancy": 0.141,
+  "total_r": 10.57,
+  "profit_factor": 1.36,
+  "max_drawdown": 5.94,
+  "longest_losing_streak": 4,
+  "enough": true
+ },
+ "by_market": [
+  {
+   "market": "stocks (pooled)",
+   "trades": 75,
+   "gross": {
+    "n": 75,
+    "win_rate": 53.3,
+    "avg_win": 1.012,
+    "avg_loss": -0.832,
+    "expectancy": 0.151,
+    "total_r": 11.36,
+    "profit_factor": 1.39,
+    "max_drawdown": 5.82,
+    "longest_losing_streak": 4,
+    "enough": true
+   },
+   "net_shares": {
+    "n": 75,
+    "win_rate": 53.3,
+    "avg_win": 1.002,
+    "avg_loss": -0.843,
+    "expectancy": 0.141,
+    "total_r": 10.57,
+    "profit_factor": 1.36,
+    "max_drawdown": 5.94,
+    "longest_losing_streak": 4,
+    "enough": true
+   }
+  }
+ ],
+ "by_side": [
+  {
+   "side": "long",
+   "trades": 75,
+   "net_shares": {
+    "n": 75,
+    "win_rate": 53.3,
+    "avg_win": 1.002,
+    "avg_loss": -0.843,
+    "expectancy": 0.141,
+    "total_r": 10.57,
+    "profit_factor": 1.36,
+    "max_drawdown": 5.94,
+    "longest_losing_streak": 4,
+    "enough": true
+   }
+  }
+ ],
+ "exit_reasons": {
+  "stop": 28,
+  "tp1+time": 26,
+  "time": 16,
+  "tp2": 5
+ },
+ "expectancy": {
+  "gross": 0.151,
+  "shares": 0.141,
+  "cfd": null
+ },
+ "events": {
+  "stored": 184,
+  "in_development": 85,
+  "first": "2006-02-21",
+  "last": "2018-06-15"
+ },
+ "random": {
+  "reps": 200,
+  "gross_mean": 0.14595151635577977,
+  "gross_p5_p95": [
+   -0.056413026973221515,
+   0.3660017816018271
+  ],
+  "net_shares_mean": 0.13336404156211532,
+  "pctl_net_shares": 50.0
+ },
+ "buy_hold": {
+  "qqq_total_pct": null,
+  "median_total_pct": 429.3340093984347,
+  "median_avg_hold_pct": 1.3781839027449758,
+  "hold_bars": 20
+ },
+ "run_id": "insider_buy_follow-20261106-212028",
+ "run_at": "2026-11-06 21:20:28"
+}

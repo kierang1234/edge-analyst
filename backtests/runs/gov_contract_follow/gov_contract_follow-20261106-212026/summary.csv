@@ -1,0 +1,5 @@
+setup,timeframe,market,trades,gross_win_rate,gross_expectancy,gross_avg_win,gross_avg_loss,gross_profit_factor,gross_max_drawdown,gross_longest_losing_streak,net_shares_win_rate,net_shares_expectancy,net_shares_avg_win,net_shares_avg_loss,net_shares_profit_factor,net_shares_max_drawdown,net_shares_longest_losing_streak
+gov_contract_follow,1d,AMGN,2,0.0,-1.001,,-1.001,0.0,2.0,2,0.0,-1.019,,-1.019,0.0,2.04,2
+gov_contract_follow,1d,CSCO,5,80.0,0.743,1.178,-1.0,4.71,1.0,1,80.0,0.722,1.159,-1.026,4.52,1.03,1
+gov_contract_follow,1d,ISRG,1,0.0,-1.0,,-1.0,0.0,1.0,1,0.0,-1.015,,-1.015,0.0,1.02,1
+gov_contract_follow,1d,MSFT,9,44.4,-0.114,0.925,-0.945,0.78,4.72,5,44.4,-0.13,0.91,-0.961,0.76,4.81,5

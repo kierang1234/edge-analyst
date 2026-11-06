@@ -1,0 +1,117 @@
+{
+ "setup": "pelosi_follow",
+ "timeframe": "1d",
+ "hypothesis": "After Nancy Pelosi's periodic transaction report discloses a purchase (shares or options) in a Nasdaq-100 stock, the stock rises over the next 20 trading days.",
+ "config_hash": "be39e2cd1d96",
+ "symbols": 29,
+ "holdout_start": "2018-07-18 00:00:00+00:00",
+ "data_from": "1972-06-01 00:00:00+00:00",
+ "data_to": "2018-07-17 00:00:00+00:00",
+ "trades": 5,
+ "gross": {
+  "n": 5,
+  "win_rate": 60.0,
+  "avg_win": 1.772,
+  "avg_loss": -1.039,
+  "expectancy": 0.648,
+  "total_r": 3.24,
+  "profit_factor": 2.56,
+  "max_drawdown": 1.08,
+  "longest_losing_streak": 1,
+  "enough": false
+ },
+ "net_shares": {
+  "n": 5,
+  "win_rate": 60.0,
+  "avg_win": 1.753,
+  "avg_loss": -1.054,
+  "expectancy": 0.63,
+  "total_r": 3.15,
+  "profit_factor": 2.5,
+  "max_drawdown": 1.09,
+  "longest_losing_streak": 1,
+  "enough": false
+ },
+ "by_market": [
+  {
+   "market": "stocks (pooled)",
+   "trades": 5,
+   "gross": {
+    "n": 5,
+    "win_rate": 60.0,
+    "avg_win": 1.772,
+    "avg_loss": -1.039,
+    "expectancy": 0.648,
+    "total_r": 3.24,
+    "profit_factor": 2.56,
+    "max_drawdown": 1.08,
+    "longest_losing_streak": 1,
+    "enough": false
+   },
+   "net_shares": {
+    "n": 5,
+    "win_rate": 60.0,
+    "avg_win": 1.753,
+    "avg_loss": -1.054,
+    "expectancy": 0.63,
+    "total_r": 3.15,
+    "profit_factor": 2.5,
+    "max_drawdown": 1.09,
+    "longest_losing_streak": 1,
+    "enough": false
+   }
+  }
+ ],
+ "by_side": [
+  {
+   "side": "long",
+   "trades": 5,
+   "net_shares": {
+    "n": 5,
+    "win_rate": 60.0,
+    "avg_win": 1.753,
+    "avg_loss": -1.054,
+    "expectancy": 0.63,
+    "total_r": 3.15,
+    "profit_factor": 2.5,
+    "max_drawdown": 1.09,
+    "longest_losing_streak": 1,
+    "enough": false
+   }
+  }
+ ],
+ "exit_reasons": {
+  "tp1+time": 2,
+  "stop": 2,
+  "tp2": 1
+ },
+ "expectancy": {
+  "gross": 0.648,
+  "shares": 0.63,
+  "cfd": null
+ },
+ "events": {
+  "stored": 6,
+  "in_development": 5,
+  "first": "2016-02-18",
+  "last": "2018-02-27"
+ },
+ "random": {
+  "reps": 200,
+  "gross_mean": 0.3793856199033067,
+  "gross_p5_p95": [
+   -0.44016993431298446,
+   1.2504685950839527
+  ],
+  "net_shares_mean": 0.3605039527086153,
+  "pctl_net_shares": 73.0
+ },
+ "buy_hold": {
+  "qqq_total_pct": null,
+  "median_total_pct": 86.7717236337096,
+  "median_avg_hold_pct": 1.9237156779746805,
+  "hold_bars": 17
+ },
+ "run_id": "pelosi_follow-20261106-213340",
+ "run_at": "2026-11-06 21:33:40"
+}
