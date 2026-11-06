@@ -46,11 +46,15 @@ function toast(msg, ms = 3500) {
 }
 
 // ---------- init ----------
-// If the access cookie expires, any API call returns 401: send the user to the login screen
+// If the site-wide access cookie expires, API calls return 401: send the user to the login screen.
+// The journal's own password also answers 401: journal.js asks for it on the page, so leave those alone.
 const _fetch = window.fetch.bind(window);
 window.fetch = async (...args) => {
   const r = await _fetch(...args);
-  if (r.status === 401 && String(args[0]).startsWith("/api/")) location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+  const url = String(args[0]);
+  if (r.status === 401 && url.startsWith("/api/") && !url.startsWith("/api/journal")) {
+    location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+  }
   return r;
 };
 
