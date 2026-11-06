@@ -27,6 +27,7 @@ from .validate import trades_for
 
 ROOT = Path(__file__).resolve().parents[2]
 PREREG = ROOT / "validation" / "forward.json"
+PREREG_EVENTS = ROOT / "validation" / "forward_events.json"
 RUNS = ROOT / "backtests" / "runs"
 OUT_MD = ROOT / "FORWARD.md"
 # calendar days of bars loaded before the start, for indicator warm-up only (200-SMA, ATR, 26-week momentum)
@@ -125,7 +126,7 @@ def latest_dev_trades(setup_id: str, cfg_hash: str, runs: Path | None = None) ->
 
 
 # ---------------------------------------------------------------- driver
-def evaluate(h: dict, store, start: pd.Timestamp, prereg: dict, runs: Path | None = None) -> dict:
+def evaluate(h: dict, store, start: pd.Timestamp, prereg: dict, runs: Path | None = None, alt=None) -> dict:
     cfg = load_config(ROOT / h["config"])
     got = config_hash(cfg)
     if got != h["config_hash"]:
@@ -134,7 +135,18 @@ def evaluate(h: dict, store, start: pd.Timestamp, prereg: dict, runs: Path | Non
     rot = cfg["entry"]["rule"] == "rotation"
     tf = cfg["timeframe"]
     trig = prereg["revalidation_trigger"]["weeks_portfolio" if rot else "trades"]
-    if rot:
+    if cfg["entry"]["rule"] == "event":
+        from ..altdata.store import AltStore
+        from .events import event_dates, event_trades
+        data = forward_data(cfg, h["group"], store, start)
+        ev = event_dates(cfg, alt or AltStore())
+        ev = ev[ev["public_date"] >= start.tz_convert(None).normalize()]  # pre-start events can't open (or block) trades
+        t = event_trades(cfg, data, ev)
+        if len(t):
+            t = t[(pd.to_datetime(t["signal_time"], utc=True) >= start) & ~t["exit_reason"].astype(str).str.contains("end_of_data")]
+        last_bar = max((df.index.max() for df in data.values()), default=pd.NaT)
+        r = t["net_r_shares"].to_numpy(float) if len(t) else np.array([])
+    elif rot:
         t = forward_rotation(cfg, store, start)
         last_bar = store.load("QQQ", "1w", start=start - pd.Timedelta(days=14)).index.max()
         r = t["excess"].to_numpy(float) * 100 if len(t) else np.array([])
@@ -148,7 +160,7 @@ def evaluate(h: dict, store, start: pd.Timestamp, prereg: dict, runs: Path | Non
         dev = dev[[_in_group(s, h["group"]) for s in dev["symbol"]]]
     rate = dev_rate(dev["week" if rot else "signal_time"], holdout_start(tf))
     as_of = start if pd.isna(last_bar) or last_bar < start else last_bar.normalize()
-    return {"id": h["id"], "setup": cfg["id"], "group": h["group"], "timeframe": tf, "unit": h["unit"],
+    return {"id": h["id"], "setup": cfg["id"], "start": str(start.date()), "group": h["group"], "timeframe": tf, "unit": h["unit"],
             "config_hash": got, "caveat": h.get("caveat"),
             "unit_expectancy": "% a week vs QQQ" if rot else "R (shares costs)",
             "expectancy_so_far": float(r.mean()) if len(r) else None,
@@ -157,11 +169,14 @@ def evaluate(h: dict, store, start: pd.Timestamp, prereg: dict, runs: Path | Non
 
 
 def run_forward(store=None, prereg_path: Path | None = None, runs: Path | None = None,
-                out_md: Path | None = None) -> list:
+                out_md: Path | None = None, extra: list | None = None, alt=None) -> list:
+    """extra: further pre-registration files (the CLI passes validation/forward_events.json)."""
     store = store or BarStore()
     prereg = load_prereg(prereg_path)
-    start = forward_start(prereg)
-    rows = [evaluate(h, store, start, prereg, runs) for h in prereg["hypotheses"]]
+    rows = []
+    for pr in [prereg] + [load_prereg(p) for p in (extra or []) if Path(p).exists()]:
+        start = forward_start(pr)
+        rows += [evaluate(h, store, start, pr, runs, alt) for h in pr["hypotheses"]]
     (out_md or OUT_MD).write_text(render(rows, prereg))
     return rows
 
@@ -177,18 +192,19 @@ def render(rows: list, prereg: dict) -> str:
     start = prereg["evaluation_data"]["start_utc"][:10]
     out = ["# Forward test (Part B)", "",
            f"Run {time.strftime('%Y-%m-%d %H:%M')}. Pre-registration: `validation/forward.json` (written 2026-11-05, before "
-           f"this code). Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after {start} UTC only.",
+           f"this code) and, for the event setups, `validation/forward_events.json`. Criteria: `validation/criteria.json`. "
+           f"Counted: closed trades signalled on or after each row's start date (UTC) only.",
            "", "**It is too early to judge any of these. Each hypothesis is judged once, when it reaches its trigger "
            "(100 trades, or 100 weeks for the rotation); until then the numbers below are progress, not evidence, "
            "and the answer for every setup stays \"no trade\" (see VALIDATION.md).**", "",
-           "| Hypothesis | Market | TF | So far | Net expectancy so far (progress only) | Data through | "
+           "| Hypothesis | Market | TF | From | So far | Net expectancy so far (progress only) | Data through | "
            "Dev rate (window) | Est. date to trigger |",
-           "|---|---|---|---|---|---|---|---|"]
+           "|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         p, d = r["progress"], r["dev_rate"]
         rate = (f"{d['per_day'] * 30:.1f} {r['unit']}/30 days ({d['n']} in {d['from']} to {d['to']})"
                 if d["per_day"] else "no development trades")
-        out.append(f"| {r['setup']} | {r['group']} | {r['timeframe']} | {p['n']} of {p['trigger']} {r['unit']} | {_fmt_e(r)} | "
+        out.append(f"| {r['setup']} | {r['group']} | {r['timeframe']} | {r.get('start', start)} | {p['n']} of {p['trigger']} {r['unit']} | {_fmt_e(r)} | "
                    f"{(r['data_through'] or 'no bars')[:16]} | {rate} | {p['eta'] or 'unknown'} |")
     out += ["", "## Notes", "",
             "- Net expectancy uses the shares cost profile in `data/costs.csv`; every row there is `confirmed=false`, "

@@ -1,0 +1,137 @@
+"""Alt-data parsers and store, on synthetic snippets (no network)."""
+import io
+import json
+import zipfile
+
+import pandas as pd
+import pytest
+
+from quantscreen.altdata import calendar, congress, contracts, http, insider
+from quantscreen.altdata.store import AltStore
+
+
+# ---------------------------------------------------------------- http: the contact email only goes to SEC / BLS
+def test_contact_email_only_for_sec_and_bls(monkeypatch):
+    monkeypatch.setattr(http, "load_dotenv", lambda: None)
+    monkeypatch.setenv("QS_CONTACT_EMAIL", "someone@example.com")
+    assert "someone@example.com" in http.user_agent("https://www.sec.gov/x.zip")
+    assert "someone@example.com" in http.user_agent("https://www.bls.gov/schedule/x.ics")
+    for url in ("https://api.usaspending.gov/api/v2/", "https://disclosures-clerk.house.gov/x", "https://evilsec.gov.example.com/"):
+        assert "someone@example.com" not in http.user_agent(url)
+    monkeypatch.delenv("QS_CONTACT_EMAIL")
+    with pytest.raises(http.NeedsContact):
+        http.user_agent("https://www.sec.gov/x.zip")
+
+
+# ---------------------------------------------------------------- calendar
+FOMC_HTML = """<div class="panel"><div class="panel-heading"><h4><a id="1">2026 FOMC Meetings</a></h4></div>
+<div class="row fomc-meeting"><div class="fomc-meeting__month"><strong>January</strong></div>
+<div class="fomc-meeting__date">27-28</div></div>
+<div class="row fomc-meeting"><div class="fomc-meeting__month"><strong>Apr/May</strong></div>
+<div class="fomc-meeting__date">30-1*</div></div></div>"""
+
+
+def test_parse_fomc_last_day_2pm_et():
+    df = calendar.parse_fomc(FOMC_HTML)
+    assert list(df["ts_utc"]) == ["2026-01-28T19:00:00+00:00", "2026-05-01T18:00:00+00:00"]  # EST then EDT
+    assert df["name"].iloc[1] == "FOMC decision + projections"
+
+
+def test_parse_bls_ics_keeps_market_movers_only():
+    ics = ("BEGIN:VEVENT\nDTSTART;TZID=US-Eastern:20261110T083000\nSUMMARY:Consumer Price Index\nEND:VEVENT\n"
+           "BEGIN:VEVENT\nDTSTART;TZID=US-Eastern:20261111T100000\nSUMMARY:Real Earnings\nEND:VEVENT\n")
+    df = calendar.parse_bls_ics(ics)
+    assert list(df["name"]) == ["CPI"] and df["ts_utc"].iloc[0] == "2026-11-10T13:30:00+00:00"
+
+
+def test_event_risk_window_and_earnings_by_symbol(tmp_path):
+    st = AltStore(tmp_path / "a.db")
+    st.upsert("events", pd.DataFrame([
+        {"kind": "economic", "name": "CPI", "ts_utc": "2026-11-10T13:30:00+00:00", "symbol": "", "source": "bls.gov"},
+        {"kind": "earnings", "name": "AAPL earnings", "ts_utc": "2026-11-12T21:00:00+00:00", "symbol": "AAPL", "source": "yahoo"},
+        {"kind": "earnings", "name": "ADBE earnings", "ts_utc": "2026-11-12T21:00:00+00:00", "symbol": "ADBE", "source": "yahoo"},
+        {"kind": "economic", "name": "CPI", "ts_utc": "2026-12-10T13:30:00+00:00", "symbol": "", "source": "bls.gov"}]))
+    names = lambda s: [e["event"] for e in calendar.event_risk(s, "2026-11-06", "2026-11-20", st)]  # noqa: E731
+    assert names("ADBE") == ["CPI", "ADBE earnings"]
+    assert names("QQQ") == ["CPI", "AAPL earnings"]  # QQQ carries its largest members' earnings
+
+
+# ---------------------------------------------------------------- insider
+def _zip(files: dict) -> bytes:
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        for n, rows in files.items():
+            z.writestr(n, "\n".join("\t".join(r) for r in rows))
+    return b.getvalue()
+
+
+def test_parse_insider_quarter_keeps_universe_open_market_trades():
+    raw = _zip({
+        "SUBMISSION.tsv": [["ACCESSION_NUMBER", "FILING_DATE", "DOCUMENT_TYPE", "ISSUERTRADINGSYMBOL"],
+                           ["a1", "03-FEB-2016", "4", "msft"], ["a2", "03-FEB-2016", "4", "ZZZZ"], ["a3", "04-FEB-2016", "3", "MSFT"]],
+        "NONDERIV_TRANS.tsv": [["ACCESSION_NUMBER", "NONDERIV_TRANS_SK", "TRANS_DATE", "TRANS_CODE", "TRANS_SHARES",
+                                "TRANS_PRICEPERSHARE", "TRANS_ACQUIRED_DISP_CD"],
+                               ["a1", "1", "01-FEB-2016", "P", "1000", "50", "A"], ["a1", "2", "01-FEB-2016", "M", "5", "1", "A"],
+                               ["a2", "3", "01-FEB-2016", "P", "1000", "50", "A"]],
+        "REPORTINGOWNER.tsv": [["ACCESSION_NUMBER", "RPTOWNERCIK", "RPTOWNERNAME", "RPTOWNER_RELATIONSHIP", "RPTOWNER_TITLE"],
+                               ["a1", "9", "DOE JANE", "Director", ""]]})
+    df = insider.parse_quarter(raw, {"MSFT"})
+    assert len(df) == 1
+    r = df.iloc[0]
+    assert (r.symbol, r.code, r.filing_date, r.trans_date, r.value) == ("MSFT", "P", "2016-02-03", "2016-02-01", 50000.0)
+
+
+def test_quarter_links():
+    html = '<a href="/files/x/2016q1_form345.zip">1</a><a href="https://www.sec.gov/y/2026q3_form345.zip">2</a>'
+    assert insider.quarter_links(html) == {"2016q1": "https://www.sec.gov/files/x/2016q1_form345.zip",
+                                           "2026q3": "https://www.sec.gov/y/2026q3_form345.zip"}
+
+
+# ---------------------------------------------------------------- congress
+def test_parse_ptr_text_old_and_new_layouts():
+    old = "Walt Disney Company (DIS)S 01/4/2016 01/4/2016 $15,001 - $50,000 FIlINg STATuS: New"
+    new = ("SP Alphabet Inc. - Class A Common\nStock (GOOGL) [OP]\nP 01/14/202501/14/2025 $250,001 -\n$500,000\n"
+           "SP Apple Inc. - Common Stock (AAPL)\n[ST]\nS (partial) 12/31/202412/31/2024 $5,000,001 -\n$25,000,000\n"
+           "JT Foo Corp (FOO) [ST] P 02/01/2025 02/03/2025 $1,000,001 +")
+    a = congress.parse_ptr_text(old)
+    assert [(x["ticker"], x["type"], x["amount_low"], x["amount_high"]) for x in a] == [("DIS", "sale", 15001, 50000)]
+    b = congress.parse_ptr_text(new)
+    assert [(x["ticker"], x["type"], x["asset_type"], x["owner"], x["amount_low"]) for x in b] == [
+        ("GOOGL", "purchase", "OP", "SP", 250001), ("AAPL", "sale (partial)", "ST", "SP", 5000001),
+        ("FOO", "purchase", "ST", "JT", 1000001)]
+    assert b[0]["trans_date"] == pd.Timestamp("2025-01-14") and b[2]["amount_high"] is None
+
+
+def test_parse_house_index_keeps_ptrs():
+    xml = ("<FinancialDisclosure><Member><Last>Pelosi</Last><First>Nancy</First><FilingType>P</FilingType>"
+           "<StateDst>CA11</StateDst><Year>2025</Year><FilingDate>1/17/2025</FilingDate><DocID>20026590</DocID></Member>"
+           "<Member><Last>X</Last><First>Y</First><FilingType>A</FilingType><Year>2025</Year>"
+           "<FilingDate>5/1/2025</FilingDate><DocID>1</DocID></Member></FinancialDisclosure>")
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("2025FD.xml", xml)
+    df = congress.parse_index(b.getvalue())
+    assert list(df["member"]) == ["Nancy Pelosi"] and df["filing_date"].iloc[0] == pd.Timestamp("2025-01-17")
+
+
+# ---------------------------------------------------------------- contracts
+def test_contract_rows_public_date_and_filters():
+    res = [{"Recipient Name": "MICROSOFT CORPORATION", "Transaction Amount": 2e7, "Action Date": "2016-09-29",
+            "Awarding Agency": "Department of Defense", "internal_id": 1},
+           {"Recipient Name": "MICROSOFT CORPORATION", "Transaction Amount": 2e7, "Action Date": "2016-09-29",
+            "Awarding Agency": "Department of Veterans Affairs", "internal_id": 2},
+           {"Recipient Name": "MICROSOFTISH LLC", "Transaction Amount": 2e7, "Action Date": "2016-09-29", "internal_id": 3},
+           {"Recipient Name": "MICROSOFT CORPORATION", "Transaction Amount": 5e6, "Action Date": "2016-09-29", "internal_id": 4}]
+    rows = contracts.rows_from(res, "MSFT", ("MICROSOFT CORP",), floor=1e7)
+    assert [(r["txn_id"], r["public_date"]) for r in rows] == [("1", "2016-12-28"), ("2", "2016-10-04")]
+
+
+def test_store_upsert_is_idempotent(tmp_path):
+    st = AltStore(tmp_path / "a.db")
+    row = pd.DataFrame([{"txn_id": "1", "symbol": "MSFT", "amount": 1.0}])
+    st.upsert("contracts", row)
+    st.upsert("contracts", row)
+    assert len(st.load("contracts")) == 1
+    st.log("contracts", "MSFT 2016", 1)
+    assert st.fetched("contracts", "MSFT 2016") and not st.fetched("contracts", "MSFT 2017")
+    json.dumps(st.load("contracts").to_dict("records"))
