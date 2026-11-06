@@ -1,0 +1,64 @@
+{
+  "written": "2026-11-06, before the development event study was run and before any forward evaluation of these setups",
+  "purpose": "Part B forward test for the public-data event setups (setups/events/). Same rules as validation/forward.json, with its own start date because these were written a day later.",
+  "evaluation_data": {
+    "signals": "only events whose public date (as the setup defines it) is on or after the start, and signals on bars that open on or after it",
+    "start_utc": "2026-11-07T00:00:00+00:00",
+    "trades_counted": "closed trades only",
+    "warm_up": "earlier bars feed the ATR only. The holdout is never claimed and these setups never use it.",
+    "source": "bars: quantscreen.data.store.BarStore().load; events: data/altdata.db (quantscreen.altdata)"
+  },
+  "criteria": {
+    "file": "validation/criteria.json",
+    "rule": "approved_requires_all applied to forward trades (min_holdout_trades read as forward trades). These setups have no PBO from nearby variants: the PBO check counts as failed unless one is computed on development data before the trigger."
+  },
+  "revalidation_trigger": {
+    "trades": 100,
+    "weeks_portfolio": 100,
+    "rule": "each hypothesis is judged once, when it first reaches its trigger"
+  },
+  "progress_note": "Any result before a hypothesis reaches its trigger is progress only, not evidence.",
+  "estimated_date": {
+    "method": "as validation/forward.json",
+    "rate_source": "the latest development run of the setup (python -m quantscreen.bt events)",
+    "rate_window": "the last 5 years of development data before the holdout start, or all of it when shorter"
+  },
+  "hypotheses": [
+    {
+      "id": "insider_buy_follow_stocks",
+      "setup": "insider_buy_follow",
+      "config": "setups/events/insider_buy_follow.json",
+      "config_hash": "c4b99a0146e3",
+      "group": "stocks",
+      "unit": "trades",
+      "caveat": "today's Nasdaq-100 stock list (survivorship bias), pooled; capped at Watch by the criteria"
+    },
+    {
+      "id": "congress_buy_follow_stocks",
+      "setup": "congress_buy_follow",
+      "config": "setups/events/congress_buy_follow.json",
+      "config_hash": "fea99e2330ac",
+      "group": "stocks",
+      "unit": "trades",
+      "caveat": "today's Nasdaq-100 stock list (survivorship bias), pooled; capped at Watch by the criteria"
+    },
+    {
+      "id": "pelosi_follow_stocks",
+      "setup": "pelosi_follow",
+      "config": "setups/events/pelosi_follow.json",
+      "config_hash": "be39e2cd1d96",
+      "group": "stocks",
+      "unit": "trades",
+      "caveat": "today's Nasdaq-100 stock list (survivorship bias), pooled; capped at Watch by the criteria"
+    },
+    {
+      "id": "gov_contract_follow_stocks",
+      "setup": "gov_contract_follow",
+      "config": "setups/events/gov_contract_follow.json",
+      "config_hash": "69518cbfb882",
+      "group": "stocks",
+      "unit": "trades",
+      "caveat": "today's Nasdaq-100 stock list (survivorship bias), pooled; capped at Watch by the criteria"
+    }
+  ]
+}
