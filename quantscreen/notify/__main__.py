@@ -1,0 +1,127 @@
+"""python -m quantscreen.notify setup            ask for the Gmail details, save them, send a test, start the schedule
+python -m quantscreen.notify setups [--scheduled|--preview FILE]
+python -m quantscreen.notify movers [--scheduled|--preview FILE]
+python -m quantscreen.notify stop             stop the schedule
+Secrets are saved to the gitignored .env.local and are never printed."""
+from __future__ import annotations
+
+import argparse
+import base64
+import getpass
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import emails
+
+ROOT = Path(__file__).resolve().parents[2]
+ENV = ROOT / ".env.local"
+LABEL = "com.edgeanalyst.emails"
+PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
+
+
+def save_env(values: dict) -> None:
+    """Replace only these keys in .env.local; every other line stays as it is. Nothing is echoed."""
+    keep = [l for l in (ENV.read_text().splitlines() if ENV.exists() else []) if l.split("=", 1)[0].strip() not in values]
+    ENV.write_text("\n".join(keep + [f"{k}={v}" for k, v in values.items()]) + "\n")
+    ENV.chmod(0o600)
+
+
+def plist_xml() -> str:
+    slots = "".join(f"<dict><key>Hour</key><integer>{h}</integer><key>Minute</key><integer>{m}</integer></dict>" for h, m in emails.SETUP_TIMES + [emails.MOVER_TIME])
+    py = ROOT / ".venv" / "bin" / "python"
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>Label</key><string>{LABEL}</string>
+<key>ProgramArguments</key><array><string>{py}</string><string>-W</string><string>ignore</string><string>-m</string><string>quantscreen.notify</string><string>due</string></array>
+<key>WorkingDirectory</key><string>{ROOT}</string>
+<key>StartCalendarInterval</key><array>{slots}</array>
+<key>StandardOutPath</key><string>{ROOT}/data/email.log</string>
+<key>StandardErrorPath</key><string>{ROOT}/data/email.log</string>
+</dict></plist>
+"""
+
+
+def install() -> None:
+    PLIST.parent.mkdir(parents=True, exist_ok=True)
+    PLIST.write_text(plist_xml())
+    dom = f"gui/{os.getuid()}"
+    subprocess.run(["launchctl", "bootout", f"{dom}/{LABEL}"], capture_output=True)
+    subprocess.run(["launchctl", "bootstrap", dom, str(PLIST)], check=True)
+
+
+def setup() -> int:
+    print("Email setup. Your details are saved on this Mac only and aren't shown as you paste the password.\n")
+    sender = input("Gmail address that sends the emails: ").strip()
+    to = input(f"Address to receive them (Enter for {sender}): ").strip() or sender
+    pw = getpass.getpass("Gmail app password (paste it, nothing appears, then press Enter): ").replace(" ", "").strip()
+    if not (sender and pw):
+        print("Nothing saved: both the Gmail address and the app password are needed.")
+        return 1
+    values = {"QS_EMAIL_FROM": sender, "QS_EMAIL_TO": to, "QS_EMAIL_APP_PASSWORD": pw}
+    contact = input("Optional, keeps insider data current: contact email to give the SEC and BLS (Enter to skip): ").strip()
+    if contact:
+        values["QS_CONTACT_EMAIL"] = contact
+    save_env(values)
+    os.environ.update(values)
+    print("\nSaved. Sending a test email...")
+    try:
+        emails.send({"subject": "Edge Analyst: email is working", "html": "<p>Your Edge Analyst emails are set up.</p>", "images": []})
+    except Exception as e:
+        print(f"The test email failed ({type(e).__name__}). Check the address and that it's a Gmail app password, then run setup again.")
+        return 1
+    install()
+    print("Test email sent and the schedule is on.")
+    print("Setups (your Mac's time): 23:30, 03:30, 07:30, 11:30, 14:00, 18:30. Big-mover watch: weekdays 15:15.")
+    return 0
+
+
+def deliver(build, preview: str | None) -> int:
+    mail = build()
+    if preview:
+        h = mail["html"]
+        for cid, png in mail["images"]:
+            h = h.replace(f"cid:{cid}", "data:image/png;base64," + base64.b64encode(png).decode())
+        Path(preview).write_text(h)
+        print(f"{mail['subject']} | {len(mail['images'])} charts | wrote {preview}")
+        return 0
+    emails.send(mail)
+    print(f"{datetime.now():%Y-%m-%d %H:%M} sent: {mail['subject']}")
+    return 0
+
+
+def due() -> int:
+    """Called by the schedule: send whichever email is due; a Mac that woke too late, or a closed market, sends nothing."""
+    now, utc = datetime.now(), datetime.now(timezone.utc)
+    if not emails.markets_open(utc):
+        print(f"{now:%Y-%m-%d %H:%M} markets closed: nothing sent")
+        return 0
+    if emails.in_window(now, [emails.MOVER_TIME]) and now.weekday() < 5:
+        deliver(emails.run_movers, None)
+    if emails.in_window(now, emails.SETUP_TIMES):
+        return deliver(emails.run_setups, None)
+    print(f"{now:%Y-%m-%d %H:%M} nothing due")
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="quantscreen.notify")
+    ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop"])
+    ap.add_argument("--preview", help="write the email to this HTML file instead of sending it")
+    a = ap.parse_args(argv)
+    if a.cmd == "setup":
+        return setup()
+    if a.cmd == "due":
+        return due()
+    if a.cmd == "stop":
+        subprocess.run(["launchctl", "bootout", f"gui/{os.getuid()}/{LABEL}"], capture_output=True)
+        print("Emails stopped.")
+        return 0
+    return deliver(emails.run_setups if a.cmd == "setups" else emails.run_movers, a.preview)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
