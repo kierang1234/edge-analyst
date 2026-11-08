@@ -73,3 +73,8 @@ def test_mover_plan_follows_the_surge():
     assert (up["side"], up["entry"], up["stop"], up["tp1"], up["tp2"]) == ("long", 100.0, 98.0, 103.0, 106.0)
     dn = emails.mover_plan({"dir": "fall", "day_high": 100.0, "day_low": 90.0}, 2.0)
     assert (dn["side"], dn["entry"], dn["stop"], dn["tp1"]) == ("short", 90.0, 92.0, 87.0)
+
+
+def test_setup_rejects_a_normal_password():
+    from quantscreen.notify.__main__ import looks_like_app_password as ok
+    assert ok("abcd efgh ijkl mnop") and not ok("Hunter2@2007") and not ok("")

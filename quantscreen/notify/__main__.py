@@ -9,6 +9,7 @@ import argparse
 import base64
 import getpass
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -27,6 +28,10 @@ def save_env(values: dict) -> None:
     keep = [l for l in (ENV.read_text().splitlines() if ENV.exists() else []) if l.split("=", 1)[0].strip() not in values]
     ENV.write_text("\n".join(keep + [f"{k}={v}" for k, v in values.items()]) + "\n")
     ENV.chmod(0o600)
+
+
+def looks_like_app_password(pw: str) -> bool:
+    return bool(re.fullmatch(r"[A-Za-z]{16}", pw.replace(" ", "")))
 
 
 def plist_xml() -> str:
@@ -60,6 +65,10 @@ def setup() -> int:
     pw = getpass.getpass("Gmail app password (paste it, nothing appears, then press Enter): ").replace(" ", "").strip()
     if not (sender and pw):
         print("Nothing saved: both the Gmail address and the app password are needed.")
+        return 1
+    if not looks_like_app_password(pw):
+        print("Nothing saved: that isn't a Gmail app password. It should be 16 letters, created at myaccount.google.com/apppasswords. "
+              "Don't use your normal Gmail password.")
         return 1
     values = {"QS_EMAIL_FROM": sender, "QS_EMAIL_TO": to, "QS_EMAIL_APP_PASSWORD": pw}
     contact = input("Optional, keeps insider data current: contact email to give the SEC and BLS (Enter to skip): ").strip()
