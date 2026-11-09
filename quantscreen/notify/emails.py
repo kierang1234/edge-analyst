@@ -130,7 +130,7 @@ def journal_record() -> str:
 
 E = html.escape
 TF_SECS = {"5m": 300, "15m": 900, "1H": 3600, "4H": 14400, "1D": 86400}
-UK, NY = ZoneInfo("Europe/London"), ZoneInfo("America/New_York")
+UK, NY, HK = ZoneInfo("Europe/London"), ZoneInfo("America/New_York"), ZoneInfo("Asia/Hong_Kong")
 PROXY = {"US100": "QQQ", "US500": "SPY"}  # ETFs that stand in for the index when reading news, holders and options
 
 
@@ -207,7 +207,7 @@ def scan_universe() -> list:
     from ..data.universe import NASDAQ100_LIQUID
     from ..instruments import INSTRUMENTS
     from ..scan import INVEST_UNIVERSE, TRADE_UNIVERSE
-    return list(dict.fromkeys(TRADE_UNIVERSE + [s for s in INSTRUMENTS if s != "VIX"] + FX_PAIRS + NASDAQ100_LIQUID + INVEST_UNIVERSE + STOCKS + t212_list()))
+    return list(dict.fromkeys(TRADE_UNIVERSE + list(INSTRUMENTS) + FX_PAIRS + NASDAQ100_LIQUID + INVEST_UNIVERSE + STOCKS + t212_list()))
 
 
 def entry_window(symbol: str, bars: list, tf: str) -> tuple:
@@ -216,7 +216,7 @@ def entry_window(symbol: str, bars: list, tf: str) -> tuple:
     start = datetime.fromtimestamp(bars[-1]["t"] + secs, timezone.utc)
     if not is_stock(symbol):
         return start, start + timedelta(seconds=4 * secs)
-    et = start.astimezone(NY)
+    et = start.astimezone(HK if symbol.endswith(".HK") else NY)  # both exchanges run 09:30 to 16:00 local
     opens = et.replace(hour=9, minute=30, second=0, microsecond=0)
     if et.weekday() > 4 or et >= opens.replace(hour=16, minute=0):
         opens += timedelta(days=1)
@@ -282,7 +282,7 @@ def catalysts(symbol: str) -> dict:
     """News, calendar, public filings and big-money readings for one market. Anything that fails says so."""
     target = PROXY.get(symbol, symbol)
     out = {"events": event_risk(symbol), "news": _safe(news_headlines, symbol), "filings": None, "money": None, "proxy": target if target != symbol else None, "applies": is_stock(target) or target in PROXY.values()}
-    if is_stock(symbol):
+    if is_stock(symbol) and not symbol.endswith(".HK"):  # SEC and Congress filings cover US shares only
         out["filings"] = _safe(public_filings, symbol)
     if out["applies"]:
         m = _safe(_big_money, target)
@@ -354,7 +354,7 @@ def qualify(c: dict, by_symbol: dict) -> dict:
     """The card with its evaluation, the plan built from the sweep and zone, and costs restated for that plan's risk."""
     tf = c.get("tf", "1H")
     bars = completed(c.get("series") or [], tf)
-    other = by_symbol.get(confluence.partner_of(c["symbol"], is_stock(c["symbol"])))
+    other = by_symbol.get("HK50" if c["symbol"].endswith(".HK") else confluence.partner_of(c["symbol"], is_stock(c["symbol"])))
     partner = completed(other["series"], tf) if other and other.get("tf") == tf and other.get("series") else None
     res = confluence.evaluate(c, bars, partner, other["symbol"] if partner else None)
     out = {**c, "check": res, "bars": bars}

@@ -203,16 +203,22 @@ def test_universe_adds_the_users_list_without_duplicates(tmp_path, monkeypatch):
     monkeypatch.setattr(emails, "T212_LIST", p)
     monkeypatch.setattr(emails.t212_list, "__defaults__", (p,))
     u = emails.scan_universe()
-    assert "SHEL.L" in u and u.count("NVDA") == 1 and "BRENT" in u and "VIX" not in u and "GBPJPY" in u
+    assert "SHEL.L" in u and u.count("NVDA") == 1 and "BRENT" in u and "VIX" in u and "COFFEE" in u and "GBPJPY" in u
 
 
 def test_is_stock_uses_the_instrument_kind():
-    assert emails.is_stock("NVDA") and not emails.is_stock("BRENT") and not emails.is_stock("GBPJPY") and not emails.is_stock("US100")
+    assert emails.is_stock("NVDA") and not emails.is_stock("BRENT") and not emails.is_stock("COFFEE") and not emails.is_stock("TECH100") and not emails.is_stock("GBPJPY") and not emails.is_stock("US100")
 
 
 def test_total_data_failure_is_not_called_no_trade():
     m = emails.build_setups([], [{"symbol": "US100", "error": "x"}], "London open")
     assert "no data" in m["subject"] and "no trade" not in m["subject"]
+
+
+def test_hong_kong_stock_uses_hong_kong_hours():
+    bar = int(datetime(2026, 11, 9, 8, 30, tzinfo=timezone.utc).timestamp())  # 16:30 in Hong Kong, after the close
+    a, _ = emails.entry_window("0005.HK", [{"t": bar}], "1H")
+    assert a == datetime(2026, 11, 10, 1, 30, tzinfo=timezone.utc)  # 09:30 next day in Hong Kong
 
 
 def test_chart_draws_with_overlays():
