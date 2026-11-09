@@ -140,7 +140,7 @@ def _card_html(i: int, c: dict, cid: str, extra: str = "") -> str:
     side = p.get("side", c.get("side", "")).upper()
     rr = cost_adjusted_rr(p, (c.get("odds") or {}).get("cost_r"))
     rows = [("Entry", f"{p['entry']:,.2f}", p.get("entry_note") or ""), ("Stop loss", f"{p['stop']:,.2f}", ""),
-            ("Target 1", f"{p['tp1']:,.2f}" if p.get("tp1") else "–", f"{p.get('rr_tp1', '–')}R"), ("Target 2", f"{p['tp2']:,.2f}" if p.get("tp2") else "–", f"{p.get('rr_tp2', '–')}R"),
+            ("Target 1", f"{p['tp1']:,.2f}" if p.get("tp1") else "–", f"{p.get('rr_tp1', '–')}R"), ("Target 2", f"{p['tp2']:,.2f}" if p.get("tp2") else "–", f"{p['rr_tp2']}R" if p.get("rr_tp2") else ""),
             ("Reward to risk after est. costs", f"{rr}R" if rr is not None else "untested", "T1; costs are unconfirmed estimates"),
             ("Hold", c.get("hold") or "", f"Timeframe {c.get('tf', '')}")]
     table = "".join(f'<tr><td style="padding:3px 10px 3px 0;color:#6b7280">{E(a)}</td><td style="padding:3px 10px 3px 0;font-weight:700">{E(str(b))}</td><td style="color:#6b7280;font-size:12px">{E(str(d))}</td></tr>' for a, b, d in rows)
@@ -219,7 +219,7 @@ def bias_reasons(c: dict) -> list:
         out.append(f"Last structure signal: {'bullish' if last[0]['side'] == 'bull' else 'bearish'} {last[0]['kind']} at {last[0]['p']:,.2f}.")
     by = {r[0]: r[2] for r in res["required"] + res["preferred"]}
     out.append(f"Liquidity: {by['Liquidity sweep']}. Stops were taken, then price came back.")
-    out.append(f"Order flow: {by['Order flow (estimated)']}. Volume on the sweep was {by['Volume on the sweep']}.")
+    out.append(f"Order flow: {by['Order flow (estimated)']}. Volume on the sweep: {by['Volume on the sweep']}.")
     out.append(f"Price is expected to reach for {by['Draw on liquidity']}, because that side hasn't been taken yet.")
     out.append(f"So the bias is {side.upper()} while the sweep level holds.")
     return out
