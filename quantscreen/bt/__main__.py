@@ -26,6 +26,7 @@ def main(argv=None) -> int:
     va.add_argument("--force", action="store_true", help="re-use the holdout (logged as a forced repeat)")
     ev = sub.add_parser("events", help="event setups (setups/events/) on development data: writes EVENTS.md")
     ev.add_argument("--reps", type=int, default=200)
+    sub.add_parser("confluence-rate", help="Signal counts only, on development data, for the confluence forward test's estimated date")
     sub.add_parser("forward", help="Part B: progress of the pre-registered forward test (validation/forward.json)")
     sub.add_parser("library", help="build the backtest library (QQQ trades, confluences, charts, study)")
     sh = sub.add_parser("show", help="print trades bar by bar")
@@ -54,9 +55,15 @@ def main(argv=None) -> int:
                   f"net {ns.get('expectancy')}  vs random pctl {(r.get('random') or {}).get('pctl_net_shares')}  (in-sample)")
         print(f"Wrote {EV_MD}")
         return 0
+    if a.cmd == "confluence-rate":
+        from ..data.store import BarStore
+        from .forward import PREREG_CONFLUENCE, load_prereg
+        from .forward_confluence import measure_rate
+        print(measure_rate(BarStore(), load_prereg(PREREG_CONFLUENCE)))
+        return 0
     if a.cmd == "forward":
-        from .forward import OUT_MD, PREREG_EVENTS, run_forward
-        for r in run_forward(extra=[PREREG_EVENTS]):
+        from .forward import OUT_MD, PREREG_CONFLUENCE, PREREG_EVENTS, run_forward
+        for r in run_forward(extra=[PREREG_EVENTS, PREREG_CONFLUENCE]):
             p = r["progress"]
             e = r["expectancy_so_far"]
             print(f"{r['setup']:<26} {r['group']:<18} {p['n']:>3} of {p['trigger']} {r['unit']:<6} "

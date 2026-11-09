@@ -1,0 +1,16 @@
+{
+  "email_confluence_pooled": {
+    "n": 40,
+    "days": 90,
+    "per_day": 0.4444444444444444,
+    "from": "2025-09-22",
+    "to": "2025-12-21"
+  },
+  "email_confluence_4of6_pooled": {
+    "n": 396,
+    "days": 90,
+    "per_day": 4.4,
+    "from": "2025-09-22",
+    "to": "2025-12-21"
+  }
+}

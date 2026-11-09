@@ -179,6 +179,23 @@ def test_old_insider_data_is_not_read_as_zero():
     assert not emails.filings_current("unknown", today)
 
 
+def _res(flags, plan=True):
+    return {"required": [("c", f, "") for f in flags], "preferred": [], "plan": {"side": "long"} if plan else None, "ok": all(flags)}
+
+
+def test_four_of_six_needs_a_plan():
+    assert emails.sendable(_res([True] * 4 + [False] * 2))
+    assert not emails.sendable(_res([True] * 3 + [False] * 3))
+    assert not emails.sendable(_res([True] * 5 + [False], plan=False))
+
+
+def test_analyst_verdict_never_claims_high_probability():
+    c = {"score": 70, "verdict": "GO", "scan_side": "long", "scan_odds": {"n": 80, "exp_r": 0.1, "has_edge": True}, "plan": {"side": "long"}}
+    assert emails.analyst_verdict(c)[0] == 3
+    assert "Not proven" in emails._verdict_html(c)
+    assert emails.analyst_verdict({**c, "score": 10, "scan_side": "short", "scan_odds": {}})[0] == 0
+
+
 def test_chart_draws_with_overlays():
     b = bars(90)
     k, d = cf.stoch_rsi([x["c"] for x in b])

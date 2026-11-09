@@ -1,0 +1,147 @@
+"""Forward test of the email confluence rules, as pre-registered in validation/forward_confluence.json.
+Replays quantscreen.notify.confluence on completed regular-session 1h bars opening on or after the start.
+Before the 100-trade trigger every number is progress, not evidence."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from ..journal.settle import settle_plan
+from ..notify import confluence
+from .costs import trade_cost
+from .forward import progress
+from .split import holdout_start
+
+ROOT = Path(__file__).resolve().parents[2]
+RATE = ROOT / "backtests" / "forward_confluence_rate.json"
+WARM_DAYS, LOOKBACK = 30, 300
+RATE_DAYS = 90
+
+
+def code_hash(paths: list) -> str:
+    return hashlib.sha256(b"".join((ROOT / p).read_bytes() for p in paths)).hexdigest()[:12]
+
+
+def _bars(df: pd.DataFrame) -> list:
+    return [{"t": int(t.timestamp()), "o": float(o), "h": float(h), "l": float(l), "c": float(c), "v": float(v)}
+            for t, o, h, l, c, v in zip(df.index, df["Open"], df["High"], df["Low"], df["Close"], df["Volume"])]
+
+
+def signal(bars: list, side: str, min_checks: int) -> dict | None:
+    res = confluence.evaluate({"plan": {"side": side}}, bars[-LOOKBACK:])
+    return res if res.get("plan") is not None and confluence.passed(res) >= min_checks else None
+
+
+def cancelled_first(after: pd.DataFrame, entry: float, t1: float, long_: bool, window: int) -> bool:
+    """A limit whose first target is reached before price touches the entry is cancelled."""
+    for _, b in after.iloc[:window].iterrows():
+        if (b["Low"] <= entry) if long_ else (b["High"] >= entry):
+            return False
+        if (b["High"] >= t1) if long_ else (b["Low"] <= t1):
+            return True
+    return False
+
+
+def settle_legs(symbol: str, plan: dict, entry_type: str, created: int, after: pd.DataFrame, rules: dict) -> dict | None:
+    """Half at T1, half at T2. None while running; {'filled': False} if no fill; else net R."""
+    window, long_ = rules["fill_window_bars"], plan["side"] == "long"
+    if entry_type == "limit" and cancelled_first(after, plan["entry"], plan["tp1"], long_, window) and len(after):
+        return {"filled": False}
+    base = {"created_utc": created, "settle_tf": "1h", "direction": plan["side"], "entry": plan["entry"], "stop": plan["stop"], "trigger_window_bars": window,
+            "entry_type": entry_type, "max_hold_bars": rules["max_hold_bars"], "cost_points": 0}
+    a = settle_plan({**base, "tp1": plan["tp1"]}, after)
+    b = settle_plan({**base, "tp1": plan.get("tp2") or plan["tp1"]}, after)
+    if a is None or b is None:
+        return None
+    if not a.get("triggered"):
+        return {"filled": False}
+    cost = trade_cost("shares", symbol, plan["entry"], 0, 1 if long_ else -1) / plan["risk_points"]
+    return {"filled": True, "net_r": (a["gross_r"] + b["gross_r"]) / 2 - cost, "exit_utc": max(a["exit_utc"], b["exit_utc"])}
+
+
+def trades(symbol: str, df: pd.DataFrame, start: pd.Timestamp, min_checks: int, rules: dict) -> tuple:
+    """(net R of closed trades, unfilled count). One trade per sweep; no new signal until the last trade has closed."""
+    bars, seen, out, unfilled = _bars(df), set(), [], 0
+    i = int(df.index.searchsorted(start))
+    while i < len(df) - 1:  # the entry needs a later bar
+        step = i + 1
+        for side in ("long", "short"):
+            res = signal(bars[:i + 1], side, min_checks)
+            if not res:
+                continue
+            sweep = res["overlay"]["sweep"]
+            key = (side, bars[max(0, i + 1 - LOOKBACK) + sweep["i"]]["t"])
+            if key in seen:
+                continue
+            seen.add(key)
+            plan = res["plan"]
+            entry_type = "market" if plan["entry"] == bars[i]["c"] else "limit"
+            got = settle_legs(symbol, plan, entry_type, bars[i + 1]["t"], df.iloc[i + 1:], rules)
+            if got is None:
+                return out, unfilled  # still running: nothing later can count yet
+            if not got["filled"]:
+                unfilled += 1
+                continue
+            out.append(got["net_r"])
+            step = int(df.index.searchsorted(pd.Timestamp(got["exit_utc"], unit="s", tz="UTC"))) + 1
+            break
+        i = step
+    return out, unfilled
+
+
+def _load(store, symbol: str, since: pd.Timestamp) -> pd.DataFrame:
+    df = store.load(symbol, "1h", start=since)
+    return df[df["Session"] == "regular"]
+
+
+def rows(pr: dict, store) -> list:
+    start = pd.Timestamp(pr["evaluation_data"]["start_utc"])
+    rates = json.loads(RATE.read_text()) if RATE.exists() else {}
+    out = []
+    for h in pr["hypotheses"]:
+        got = code_hash(h["code"])
+        if got != h["code_hash"]:
+            raise RuntimeError(f"{h['id']}: the rule code changed after pre-registration ({got} != {h['code_hash']}): that is a new hypothesis")
+        rs, unfilled, last = [], 0, pd.NaT
+        for s in h["symbols"]:
+            df = _load(store, s, start - pd.Timedelta(days=WARM_DAYS))
+            if len(df) < 60:
+                continue
+            last = max(last, df.index.max()) if not pd.isna(last) else df.index.max()
+            r, u = trades(s, df, start, h["min_checks"], pr["rules"])
+            rs += r
+            unfilled += u
+        a = np.array(rs, float)
+        rate = rates.get(h["id"]) or {"n": 0, "per_day": None, "from": None, "to": None}
+        as_of = start if pd.isna(last) or last < start else last.normalize()
+        out.append({"id": h["id"], "setup": h["setup"], "start": str(start.date()), "group": h["group"], "timeframe": h["timeframe"], "unit": h["unit"], "config_hash": got,
+                    "caveat": h["caveat"], "unit_expectancy": "R (shares costs)", "expectancy_so_far": float(a.mean()) if len(a) else None, "unfilled": unfilled,
+                    "data_through": None if pd.isna(last) else str(last), "dev_rate": rate, "progress": progress(len(a), pr["revalidation_trigger"]["trades"], rate["per_day"], as_of)})
+    return out
+
+
+def measure_rate(store, pr: dict) -> dict:
+    """Signals per calendar day over the last RATE_DAYS of development data. Counts only: no outcome is calculated, and bars from the holdout on are cut off."""
+    end = holdout_start("1h")
+    frm = end - pd.Timedelta(days=RATE_DAYS)
+    out = {}
+    for h in pr["hypotheses"]:
+        n = 0
+        for s in h["symbols"]:
+            df = _load(store, s, frm - pd.Timedelta(days=WARM_DAYS))
+            df = df[df.index < end]
+            bars, seen = _bars(df), set()
+            for i in range(int(df.index.searchsorted(frm)), len(df)):
+                for side in ("long", "short"):
+                    res = signal(bars[:i + 1], side, h["min_checks"])
+                    if res:
+                        key = (side, bars[max(0, i + 1 - LOOKBACK) + res["overlay"]["sweep"]["i"]]["t"])
+                        n += key not in seen
+                        seen.add(key)
+        out[h["id"]] = {"n": n, "days": RATE_DAYS, "per_day": n / RATE_DAYS, "from": str(frm.date()), "to": str(end.date())}
+    RATE.write_text(json.dumps(out, indent=2) + "\n")
+    return out
