@@ -3,7 +3,7 @@
   "purpose": "Forward test of the strict confluence check used by the setup and big-mover emails (quantscreen/notify/confluence.py).",
   "runner": "confluence",
   "evaluation_data": {
-    "signals": "a completed regular-session 1h bar that opens on or after the start and passes all six required checks. Extras (SMT, equilibrium, order block) rank emails and are not part of this test.",
+    "signals": "a completed regular-session 1h bar that opens on or after the start, reaches the hypothesis's min_checks of the six checks, and has a buildable plan (which needs the sweep, the FVG/IFVG and the draw on liquidity). Extras (SMT, equilibrium, order block) rank emails and are not part of this test.",
     "start_utc": "2026-11-10T00:00:00+00:00",
     "trades_counted": "closed, filled trades only. Unfilled plans are reported as not filled and not counted.",
     "warm_up": "earlier bars are used for indicators only. The holdout is never claimed.",
@@ -61,7 +61,40 @@
       "group": "QQQ + 14 stocks",
       "timeframe": "1h",
       "unit": "trades",
-      "caveat": "pooled with today's large-cap stocks (survivorship bias), so capped at Watch by the criteria. QQQ is a labelled proxy for US100. Forex, DE40 and UK100 have no volume on the feed; gold, oil, crypto and the other indices are not in the bar store."
+      "caveat": "pooled with today's large-cap stocks (survivorship bias), so capped at Watch by the criteria. QQQ is a labelled proxy for US100. Forex, DE40 and UK100 have no volume on the feed; gold, oil, crypto and the other indices are not in the bar store.",
+      "min_checks": 6
+    },
+    {
+      "id": "email_confluence_4of6_pooled",
+      "setup": "email_confluence_4of6",
+      "code": [
+        "quantscreen/notify/confluence.py",
+        "quantscreen/notify/smc.py"
+      ],
+      "code_hash": "6868c2df967d",
+      "symbols": [
+        "QQQ",
+        "NVDA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "AVGO",
+        "TSLA",
+        "AMD",
+        "NFLX",
+        "MU",
+        "PLTR",
+        "COIN",
+        "CRWD"
+      ],
+      "group": "QQQ + 14 stocks",
+      "timeframe": "1h",
+      "unit": "trades",
+      "caveat": "pooled with today's large-cap stocks (survivorship bias), so capped at Watch by the criteria. QQQ is a labelled proxy for US100. Forex, DE40 and UK100 have no volume on the feed; gold, oil, crypto and the other indices are not in the bar store.",
+      "min_checks": 4
     }
-  ]
+  ],
+  "amended": "2026-11-09, before the runner existed and before any outcome was calculated: the user lowered the email threshold to 4 of 6 checks, so that version is added as a second hypothesis. The strict 6 of 6 hypothesis is unchanged."
 }
