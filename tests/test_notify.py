@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from quantscreen.notify import emails, smc
+from quantscreen.notify import confluence as cf, emails, smc
 from quantscreen.notify.draw import chart_png
 
 
@@ -68,13 +68,121 @@ def test_mover_score_direction_and_filings():
     assert emails.mover_score(2.0, -0.4, none, False)[1] == "fall"
 
 
-def test_mover_plan_follows_the_surge():
-    up = emails.mover_plan({"dir": "rise", "day_high": 100.0, "day_low": 90.0}, 2.0)
-    assert (up["side"], up["entry"], up["stop"], up["tp1"], up["tp2"]) == ("long", 100.0, 98.0, 103.0, 106.0)
-    dn = emails.mover_plan({"dir": "fall", "day_high": 100.0, "day_low": 90.0}, 2.0)
-    assert (dn["side"], dn["entry"], dn["stop"], dn["tp1"]) == ("short", 90.0, 92.0, 87.0)
-
-
 def test_setup_rejects_a_normal_password():
     from quantscreen.notify.__main__ import looks_like_app_password as ok
     assert ok("abcd efgh ijkl mnop") and not ok("Hunter2@2007") and not ok("")
+
+
+def sweep_bars(n=90):
+    """Falling market that sweeps a low on heavy volume, reclaims it, and leaves a bullish gap with equal highs above."""
+    b = []
+    for i in range(n):
+        p = 130 - i * 0.2 + (2 if i % 8 < 4 else 0)
+        b.append({"t": 1_700_000_000 + i * 3600, "o": p, "h": p + 1, "l": p - 1, "c": p, "v": 1000})
+    return b
+
+
+def test_stoch_rsi_is_causal_and_bounded():
+    c = [100 + (i % 9) - (i % 4) * 1.5 + i * .1 for i in range(120)]
+    k, d = cf.stoch_rsi(c)
+    k60, d60 = cf.stoch_rsi(c[:60])
+    assert k[:60] == k60 and d[:60] == d60
+    assert all(0 <= v <= 100 for v in k if v is not None)
+
+
+def test_stoch_turn_needs_the_extreme_and_the_cross():
+    assert cf.stoch_turn([40, 15, 10, 18, 30], [50, 25, 15, 14, 20], True)
+    assert not cf.stoch_turn([40, 45, 42, 50, 60], [50, 40, 40, 45, 50], True)  # never oversold
+    assert not cf.stoch_turn([40, 15, 10, 12, 13], [50, 25, 18, 16, 15], True)  # no cross
+    assert cf.stoch_turn([60, 85, 90, 82, 70], [50, 75, 85, 86, 80], False)
+
+
+def test_delta_signs_by_close_location():
+    assert cf.delta([{"h": 10, "l": 0, "c": 10, "v": 100}, {"h": 10, "l": 0, "c": 0, "v": 100}, {"h": 5, "l": 5, "c": 5, "v": 9}]) == [100, -100, 0]
+
+
+def _gap_bars():
+    b = [{"t": i, "o": 100, "h": 101, "l": 99, "c": 100, "v": 1} for i in range(30)]
+    b[20].update(h=101)
+    b[22].update(l=105, h=107, o=105.5, c=106.5)
+    return b
+
+
+def test_ifvg_appears_only_after_a_close_through():
+    b = _gap_bars()
+    b[21].update(h=106, c=105)
+    for x in b[23:]:
+        x.update(o=106, h=107, l=105.5, c=106)
+    assert cf.inversions(b) == []
+    b[25].update(l=99, c=100)
+    for x in b[26:]:
+        x.update(o=100, h=100.5, l=99, c=100)
+    got = cf.inversions(b)
+    assert len(got) == 1 and got[0]["side"] == "bear" and got[0]["i"] == 25 and (got[0]["bot"], got[0]["top"]) == (101, 105)
+
+
+def _swing(lows):
+    """Bars with one swing low every 8 bars at the given prices."""
+    b = []
+    for i in range(48):
+        l = 100.0
+        if i % 8 == 4 and i // 8 < len(lows):
+            l = lows[i // 8]
+        b.append({"t": i, "o": 101, "h": 102, "l": l, "c": 101, "v": 1})
+    return b
+
+
+def test_smt_needs_one_new_low_and_one_held_low():
+    a = _swing([95, 95, 95, 95, 95, 90])
+    assert cf.smt(a, _swing([95, 95, 95, 95, 95, 97]), True)["held"] == "the partner"
+    assert cf.smt(a, _swing([95, 95, 95, 95, 95, 90]), True) is None
+    assert cf.smt(a, None, True) is None
+
+
+def test_targets_draw_is_two_r_and_t1_one_r():
+    assert cf._targets(100, 10, True, [105, 125, 140], 112) == (112, 125)  # equilibrium is T1, 105 is too near
+    assert cf._targets(100, 10, True, [125], 90) == (125, None)
+    assert cf._targets(100, 10, True, [115], 112) == (None, None)  # nothing 2R away: no trade
+    assert cf._targets(100, 10, False, [75, 95], 88) == (88, 75)
+
+
+def test_failing_card_is_not_ok_and_keeps_reasons():
+    res = cf.evaluate(card(), sweep_bars())
+    assert res["ok"] is False and [r[0] for r in res["required"]][0] == "Stochastic RSI"
+    assert cf.evaluate({"plan": {}}, sweep_bars())["ok"] is False
+
+
+def test_forming_bar_is_dropped():
+    b = [{"t": 0, "c": 1}, {"t": 3600, "c": 2}]
+    assert emails.completed(b, "1H", now=3700) == [b[0]]
+    assert emails.completed(b, "1H", now=7200) == b
+
+
+def test_stock_waits_for_new_york_and_market_uses_next_bar():
+    sat_bar = int(datetime(2026, 11, 6, 20, 30, tzinfo=timezone.utc).timestamp())  # Friday's last hour
+    a, z = emails.entry_window("NVDA", [{"t": sat_bar}], "1H")
+    assert a == datetime(2026, 11, 9, 14, 30, tzinfo=timezone.utc) and z == datetime(2026, 11, 9, 18, 30, tzinfo=timezone.utc)
+    a, z = emails.entry_window("US100", [{"t": sat_bar}], "1H")
+    assert a == datetime(2026, 11, 6, 21, 30, tzinfo=timezone.utc)
+
+
+def test_no_pass_sends_no_trade_and_no_charts():
+    c = {**card("US100"), "series": sweep_bars()}
+    mail = emails.build_setups([c], [], "London open")
+    assert "no trade" in mail["subject"] and mail["images"] == [] and "not high-probability" not in mail["html"]
+    assert "does not make a trade high-probability" in mail["html"]
+
+
+def test_old_insider_data_is_not_read_as_zero():
+    today = datetime(2026, 11, 9)
+    assert not emails.filings_current("2026-09-30", today) and emails.filings_current("2026-11-01", today)
+    assert not emails.filings_current("unknown", today)
+
+
+def test_chart_draws_with_overlays():
+    b = bars(90)
+    k, d = cf.stoch_rsi([x["c"] for x in b])
+    ov = {"stoch": (k, d), "delta": cf.delta(b), "ifvg": [{"side": "bear", "top": 150, "bot": 148, "i": 80}], "eq": 140,
+          "smt": {"i1": 60, "p1": 120, "i2": 75, "p2": 118}, "partner": "US500", "sweep": {"i": 78, "p": 130, "side": "bull"},
+          "zone": {"top": 150, "bot": 148, "kind": "FVG"}, "draw": 170}
+    assert chart_png(card(), b, smc.detect(b), "t", ov)[:4] == b"\x89PNG"

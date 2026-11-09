@@ -16,7 +16,7 @@ def _atr(b: list, n: int = 14) -> list:
 def detect(bars: list, max_fvg: int = 2, max_ob: int = 2, k: int = 3) -> dict:
     n = len(bars)
     if n < 30:
-        return {"fvg": [], "ob": [], "liq": [], "marks": [], "atr": 0, "trend": 0}
+        return {"fvg": [], "ob": [], "liq": [], "marks": [], "sweeps": [], "atr": 0, "trend": 0}
     atr = _atr(bars)
     A = atr[-1]
     fvg, ob, marks = [], [], []
@@ -127,7 +127,7 @@ def detect(bars: list, max_fvg: int = 2, max_ob: int = 2, k: int = 3) -> dict:
             "ob": pick(live_ob, "bull", max_ob) + pick(live_ob, "bear", max_ob),
             "liq": sorted([x for x in near if x["side"] == "buy"], key=lambda x: x["p"])[:2] +
                    sorted([x for x in near if x["side"] == "sell"], key=lambda x: -x["p"])[:2],
-            "marks": sorted(structure + last_sweeps, key=lambda m: m["i"]), "atr": A, "trend": trend}
+            "marks": sorted(structure + last_sweeps, key=lambda m: m["i"]), "sweeps": sweeps, "atr": A, "trend": trend}
 
 
 def confluences(card: dict, bars: list, z: dict) -> tuple:

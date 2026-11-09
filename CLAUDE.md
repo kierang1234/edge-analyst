@@ -145,3 +145,4 @@ upcoming event risk.
 - Confidence is the scan's 0-100 score (50+ shows as High). It is not a probability and is untested as a predictor: never present it as a chance of winning.
   Measured figures come from the scan's history or results files with sample size; otherwise "untested". The big-mover score and plan are untested heuristics.
 - Filings are used by their public date only.
+- Strict check (`notify/confluence.py`): an emailed trade must pass Stochastic RSI, estimated order flow, liquidity sweep, sweep volume, FVG/IFVG and a draw on liquidity 2R+ away; SMT, equilibrium and order block only rank. Plan levels come from that check, so the scan's measured odds never apply to them: "untested". Passing is not evidence of high probability. If nothing passes the email says no trade with no charts. Feeds with no volume (FX, DE40, UK100) can't pass.
