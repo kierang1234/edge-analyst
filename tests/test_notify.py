@@ -196,6 +196,25 @@ def test_analyst_verdict_never_claims_high_probability():
     assert emails.analyst_verdict({**c, "score": 10, "scan_side": "short", "scan_odds": {}})[0] == 0
 
 
+def test_universe_adds_the_users_list_without_duplicates(tmp_path, monkeypatch):
+    p = tmp_path / "t.txt"
+    p.write_text("# my CFDs\nSHEL.L  # Shell\n\nNVDA\n")
+    assert emails.t212_list(p) == ["SHEL.L", "NVDA"]
+    monkeypatch.setattr(emails, "T212_LIST", p)
+    monkeypatch.setattr(emails.t212_list, "__defaults__", (p,))
+    u = emails.scan_universe()
+    assert "SHEL.L" in u and u.count("NVDA") == 1 and "BRENT" in u and "VIX" not in u and "GBPJPY" in u
+
+
+def test_is_stock_uses_the_instrument_kind():
+    assert emails.is_stock("NVDA") and not emails.is_stock("BRENT") and not emails.is_stock("GBPJPY") and not emails.is_stock("US100")
+
+
+def test_total_data_failure_is_not_called_no_trade():
+    m = emails.build_setups([], [{"symbol": "US100", "error": "x"}], "London open")
+    assert "no data" in m["subject"] and "no trade" not in m["subject"]
+
+
 def test_chart_draws_with_overlays():
     b = bars(90)
     k, d = cf.stoch_rsi([x["c"] for x in b])

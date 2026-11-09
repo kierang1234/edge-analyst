@@ -22,6 +22,8 @@ from .draw import chart_png
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = "https://edge-analyst.onrender.com"
+T212_LIST = ROOT / "data" / "t212_cfds.txt"
+FX_PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "NZDUSD", "USDCAD", "USDCHF", "EURGBP", "EURJPY", "GBPJPY", "AUDJPY", "EURCHF", "EURAUD", "GBPAUD"]
 STOCKS = ["NVDA", "AAPL", "MSFT", "AMZN", "GOOGL", "META", "AVGO", "TSLA", "AMD", "NFLX", "MU", "PLTR", "COIN", "CRWD"]
 SKIP = {"QQQ", "SPY"}  # the same markets as US100 / US500
 HIGH = 50
@@ -189,8 +191,23 @@ def _verdict_html(c: dict) -> str:
 
 
 def is_stock(symbol: str) -> bool:
-    from ..scan import TRADE_UNIVERSE
-    return symbol not in TRADE_UNIVERSE
+    from ..instruments import resolve
+    return resolve(symbol)["kind"] == "stock/etf"
+
+
+def t212_list(path: Path = T212_LIST) -> list:
+    """Symbols from the user's own export of their Trading 212 CFDs, one per line (Yahoo-style ticker or market name; # starts a comment)."""
+    if not path.exists():
+        return []
+    return [s for s in (l.split("#")[0].strip() for l in path.read_text().splitlines()) if s]
+
+
+def scan_universe() -> list:
+    """Every market the system can price, plus the user's own list. Trading 212 blocks automated reading of its instrument list, so it can't be fetched."""
+    from ..data.universe import NASDAQ100_LIQUID
+    from ..instruments import INSTRUMENTS
+    from ..scan import INVEST_UNIVERSE, TRADE_UNIVERSE
+    return list(dict.fromkeys(TRADE_UNIVERSE + [s for s in INSTRUMENTS if s != "VIX"] + FX_PAIRS + NASDAQ100_LIQUID + INVEST_UNIVERSE + STOCKS + t212_list()))
 
 
 def entry_window(symbol: str, bars: list, tf: str) -> tuple:
@@ -383,6 +400,8 @@ def build_setups(cards: list, failed: list, session: str) -> dict:
         note += E(f" Couldn't load: {', '.join(f['symbol'] for f in failed)}.")
     top = picks[0] if picks else None
     subject = f"Edge {session}: " + (f"{top['symbol']} {top['plan']['side']} {confluence.passed(top['check'])}/6 + {len(picks) - 1} more" if top else f"no trade, nothing reached {MIN_CHECKS} of 6")
+    if not cards:
+        subject, note = f"Edge {session}: no data, markets could not be checked", E(f"None of the {len(failed)} markets could be loaded, so nothing was checked. This is a data failure, not a no-trade result.")
     return {"subject": subject, "html": _page(f"Trades that passed: {session}", note, "".join(parts), E(journal_record())), "images": images}
 
 
@@ -565,8 +584,7 @@ def session_label(now: datetime) -> str:
 
 def run_setups() -> dict:
     from app.pack import run_scan
-    from ..scan import TRADE_UNIVERSE
-    cards, failed = run_scan("trade", "hours", TRADE_UNIVERSE + STOCKS, None, max_age_s=60)
+    cards, failed = run_scan("trade", "hours", scan_universe(), None, max_age_s=60)
     return build_setups(cards, failed, session_label(datetime.now()))
 
 
