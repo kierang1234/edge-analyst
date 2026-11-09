@@ -1,4 +1,4 @@
-# Alternative data (2026-11-06 21:58)
+# Alternative data (2026-11-09 08:46)
 
 Public information only. Nothing here is a trading signal: a pattern becomes one only after a pre-registered setup passes on it (`EVENTS.md`, `VALIDATION.md`). The stock list is today's Nasdaq-100 members (survivorship bias).
 
@@ -11,13 +11,23 @@ Public information only. Nothing here is a trading signal: a pattern becomes one
 
 ## Fetches
 
-6571 fetches logged, 3 failed.
+6621 fetches logged, 13 failed.
 
 | Feed | Item | Error |
 |---|---|---|
 | calendar | bls | www.bls.gov needs a contact email: add QS_CONTACT_EMAIL=you@example.com to .env |
 | calendar | bls | www.bls.gov needs a contact email: add QS_CONTACT_EMAIL=you@example.com to .env |
 | insider | update | www.sec.gov needs a contact email: add QS_CONTACT_EMAIL=you@example.com to .env |
+| calendar | earnings GOOGL | Failed to perform, curl: (28) Operation timed out after 381669 milliseconds with 0 bytes received. S |
+| congress | update | 'doc_id' |
+| contracts | GOOGL 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | AAPL 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | CSCO 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | INTC 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | INTC 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | NVDA 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | TXN 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | INTU 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
 
 ## Insider open-market purchases by stock
 
