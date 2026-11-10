@@ -237,6 +237,35 @@ def test_emas_are_causal():
     assert emails.with_emas(b)[:40] == emails.with_emas(b[:40])
 
 
+def _v2(steps, confs, plan=True):
+    names = list(emails.MEANING)
+    return {"required": [(names[i], ok, "") for i, ok in enumerate(steps)], "preferred": [(names[4 + i], ok, "") for i, ok in enumerate(confs)],
+            "plan": {"side": "long"} if plan else None, "ok": all(steps) and sum(confs) >= 2}
+
+
+def test_close_setups_send_with_five_of_nine_and_a_plan():
+    assert emails.sendable(_v2([False, True, True, True], [True, True, False, False, False]))  # 5 of 9, no volume
+    assert not emails.sendable(_v2([False, True, True, True], [True, False, False, False, False]))  # 4 of 9
+    assert not emails.sendable(_v2([True, True, True, True], [True, True, True, True, True], plan=False))
+    assert emails.full(_v2([True] * 4, [True, True, False, False, False]))
+
+
+def test_summary_explains_every_failed_check():
+    s = emails.summary(_v2([False, True, True, True], [True, True, False, False, True]))
+    assert s.startswith("Close setup: 6 of 9")
+    for name in ("1. Volume", "Order flow (estimated)", "4H bias"):
+        assert emails.MEANING[name][1] in s
+    assert emails.summary(_v2([True] * 4, [True] * 5)).startswith("Full setup")
+
+
+def test_every_check_has_a_meaning():
+    from quantscreen.notify import confluence_v2 as v2
+    import inspect
+    src = inspect.getsource(v2)
+    for name in emails.MEANING:
+        assert f'"{name}"' in src
+
+
 def test_chart_draws_with_overlays():
     b = bars(90)
     k, d = cf.stoch_rsi([x["c"] for x in b])

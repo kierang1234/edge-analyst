@@ -181,10 +181,51 @@ def _tick(ok: bool) -> str:
     return '<span style="color:#16a34a">&#10003;</span>' if ok else '<span style="color:#dc2626">&#10007;</span>'
 
 
+# What each result means for the trade: (if it passed, if it failed). Plain descriptions, not measured effects.
+MEANING = {
+    "1. Volume": ("Big participants are active right now, so the move has fuel.",
+                  "No volume spike: fewer participants are behind this move, so it can stall. Consider smaller size, or wait for volume to arrive."),
+    "2. Higher-timeframe liquidity sweep": ("Stops on the 4H chart were taken and price came back: that sets the direction.",
+                                            "No 4H sweep, so there is no direction and no trade."),
+    "3. Break of structure + FVG / IFVG / order block": ("Structure has turned your way and there is a zone to enter from.",
+                                                         "The turn isn't confirmed yet. Wait for a 1H break of structure your way before entering."),
+    "4. Targets: equilibrium or liquidity": ("There is room to a target at least 2R away.",
+                                             "There isn't enough room to a target for the risk, so there is no trade."),
+    "Stochastic RSI": ("Momentum is turning your way from an extreme.",
+                       "Momentum hasn't turned yet, so entering now could be early."),
+    "EMA 8 / 21 / 50": ("The short-term trend lines are lined up your way.",
+                        "The trend lines aren't lined up: this goes against the short-term trend, so expect choppier price action."),
+    "Order flow (estimated)": ("Estimated buying or selling pressure is on your side recently.",
+                               "Estimated pressure isn't clearly on your side: buying and selling have been close to even, or against you, recently."),
+    "4H bias": ("The 4H structure agrees with the direction.",
+                "This is against the 4H structure, so treat it as counter-trend: consider taking profit at Target 1."),
+    "4H draw": ("The target is a 4H level, which larger players watch.",
+                "The target is only a 1H level, so the move may be smaller."),
+}
+
+
+def summary(res: dict) -> str:
+    """One paragraph: full or close setup, and what the failed checks mean together."""
+    n, of = total(res), len(res["required"]) + len(res["preferred"])
+    failed = [r[0] for r in res["required"] + res["preferred"] if not r[1]]
+    if full(res):
+        head = f"Full setup: all 4 steps passed and {confluence.bonus(res)} of {len(res['preferred'])} confirmations ({n} of {of} checks)."
+    else:
+        head = f"Close setup: {n} of {of} checks passed, but not the full set, so it is weaker than a full setup."
+    if not failed:
+        return head + " Nothing failed."
+    return head + " What failed means: " + " ".join(MEANING.get(f, ("", ""))[1] for f in failed)
+
+
 def _checks_html(res: dict) -> str:
-    row = lambda r: f'<div style="font-size:13px">{_tick(r[1])} <b>{E(r[0])}:</b> {E(r[2])}</div>'
-    return (f'<div style="margin:8px 0"><b style="font-size:13px">Steps, in order (all must pass)</b>{"".join(row(r) for r in res["required"])}'
-            f'<b style="font-size:13px">Confirmations: {confluence.bonus(res)} of {len(res["preferred"])} (needs {confluence_v2.MIN_CONFIRM})</b>{"".join(row(r) for r in res["preferred"])}</div>')
+    def row(r):
+        mean = MEANING.get(r[0], ("", ""))[0 if r[1] else 1]
+        return (f'<div style="font-size:13px;margin-top:3px">{_tick(r[1])} <b>{E(r[0])}:</b> {E(r[2])}'
+                f'<div style="color:#4b5563;margin-left:18px">{E(mean)}</div></div>')
+    color = "#dcfce7" if full(res) else "#fef3c7"
+    return (f'<div style="margin:8px 0;background:{color};border-radius:8px;padding:8px;font-size:13px"><b>{E(summary(res))}</b></div>'
+            f'<div style="margin:8px 0"><b style="font-size:13px">Steps, in order</b>{"".join(row(r) for r in res["required"])}'
+            f'<div style="margin-top:6px"><b style="font-size:13px">Confirmations: {confluence.bonus(res)} of {len(res["preferred"])}</b></div>{"".join(row(r) for r in res["preferred"])}</div>')
 
 
 def _verdict_html(c: dict) -> str:
@@ -365,8 +406,19 @@ def completed(series: list, tf: str, now: float | None = None) -> list:
     return [b for b in series if b.get("c") is not None and b["t"] + secs <= now][-300:]
 
 
-def sendable(res: dict) -> bool:
+NEAR_MIN = 5  # a close setup: a plan exists (4H sweep, entry zone, target 2R+) and at least this many of the 9 checks pass
+
+
+def total(res: dict) -> int:
+    return confluence.passed(res) + confluence.bonus(res)
+
+
+def full(res: dict) -> bool:
     return bool(res.get("ok")) and res.get("plan") is not None
+
+
+def sendable(res: dict) -> bool:
+    return full(res) or (res.get("plan") is not None and total(res) >= NEAR_MIN)
 
 
 def analyst_verdict(c: dict) -> tuple:
@@ -417,7 +469,7 @@ def qualify(c: dict, by_symbol: dict, h1: list | None = None) -> dict:
         cost_r = (c.get("odds") or {}).get("cost_r")
         restated = cost_r * (old.get("risk_points") or 0) / res["plan"]["risk_points"] if cost_r and old.get("risk_points") else None
         out.update(plan=res["plan"], odds={"cost_r": restated}, scan_odds=c.get("odds") or {}, scan_side=(c.get("plan") or {}).get("side"),
-                   hold=res["hold"][1].capitalize())  # the scan's odds were for a different plan
+                   hold=res["hold"][1][:1].upper() + res["hold"][1][1:])  # the scan's odds were for a different plan
     return out
 
 
@@ -446,21 +498,23 @@ def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
         with ThreadPoolExecutor(4) as ex:
             hist = dict(zip([c["symbol"] for c in use], ex.map(fetch, use)))
     checked = [qualify(c, by_symbol, hist.get(c["symbol"])) for c in use]
-    good = sorted([c for c in checked if sendable(c["check"])], key=lambda c: -confluence.bonus(c["check"]))
+    good = sorted([c for c in checked if sendable(c["check"])], key=lambda c: (not full(c["check"]), -total(c["check"])))
     picks = pick_setups(good)
     parts, images = [], []
     for i, c in enumerate(picks, 1):
         h, cid, png = build_card(i, c)
         parts.append(h)
         images.append((cid, png))
-    note = f"{len(picks)} of {len(checked)} markets passed all 4 steps with at least {confluence_v2.MIN_CONFIRM} of 5 confirmations."
+    nfull = sum(1 for c in picks if full(c["check"]))
+    note = (f"{nfull} full setup(s) (all 4 steps and at least {confluence_v2.MIN_CONFIRM} of 5 confirmations) and {len(picks) - nfull} close setup(s) "
+            f"({NEAR_MIN}+ of the 9 checks, with a plan) from {len(checked)} markets. Full setups come first.")
     if not picks:
         note += " No trade this time."
     note = E(note) + near_misses(checked)
     if failed:
         note += E(f" Couldn't load: {', '.join(f['symbol'] for f in failed)}.")
     top = picks[0] if picks else None
-    subject = f"Edge {session}: " + (f"{t212_label(top)} {top['plan']['side']} + {len(picks) - 1} more" if top else "no trade, nothing passed all 4 steps")
+    subject = f"Edge {session}: " + (f"{t212_label(top)} {top['plan']['side']}{'' if full(top['check']) else ' (close)'} + {len(picks) - 1} more" if top else f"no trade, nothing reached {NEAR_MIN} of 9 checks")
     if not cards:
         subject, note = f"Edge {session}: no data, markets could not be checked", E(f"None of the {len(failed)} markets could be loaded, so nothing was checked. This is a data failure, not a no-trade result.")
     return {"subject": subject, "html": _page(f"Trades that passed: {session}", note, "".join(parts), E(journal_record())), "images": images}

@@ -67,3 +67,9 @@ def test_v2_signal_uses_only_bars_up_to_i():
     bars = [{"t": 1_700_006_400 + i * 3600, "o": 100, "h": 101, "l": 99, "c": 100, "v": 1000} for i in range(400)]
     h = {"version": 2}
     assert fc.signals_at(bars, 300, h) == fc.signals_at(bars[:301], 300, h)
+
+
+def test_v2_close_hypothesis_is_registered_with_the_same_code():
+    pr = json.loads(Path("validation/forward_confluence_v2.json").read_text())
+    a, b = pr["hypotheses"]
+    assert b["min_total"] == 5 and a["code_hash"] == b["code_hash"] and "min_total" not in a

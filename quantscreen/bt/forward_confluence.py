@@ -41,7 +41,8 @@ def signals_at(bars: list, i: int, h: dict) -> list:
     """[(res, duplicate key, max hold bars)] for the bar at i, under hypothesis h. Uses bars up to i only."""
     if h.get("version") == 2:
         res = confluence_v2.evaluate(bars[max(0, i + 1 - LOOKBACK_V2):i + 1])
-        if not res["ok"]:
+        close = h.get("min_total") and res.get("plan") is not None and confluence.passed(res) + confluence.bonus(res) >= h["min_total"]
+        if not (res["ok"] or close):
             return []
         return [(res, (res["side"], round(res["overlay"]["sweep"]["p"], 6)), res["hold"][2])]
     out = []
