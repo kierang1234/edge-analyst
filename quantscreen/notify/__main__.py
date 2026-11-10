@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import base64
 import getpass
+import json
 import os
 import re
 import subprocess
@@ -84,7 +85,7 @@ def setup() -> int:
         return 1
     install()
     print("Test email sent and the schedule is on.")
-    print("Setups (your Mac's time): 23:30, 03:30, 07:30, 11:30, 14:00, 18:30. Big-mover watch: weekdays 15:15.")
+    print("Setups: every hour at 5 past (your Mac's time) while markets are open. Big-mover watch: weekdays 15:15.")
     return 0
 
 
@@ -102,6 +103,21 @@ def deliver(build, preview: str | None) -> int:
     return 0
 
 
+STATE = ROOT / "data" / "email_state.json"
+
+
+def already_sent(slot: datetime, path: Path = STATE) -> bool:
+    """One setup email per scheduled slot, however many times the schedule wakes in its window."""
+    try:
+        return json.loads(path.read_text()).get("last_setup_slot") == slot.isoformat()
+    except (OSError, ValueError):
+        return False
+
+
+def mark_sent(slot: datetime, path: Path = STATE) -> None:
+    path.write_text(json.dumps({"last_setup_slot": slot.isoformat()}))
+
+
 def due() -> int:
     """Called by the schedule: send whichever email is due; a Mac that woke too late, or a closed market, sends nothing."""
     now, utc = datetime.now(), datetime.now(timezone.utc)
@@ -110,8 +126,11 @@ def due() -> int:
         return 0
     if emails.in_window(now, [emails.MOVER_TIME]) and now.weekday() < 5:
         deliver(emails.run_movers, None)
-    if emails.in_window(now, emails.SETUP_TIMES):
-        return deliver(emails.run_setups, None)
+    slot = emails.due_slot(now, emails.SETUP_TIMES)
+    if slot and not already_sent(slot):
+        deliver(emails.run_setups, None)
+        mark_sent(slot)
+        return 0
     print(f"{now:%Y-%m-%d %H:%M} nothing due")
     return 0
 

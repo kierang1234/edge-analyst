@@ -141,7 +141,7 @@ upcoming event risk.
 ## Emails (`quantscreen/notify/`, Mac only)
 - `python -m quantscreen.notify setup` asks for the Gmail details, saves them to `.env.local` (`QS_EMAIL_FROM`, `QS_EMAIL_TO`, `QS_EMAIL_APP_PASSWORD`;
   never print them), sends a test and installs launchd job `com.edgeanalyst.emails`. `setups|movers --preview FILE` builds without sending; `stop` stops it. Log: `data/email.log`.
-- Setup emails: Mac time 23:30, 03:30, 07:30, 11:30, 14:00, 18:30. Big-mover watch: weekdays 15:15. Late wake-ups (40+ min) and closed markets send nothing.
+- Setup emails: every hour at :05 Mac time (`emails.SETUP_TIMES`), one per slot (`data/email_state.json`). Big-mover watch: weekdays 15:15. Late wake-ups (40+ min) and closed markets send nothing. Indices with a 24-hour future (US100, US500, US30, US2000) are always checked on the future, shifted to the card's price level.
 - Confidence is the scan's 0-100 score (50+ shows as High). It is not a probability and is untested as a predictor: never present it as a chance of winning.
   Measured figures come from the scan's history or results files with sample size; otherwise "untested". The big-mover score and plan are untested heuristics.
 - Filings are used by their public date only.

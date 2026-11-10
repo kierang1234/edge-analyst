@@ -40,9 +40,20 @@ CONF_NOTE = ("Confidence is a 0-100 rating of how much lines up right now (50+ s
 RULES_NOTE = ("Passing the checks does not make a trade high-probability. This rule set is untested, so its win rate is unknown until it has been "
               "forward tested. Order flow is estimated from price bars, not the real tape.")
 # Local (Mac) send times, chosen to land about 30 minutes before Tokyo, London and New York, and roughly 4-hourly otherwise.
-SETUP_TIMES = [(23, 30), (3, 30), (7, 30), (11, 30), (14, 0), (18, 30)]
+SETUP_TIMES = [(h, 5) for h in range(24)]  # every hour, 5 minutes after the futures' hourly bar closes
 MOVER_TIME = (15, 15)
 LATE_LIMIT_MIN = 40  # a Mac that wakes later than this skips the send rather than mailing old setups
+
+
+def due_slot(now: datetime, times: list) -> datetime | None:
+    """The latest scheduled time within LATE_LIMIT_MIN before now, or None."""
+    best = None
+    for h, m in times:
+        for day in (0, -1):
+            due = (now + timedelta(days=day)).replace(hour=h, minute=m, second=0, microsecond=0)
+            if due <= now <= due + timedelta(minutes=LATE_LIMIT_MIN) and (best is None or due > best):
+                best = due
+    return best
 
 
 def in_window(now: datetime, times: list) -> bool:
@@ -434,16 +445,24 @@ def analyst_verdict(c: dict) -> tuple:
 
 
 def fetch_1h(c: dict) -> list | None:
-    """60 days of completed 1H bars on the card's own price basis (the 4H chart is built from these). None if Yahoo fails."""
+    """60 days of completed 1H bars (the 4H chart is built from these). None if Yahoo fails.
+    Markets with a 24-hour future (US100, US500, US30, US2000) always use it, shifted to the card's price level, so overnight
+    and London moves are seen even while the cash index is the scan's feed."""
+    from ..instruments import INSTRUMENTS
     from ..providers import YahooProvider
     feed = c.get("feed") or {}
+    fut = (INSTRUMENTS.get(c["symbol"]) or {}).get("fut")
+    src = fut or feed.get("src") or c["symbol"]
     try:
-        df = YahooProvider(feed.get("src") or c["symbol"]).prices("60d", "1h")
+        df = YahooProvider(src).prices("60d", "1h")
     except Exception:
         return None
     df = df.copy()
     df.index = df.index.tz_convert("UTC")
-    shift = feed.get("shift") or 0.0
+    if fut and feed.get("src") != fut and c.get("price"):
+        shift = float(c["price"]) - float(df["Close"].iloc[-1])  # cash-futures basis right now
+    else:
+        shift = feed.get("shift") or 0.0
     bars = [{"t": int(ts.timestamp()), "o": o + shift, "h": h + shift, "l": l + shift, "c": cl + shift, "v": float(v or 0)}
             for ts, o, h, l, cl, v in zip(df.index, df["Open"], df["High"], df["Low"], df["Close"], df["Volume"])]
     return completed(bars, "1H")
