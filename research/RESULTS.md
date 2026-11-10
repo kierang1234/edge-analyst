@@ -63,3 +63,24 @@ Chosen on the first 60% of each history, judged on the last 40%.
 Before spreads the intraday rules were about 0R; the spread turns them negative (worst on 15m, where stops are small).
 Tuning the plan per market looked great in-sample and lost out-of-sample (overfitting), so the scan now uses one plan
 per holding time and only trusts a single market's record if it made money in both halves of its history.
+
+## Email ordered check (confluence_v2), in-sample replay (research/email_v2_study.py, 10 Nov 2026)
+
+Development data only, every bar closed before the holdout start (21 Dec 2025). Futures: Yahoo continuous front-month 1h bars,
+Jul 2024 to Dec 2025 (rolls can leave gaps). Stocks: QQQ + 14 stocks from the bar store, regular session, Jan 2024 to Dec 2025
+(today's large caps: survivorship bias). Settled like the forward test: next-bar fill, half at T1 and half at T2, stop first,
+costs from data/costs.csv (unconfirmed estimates; corn, soybeans, wheat and bonds fall back to the generic stock row).
+**In-sample, not out-of-sample.** Full = all 4 steps + 2 confirmations; close = a plan + 5 of 9 checks.
+
+| Group | Markets | All trades | Won | Avg R | Full | Won | Avg R | Close | Won | Avg R |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Index futures | 4 | 422 | 41.9% | -0.05 | 87 | 50.6% | +0.03 | 335 | 39.7% | -0.07 |
+| Metals and energy | 7 | 671 | 45.9% | +0.01 | 94 | 46.8% | -0.01 | 577 | 45.8% | +0.01 |
+| Agricultural | 6 | 332 | 47.3% | -0.01 | 51 | 43.1% | -0.12 | 281 | 48.0% | +0.01 |
+| Bonds | 5 | 529 | 31.4% | -0.49 | 76 | 31.6% | -0.38 | 453 | 31.3% | -0.51 |
+| Stocks | 15 | 649 | 42.5% | -0.05 | 118 | 46.6% | -0.08 | 531 | 41.6% | -0.05 |
+
+Reading: no group shows an edge after estimated costs; most are near break-even and bonds lost clearly (possibly partly
+because their costs use the generic stock row). Per-market figures are in backtests/email_v2_insample.json; most markets have
+too few full setups to judge. The emails quote the group figure on each card. The forward test (validation/forward_confluence_v2.json)
+is the real check.

@@ -4,6 +4,7 @@ the journal, with its sample size; anything else says "untested"."""
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
 import smtplib
@@ -182,7 +183,7 @@ def _card_html(i: int, c: dict, cid: str, extra: str = "") -> str:
 <div style="color:#6b7280;font-size:13px;margin:3px 0 8px">Scan verdict: {E(str(c.get('verdict') or ''))} &middot; {E(str(c.get('trend_label') or ''))} &middot; Price {c.get('price')} &middot; <b>NOT VALIDATED</b></div>
 {extra}<img src="cid:{cid}" alt="Chart of {E(c['symbol'])}" style="width:100%;max-width:760px;border-radius:6px">
 <table style="border-collapse:collapse;margin:8px 0;font-size:14px">{table}</table>
-<div style="font-size:13px;margin:6px 0"><b>Evidence.</b> {E(evidence_line(c))}</div>
+{_case_html(c)}
 {_checks_html(c["check"])}
 {_verdict_html(c)}
 {_plan_html(c)}
@@ -250,6 +251,75 @@ def _checks_html(res: dict) -> str:
     return (f'<div style="margin:8px 0;background:{color};border-radius:8px;padding:8px;font-size:13px"><b>{E(summary(res))}</b></div>'
             f'<div style="margin:8px 0"><b style="font-size:13px">Steps, in order</b>{"".join(row(r) for r in res["required"])}'
             f'<div style="margin-top:6px"><b style="font-size:13px">Confirmations: {confluence.bonus(res)} of {len(res["preferred"])}</b></div>{"".join(row(r) for r in res["preferred"])}</div>')
+
+
+INSAMPLE = ROOT / "backtests" / "email_v2_insample.json"
+
+
+def _insample() -> dict:
+    try:
+        return json.loads(INSAMPLE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def measured(symbol: str, res: dict, study: dict | None = None) -> dict | None:
+    """The in-sample figures that apply: this market's group, for full or close setups (research/email_v2_study.py)."""
+    s = study if study is not None else _insample()
+    sym = (s.get("symbols") or {}).get(symbol) or {}
+    group = sym.get("group") or ("stocks" if is_stock(symbol) else None)
+    g = (s.get("groups") or {}).get(group) if group else None
+    if not g:
+        return None
+    kind = "full" if full(res) else "close"
+    own = sym.get("all") if (sym.get("all") or {}).get("n", 0) >= 30 else None
+    return {"group": group, "kind": kind, "from": g["from"], "to": g["to"], "stats": g[kind], "own": own}
+
+
+def likelihood_text(m: dict | None) -> tuple:
+    """(headline, explanation) built from measured numbers only."""
+    if not m or not m["stats"].get("n"):
+        return "Untested", "There is no measured history for this market with these rules, so its chance of profit is unknown."
+    st = m["stats"]
+    head = (f"In-sample, {m['group']} {m['kind']} setups: {st['n']} trades, {st['won_pct']:.0f}% won, {st['avg_r']:+.2f}R average after estimated costs "
+            f"({m['from']} to {m['to']}, development data before the holdout; not out-of-sample)")
+    if m["own"]:
+        head += f". This market alone: {m['own']['n']} trades, {m['own']['won_pct']:.0f}% won, {m['own']['avg_r']:+.2f}R"
+    se = st.get("se_r") or 0
+    if st["n"] < 30:
+        why = "Fewer than 30 trades, too few to judge."
+    elif st["avg_r"] - 2 * se > 0:
+        why = "Positive in-sample by more than its error margin, but not yet confirmed on new data."
+    elif st["avg_r"] + 2 * se < 0:
+        why = "These lost money on average in-sample, so the odds are against this kind of trade unless something has changed."
+    else:
+        why = "Close to break-even after costs: the rules haven't shown an edge here, so treat it as roughly a coin flip and size small."
+    return head + ".", why
+
+
+def _case_html(c: dict) -> str:
+    res = c["check"]
+    head, why = likelihood_text(measured(c["symbol"], res))
+    passed = [MEANING[r[0]][0] for r in res["required"] + res["preferred"] if r[1] and r[0] in MEANING]
+    failed = [MEANING[r[0]][1] for r in res["required"] + res["preferred"] if not r[1] and r[0] in MEANING]
+    pts, lines = analyst_verdict(c)
+    against = failed + [f"Edge Analyst check: {x}" for ok, x in lines if not ok]
+    events = (c.get("catalysts") or {}).get("events") or []
+    if events and "unavailable" not in events[0]:
+        against.append("Scheduled events in the next 3 days can move price through the stop: " + "; ".join(events))
+    p, A = c["plan"], res["plan"]["atr"] if res.get("plan") else None
+    far = abs((p.get("tp2") or p["tp1"]) - p["entry"]) / A if A else None
+    label, advice, bars = res["hold"]
+    hold = (f"<b>{E(label)}</b>. Hold for {E(advice)}. The furthest target is about {far:.0f} 1H ATRs away, which is why it's rated {E(label)}; "
+            f"if neither target nor the stop is hit, close it after {bars} hours of trading. (A rule of thumb, untested.)") if far else E(advice)
+    strength = "Strong" if full(res) and confluence.bonus(res) >= 4 else "Moderate" if full(res) else "Weak (close setup)"
+    lst = lambda xs: "".join(f"<li>{E(x)}</li>" for x in xs) or "<li>Nothing</li>"
+    return (f'<div style="margin:8px 0;font-size:13px;border-left:4px solid #2563eb;padding-left:10px">'
+            f'<div><b>Setup strength: {E(strength)}</b> ({total(res)} of {len(res["required"]) + len(res["preferred"])} checks). Strength counts what lined up; it is not a probability.</div>'
+            f'<div style="margin-top:6px"><b>Likelihood of profit.</b> {E(head)} <b>{E(why)}</b></div>'
+            f'<div style="margin-top:6px"><b>Why it\'s a strong trade</b><ul style="margin:2px 0;padding-left:18px">{lst(passed)}</ul></div>'
+            f'<div><b>What\'s against it</b><ul style="margin:2px 0;padding-left:18px">{lst(against)}</ul></div>'
+            f'<div><b>How long to hold, and why.</b> {hold}</div></div>')
 
 
 def _verdict_html(c: dict) -> str:

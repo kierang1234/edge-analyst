@@ -1,0 +1,1052 @@
+{
+  "what": "in-sample (development) replay of confluence_v2, before the holdout start; costs are unconfirmed estimates",
+  "symbols": {
+    "US100": {
+      "group": "index futures",
+      "from": "2024-07-03",
+      "to": "2025-12-19",
+      "unfilled": 46,
+      "all": {
+        "n": 94,
+        "won_pct": 43.6,
+        "avg_r": -0.093,
+        "se_r": 0.1
+      },
+      "full": {
+        "n": 24,
+        "won_pct": 58.3,
+        "avg_r": 0.07,
+        "se_r": 0.133
+      },
+      "close": {
+        "n": 70,
+        "won_pct": 38.6,
+        "avg_r": -0.15,
+        "se_r": 0.126
+      }
+    },
+    "US500": {
+      "group": "index futures",
+      "from": "2024-07-03",
+      "to": "2025-12-19",
+      "unfilled": 43,
+      "all": {
+        "n": 116,
+        "won_pct": 43.1,
+        "avg_r": 0.162,
+        "se_r": 0.132
+      },
+      "full": {
+        "n": 25,
+        "won_pct": 48.0,
+        "avg_r": 0.121,
+        "se_r": 0.177
+      },
+      "close": {
+        "n": 91,
+        "won_pct": 41.8,
+        "avg_r": 0.173,
+        "se_r": 0.161
+      }
+    },
+    "US30": {
+      "group": "index futures",
+      "from": "2024-07-03",
+      "to": "2025-12-19",
+      "unfilled": 47,
+      "all": {
+        "n": 96,
+        "won_pct": 43.8,
+        "avg_r": -0.084,
+        "se_r": 0.092
+      },
+      "full": {
+        "n": 19,
+        "won_pct": 36.8,
+        "avg_r": -0.138,
+        "se_r": 0.17
+      },
+      "close": {
+        "n": 77,
+        "won_pct": 45.5,
+        "avg_r": -0.071,
+        "se_r": 0.107
+      }
+    },
+    "US2000": {
+      "group": "index futures",
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "unfilled": 46,
+      "all": {
+        "n": 116,
+        "won_pct": 37.9,
+        "avg_r": -0.199,
+        "se_r": 0.08
+      },
+      "full": {
+        "n": 19,
+        "won_pct": 57.9,
+        "avg_r": 0.008,
+        "se_r": 0.129
+      },
+      "close": {
+        "n": 97,
+        "won_pct": 34.0,
+        "avg_r": -0.239,
+        "se_r": 0.092
+      }
+    },
+    "GOLD": {
+      "group": "metals and energy",
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "unfilled": 29,
+      "all": {
+        "n": 78,
+        "won_pct": 42.3,
+        "avg_r": -0.143,
+        "se_r": 0.093
+      },
+      "full": {
+        "n": 8,
+        "won_pct": 62.5,
+        "avg_r": -0.026,
+        "se_r": 0.353
+      },
+      "close": {
+        "n": 70,
+        "won_pct": 40.0,
+        "avg_r": -0.157,
+        "se_r": 0.096
+      }
+    },
+    "SILVER": {
+      "group": "metals and energy",
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "unfilled": 43,
+      "all": {
+        "n": 78,
+        "won_pct": 46.2,
+        "avg_r": -0.012,
+        "se_r": 0.099
+      },
+      "full": {
+        "n": 12,
+        "won_pct": 16.7,
+        "avg_r": -0.209,
+        "se_r": 0.193
+      },
+      "close": {
+        "n": 66,
+        "won_pct": 51.5,
+        "avg_r": 0.023,
+        "se_r": 0.112
+      }
+    },
+    "PLATINUM": {
+      "group": "metals and energy",
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "unfilled": 41,
+      "all": {
+        "n": 111,
+        "won_pct": 40.5,
+        "avg_r": -0.106,
+        "se_r": 0.084
+      },
+      "full": {
+        "n": 14,
+        "won_pct": 35.7,
+        "avg_r": -0.176,
+        "se_r": 0.153
+      },
+      "close": {
+        "n": 97,
+        "won_pct": 41.2,
+        "avg_r": -0.096,
+        "se_r": 0.094
+      }
+    },
+    "OIL": {
+      "group": "metals and energy",
+      "from": "2024-07-05",
+      "to": "2025-12-19",
+      "unfilled": 42,
+      "all": {
+        "n": 113,
+        "won_pct": 55.8,
+        "avg_r": 0.216,
+        "se_r": 0.107
+      },
+      "full": {
+        "n": 18,
+        "won_pct": 66.7,
+        "avg_r": 0.439,
+        "se_r": 0.181
+      },
+      "close": {
+        "n": 95,
+        "won_pct": 53.7,
+        "avg_r": 0.173,
+        "se_r": 0.122
+      }
+    },
+    "BRENT": {
+      "group": "metals and energy",
+      "from": "2024-07-08",
+      "to": "2025-12-19",
+      "unfilled": 32,
+      "all": {
+        "n": 103,
+        "won_pct": 43.7,
+        "avg_r": 0.052,
+        "se_r": 0.094
+      },
+      "full": {
+        "n": 12,
+        "won_pct": 33.3,
+        "avg_r": -0.296,
+        "se_r": 0.193
+      },
+      "close": {
+        "n": 91,
+        "won_pct": 45.1,
+        "avg_r": 0.098,
+        "se_r": 0.103
+      }
+    },
+    "NATGAS": {
+      "group": "metals and energy",
+      "from": "2024-07-05",
+      "to": "2025-12-19",
+      "unfilled": 49,
+      "all": {
+        "n": 102,
+        "won_pct": 49.0,
+        "avg_r": 0.127,
+        "se_r": 0.147
+      },
+      "full": {
+        "n": 22,
+        "won_pct": 54.5,
+        "avg_r": 0.076,
+        "se_r": 0.172
+      },
+      "close": {
+        "n": 80,
+        "won_pct": 47.5,
+        "avg_r": 0.141,
+        "se_r": 0.182
+      }
+    },
+    "GASOLINE": {
+      "group": "metals and energy",
+      "from": "2024-07-05",
+      "to": "2025-12-19",
+      "unfilled": 42,
+      "all": {
+        "n": 86,
+        "won_pct": 41.9,
+        "avg_r": -0.159,
+        "se_r": 0.1
+      },
+      "full": {
+        "n": 8,
+        "won_pct": 50.0,
+        "avg_r": -0.218,
+        "se_r": 0.265
+      },
+      "close": {
+        "n": 78,
+        "won_pct": 41.0,
+        "avg_r": -0.153,
+        "se_r": 0.108
+      }
+    },
+    "CORN": {
+      "group": "agricultural",
+      "from": "2024-07-09",
+      "to": "2025-12-19",
+      "unfilled": 31,
+      "all": {
+        "n": 68,
+        "won_pct": 45.6,
+        "avg_r": -0.055,
+        "se_r": 0.122
+      },
+      "full": {
+        "n": 9,
+        "won_pct": 33.3,
+        "avg_r": -0.336,
+        "se_r": 0.269
+      },
+      "close": {
+        "n": 59,
+        "won_pct": 47.5,
+        "avg_r": -0.012,
+        "se_r": 0.134
+      }
+    },
+    "SOYBEAN": {
+      "group": "agricultural",
+      "from": "2024-07-09",
+      "to": "2025-12-19",
+      "unfilled": 31,
+      "all": {
+        "n": 69,
+        "won_pct": 44.9,
+        "avg_r": -0.147,
+        "se_r": 0.119
+      },
+      "full": {
+        "n": 13,
+        "won_pct": 38.5,
+        "avg_r": -0.133,
+        "se_r": 0.352
+      },
+      "close": {
+        "n": 56,
+        "won_pct": 46.4,
+        "avg_r": -0.151,
+        "se_r": 0.124
+      }
+    },
+    "CHWHEAT": {
+      "group": "agricultural",
+      "from": "2024-07-09",
+      "to": "2025-12-19",
+      "unfilled": 35,
+      "all": {
+        "n": 76,
+        "won_pct": 53.9,
+        "avg_r": 0.144,
+        "se_r": 0.127
+      },
+      "full": {
+        "n": 14,
+        "won_pct": 50.0,
+        "avg_r": -0.127,
+        "se_r": 0.215
+      },
+      "close": {
+        "n": 62,
+        "won_pct": 54.8,
+        "avg_r": 0.205,
+        "se_r": 0.148
+      }
+    },
+    "COFFEE": {
+      "group": "agricultural",
+      "from": "2024-07-19",
+      "to": "2025-12-19",
+      "unfilled": 26,
+      "all": {
+        "n": 37,
+        "won_pct": 48.6,
+        "avg_r": -0.039,
+        "se_r": 0.16
+      },
+      "full": {
+        "n": 9,
+        "won_pct": 55.6,
+        "avg_r": 0.02,
+        "se_r": 0.315
+      },
+      "close": {
+        "n": 28,
+        "won_pct": 46.4,
+        "avg_r": -0.059,
+        "se_r": 0.189
+      }
+    },
+    "SUGAR": {
+      "group": "agricultural",
+      "from": "2024-07-19",
+      "to": "2025-12-19",
+      "unfilled": 14,
+      "all": {
+        "n": 49,
+        "won_pct": 36.7,
+        "avg_r": -0.103,
+        "se_r": 0.153
+      },
+      "full": {
+        "n": 4,
+        "won_pct": 0.0,
+        "avg_r": -0.389,
+        "se_r": 0.183
+      },
+      "close": {
+        "n": 45,
+        "won_pct": 40.0,
+        "avg_r": -0.077,
+        "se_r": 0.166
+      }
+    },
+    "COCOA": {
+      "group": "agricultural",
+      "from": "2024-07-19",
+      "to": "2025-12-19",
+      "unfilled": 20,
+      "all": {
+        "n": 33,
+        "won_pct": 54.5,
+        "avg_r": 0.198,
+        "se_r": 0.238
+      },
+      "full": {
+        "n": 2,
+        "won_pct": 100.0,
+        "avg_r": 0.905,
+        "se_r": 0.375
+      },
+      "close": {
+        "n": 31,
+        "won_pct": 51.6,
+        "avg_r": 0.153,
+        "se_r": 0.251
+      }
+    },
+    "US10YR": {
+      "group": "bonds",
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "unfilled": 38,
+      "all": {
+        "n": 94,
+        "won_pct": 31.9,
+        "avg_r": -0.35,
+        "se_r": 0.129
+      },
+      "full": {
+        "n": 19,
+        "won_pct": 21.1,
+        "avg_r": -0.378,
+        "se_r": 0.171
+      },
+      "close": {
+        "n": 75,
+        "won_pct": 34.7,
+        "avg_r": -0.342,
+        "se_r": 0.156
+      }
+    },
+    "USBOND": {
+      "group": "bonds",
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "unfilled": 43,
+      "all": {
+        "n": 122,
+        "won_pct": 34.4,
+        "avg_r": -0.274,
+        "se_r": 0.092
+      },
+      "full": {
+        "n": 18,
+        "won_pct": 38.9,
+        "avg_r": -0.304,
+        "se_r": 0.172
+      },
+      "close": {
+        "n": 104,
+        "won_pct": 33.7,
+        "avg_r": -0.269,
+        "se_r": 0.104
+      }
+    },
+    "US5YR": {
+      "group": "bonds",
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "unfilled": 36,
+      "all": {
+        "n": 106,
+        "won_pct": 35.8,
+        "avg_r": -0.367,
+        "se_r": 0.121
+      },
+      "full": {
+        "n": 12,
+        "won_pct": 50.0,
+        "avg_r": 0.42,
+        "se_r": 0.476
+      },
+      "close": {
+        "n": 94,
+        "won_pct": 34.0,
+        "avg_r": -0.468,
+        "se_r": 0.119
+      }
+    },
+    "US2YR": {
+      "group": "bonds",
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "unfilled": 29,
+      "all": {
+        "n": 103,
+        "won_pct": 16.5,
+        "avg_r": -1.187,
+        "se_r": 0.151
+      },
+      "full": {
+        "n": 13,
+        "won_pct": 7.7,
+        "avg_r": -1.434,
+        "se_r": 0.337
+      },
+      "close": {
+        "n": 90,
+        "won_pct": 17.8,
+        "avg_r": -1.152,
+        "se_r": 0.166
+      }
+    },
+    "UBOND": {
+      "group": "bonds",
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "unfilled": 51,
+      "all": {
+        "n": 104,
+        "won_pct": 37.5,
+        "avg_r": -0.302,
+        "se_r": 0.079
+      },
+      "full": {
+        "n": 14,
+        "won_pct": 42.9,
+        "avg_r": -0.171,
+        "se_r": 0.168
+      },
+      "close": {
+        "n": 90,
+        "won_pct": 36.7,
+        "avg_r": -0.322,
+        "se_r": 0.088
+      }
+    },
+    "QQQ": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 17,
+      "all": {
+        "n": 46,
+        "won_pct": 32.6,
+        "avg_r": -0.098,
+        "se_r": 0.18
+      },
+      "full": {
+        "n": 5,
+        "won_pct": 0.0,
+        "avg_r": -1.352,
+        "se_r": 0.349
+      },
+      "close": {
+        "n": 41,
+        "won_pct": 36.6,
+        "avg_r": 0.055,
+        "se_r": 0.184
+      }
+    },
+    "NVDA": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 18,
+      "all": {
+        "n": 47,
+        "won_pct": 40.4,
+        "avg_r": 0.048,
+        "se_r": 0.249
+      },
+      "full": {
+        "n": 11,
+        "won_pct": 45.5,
+        "avg_r": 0.266,
+        "se_r": 0.391
+      },
+      "close": {
+        "n": 36,
+        "won_pct": 38.9,
+        "avg_r": -0.019,
+        "se_r": 0.304
+      }
+    },
+    "AAPL": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 16,
+      "all": {
+        "n": 41,
+        "won_pct": 48.8,
+        "avg_r": 0.153,
+        "se_r": 0.198
+      },
+      "full": {
+        "n": 8,
+        "won_pct": 25.0,
+        "avg_r": -0.42,
+        "se_r": 0.178
+      },
+      "close": {
+        "n": 33,
+        "won_pct": 54.5,
+        "avg_r": 0.292,
+        "se_r": 0.237
+      }
+    },
+    "MSFT": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 21,
+      "all": {
+        "n": 49,
+        "won_pct": 46.9,
+        "avg_r": 0.272,
+        "se_r": 0.217
+      },
+      "full": {
+        "n": 7,
+        "won_pct": 71.4,
+        "avg_r": 0.308,
+        "se_r": 0.283
+      },
+      "close": {
+        "n": 42,
+        "won_pct": 42.9,
+        "avg_r": 0.266,
+        "se_r": 0.25
+      }
+    },
+    "AMZN": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 23,
+      "all": {
+        "n": 37,
+        "won_pct": 37.8,
+        "avg_r": -0.177,
+        "se_r": 0.245
+      },
+      "full": {
+        "n": 10,
+        "won_pct": 50.0,
+        "avg_r": -0.123,
+        "se_r": 0.561
+      },
+      "close": {
+        "n": 27,
+        "won_pct": 33.3,
+        "avg_r": -0.196,
+        "se_r": 0.272
+      }
+    },
+    "GOOGL": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 18,
+      "all": {
+        "n": 40,
+        "won_pct": 42.5,
+        "avg_r": -0.136,
+        "se_r": 0.241
+      },
+      "full": {
+        "n": 9,
+        "won_pct": 33.3,
+        "avg_r": 0.018,
+        "se_r": 0.363
+      },
+      "close": {
+        "n": 31,
+        "won_pct": 45.2,
+        "avg_r": -0.181,
+        "se_r": 0.294
+      }
+    },
+    "META": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 21,
+      "all": {
+        "n": 40,
+        "won_pct": 50.0,
+        "avg_r": 0.016,
+        "se_r": 0.159
+      },
+      "full": {
+        "n": 6,
+        "won_pct": 66.7,
+        "avg_r": 0.109,
+        "se_r": 0.285
+      },
+      "close": {
+        "n": 34,
+        "won_pct": 47.1,
+        "avg_r": -0.001,
+        "se_r": 0.182
+      }
+    },
+    "AVGO": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 23,
+      "all": {
+        "n": 42,
+        "won_pct": 40.5,
+        "avg_r": -0.411,
+        "se_r": 0.264
+      },
+      "full": {
+        "n": 12,
+        "won_pct": 50.0,
+        "avg_r": -0.158,
+        "se_r": 0.307
+      },
+      "close": {
+        "n": 30,
+        "won_pct": 36.7,
+        "avg_r": -0.513,
+        "se_r": 0.351
+      }
+    },
+    "TSLA": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 12,
+      "all": {
+        "n": 42,
+        "won_pct": 42.9,
+        "avg_r": 0.062,
+        "se_r": 0.188
+      },
+      "full": {
+        "n": 5,
+        "won_pct": 80.0,
+        "avg_r": 0.188,
+        "se_r": 0.346
+      },
+      "close": {
+        "n": 37,
+        "won_pct": 37.8,
+        "avg_r": 0.044,
+        "se_r": 0.209
+      }
+    },
+    "AMD": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 26,
+      "all": {
+        "n": 38,
+        "won_pct": 39.5,
+        "avg_r": -0.063,
+        "se_r": 0.201
+      },
+      "full": {
+        "n": 11,
+        "won_pct": 45.5,
+        "avg_r": -0.212,
+        "se_r": 0.308
+      },
+      "close": {
+        "n": 27,
+        "won_pct": 37.0,
+        "avg_r": -0.002,
+        "se_r": 0.257
+      }
+    },
+    "NFLX": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 18,
+      "all": {
+        "n": 38,
+        "won_pct": 36.8,
+        "avg_r": -0.595,
+        "se_r": 0.606
+      },
+      "full": {
+        "n": 7,
+        "won_pct": 57.1,
+        "avg_r": 0.615,
+        "se_r": 0.446
+      },
+      "close": {
+        "n": 31,
+        "won_pct": 32.3,
+        "avg_r": -0.868,
+        "se_r": 0.73
+      }
+    },
+    "MU": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 25,
+      "all": {
+        "n": 46,
+        "won_pct": 39.1,
+        "avg_r": -0.02,
+        "se_r": 0.237
+      },
+      "full": {
+        "n": 7,
+        "won_pct": 42.9,
+        "avg_r": 0.159,
+        "se_r": 0.491
+      },
+      "close": {
+        "n": 39,
+        "won_pct": 38.5,
+        "avg_r": -0.052,
+        "se_r": 0.267
+      }
+    },
+    "PLTR": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 21,
+      "all": {
+        "n": 44,
+        "won_pct": 52.3,
+        "avg_r": 0.108,
+        "se_r": 0.225
+      },
+      "full": {
+        "n": 6,
+        "won_pct": 50.0,
+        "avg_r": 0.05,
+        "se_r": 0.452
+      },
+      "close": {
+        "n": 38,
+        "won_pct": 52.6,
+        "avg_r": 0.117,
+        "se_r": 0.253
+      }
+    },
+    "COIN": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 25,
+      "all": {
+        "n": 44,
+        "won_pct": 40.9,
+        "avg_r": -0.089,
+        "se_r": 0.174
+      },
+      "full": {
+        "n": 7,
+        "won_pct": 42.9,
+        "avg_r": -0.445,
+        "se_r": 0.279
+      },
+      "close": {
+        "n": 37,
+        "won_pct": 40.5,
+        "avg_r": -0.021,
+        "se_r": 0.199
+      }
+    },
+    "CRWD": {
+      "group": "stocks",
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "unfilled": 22,
+      "all": {
+        "n": 55,
+        "won_pct": 45.5,
+        "avg_r": -0.009,
+        "se_r": 0.146
+      },
+      "full": {
+        "n": 7,
+        "won_pct": 42.9,
+        "avg_r": -0.504,
+        "se_r": 0.27
+      },
+      "close": {
+        "n": 48,
+        "won_pct": 45.8,
+        "avg_r": 0.063,
+        "se_r": 0.161
+      }
+    }
+  },
+  "groups": {
+    "index futures": {
+      "symbols": [
+        "US100",
+        "US500",
+        "US30",
+        "US2000"
+      ],
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "all": {
+        "n": 422,
+        "won_pct": 41.9,
+        "avg_r": -0.05,
+        "se_r": 0.052
+      },
+      "full": {
+        "n": 87,
+        "won_pct": 50.6,
+        "avg_r": 0.026,
+        "se_r": 0.078
+      },
+      "close": {
+        "n": 335,
+        "won_pct": 39.7,
+        "avg_r": -0.07,
+        "se_r": 0.063
+      }
+    },
+    "metals and energy": {
+      "symbols": [
+        "GOLD",
+        "SILVER",
+        "PLATINUM",
+        "OIL",
+        "BRENT",
+        "NATGAS",
+        "GASOLINE"
+      ],
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "all": {
+        "n": 671,
+        "won_pct": 45.9,
+        "avg_r": 0.008,
+        "se_r": 0.041
+      },
+      "full": {
+        "n": 94,
+        "won_pct": 46.8,
+        "avg_r": -0.01,
+        "se_r": 0.079
+      },
+      "close": {
+        "n": 577,
+        "won_pct": 45.8,
+        "avg_r": 0.01,
+        "se_r": 0.046
+      }
+    },
+    "agricultural": {
+      "symbols": [
+        "CORN",
+        "SOYBEAN",
+        "CHWHEAT",
+        "COFFEE",
+        "SUGAR",
+        "COCOA"
+      ],
+      "from": "2024-07-09",
+      "to": "2025-12-19",
+      "all": {
+        "n": 332,
+        "won_pct": 47.3,
+        "avg_r": -0.009,
+        "se_r": 0.059
+      },
+      "full": {
+        "n": 51,
+        "won_pct": 43.1,
+        "avg_r": -0.12,
+        "se_r": 0.131
+      },
+      "close": {
+        "n": 281,
+        "won_pct": 48.0,
+        "avg_r": 0.011,
+        "se_r": 0.065
+      }
+    },
+    "bonds": {
+      "symbols": [
+        "US10YR",
+        "USBOND",
+        "US5YR",
+        "US2YR",
+        "UBOND"
+      ],
+      "from": "2024-07-02",
+      "to": "2025-12-19",
+      "all": {
+        "n": 529,
+        "won_pct": 31.4,
+        "avg_r": -0.49,
+        "se_r": 0.054
+      },
+      "full": {
+        "n": 76,
+        "won_pct": 31.6,
+        "avg_r": -0.377,
+        "se_r": 0.129
+      },
+      "close": {
+        "n": 453,
+        "won_pct": 31.3,
+        "avg_r": -0.508,
+        "se_r": 0.059
+      }
+    },
+    "stocks": {
+      "symbols": [
+        "QQQ",
+        "NVDA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "AVGO",
+        "TSLA",
+        "AMD",
+        "NFLX",
+        "MU",
+        "PLTR",
+        "COIN",
+        "CRWD"
+      ],
+      "from": "2024-01-22",
+      "to": "2025-12-19",
+      "all": {
+        "n": 649,
+        "won_pct": 42.5,
+        "avg_r": -0.053,
+        "se_r": 0.064
+      },
+      "full": {
+        "n": 118,
+        "won_pct": 46.6,
+        "avg_r": -0.082,
+        "se_r": 0.1
+      },
+      "close": {
+        "n": 531,
+        "won_pct": 41.6,
+        "avg_r": -0.046,
+        "se_r": 0.074
+      }
+    }
+  }
+}

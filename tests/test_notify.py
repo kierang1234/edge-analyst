@@ -288,6 +288,24 @@ def test_only_london_and_new_york_sessions():
     assert emails.sessions_open(u(2026, 3, 16, 13, 35))      # New York already open while the US is on summer time and the UK isn't
 
 
+STUDY = {"symbols": {"US500": {"group": "index futures", "all": {"n": 116, "won_pct": 43.1, "avg_r": 0.16}}},
+         "groups": {"index futures": {"from": "2024-07-02", "to": "2025-12-19", "full": {"n": 87, "won_pct": 50.6, "avg_r": 0.026, "se_r": 0.12},
+                                      "close": {"n": 335, "won_pct": 39.7, "avg_r": -0.4, "se_r": 0.05}},
+                    "stocks": {"from": "2024-01-22", "to": "2025-12-19", "full": {"n": 12, "won_pct": 50.0, "avg_r": 0.3, "se_r": 0.2}, "close": {"n": 0}}}}
+
+
+def test_likelihood_comes_from_the_study_with_sample_size():
+    fullres = _v2([True] * 4, [True, True, False, False, False])
+    m = emails.measured("US500", fullres, STUDY)
+    head, why = emails.likelihood_text(m)
+    assert "87 trades" in head and "51% won" in head and "not out-of-sample" in head and "116 trades" in head
+    assert "break-even" in why
+    closeres = _v2([False, True, True, True], [True, True, False, False, False])
+    assert "lost money" in emails.likelihood_text(emails.measured("US500", closeres, STUDY))[1]
+    assert "too few" in emails.likelihood_text(emails.measured("SKHY", fullres, STUDY))[1]
+    assert emails.likelihood_text(emails.measured("EURUSD", fullres, STUDY))[0] == "Untested"
+
+
 def test_chart_draws_with_overlays():
     b = bars(90)
     k, d = cf.stoch_rsi([x["c"] for x in b])
