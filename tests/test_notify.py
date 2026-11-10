@@ -307,6 +307,16 @@ def test_likelihood_comes_from_the_study_with_sample_size():
     assert emails.likelihood_text(emails.measured("EURUSD", fullres, STUDY))[0] == "Untested"
 
 
+def test_top_picks_then_full_then_close_with_favourites_first():
+    strong = _v2([True] * 4, [True, True, True, True, False])
+    fullr = _v2([True] * 4, [True, True, False, False, False])
+    close = _v2([False, True, True, True], [True, True, True, False, False])
+    cs = [{"symbol": "NVDA", "check": fullr}, {"symbol": "GOLD", "check": close}, {"symbol": "TSLA", "check": strong},
+          {"symbol": "OIL", "check": fullr}, {"symbol": "AMD", "check": close}, {"symbol": "OIL", "check": close}]
+    assert [c["symbol"] for c in emails.rank_picks(cs)] == ["TSLA", "OIL", "NVDA", "GOLD", "AMD"]
+    assert emails.top_pick(strong) and not emails.top_pick(fullr) and not emails.top_pick(close)
+
+
 def test_chart_draws_with_overlays():
     b = bars(90)
     k, d = cf.stoch_rsi([x["c"] for x in b])

@@ -29,6 +29,8 @@ STOCKS = ["NVDA", "AAPL", "MSFT", "AMZN", "GOOGL", "META", "AVGO", "TSLA", "AMD"
 SKIP = {"QQQ", "SPY"}  # the same markets as US100 / US500
 # Not emailed: thinly traded futures, crypto (not in the user's Trading 212 CFD list), and bonds (user's call on 10 Nov 2026,
 # after they lost -0.49R a trade over 529 in-sample trades: research/RESULTS.md).
+FAVOURITES = ["US100", "US500", "GOLD", "OIL", "DE40"]  # the user's main markets: listed first, checks unchanged
+VOLUME_PROXY = {"DE40": "EXS1.DE"}  # the DAX index has no volume on Yahoo; the iShares Core DAX ETF trades the same Xetra hours
 NOT_EMAILED = {"LUMBER", "RICE", "FCATTLE", "LCATTLE", "LEANHOG", "SOYMEAL", "SOYOIL", "COTTON", "BTCUSD", "ETHUSD",
                "US10YR", "USBOND", "US5YR", "US2YR", "UBOND"}
 MIN_STOCK_DOLLAR_VOL = 300e6  # average traded value per session a stock or ETF needs to be emailed
@@ -166,7 +168,8 @@ UK, NY, HK = ZoneInfo("Europe/London"), ZoneInfo("America/New_York"), ZoneInfo("
 PROXY = {"US100": "QQQ", "US500": "SPY"}  # ETFs that stand in for the index when reading news, holders and options
 
 
-def _card_html(i: int, c: dict, cid: str, extra: str = "") -> str:
+def _card_html(i: int, c: dict, charts: list, extra: str = "") -> str:
+    """charts: [(cid, label)] shown in order (4H, 1H, 15m)."""
     p = c["plan"]
     score = c.get("score") or 0
     t = tier(score)
@@ -180,10 +183,10 @@ def _card_html(i: int, c: dict, cid: str, extra: str = "") -> str:
     table = "".join(f'<tr><td style="padding:3px 10px 3px 0;color:#6b7280">{E(a)}</td><td style="padding:3px 10px 3px 0;font-weight:700">{E(str(b))}</td><td style="color:#6b7280;font-size:12px">{E(str(d))}</td></tr>' for a, b, d in rows)
     link = f"{SITE}/?m=trade&t={E(c['symbol'])}"
     return f"""<div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin:14px 0;font-family:Arial,sans-serif;color:#111">
-<div style="font-size:17px;font-weight:700">{i}. {E(c.get('name') or c['symbol'])} &middot; Trading 212: <b>{E(t212_label(c))}</b> &middot; {E(side)}
+<div style="font-size:17px;font-weight:700">{'<span style="background:#ca8a04;color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;margin-right:6px">TOP PICK</span>' if top_pick(c["check"]) else ''}{i}. {E(c.get('name') or c['symbol'])} &middot; Trading 212: <b>{E(t212_label(c))}</b> &middot; {E(side)}
 <span style="background:{color};color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;margin-left:6px">Confidence {score}/100 &middot; {t}</span></div>
 <div style="color:#6b7280;font-size:13px;margin:3px 0 8px">Scan verdict: {E(str(c.get('verdict') or ''))} &middot; {E(str(c.get('trend_label') or ''))} &middot; Price {c.get('price')} &middot; <b>NOT VALIDATED</b></div>
-{extra}<img src="cid:{cid}" alt="Chart of {E(c['symbol'])}" style="width:100%;max-width:760px;border-radius:6px">
+{extra}{"".join(f'<div style="font-size:12px;color:#6b7280;margin:8px 0 2px">{E(lab)}</div><img src="cid:{cid}" alt="{E(lab)}" style="width:100%;max-width:760px;border-radius:6px">' for cid, lab in charts)}
 <table style="border-collapse:collapse;margin:8px 0;font-size:14px">{table}</table>
 {_case_html(c)}
 {_checks_html(c["check"])}
@@ -198,10 +201,19 @@ def build_card(i: int, c: dict, extra: str = "") -> tuple:
     """c has been through qualify(), so c["check"] holds the checks and the bars they ran on."""
     res = c["check"]
     side = c["plan"]["side"].upper()
-    png = chart_png(c, c["bars"], res["z"], f"{c['symbol']} {c.get('tf', '')} {side}   {confluence.passed(res)}/{len(res['required'])} steps   {confluence.bonus(res)}/{len(res['preferred'])} confirmations   Confidence {c.get('score') or 0}/100   NOT VALIDATED", res["overlay"])
-    cid = f"chart{i}"
+    name = t212_label(c)
+    charts = []
+    h4 = with_emas(confluence_v2.to_4h(c["bars"]))
+    if len(h4) >= 30:
+        charts.append(("4H: the sweep, structure and where price is drawn to", chart_png(c, h4, smc.detect(h4), f"{name} 4H {side}   context: 4H sweep, liquidity, structure")))
+    charts.append(("1H: the checks, with Stochastic RSI and order flow", chart_png(c, c["bars"], res["z"], f"{name} 1H {side}   {confluence.passed(res)}/{len(res['required'])} steps   {confluence.bonus(res)}/{len(res['preferred'])} confirmations   NOT VALIDATED", res["overlay"])))
+    m15 = with_emas(c.get("bars_15m") or fetch_bars(c, "15m") or [])
+    if len(m15) >= 30:
+        charts.append(("15m: the entry zone, stop and targets up close", chart_png(c, m15, smc.detect(m15), f"{name} 15m {side}   entry detail")))
+    imgs = [(f"chart{i}_{k}", png) for k, (_, png) in enumerate(charts)]
+    labels = [(cid, label) for (cid, _), (label, _) in zip(imgs, charts)]
     c = {**c, "catalysts": catalysts(c["symbol"])}
-    return _card_html(i, c, cid, extra), cid, png
+    return _card_html(i, c, labels, extra), imgs
 
 
 def _tick(ok: bool) -> str:
@@ -513,6 +525,22 @@ def full(res: dict) -> bool:
     return bool(res.get("ok")) and res.get("plan") is not None
 
 
+def top_pick(res: dict) -> bool:
+    """A full setup with at least 4 of the 5 confirmations: the most lined up the rules allow. Not a measured edge."""
+    return full(res) and confluence.bonus(res) >= 4
+
+
+def rank_picks(good: list, n: int = 10) -> list:
+    """Top picks, then other full setups, then close ones; within each, the user's favourite markets first, then most checks."""
+    order = sorted(good, key=lambda c: (not top_pick(c["check"]), not full(c["check"]), c["symbol"] not in FAVOURITES, -total(c["check"])))
+    out, seen = [], set()
+    for c in order:
+        if c["symbol"] not in seen:
+            seen.add(c["symbol"])
+            out.append(c)
+    return out[:n]
+
+
 def sendable(res: dict) -> bool:
     return full(res) or (res.get("plan") is not None and total(res) >= NEAR_MIN)
 
@@ -530,7 +558,12 @@ def analyst_verdict(c: dict) -> tuple:
 
 
 def fetch_1h(c: dict) -> list | None:
-    """60 days of completed 1H bars (the 4H chart is built from these). None if Yahoo fails.
+    return fetch_bars(c, "1h")
+
+
+def fetch_bars(c: dict, interval: str = "1h") -> list | None:
+    """60 days of completed bars (1h, or 15m for the entry chart). None if Yahoo fails.
+    GER40 takes its volume from the DAX ETF (VOLUME_PROXY), matched bar by bar.
     Markets with a 24-hour future (US100, US500, US30, US2000) always use it, shifted to the card's price level, so overnight
     and London moves are seen even while the cash index is the scan's feed."""
     from ..instruments import INSTRUMENTS
@@ -539,9 +572,19 @@ def fetch_1h(c: dict) -> list | None:
     fut = (INSTRUMENTS.get(c["symbol"]) or {}).get("fut")
     src = fut or feed.get("src") or c["symbol"]
     try:
-        df = YahooProvider(src).prices("60d", "1h")
+        df = YahooProvider(src).prices("60d", interval)
     except Exception:
         return None
+    proxy = VOLUME_PROXY.get(c["symbol"])
+    if proxy:
+        try:
+            pv = YahooProvider(proxy).prices("60d", interval)["Volume"]
+            pv.index = pv.index.tz_convert("UTC")
+            df = df.copy()
+            df.index = df.index.tz_convert("UTC")
+            df["Volume"] = pv.reindex(df.index).fillna(0).to_numpy()
+        except Exception:
+            pass  # keep the index's own (empty) volume: the volume checks then fail, as they should without data
     df = df.copy()
     df.index = df.index.tz_convert("UTC")
     if fut and feed.get("src") != fut and c.get("price"):
@@ -550,7 +593,7 @@ def fetch_1h(c: dict) -> list | None:
         shift = feed.get("shift") or 0.0
     bars = [{"t": int(ts.timestamp()), "o": o + shift, "h": h + shift, "l": l + shift, "c": cl + shift, "v": float(v or 0)}
             for ts, o, h, l, cl, v in zip(df.index, df["Open"], df["High"], df["Low"], df["Close"], df["Volume"])]
-    return completed(bars, "1H")
+    return completed(bars, {"1h": "1H", "15m": "15m"}[interval])
 
 
 def with_emas(bars: list) -> list:
@@ -602,23 +645,24 @@ def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
         with ThreadPoolExecutor(4) as ex:
             hist = dict(zip([c["symbol"] for c in use], ex.map(fetch, use)))
     checked = [qualify(c, by_symbol, hist.get(c["symbol"])) for c in use]
-    good = sorted([c for c in checked if sendable(c["check"])], key=lambda c: (not full(c["check"]), -total(c["check"])))
-    picks = pick_setups(good)
+    picks = rank_picks([c for c in checked if sendable(c["check"])])
     parts, images = [], []
     for i, c in enumerate(picks, 1):
-        h, cid, png = build_card(i, c)
+        h, imgs = build_card(i, c)
         parts.append(h)
-        images.append((cid, png))
+        images += imgs
     nfull = sum(1 for c in picks if full(c["check"]))
     note = (f"{nfull} full setup(s) (all 4 steps and at least {confluence_v2.MIN_CONFIRM} of 5 confirmations) and {len(picks) - nfull} close setup(s) "
-            f"({NEAR_MIN}+ of the 9 checks, with a plan) from {len(checked)} markets. Full setups come first.")
+            f"({NEAR_MIN}+ of the 9 checks, with a plan) from {len(checked)} markets. Order: top picks, full, close; within each, "
+            f"{', '.join(T212_NAME.get(s, s) for s in FAVOURITES)} first.")
     if not picks:
         note += " No trade this time."
     note = E(note) + near_misses(checked)
     if failed:
         note += E(f" Couldn't load: {', '.join(f['symbol'] for f in failed)}.")
     top = picks[0] if picks else None
-    subject = f"Edge {session}: " + (f"{t212_label(top)} {top['plan']['side']}{'' if full(top['check']) else ' (close)'} + {len(picks) - 1} more" if top else f"no trade, nothing reached {NEAR_MIN} of 9 checks")
+    tag = lambda c: " TOP PICK" if top_pick(c["check"]) else "" if full(c["check"]) else " (close)"
+    subject = f"Edge {session}: " + (f"{t212_label(top)} {top['plan']['side']}{tag(top)} + {len(picks) - 1} more" if top else f"no trade, nothing reached {NEAR_MIN} of 9 checks")
     if not cards:
         subject, note = f"Edge {session}: no data, markets could not be checked", E(f"None of the {len(failed)} markets could be loaded, so nothing was checked. This is a data failure, not a no-trade result.")
     return {"subject": subject, "html": _page(f"Trades that passed: {session}", note, "".join(parts), E(journal_record())), "images": images}
@@ -750,9 +794,9 @@ def build_movers(movers: list, cards: dict, scanned: int) -> dict:
         why = "".join(f'<div style="font-size:13px">&bull; {E(x)}</div>' for x in m["why"])
         extra = f"""<div style="background:#f3f4f6;border-radius:8px;padding:8px;margin:6px 0"><b>Big-mover watch {m['score']}/100: possible {m['dir']}</b> &middot; {m['move']:+.1f}% today {why}
 <div style="font-size:13px;margin-top:4px">When to sell: at target 1 or 2, or 15 minutes before the New York close at the latest.</div></div>{clash}"""
-        h, cid, png = build_card(len(parts) + 1, q, extra)
+        h, imgs = build_card(len(parts) + 1, q, extra)
         parts.append(h)
-        images.append((cid, png))
+        images += imgs
     intro = (f"Scanned {scanned} stocks in the New York session. {len(movers)} had unusual volume and {len(parts)} of those passed every step in the same direction as the surge. "
              "A volume surge means the big money is already arriving, so this finds moves in progress. The watch score is untested. "
              f"<br><br><b>What past filings data showed.</b> {E(_events_evidence())} Insider data is public filings through {E(filings_through())}.")
