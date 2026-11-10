@@ -187,3 +187,12 @@ def test_update_cli_runs_every_feed_and_survives_a_failure(monkeypatch, tmp_path
     assert cli.main(["update"]) == 1  # insider failed: reported, the rest still ran
     assert ran == ["calendar", "insider", "congress", "contracts"]
     assert (tmp_path / "ALTDATA.md").exists()
+
+
+def test_house_index_with_no_ptrs_has_columns():
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("2027FD.xml", "<FinancialDisclosure><Member><Last>X</Last><FilingType>A</FilingType></Member></FinancialDisclosure>")
+    df = congress.parse_index(b.getvalue())
+    assert df.empty and "doc_id" in df.columns
+    assert df[df["doc_id"].astype(str).str.startswith("2")].empty

@@ -38,7 +38,8 @@ def parse_index(raw: bytes) -> pd.DataFrame:
         rows.append({"doc_id": g.get("DocID"), "member": f"{g.get('First', '')} {g.get('Last', '')}".strip(),
                      "state_dst": g.get("StateDst"), "year": g.get("Year"),
                      "filing_date": pd.to_datetime(g.get("FilingDate"), format="%m/%d/%Y", errors="coerce")})
-    return pd.DataFrame(rows)
+    # always the same columns, so a year with no reports (or a short index) can't break the caller
+    return pd.DataFrame(rows, columns=["doc_id", "member", "state_dst", "year", "filing_date"])
 
 
 def parse_ptr_text(text: str) -> list:
@@ -75,7 +76,8 @@ def update(store: AltStore | None = None, years: list | None = None, symbols: li
             store.log("congress", f"index {y}", 0, str(e)[:200])
             out[y] = f"FAILED: {str(e)[:120]}"
             continue
-        elec = idx[idx["doc_id"].str.startswith("2")]
+        idx = idx.dropna(subset=["doc_id", "filing_date"])
+        elec = idx[idx["doc_id"].astype(str).str.startswith("2")]
         n_rows = n_docs = 0
         for r in elec.itertuples():
             item = f"ptr {r.doc_id}"
