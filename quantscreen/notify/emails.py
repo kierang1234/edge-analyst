@@ -274,7 +274,11 @@ def summary(res: dict) -> str:
     failed = [r[0] for r in res["required"] + res["preferred"] if not r[1]]
     head = (("TOP PICK: " if top_pick(res) else "") + f"All {len(res['required'])} steps passed, {n_dir} of 3 direction signals agree "
             f"(Stochastic RSI, volume, EMAs) and {n_ext} of {len(res['preferred']) - 3} extras.")
-    if not full(res):
+    if near(res):
+        miss = [r[0] for r in res["required"] if not r[1]]
+        head = (f"5 of {len(res['required'])} steps: missing {', '.join(miss)}, so it is weaker than a full setup. {n_dir} of 3 direction signals agree "
+                f"and {n_ext} of {len(res['preferred']) - 3} extras.")
+    elif not full(res):
         head = f"Not a trade: {sum(1 for r in res['required'] if r[1])} of {len(res['required'])} steps passed and {n_dir} of 3 direction signals."
     if not failed:
         return head + " Nothing failed."
@@ -362,7 +366,7 @@ def _case_html(c: dict) -> str:
     if hold is None:
         hold = (f"<b>Same day</b>: {E(advice)}. The furthest target is about {far:.0f} 1H ATRs away, close enough to reach in the hours left; "
                 f"if neither target nor the stop is hit, close it at market by 21:00 UK. (Trading 212 charges overnight funding on positions held past its daily cut-off.)") if far else E(advice)
-    strength = "Top pick" if top_pick(res) else "Full setup"
+    strength = "Top pick" if top_pick(res) else "Full setup" if full(res) else "5 of 6 steps (one missing)"
     lst = lambda xs: "".join(f"<li>{E(x)}</li>" for x in xs) or "<li>Nothing</li>"
     return (f'<div style="margin:8px 0;font-size:13px;border-left:4px solid #2563eb;padding-left:10px">'
             f'<div><b>Setup strength: {E(strength)}</b> ({total(res)} of {len(res["required"]) + len(res["preferred"])} checks). Strength counts what lined up; it is not a probability.</div>'
@@ -580,7 +584,7 @@ def top_pick(res: dict) -> bool:
 
 def rank_picks(good: list, n: int = 10) -> list:
     """Top picks first; within each, the user's favourite markets first, then most checks passed."""
-    order = sorted(good, key=lambda c: (not top_pick(c["check"]), c["symbol"] not in FAVOURITES, -total(c["check"])))
+    order = sorted(good, key=lambda c: (not top_pick(c["check"]), not full(c["check"]), c["symbol"] not in FAVOURITES, -total(c["check"])))
     out, seen = [], set()
     for c in order:
         if c["symbol"] not in seen:
@@ -589,9 +593,18 @@ def rank_picks(good: list, n: int = 10) -> list:
     return out[:n]
 
 
+MIN_STEPS_V3 = 5  # the user's call (10 Nov 2026): v3 setups with 5 of its 6 steps are sent too, labelled 5 of 6
+
+
+def near(res: dict) -> bool:
+    """A v3 setup missing one step (break of structure or the scan; the others build the plan) with 2 of 3 direction signals."""
+    return (res.get("rules", "v3") == "v3" and not full(res) and res.get("plan") is not None
+            and confluence.passed(res) >= MIN_STEPS_V3 and sum(1 for r in res["preferred"][:3] if r[1]) >= confluence_v3.MIN_DIRECTION)
+
+
 def sendable(res: dict) -> bool:
-    """Only full setups are sent: every step including the scan, and enough direction signals. No close setups."""
-    return full(res)
+    """Full setups (every step and enough direction signals), and v3 setups with 5 of 6 steps."""
+    return full(res) or near(res)
 
 
 def analyst_verdict(c: dict) -> tuple:
@@ -685,7 +698,7 @@ def qualify(c: dict, by_symbol: dict, h1: list | None = None, hist: dict | None 
     res["also"] = [x["rules"] for x in (r3, r2) if full(x) and x is not res]
     out = {**c, "check": res, "bars": with_emas(bars), "tf": "1H"}
     if sendable(res):
-        old = c["plan"]
+        old = c["plan"]  # near (5 of 6) setups get the same plan treatment as full ones
         cost_r = (c.get("odds") or {}).get("cost_r")
         restated = cost_r * (old.get("risk_points") or 0) / res["plan"]["risk_points"] if cost_r and old.get("risk_points") else None
         out.update(plan=res["plan"], odds={"cost_r": restated}, scan_odds=c.get("odds") or {}, scan_side=(c.get("plan") or {}).get("side"),
@@ -726,7 +739,8 @@ def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
         images += imgs
     ntop = sum(1 for c in picks if top_pick(c["check"]))
     n3 = sum(1 for c in picks if c["check"].get("rules") == "v3")
-    note = (f"{len(picks)} trade(s) from {len(checked)} markets: {n3} passed v3 (liquidity, bias, structure, confluence, same-day target) and "
+    nnear = sum(1 for c in picks if near(c["check"]))
+    note = (f"{len(picks)} trade(s) from {len(checked)} markets ({nnear} with 5 of 6 v3 steps, listed after full setups): {n3} passed v3 (liquidity, bias, structure, confluence, same-day target) and "
             f"{len(picks) - n3} passed v2 (4H sweep first, may hold overnight). Both need the Edge Analyst scan to agree. {ntop} top pick(s). "
             f"Top picks first, then {', '.join(T212_NAME.get(s, s) for s in FAVOURITES)}.")
     if not picks:
@@ -735,7 +749,7 @@ def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
     if failed:
         note += E(f" Couldn't load: {', '.join(f['symbol'] for f in failed)}.")
     top = picks[0] if picks else None
-    tag = lambda c: (" TOP PICK" if top_pick(c["check"]) else "") + f" [{c['check'].get('rules', 'v3')}]"
+    tag = lambda c: (" TOP PICK" if top_pick(c["check"]) else " (5/6)" if near(c["check"]) else "") + f" [{c['check'].get('rules', 'v3')}]"
     subject = f"Edge {session}: " + (f"{t212_label(top)} {top['plan']['side']}{tag(top)} + {len(picks) - 1} more" if top else "no trade, nothing passed v2 or v3")
     if not cards:
         subject, note = f"Edge {session}: no data, markets could not be checked", E(f"None of the {len(failed)} markets could be loaded, so nothing was checked. This is a data failure, not a no-trade result.")

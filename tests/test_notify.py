@@ -271,7 +271,10 @@ def _v3(steps, prefs, plan=True, top=False):
 
 def test_only_full_setups_send_no_close_ones():
     assert emails.sendable(_v3([True] * 6, [True, True, False, False, False, False, False]))
-    assert not emails.sendable(_v3([True] * 5 + [False], [True] * 7))  # the scan disagrees
+    assert emails.sendable(_v3([True] * 5 + [False], [True] * 7))  # 5 of 6: the scan disagrees
+    assert emails.near(_v3([True, True, False, True, True, True], [True, True, False, False, False, False, False]))  # 5 of 6: no BOS
+    assert not emails.sendable(_v3([True, True, False, True, True, False], [True] * 7))  # 4 of 6
+    assert not emails.sendable(_v3([True] * 5 + [False], [True, False, False, True, True, True, True]))  # 5 of 6 but 1 direction signal
     assert not emails.sendable(_v3([True] * 6, [True, False, False, True, True, True, True]))  # 1 of 3 direction signals
     assert not emails.sendable(_v3([True] * 6, [True] * 7, plan=False))
 
@@ -334,6 +337,14 @@ def test_v2_cards_are_labelled_and_use_v2_figures():
              "groups": {"metals and energy": {"from": "a", "to": "b", "full": {"n": 94, "won_pct": 46.8, "avg_r": -0.01, "se_r": 0.1}}}}
     m = emails.measured("OIL", r, study)
     assert m["stats"]["n"] == 94 and m["own"]["n"] == 40
+
+
+def test_five_of_six_is_labelled_and_ranked_after_full():
+    near = _v3([True] * 5 + [False], [True, True, False, False, False, False, False])
+    full = _v3([True] * 6, [True, True, False, False, False, False, False])
+    assert emails.summary(near).startswith("5 of 6 steps: missing")
+    cs = [{"symbol": "US100", "check": near}, {"symbol": "NVDA", "check": full}]
+    assert [c["symbol"] for c in emails.rank_picks(cs)] == ["NVDA", "US100"]
 
 
 def test_chart_draws_with_overlays():
