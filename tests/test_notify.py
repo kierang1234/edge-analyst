@@ -183,10 +183,10 @@ def _res(flags, plan=True):
     return {"required": [("c", f, "") for f in flags], "preferred": [], "plan": {"side": "long"} if plan else None, "ok": all(flags)}
 
 
-def test_four_of_six_needs_a_plan():
-    assert emails.sendable(_res([True] * 4 + [False] * 2))
-    assert not emails.sendable(_res([True] * 3 + [False] * 3))
-    assert not emails.sendable(_res([True] * 5 + [False], plan=False))
+def test_sendable_needs_ok_and_a_plan():
+    assert emails.sendable({**_res([True] * 4), "ok": True})
+    assert not emails.sendable({**_res([True] * 3 + [False]), "ok": False})
+    assert not emails.sendable({**_res([True] * 4, plan=False), "ok": True})
 
 
 def test_analyst_verdict_never_claims_high_probability():

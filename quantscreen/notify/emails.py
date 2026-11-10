@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from . import confluence, smc
+from . import confluence, confluence_v2, smc
 from .draw import chart_png
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,7 +33,6 @@ MIN_STOCK_DOLLAR_VOL = 300e6  # average traded value per session a stock or ETF 
 T212_NAME = {"US100": "TECH100", "US500": "USA500", "US30": "USA30", "US2000": "USA2000", "DE40": "GER40", "JP225": "JPN225",
              "GOLD": "XAUUSD", "SILVER": "XAGUSD", "OIL": "CRUDE", "VIX": "VOLX"}
 HIGH = 50
-MIN_CHECKS = 4  # of the six in confluence.py; the plan's levels still need the sweep, the FVG/IFVG and the draw on liquidity
 WARNING = ("No setup has passed validation, so none of these is an approved trade. They are the system's best current candidates. "
            "Paper trade them or treat them as ideas to check yourself.")
 CONF_NOTE = ("Confidence is a 0-100 rating of how much lines up right now (50+ shows as High). It is not a chance of winning, and it is "
@@ -184,8 +183,8 @@ def _tick(ok: bool) -> str:
 
 def _checks_html(res: dict) -> str:
     row = lambda r: f'<div style="font-size:13px">{_tick(r[1])} <b>{E(r[0])}:</b> {E(r[2])}</div>'
-    return (f'<div style="margin:8px 0"><b style="font-size:13px">Checks: {confluence.passed(res)} of {len(res["required"])} passed</b>{"".join(row(r) for r in res["required"])}'
-            f'<b style="font-size:13px">Extras: {confluence.bonus(res)} of 3</b>{"".join(row(r) for r in res["preferred"])}</div>')
+    return (f'<div style="margin:8px 0"><b style="font-size:13px">Steps, in order (all must pass)</b>{"".join(row(r) for r in res["required"])}'
+            f'<b style="font-size:13px">Confirmations: {confluence.bonus(res)} of {len(res["preferred"])} (needs {confluence_v2.MIN_CONFIRM})</b>{"".join(row(r) for r in res["preferred"])}</div>')
 
 
 def _verdict_html(c: dict) -> str:
@@ -262,16 +261,16 @@ def entry_window(symbol: str, bars: list, tf: str) -> tuple:
 
 def bias_reasons(c: dict) -> list:
     res, side = c["check"], c["plan"]["side"]
-    out = [f"Higher-timeframe trend: {c.get('trend_label') or 'unavailable'}."]
-    last = [m for m in res["z"]["marks"] if m["kind"] != "Sweep"][-1:]
-    if last:
-        out.append(f"Last structure signal: {'bullish' if last[0]['side'] == 'bull' else 'bearish'} {last[0]['kind']} at {last[0]['p']:,.2f}.")
-    by = {r[0]: r[2] for r in res["required"] + res["preferred"]}
-    out.append(f"Liquidity: {by['Liquidity sweep']}. Stops were taken, then price came back.")
-    out.append(f"Order flow: {by['Order flow (estimated)']}. Volume on the sweep: {by['Volume on the sweep']}.")
-    out.append(f"Price is expected to reach for {by['Draw on liquidity']}, because that side hasn't been taken yet.")
-    out.append(f"So the bias is {side.upper()} while the sweep level holds.")
-    return out
+    by = {r[0]: r[2] for r in res["required"]}
+    good = [r[0] for r in res["preferred"] if r[1]]
+    bad = [r[0] for r in res["preferred"] if not r[1]]
+    return [f"Volume first: {by['1. Volume']}.",
+            f"Direction: {by['2. Higher-timeframe liquidity sweep']}. Stops were taken on the 4H chart, then price came back.",
+            f"Confluence: {by['3. Break of structure + FVG / IFVG / order block']}.",
+            f"Targets: {by['4. Targets: equilibrium or liquidity']}.",
+            "Agrees: " + (", ".join(good) or "nothing") + ". Doesn't: " + (", ".join(bad) or "nothing") + ".",
+            f"Time in the trade: {res['hold'][1]} (from how far the draw is, measured in 1H ATRs; untested).",
+            f"So the bias is {side.upper()} while the swept 4H level holds."]
 
 
 def _plan_html(c: dict) -> str:
@@ -280,7 +279,7 @@ def _plan_html(c: dict) -> str:
     zone = c["check"]["overlay"]["zone"]
     fmt = lambda d: d.astimezone(UK).strftime("%a %d %b %H:%M")
     half = f"At Target 1 ({p['tp1']:,.2f}) take part off." + (f" Let the rest run to Target 2 ({p['tp2']:,.2f})." if p.get("tp2") else "")
-    steps = [f"Check the chart at <b>{fmt(start)} UK</b> (the next bar after this signal). Skip it if any item under News and events lands before then.",
+    steps = [f"Expected hold: <b>{E(c['check']['hold'][0])}</b>. Check the chart at <b>{fmt(start)} UK</b> (the next bar after this signal). Skip it if any item under News and events lands before then.",
              f"<b>{E(p['side'].upper())} at {p['entry']:,.2f}</b>, in the {E(zone['kind'])} between {zone['bot']:,.2f} and {zone['top']:,.2f}.",
              f"Cancel it if it hasn't filled by <b>{fmt(stop_by)} UK</b>, or if price reaches Target 1 first.",
              f"Stop loss at <b>{p['stop']:,.2f}</b>, past the sweep. A close through that level means the idea was wrong.",
@@ -367,7 +366,7 @@ def completed(series: list, tf: str, now: float | None = None) -> list:
 
 
 def sendable(res: dict) -> bool:
-    return res.get("plan") is not None and confluence.passed(res) >= MIN_CHECKS
+    return bool(res.get("ok")) and res.get("plan") is not None
 
 
 def analyst_verdict(c: dict) -> tuple:
@@ -382,19 +381,34 @@ def analyst_verdict(c: dict) -> tuple:
     return sum(1 for ok, _ in lines if ok), lines
 
 
-def qualify(c: dict, by_symbol: dict) -> dict:
-    """The card with its evaluation, the plan built from the sweep and zone, and costs restated for that plan's risk."""
-    tf = c.get("tf", "1H")
-    bars = completed(c.get("series") or [], tf)
-    other = by_symbol.get("HK50" if c["symbol"].endswith(".HK") else confluence.partner_of(c["symbol"], is_stock(c["symbol"])))
-    partner = completed(other["series"], tf) if other and other.get("tf") == tf and other.get("series") else None
-    res = confluence.evaluate(c, bars, partner, other["symbol"] if partner else None)
-    out = {**c, "check": res, "bars": bars}
+def fetch_1h(c: dict) -> list | None:
+    """60 days of completed 1H bars on the card's own price basis (the 4H chart is built from these). None if Yahoo fails."""
+    from ..providers import YahooProvider
+    feed = c.get("feed") or {}
+    try:
+        df = YahooProvider(feed.get("src") or c["symbol"]).prices("60d", "1h")
+    except Exception:
+        return None
+    df = df.copy()
+    df.index = df.index.tz_convert("UTC")
+    shift = feed.get("shift") or 0.0
+    bars = [{"t": int(ts.timestamp()), "o": o + shift, "h": h + shift, "l": l + shift, "c": cl + shift, "v": float(v or 0)}
+            for ts, o, h, l, cl, v in zip(df.index, df["Open"], df["High"], df["Low"], df["Close"], df["Volume"])]
+    return completed(bars, "1H")
+
+
+def qualify(c: dict, by_symbol: dict, h1: list | None = None) -> dict:
+    """The card checked in the set order (confluence_v2), with the plan it builds and costs restated for that plan's risk.
+    h1: 60 days of 1H bars; without them the card's own shorter series is used."""
+    bars = h1 if h1 else completed(c.get("series") or [], c.get("tf", "1H"))
+    res = confluence_v2.evaluate(bars)
+    out = {**c, "check": res, "bars": bars, "tf": "1H"}
     if sendable(res):
         old = c["plan"]
         cost_r = (c.get("odds") or {}).get("cost_r")
         restated = cost_r * (old.get("risk_points") or 0) / res["plan"]["risk_points"] if cost_r and old.get("risk_points") else None
-        out.update(plan=res["plan"], odds={"cost_r": restated}, scan_odds=c.get("odds") or {}, scan_side=(c.get("plan") or {}).get("side"))  # the scan's odds were for a different plan
+        out.update(plan=res["plan"], odds={"cost_r": restated}, scan_odds=c.get("odds") or {}, scan_side=(c.get("plan") or {}).get("side"),
+                   hold=f"{res['hold'][0]}: {res['hold'][1]}")  # the scan's odds were for a different plan
     return out
 
 
@@ -402,7 +416,7 @@ def near_misses(checked: list, n: int = 3) -> str:
     rows = sorted([c for c in checked if not sendable(c["check"])], key=lambda c: -confluence.passed(c["check"]))[:n]
     if not rows:
         return ""
-    f = lambda c: f"{E(c['symbol'])} ({confluence.passed(c['check'])} of {len(c['check']['required'])}, missing: " + E(", ".join(r[0] for r in c["check"]["required"] if not r[1])) + ")"
+    f = lambda c: f"{E(t212_label(c))} ({confluence.passed(c['check'])} of {len(c['check']['required'])} steps, stopped at: " + E(next((r[0] for r in c["check"]["required"] if not r[1]), "confirmations")) + ")"
     return "<br><br><b>Closest, not sent:</b> " + "; ".join(f(c) for c in rows) + "."
 
 
@@ -414,24 +428,30 @@ def _page(title: str, intro: str, cards: str, foot: str) -> str:
 <div style="font-size:12px;color:#6b7280;margin-top:14px">{foot}<br>{E(RULES_NOTE)}<br>{E(CONF_NOTE)}<br>Prices come from Yahoo and may be delayed. US100 is charted from Nasdaq futures shifted to the index level, so your broker's prices may differ by a few points. Costs are unconfirmed estimates. Not financial advice; paper trading only.</div></div>"""
 
 
-def build_setups(cards: list, failed: list, session: str) -> dict:
+def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
+    """fetch(card) -> 1H bars; run_setups passes fetch_1h. Without it (tests) each card's own series is used."""
     by_symbol = {c["symbol"]: c for c in cards}
-    checked = [qualify(c, by_symbol) for c in cards if c["symbol"] not in SKIP and tradable(c) and (c.get("plan") or {}).get("entry")]
-    good = sorted([c for c in checked if sendable(c["check"])], key=lambda c: (-confluence.passed(c["check"]), -confluence.bonus(c["check"])))
+    use = [c for c in cards if c["symbol"] not in SKIP and tradable(c)]
+    hist = {}
+    if fetch:
+        with ThreadPoolExecutor(4) as ex:
+            hist = dict(zip([c["symbol"] for c in use], ex.map(fetch, use)))
+    checked = [qualify(c, by_symbol, hist.get(c["symbol"])) for c in use]
+    good = sorted([c for c in checked if sendable(c["check"])], key=lambda c: -confluence.bonus(c["check"]))
     picks = pick_setups(good)
     parts, images = [], []
     for i, c in enumerate(picks, 1):
         h, cid, png = build_card(i, c)
         parts.append(h)
         images.append((cid, png))
-    note = f"{len(picks)} of {len(checked)} markets reached {MIN_CHECKS} or more of the 6 checks."
+    note = f"{len(picks)} of {len(checked)} markets passed all 4 steps with at least {confluence_v2.MIN_CONFIRM} of 5 confirmations."
     if not picks:
         note += " No trade this time."
     note = E(note) + near_misses(checked)
     if failed:
         note += E(f" Couldn't load: {', '.join(f['symbol'] for f in failed)}.")
     top = picks[0] if picks else None
-    subject = f"Edge {session}: " + (f"{top['symbol']} {top['plan']['side']} {confluence.passed(top['check'])}/6 + {len(picks) - 1} more" if top else f"no trade, nothing reached {MIN_CHECKS} of 6")
+    subject = f"Edge {session}: " + (f"{t212_label(top)} {top['plan']['side']} + {len(picks) - 1} more" if top else "no trade, nothing passed all 4 steps")
     if not cards:
         subject, note = f"Edge {session}: no data, markets could not be checked", E(f"None of the {len(failed)} markets could be loaded, so nothing was checked. This is a data failure, not a no-trade result.")
     return {"subject": subject, "html": _page(f"Trades that passed: {session}", note, "".join(parts), E(journal_record())), "images": images}
@@ -556,9 +576,9 @@ def build_movers(movers: list, cards: dict, scanned: int) -> dict:
             continue
         want = "long" if m["dir"] == "rise" else "short"
         clash = "" if c["plan"].get("side") == want else f'<div style="color:#dc2626;font-size:13px;font-weight:700">The higher-timeframe scan leans {E(c["plan"].get("side", ""))}, against this surge: extra caution.</div>'
-        q = qualify({**c, "plan": {**c["plan"], "side": want}, "side": want, "score": m["score"]}, cards)
+        q = qualify({**c, "score": m["score"]}, cards, fetch_1h(c))
         checked.append(q)
-        if not sendable(q["check"]):
+        if not sendable(q["check"]) or q["check"]["side"] != want:
             continue
         why = "".join(f'<div style="font-size:13px">&bull; {E(x)}</div>' for x in m["why"])
         extra = f"""<div style="background:#f3f4f6;border-radius:8px;padding:8px;margin:6px 0"><b>Big-mover watch {m['score']}/100: possible {m['dir']}</b> &middot; {m['move']:+.1f}% today {why}
@@ -566,12 +586,12 @@ def build_movers(movers: list, cards: dict, scanned: int) -> dict:
         h, cid, png = build_card(len(parts) + 1, q, extra)
         parts.append(h)
         images.append((cid, png))
-    intro = (f"Scanned {scanned} stocks in the New York session. {len(movers)} had unusual volume and {len(parts)} of those reached {MIN_CHECKS} or more of the 6 checks. "
+    intro = (f"Scanned {scanned} stocks in the New York session. {len(movers)} had unusual volume and {len(parts)} of those passed every step in the same direction as the surge. "
              "A volume surge means the big money is already arriving, so this finds moves in progress. The watch score is untested. "
              f"<br><br><b>What past filings data showed.</b> {E(_events_evidence())} Insider data is public filings through {E(filings_through())}.")
     if not parts:
-        intro += f"<br><br><b>No trade: nothing reached {MIN_CHECKS} of 6.</b>" + near_misses(checked)
-    subject = f"Edge big-mover watch: {parts and movers[0]['symbol']} + {len(parts) - 1} more" if parts else f"Edge big-mover watch: no trade, nothing reached {MIN_CHECKS} of 6"
+        intro += "<br><br><b>No trade: nothing passed every step in the surge's direction.</b>" + near_misses(checked)
+    subject = f"Edge big-mover watch: {parts and movers[0]['symbol']} + {len(parts) - 1} more" if parts else "Edge big-mover watch: no trade, nothing passed every step"
     return {"subject": subject, "html": _page("Big-mover watch: New York session", intro, "".join(parts), ""), "images": images}
 
 
@@ -617,7 +637,7 @@ def session_label(now: datetime) -> str:
 def run_setups() -> dict:
     from app.pack import run_scan
     cards, failed = run_scan("trade", "hours", scan_universe(), None, max_age_s=60)
-    return build_setups(cards, failed, session_label(datetime.now()))
+    return build_setups(cards, failed, session_label(datetime.now()), fetch_1h)
 
 
 def run_movers() -> dict:
