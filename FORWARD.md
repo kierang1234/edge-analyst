@@ -1,6 +1,6 @@
 # Forward test (Part B)
 
-Run 2026-11-10 11:47. Pre-registration: `validation/forward.json` (written 2026-11-05, before this code) and, for the event setups, `validation/forward_events.json`. Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after each row's start date (UTC) only.
+Run 2026-11-10 20:17. Pre-registration: `validation/forward.json` (written 2026-11-05, before this code) and, for the event setups, `validation/forward_events.json`. Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after each row's start date (UTC) only.
 
 **It is too early to judge any of these. Each hypothesis is judged once, when it reaches its trigger (100 trades, or 100 weeks for the rotation); until then the numbers below are progress, not evidence, and the answer for every setup stays "no trade" (see VALIDATION.md).**
 
@@ -18,6 +18,10 @@ Run 2026-11-10 11:47. Pre-registration: `validation/forward.json` (written 2026-
 | email_confluence | QQQ + 14 stocks | 1h | 2026-11-10 | 0 of 100 trades | none yet | 2026-11-09 19:30 | 13.3 trades/30 days (40 in 2025-09-22 to 2025-12-21) | 2027-06-23 |
 | email_confluence_4of6 | QQQ + 14 stocks | 1h | 2026-11-10 | 0 of 100 trades | none yet | 2026-11-09 19:30 | 132.0 trades/30 days (396 in 2025-09-22 to 2025-12-21) | 2026-12-02 |
 | email_ordered_v2 | QQQ + 14 stocks | 1h | 2026-11-11 | 0 of 100 trades | none yet | 2026-11-09 19:30 | 15.0 trades/30 days (45 in 2025-09-22 to 2025-12-21) | 2027-05-30 |
+| email_ordered_v2_close | QQQ + 14 stocks | 1h | 2026-11-11 | 0 of 100 trades | none yet | 2026-11-09 19:30 | 48.0 trades/30 days (144 in 2025-09-22 to 2025-12-21) | 2027-01-12 |
+| email_v3 | QQQ + 14 stocks | 1h | 2026-11-11 | 0 of 100 trades | none yet | 2026-11-09 19:30 | 5.7 trades/30 days (17 in 2025-09-22 to 2025-12-21) | 2028-04-23 |
+| email_v4c | QQQ + 14 stocks | 1h | 2026-11-11 | 0 of 100 trades | none yet | 2026-11-09 19:30 | 1.7 trades/30 days (5 in 2025-09-22 to 2025-12-21) | 2031-10-16 |
+| email_v4g | QQQ + 14 stocks | 1h | 2026-11-11 | 0 of 100 trades | none yet | 2026-11-09 19:30 | 9.0 trades/30 days (27 in 2025-09-22 to 2025-12-21) | 2027-10-10 |
 
 ## Notes
 
@@ -25,6 +29,8 @@ Run 2026-11-10 11:47. Pre-registration: `validation/forward.json` (written 2026-
 - Estimated dates divide the trades still needed by the setup's trades per calendar day over the last 5 years of development data (all of it for orb_1h, which has about 2 years). They are planning estimates, not forecasts, and the stock rate depends on how often the market is in the setup's regime.
 - QQQ is a labelled proxy for the Trading 212 US Tech 100 CFD. Stock results use today's Nasdaq-100 list (survivorship bias) and are capped at Watch by the criteria.
 - Bars before the start (including the Prompt 5 holdout window) are loaded only to warm up indicators. The holdout is not claimed and no result from it is used.
+- email_v4c and email_v4g test two v4 variants (`validation/forward_confluence_v4.json`) that the in-sample split-half study did not accept; they are not emailed.
+- email_v3 tests the email check used from 10 Nov 2026 (`validation/forward_confluence_v3.json`): liquidity, 4H bias, structure, IFVG/FVG/OB, same-day target, direction signals; without the Edge Analyst scan filter the emails add. QQQ and stocks only.
 - email_ordered_v2 tests the ordered check the emails use from 10 Nov 2026 (`validation/forward_confluence_v2.json`): volume, 4H sweep, structure + zone, targets, confirmations. It covers QQQ and the stocks in the bar store only, not the indices and commodities the emails also send.
 - email_confluence rows test the emails' six checks at 6 of 6 and at 4 of 6 (`validation/forward_confluence.json`), on both sides, without the scan's bias filter. Pooled with stocks, so capped at Watch.
 - Re-run: `python -m quantscreen.data update` then `python -m quantscreen.bt forward`.

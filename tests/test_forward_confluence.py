@@ -79,3 +79,10 @@ def test_v3_prereg_is_pinned():
     pr = json.loads(Path("validation/forward_confluence_v3.json").read_text())
     h = pr["hypotheses"][0]
     assert h["version"] == 3 and fc.code_hash(h["code"]) == h["code_hash"] and "quantscreen/notify/confluence_v3.py" in h["code"]
+
+
+def test_v4_prereg_is_pinned_with_both_variants():
+    pr = json.loads(Path("validation/forward_confluence_v4.json").read_text())
+    assert [h["setup"] for h in pr["hypotheses"]] == ["email_v4c", "email_v4g"]
+    for h in pr["hypotheses"]:
+        assert h["version"] == 4 and fc.code_hash(h["code"]) == h["code_hash"] and h["filters"]
