@@ -231,6 +231,7 @@ def test_only_liquid_tradable_markets_are_emailed():
     assert emails.tradable({"symbol": "GOLD", "series": []}) and not emails.tradable({"symbol": "BTCUSD", "series": []})
     assert emails.t212_label({"symbol": "US100"}) == "TECH100" and emails.t212_label({"symbol": "NVDA"}) == "NVDA"
     assert not any(s.endswith(".HK") for s in emails.scan_universe())
+    assert not {"US10YR", "USBOND", "US5YR", "US2YR", "UBOND"} & set(emails.scan_universe())
 
 
 def test_emas_are_causal():

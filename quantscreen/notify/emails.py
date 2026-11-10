@@ -27,8 +27,10 @@ T212_LIST = ROOT / "data" / "t212_cfds.txt"
 FX_PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "NZDUSD", "USDCAD", "USDCHF", "EURGBP", "EURJPY", "GBPJPY", "AUDJPY", "EURCHF", "EURAUD", "GBPAUD"]
 STOCKS = ["NVDA", "AAPL", "MSFT", "AMZN", "GOOGL", "META", "AVGO", "TSLA", "AMD", "NFLX", "MU", "PLTR", "COIN", "CRWD"]
 SKIP = {"QQQ", "SPY"}  # the same markets as US100 / US500
-# Not emailed: thinly traded futures, and crypto (not in the user's Trading 212 CFD list).
-NOT_EMAILED = {"LUMBER", "RICE", "FCATTLE", "LCATTLE", "LEANHOG", "SOYMEAL", "SOYOIL", "COTTON", "BTCUSD", "ETHUSD"}
+# Not emailed: thinly traded futures, crypto (not in the user's Trading 212 CFD list), and bonds (user's call on 10 Nov 2026,
+# after they lost -0.49R a trade over 529 in-sample trades: research/RESULTS.md).
+NOT_EMAILED = {"LUMBER", "RICE", "FCATTLE", "LCATTLE", "LEANHOG", "SOYMEAL", "SOYOIL", "COTTON", "BTCUSD", "ETHUSD",
+               "US10YR", "USBOND", "US5YR", "US2YR", "UBOND"}
 MIN_STOCK_DOLLAR_VOL = 300e6  # average traded value per session a stock or ETF needs to be emailed
 # What Trading 212 calls each market, so a card can be found in the app.
 T212_NAME = {"US100": "TECH100", "US500": "USA500", "US30": "USA30", "US2000": "USA2000", "DE40": "GER40", "JP225": "JPN225",
