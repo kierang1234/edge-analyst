@@ -1,0 +1,70 @@
+{
+  "written": "2026-11-10, before any outcome of these rules was calculated (no win rate, R or trade list has been produced for them).",
+  "purpose": "Forward test of the email check v3 (quantscreen/notify/confluence_v3.py), used from 10 Nov 2026: liquidity sweep, 4H bias, 1H break of structure, IFVG/FVG/order block, same-day target, then 2 of 3 of Stochastic RSI, volume and EMAs.",
+  "runner": "confluence",
+  "evaluation_data": {
+    "signals": "a completed regular-session 1h bar opening on or after the start where confluence_v3.evaluate returns ok. The emails also require the Edge Analyst scan to agree; that scan isn't replayable from stored bars, so this tests the rules without it.",
+    "start_utc": "2026-11-11T00:00:00+00:00",
+    "trades_counted": "closed, filled trades only. Unfilled plans are reported and not counted.",
+    "warm_up": "earlier bars are used for indicators only. The holdout is never claimed.",
+    "source": "quantscreen.data.store.BarStore().load (1h, Session == regular)"
+  },
+  "rules": {
+    "side": "set by the 4H bias inside the rules (the same code the emails run)",
+    "duplicates": "one trade per sweep, and no new signal on a symbol until its trade has closed",
+    "entry": "market at the next bar's open when the plan's entry equals the signal close, otherwise a limit at the zone edge",
+    "fill_window_bars": 4,
+    "cancel": "a limit that reaches Target 1 before touching the entry is cancelled",
+    "exit": "half at Target 1 and half at Target 2 (at Target 1 if there is no Target 2), stop unchanged, stop first on a bar touching both, gap fills as journal settle_plan",
+    "max_hold_bars": "until the 21:00 UK close-out on the signal day (the rules' own hours left): no overnight holds",
+    "costs": "bt.costs shares profile, unconfirmed estimates, subtracted in R against planned risk"
+  },
+  "criteria": {
+    "file": "validation/criteria.json",
+    "rule": "approved_requires_all applied to forward trades. No PBO is computed for this hypothesis, so that check counts as failed unless one is computed on development data before the trigger."
+  },
+  "revalidation_trigger": {
+    "trades": 100,
+    "rule": "judged once, when it first reaches 100 closed trades"
+  },
+  "progress_note": "Any result before the trigger is progress only, not evidence.",
+  "estimated_date": {
+    "method": "trades still needed divided by signals per calendar day",
+    "rate_source": "count of signals only (no outcomes) over the last 90 days of development 1h data before the holdout start"
+  },
+  "hypotheses": [
+    {
+      "id": "email_v3_pooled",
+      "setup": "email_v3",
+      "version": 3,
+      "code": [
+        "quantscreen/notify/confluence_v3.py",
+        "quantscreen/notify/confluence_v2.py",
+        "quantscreen/notify/confluence.py",
+        "quantscreen/notify/smc.py"
+      ],
+      "code_hash": "31c8bda007e4",
+      "symbols": [
+        "QQQ",
+        "NVDA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "AVGO",
+        "TSLA",
+        "AMD",
+        "NFLX",
+        "MU",
+        "PLTR",
+        "COIN",
+        "CRWD"
+      ],
+      "group": "QQQ + 14 stocks",
+      "timeframe": "1h",
+      "unit": "trades",
+      "caveat": "only the markets in the bar store: QQQ (labelled proxy for US100) and today's large-cap stocks (survivorship bias), so capped at Watch by the criteria. The indices and commodities the emails also send are not covered by this test."
+    }
+  ]
+}
