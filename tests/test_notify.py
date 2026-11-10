@@ -221,6 +221,17 @@ def test_hong_kong_stock_uses_hong_kong_hours():
     assert a == datetime(2026, 11, 10, 1, 30, tzinfo=timezone.utc)  # 09:30 next day in Hong Kong
 
 
+def test_only_liquid_tradable_markets_are_emailed():
+    day = 1_762_000_000
+    rich = [{"t": day + i * 3600, "c": 100.0, "v": 1e6} for i in range(14)]  # $700M a day
+    thin = [{"t": day + i * 3600, "c": 1.0, "v": 1e4} for i in range(14)]
+    assert emails.tradable({"symbol": "NVDA", "series": rich}) and not emails.tradable({"symbol": "AIIO", "series": thin})
+    assert not emails.tradable({"symbol": "0087.HK", "series": rich}) and not emails.tradable({"symbol": "LUMBER", "series": rich})
+    assert emails.tradable({"symbol": "GOLD", "series": []}) and not emails.tradable({"symbol": "BTCUSD", "series": []})
+    assert emails.t212_label({"symbol": "US100"}) == "TECH100" and emails.t212_label({"symbol": "NVDA"}) == "NVDA"
+    assert not any(s.endswith(".HK") for s in emails.scan_universe())
+
+
 def test_chart_draws_with_overlays():
     b = bars(90)
     k, d = cf.stoch_rsi([x["c"] for x in b])

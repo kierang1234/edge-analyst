@@ -26,6 +26,12 @@ T212_LIST = ROOT / "data" / "t212_cfds.txt"
 FX_PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "NZDUSD", "USDCAD", "USDCHF", "EURGBP", "EURJPY", "GBPJPY", "AUDJPY", "EURCHF", "EURAUD", "GBPAUD"]
 STOCKS = ["NVDA", "AAPL", "MSFT", "AMZN", "GOOGL", "META", "AVGO", "TSLA", "AMD", "NFLX", "MU", "PLTR", "COIN", "CRWD"]
 SKIP = {"QQQ", "SPY"}  # the same markets as US100 / US500
+# Not emailed: thinly traded futures, and crypto (not in the user's Trading 212 CFD list).
+NOT_EMAILED = {"LUMBER", "RICE", "FCATTLE", "LCATTLE", "LEANHOG", "SOYMEAL", "SOYOIL", "COTTON", "BTCUSD", "ETHUSD"}
+MIN_STOCK_DOLLAR_VOL = 300e6  # average traded value per session a stock or ETF needs to be emailed
+# What Trading 212 calls each market, so a card can be found in the app.
+T212_NAME = {"US100": "TECH100", "US500": "USA500", "US30": "USA30", "US2000": "USA2000", "DE40": "GER40", "JP225": "JPN225",
+             "GOLD": "XAUUSD", "SILVER": "XAGUSD", "OIL": "CRUDE", "VIX": "VOLX"}
 HIGH = 50
 MIN_CHECKS = 4  # of the six in confluence.py; the plan's levels still need the sweep, the FVG/IFVG and the draw on liquidity
 WARNING = ("No setup has passed validation, so none of these is an approved trade. They are the system's best current candidates. "
@@ -148,7 +154,7 @@ def _card_html(i: int, c: dict, cid: str, extra: str = "") -> str:
     table = "".join(f'<tr><td style="padding:3px 10px 3px 0;color:#6b7280">{E(a)}</td><td style="padding:3px 10px 3px 0;font-weight:700">{E(str(b))}</td><td style="color:#6b7280;font-size:12px">{E(str(d))}</td></tr>' for a, b, d in rows)
     link = f"{SITE}/?m=trade&t={E(c['symbol'])}"
     return f"""<div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin:14px 0;font-family:Arial,sans-serif;color:#111">
-<div style="font-size:17px;font-weight:700">{i}. {E(c.get('name') or c['symbol'])} &middot; {E(side)}
+<div style="font-size:17px;font-weight:700">{i}. {E(c.get('name') or c['symbol'])} &middot; Trading 212: <b>{E(t212_label(c))}</b> &middot; {E(side)}
 <span style="background:{color};color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;margin-left:6px">Confidence {score}/100 &middot; {t}</span></div>
 <div style="color:#6b7280;font-size:13px;margin:3px 0 8px">Scan verdict: {E(str(c.get('verdict') or ''))} &middot; {E(str(c.get('trend_label') or ''))} &middot; Price {c.get('price')} &middot; <b>NOT VALIDATED</b></div>
 {extra}<img src="cid:{cid}" alt="Chart of {E(c['symbol'])}" style="width:100%;max-width:760px;border-radius:6px">
@@ -207,7 +213,33 @@ def scan_universe() -> list:
     from ..data.universe import NASDAQ100_LIQUID
     from ..instruments import INSTRUMENTS
     from ..scan import INVEST_UNIVERSE, TRADE_UNIVERSE
-    return list(dict.fromkeys(TRADE_UNIVERSE + list(INSTRUMENTS) + FX_PAIRS + NASDAQ100_LIQUID + INVEST_UNIVERSE + STOCKS + t212_list()))
+    u = TRADE_UNIVERSE + list(INSTRUMENTS) + FX_PAIRS + NASDAQ100_LIQUID + INVEST_UNIVERSE + STOCKS + t212_list()
+    return [s for s in dict.fromkeys(u) if s not in NOT_EMAILED and not s.endswith(".HK")]
+
+
+def dollar_volume(series: list) -> float | None:
+    """Average traded value per session over the bars given (close x volume, summed by UTC date)."""
+    days: dict = {}
+    for b in series:
+        if b.get("v") and b.get("c"):
+            d = datetime.fromtimestamp(b["t"], timezone.utc).date()
+            days[d] = days.get(d, 0.0) + b["v"] * b["c"]
+    return sum(days.values()) / len(days) if days else None
+
+
+def tradable(c: dict) -> bool:
+    """Only liquid Trading 212 CFDs are emailed: no thin futures, no crypto, no Hong Kong lines, and stocks need real turnover."""
+    s = c["symbol"]
+    if s in NOT_EMAILED or s.endswith(".HK"):
+        return False
+    if not is_stock(s):
+        return True
+    dv = dollar_volume((c.get("series") or [])[-70:])
+    return dv is not None and dv >= MIN_STOCK_DOLLAR_VOL
+
+
+def t212_label(c: dict) -> str:
+    return T212_NAME.get(c["symbol"], c["symbol"])
 
 
 def entry_window(symbol: str, bars: list, tf: str) -> tuple:
@@ -384,7 +416,7 @@ def _page(title: str, intro: str, cards: str, foot: str) -> str:
 
 def build_setups(cards: list, failed: list, session: str) -> dict:
     by_symbol = {c["symbol"]: c for c in cards}
-    checked = [qualify(c, by_symbol) for c in cards if c["symbol"] not in SKIP and (c.get("plan") or {}).get("entry")]
+    checked = [qualify(c, by_symbol) for c in cards if c["symbol"] not in SKIP and tradable(c) and (c.get("plan") or {}).get("entry")]
     good = sorted([c for c in checked if sendable(c["check"])], key=lambda c: (-confluence.passed(c["check"]), -confluence.bonus(c["check"])))
     picks = pick_setups(good)
     parts, images = [], []
