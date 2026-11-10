@@ -64,6 +64,41 @@
       "timeframe": "1h",
       "unit": "trades",
       "caveat": "only the markets in the bar store: QQQ (labelled proxy for US100) and today's large-cap stocks (survivorship bias), so capped at Watch by the criteria. The indices and commodities the emails also send are not covered by this test."
+    },
+    {
+      "id": "email_ordered_v2_close_pooled",
+      "setup": "email_ordered_v2_close",
+      "version": 2,
+      "code": [
+        "quantscreen/notify/confluence_v2.py",
+        "quantscreen/notify/confluence.py",
+        "quantscreen/notify/smc.py"
+      ],
+      "code_hash": "20f4dc80df9f",
+      "symbols": [
+        "QQQ",
+        "NVDA",
+        "AAPL",
+        "MSFT",
+        "AMZN",
+        "GOOGL",
+        "META",
+        "AVGO",
+        "TSLA",
+        "AMD",
+        "NFLX",
+        "MU",
+        "PLTR",
+        "COIN",
+        "CRWD"
+      ],
+      "group": "QQQ + 14 stocks",
+      "timeframe": "1h",
+      "unit": "trades",
+      "caveat": "only the markets in the bar store: QQQ (labelled proxy for US100) and today's large-cap stocks (survivorship bias), so capped at Watch by the criteria. The indices and commodities the emails also send are not covered by this test.",
+      "min_total": 5,
+      "rule": "a plan exists (4H sweep, entry zone and a target 2R+ away) and at least 5 of the 9 checks pass (4 steps + 5 confirmations); full passes count too"
     }
-  ]
+  ],
+  "amended": "2026-11-10, before the start date and before any outcome was calculated: the user asked for close setups to be emailed too, so that version is added as a second hypothesis. The full-pass hypothesis is unchanged."
 }
