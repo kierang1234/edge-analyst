@@ -9,7 +9,7 @@ Markets: QQQ + 14 stocks from the bar store (regular session), and Yahoo's conti
 of 1h bars; rolls between contracts can create gaps). Each trade is tagged full (all 4 steps + 2 confirmations) or close.
 
 Output: backtests/email_v2_insample.json and a section printed for research/RESULTS.md.
-Run: .venv/bin/python research/email_v2_study.py   (needs the network for the futures)
+Run: .venv/bin/python research/email_v2_study.py [--v3]   (needs the network for the futures; --v3 replays confluence_v3 instead)
 """
 from __future__ import annotations
 
@@ -24,7 +24,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-OUT = ROOT / "backtests" / "email_v2_insample.json"
+VERSION = 3 if "--v3" in sys.argv else 2
+OUT = ROOT / "backtests" / ("email_v3_insample.json" if VERSION == 3 else "email_v2_insample.json")
 FUTURES = {"US100": "NQ=F", "US500": "ES=F", "US30": "YM=F", "US2000": "RTY=F",
            "GOLD": "GC=F", "SILVER": "SI=F", "PLATINUM": "PL=F", "OIL": "CL=F", "BRENT": "BZ=F", "NATGAS": "NG=F", "GASOLINE": "RB=F",
            "CORN": "ZC=F", "SOYBEAN": "ZS=F", "CHWHEAT": "ZW=F", "COFFEE": "KC=F", "SUGAR": "SB=F", "COCOA": "CC=F",
@@ -55,7 +56,7 @@ def load(symbol: str, end: pd.Timestamp) -> pd.DataFrame | None:
 def replay(symbol: str) -> dict:
     from quantscreen.bt.forward_confluence import _bars, settle_legs, signals_at
     from quantscreen.bt.split import holdout_start
-    rules = json.loads((ROOT / "validation" / "forward_confluence_v2.json").read_text())["rules"]
+    rules = json.loads((ROOT / "validation" / f"forward_confluence_v{VERSION}.json").read_text())["rules"]
     rules = {"fill_window_bars": rules["fill_window_bars"], "max_hold_bars": 14}
     end = holdout_start("1h")
     try:
@@ -65,7 +66,7 @@ def replay(symbol: str) -> dict:
     if df is None:
         return {"symbol": symbol, "error": "too few bars"}
     bars, seen, trades, unfilled = _bars(df), set(), [], 0
-    h = {"version": 2, "min_total": 5}
+    h = {"version": 3} if VERSION == 3 else {"version": 2, "min_total": 5}
     i = WARM_BARS
     while i < len(df) - 1:
         step = i + 1

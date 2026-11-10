@@ -73,3 +73,9 @@ def test_v2_close_hypothesis_is_registered_with_the_same_code():
     pr = json.loads(Path("validation/forward_confluence_v2.json").read_text())
     a, b = pr["hypotheses"]
     assert b["min_total"] == 5 and a["code_hash"] == b["code_hash"] and "min_total" not in a
+
+
+def test_v3_prereg_is_pinned():
+    pr = json.loads(Path("validation/forward_confluence_v3.json").read_text())
+    h = pr["hypotheses"][0]
+    assert h["version"] == 3 and fc.code_hash(h["code"]) == h["code_hash"] and "quantscreen/notify/confluence_v3.py" in h["code"]

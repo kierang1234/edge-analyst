@@ -84,3 +84,22 @@ Reading: no group shows an edge after estimated costs; most are near break-even 
 because their costs use the generic stock row). Per-market figures are in backtests/email_v2_insample.json; most markets have
 too few full setups to judge. The emails quote the group figure on each card. The forward test (validation/forward_confluence_v2.json)
 is the real check.
+
+## Email check v3 (confluence_v3), in-sample replay (research/email_v2_study.py --v3, 10 Nov 2026)
+
+Same data, settlement and caveats as the v2 replay above, but v3's rules: liquidity sweep, 4H bias (structure + EMAs) with the sweep
+against it, 1H break of structure, IFVG/FVG/order block, a target reachable before the 21:00 UK close-out, and 2 of 3 of Stochastic
+RSI, volume and EMAs. Every trade closes the same day. **Without the Edge Analyst scan filter the emails add** (not replayable).
+**In-sample, not out-of-sample.**
+
+| Group | Trades | Won | Avg R |
+|---|---|---|---|
+| Index futures | 57 | 28.1% | -0.30 |
+| Metals and energy | 114 | 34.2% | -0.19 |
+| Agricultural | 45 | 57.8% | +0.33 |
+| Bonds (not emailed) | 96 | 24.0% | -0.86 |
+| Stocks | 98 | 42.9% | -0.11 |
+
+Reading: on the index futures and metals and energy, v3 did worse in-sample than v2 (+0.03R and -0.01R for v2 full setups).
+Fewer trades, and the same-day close-out cuts trades before the draw. Agricultural is positive but with 45 trades it is
+within noise. Not tuned on these results: any change is a new pre-registered hypothesis.
