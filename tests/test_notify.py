@@ -55,8 +55,8 @@ def test_cost_adjusted_rr():
 def test_schedule_window_and_weekend():
     assert emails.in_window(datetime(2026, 11, 9, 7, 45), emails.SETUP_TIMES)
     assert not emails.in_window(datetime(2026, 11, 9, 9, 0), emails.SETUP_TIMES)  # 08:05 slot is 55 minutes old
-    assert emails.due_slot(datetime(2026, 11, 10, 0, 30), emails.SETUP_TIMES) == datetime(2026, 11, 10, 0, 5)
-    assert emails.due_slot(datetime(2026, 11, 9, 23, 30), emails.SETUP_TIMES) == datetime(2026, 11, 9, 23, 5)
+    assert emails.due_slot(datetime(2026, 11, 10, 8, 30), emails.SETUP_TIMES) == datetime(2026, 11, 10, 8, 5)
+    assert emails.due_slot(datetime(2026, 11, 10, 3, 5), emails.SETUP_TIMES) is None  # no overnight slots
     assert not emails.markets_open(datetime(2026, 11, 7, 12, tzinfo=timezone.utc))  # Saturday
     assert emails.markets_open(datetime(2026, 11, 8, 23, tzinfo=timezone.utc))  # Sunday night
 
@@ -269,12 +269,23 @@ def test_every_check_has_a_meaning():
 
 def test_hourly_and_one_email_per_slot(tmp_path):
     from quantscreen.notify.__main__ import already_sent, mark_sent
-    assert len(emails.SETUP_TIMES) == 24
+    assert emails.SETUP_TIMES[0] == (7, 5) and emails.SETUP_TIMES[-1] == (21, 5)
     p = tmp_path / "s.json"
     slot = emails.due_slot(datetime(2026, 11, 10, 15, 15), emails.SETUP_TIMES)  # the 15:15 mover wake-up sits in the 15:05 window
     assert slot == datetime(2026, 11, 10, 15, 5) and not already_sent(slot, p)
     mark_sent(slot, p)
     assert already_sent(slot, p) and not already_sent(datetime(2026, 11, 10, 16, 5), p)
+
+
+def test_only_london_and_new_york_sessions():
+    u = lambda *a: datetime(*a, tzinfo=timezone.utc)
+    assert not emails.sessions_open(u(2026, 11, 10, 7, 5))   # 07:05 London, before the open
+    assert emails.sessions_open(u(2026, 11, 10, 8, 5))       # London
+    assert emails.sessions_open(u(2026, 11, 10, 20, 5))      # New York (15:05 there)
+    assert not emails.sessions_open(u(2026, 11, 10, 21, 5))  # New York has closed
+    assert not emails.sessions_open(u(2026, 11, 10, 3, 5))   # Asia only
+    assert not emails.sessions_open(u(2026, 11, 14, 12, 5))  # Saturday
+    assert emails.sessions_open(u(2026, 3, 16, 13, 35))      # New York already open while the US is on summer time and the UK isn't
 
 
 def test_chart_draws_with_overlays():

@@ -40,7 +40,10 @@ CONF_NOTE = ("Confidence is a 0-100 rating of how much lines up right now (50+ s
 RULES_NOTE = ("Passing the checks does not make a trade high-probability. This rule set is untested, so its win rate is unknown until it has been "
               "forward tested. Order flow is estimated from price bars, not the real tape.")
 # Local (Mac) send times, chosen to land about 30 minutes before Tokyo, London and New York, and roughly 4-hourly otherwise.
-SETUP_TIMES = [(h, 5) for h in range(24)]  # every hour, 5 minutes after the futures' hourly bar closes
+# Hourly at 5 past, from 07:05 to 21:05 Mac (UK) time. Only slots inside the London or New York session send (sessions_open),
+# so the window follows both clocks when either changes for daylight saving.
+SETUP_TIMES = [(h, 5) for h in range(7, 22)]
+LONDON_HOURS, NEW_YORK_HOURS = ((8, 0), (16, 30)), ((9, 30), (16, 0))
 MOVER_TIME = (15, 15)
 LATE_LIMIT_MIN = 40  # a Mac that wakes later than this skips the send rather than mailing old setups
 
@@ -62,6 +65,16 @@ def in_window(now: datetime, times: list) -> bool:
             due = (now + timedelta(days=day)).replace(hour=h, minute=m, second=0, microsecond=0)
             if due <= now <= due + timedelta(minutes=LATE_LIMIT_MIN):
                 return True
+    return False
+
+
+def sessions_open(utc: datetime) -> bool:
+    """True while the London (08:00-16:30 London time) or New York (09:30-16:00 New York time) session is open, weekdays only."""
+    from zoneinfo import ZoneInfo
+    for tz, (a, b) in (("Europe/London", LONDON_HOURS), ("America/New_York", NEW_YORK_HOURS)):
+        loc = utc.astimezone(ZoneInfo(tz))
+        if loc.weekday() < 5 and a <= (loc.hour, loc.minute) < b:
+            return True
     return False
 
 

@@ -85,7 +85,7 @@ def setup() -> int:
         return 1
     install()
     print("Test email sent and the schedule is on.")
-    print("Setups: every hour at 5 past (your Mac's time) while markets are open. Big-mover watch: weekdays 15:15.")
+    print("Setups: every hour at 5 past while the London or New York session is open. Big-mover watch: weekdays 15:15.")
     return 0
 
 
@@ -127,6 +127,9 @@ def due() -> int:
     if emails.in_window(now, [emails.MOVER_TIME]) and now.weekday() < 5:
         deliver(emails.run_movers, None)
     slot = emails.due_slot(now, emails.SETUP_TIMES)
+    if slot and not emails.sessions_open(utc):
+        print(f"{now:%Y-%m-%d %H:%M} outside the London and New York sessions: nothing sent")
+        return 0
     if slot and not already_sent(slot):
         deliver(emails.run_setups, None)
         mark_sent(slot)
