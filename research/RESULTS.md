@@ -103,3 +103,26 @@ RSI, volume and EMAs. Every trade closes the same day. **Without the Edge Analys
 Reading: on the index futures and metals and energy, v3 did worse in-sample than v2 (+0.03R and -0.01R for v2 full setups).
 Fewer trades, and the same-day close-out cuts trades before the draw. Agricultural is positive but with 45 trades it is
 within noise. Not tuned on these results: any change is a new pre-registered hypothesis.
+
+## v4 split-half study (research/email_v4_study.py, 10 Nov 2026)
+
+Variants, split date and selection rule pre-registered in setups/email/v4_variants.json before the run. Base: v2 full setups;
+filters from v3 and session timing. Development data only (before 2025-12-21), bonds excluded; futures Jul 2024 to Dec 2025,
+QQQ + 14 stocks Jan 2024 to Dec 2025. Part A = signals before 2025-06-01, part B = on or after. Costs are unconfirmed estimates.
+**All in-sample (development); part B only guards against picking a part-A fluke.**
+
+| Variant | Filters | A trades | A won | A avg R | B trades | B won | B avg R |
+|---|---|---|---|---|---|---|---|
+| v4a | 4H bias | 79 | 51.9% | +0.06 | 33 | 51.5% | -0.04 |
+| v4b | 4H bias, session opens | 49 | 49.0% | +0.01 | 24 | 50.0% | -0.09 |
+| v4c | 4H bias, same day | 68 | 51.5% | +0.08 | 27 | 48.1% | +0.01 |
+| v4d | 4H bias, StochRSI + EMA | 12 | 75.0% | +0.38 | 1 | - | - |
+| v4e | 4H bias, no order-block-only | 58 | 51.7% | +0.04 | 23 | 47.8% | -0.17 |
+| v4f | 4H bias, opens, StochRSI + EMA | 7 | 71.4% | +0.41 | 1 | - | - |
+| v4g | session opens | 289 | 52.6% | +0.01 | 136 | 51.5% | +0.07 |
+| v4h | 4H bias, opens, same day | 49 | 49.0% | +0.05 | 24 | 45.8% | -0.03 |
+
+Rule outcome: v4c chosen on part A, **not accepted** (27 part-B trades, under the 30 required). v4 is not used; the emails stay on
+v2 + v3. Every average is within about one standard error of zero (A se 0.07 to 0.34, B se 0.09 to 0.21). v4d and v4f look strong
+but on 12 and 7 trades. v4g is positive in both halves but by less than its error. None of this shows an edge; a variant worth
+following needs a forward test, not a re-pick from this table.
