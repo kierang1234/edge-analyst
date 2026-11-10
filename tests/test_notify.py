@@ -239,35 +239,6 @@ def test_emas_are_causal():
     assert emails.with_emas(b)[:40] == emails.with_emas(b[:40])
 
 
-def _v2(steps, confs, plan=True):
-    names = list(emails.MEANING)
-    return {"required": [(names[i], ok, "") for i, ok in enumerate(steps)], "preferred": [(names[4 + i], ok, "") for i, ok in enumerate(confs)],
-            "plan": {"side": "long"} if plan else None, "ok": all(steps) and sum(confs) >= 2}
-
-
-def test_close_setups_send_with_five_of_nine_and_a_plan():
-    assert emails.sendable(_v2([False, True, True, True], [True, True, False, False, False]))  # 5 of 9, no volume
-    assert not emails.sendable(_v2([False, True, True, True], [True, False, False, False, False]))  # 4 of 9
-    assert not emails.sendable(_v2([True, True, True, True], [True, True, True, True, True], plan=False))
-    assert emails.full(_v2([True] * 4, [True, True, False, False, False]))
-
-
-def test_summary_explains_every_failed_check():
-    s = emails.summary(_v2([False, True, True, True], [True, True, False, False, True]))
-    assert s.startswith("Close setup: 6 of 9")
-    for name in ("1. Volume", "Order flow (estimated)", "4H bias"):
-        assert emails.MEANING[name][1] in s
-    assert emails.summary(_v2([True] * 4, [True] * 5)).startswith("Full setup")
-
-
-def test_every_check_has_a_meaning():
-    from quantscreen.notify import confluence_v2 as v2
-    import inspect
-    src = inspect.getsource(v2)
-    for name in emails.MEANING:
-        assert f'"{name}"' in src
-
-
 def test_hourly_and_one_email_per_slot(tmp_path):
     from quantscreen.notify.__main__ import already_sent, mark_sent
     assert emails.SETUP_TIMES[0] == (7, 5) and emails.SETUP_TIMES[-1] == (21, 5)
@@ -289,32 +260,69 @@ def test_only_london_and_new_york_sessions():
     assert emails.sessions_open(u(2026, 3, 16, 13, 35))      # New York already open while the US is on summer time and the UK isn't
 
 
-STUDY = {"symbols": {"US500": {"group": "index futures", "all": {"n": 116, "won_pct": 43.1, "avg_r": 0.16}}},
-         "groups": {"index futures": {"from": "2024-07-02", "to": "2025-12-19", "full": {"n": 87, "won_pct": 50.6, "avg_r": 0.026, "se_r": 0.12},
-                                      "close": {"n": 335, "won_pct": 39.7, "avg_r": -0.4, "se_r": 0.05}},
-                    "stocks": {"from": "2024-01-22", "to": "2025-12-19", "full": {"n": 12, "won_pct": 50.0, "avg_r": 0.3, "se_r": 0.2}, "close": {"n": 0}}}}
+def _v3(steps, prefs, plan=True, top=False):
+    names = list(emails.MEANING)
+    res = {"required": [(names[i], ok, "") for i, ok in enumerate(steps)], "preferred": [(names[6 + i], ok, "") for i, ok in enumerate(prefs)],
+           "plan": {"side": "long"} if plan else None}
+    res["ok"] = all(steps) and sum(prefs[:3]) >= 2
+    res["top"] = res["ok"] and top
+    return res
+
+
+def test_only_full_setups_send_no_close_ones():
+    assert emails.sendable(_v3([True] * 6, [True, True, False, False, False, False, False]))
+    assert not emails.sendable(_v3([True] * 5 + [False], [True] * 7))  # the scan disagrees
+    assert not emails.sendable(_v3([True] * 6, [True, False, False, True, True, True, True]))  # 1 of 3 direction signals
+    assert not emails.sendable(_v3([True] * 6, [True] * 7, plan=False))
+
+
+def test_summary_explains_every_failed_check():
+    s = emails.summary(_v3([True] * 6, [True, False, True, False, True, False, True]))
+    assert "All 6 steps passed, 2 of 3 direction signals" in s
+    for name in ("Volume", "Order flow (estimated)", "Equilibrium"):
+        assert emails.MEANING[name][1] in s
+    assert emails.summary(_v3([True] * 6, [True] * 7, top=True)).startswith("TOP PICK")
+
+
+def test_every_check_has_a_meaning():
+    from quantscreen.notify import confluence_v3 as v3
+    import inspect
+    src = inspect.getsource(v3) + inspect.getsource(emails.scan_step)
+    for name in emails.MEANING:
+        assert ('"' + name + '"') in src or name in v3.REQUIRED
+
+
+def test_scan_must_agree_with_medium_confidence():
+    card = {"plan": {"side": "long"}, "score": 45, "trend_label": "bullish"}
+    assert emails.scan_step(card, "long")[1]
+    assert not emails.scan_step(card, "short")[1]
+    assert not emails.scan_step({**card, "score": 20}, "long")[1]
+    assert not emails.scan_step(card, None)[1]
+
+
+STUDY = {"symbols": {"US500": {"group": "index futures", "all": {"n": 116, "won_pct": 43.1, "avg_r": 0.16}},
+                     "GOLD": {"group": "metals and energy", "all": {"n": 10}}},
+         "groups": {"index futures": {"from": "2024-07-02", "to": "2025-12-19", "full": {"n": 87, "won_pct": 50.6, "avg_r": 0.026, "se_r": 0.12}},
+                    "metals and energy": {"from": "2024-07-02", "to": "2025-12-19", "full": {"n": 300, "won_pct": 35.0, "avg_r": -0.4, "se_r": 0.05}},
+                    "stocks": {"from": "2024-01-22", "to": "2025-12-19", "full": {"n": 12, "won_pct": 50.0, "avg_r": 0.3, "se_r": 0.2}}}}
 
 
 def test_likelihood_comes_from_the_study_with_sample_size():
-    fullres = _v2([True] * 4, [True, True, False, False, False])
-    m = emails.measured("US500", fullres, STUDY)
-    head, why = emails.likelihood_text(m)
+    res = _v3([True] * 6, [True, True, False, False, False, False, False])
+    head, why = emails.likelihood_text(emails.measured("US500", res, STUDY))
     assert "87 trades" in head and "51% won" in head and "not out-of-sample" in head and "116 trades" in head
     assert "break-even" in why
-    closeres = _v2([False, True, True, True], [True, True, False, False, False])
-    assert "lost money" in emails.likelihood_text(emails.measured("US500", closeres, STUDY))[1]
-    assert "too few" in emails.likelihood_text(emails.measured("SKHY", fullres, STUDY))[1]
-    assert emails.likelihood_text(emails.measured("EURUSD", fullres, STUDY))[0] == "Untested"
+    assert "lost money" in emails.likelihood_text(emails.measured("GOLD", res, STUDY))[1]
+    assert "too few" in emails.likelihood_text(emails.measured("SKHY", res, STUDY))[1]
+    assert emails.likelihood_text(emails.measured("EURUSD", res, STUDY))[0] == "Untested"
 
 
-def test_top_picks_then_full_then_close_with_favourites_first():
-    strong = _v2([True] * 4, [True, True, True, True, False])
-    fullr = _v2([True] * 4, [True, True, False, False, False])
-    close = _v2([False, True, True, True], [True, True, True, False, False])
-    cs = [{"symbol": "NVDA", "check": fullr}, {"symbol": "GOLD", "check": close}, {"symbol": "TSLA", "check": strong},
-          {"symbol": "OIL", "check": fullr}, {"symbol": "AMD", "check": close}, {"symbol": "OIL", "check": close}]
-    assert [c["symbol"] for c in emails.rank_picks(cs)] == ["TSLA", "OIL", "NVDA", "GOLD", "AMD"]
-    assert emails.top_pick(strong) and not emails.top_pick(fullr) and not emails.top_pick(close)
+def test_top_picks_first_then_favourites():
+    top = _v3([True] * 6, [True] * 7, top=True)
+    full = _v3([True] * 6, [True, True, False, False, False, False, False])
+    cs = [{"symbol": "NVDA", "check": full}, {"symbol": "TSLA", "check": top}, {"symbol": "OIL", "check": full}, {"symbol": "OIL", "check": full}]
+    assert [c["symbol"] for c in emails.rank_picks(cs)] == ["TSLA", "OIL", "NVDA"]
+    assert emails.top_pick(top) and not emails.top_pick(full)
 
 
 def test_chart_draws_with_overlays():
