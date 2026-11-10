@@ -1,0 +1,26 @@
+{
+  "written": "2026-11-10, before any v4 variant was run. v2 and v3 in-sample results had been seen (research/RESULTS.md); these variants are reasoned from them, not fitted by search.",
+  "base": "v2 full setups (quantscreen/notify/confluence_v2.py: volume spike, 4H sweep, BOS + FVG/IFVG/OB, target 2R+, 2 of 5 confirmations)",
+  "filters": {
+    "bias4h": "v3's 4H bias (structure and EMA 21/50 agree) must match the trade's direction; fixes trades against the 4H trend",
+    "opens": "signal bar must end in the London open (08:00-11:00 UK) or New York open (14:30-17:30 UK) window",
+    "stoch_ema": "Stochastic RSI turn AND EMA 8/21/50 stack both agree",
+    "same_day": "close out by 21:00 UK on the signal day (no overnight); signals only from 08:00 UK with 2+ hours left",
+    "no_ob": "entry zone must be an FVG or IFVG (order-block-only entries dropped)"
+  },
+  "variants": {
+    "v4a": ["bias4h"],
+    "v4b": ["bias4h", "opens"],
+    "v4c": ["bias4h", "same_day"],
+    "v4d": ["bias4h", "stoch_ema"],
+    "v4e": ["bias4h", "no_ob"],
+    "v4f": ["bias4h", "opens", "stoch_ema"],
+    "v4g": ["opens"],
+    "v4h": ["bias4h", "opens", "same_day"]
+  },
+  "settlement": "as validation/forward_confluence_v2.json rules: next-bar fill, limit cancelled if T1 comes first, half at T1 and half at T2, stop first, gap fills, data/costs.csv costs in R; max hold from v2's hold label, or to 21:00 UK for same_day",
+  "data": "development only (every bar closed before the holdout start, 2025-12-21): Yahoo front-month futures for index futures, metals and energy, agricultural (bonds excluded: not emailed), and QQQ + 14 stocks from the bar store",
+  "split": {"date": "2025-06-01", "part_a": "signals before the date (selection)", "part_b": "signals on or after it (check)"},
+  "selection_rule": "Among variants with at least 50 trades and average net R above 0 in part A, choose the one with the highest part-A average. It is accepted only if its part-B average net R is above 0 with at least 30 trades. If none qualifies or the choice fails part B, v4 is not used and the emails stay on v2 + v3.",
+  "after": "An accepted variant goes into the emails labelled v4 and gets its own forward-test pre-registration. Part B is development data, not out-of-sample: it only guards against picking a part-A fluke."
+}
