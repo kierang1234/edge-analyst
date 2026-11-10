@@ -86,3 +86,11 @@ def test_v4_prereg_is_pinned_with_both_variants():
     assert [h["setup"] for h in pr["hypotheses"]] == ["email_v4c", "email_v4g"]
     for h in pr["hypotheses"]:
         assert h["version"] == 4 and fc.code_hash(h["code"]) == h["code_hash"] and h["filters"]
+
+
+def test_futures_prereg_covers_the_favourites_without_bonds():
+    pr = json.loads(Path("validation/forward_futures.json").read_text())
+    assert [h["setup"] for h in pr["hypotheses"]] == ["futures_v2", "futures_v3", "futures_v4c", "futures_v4g"]
+    for h in pr["hypotheses"]:
+        assert {"US100", "US500", "GOLD", "OIL", "DE40"} <= set(h["symbols"]) and not {"US10YR", "USBOND"} & set(h["symbols"])
+        assert set(h["symbols"]) <= set(fc.FUTURES_FEEDS) and fc.code_hash(h["code"]) == h["code_hash"]

@@ -115,7 +115,29 @@ def trades(symbol: str, df: pd.DataFrame, start: pd.Timestamp, h: dict, rules: d
     return out, unfilled
 
 
-def _load(store, symbol: str, since: pd.Timestamp) -> pd.DataFrame:
+FUTURES_FEEDS = {"US100": "NQ=F", "US500": "ES=F", "US30": "YM=F", "US2000": "RTY=F", "DE40": "^GDAXI",
+                 "GOLD": "GC=F", "SILVER": "SI=F", "PLATINUM": "PL=F", "OIL": "CL=F", "BRENT": "BZ=F", "NATGAS": "NG=F", "GASOLINE": "RB=F",
+                 "CORN": "ZC=F", "SOYBEAN": "ZS=F", "CHWHEAT": "ZW=F", "COFFEE": "KC=F", "SUGAR": "SB=F", "COCOA": "CC=F"}
+VOLUME_PROXY = {"DE40": "EXS1.DE"}
+
+
+def _yahoo_1h(symbol: str, since: pd.Timestamp) -> pd.DataFrame:
+    """Yahoo 1h bars (all hours) for a futures hypothesis, completed bars only; GER40 takes its volume from the DAX ETF."""
+    from ..providers import YahooProvider
+    df = YahooProvider(FUTURES_FEEDS[symbol]).prices("730d", "1h").copy()
+    df.index = df.index.tz_convert("UTC")
+    if symbol in VOLUME_PROXY:
+        pv = YahooProvider(VOLUME_PROXY[symbol]).prices("730d", "1h")["Volume"]
+        pv.index = pv.index.tz_convert("UTC")
+        df["Volume"] = pv.reindex(df.index).fillna(0).to_numpy()
+    df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
+    df = df[df.index + pd.Timedelta(hours=1) <= pd.Timestamp.now(tz="UTC")]
+    return df[df.index >= since]
+
+
+def _load(store, symbol: str, since: pd.Timestamp, h: dict | None = None) -> pd.DataFrame:
+    if h and h.get("source") == "yahoo_futures":
+        return _yahoo_1h(symbol, since)
     df = store.load(symbol, "1h", start=since)
     return df[df["Session"] == "regular"]
 
@@ -130,7 +152,7 @@ def rows(pr: dict, store) -> list:
             raise RuntimeError(f"{h['id']}: the rule code changed after pre-registration ({got} != {h['code_hash']}): that is a new hypothesis")
         rs, unfilled, last = [], 0, pd.NaT
         for s in h["symbols"]:
-            df = _load(store, s, start - pd.Timedelta(days=WARM_DAYS))
+            df = _load(store, s, start - pd.Timedelta(days=WARM_DAYS), h)
             if len(df) < 60:
                 continue
             last = max(last, df.index.max()) if not pd.isna(last) else df.index.max()
@@ -157,7 +179,7 @@ def measure_rate(store, pr: dict, only_missing: bool = True) -> dict:
             continue
         n = 0
         for s in h["symbols"]:
-            df = _load(store, s, frm - pd.Timedelta(days=WARM_DAYS))
+            df = _load(store, s, frm - pd.Timedelta(days=WARM_DAYS), h)
             df = df[df.index < end]
             bars, seen = _bars(df), set()
             for i in range(int(df.index.searchsorted(frm)), len(df)):

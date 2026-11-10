@@ -32,6 +32,7 @@ PREREG_CONFLUENCE = ROOT / "validation" / "forward_confluence.json"
 PREREG_CONFLUENCE_V2 = ROOT / "validation" / "forward_confluence_v2.json"
 PREREG_CONFLUENCE_V3 = ROOT / "validation" / "forward_confluence_v3.json"
 PREREG_CONFLUENCE_V4 = ROOT / "validation" / "forward_confluence_v4.json"
+PREREG_FUTURES = ROOT / "validation" / "forward_futures.json"
 RUNS = ROOT / "backtests" / "runs"
 OUT_MD = ROOT / "FORWARD.md"
 # calendar days of bars loaded before the start, for indicator warm-up only (200-SMA, ATR, 26-week momentum)
@@ -224,6 +225,7 @@ def render(rows: list, prereg: dict) -> str:
             "(survivorship bias) and are capped at Watch by the criteria.",
             "- Bars before the start (including the Prompt 5 holdout window) are loaded only to warm up indicators. "
             "The holdout is not claimed and no result from it is used.",
+            "- futures_v2 / v3 / v4c / v4g run the same rules on index futures, GER40, metals, energy and agricultural futures (`validation/forward_futures.json`), with Yahoo 1h bars fetched at run time: run it with a network connection.",
             "- email_v4c and email_v4g test two v4 variants (`validation/forward_confluence_v4.json`) that the in-sample split-half study did not accept; they are not emailed.",
             "- email_v3 tests the email check used from 10 Nov 2026 (`validation/forward_confluence_v3.json`): liquidity, 4H bias, structure, IFVG/FVG/OB, same-day target, direction signals; without the Edge Analyst scan filter the emails add. QQQ and stocks only.",
             "- email_ordered_v2 tests the ordered check the emails use from 10 Nov 2026 (`validation/forward_confluence_v2.json`): volume, 4H sweep, structure + zone, targets, confirmations. It covers QQQ and the stocks in the bar store only, not the indices and commodities the emails also send.",
