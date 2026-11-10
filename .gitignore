@@ -16,3 +16,4 @@ backtests/runs/*/*/trades.csv
 reports/
 .neon
 data/*.log
+data/email_state.json
