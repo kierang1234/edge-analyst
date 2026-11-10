@@ -271,6 +271,67 @@
         "quantscreen/notify/smc.py"
       ],
       "code_hash": "721a879c918b"
+    },
+    {
+      "id": "futures_v3_5of6",
+      "setup": "futures_v3_5of6",
+      "version": 3,
+      "symbols": [
+        "US100",
+        "US500",
+        "US30",
+        "US2000",
+        "DE40",
+        "GOLD",
+        "SILVER",
+        "PLATINUM",
+        "OIL",
+        "BRENT",
+        "NATGAS",
+        "GASOLINE",
+        "CORN",
+        "SOYBEAN",
+        "CHWHEAT",
+        "COFFEE",
+        "SUGAR",
+        "COCOA"
+      ],
+      "source": "yahoo_futures",
+      "feeds": {
+        "US100": "NQ=F",
+        "US500": "ES=F",
+        "US30": "YM=F",
+        "US2000": "RTY=F",
+        "DE40": "^GDAXI (volume from EXS1.DE)",
+        "GOLD": "GC=F",
+        "SILVER": "SI=F",
+        "PLATINUM": "PL=F",
+        "OIL": "CL=F",
+        "BRENT": "BZ=F",
+        "NATGAS": "NG=F",
+        "GASOLINE": "RB=F",
+        "CORN": "ZC=F",
+        "SOYBEAN": "ZS=F",
+        "CHWHEAT": "ZW=F",
+        "COFFEE": "KC=F",
+        "SUGAR": "SB=F",
+        "COCOA": "CC=F"
+      },
+      "group": "index futures + commodities",
+      "timeframe": "1h",
+      "unit": "trades",
+      "caveat": "Yahoo continuous front-month futures (rolls between contracts can leave gaps; the CFD's price differs from the future by the basis); GER40 is the DAX cash index with the iShares Core DAX ETF's volume as a labelled proxy. Costs are unconfirmed estimates from data/costs.csv.",
+      "code": [
+        "quantscreen/notify/confluence_v4.py",
+        "quantscreen/notify/confluence_v3.py",
+        "quantscreen/notify/confluence_v2.py",
+        "quantscreen/notify/confluence.py",
+        "quantscreen/notify/smc.py"
+      ],
+      "code_hash": "721a879c918b",
+      "min_core_steps": 4,
+      "rule": "a v3 plan exists, at least 4 of v3's 5 core steps pass (the emails' 5 of 6 includes the Edge Analyst scan, which isn't replayable), and 2 of 3 direction signals"
     }
-  ]
+  ],
+  "amended": "2026-11-10, before the start date and before any forward evaluation: the user allowed v3 setups with 5 of 6 steps in the emails, so that version is added. The other hypotheses are unchanged."
 }
