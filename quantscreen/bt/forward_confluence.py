@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from ..journal.settle import settle_plan
-from ..notify import confluence
+from ..notify import confluence, confluence_v2
 from .costs import trade_cost
 from .forward import progress
 from .split import holdout_start
@@ -19,6 +19,7 @@ from .split import holdout_start
 ROOT = Path(__file__).resolve().parents[2]
 RATE = ROOT / "backtests" / "forward_confluence_rate.json"
 WARM_DAYS, LOOKBACK = 30, 300
+LOOKBACK_V2 = 500  # 1h bars handed to confluence_v2 (it builds 4H bars from them)
 RATE_DAYS = 90
 
 
@@ -34,6 +35,21 @@ def _bars(df: pd.DataFrame) -> list:
 def signal(bars: list, side: str, min_checks: int) -> dict | None:
     res = confluence.evaluate({"plan": {"side": side}}, bars[-LOOKBACK:])
     return res if res.get("plan") is not None and confluence.passed(res) >= min_checks else None
+
+
+def signals_at(bars: list, i: int, h: dict) -> list:
+    """[(res, duplicate key, max hold bars)] for the bar at i, under hypothesis h. Uses bars up to i only."""
+    if h.get("version") == 2:
+        res = confluence_v2.evaluate(bars[max(0, i + 1 - LOOKBACK_V2):i + 1])
+        if not res["ok"]:
+            return []
+        return [(res, (res["side"], round(res["overlay"]["sweep"]["p"], 6)), res["hold"][2])]
+    out = []
+    for side in ("long", "short"):
+        res = signal(bars[:i + 1], side, h["min_checks"])
+        if res:
+            out.append((res, (side, bars[max(0, i + 1 - LOOKBACK) + res["overlay"]["sweep"]["i"]]["t"]), None))
+    return out
 
 
 def cancelled_first(after: pd.DataFrame, entry: float, t1: float, long_: bool, window: int) -> bool:
@@ -63,24 +79,19 @@ def settle_legs(symbol: str, plan: dict, entry_type: str, created: int, after: p
     return {"filled": True, "net_r": (a["gross_r"] + b["gross_r"]) / 2 - cost, "exit_utc": max(a["exit_utc"], b["exit_utc"])}
 
 
-def trades(symbol: str, df: pd.DataFrame, start: pd.Timestamp, min_checks: int, rules: dict) -> tuple:
+def trades(symbol: str, df: pd.DataFrame, start: pd.Timestamp, h: dict, rules: dict) -> tuple:
     """(net R of closed trades, unfilled count). One trade per sweep; no new signal until the last trade has closed."""
     bars, seen, out, unfilled = _bars(df), set(), [], 0
     i = int(df.index.searchsorted(start))
     while i < len(df) - 1:  # the entry needs a later bar
         step = i + 1
-        for side in ("long", "short"):
-            res = signal(bars[:i + 1], side, min_checks)
-            if not res:
-                continue
-            sweep = res["overlay"]["sweep"]
-            key = (side, bars[max(0, i + 1 - LOOKBACK) + sweep["i"]]["t"])
+        for res, key, hold in signals_at(bars, i, h):
             if key in seen:
                 continue
             seen.add(key)
             plan = res["plan"]
             entry_type = "market" if plan["entry"] == bars[i]["c"] else "limit"
-            got = settle_legs(symbol, plan, entry_type, bars[i + 1]["t"], df.iloc[i + 1:], rules)
+            got = settle_legs(symbol, plan, entry_type, bars[i + 1]["t"], df.iloc[i + 1:], {**rules, "max_hold_bars": hold or rules["max_hold_bars"]})
             if got is None:
                 return out, unfilled  # still running: nothing later can count yet
             if not got["filled"]:
@@ -112,7 +123,7 @@ def rows(pr: dict, store) -> list:
             if len(df) < 60:
                 continue
             last = max(last, df.index.max()) if not pd.isna(last) else df.index.max()
-            r, u = trades(s, df, start, h["min_checks"], pr["rules"])
+            r, u = trades(s, df, start, h, pr["rules"])
             rs += r
             unfilled += u
         a = np.array(rs, float)
@@ -124,24 +135,24 @@ def rows(pr: dict, store) -> list:
     return out
 
 
-def measure_rate(store, pr: dict) -> dict:
-    """Signals per calendar day over the last RATE_DAYS of development data. Counts only: no outcome is calculated, and bars from the holdout on are cut off."""
+def measure_rate(store, pr: dict, only_missing: bool = True) -> dict:
+    """Signals per calendar day over the last RATE_DAYS of development data. Counts only: no outcome is calculated, and bars from
+    the holdout on are cut off. Merges into the rate file; hypotheses already measured are skipped unless only_missing is False."""
     end = holdout_start("1h")
     frm = end - pd.Timedelta(days=RATE_DAYS)
-    out = {}
+    out = json.loads(RATE.read_text()) if RATE.exists() else {}
     for h in pr["hypotheses"]:
+        if only_missing and h["id"] in out:
+            continue
         n = 0
         for s in h["symbols"]:
             df = _load(store, s, frm - pd.Timedelta(days=WARM_DAYS))
             df = df[df.index < end]
             bars, seen = _bars(df), set()
             for i in range(int(df.index.searchsorted(frm)), len(df)):
-                for side in ("long", "short"):
-                    res = signal(bars[:i + 1], side, h["min_checks"])
-                    if res:
-                        key = (side, bars[max(0, i + 1 - LOOKBACK) + res["overlay"]["sweep"]["i"]]["t"])
-                        n += key not in seen
-                        seen.add(key)
+                for _, key, _ in signals_at(bars, i, h):
+                    n += key not in seen
+                    seen.add(key)
         out[h["id"]] = {"n": n, "days": RATE_DAYS, "per_day": n / RATE_DAYS, "from": str(frm.date()), "to": str(end.date())}
     RATE.write_text(json.dumps(out, indent=2) + "\n")
     return out

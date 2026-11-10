@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PREREG = ROOT / "validation" / "forward.json"
 PREREG_EVENTS = ROOT / "validation" / "forward_events.json"
 PREREG_CONFLUENCE = ROOT / "validation" / "forward_confluence.json"
+PREREG_CONFLUENCE_V2 = ROOT / "validation" / "forward_confluence_v2.json"
 RUNS = ROOT / "backtests" / "runs"
 OUT_MD = ROOT / "FORWARD.md"
 # calendar days of bars loaded before the start, for indicator warm-up only (200-SMA, ATR, 26-week momentum)
@@ -221,6 +222,7 @@ def render(rows: list, prereg: dict) -> str:
             "(survivorship bias) and are capped at Watch by the criteria.",
             "- Bars before the start (including the Prompt 5 holdout window) are loaded only to warm up indicators. "
             "The holdout is not claimed and no result from it is used.",
+            "- email_ordered_v2 tests the ordered check the emails use from 10 Nov 2026 (`validation/forward_confluence_v2.json`): volume, 4H sweep, structure + zone, targets, confirmations. It covers QQQ and the stocks in the bar store only, not the indices and commodities the emails also send.",
             "- email_confluence rows test the emails' six checks at 6 of 6 and at 4 of 6 (`validation/forward_confluence.json`), on both sides, without the scan's bias filter. Pooled with stocks, so capped at Watch.",
             "- Re-run: `python -m quantscreen.data update` then `python -m quantscreen.bt forward`.", ""]
     return "\n".join(out)

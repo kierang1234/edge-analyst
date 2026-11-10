@@ -232,6 +232,11 @@ def test_only_liquid_tradable_markets_are_emailed():
     assert not any(s.endswith(".HK") for s in emails.scan_universe())
 
 
+def test_emas_are_causal():
+    b = [{"t": i, "c": float(i % 7)} for i in range(80)]
+    assert emails.with_emas(b)[:40] == emails.with_emas(b[:40])
+
+
 def test_chart_draws_with_overlays():
     b = bars(90)
     k, d = cf.stoch_rsi([x["c"] for x in b])

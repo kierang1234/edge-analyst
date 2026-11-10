@@ -171,7 +171,7 @@ def build_card(i: int, c: dict, extra: str = "") -> tuple:
     """c has been through qualify(), so c["check"] holds the checks and the bars they ran on."""
     res = c["check"]
     side = c["plan"]["side"].upper()
-    png = chart_png(c, c["bars"], res["z"], f"{c['symbol']} {c.get('tf', '')} {side}   {confluence.passed(res)}/6 checks   {confluence.bonus(res)}/3 extras   Confidence {c.get('score') or 0}/100   NOT VALIDATED", res["overlay"])
+    png = chart_png(c, c["bars"], res["z"], f"{c['symbol']} {c.get('tf', '')} {side}   {confluence.passed(res)}/{len(res['required'])} steps   {confluence.bonus(res)}/{len(res['preferred'])} confirmations   Confidence {c.get('score') or 0}/100   NOT VALIDATED", res["overlay"])
     cid = f"chart{i}"
     c = {**c, "catalysts": catalysts(c["symbol"])}
     return _card_html(i, c, cid, extra), cid, png
@@ -397,18 +397,27 @@ def fetch_1h(c: dict) -> list | None:
     return completed(bars, "1H")
 
 
+def with_emas(bars: list) -> list:
+    """Copies of the bars with EMA 8 / 21 / 50 for the chart (each value uses closes up to that bar only)."""
+    if not bars:
+        return bars
+    s = pd.Series([b["c"] for b in bars], dtype=float)
+    e = {k: s.ewm(span=n, adjust=False).mean().tolist() for k, n in (("e8", 8), ("e21", 21), ("e50", 50))}
+    return [{**b, "e8": e["e8"][i], "e21": e["e21"][i], "e50": e["e50"][i]} for i, b in enumerate(bars)]
+
+
 def qualify(c: dict, by_symbol: dict, h1: list | None = None) -> dict:
     """The card checked in the set order (confluence_v2), with the plan it builds and costs restated for that plan's risk.
     h1: 60 days of 1H bars; without them the card's own shorter series is used."""
     bars = h1 if h1 else completed(c.get("series") or [], c.get("tf", "1H"))
     res = confluence_v2.evaluate(bars)
-    out = {**c, "check": res, "bars": bars, "tf": "1H"}
+    out = {**c, "check": res, "bars": with_emas(bars), "tf": "1H"}
     if sendable(res):
         old = c["plan"]
         cost_r = (c.get("odds") or {}).get("cost_r")
         restated = cost_r * (old.get("risk_points") or 0) / res["plan"]["risk_points"] if cost_r and old.get("risk_points") else None
         out.update(plan=res["plan"], odds={"cost_r": restated}, scan_odds=c.get("odds") or {}, scan_side=(c.get("plan") or {}).get("side"),
-                   hold=f"{res['hold'][0]}: {res['hold'][1]}")  # the scan's odds were for a different plan
+                   hold=res["hold"][1].capitalize())  # the scan's odds were for a different plan
     return out
 
 

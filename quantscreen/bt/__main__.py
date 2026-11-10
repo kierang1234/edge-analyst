@@ -57,13 +57,14 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "confluence-rate":
         from ..data.store import BarStore
-        from .forward import PREREG_CONFLUENCE, load_prereg
+        from .forward import PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2, load_prereg
         from .forward_confluence import measure_rate
-        print(measure_rate(BarStore(), load_prereg(PREREG_CONFLUENCE)))
+        for p in (PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2):
+            print(measure_rate(BarStore(), load_prereg(p)))
         return 0
     if a.cmd == "forward":
-        from .forward import OUT_MD, PREREG_CONFLUENCE, PREREG_EVENTS, run_forward
-        for r in run_forward(extra=[PREREG_EVENTS, PREREG_CONFLUENCE]):
+        from .forward import OUT_MD, PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2, PREREG_EVENTS, run_forward
+        for r in run_forward(extra=[PREREG_EVENTS, PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2]):
             p = r["progress"]
             e = r["expectancy_so_far"]
             print(f"{r['setup']:<26} {r['group']:<18} {p['n']:>3} of {p['trigger']} {r['unit']:<6} "

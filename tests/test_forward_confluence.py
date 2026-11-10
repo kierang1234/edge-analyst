@@ -54,3 +54,16 @@ def test_changed_code_is_refused(monkeypatch):
     monkeypatch.setattr(fc, "code_hash", lambda p: "different")
     with pytest.raises(RuntimeError):
         fc.rows(pr, None)
+
+
+def test_v2_prereg_is_pinned_and_replays_the_email_code():
+    pr = json.loads(Path("validation/forward_confluence_v2.json").read_text())
+    h = pr["hypotheses"][0]
+    assert h["version"] == 2 and fc.code_hash(h["code"]) == h["code_hash"]
+    assert "quantscreen/notify/confluence_v2.py" in h["code"]
+
+
+def test_v2_signal_uses_only_bars_up_to_i():
+    bars = [{"t": 1_700_006_400 + i * 3600, "o": 100, "h": 101, "l": 99, "c": 100, "v": 1000} for i in range(400)]
+    h = {"version": 2}
+    assert fc.signals_at(bars, 300, h) == fc.signals_at(bars[:301], 300, h)
