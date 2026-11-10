@@ -287,9 +287,10 @@ def test_summary_explains_every_failed_check():
 def test_every_check_has_a_meaning():
     from quantscreen.notify import confluence_v3 as v3
     import inspect
-    src = inspect.getsource(v3) + inspect.getsource(emails.scan_step)
+    from quantscreen.notify import confluence_v2 as v2
+    src = inspect.getsource(v3) + inspect.getsource(v2) + inspect.getsource(emails.scan_step)
     for name in emails.MEANING:
-        assert ('"' + name + '"') in src or name in v3.REQUIRED
+        assert ('"' + name + '"') in src or name in v3.REQUIRED or name in [n for n, _ in []]
 
 
 def test_scan_must_agree_with_medium_confidence():
@@ -323,6 +324,16 @@ def test_top_picks_first_then_favourites():
     cs = [{"symbol": "NVDA", "check": full}, {"symbol": "TSLA", "check": top}, {"symbol": "OIL", "check": full}, {"symbol": "OIL", "check": full}]
     assert [c["symbol"] for c in emails.rank_picks(cs)] == ["TSLA", "OIL", "NVDA"]
     assert emails.top_pick(top) and not emails.top_pick(full)
+
+
+def test_v2_cards_are_labelled_and_use_v2_figures():
+    r = {"rules": "v2", "required": [("1. Volume", True, "")] * 5, "preferred": [("Stochastic RSI", True, "")] * 4 + [("4H draw", False, "")],
+         "plan": {"side": "long"}, "ok": True, "hold": ("1-2 days", "one to two days", 14)}
+    assert emails.top_pick(r) and emails.summary(r).startswith("TOP PICK: v2")
+    study = {"symbols": {"OIL": {"group": "metals and energy", "full": {"n": 40, "won_pct": 50.0, "avg_r": 0.4}}},
+             "groups": {"metals and energy": {"from": "a", "to": "b", "full": {"n": 94, "won_pct": 46.8, "avg_r": -0.01, "se_r": 0.1}}}}
+    m = emails.measured("OIL", r, study)
+    assert m["stats"]["n"] == 94 and m["own"]["n"] == 40
 
 
 def test_chart_draws_with_overlays():
