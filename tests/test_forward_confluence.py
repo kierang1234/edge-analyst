@@ -94,3 +94,10 @@ def test_futures_prereg_covers_the_favourites_without_bonds():
     for h in pr["hypotheses"]:
         assert {"US100", "US500", "GOLD", "OIL", "DE40"} <= set(h["symbols"]) and not {"US10YR", "USBOND"} & set(h["symbols"])
         assert set(h["symbols"]) <= set(fc.FUTURES_FEEDS) and fc.code_hash(h["code"]) == h["code_hash"]
+
+
+def test_any_direction_5of6_is_a_separate_later_test():
+    pr = json.loads(Path("validation/forward_futures_5of6.json").read_text())
+    h = pr["hypotheses"][0]
+    assert pr["evaluation_data"]["start_utc"].startswith("2026-11-12") and h["min_direction"] == 0 and h["min_core_steps"] == 4
+    assert fc.code_hash(h["code"]) == h["code_hash"]

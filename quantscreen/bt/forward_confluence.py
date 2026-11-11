@@ -46,7 +46,7 @@ def signals_at(bars: list, i: int, h: dict) -> list:
         return [(res, (res["side"], round(res["overlay"]["sweep"]["p"], 6)), res["hold"][2])]
     if h.get("version") == 3:
         res = confluence_v3.evaluate(bars[max(0, i + 1 - LOOKBACK_V2):i + 1])
-        near = h.get("min_core_steps") and res.get("plan") is not None and confluence.passed(res) >= h["min_core_steps"] and res.get("direction", 0) >= confluence_v3.MIN_DIRECTION
+        near = h.get("min_core_steps") and res.get("plan") is not None and confluence.passed(res) >= h["min_core_steps"] and res.get("direction", 0) >= h.get("min_direction", confluence_v3.MIN_DIRECTION)
         if not (res["ok"] or near):
             return []
         return [(res, (res["side"], round(res["overlay"]["sweep"]["p"], 6)), res["hold"][2])]

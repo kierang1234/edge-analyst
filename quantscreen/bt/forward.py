@@ -33,6 +33,7 @@ PREREG_CONFLUENCE_V2 = ROOT / "validation" / "forward_confluence_v2.json"
 PREREG_CONFLUENCE_V3 = ROOT / "validation" / "forward_confluence_v3.json"
 PREREG_CONFLUENCE_V4 = ROOT / "validation" / "forward_confluence_v4.json"
 PREREG_FUTURES = ROOT / "validation" / "forward_futures.json"
+PREREG_FUTURES_5OF6 = ROOT / "validation" / "forward_futures_5of6.json"
 RUNS = ROOT / "backtests" / "runs"
 OUT_MD = ROOT / "FORWARD.md"
 # calendar days of bars loaded before the start, for indicator warm-up only (200-SMA, ATR, 26-week momentum)

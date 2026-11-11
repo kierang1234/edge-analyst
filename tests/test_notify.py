@@ -274,8 +274,10 @@ def test_only_full_setups_send_no_close_ones():
     assert emails.sendable(_v3([True] * 5 + [False], [True] * 7))  # 5 of 6: the scan disagrees
     assert emails.near(_v3([True, True, False, True, True, True], [True, True, False, False, False, False, False]))  # 5 of 6: no BOS
     assert not emails.sendable(_v3([True, True, False, True, True, False], [True] * 7))  # 4 of 6
-    assert not emails.sendable(_v3([True] * 5 + [False], [True, False, False, True, True, True, True]))  # 5 of 6 but 1 direction signal
-    assert not emails.sendable(_v3([True] * 6, [True, False, False, True, True, True, True]))  # 1 of 3 direction signals
+    weak = _v3([True] * 5 + [False], [True, False, False, True, True, True, True])  # 5 of 6, 1 direction signal: sent with a warning
+    assert emails.sendable(weak) and "Warning: fewer than 2 direction signals" in emails.summary(weak)
+    six_weak = _v3([True] * 6, [True, False, False, True, True, True, True])  # all 6 steps, 1 of 3 direction signals: sent, not full
+    assert emails.sendable(six_weak) and not emails.full(six_weak) and emails.summary(six_weak).startswith("All 6 steps passed, but too few")
     assert not emails.sendable(_v3([True] * 6, [True] * 7, plan=False))
 
 

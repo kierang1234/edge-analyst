@@ -276,8 +276,11 @@ def summary(res: dict) -> str:
             f"(Stochastic RSI, volume, EMAs) and {n_ext} of {len(res['preferred']) - 3} extras.")
     if near(res):
         miss = [r[0] for r in res["required"] if not r[1]]
-        head = (f"5 of {len(res['required'])} steps: missing {', '.join(miss)}, so it is weaker than a full setup. {n_dir} of 3 direction signals agree "
-                f"and {n_ext} of {len(res['preferred']) - 3} extras.")
+        lead = (f"5 of {len(res['required'])} steps: missing {', '.join(miss)}, so it is weaker than a full setup." if miss else
+                f"All {len(res['required'])} steps passed, but too few direction signals for a full setup.")
+        head = (f"{lead} {n_dir} of 3 direction signals agree "
+                f"and {n_ext} of {len(res['preferred']) - 3} extras."
+                + (" Warning: fewer than 2 direction signals agree, so momentum and trend aren't backing this direction yet." if n_dir < confluence_v3.MIN_DIRECTION else ""))
     elif not full(res):
         head = f"Not a trade: {sum(1 for r in res['required'] if r[1])} of {len(res['required'])} steps passed and {n_dir} of 3 direction signals."
     if not failed:
@@ -366,7 +369,7 @@ def _case_html(c: dict) -> str:
     if hold is None:
         hold = (f"<b>Same day</b>: {E(advice)}. The furthest target is about {far:.0f} 1H ATRs away, close enough to reach in the hours left; "
                 f"if neither target nor the stop is hit, close it at market by 21:00 UK. (Trading 212 charges overnight funding on positions held past its daily cut-off.)") if far else E(advice)
-    strength = "Top pick" if top_pick(res) else "Full setup" if full(res) else "5 of 6 steps (one missing)"
+    strength = "Top pick" if top_pick(res) else "Full setup" if full(res) else "Weaker: one step or direction signals missing"
     lst = lambda xs: "".join(f"<li>{E(x)}</li>" for x in xs) or "<li>Nothing</li>"
     return (f'<div style="margin:8px 0;font-size:13px;border-left:4px solid #2563eb;padding-left:10px">'
             f'<div><b>Setup strength: {E(strength)}</b> ({total(res)} of {len(res["required"]) + len(res["preferred"])} checks). Strength counts what lined up; it is not a probability.</div>'
@@ -597,9 +600,9 @@ MIN_STEPS_V3 = 5  # the user's call (10 Nov 2026): v3 setups with 5 of its 6 ste
 
 
 def near(res: dict) -> bool:
-    """A v3 setup missing one step (break of structure or the scan; the others build the plan) with 2 of 3 direction signals."""
-    return (res.get("rules", "v3") == "v3" and not full(res) and res.get("plan") is not None
-            and confluence.passed(res) >= MIN_STEPS_V3 and sum(1 for r in res["preferred"][:3] if r[1]) >= confluence_v3.MIN_DIRECTION)
+    """A v3 setup missing one step (break of structure or the scan; the others build the plan). Sent whatever its direction
+    signals say (user's call, 11 Nov 2026); the card shows how many agree and warns when fewer than 2 do."""
+    return res.get("rules", "v3") == "v3" and not full(res) and res.get("plan") is not None and confluence.passed(res) >= MIN_STEPS_V3
 
 
 def sendable(res: dict) -> bool:
@@ -710,7 +713,7 @@ def near_misses(checked: list, n: int = 3) -> str:
     rows = sorted([c for c in checked if not sendable(c["check"])], key=lambda c: -confluence.passed(c["check"]))[:n]
     if not rows:
         return ""
-    f = lambda c: f"{E(t212_label(c))} ({confluence.passed(c['check'])} of {len(c['check']['required'])} steps, stopped at: " + E(next((r[0] for r in c["check"]["required"] if not r[1]), "confirmations")) + ")"
+    f = lambda c: f"{E(t212_label(c))} ({confluence.passed(c['check'])} of {len(c['check']['required'])} steps, stopped at: " + E(", ".join(r[0] for r in c["check"]["required"] if not r[1]) or "direction signals") + ")"
     return "<br><br><b>Closest, not sent:</b> " + "; ".join(f(c) for c in rows) + "."
 
 
