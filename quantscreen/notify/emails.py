@@ -709,6 +709,52 @@ def qualify(c: dict, by_symbol: dict, h1: list | None = None, hist: dict | None 
     return out
 
 
+WATCH_N = 5
+
+
+def watchlist(checked: list, n: int = WATCH_N) -> list:
+    """When nothing passes: the n markets with the most of the 6 steps met (then most direction signals, then the user's
+    favourites), one per market. Shown as watch-only, never as trades."""
+    rows = [c for c in checked if not sendable(c["check"]) and confluence.passed(c["check"]) > 0]
+    rows.sort(key=lambda c: (-confluence.passed(c["check"]), -sum(1 for r in c["check"]["preferred"][:3] if r[1]), c["symbol"] not in FAVOURITES))
+    out, seen = [], set()
+    for c in rows:
+        if c["symbol"] not in seen:
+            seen.add(c["symbol"])
+            out.append(c)
+    return out[:n]
+
+
+def build_watch_card(i: int, c: dict) -> tuple:
+    """A watch-only card: the checks with what each failure means, what's still needed, and the 4H and 1H charts.
+    Levels are shown only when the rules could already build them, and labelled as not a trade."""
+    res = c["check"]
+    name = t212_label(c)
+    side = (res.get("side") or "no direction yet").upper()
+    bars = c["bars"]
+    draw_card = {**c, "plan": res.get("plan") or {}}
+    charts = []
+    h4 = with_emas(confluence_v2.to_4h(bars))
+    if len(h4) >= 30:
+        charts.append(("4H: sweep, liquidity and structure", chart_png(draw_card, h4, smc.detect(h4), f"{name} 4H   WATCH ONLY, not a trade")))
+    if len(bars) >= 30:
+        charts.append(("1H: the checks", chart_png(draw_card, bars, res.get("z") or smc.detect(bars), f"{name} 1H {side}   {confluence.passed(res)}/6 steps   WATCH ONLY", res.get("overlay"))))
+    imgs = [(f"watch{i}_{k}", png) for k, (_, png) in enumerate(charts)]
+    missing = [r for r in res["required"] if not r[1]]
+    needs = "".join(f"<li>{E(r[0])}: {E(MEANING.get(r[0], ('', ''))[1])}</li>" for r in missing) or "<li>Nothing</li>"
+    p = res.get("plan")
+    levels = (f'<div style="font-size:13px;margin:6px 0">If it completes: {E(p["side"].upper())} at {p["entry"]:,.2f}, stop {p["stop"]:,.2f}, '
+              f'Target 1 {p["tp1"]:,.2f}' + (f', Target 2 {p["tp2"]:,.2f}' if p.get("tp2") else "") + ". Not a trade until every missing step passes.</div>") if p else ""
+    pics = "".join(f'<div style="font-size:12px;color:#6b7280;margin:8px 0 2px">{E(lab)}</div><img src="cid:{cid}" alt="{E(lab)}" style="width:100%;max-width:760px;border-radius:6px">'
+                   for (cid, _), (lab, _) in zip(imgs, charts))
+    html = f"""<div style="border:1px dashed #9ca3af;border-radius:10px;padding:14px;margin:14px 0;font-family:Arial,sans-serif;color:#111">
+<div style="font-size:16px;font-weight:700"><span style="background:#6b7280;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;margin-right:6px">WATCH ONLY</span>
+{i}. {E(c.get('name') or c['symbol'])} &middot; Trading 212: <b>{E(name)}</b> &middot; {E(side)} &middot; {confluence.passed(res)} of 6 steps</div>
+<div style="font-size:13px;margin:6px 0"><b>Still needed before it's a trade:</b><ul style="margin:2px 0;padding-left:18px">{needs}</ul></div>
+{levels}{pics}{_checks_html(res)}</div>"""
+    return html, imgs
+
+
 def near_misses(checked: list, n: int = 3) -> str:
     rows = sorted([c for c in checked if not sendable(c["check"])], key=lambda c: -confluence.passed(c["check"]))[:n]
     if not rows:
@@ -746,14 +792,22 @@ def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
     note = (f"{len(picks)} trade(s) from {len(checked)} markets ({nnear} with 5 of 6 v3 steps, listed after full setups): {n3} passed v3 (liquidity, bias, structure, confluence, same-day target) and "
             f"{len(picks) - n3} passed v2 (4H sweep first, may hold overnight). Both need the Edge Analyst scan to agree. {ntop} top pick(s). "
             f"Top picks first, then {', '.join(T212_NAME.get(s, s) for s in FAVOURITES)}.")
+    watch = watchlist(checked) if not picks else []
+    for i, c in enumerate(watch, 1):
+        h, imgs = build_watch_card(i, c)
+        parts.append(h)
+        images += imgs
     if not picks:
-        note += " No trade this time."
-    note = E(note) + near_misses(checked)
+        note += (f" No trade this time. Below are the {len(watch)} closest, ranked by how many of the 6 steps they met: WATCH ONLY, not trades."
+                 if watch else " No trade this time.")
+    note = E(note) + ("" if watch else near_misses(checked))
     if failed:
         note += E(f" Couldn't load: {', '.join(f['symbol'] for f in failed)}.")
     top = picks[0] if picks else None
     tag = lambda c: (" TOP PICK" if top_pick(c["check"]) else " (5/6)" if near(c["check"]) else "") + f" [{c['check'].get('rules', 'v3')}]"
-    subject = f"Edge {session}: " + (f"{t212_label(top)} {top['plan']['side']}{tag(top)} + {len(picks) - 1} more" if top else "no trade, nothing passed v2 or v3")
+    closest = lambda: ", ".join(f"{t212_label(c)} {confluence.passed(c['check'])}/6" for c in watch[:3])
+    subject = f"Edge {session}: " + (f"{t212_label(top)} {top['plan']['side']}{tag(top)} + {len(picks) - 1} more" if top else
+                                     f"no trade; closest to watch: {closest()}" if watch else "no trade, nothing passed v2 or v3")
     if not cards:
         subject, note = f"Edge {session}: no data, markets could not be checked", E(f"None of the {len(failed)} markets could be loaded, so nothing was checked. This is a data failure, not a no-trade result.")
     return {"subject": subject, "html": _page(f"Trades that passed: {session}", note, "".join(parts), E(journal_record())), "images": images}

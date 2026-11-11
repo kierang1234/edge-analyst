@@ -167,11 +167,18 @@ def test_stock_waits_for_new_york_and_market_uses_next_bar():
     assert a == datetime(2026, 11, 6, 21, 30, tzinfo=timezone.utc)
 
 
-def test_no_pass_sends_no_trade_and_no_charts():
+def test_no_pass_sends_no_trade_and_no_trade_cards():
     c = {**card("US100"), "series": sweep_bars()}
     mail = emails.build_setups([c], [], "London open")
-    assert "no trade" in mail["subject"] and mail["images"] == [] and "not high-probability" not in mail["html"]
+    assert "no trade" in mail["subject"] and "Entry</td>" not in mail["html"] and "not high-probability" not in mail["html"]
     assert "does not make a trade high-probability" in mail["html"]
+
+
+def test_watchlist_is_the_five_closest_by_steps_met():
+    def row(sym, steps, dirs=0):
+        return {"symbol": sym, "check": _v3([True] * steps + [False] * (6 - steps), [True] * dirs + [False] * (7 - dirs), plan=False)}
+    rows = [row("A", 4), row("B", 2), row("GOLD", 4), row("C", 3, 2), row("D", 3), row("E", 1), row("F", 0), row("A", 1)]
+    assert [c["symbol"] for c in emails.watchlist(rows)] == ["GOLD", "A", "C", "D", "B"]
 
 
 def test_old_insider_data_is_not_read_as_zero():
