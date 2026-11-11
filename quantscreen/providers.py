@@ -162,6 +162,14 @@ class YahooProvider:
     def prices(self, period: str = "max", interval: str = "1d") -> pd.DataFrame:
         def load(p=period, i=interval):
             df = self.t.history(period=p, interval=i, auto_adjust=True)
+            if (df is None or df.empty) and i != "1d" and p.endswith("d") and p[:-1].isdigit() and int(p[:-1]) > 60:
+                # a recently listed stock (e.g. NBIS) has less intraday history than asked for, and Yahoo then returns
+                # nothing at all: retry with the shorter windows Yahoo always allows
+                for shorter in ("365d", "180d", "60d"):
+                    if int(shorter[:-1]) < int(p[:-1]):
+                        df = self.t.history(period=shorter, interval=i, auto_adjust=True)
+                        if df is not None and not df.empty:
+                            break
             if df is None or df.empty:  # yfinance sometimes returns empty instead of raising when throttled
                 raise RuntimeError("Too Many Requests (empty response)")
             return df
