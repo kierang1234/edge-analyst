@@ -358,6 +358,10 @@ def _case_html(c: dict) -> str:
     events = (c.get("catalysts") or {}).get("events") or []
     if events and "unavailable" not in events[0]:
         against.append("Scheduled events in the next 3 days can move price through the stop: " + "; ".join(events))
+    soon = ff_before_close((c.get("catalysts") or {}).get("ff"))
+    if soon:
+        against.append("High-impact news before today's 21:00 UK close-out (Forex Factory): " + "; ".join(_ff_line(e) for e in soon)
+                       + ". Consider waiting until after it, or sizing down.")
     p, A = c["plan"], res["plan"]["atr"] if res.get("plan") else None
     far = abs((p.get("tp2") or p["tp1"]) - p["entry"]) / A if A else None
     label, advice, bars = res["hold"]
@@ -516,6 +520,7 @@ def catalysts(symbol: str) -> dict:
     """News, calendar, public filings and big-money readings for one market. Anything that fails says so."""
     target = PROXY.get(symbol, symbol)
     out = {"events": event_risk(symbol), "news": _safe(news_headlines, symbol), "filings": None, "money": None, "proxy": target if target != symbol else None, "applies": is_stock(target) or target in PROXY.values()}
+    out["ff"] = _safe(ff_events, symbol)
     if is_stock(symbol) and not symbol.endswith(".HK"):  # SEC and Congress filings cover US shares only
         out["filings"] = _safe(public_filings, symbol)
     if out["applies"]:
@@ -537,8 +542,36 @@ def _big_money(symbol: str) -> dict:
     return big_money(symbol)
 
 
+def ff_events(symbol: str, days: int = 3, rows: list | None = None, now: datetime | None = None) -> list | None:
+    """High and medium impact Forex Factory events for this market's currencies over the next `days` days. None if the feed failed."""
+    from ..altdata import forexfactory as ff
+    rows = rows if rows is not None else ff.fetch()
+    if rows is None:
+        return None
+    now = now or datetime.now(timezone.utc)
+    return ff.events_for(symbol, now, now + timedelta(days=days), rows)
+
+
+def ff_before_close(events: list | None, now: datetime | None = None) -> list:
+    """High-impact events between now and today's 21:00 UK close-out."""
+    now = now or datetime.now(timezone.utc)
+    cut = now.astimezone(UK).replace(hour=21, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
+    return [e for e in (events or []) if e[2] == "High" and now <= e[0] <= cut]
+
+
+def _ff_line(e: tuple) -> str:
+    when, cur, imp, title, fc, prev = e
+    extra = ", ".join(x for x in (f"forecast {fc}" if fc else "", f"previous {prev}" if prev else "") if x)
+    return f"{when.astimezone(UK):%a %H:%M} UK {cur} {title} ({imp}{'; ' + extra if extra else ''})"
+
+
 def _catalysts_html(k: dict) -> str:
     rows = [f"<b>Calendar, next 3 days:</b> {E('; '.join(k['events'])) if k['events'] else 'nothing scheduled'}"]
+    ff = k.get("ff", [])
+    if ff is None:
+        rows.append("<b>Forex Factory:</b> calendar feed unavailable at this check, so check forexfactory.com manually.")
+    else:
+        rows.append("<b>Forex Factory, high and medium impact, next 3 days:</b> " + (E("; ".join(_ff_line(e) for e in ff[:8])) if ff else "nothing for this market's currencies"))
     if k["news"] is None:
         rows.append("<b>Headlines:</b> Yahoo news unavailable at this check, so check manually.")
     elif k["news"]:

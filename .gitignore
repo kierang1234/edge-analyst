@@ -17,3 +17,4 @@ reports/
 .neon
 data/*.log
 data/email_state.json
+data/ff_calendar.json
