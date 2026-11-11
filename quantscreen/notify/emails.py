@@ -369,7 +369,8 @@ def _case_html(c: dict) -> str:
     if hold is None:
         hold = (f"<b>Same day</b>: {E(advice)}. The furthest target is about {far:.0f} 1H ATRs away, close enough to reach in the hours left; "
                 f"if neither target nor the stop is hit, close it at market by 21:00 UK. (Trading 212 charges overnight funding on positions held past its daily cut-off.)") if far else E(advice)
-    strength = "Top pick" if top_pick(res) else "Full setup" if full(res) else "Weaker: one step or direction signals missing"
+    strength = ("Top pick" if top_pick(res) else "Full setup" if full(res) else "POTENTIAL: 5 of 6 steps, 2+ direction signals" if potential(res)
+                else "Weaker: one step or direction signals missing")
     lst = lambda xs: "".join(f"<li>{E(x)}</li>" for x in xs) or "<li>Nothing</li>"
     return (f'<div style="margin:8px 0;font-size:13px;border-left:4px solid #2563eb;padding-left:10px">'
             f'<div><b>Setup strength: {E(strength)}</b> ({total(res)} of {len(res["required"]) + len(res["preferred"])} checks). Strength counts what lined up; it is not a probability.</div>'
@@ -587,7 +588,8 @@ def top_pick(res: dict) -> bool:
 
 def rank_picks(good: list, n: int = 10) -> list:
     """Top picks first; within each, the user's favourite markets first, then most checks passed."""
-    order = sorted(good, key=lambda c: (not top_pick(c["check"]), not full(c["check"]), c["symbol"] not in FAVOURITES, -total(c["check"])))
+    order = sorted(good, key=lambda c: (not top_pick(c["check"]), not full(c["check"]), not c["check"].get("plan"), not potential(c["check"]),
+                                        c["symbol"] not in FAVOURITES, -total(c["check"])))
     out, seen = [], set()
     for c in order:
         if c["symbol"] not in seen:
@@ -605,9 +607,20 @@ def near(res: dict) -> bool:
     return res.get("rules", "v3") == "v3" and not full(res) and res.get("plan") is not None and confluence.passed(res) >= MIN_STEPS_V3
 
 
+def n_direction(res: dict) -> int:
+    return sum(1 for r in res["preferred"][:3] if r[1]) if res.get("rules", "v3") == "v3" else 0
+
+
+def potential(res: dict) -> bool:
+    """POTENTIAL (user's call, 11 Nov 2026): a v3 setup with 5 of 6 steps and at least 2 of 3 direction signals, with or without
+    levels. Without levels the missing step is the same-day target, so the card says the entry, stop and targets aren't set yet."""
+    return (res.get("rules", "v3") == "v3" and not full(res) and confluence.passed(res) >= MIN_STEPS_V3
+            and n_direction(res) >= confluence_v3.MIN_DIRECTION)
+
+
 def sendable(res: dict) -> bool:
-    """Full setups (every step and enough direction signals), and v3 setups with 5 of 6 steps."""
-    return full(res) or near(res)
+    """Full setups, v3 setups with 5 of 6 steps and levels, and POTENTIAL setups (5 of 6 + 2 of 3 direction, levels or not)."""
+    return full(res) or near(res) or potential(res)
 
 
 def analyst_verdict(c: dict) -> tuple:
@@ -700,7 +713,7 @@ def qualify(c: dict, by_symbol: dict, h1: list | None = None, hist: dict | None 
     res = r3 if full(r3) or not full(r2) else r2  # v3 first; v2 when only v2 passes
     res["also"] = [x["rules"] for x in (r3, r2) if full(x) and x is not res]
     out = {**c, "check": res, "bars": with_emas(bars), "tf": "1H"}
-    if sendable(res):
+    if sendable(res) and res.get("plan"):
         old = c["plan"]  # near (5 of 6) setups get the same plan treatment as full ones
         cost_r = (c.get("odds") or {}).get("cost_r")
         restated = cost_r * (old.get("risk_points") or 0) / res["plan"]["risk_points"] if cost_r and old.get("risk_points") else None
@@ -725,7 +738,7 @@ def watchlist(checked: list, n: int = WATCH_N) -> list:
     return out[:n]
 
 
-def build_watch_card(i: int, c: dict) -> tuple:
+def build_watch_card(i: int, c: dict, badge: str = "WATCH ONLY") -> tuple:
     """A watch-only card: the checks with what each failure means, what's still needed, and the 4H and 1H charts.
     Levels are shown only when the rules could already build them, and labelled as not a trade."""
     res = c["check"]
@@ -736,19 +749,21 @@ def build_watch_card(i: int, c: dict) -> tuple:
     charts = []
     h4 = with_emas(confluence_v2.to_4h(bars))
     if len(h4) >= 30:
-        charts.append(("4H: sweep, liquidity and structure", chart_png(draw_card, h4, smc.detect(h4), f"{name} 4H   WATCH ONLY, not a trade")))
+        charts.append(("4H: sweep, liquidity and structure", chart_png(draw_card, h4, smc.detect(h4), f"{name} 4H   {badge}, not a trade yet")))
     if len(bars) >= 30:
-        charts.append(("1H: the checks", chart_png(draw_card, bars, res.get("z") or smc.detect(bars), f"{name} 1H {side}   {confluence.passed(res)}/6 steps   WATCH ONLY", res.get("overlay"))))
+        charts.append(("1H: the checks", chart_png(draw_card, bars, res.get("z") or smc.detect(bars), f"{name} 1H {side}   {confluence.passed(res)}/6 steps   {badge}", res.get("overlay"))))
     imgs = [(f"watch{i}_{k}", png) for k, (_, png) in enumerate(charts)]
     missing = [r for r in res["required"] if not r[1]]
     needs = "".join(f"<li>{E(r[0])}: {E(MEANING.get(r[0], ('', ''))[1])}</li>" for r in missing) or "<li>Nothing</li>"
     p = res.get("plan")
     levels = (f'<div style="font-size:13px;margin:6px 0">If it completes: {E(p["side"].upper())} at {p["entry"]:,.2f}, stop {p["stop"]:,.2f}, '
-              f'Target 1 {p["tp1"]:,.2f}' + (f', Target 2 {p["tp2"]:,.2f}' if p.get("tp2") else "") + ". Not a trade until every missing step passes.</div>") if p else ""
+              f'Target 1 {p["tp1"]:,.2f}' + (f', Target 2 {p["tp2"]:,.2f}' if p.get("tp2") else "") + ". Not a trade until every missing step passes.</div>") if p else (
+        '<div style="font-size:13px;margin:6px 0"><b>Levels not set yet:</b> there is no target that can be reached before 21:00 UK, so the rules '
+        'have no entry, stop or targets. Wait for one to form, or treat it as a next-session idea.</div>' if badge == "POTENTIAL" else "")
     pics = "".join(f'<div style="font-size:12px;color:#6b7280;margin:8px 0 2px">{E(lab)}</div><img src="cid:{cid}" alt="{E(lab)}" style="width:100%;max-width:760px;border-radius:6px">'
                    for (cid, _), (lab, _) in zip(imgs, charts))
     html = f"""<div style="border:1px dashed #9ca3af;border-radius:10px;padding:14px;margin:14px 0;font-family:Arial,sans-serif;color:#111">
-<div style="font-size:16px;font-weight:700"><span style="background:#6b7280;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;margin-right:6px">WATCH ONLY</span>
+<div style="font-size:16px;font-weight:700"><span style="background:{'#d97706' if badge == 'POTENTIAL' else '#6b7280'};color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;margin-right:6px">{E(badge)}</span>
 {i}. {E(c.get('name') or c['symbol'])} &middot; Trading 212: <b>{E(name)}</b> &middot; {E(side)} &middot; {confluence.passed(res)} of 6 steps</div>
 <div style="font-size:13px;margin:6px 0"><b>Still needed before it's a trade:</b><ul style="margin:2px 0;padding-left:18px">{needs}</ul></div>
 {levels}{pics}{_checks_html(res)}</div>"""
@@ -783,13 +798,15 @@ def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
     picks = rank_picks([c for c in checked if sendable(c["check"])])
     parts, images = [], []
     for i, c in enumerate(picks, 1):
-        h, imgs = build_card(i, c)
+        h, imgs = build_card(i, c) if c["check"].get("plan") else build_watch_card(i, c, badge="POTENTIAL")
         parts.append(h)
         images += imgs
     ntop = sum(1 for c in picks if top_pick(c["check"]))
     n3 = sum(1 for c in picks if c["check"].get("rules") == "v3")
-    nnear = sum(1 for c in picks if near(c["check"]))
-    note = (f"{len(picks)} trade(s) from {len(checked)} markets ({nnear} with 5 of 6 v3 steps, listed after full setups): {n3} passed v3 (liquidity, bias, structure, confluence, same-day target) and "
+    nnear = sum(1 for c in picks if near(c["check"]) or potential(c["check"]))
+    npot = sum(1 for c in picks if potential(c["check"]))
+    note = (f"{len(picks)} setup(s) from {len(checked)} markets ({nnear} with 5 of 6 v3 steps, listed after full setups; {npot} marked POTENTIAL "
+            f"because 2 or more direction signals agree): {n3} passed v3 (liquidity, bias, structure, confluence, same-day target) and "
             f"{len(picks) - n3} passed v2 (4H sweep first, may hold overnight). Both need the Edge Analyst scan to agree. {ntop} top pick(s). "
             f"Top picks first, then {', '.join(T212_NAME.get(s, s) for s in FAVOURITES)}.")
     watch = watchlist(checked) if not picks else []
@@ -804,9 +821,9 @@ def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
     if failed:
         note += E(f" Couldn't load: {', '.join(f['symbol'] for f in failed)}.")
     top = picks[0] if picks else None
-    tag = lambda c: (" TOP PICK" if top_pick(c["check"]) else " (5/6)" if near(c["check"]) else "") + f" [{c['check'].get('rules', 'v3')}]"
+    tag = lambda c: (" TOP PICK" if top_pick(c["check"]) else " POTENTIAL" if potential(c["check"]) else " (5/6)" if near(c["check"]) else "") + f" [{c['check'].get('rules', 'v3')}]"
     closest = lambda: ", ".join(f"{t212_label(c)} {confluence.passed(c['check'])}/6" for c in watch[:3])
-    subject = f"Edge {session}: " + (f"{t212_label(top)} {top['plan']['side']}{tag(top)} + {len(picks) - 1} more" if top else
+    subject = f"Edge {session}: " + (f"{t212_label(top)} {(top['plan'] or {}).get('side') or top['check'].get('side')}{tag(top)} + {len(picks) - 1} more" if top else
                                      f"no trade; closest to watch: {closest()}" if watch else "no trade, nothing passed v2 or v3")
     if not cards:
         subject, note = f"Edge {session}: no data, markets could not be checked", E(f"None of the {len(failed)} markets could be loaded, so nothing was checked. This is a data failure, not a no-trade result.")

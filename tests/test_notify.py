@@ -285,7 +285,7 @@ def test_only_full_setups_send_no_close_ones():
     assert emails.sendable(weak) and "Warning: fewer than 2 direction signals" in emails.summary(weak)
     six_weak = _v3([True] * 6, [True, False, False, True, True, True, True])  # all 6 steps, 1 of 3 direction signals: sent, not full
     assert emails.sendable(six_weak) and not emails.full(six_weak) and emails.summary(six_weak).startswith("All 6 steps passed, but too few")
-    assert not emails.sendable(_v3([True] * 6, [True] * 7, plan=False))
+    assert not emails.sendable(_v3([True] * 4 + [False, True], [True] + [False] * 6, plan=False))  # 5 of 6, no levels, 1 direction signal
 
 
 def test_summary_explains_every_failed_check():
@@ -354,6 +354,17 @@ def test_five_of_six_is_labelled_and_ranked_after_full():
     assert emails.summary(near).startswith("5 of 6 steps: missing")
     cs = [{"symbol": "US100", "check": near}, {"symbol": "NVDA", "check": full}]
     assert [c["symbol"] for c in emails.rank_picks(cs)] == ["NVDA", "US100"]
+
+
+def test_potential_is_five_of_six_with_two_direction_signals_levels_or_not():
+    no_levels = _v3([True] * 4 + [False, True], [True, True, False, False, False, False, False], plan=False)  # missing the same-day target
+    assert emails.potential(no_levels) and emails.sendable(no_levels) and not emails.near(no_levels)
+    weak = _v3([True] * 4 + [False, True], [True, False, False, False, False, False, False], plan=False)
+    assert not emails.potential(weak) and not emails.sendable(weak)
+    with_levels = _v3([True] * 5 + [False], [True, True, False, False, False, False, False])
+    assert emails.potential(with_levels) and emails.near(with_levels)
+    cs = [{"symbol": "US100", "check": no_levels}, {"symbol": "NVDA", "check": with_levels}, {"symbol": "TSLA", "check": _v3([True] * 6, [True] * 3 + [False] * 4)}]
+    assert [c["symbol"] for c in emails.rank_picks(cs)] == ["TSLA", "NVDA", "US100"]
 
 
 def test_chart_draws_with_overlays():
