@@ -18,3 +18,4 @@ reports/
 data/*.log
 data/email_state.json
 data/ff_calendar.json
+data/ff_calendar.failed

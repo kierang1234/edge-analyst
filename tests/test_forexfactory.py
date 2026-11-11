@@ -34,3 +34,13 @@ def test_high_impact_before_the_close_out_is_flagged():
     ev = emails.ff_events("US100", rows=ROWS, now=now)
     assert [e[3] for e in emails.ff_before_close(ev, now)] == ["CPI m/m"]
     assert emails.ff_before_close(ev, datetime(2026, 11, 12, 14, 0, tzinfo=timezone.utc)) == []
+
+
+def test_a_failure_pauses_requests(tmp_path):
+    cache = tmp_path / "ff.json"
+    calls = []
+    def boom(u):
+        calls.append(u)
+        raise OSError("429")
+    assert ff.fetch(cache, get=boom) is None and len(calls) == 1
+    assert ff.fetch(cache, get=boom) is None and len(calls) == 1  # paused: not asked again

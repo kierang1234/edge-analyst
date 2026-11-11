@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 CACHE = ROOT / "data" / "ff_calendar.json"
 TTL_S = 3600
+FAIL_PAUSE_S = 600  # after a failed request (the feed rate-limits with HTTP 429), don't ask again for 10 minutes
 
 EUR = {"DE40", "EU50", "FR40", "ITA40", "SPAIN35", "NL25"}
 OTHER = {"UK100": ("GBP",), "JP225": ("JPY",), "SWISS20": ("CHF",), "HK50": ("CNY",)}
@@ -32,6 +33,13 @@ def currencies_for(symbol: str) -> tuple:
     return ("USD",)
 
 
+def _stale(cache: Path) -> list | None:
+    try:
+        return json.loads(cache.read_text()) if cache.exists() else None  # stale cache beats nothing
+    except (OSError, ValueError):
+        return None
+
+
 def fetch(cache: Path = CACHE, ttl_s: int = TTL_S, get=None) -> list | None:
     """This week's events, or None if the feed can't be read and there is no cache. get(url) -> text, swappable for tests."""
     try:
@@ -39,6 +47,9 @@ def fetch(cache: Path = CACHE, ttl_s: int = TTL_S, get=None) -> list | None:
             return json.loads(cache.read_text())
     except (OSError, ValueError):
         pass
+    failed = cache.with_suffix(".failed")
+    if failed.exists() and time.time() - failed.stat().st_mtime < FAIL_PAUSE_S:
+        return _stale(cache)
     try:
         if get is None:
             from urllib.request import Request, urlopen
@@ -51,12 +62,15 @@ def fetch(cache: Path = CACHE, ttl_s: int = TTL_S, get=None) -> list | None:
             raise ValueError("unexpected feed shape")
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(rows))
+        failed.unlink(missing_ok=True)
         return rows
     except Exception:
         try:
-            return json.loads(cache.read_text()) if cache.exists() else None  # stale cache beats nothing; the caller labels it
-        except (OSError, ValueError):
-            return None
+            failed.parent.mkdir(parents=True, exist_ok=True)
+            failed.touch()
+        except OSError:
+            pass
+        return _stale(cache)
 
 
 def events_for(symbol: str, start: datetime, end: datetime, rows: list, impacts=("High", "Medium")) -> list:
