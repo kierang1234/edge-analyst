@@ -1,4 +1,4 @@
-# Alternative data (2026-11-09 08:46)
+# Alternative data (2026-11-12 11:39)
 
 Public information only. Nothing here is a trading signal: a pattern becomes one only after a pre-registered setup passes on it (`EVENTS.md`, `VALIDATION.md`). The stock list is today's Nasdaq-100 members (survivorship bias).
 
@@ -6,18 +6,15 @@ Public information only. Nothing here is a trading signal: a pattern becomes one
 |---|---|---|---|
 | events | 2986 | 2002-02-12 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
 | insider | 63972 | 2006-01-03 to 2026-09-30 | SEC Form 4, open-market purchases (P) and sales (S) only. Public date = filing date. Mega-cap insiders rarely buy on the open market, so purchases are few. |
-| congress | 5058 | 2014-01-07 to 2026-11-05 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
+| congress | 5061 | 2014-01-07 to 2026-11-10 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
 | contracts | 101 | 2009-01-28 to 2026-10-12 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
 
 ## Fetches
 
-6621 fetches logged, 13 failed.
+6691 fetches logged, 18 failed.
 
 | Feed | Item | Error |
 |---|---|---|
-| calendar | bls | www.bls.gov needs a contact email: add QS_CONTACT_EMAIL=you@example.com to .env |
-| calendar | bls | www.bls.gov needs a contact email: add QS_CONTACT_EMAIL=you@example.com to .env |
-| insider | update | www.sec.gov needs a contact email: add QS_CONTACT_EMAIL=you@example.com to .env |
 | calendar | earnings GOOGL | Failed to perform, curl: (28) Operation timed out after 381669 milliseconds with 0 bytes received. S |
 | congress | update | 'doc_id' |
 | contracts | GOOGL 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
@@ -28,6 +25,11 @@ Public information only. Nothing here is a trading signal: a pattern becomes one
 | contracts | NVDA 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
 | contracts | TXN 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
 | contracts | INTU 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | GOOGL 2025 | ('Connection aborted.', TimeoutError(60, 'Operation timed out')) |
+| contracts | INTC 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | NVDA 2026 | ('Connection aborted.', TimeoutError(60, 'Operation timed out')) |
+| contracts | ISRG 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | MU 2026 | ('Connection aborted.', TimeoutError(60, 'Operation timed out')) |
 
 ## Insider open-market purchases by stock
 
@@ -35,4 +37,4 @@ AMZN 103, NFLX 95, INTC 85, TSLA 62, PANW 53, ADI 40, TMUS 36, AVGO 33, AMAT 30,
 
 ## Congress: most active filers in the universe stocks
 
-Josh Gottheimer 754, Kathy Manning 174, Cleo Fields 174, Gilbert Cisneros 166, Thomas MacArthur 146, Lisa McClain 122, Marjorie Taylor Greene 110, Rob Bresnahan 106, Jared Moskowitz 100, Thomas Suozzi 91
+Josh Gottheimer 754, Kathy Manning 174, Cleo Fields 174, Gilbert Cisneros 169, Thomas MacArthur 146, Lisa McClain 122, Marjorie Taylor Greene 110, Rob Bresnahan 106, Jared Moskowitz 100, Thomas Suozzi 91
