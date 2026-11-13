@@ -106,6 +106,15 @@ function renderTrade(p, { keepChart = false } = {}) {
   $("#tDirNv")?.remove();
   if (p.direction !== "WAIT") dir.insertAdjacentHTML("afterend", `<span id="tDirNv"> ${nvTag()}</span>`);
   $("#tWhy").textContent = p.why;
+  $("#tRecord")?.remove();
+  const rec = p.record;
+  if (rec && rec.n) {
+    const since = rec.since ? new Date(rec.since * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
+    $("#tWhy").insertAdjacentHTML("afterend", `<p id="tRecord" class="small ${rec.expectancy > 0 ? "age-ok" : "age-bad"}"><b>Measured record of this plan type:</b> ` +
+      `${rec.n} plans settled since ${esc(since)}, ${rec.win_rate}% won, ${rec.expectancy > 0 ? "+" : ""}${rec.expectancy}R average after estimated costs ` +
+      `(${rec.total_r > 0 ? "+" : ""}${rec.total_r}R in all; forward, from the journal${rec.enough ? "" : "; under 30 is too few to judge"}). ` +
+      `${rec.expectancy > 0 ? "" : "These levels have lost money so far: treat them as context, not a trade signal."}</p>`);
+  }
   const pl = p.plan;
   const sideWord = pl.side === "long" ? "Buy" : "Sell";
   const entryLabel = pl.style === "breakout" ? `${sideWord} trigger (${pl.side === "long" ? "above" : "below"})` : `${sideWord} zone`;

@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -44,6 +45,7 @@ def plist_xml() -> str:
 <key>Label</key><string>{LABEL}</string>
 <key>ProgramArguments</key><array><string>{py}</string><string>-W</string><string>ignore</string><string>-m</string><string>quantscreen.notify</string><string>due</string></array>
 <key>WorkingDirectory</key><string>{ROOT}</string>
+<key>ProcessType</key><string>Interactive</string>
 <key>StartCalendarInterval</key><array>{slots}</array>
 <key>StandardOutPath</key><string>{ROOT}/data/email.log</string>
 <key>StandardErrorPath</key><string>{ROOT}/data/email.log</string>
@@ -90,7 +92,9 @@ def setup() -> int:
 
 
 def deliver(build, preview: str | None) -> int:
+    t0 = time.time()
     mail = build()
+    print(f"{datetime.now():%Y-%m-%d %H:%M} built in {time.time() - t0:.0f}s")
     if preview:
         h = mail["html"]
         for cid, png in mail["images"]:

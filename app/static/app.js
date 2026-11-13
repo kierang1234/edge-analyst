@@ -219,7 +219,9 @@ async function analyzeTicker(raw, { keepThread = false } = {}) {
       await sendChat(`Give me the full analysis of ${t}.`, null);
     }
   } catch (e) {
-    toast(e.message);
+    // an index, commodity or FX pair typed in Invest mode: open it where it works instead of stopping at an error
+    if (/Switch to Trade mode/.test(e.message)) { setTimeout(() => setMode("trade", { load: t }), 0); toast(`${t} is a market: opening it in Trade mode.`); }
+    else toast(e.message);
   } finally {
     setBusy(false);
   }

@@ -158,10 +158,47 @@ def journal_log(kind: str, *args) -> None:
         elif kind == "invest":
             jl.log_invest_levels(j, *args)
     except Exception as e:  # the journal is a side record: report, don't fail the request
-        print(f"journal: couldn't log {kind}: {type(e).__name__}: {e}")
+        msg = f"journal: couldn't log {kind}: {type(e).__name__}"
+        if time.time() - _LOGGED.get(msg, 0) > 600:  # once per 10 minutes per kind, not once per card (1,660 lines on 13 Nov)
+            _LOGGED[msg] = time.time()
+            print(f"{msg}: {e}")
+
+
+_LOGGED: dict = {}
 
 
 _TRADES: dict = {}  # (symbol, broker_price) -> (built_at, pack)
+_RECORD: dict = {"t": 0.0, "data": {}, "busy": False}
+RECORD_TTL_S = 600
+
+
+def _load_record() -> None:
+    try:
+        from quantscreen import journal
+        from quantscreen.journal.explain import is_mine
+        from quantscreen.journal.stats import report
+        plans = [p for p in journal.Journal().plans(limit=100000) if not is_mine(p)]
+        settled = [p for p in plans if p.get("status") == "settled"]
+        since = min((p["created_utc"] for p in settled), default=None)
+        _RECORD["data"] = {g["key"]: {**{k: g[k] for k in ("n", "win_rate", "expectancy", "total_r", "enough")}, "since": since}
+                           for g in report(plans, by=("setup_id",))["groups"].get("setup_id", [])}
+    except Exception as e:  # a side record: never breaks the dashboard
+        print(f"journal: couldn't read the plan record: {type(e).__name__}")
+    finally:
+        _RECORD["t"], _RECORD["busy"] = time.time(), False
+
+
+def plan_record() -> dict:
+    """{setup_id: forward record} of the system's own plans, settled in the journal from later bars after costs (not your trades).
+    Refreshed in the background every 10 minutes, so a dashboard never waits for the database."""
+    from quantscreen import journal
+    if not journal.enabled():
+        return {}
+    if time.time() - _RECORD["t"] > RECORD_TTL_S and not _RECORD["busy"]:
+        import threading
+        _RECORD["busy"] = True
+        threading.Thread(target=_load_record, daemon=True).start()
+    return _RECORD["data"]
 
 
 def build_trade(query: str, broker_price: float | None = None, offset: float | None = None, max_age_s: int = 45) -> dict:
@@ -174,6 +211,7 @@ def build_trade(query: str, broker_price: float | None = None, offset: float | N
         pack["odds"] = jsonable(trade_odds(pack))
     except Exception:
         pack["odds"] = {"n": 0}
+    pack["record"] = plan_record().get(f"dash.{(pack.get('plan') or {}).get('style', 'plan')}")
     _TRADES[key] = (time.time(), pack)
     _trim(_TRADES)
     journal_log("dashboard", pack)

@@ -1238,9 +1238,18 @@ def send(mail: dict) -> None:
     body = msg.get_payload()[1]
     for cid, png in mail["images"]:
         body.add_related(png, "image", "png", cid=f"<{cid}>", filename=f"{cid}.png")
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
-        s.login(sender, pw)
-        s.send_message(msg)
+    for attempt in range(4):  # the Mac's network drops now and then (DNS failures in data/email.log): retry for ~3 minutes
+        try:
+            with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
+                s.login(sender, pw)
+                s.send_message(msg)
+            return
+        except smtplib.SMTPAuthenticationError:
+            raise  # a wrong app password won't fix itself
+        except (OSError, smtplib.SMTPException):
+            if attempt == 3:
+                raise
+            time.sleep(60)
 
 
 def session_label(now: datetime) -> str:

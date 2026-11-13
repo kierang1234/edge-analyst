@@ -126,3 +126,55 @@ What I need from you before Prompt 2:
 - Your Trading 212 spread at your usual times, and the overnight fee, for each market you trade (US Tech 100 at least).
 - Whether Alpaca paper accounts are open to you in Ireland. If not, the plan is Yahoo plus a local simulator.
 - Where the journal should live: your Mac (free; the local site at localhost:8000 records it) or the public site (needs a paid Render disk or a hosted database).
+
+---
+
+# Audit 2: website and emails (13 Nov 2026)
+
+What was checked: every website API route the pages call, every view (Invest, Trade, Scan, Setups, Journal, Filings, Library,
+PDF report), the live site on Render, the email schedule and its log (`data/email.log`), the alt-data refresh job, the journal's
+measured results, and the test suite (201 passed).
+
+## The main finding: what the journal says about profitability
+
+The journal settles every plan the system shows from later bars, after estimated costs. 5 to 13 Nov 2026, forward (not a backtest),
+756 settled system plans: **31% won, -0.31R average, -230R in all** (gross -0.16R before costs). By plan type:
+
+| Plan | Trades | Won | Average | Total |
+|---|---|---|---|---|
+| Trade dashboard breakout (`dash.breakout`) | 344 | 26% | -0.42R | -146R |
+| Trade dashboard pullback (`dash.pullback`) | 188 | 30% | -0.26R | -49R |
+| Scan, hours, breakout | 197 | 40% | -0.17R | -33R |
+| Scan, 1H trend continuation | 16 | 38% | +0.11R | too few |
+
+No trades of the user's own are logged (every row is a plan the system showed and nobody marked as taken), so the journal can't yet
+say how the user's own trading does. Unconfirmed cost estimates are used.
+
+## Errors found and what was done
+
+| # | Error | Evidence | Fix |
+|---|---|---|---|
+| 1 | Hourly emails arrived 20-60 minutes late, and some slots never ran (13 Nov: the 14:05 email went at 15:08; 13:05 never ran) | `data/email.log`; a hand-run build takes about 2 minutes | Journal database connections now use TCP keepalives and a 20 s network timeout, and a failed query makes later callers fail fast (`journal/db.py`). Before, a connection could hang for minutes when the network dropped ("SSL SYSCALL error: Operation timed out"). The launchd job is now `ProcessType Interactive`, so macOS doesn't throttle it. Each run logs "built in Ns" |
+| 2 | An email that failed to send was lost (10 DNS failures in the log); the next try was an hour later | `socket.gaierror` tracebacks | `emails.send` retries for about 3 minutes; a wrong app password still fails at once |
+| 3 | 1,660 "journal: couldn't log" lines in the email log | log | Printed once per 10 minutes per kind |
+| 4 | Plans that couldn't be logged while the database was unreachable are not recorded, although the message says "Nothing is lost" | code | **Open.** Queuing and replaying them later would log them at the wrong time and price; the honest fix is a local queue that keeps the original time and price. Not done |
+| 5 | Trade dashboard levels showed no measured record, while that plan type has lost money forward | journal | The plan card now shows "Measured record of this plan type" from the journal (n, won %, average R after costs, since when) and says to treat losing ones as context, not a signal (`app/pack.plan_record`, refreshed in the background every 10 minutes) |
+| 6 | Typing an index, commodity or FX pair in Invest mode stopped at an error | `/api/analyze?ticker=US100` returns 400 | It now opens in Trade mode automatically |
+| 7 | An unknown symbol said "Too Many Requests" | `/api/trade?symbol=XYZNOTREAL` | Now says Yahoo returned no data: check the symbol or try again in a minute (still retried as a possible rate limit) |
+| 8 | (fixed earlier today) Email cards built from yesterday's bars (TSLA long at 08:28-15:17 while it fell at the open); levels not re-checked at sending | log, replay | Freshness gate, live price check, sent-card tracker, evidence-only sending (see CLAUDE.md) |
+| 9 | Alt-data refresh's last run couldn't push (GitHub timed out) | `data/altdata_refresh.log` | No change: the commit was pushed later; the job retries Monday and Thursday |
+
+Checked and working: all website routes return 200 in normal use; the Download PDF report (Invest and Trade); the live site runs the
+latest commit; Filings, Library, Setups and Journal views load; scan ranking puts measured edge first by design.
+
+Known limits (not errors): Yahoo futures are about 10 minutes delayed (the site and email cards say so); Yahoo data is unofficial;
+GER40 volume is a DAX ETF proxy; costs are unconfirmed estimates.
+
+## Most useful next steps, ranked
+
+1. **Log your own Trading 212 trades** (Journal, Import, `t212` format). Today nothing says how your own entries do, so nothing can
+   say what to change.
+2. **Confirm your costs** in `data/costs.csv` (the spreads you pasted earlier): every R figure depends on them.
+3. **Keep evidence-only sending on**, and judge the two allowed groups only on the sent-card tracker and the forward tests at 30+ and
+   100 trades, not on their in-sample figures.
+4. Treat the Trade dashboard's levels as context: both plan types have lost money forward.

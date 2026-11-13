@@ -106,7 +106,10 @@ def _pg_connect(url: str):
     if time.time() < _PG_DOWN.get(url, 0):
         raise DatabaseUnreachable(UNREACHABLE)
     try:
-        c = psycopg.connect(url, row_factory=dict_row, connect_timeout=6)
+        # keepalives and timeouts: on a network that drops mid-query (seen in data/email.log as "SSL SYSCALL error: Operation
+        # timed out"), a query otherwise hangs for minutes and an hourly email went out up to an hour late
+        c = psycopg.connect(url, row_factory=dict_row, connect_timeout=6, keepalives=1, keepalives_idle=10, keepalives_interval=5,
+                            keepalives_count=3, tcp_user_timeout=20000)  # no statement_timeout: the pooled endpoint rejects it
     except psycopg.OperationalError as e:
         if "password" in str(e).lower() or "authentication" in str(e).lower():
             raise
@@ -159,6 +162,8 @@ class _PgConn:
         except Exception as e:
             import psycopg
             if not (first and isinstance(e, psycopg.OperationalError)):
+                if isinstance(e, psycopg.OperationalError):
+                    _PG_DOWN[self.url] = time.time() + _PG_COOL_OFF_S  # the next callers fail fast instead of each waiting
                 raise
             # a pooled connection the server had already closed: reconnect once and retry
             try:

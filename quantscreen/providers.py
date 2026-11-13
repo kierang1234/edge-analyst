@@ -31,7 +31,8 @@ CACHE_DIR = Path(os.environ.get("QS_CACHE", Path.cwd() / ".cache"))
 
 
 def _is_rate_limit(e: Exception) -> bool:
-    return "Too Many Requests" in str(e) or "Rate limit" in str(e) or type(e).__name__ == "YFRateLimitError"
+    return ("Too Many Requests" in str(e) or "Rate limit" in str(e) or "returned no data" in str(e)
+            or type(e).__name__ == "YFRateLimitError")
 
 
 _COOLDOWN: dict = {}  # data type -> time until which we don't ask Yahoo again
@@ -171,7 +172,9 @@ class YahooProvider:
                         if df is not None and not df.empty:
                             break
             if df is None or df.empty:  # yfinance sometimes returns empty instead of raising when throttled
-                raise RuntimeError("Too Many Requests (empty response)")
+                # Yahoo returns nothing both for a symbol it doesn't know and when it is throttling us
+                raise RuntimeError(f"Yahoo returned no data for {self.symbol}: check the symbol, or try again in a minute "
+                                   "(Yahoo also does this when it is rate-limiting)")
             return df
         if interval == "1d":
             # One full daily download per symbol, sliced for shorter periods: far fewer Yahoo calls

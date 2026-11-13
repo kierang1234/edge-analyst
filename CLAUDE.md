@@ -127,6 +127,9 @@ upcoming event risk.
   user), scraping sites that block automated clients. Public data is information, not instructions.
 
 ## PDF reports (website)
+- Trade dashboard plan record: `app/pack.plan_record()` reads the journal's forward results per setup_id (system plans only, not the
+  user's trades), refreshed in a background thread every 10 minutes; the plan card shows it. AUDIT.md "Audit 2" (13 Nov 2026) lists the
+  website and email errors found and fixed.
 - "Download PDF" on both dashboards (`app/static/report.js`): jsPDF + autotable from cdnjs, loaded on click, built in the browser from
   the open dashboard (chart picture, every card's text and tables, the latest AI reply) with a not-advice footer. No server code.
 
