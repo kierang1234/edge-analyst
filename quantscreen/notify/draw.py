@@ -37,7 +37,8 @@ def chart_png(card: dict, bars: list, z: dict, title: str, ov: dict | None = Non
     plan = card.get("plan") or {}
     levels = [(plan.get("entry"), "#2f7ef5", "Entry"), (plan.get("stop"), DOWN, "Stop"),
               (plan.get("tp1"), "#22c55e", "TP1"), (plan.get("tp2"), "#22c55e", "TP2")]
-    ys = [b["h"] for b in view] + [b["l"] for b in view] + [p for p, _, _ in levels if p]
+    live = plan.get("live")
+    ys = [b["h"] for b in view] + [b["l"] for b in view] + [p for p, _, _ in levels if p] + ([live] if live is not None else [])
     span = max(ys) - min(ys) or 1
 
     def zone(g, color, label):
@@ -77,6 +78,10 @@ def chart_png(card: dict, bars: list, z: dict, title: str, ov: dict | None = Non
             ax.axhline(p, color=color, linewidth=1.3, zorder=5)
             ax.text(right, p, f" {name} {p:,.2f}", color=BG, fontsize=7.5, va="center", ha="left", fontweight="bold",
                     bbox={"facecolor": color, "edgecolor": "none", "pad": 1.5}, zorder=8)
+    if live is not None:  # the price at sending time, after the last completed bar: shown, never used in the checks
+        ax.axhline(live, color="#f8fafc", linewidth=1, linestyle=(0, (4, 3)), zorder=5)
+        ax.text(right, live, f" Live {live:,.2f} {plan.get('live_at', '')}", color=BG, fontsize=7.5, va="center", ha="left", fontweight="bold",
+                bbox={"facecolor": "#f8fafc", "edgecolor": "none", "pad": 1.5}, zorder=8)
     if ov:
         _overlay(ov, axes, x_of, view, first, right, zone)
     ax.set_xlim(-1, right)

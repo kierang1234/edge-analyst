@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
-from . import confluence, confluence_v2, confluence_v3, smc
+from . import confluence, confluence_v2, confluence_v3, smc, track
 from .draw import chart_png
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -187,7 +187,8 @@ def _card_html(i: int, c: dict, charts: list, extra: str = "") -> str:
 <div style="font-size:13px;font-weight:400;color:#374151;margin-top:2px">Passed rules {E(RULES_LABEL.get(c["check"].get("rules", "v3"), ""))}{" (also passed " + E(", ".join(c["check"].get("also") or [])) + ")" if c["check"].get("also") else ""}</div>
 <span style="background:{color};color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;margin-left:6px">Confidence {score}/100 &middot; {t}</span>
 <span style="background:#1f2937;color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;margin-left:6px">{E(success_badge(c))}</span></div>
-<div style="color:#6b7280;font-size:13px;margin:3px 0 8px">Scan verdict: {E(str(c.get('verdict') or ''))} &middot; {E(str(c.get('trend_label') or ''))} &middot; Price {c.get('price')} &middot; <b>NOT VALIDATED</b></div>
+<div style="color:#6b7280;font-size:13px;margin:3px 0 8px">Scan verdict: {E(str(c.get('verdict') or ''))} &middot; {E(str(c.get('trend_label') or ''))} &middot; {E(f"Live price {p['live']:,.2f} at {p['live_at']} (checked just before sending)" if p.get("live") is not None else f"Price {c.get('price')}")}
+&middot; Chart data to {E(_data_to(c))} &middot; <b>NOT VALIDATED</b></div>
 {extra}{"".join(f'<div style="font-size:12px;color:#6b7280;margin:8px 0 2px">{E(lab)}</div><img src="cid:{cid}" alt="{E(lab)}" style="width:100%;max-width:760px;border-radius:6px">' for cid, lab in charts)}
 <table style="border-collapse:collapse;margin:8px 0;font-size:14px">{table}</table>
 {_case_html(c)}
@@ -197,6 +198,11 @@ def _card_html(i: int, c: dict, charts: list, extra: str = "") -> str:
 {_catalysts_html(c["catalysts"])}
 <a href="{link}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:700">View on Edge Analyst</a>
 <span style="font-size:12px;color:#6b7280;margin-left:8px">If you take it, log it from the Journal button there.</span></div>"""
+
+
+def _data_to(c: dict) -> str:
+    b = c.get("bars") or []
+    return f"{datetime.fromtimestamp(b[-1]['t'] + 3600, timezone.utc).astimezone(UK):%a %H:%M} UK (last completed 1H bar)" if b else "unknown"
 
 
 def build_card(i: int, c: dict, extra: str = "") -> tuple:
@@ -665,8 +671,9 @@ def potential(res: dict) -> bool:
 
 
 def sendable(res: dict) -> bool:
-    """Full setups, v3 setups with 5 of 6 steps and levels, and POTENTIAL setups (5 of 6 + 2 of 3 direction, levels or not)."""
-    return full(res) or near(res) or potential(res)
+    """Full setups, v3 setups with 5 of 6 steps and levels, and POTENTIAL setups (5 of 6 + 2 of 3 direction, levels or not).
+    Never on stale bars, and never once the live price check has dropped it."""
+    return (full(res) or near(res) or potential(res)) and not res.get("stale") and not res.get("dropped")
 
 
 def analyst_verdict(c: dict) -> tuple:
@@ -715,9 +722,86 @@ def fetch_bars(c: dict, interval: str = "1h") -> list | None:
         shift = float(c["price"]) - float(df["Close"].iloc[-1])  # cash-futures basis right now
     else:
         shift = feed.get("shift") or 0.0
+    if interval == "1h":
+        SOURCE[c["symbol"]] = (src, shift)  # the live price check reads the same feed at the same offset
     bars = [{"t": int(ts.timestamp()), "o": o + shift, "h": h + shift, "l": l + shift, "c": cl + shift, "v": float(v or 0)}
             for ts, o, h, l, cl, v in zip(df.index, df["Open"], df["High"], df["Low"], df["Close"], df["Volume"])]
     return completed(bars, {"1h": "1H", "15m": "15m"}[interval])
+
+
+SOURCE: dict = {}  # symbol -> (Yahoo symbol, price offset) used for its 1H bars this run
+
+# Freshness (13 Nov 2026): TSLA was sent as a long at 08:28, 12:47 and 15:17 UK from Thursday's bars, because a US stock's
+# first 1H bar of the day only completes at 15:30 UK, and by then it had fallen 13 points at the open.
+FRESH_MAX_S = 75 * 60      # the last completed 1H bar must have ended within 75 minutes
+LIVE_MAX_AGE_S = 20 * 60   # the live price must be from the last 20 minutes
+MOVE_AGAINST_R = 0.5       # dropped if price has already moved half the risk towards the stop since the signal
+MIN_LIVE_RR = 1.0          # a 'buy now' entry re-priced at the live price must still offer 1R to Target 1
+
+
+def stale(bars: list | None, now: float) -> str | None:
+    """Why these bars are too old to trade from, or None if the last completed 1H bar is recent."""
+    if not bars:
+        return "no bars"
+    end = bars[-1]["t"] + 3600
+    if end >= now - FRESH_MAX_S:
+        return None
+    when = datetime.fromtimestamp(end, timezone.utc).astimezone(UK)
+    return f"its last completed 1H bar ended {when:%a %H:%M} UK (market closed, or today's first bar hasn't finished)"
+
+
+def live_quote(c: dict, since: int) -> dict | None:
+    """The latest price from 5-minute bars, the bar still forming included, on the same feed and offset as the 1H bars,
+    with the high and low since the signal bar closed. Used only to drop or re-price a card at sending time, never in the checks."""
+    from ..providers import YahooProvider
+    src, shift = SOURCE.get(c["symbol"], (c["symbol"], 0.0))
+    try:
+        df = YahooProvider(src).prices("5d", "5m")
+    except Exception:
+        return None
+    df = df.dropna(subset=["Close"])
+    if df.empty:
+        return None
+    df.index = df.index.tz_convert("UTC")
+    after = df[df.index >= pd.Timestamp(since, unit="s", tz="UTC")]
+    last = df.index[-1]
+    return {"price": float(df["Close"].iloc[-1]) + shift, "t": int(last.timestamp()) + 300,
+            "hi": float(after["High"].max()) + shift if len(after) else None, "lo": float(after["Low"].min()) + shift if len(after) else None}
+
+
+def live_check(c: dict, now: float | None = None, quote=None) -> tuple:
+    """(ok, why, plan) at sending time. Dropped if the stop or Target 1 was already touched since the signal bar, if price has
+    moved MOVE_AGAINST_R of the risk against the trade, or if there is no recent price. A 'buy/sell now' entry is re-priced at
+    the live price and dropped if less than MIN_LIVE_RR is left to Target 1."""
+    now = now if now is not None else time.time()
+    p = dict(c["plan"])
+    since = c["bars"][-1]["t"] + 3600 if c.get("bars") else int(now) - 3600
+    q = (quote or live_quote)(c, since)
+    if not q:
+        return False, "no live price could be read, so the levels couldn't be checked", p
+    if now - q["t"] > LIVE_MAX_AGE_S:
+        return False, "no price in the last 20 minutes (market closed or the feed is delayed)", p
+    long_ = p["side"] == "long"
+    sgn = 1 if long_ else -1
+    px, risk = q["price"], abs(p["entry"] - p["stop"])
+    lo, hi = q.get("lo"), q.get("hi")
+    if (long_ and lo is not None and lo <= p["stop"]) or (not long_ and hi is not None and hi >= p["stop"]):
+        return False, f"the stop {p['stop']:,.2f} was already hit after the signal", p
+    if p.get("tp1") and ((long_ and hi is not None and hi >= p["tp1"]) or (not long_ and lo is not None and lo <= p["tp1"])):
+        return False, f"Target 1 {p['tp1']:,.2f} was already reached after the signal: the move has gone", p
+    against = sgn * (p["entry"] - px) / risk if risk else 0
+    if against >= MOVE_AGAINST_R:
+        return False, f"price {px:,.2f} has moved {against:.1f}R against the trade since the signal", p
+    when = datetime.fromtimestamp(q["t"], timezone.utc).astimezone(UK)
+    if (p.get("entry_note") or "").startswith("Now"):
+        new_risk = sgn * (px - p["stop"])
+        rr1 = sgn * (p["tp1"] - px) / new_risk if new_risk > 0 and p.get("tp1") else None
+        if rr1 is None or rr1 < MIN_LIVE_RR:
+            return False, f"at the live price {px:,.2f} only {rr1 or 0:.1f}R is left to Target 1", p
+        rr = lambda q_: round(sgn * (q_ - px) / new_risk, 2) if q_ is not None else None
+        p.update(entry=px, risk_points=new_risk, rr_tp1=rr(p["tp1"]), rr_tp2=rr(p.get("tp2")),
+                 entry_note=f"Now, at the live price ({when:%H:%M} UK); risk re-measured from here")
+    return True, f"live price {px:,.2f} at {when:%H:%M} UK", {**p, "live": px, "live_at": f"{when:%H:%M} UK"}
 
 
 def with_emas(bars: list) -> list:
@@ -801,7 +885,7 @@ def qualify(c: dict, by_symbol: dict, h1: list | None = None, hist: dict | None 
         cost_r = (c.get("odds") or {}).get("cost_r")
         restated = cost_r * (old.get("risk_points") or 0) / res["plan"]["risk_points"] if cost_r and old.get("risk_points") else None
         out.update(plan=res["plan"], odds={"cost_r": restated}, scan_odds=c.get("odds") or {}, scan_side=(c.get("plan") or {}).get("side"),
-                   hold="Same day: close by 21:00 UK" if res["rules"] == "v3" else res["hold"][1][:1].upper() + res["hold"][1][1:])  # the scan's odds were for a different plan
+                   hold="Same day: close by 21:00 UK" if res["rules"] == "v3" and res.get("levels_from") != "fallback" else res["hold"][1][:1].upper() + res["hold"][1][1:])  # the scan's odds were for a different plan
     return out
 
 
@@ -811,7 +895,8 @@ WATCH_N = 5
 def watchlist(checked: list, n: int = WATCH_N) -> list:
     """When nothing passes: the n markets with the most of the 6 steps met (then most direction signals, then the user's
     favourites), one per market. Shown as watch-only, never as trades."""
-    rows = [c for c in checked if not sendable(c["check"]) and confluence.passed(c["check"]) > 0]
+    rows = [c for c in checked if not sendable(c["check"]) and confluence.passed(c["check"]) > 0
+            and not c["check"].get("stale") and not c["check"].get("dropped")]
     rows.sort(key=lambda c: (-confluence.passed(c["check"]), -sum(1 for r in c["check"]["preferred"][:3] if r[1]), c["symbol"] not in FAVOURITES))
     out, seen = [], set()
     for c in rows:
@@ -854,7 +939,8 @@ def build_watch_card(i: int, c: dict, badge: str = "WATCH ONLY") -> tuple:
 
 
 def near_misses(checked: list, n: int = 3) -> str:
-    rows = sorted([c for c in checked if not sendable(c["check"])], key=lambda c: -confluence.passed(c["check"]))[:n]
+    rows = sorted([c for c in checked if not sendable(c["check"]) and not c["check"].get("stale") and not c["check"].get("dropped")],
+                  key=lambda c: -confluence.passed(c["check"]))[:n]
     if not rows:
         return ""
     f = lambda c: f"{E(t212_label(c))} ({confluence.passed(c['check'])} of {len(c['check']['required'])} steps, stopped at: " + E(", ".join(r[0] for r in c["check"]["required"] if not r[1]) or "direction signals") + ")"
@@ -869,8 +955,15 @@ def _page(title: str, intro: str, cards: str, foot: str) -> str:
 <div style="font-size:12px;color:#6b7280;margin-top:14px">{foot}<br>{E(RULES_NOTE)}<br>{E(CONF_NOTE)}<br>Prices come from Yahoo and may be delayed. US100 is charted from Nasdaq futures shifted to the index level, so your broker's prices may differ by a few points. Costs are unconfirmed estimates. Not financial advice; paper trading only.</div></div>"""
 
 
-def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
-    """fetch(card) -> 1H bars; run_setups passes fetch_1h. Without it (tests) each card's own series is used."""
+def _names(rows: list, n: int = 8) -> str:
+    names = [t212_label(c) for c in sorted(rows, key=lambda c: c["symbol"] not in FAVOURITES)]
+    return ", ".join(names[:n]) + (f" and {len(names) - n} more" if len(names) > n else "")
+
+
+def build_setups(cards: list, failed: list, session: str, fetch=None, live=None, now: float | None = None) -> dict:
+    """fetch(card) -> 1H bars; run_setups passes fetch_1h. Without it (tests) each card's own series is used.
+    live(card) -> (ok, why, plan): the price check just before sending (run_setups passes live_check)."""
+    now = now if now is not None else time.time()
     by_symbol = {c["symbol"]: c for c in cards}
     use = [c for c in cards if c["symbol"] not in SKIP and tradable(c)]
     hist = {}
@@ -878,6 +971,24 @@ def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
         with ThreadPoolExecutor(4) as ex:
             hist = dict(zip([c["symbol"] for c in use], ex.map(fetch, use)))
     checked = [qualify(c, by_symbol, hist.get(c["symbol"]), hist) for c in use]
+    old_data = []
+    if fetch:
+        for c in checked:
+            why = stale(hist.get(c["symbol"]), now)
+            if why:
+                c["check"]["stale"] = why
+                old_data.append(c)
+    dropped = []
+    if live:
+        cand = [c for c in checked if sendable(c["check"]) and c["check"].get("plan")]
+        with ThreadPoolExecutor(4) as ex:
+            got = list(ex.map(live, cand))
+        for c, (ok, why, plan) in zip(cand, got):
+            if ok:
+                c["plan"] = plan
+            else:
+                c["check"]["dropped"] = why
+                dropped.append(c)
     picks = rank_picks([c for c in checked if sendable(c["check"])])
     parts, images = [], []
     for i, c in enumerate(picks, 1):
@@ -900,6 +1011,11 @@ def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
     if not picks:
         note += (f" No trade this time. Below are the {len(watch)} closest, ranked by how many of the 6 steps they met: WATCH ONLY, not trades."
                  if watch else " No trade this time.")
+    if old_data:
+        note += (f" Not checked because their data isn't current ({len(old_data)}): {_names(old_data)}. US stocks get their first "
+                 f"completed 1H bar of the day at 15:30 UK; a signal from yesterday's bars would ignore today's open.")
+    if dropped:
+        note += " Dropped at the live price check just before sending: " + "; ".join(f"{t212_label(c)} {c['plan']['side']} ({c['check']['dropped']})" for c in dropped) + "."
     note = E(note) + ("" if watch else near_misses(checked))
     if failed:
         note += E(f" Couldn't load: {', '.join(f['symbol'] for f in failed)}.")
@@ -910,7 +1026,9 @@ def build_setups(cards: list, failed: list, session: str, fetch=None) -> dict:
                                      f"no trade; closest to watch: {closest()}" if watch else "no trade, nothing passed v2 or v3")
     if not cards:
         subject, note = f"Edge {session}: no data, markets could not be checked", E(f"None of the {len(failed)} markets could be loaded, so nothing was checked. This is a data failure, not a no-trade result.")
-    return {"subject": subject, "html": _page(f"Trades that passed: {session}", note, "".join(parts), E(journal_record())), "images": images}
+    sent = [c for c in picks if c["check"].get("plan")]
+    return {"subject": subject, "html": _page(f"Trades that passed: {session}", note, "".join(parts), E(journal_record() + " " + track.record_line())),
+            "images": images, "sent": [track.row(c, now) for c in sent]}
 
 
 # ---------------------------------------------------------------- big-mover watch
@@ -1093,7 +1211,7 @@ def session_label(now: datetime) -> str:
 def run_setups() -> dict:
     from app.pack import run_scan
     cards, failed = run_scan("trade", "hours", scan_universe(), None, max_age_s=60)
-    return build_setups(cards, failed, session_label(datetime.now()), fetch_1h)
+    return build_setups(cards, failed, session_label(datetime.now()), fetch_1h, live_check)
 
 
 def run_movers() -> dict:

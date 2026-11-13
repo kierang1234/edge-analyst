@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import emails
+from . import emails, track
 
 ROOT = Path(__file__).resolve().parents[2]
 ENV = ROOT / ".env.local"
@@ -100,6 +100,12 @@ def deliver(build, preview: str | None) -> int:
         return 0
     emails.send(mail)
     print(f"{datetime.now():%Y-%m-%d %H:%M} sent: {mail['subject']}")
+    if mail.get("sent"):
+        track.record(mail["sent"])
+    try:
+        track.settle()
+    except Exception as e:  # settling is bookkeeping: never stop an email over it
+        print(f"settle failed: {type(e).__name__}: {e}")
     return 0
 
 
@@ -140,13 +146,17 @@ def due() -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.notify")
-    ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop"])
+    ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop", "settle", "results"])
     ap.add_argument("--preview", help="write the email to this HTML file instead of sending it")
     a = ap.parse_args(argv)
     if a.cmd == "setup":
         return setup()
     if a.cmd == "due":
         return due()
+    if a.cmd in ("settle", "results"):
+        print(f"settled {track.settle()} card(s)")
+        print(track.report())
+        return 0
     if a.cmd == "stop":
         subprocess.run(["launchctl", "bootout", f"gui/{os.getuid()}/{LABEL}"], capture_output=True)
         print("Emails stopped.")
