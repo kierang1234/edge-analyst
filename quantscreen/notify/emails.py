@@ -343,6 +343,44 @@ def success_badge(c: dict) -> str:
     return f"Past success rate: {st['won_pct']:.0f}% of {st['n']} trades (past data, in-sample)"
 
 
+# Evidence only (user's call, 13 Nov 2026): a card is sent as a trade only if its rule set, on its market group, made money on average
+# after estimated costs in the in-sample study with at least MIN_EVIDENCE_N trades. Full setups only: 5 of 6 and POTENTIAL are
+# untested. Whole groups, never single markets picked because they won. In-sample is not proof; the sent-card tracker is the check.
+EVIDENCE_ONLY = True
+MIN_EVIDENCE_N = 30
+
+
+def evidence(c: dict) -> tuple:
+    """(ok, reason). ok when the card may be sent as a trade under the evidence-only rule."""
+    res = c["check"]
+    if not full(res):
+        return False, "5 of 6 / POTENTIAL setups have no measured results"
+    m = measured(c["symbol"], res)
+    st = (m or {}).get("stats") or {}
+    if not st.get("n"):
+        return False, f"no past results for {res.get('rules', 'v3')} on this market"
+    if st["n"] < MIN_EVIDENCE_N:
+        return False, f"{res.get('rules', 'v3')} on {m['group']}: only {st['n']} past trades"
+    if st["avg_r"] <= 0:
+        return False, f"{res.get('rules', 'v3')} on {m['group']} lost money in past data ({st['n']} trades, {st['avg_r']:+.2f}R average)"
+    return True, f"{res.get('rules', 'v3')} on {m['group']}: {st['n']} past trades, {st['won_pct']:.0f}% won, {st['avg_r']:+.2f}R average (in-sample)"
+
+
+def evidence_groups() -> list:
+    """['v2 full setups on index futures (87 trades, +0.03R)', ...]: what the evidence-only rule currently lets through."""
+    out = []
+    for rules in ("v3", "v2"):
+        for g, v in sorted((_insample(rules).get("groups") or {}).items()):
+            st = v.get("full") or {}
+            if g not in ("bonds",) and st.get("n", 0) >= MIN_EVIDENCE_N and st.get("avg_r", -1) > 0:
+                out.append(f"{rules} full setups on {g} ({st['n']} trades, {st['avg_r']:+.2f}R)")
+    return out
+
+
+def tradeable(c: dict) -> bool:
+    return sendable(c["check"]) and (not EVIDENCE_ONLY or evidence(c)[0])
+
+
 def likelihood_text(m: dict | None) -> tuple:
     """(headline, explanation) built from measured numbers only."""
     if not m or not m["stats"].get("n"):
@@ -895,9 +933,9 @@ WATCH_N = 5
 def watchlist(checked: list, n: int = WATCH_N) -> list:
     """When nothing passes: the n markets with the most of the 6 steps met (then most direction signals, then the user's
     favourites), one per market. Shown as watch-only, never as trades."""
-    rows = [c for c in checked if not sendable(c["check"]) and confluence.passed(c["check"]) > 0
+    rows = [c for c in checked if not tradeable(c) and confluence.passed(c["check"]) > 0
             and not c["check"].get("stale") and not c["check"].get("dropped")]
-    rows.sort(key=lambda c: (-confluence.passed(c["check"]), -sum(1 for r in c["check"]["preferred"][:3] if r[1]), c["symbol"] not in FAVOURITES))
+    rows.sort(key=lambda c: (not c["check"].get("held"), -confluence.passed(c["check"]), -sum(1 for r in c["check"]["preferred"][:3] if r[1]), c["symbol"] not in FAVOURITES))
     out, seen = [], set()
     for c in rows:
         if c["symbol"] not in seen:
@@ -922,10 +960,13 @@ def build_watch_card(i: int, c: dict, badge: str = "WATCH ONLY") -> tuple:
         charts.append(("1H: the checks", chart_png(draw_card, bars, res.get("z") or smc.detect(bars), f"{name} 1H {side}   {confluence.passed(res)}/6 steps   {badge}", res.get("overlay"))))
     imgs = [(f"watch{i}_{k}", png) for k, (_, png) in enumerate(charts)]
     missing = [r for r in res["required"] if not r[1]]
-    needs = "".join(f"<li>{E(r[0])}: {E(MEANING.get(r[0], ('', ''))[1])}</li>" for r in missing) or "<li>Nothing</li>"
+    needs = "".join(f"<li>{E(r[0])}: {E(MEANING.get(r[0], ('', ''))[1])}</li>" for r in missing)
+    if res.get("held"):
+        needs += f"<li>Evidence: {E(res['held'])}, so it isn't sent as a trade.</li>"
+    needs = needs or "<li>Nothing</li>"
     p = res.get("plan")
     levels = (f'<div style="font-size:13px;margin:6px 0">If it completes: {E(p["side"].upper())} at {p["entry"]:,.2f}, stop {p["stop"]:,.2f}, '
-              f'Target 1 {p["tp1"]:,.2f}' + (f', Target 2 {p["tp2"]:,.2f}' if p.get("tp2") else "") + ". Not a trade until every missing step passes.</div>") if p else (
+              f'Target 1 {p["tp1"]:,.2f}' + (f', Target 2 {p["tp2"]:,.2f}' if p.get("tp2") else "") + (f". Not a trade: {res['held']}." if res.get("held") else ". Not a trade until every missing step passes.") + "</div>") if p else (
         '<div style="font-size:13px;margin:6px 0"><b>Levels not set yet:</b> there is no target that can be reached before 21:00 UK, so the rules '
         'have no entry, stop or targets. Wait for one to form, or treat it as a next-session idea.</div>' if badge == "POTENTIAL" else "")
     pics = "".join(f'<div style="font-size:12px;color:#6b7280;margin:8px 0 2px">{E(lab)}</div><img src="cid:{cid}" alt="{E(lab)}" style="width:100%;max-width:760px;border-radius:6px">'
@@ -978,9 +1019,12 @@ def build_setups(cards: list, failed: list, session: str, fetch=None, live=None,
             if why:
                 c["check"]["stale"] = why
                 old_data.append(c)
+    held = [c for c in checked if sendable(c["check"]) and not tradeable(c)]
+    for c in held:
+        c["check"]["held"] = evidence(c)[1]
     dropped = []
     if live:
-        cand = [c for c in checked if sendable(c["check"]) and c["check"].get("plan")]
+        cand = [c for c in checked if tradeable(c) and c["check"].get("plan")]
         with ThreadPoolExecutor(4) as ex:
             got = list(ex.map(live, cand))
         for c, (ok, why, plan) in zip(cand, got):
@@ -989,7 +1033,7 @@ def build_setups(cards: list, failed: list, session: str, fetch=None, live=None,
             else:
                 c["check"]["dropped"] = why
                 dropped.append(c)
-    picks = rank_picks([c for c in checked if sendable(c["check"])])
+    picks = rank_picks([c for c in checked if tradeable(c)])
     parts, images = [], []
     for i, c in enumerate(picks, 1):
         h, imgs = build_card(i, c) if c["check"].get("plan") else build_watch_card(i, c, badge="POTENTIAL")
@@ -1003,14 +1047,20 @@ def build_setups(cards: list, failed: list, session: str, fetch=None, live=None,
             f"because 2 or more direction signals agree): {n3} passed v3 (liquidity, bias, structure, confluence, same-day target) and "
             f"{len(picks) - n3} passed v2 (4H sweep first, may hold overnight). Both need the Edge Analyst scan to agree. {ntop} top pick(s). "
             f"Top picks first, then {', '.join(T212_NAME.get(s, s) for s in FAVOURITES)}.")
-    watch = watchlist(checked) if not picks else []
+    watch = watchlist(checked) if not picks else [c for c in rank_picks(held, WATCH_N)]
     for i, c in enumerate(watch, 1):
         h, imgs = build_watch_card(i, c)
         parts.append(h)
         images += imgs
-    if not picks:
-        note += (f" No trade this time. Below are the {len(watch)} closest, ranked by how many of the 6 steps they met: WATCH ONLY, not trades."
-                 if watch else " No trade this time.")
+    if not picks:  # the per-rule-set counts are all zero: say plainly that there is no trade
+        note = (f"No trade this time. Below are the {len(watch)} closest (held-back setups first, then most of the 6 steps): WATCH ONLY, not trades."
+                if watch else "No trade this time.")
+    if EVIDENCE_ONLY:
+        note = ("Evidence only: a setup is sent as a trade only when its rules made money on average after costs in past data on that kind "
+                f"of market ({MIN_EVIDENCE_N}+ trades). That allows: {'; '.join(evidence_groups()) or 'nothing'}. These are in-sample results "
+                "within their error margins, not proof. " + note)
+        if held:
+            note += f" Passed the checks but held back, because their rules have no positive past results ({len(held)}): {_names(held)}; shown below as WATCH ONLY."
     if old_data:
         note += (f" Not checked because their data isn't current ({len(old_data)}): {_names(old_data)}. US stocks get their first "
                  f"completed 1H bar of the day at 15:30 UK; a signal from yesterday's bars would ignore today's open.")
@@ -1152,7 +1202,7 @@ def build_movers(movers: list, cards: dict, scanned: int) -> dict:
         clash = "" if c["plan"].get("side") == want else f'<div style="color:#dc2626;font-size:13px;font-weight:700">The higher-timeframe scan leans {E(c["plan"].get("side", ""))}, against this surge: extra caution.</div>'
         q = qualify({**c, "score": m["score"]}, cards, fetch_1h(c))
         checked.append(q)
-        if not sendable(q["check"]) or q["check"]["side"] != want:
+        if not tradeable(q) or q["check"]["side"] != want:
             continue
         why = "".join(f'<div style="font-size:13px">&bull; {E(x)}</div>' for x in m["why"])
         extra = f"""<div style="background:#f3f4f6;border-radius:8px;padding:8px;margin:6px 0"><b>Big-mover watch {m['score']}/100: possible {m['dir']}</b> &middot; {m['move']:+.1f}% today {why}
