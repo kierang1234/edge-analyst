@@ -367,6 +367,23 @@ def test_potential_is_five_of_six_with_two_direction_signals_levels_or_not():
     assert [c["symbol"] for c in emails.rank_picks(cs)] == ["TSLA", "NVDA", "US100"]
 
 
+def test_potential_without_a_same_day_target_gets_full_levels():
+    res = {"side": "long", "z": {"atr": 2.0, "liq": [{"side": "buy", "p": 140.0}]},
+           "overlay": {"zone": {"top": 101.0, "bot": 99.0, "kind": "FVG"}, "sweep": {"p": 97.0}, "eq": 103.0}}
+    b = [{"t": 1_700_006_400 + i * 3600, "o": 100, "h": 101, "l": 99, "c": 100.0, "v": 1} for i in range(200)]
+    p = emails.fallback_plan(b, res)
+    assert p["side"] == "long" and p["entry"] == 100.0 and p["stop"] == 97.0 - 0.5  # past the swept level, 0.25 ATR pad
+    assert p["tp1"] > p["entry"] > p["stop"] and p["rr_tp1"] >= 1.0
+    assert emails.fallback_plan(b, {**res, "overlay": {}}) is None
+
+
+def test_success_badge_cites_sample_size_or_untested(monkeypatch):
+    monkeypatch.setattr(emails, "measured", lambda s, r: {"stats": {"n": 114, "won_pct": 34.2}})
+    assert emails.success_badge({"symbol": "GOLD", "check": {}}) == "Past success rate: 34% of 114 trades (past data, in-sample)"
+    monkeypatch.setattr(emails, "measured", lambda s, r: None)
+    assert emails.success_badge({"symbol": "EURUSD", "check": {}}) == "Past success rate: untested"
+
+
 def test_chart_draws_with_overlays():
     b = bars(90)
     k, d = cf.stoch_rsi([x["c"] for x in b])

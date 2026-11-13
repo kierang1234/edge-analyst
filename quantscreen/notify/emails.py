@@ -185,7 +185,8 @@ def _card_html(i: int, c: dict, charts: list, extra: str = "") -> str:
     return f"""<div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin:14px 0;font-family:Arial,sans-serif;color:#111">
 <div style="font-size:17px;font-weight:700">{'<span style="background:#ca8a04;color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;margin-right:6px">TOP PICK</span>' if top_pick(c["check"]) else ''}{i}. {E(c.get('name') or c['symbol'])} &middot; Trading 212: <b>{E(t212_label(c))}</b> &middot; {E(side)}
 <div style="font-size:13px;font-weight:400;color:#374151;margin-top:2px">Passed rules {E(RULES_LABEL.get(c["check"].get("rules", "v3"), ""))}{" (also passed " + E(", ".join(c["check"].get("also") or [])) + ")" if c["check"].get("also") else ""}</div>
-<span style="background:{color};color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;margin-left:6px">Confidence {score}/100 &middot; {t}</span></div>
+<span style="background:{color};color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;margin-left:6px">Confidence {score}/100 &middot; {t}</span>
+<span style="background:#1f2937;color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;margin-left:6px">{E(success_badge(c))}</span></div>
 <div style="color:#6b7280;font-size:13px;margin:3px 0 8px">Scan verdict: {E(str(c.get('verdict') or ''))} &middot; {E(str(c.get('trend_label') or ''))} &middot; Price {c.get('price')} &middot; <b>NOT VALIDATED</b></div>
 {extra}{"".join(f'<div style="font-size:12px;color:#6b7280;margin:8px 0 2px">{E(lab)}</div><img src="cid:{cid}" alt="{E(lab)}" style="width:100%;max-width:760px;border-radius:6px">' for cid, lab in charts)}
 <table style="border-collapse:collapse;margin:8px 0;font-size:14px">{table}</table>
@@ -327,6 +328,15 @@ def measured(symbol: str, res: dict, study: dict | None = None) -> dict | None:
     return {"group": group, "kind": kind, "from": g["from"], "to": g["to"], "stats": g[kind], "own": own}
 
 
+def success_badge(c: dict) -> str:
+    """The measured past success rate for this kind of setup (its rule set and market group), with sample size, or 'untested'."""
+    m = measured(c["symbol"], c["check"])
+    st = (m or {}).get("stats") or {}
+    if not st.get("n"):
+        return "Past success rate: untested"
+    return f"Past success rate: {st['won_pct']:.0f}% of {st['n']} trades (past data, in-sample)"
+
+
 def likelihood_text(m: dict | None) -> tuple:
     """(headline, explanation) built from measured numbers only."""
     if not m or not m["stats"].get("n"):
@@ -351,6 +361,9 @@ def likelihood_text(m: dict | None) -> tuple:
 def _case_html(c: dict) -> str:
     res = c["check"]
     head, why = likelihood_text(measured(c["symbol"], res))
+    if res.get("levels_from") == "fallback":
+        why += (" These figures are for full v3 setups; this POTENTIAL trade is missing the same-day target, so its own rate is untested "
+                "and it may need an overnight hold.")
     passed = [MEANING[r[0]][0] for r in res["required"] + res["preferred"] if r[1] and r[0] in MEANING]
     failed = [MEANING[r[0]][1] for r in res["required"] + res["preferred"] if not r[1] and r[0] in MEANING]
     pts, lines = analyst_verdict(c)
@@ -716,6 +729,36 @@ def with_emas(bars: list) -> list:
     return [{**b, "e8": e["e8"][i], "e21": e["e21"][i], "e50": e["e50"][i]} for i, b in enumerate(bars)]
 
 
+def fallback_plan(bars: list, res: dict) -> dict | None:
+    """Levels for a POTENTIAL v3 setup whose only gap is the same-day target (user's call, 13 Nov 2026): the same entry zone,
+    a stop past the swept level and the zone, and targets at 4H equilibrium or resting liquidity at least 1.5R away, without the
+    'reachable before 21:00 UK' limit. If no level is that far, Target 1 is a fixed 1.5R. Uses the bars it is given only."""
+    ov = res.get("overlay") or {}
+    zone, sweep = ov.get("zone"), ov.get("sweep")
+    if not (zone and sweep and res.get("side") and res.get("z")):
+        return None
+    long_ = res["side"] == "long"
+    A = res["z"]["atr"]
+    px = bars[-1]["c"]
+    entry = min(px, zone["top"]) if long_ else max(px, zone["bot"])
+    stop = min(sweep["p"], zone["bot"]) - confluence_v3.STOP_PAD_ATR * A if long_ else max(sweep["p"], zone["top"]) + confluence_v3.STOP_PAD_ATR * A
+    risk = abs(entry - stop)
+    if risk <= 0:
+        return None
+    side_pool = "buy" if long_ else "sell"
+    z4 = smc.detect(confluence_v2.to_4h(bars))
+    pools = [l["p"] for l in z4["liq"] + res["z"]["liq"] if l["side"] == side_pool]
+    t1, draw = confluence_v3._targets(entry, risk, long_, pools, ov.get("eq", entry))
+    sgn = 1 if long_ else -1
+    fixed = t1 is None
+    if fixed:
+        t1, draw = entry + sgn * confluence_v3.MIN_DRAW_R * risk, None
+    rr = lambda q: round(sgn * (q - entry) / risk, 2) if q is not None else None
+    return {"side": res["side"], "entry": entry, "stop": stop, "tp1": t1, "tp2": draw, "rr_tp1": rr(t1), "rr_tp2": rr(draw), "risk_points": risk, "atr": A,
+            "entry_note": ("Now: price is inside the zone" if entry == px else f"Limit order at the {zone['kind']} edge")
+                          + (" (Target 1 is a fixed 1.5R: no liquidity level that far)" if fixed else "")}
+
+
 MIN_SCAN_SCORE = 30  # the Edge Analyst scan's confidence must be Medium or High
 
 
@@ -745,6 +788,13 @@ def qualify(c: dict, by_symbol: dict, h1: list | None = None, hist: dict | None 
     r2 = with_scan(confluence_v2.evaluate(bars), "v2")
     res = r3 if full(r3) or not full(r2) else r2  # v3 first; v2 when only v2 passes
     res["also"] = [x["rules"] for x in (r3, r2) if full(x) and x is not res]
+    if potential(res) and not res.get("plan"):
+        plan = fallback_plan(bars, res)
+        if plan:
+            left = confluence_v3.hours_left(bars[-1]["t"])[0]
+            res = dict(res, plan=plan, levels_from="fallback",
+                       hold=("may run overnight", "until a target or the stop: this target may not be reached before 21:00 UK, so close it then or pay "
+                             "Trading 212's overnight funding to keep it", max(1, int(left))))
     out = {**c, "check": res, "bars": with_emas(bars), "tf": "1H"}
     if sendable(res) and res.get("plan"):
         old = c["plan"]  # near (5 of 6) setups get the same plan treatment as full ones
