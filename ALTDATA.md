@@ -1,25 +1,20 @@
-# Alternative data (2026-11-12 11:39)
+# Alternative data (2026-11-16 09:49)
 
 Public information only. Nothing here is a trading signal: a pattern becomes one only after a pre-registered setup passes on it (`EVENTS.md`, `VALIDATION.md`). The stock list is today's Nasdaq-100 members (survivorship bias).
 
 | Feed | Rows | Public dates | Notes |
 |---|---|---|---|
-| events | 2986 | 2002-02-12 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
+| events | 2986 | 2002-02-13 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
 | insider | 63972 | 2006-01-03 to 2026-09-30 | SEC Form 4, open-market purchases (P) and sales (S) only. Public date = filing date. Mega-cap insiders rarely buy on the open market, so purchases are few. |
-| congress | 5061 | 2014-01-07 to 2026-11-10 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
-| contracts | 101 | 2009-01-28 to 2026-10-12 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
+| congress | 5067 | 2014-01-07 to 2026-11-12 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
+| contracts | 101 | 2009-01-28 to 2026-10-06 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
 
 ## Fetches
 
-6691 fetches logged, 18 failed.
+6756 fetches logged, 23 failed.
 
 | Feed | Item | Error |
 |---|---|---|
-| calendar | earnings GOOGL | Failed to perform, curl: (28) Operation timed out after 381669 milliseconds with 0 bytes received. S |
-| congress | update | 'doc_id' |
-| contracts | GOOGL 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
-| contracts | AAPL 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
-| contracts | CSCO 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
 | contracts | INTC 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
 | contracts | INTC 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
 | contracts | NVDA 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
@@ -30,6 +25,11 @@ Public information only. Nothing here is a trading signal: a pattern becomes one
 | contracts | NVDA 2026 | ('Connection aborted.', TimeoutError(60, 'Operation timed out')) |
 | contracts | ISRG 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
 | contracts | MU 2026 | ('Connection aborted.', TimeoutError(60, 'Operation timed out')) |
+| contracts | AMZN 2026 | ('Connection aborted.', TimeoutError(60, 'Operation timed out')) |
+| contracts | GOOGL 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | INTU 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | AVGO 2025 | ('Connection aborted.', OSError(49, "Can't assign requested address")) |
+| contracts | AVGO 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Max retries exceeded with url: /api/v2/se |
 
 ## Insider open-market purchases by stock
 
