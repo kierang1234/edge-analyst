@@ -34,6 +34,9 @@ PREREG_CONFLUENCE_V3 = ROOT / "validation" / "forward_confluence_v3.json"
 PREREG_CONFLUENCE_V4 = ROOT / "validation" / "forward_confluence_v4.json"
 PREREG_FUTURES = ROOT / "validation" / "forward_futures.json"
 PREREG_FUTURES_5OF6 = ROOT / "validation" / "forward_futures_5of6.json"
+# Every pre-registration beyond validation/forward.json. The CLI and the scheduled routines both pass this, so FORWARD.md is
+# always the full report (16 Nov 2026: the post-close routine ran the base five only and overwrote the full file)
+EXTRA_PREREGS = [PREREG_EVENTS, PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2, PREREG_CONFLUENCE_V3, PREREG_CONFLUENCE_V4, PREREG_FUTURES, PREREG_FUTURES_5OF6]
 RUNS = ROOT / "backtests" / "runs"
 OUT_MD = ROOT / "FORWARD.md"
 # calendar days of bars loaded before the start, for indicator warm-up only (200-SMA, ATR, 26-week momentum)

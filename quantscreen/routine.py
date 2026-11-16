@@ -33,8 +33,8 @@ def _write(name: str, text: str) -> Path:
 
 
 def _forward_lines() -> list:
-    from .bt.forward import run_forward
-    rows = run_forward()
+    from .bt.forward import EXTRA_PREREGS, run_forward
+    rows = run_forward(extra=EXTRA_PREREGS)
     out = ["| Hypothesis | So far | Expectancy so far (progress only) | Est. trigger |", "|---|---|---|---|"]
     for r in rows:
         p = r["progress"]
@@ -132,12 +132,12 @@ def _verdict(n: int, e, ci) -> str:
 
 
 def weekly() -> Path:
-    from .bt.forward import run_forward
+    from .bt.forward import EXTRA_PREREGS, run_forward
     from .journal import Journal
     from .journal.stats import report, summarise, trade_report
     t0 = _ny()
     ho = json.loads((ROOT / "backtests" / "validation" / "holdout.json").read_text())
-    rows = run_forward()
+    rows = run_forward(extra=EXTRA_PREREGS)
     j = Journal()
     plans = j.plans(limit=100000)
     week_ago = int(time.time()) - 7 * 86400

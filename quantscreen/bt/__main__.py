@@ -63,8 +63,8 @@ def main(argv=None) -> int:
             print(measure_rate(BarStore(), load_prereg(p)))
         return 0
     if a.cmd == "forward":
-        from .forward import OUT_MD, PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2, PREREG_CONFLUENCE_V3, PREREG_CONFLUENCE_V4, PREREG_EVENTS, PREREG_FUTURES, PREREG_FUTURES_5OF6, run_forward
-        for r in run_forward(extra=[PREREG_EVENTS, PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2, PREREG_CONFLUENCE_V3, PREREG_CONFLUENCE_V4, PREREG_FUTURES, PREREG_FUTURES_5OF6]):
+        from .forward import EXTRA_PREREGS, OUT_MD, run_forward
+        for r in run_forward(extra=EXTRA_PREREGS):
             p = r["progress"]
             e = r["expectancy_so_far"]
             print(f"{r['setup']:<26} {r['group']:<18} {p['n']:>3} of {p['trigger']} {r['unit']:<6} "

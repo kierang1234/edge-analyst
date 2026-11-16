@@ -146,7 +146,15 @@ upcoming event risk.
   helpful is a hypothesis: write it into a new pre-registered setup and judge it on forward data.
 - TradingView has no public data API; don't scrape it.
 
-## Emails (`quantscreen/notify/`, Mac only)
+## Emails (`quantscreen/notify/`, GitHub Actions since 16 Nov 2026)
+- The emails run in GitHub Actions (`.github/workflows/emails.yml`), so they arrive with the laptop closed: weekdays at :05 UTC
+  06-21 (`notify due --only setups`) and 14:15/15:15 UTC (`--only movers`), TZ Europe/London; `due` decides if a session slot is due.
+  Secrets QS_EMAIL_FROM, QS_EMAIL_TO, QS_EMAIL_APP_PASSWORD, DATABASE_URL are in the repo's Actions secrets (never print them).
+  Manual run: `gh workflow run emails.yml -f mode=preview|due|setups` (preview attaches the HTML to the run). Ubuntu 24.04, Python 3.11.
+  The gh token on the Mac lacks the `workflow` scope: edit the workflow file on github.com, or have the user run
+  `gh auth refresh -h github.com -s workflow`. In the cloud there is no data/altdata.db: events come from the committed snapshot and
+  filings show as unavailable. The sent-card record is table `sent_cards` in the online journal. The Mac's launchd email job was
+  removed on 16 Nov 2026 (`python -m quantscreen.notify setup` would reinstall it: don't, or every email arrives twice).
 - `python -m quantscreen.notify setup` asks for the Gmail details, saves them to `.env.local` (`QS_EMAIL_FROM`, `QS_EMAIL_TO`, `QS_EMAIL_APP_PASSWORD`;
   never print them), sends a test and installs launchd job `com.edgeanalyst.emails`. `setups|movers --preview FILE` builds without sending; `stop` stops it. Log: `data/email.log`.
 - Setup emails: hourly at :05 Mac time (`emails.SETUP_TIMES`), only while the London (08:00-16:30 London) or New York (09:30-16:00 New York) session is open (`emails.sessions_open`), one per slot (`data/email_state.json`). Big-mover watch: weekdays 15:15. Late wake-ups (40+ min) and closed markets send nothing. Indices with a 24-hour future (US100, US500, US30, US2000) are always checked on the future, shifted to the card's price level.
