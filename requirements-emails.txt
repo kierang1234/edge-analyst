@@ -1,0 +1,2 @@
+# Extra packages the emails need (charts). The website doesn't install these.
+matplotlib==3.9.4

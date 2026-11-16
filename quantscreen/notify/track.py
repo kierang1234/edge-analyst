@@ -37,7 +37,27 @@ def row(c: dict, now: float) -> dict:
             "src": src, "shift": shift}
 
 
+def _pg_url(path: Path) -> str | None:
+    """The online journal database, when it's configured and the default file is in use. The emails run in GitHub Actions,
+    where nothing on disk survives a run, so the record lives in table sent_cards there (and on the Mac too, so both agree)."""
+    if path != FILE:
+        return None
+    from ..journal.db import database_url
+    return database_url()
+
+
+def _pg(url: str):
+    from ..journal.db import _PgConn
+    c = _PgConn(url)
+    c.execute("CREATE TABLE IF NOT EXISTS sent_cards (id TEXT PRIMARY KEY, sent_utc BIGINT, data TEXT)")
+    return c
+
+
 def load(path: Path = FILE) -> list:
+    url = _pg_url(path)
+    if url:
+        with _pg(url) as c:
+            return [json.loads(r["data"]) for r in c.execute("SELECT data FROM sent_cards ORDER BY sent_utc, id").fetchall()]
     try:
         return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
     except (OSError, ValueError):
@@ -45,6 +65,13 @@ def load(path: Path = FILE) -> list:
 
 
 def save(rows: list, path: Path = FILE) -> None:
+    url = _pg_url(path)
+    if url:
+        with _pg(url) as c:
+            for r in rows:
+                c.execute("INSERT INTO sent_cards (id, sent_utc, data) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET data = excluded.data",
+                          (r["id"], int(r["sent_utc"]), json.dumps(r)))
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
@@ -109,8 +136,11 @@ def stats(rows: list) -> dict:
 
 
 def record_line(path: Path = FILE) -> str:
-    """One sentence for the email footer, from stored results only (no network)."""
-    s = stats(load(path))
+    """One sentence for the email footer, from stored results only."""
+    try:
+        s = stats(load(path))
+    except Exception:
+        return "How these emails' cards have done: unavailable right now (the results database couldn't be reached)."
     if not s["sent"]:
         return "How these emails' cards have done: nothing recorded yet (recording started 13 Nov 2026)."
     since = datetime.fromtimestamp(s["since"], timezone.utc).strftime("%d %b %Y")

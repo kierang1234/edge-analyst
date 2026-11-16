@@ -128,12 +128,32 @@ def age_minutes(bars: list, tf: str) -> int:
     return int((time.time() - bars[-1]["t"] - secs) / 60)
 
 
+def alt_local() -> bool:
+    """Is the full public-data database here? On the Mac yes; in the cloud (GitHub Actions) no, and an empty one would
+    otherwise read as 'no filings', which is wrong: there, events come from the committed snapshot and filings say unavailable."""
+    from ..altdata.store import DB_PATH
+    try:
+        from ..altdata.store import AltStore
+        return DB_PATH.exists() and len(AltStore(DB_PATH).load("events")) > 0
+    except Exception:
+        return False
+
+
 def event_risk(symbol: str) -> list:
     try:
         from ..altdata.calendar import event_risk as er
+        from ..altdata.calendar import filter_events
         now = pd.Timestamp.now(tz="UTC")
+        if alt_local():
+            rows = er(symbol, now, now + pd.Timedelta(days=3))
+        else:
+            from ..altdata.snapshot import load_for_site
+            snap = load_for_site()
+            rows = filter_events(snap.get("events", []), symbol, now, now + pd.Timedelta(days=3))
+            if not snap or (now - pd.Timestamp(snap["generated_at"])).days > 7:
+                return ["Event calendar out of date (snapshot over 7 days old): check manually"] + [f"{e['event']} ({e['when_et']})" for e in rows[:3]]
         out = []
-        for e in er(symbol, now, now + pd.Timedelta(days=3))[:4]:
+        for e in rows[:4]:
             e = dict(e)
             out.append(f"{e.get('event') or e.get('kind')} ({e.get('when_et')})")
         return out
@@ -1099,6 +1119,8 @@ def _events_evidence() -> str:
 def public_filings(symbol: str, store=None) -> dict:
     """Recent filings by the date they became PUBLIC, never the trade date (that would be look-ahead)."""
     from ..altdata.store import AltStore
+    if store is None and not alt_local():
+        raise RuntimeError("the filings database isn't on this machine")  # shown as unavailable, never as zero filings
     store = store or AltStore()
     now = pd.Timestamp.now(tz="UTC").tz_localize(None)
     a = store.load("insider", "symbol=? AND filing_date>=?", (symbol, str((now - pd.Timedelta(days=30)).date())))
@@ -1184,6 +1206,8 @@ def _safe(fn, *a):
 
 
 def filings_through() -> str:
+    if not alt_local():
+        return "unknown"
     try:
         from ..altdata.store import AltStore
         a = AltStore().load("insider", "filing_date>=?", ("2020-01-01",))

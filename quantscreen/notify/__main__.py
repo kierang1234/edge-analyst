@@ -113,12 +113,12 @@ def deliver(build, preview: str | None) -> int:
         return 0
     emails.send(mail)
     print(f"{datetime.now():%Y-%m-%d %H:%M} sent: {mail['subject']}")
-    if mail.get("sent"):
-        track.record(mail["sent"])
     try:
+        if mail.get("sent"):
+            track.record(mail["sent"])
         track.settle()
     except Exception as e:  # settling is bookkeeping: never stop an email over it
-        print(f"settle failed: {type(e).__name__}: {e}")
+        print(f"tracking failed: {type(e).__name__}")
     return 0
 
 
@@ -137,14 +137,17 @@ def mark_sent(slot: datetime, path: Path = STATE) -> None:
     path.write_text(json.dumps({"last_setup_slot": slot.isoformat()}))
 
 
-def due() -> int:
-    """Called by the schedule: send whichever email is due; a Mac that woke too late, or a closed market, sends nothing."""
+def due(only: str | None = None) -> int:
+    """Called by the schedule: send whichever email is due; a Mac that woke too late, or a closed market, sends nothing.
+    only='setups' or 'movers' (GitHub Actions, where no state survives a run, so each schedule does one kind)."""
     now, utc = datetime.now(), datetime.now(timezone.utc)
     if not emails.markets_open(utc):
         print(f"{now:%Y-%m-%d %H:%M} markets closed: nothing sent")
         return 0
-    if emails.in_window(now, [emails.MOVER_TIME]) and now.weekday() < 5:
+    if only != "setups" and emails.in_window(now, [emails.MOVER_TIME]) and now.weekday() < 5:
         deliver(emails.run_movers, None)
+    if only == "movers":
+        return 0
     slot = emails.due_slot(now, emails.SETUP_TIMES)
     if slot and not emails.sessions_open(utc):
         print(f"{now:%Y-%m-%d %H:%M} outside the London and New York sessions: nothing sent")
@@ -161,11 +164,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.notify")
     ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop", "settle", "results"])
     ap.add_argument("--preview", help="write the email to this HTML file instead of sending it")
+    ap.add_argument("--only", choices=["setups", "movers"], help="due: handle only this kind of email")
     a = ap.parse_args(argv)
     if a.cmd == "setup":
         return setup()
     if a.cmd == "due":
-        return due()
+        return due(a.only)
     if a.cmd in ("settle", "results"):
         print(f"settled {track.settle()} card(s)")
         print(track.report())
