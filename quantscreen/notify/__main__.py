@@ -43,7 +43,7 @@ def plist_xml() -> str:
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>Label</key><string>{LABEL}</string>
-<key>ProgramArguments</key><array><string>{py}</string><string>-W</string><string>ignore</string><string>-m</string><string>quantscreen.notify</string><string>due</string></array>
+<key>ProgramArguments</key><array><string>/usr/bin/caffeinate</string><string>-i</string><string>{py}</string><string>-W</string><string>ignore</string><string>-m</string><string>quantscreen.notify</string><string>due</string></array>
 <key>WorkingDirectory</key><string>{ROOT}</string>
 <key>ProcessType</key><string>Interactive</string>
 <key>StartCalendarInterval</key><array>{slots}</array>
@@ -91,10 +91,19 @@ def setup() -> int:
     return 0
 
 
+MAX_BUILD_S = 15 * 60  # a normal build takes about a minute
+
+
 def deliver(build, preview: str | None) -> int:
     t0 = time.time()
     mail = build()
-    print(f"{datetime.now():%Y-%m-%d %H:%M} built in {time.time() - t0:.0f}s")
+    took = time.time() - t0
+    print(f"{datetime.now():%Y-%m-%d %H:%M} built in {took:.0f}s")
+    if not preview and took > MAX_BUILD_S:
+        # 16 Nov 2026: with the Mac asleep, builds ran in seconds-long Power Nap wakes over 30-65 minutes; the bars and live
+        # prices inside were that old by sending time
+        print(f"{datetime.now():%Y-%m-%d %H:%M} not sent: the build took {took / 60:.0f} minutes (Mac asleep or offline), so its prices are out of date")
+        return 0
     if preview:
         h = mail["html"]
         for cid, png in mail["images"]:
