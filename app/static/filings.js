@@ -2,7 +2,7 @@
 // Public filings and scheduled events (python -m quantscreen.altdata). Information only: nothing here is a
 // trading signal. Filings are listed by the date they became PUBLIC. Relies on app.js helpers ($, esc, num).
 
-const ALT_VIEWS = ["#empty", "#dash", "#tdash", "#scanView", "#journalView", "#setupsView", "#libraryView"];
+const ALT_VIEWS = ["#empty", "#dash", "#tdash", "#scanView", "#journalView", "#setupsView", "#libraryView", "#edgeView"];
 const ALT_TABS = { events: "Event calendar", congress: "Congress trades", insider: "Insider trades", contracts: "Gov contracts", studies: "Tested?" };
 const STUDY_NAME = { insider_buy_follow: "Follow insider buys", congress_buy_follow: "Follow congress buys",
   pelosi_follow: "Follow Pelosi's buys", gov_contract_follow: "Follow government contracts" };
@@ -17,7 +17,7 @@ function showFilings() {
 }
 
 function closeFilings() {
-  $("#altView").hidden = true;
+  $("#altView").hidden = true; if ($("#edgeView")) $("#edgeView").hidden = true;
   if (state.mode === "trade" && state.tpack) $("#tdash").hidden = false;
   else if (state.mode === "invest" && state.pack) $("#dash").hidden = false;
   else $("#empty").hidden = false;

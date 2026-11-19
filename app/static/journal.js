@@ -80,14 +80,14 @@ async function attachShot(pid) {
 
 function showJournal() {
   if (typeof stopScanLive === "function") stopScanLive();
-  for (const id of ["#empty", "#dash", "#tdash", "#scanView", "#setupsView", "#libraryView", "#altView"]) $(id).hidden = true;
+  for (const id of ["#empty", "#dash", "#tdash", "#scanView", "#setupsView", "#libraryView", "#altView", "#edgeView"]) $(id).hidden = true;
   $("#journalView").hidden = false;
   loadJournal(true);
   $("#journalView").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function closeJournal() {
-  $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true;
+  $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true; if ($("#edgeView")) $("#edgeView").hidden = true;
   if (state.mode === "trade" && state.tpack) $("#tdash").hidden = false;
   else if (state.mode === "invest" && state.pack) $("#dash").hidden = false;
   else $("#empty").hidden = false;

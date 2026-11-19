@@ -45,7 +45,7 @@ function showScanView() {
   $("#empty").hidden = true;
   $("#dash").hidden = true;
   $("#tdash").hidden = true;
-  $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true;
+  $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true; if ($("#edgeView")) $("#edgeView").hidden = true;
   $("#scanView").hidden = false;
   const c = SCAN_COPY[state.mode];
   $("#scanTitle").textContent = c.title;
@@ -57,7 +57,7 @@ function showScanView() {
 function closeScan() {
   stopScanLive();
   clearScanCharts();
-  $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true;
+  $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true; if ($("#edgeView")) $("#edgeView").hidden = true;
   if (state.mode === "trade" && state.tpack) $("#tdash").hidden = false;
   else if (state.mode === "invest" && state.pack) $("#dash").hidden = false;
   else $("#empty").hidden = false;
@@ -413,7 +413,7 @@ function renderScanLive(c, d, prev) {
 function openFromScan(sym) {
   stopScanLive();
   clearScanCharts();
-  $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true;
+  $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true; if ($("#edgeView")) $("#edgeView").hidden = true;
   if (state.mode === "trade") loadTrade(sym);
   else analyzeTicker(sym);
 }
@@ -458,7 +458,7 @@ function askAboutScan(i) {
 async function openFromScanThenAsk(sym, text) {
   stopScanLive();
   clearScanCharts();
-  $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true;
+  $("#scanView").hidden = true; $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true; if ($("#edgeView")) $("#edgeView").hidden = true;
   if (state.mode === "trade") await loadTrade(sym, { analyze: false });
   else {
     // Invest: load the dashboard without the automatic full write-up, then ask the scan question

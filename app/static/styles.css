@@ -491,3 +491,10 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .dc-details { margin: 6px 0; } .dc-details summary { cursor: pointer; font-weight: 600; }
 .dc-pos { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .dc-pos input { width: 130px; }
 .dc-why ul { margin: 0; }
+
+/* Edge Report */
+.edge-bars { display: flex; align-items: flex-end; gap: 2px; height: 110px; margin: 6px 0 16px; }
+.edge-bars .eb { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; }
+.edge-bars .eb i { width: 100%; display: block; border-radius: 2px 2px 0 0; background: var(--bull); }
+.edge-bars .eb i.down { background: var(--bear); }
+.edge-bars .eb small { font-size: 9px; color: var(--muted); writing-mode: vertical-rl; transform: rotate(180deg); margin-top: 2px; }

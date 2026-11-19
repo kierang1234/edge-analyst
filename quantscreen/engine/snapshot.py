@@ -19,6 +19,8 @@ from ..instruments import resolve
 
 ET = "America/New_York"
 TF_FETCH = {"15m": ("60d", "15m"), "1h": ("730d", "1h"), "1d": ("max", "1d"), "1w": ("max", "1d")}
+# The engine sees the same number of recent bars live and in a replay (enough for EMA 200 and 100-bar percentiles)
+WINDOW = {"15m": 700, "1h": 700, "1d": 400, "1w": 300, "ctx": 300}
 CTX = ["QQQ", "SPY", "^VIX", "^TNX", "DX-Y.NYB", "EURUSD=X"]
 
 
@@ -109,7 +111,7 @@ def build_snapshot(symbol: str, mode: str = "trade", as_of: pd.Timestamp | str |
         b = _basis(spec) if (spec.get("fut") and basis is None) else (basis or 0.0)
         for tf in tfs:
             period, interval = TF_FETCH[tf]
-            src = spec["cash"] if tf in ("1d", "1w") else feed  # daily levels (PDH etc.) from the cash market
+            src = feed  # one feed for every timeframe (futures shifted to the cash level), so live and replay agree
             df = _yahoo(src, period, interval)
             raw[tf] = df if src == spec["cash"] else _shift(df, b)
         if "1w" in raw:
@@ -124,7 +126,7 @@ def build_snapshot(symbol: str, mode: str = "trade", as_of: pd.Timestamp | str |
             newest = _yahoo(feed, "1d", "5m").index[-1]
         except Exception:
             newest = raw["15m"].index[-1] if len(raw.get("15m", [])) else None
-    closed = {tf: cut(df, tf, as_of) for tf, df in raw.items()}
+    closed = {tf: cut(df, tf, as_of).iloc[-WINDOW[tf]:] for tf, df in raw.items()}
 
     sector = sector_of(spec["symbol"]) if is_stock and ctx_bars is None else None
     if ctx_bars is None:
@@ -134,7 +136,7 @@ def build_snapshot(symbol: str, mode: str = "trade", as_of: pd.Timestamp | str |
                 ctx_bars[s] = _yahoo(s, "2y", "1d")
             except Exception:
                 pass
-    ctx_closed = {s: cut(df, "1d", as_of) for s, df in ctx_bars.items()}
+    ctx_closed = {s: cut(df, "1d", as_of).iloc[-WINDOW["ctx"]:] for s, df in ctx_bars.items()}
 
     if events is None:
         try:

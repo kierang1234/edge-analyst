@@ -18,7 +18,7 @@ const libTime = (t, tf) => new Date(t * 1000).toLocaleString([], tf === "1d"
 
 function showLibrary() {
   if (typeof stopScanLive === "function") stopScanLive();
-  for (const id of ["#empty", "#dash", "#tdash", "#scanView", "#journalView", "#setupsView", "#altView"]) $(id).hidden = true;
+  for (const id of ["#empty", "#dash", "#tdash", "#scanView", "#journalView", "#setupsView", "#altView", "#edgeView"]) $(id).hidden = true;
   $("#libraryView").hidden = false;
   if (!lib.data) loadLibrary();
   $("#libraryView").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -26,7 +26,7 @@ function showLibrary() {
 
 function closeLibrary() {
   closeLibDetail();
-  $("#libraryView").hidden = true; $("#altView").hidden = true;
+  $("#libraryView").hidden = true; $("#altView").hidden = true; if ($("#edgeView")) $("#edgeView").hidden = true;
   if (state.mode === "trade" && state.tpack) $("#tdash").hidden = false;
   else if (state.mode === "invest" && state.pack) $("#dash").hidden = false;
   else $("#empty").hidden = false;

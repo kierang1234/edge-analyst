@@ -207,7 +207,12 @@ def decision_card(symbol: str, mode: str, as_of=None, fundamentals: dict | None 
     """The engine's Decision Card (quantscreen/engine). Never breaks a page: an error becomes a WAIT card saying so."""
     try:
         from quantscreen.engine import analyze
-        return jsonable(analyze(symbol, mode, as_of, fundamentals=fundamentals))
+        card = jsonable(analyze(symbol, mode, as_of, fundamentals=fundamentals))
+        if as_of is None:  # Phase 4: every live card is logged (in the background; never slows the page)
+            import threading
+            from quantscreen.edge.tracker import log_card
+            threading.Thread(target=log_card, args=(card, "site"), daemon=True).start()
+        return card
     except Exception as e:
         return {"ticker": symbol, "mode": mode, "action": "WAIT", "error": f"{type(e).__name__}: {e}"[:200],
                 "plain_english": "No call: the decision engine couldn't run on this market's data.", "wait_reasons": ["engine error"]}

@@ -28,12 +28,25 @@ def load_params(path: Path = PARAMS) -> dict:
     return yaml.safe_load(path.read_text())
 
 
-def load_edge(path: Path = EDGE) -> dict:
-    """Measured results per setup from the latest backtest run (Phase 3), merged with live results (Phase 4)."""
+def load_edge(path: Path = EDGE, merge_live: bool = True) -> dict:
+    """Measured results per setup from the latest backtest run (Phase 3), merged with live results (Phase 4: settled
+    Decision Cards). A setup whose last 30 settled cards lost money is marked avoid."""
     try:
-        return json.loads(path.read_text())
+        e = json.loads(path.read_text())
     except (OSError, ValueError):
-        return {"setups": {}, "note": "no backtest has been run on this engine yet"}
+        e = {"setups": {}, "note": "no backtest has been run on this engine yet"}
+    if merge_live:
+        try:
+            from ..edge.tracker import live_edge
+            for k, v in live_edge().items():
+                row = dict(e["setups"].get(k) or {})
+                row.update(live_trades=v["live_trades"], live_avg_r=v["live_avg_r"], live_last_30_r=v["last_30_avg_r"])
+                if v.get("status") == "avoid":
+                    row["status"] = "avoid"
+                e["setups"][k] = row
+        except Exception:
+            pass
+    return e
 
 
 # ---------------------------------------------------------------- levels and targets
@@ -183,7 +196,10 @@ def _events(snap: dict, start, end) -> list:
 
 
 # ---------------------------------------------------------------- trade mode
-def decide(snap: dict, params: dict | None = None, edge: dict | None = None, settings: dict | None = None) -> dict:
+def decide(snap: dict, params: dict | None = None, edge: dict | None = None, settings: dict | None = None,
+           assume_edge: bool = False) -> dict:
+    """assume_edge: the backtest's mode. It measures the edge, so it can't require one: the edge gate is lifted and the
+    grade comes from the aligned factor groups alone. Every other rule applies exactly as live."""
     p = params or load_params()
     edge = edge if edge is not None else load_edge()
     if snap["mode"] == "invest":
@@ -239,6 +255,8 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
 
     side = pick["side"]
     e = edge_for(pick["id"] + ("_ct" if pick["counter_trend"] else ""), edge)
+    if assume_edge:
+        e = {**e, "backtest_trades": 1000, "avg_R": 1.0, "ci_low": 1.0, "live_trades": 0, "status": "assumed for the backtest"}
     tg = targets(pick, lv, p)
     from ..data.costs import round_trip
     cost = float(round_trip(snap["symbol"], px))
@@ -292,6 +310,7 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
     valid = snap["as_of"] + pd.Timedelta(minutes=15 * p["setups"]["entry_valid_bars"])
     card.update(
         action=action, side="long" if side > 0 else "short", setup=pick["name"], setup_id=pick["id"], conviction=grade, edge=e,
+        counter_trend=bool(pick["counter_trend"]),
         paper_only=action in ("WAIT", "AVOID"),
         entry={"type": pick["entry_type"], "price": round(pick["entry"], 6), "zone": [round(z, 6) for z in pick["zone"]],
                "valid_until": f"{valid.tz_convert(ET):%H:%M} ET ({valid.tz_convert(DUBLIN):%H:%M} Dublin)"},
@@ -300,7 +319,7 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
                  {"price": round(tg[1][0], 6), "R": round(rr2, 2), "reason": tg[1][1], "action": "exit the rest"}],
         risk_reward=round(rr2, 2), risk_reward_t1=round(rr1, 2), cost_points=round(cost, 6), cost_R=round(cost / r, 3) if r else None,
         cost_confirmed=bool(snap["cost"].get("confirmed")), risk_points=round(r, 6),
-        position_size=position_size(snap, r, settings, p), aligned_groups=al,
+        position_size=position_size(snap, r, settings, p), aligned_groups=al, time_stop_utc=ts["at_utc"],
         wait_reasons=wait, avoid_reasons=avoid, invalidation=pick["invalidation"],
         flip_condition=f"{pick['invalidation']} cancels it; beyond the stop {pick['stop']:.2f} the {('long' if side > 0 else 'short')} idea is wrong "
                        f"and the bias turns neutral",

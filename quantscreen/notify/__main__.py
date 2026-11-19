@@ -141,6 +141,13 @@ def due(only: str | None = None) -> int:
     """Called by the schedule: send whichever email is due; a Mac that woke too late, or a closed market, sends nothing.
     only='setups' or 'movers' (GitHub Actions, where no state survives a run, so each schedule does one kind)."""
     now, utc = datetime.now(), datetime.now(timezone.utc)
+    if only != "movers":
+        try:  # Phase 4: log the engine's cards for the core markets and settle finished ones, every scheduled run
+            from ..edge.tracker import tick
+            r = tick("core", log=print, budget_s=420)
+            print(f"{now:%Y-%m-%d %H:%M} tracker: {r['logged']} cards logged, {r['settled']} settled, {r['seconds']}s")
+        except Exception as e:
+            print(f"tracker failed: {type(e).__name__}")
     if not emails.markets_open(utc):
         print(f"{now:%Y-%m-%d %H:%M} markets closed: nothing sent")
         return 0

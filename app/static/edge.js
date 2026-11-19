@@ -1,0 +1,122 @@
+"use strict";
+// Edge Report: the latest replay of the decision engine (python -m quantscreen.edge run), out-of-sample, after costs.
+// Plus the Scorecard (live results of logged Decision Cards vs the backtest) when the journal has them.
+// Every number comes from the server; this file lays it out. Relies on $, esc, num, isNum, cssVar, candleChart-free helpers.
+
+const edgeState = { data: null, chart: null };
+const fmtR = (x) => (isNum(x) ? `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${num(x, 3)}R</span>` : "–");
+const pctx = (x) => (isNum(x) ? `${Math.round(x * 100)}%` : "–");
+
+function hideOtherViews() {
+  if (typeof stopScanLive === "function") stopScanLive();
+  for (const id of ["#empty", "#dash", "#tdash", "#scanView", "#journalView", "#setupsView", "#libraryView", "#altView"]) { const e = $(id); if (e) e.hidden = true; }
+}
+
+async function showEdge() {
+  hideOtherViews();
+  $("#edgeView").hidden = false;
+  $("#edgeBody").innerHTML = `<p class="muted small">Loading the latest backtest...</p>`;
+  try {
+    const r = await fetch("/api/edge");
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || `Edge report unavailable (${r.status})`);
+    edgeState.data = d;
+    renderEdge(d);
+  } catch (e) { $("#edgeBody").innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
+  $("#edgeView").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeEdge() {
+  $("#edgeView").hidden = true;
+  if (edgeState.chart) { edgeState.chart.remove(); edgeState.chart = null; }
+  if (state.mode === "trade" && state.tpack) $("#tdash").hidden = false;
+  else if (state.mode === "invest" && state.pack) $("#dash").hidden = false;
+  else $("#empty").hidden = false;
+}
+
+function statRow(label, s) {
+  return `<tr><td>${esc(label)}</td><td class="num">${s.n ?? 0}</td><td class="num">${pctx(s.win_rate)}</td><td class="num">${fmtR(s.expectancy_r)}</td>` +
+    `<td class="num">${s.profit_factor ?? "–"}</td><td class="num">${isNum(s.max_drawdown_r) ? num(s.max_drawdown_r, 1) + "R" : "–"}</td>` +
+    `<td class="num">${s.longest_losing_streak ?? "–"}</td><td class="num">${s.ci95 ? `${s.ci95[0] ?? "–"} to ${s.ci95[1] ?? "–"}` : "–"}</td></tr>`;
+}
+const STAT_HEAD = `<thead><tr><th></th><th class="num">Trades</th><th class="num">Won</th><th class="num">Avg</th><th class="num">PF</th><th class="num">Max DD</th><th class="num">Losing run</th><th class="num">95% interval</th></tr></thead>`;
+
+function heat(h, title) {
+  if (!h || !h.rows?.length) return "";
+  const cell = (c) => {
+    if (!c.n) return `<td class="num muted">·</td>`;
+    const a = Math.max(-1, Math.min(1, (c.avg || 0) / 0.5));
+    const bg = a >= 0 ? `color-mix(in srgb, var(--bull) ${Math.round(a * 45)}%, transparent)` : `color-mix(in srgb, var(--bear) ${Math.round(-a * 45)}%, transparent)`;
+    return `<td class="num" style="background:${bg}" title="${c.n} trades">${c.avg > 0 ? "+" : ""}${num(c.avg, 2)}<small class="muted"> ${c.n}</small></td>`;
+  };
+  return `<div class="sub-h">${esc(title)}</div><div class="table-wrap"><table class="jtable"><thead><tr><th></th>${h.cols.map((c) => `<th class="num">${esc(c)}</th>`).join("")}</tr></thead>` +
+    `<tbody>${h.rows.map((r, i) => `<tr><td>${esc(r)}</td>${h.cells[i].map(cell).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function bars(values, labels, fmt = (x) => x) {
+  const max = Math.max(1, ...values.map((v) => Math.abs(v || 0)));
+  return `<div class="edge-bars">${values.map((v, i) => `<div class="eb" title="${esc(labels[i])}: ${fmt(v)}"><i style="height:${Math.round(100 * Math.abs(v || 0) / max)}%" class="${labels[i].startsWith("-") ? "down" : "up"}"></i><small>${esc(labels[i])}</small></div>`).join("")}</div>`;
+}
+
+function renderEdge(d) {
+  const s = d.backtest;
+  if (!s) { $("#edgeBody").innerHTML = `<p class="small muted">No backtest has been run yet: run <code>python -m quantscreen.edge run</code> on the Mac.</p>`; return; }
+  const run = s.run || {};
+  const o = s.overall || {};
+  const rb = s.baselines?.random_entries || {}, qb = s.baselines?.qqq_long_same_windows || {};
+  const lb = (s.leaderboard || []).map((x) => statRow(x.setup, x)).join("");
+  const by = (k, t) => (s.by?.[k] || []).length ? `<div class="sub-h">${t}</div><div class="table-wrap"><table class="jtable">${STAT_HEAD}<tbody>${s.by[k].map((x) => statRow(x.key, x)).join("")}</tbody></table></div>` : "";
+  const cal = s.calibration || {};
+  const mc = s.monte_carlo || {};
+  const dir = s.directional || {};
+  const histLabels = Array.from({ length: (s.r_hist || []).length }, (_, i) => `${(-2 + i * 0.25).toFixed(2)}`);
+  const score = d.scorecard;
+  $("#edgeBody").innerHTML = `
+    <div class="card"><div class="card-h"><h2>Verdict</h2><span class="small muted">run ${esc(run.run_id || "")} · engine v${esc(run.engine_version ?? "?")} · ${esc(run.universe || "")}</span></div>
+      <ul class="bullets">${(s.summary || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p class="small muted">${esc(run.out_of_sample || "")} ${esc(run.survivorship || "")}</p></div>
+    <div class="card"><div class="card-h"><h2>Setup leaderboard</h2><span class="small muted">out-of-sample, after costs</span></div>
+      <div class="table-wrap"><table class="jtable">${STAT_HEAD}<tbody>${statRow("All setups", { ...o, ci95: o.ci95 })}${lb}${statRow("Random entries (baseline)", rb)}</tbody></table></div>
+      <p class="small muted">Always-long QQQ over the same windows: ${isNum(qb.qqq_long_avg_pct) ? qb.qqq_long_avg_pct + "% a trade" : "–"} vs the trades' ${isNum(qb.trades_avg_pct) ? qb.trades_avg_pct + "%" : "–"}. A setup has an edge only with 100+ trades and a 95% interval above zero.</p></div>
+    <div class="card"><div class="card-h"><h2>Equity curve</h2><span class="small muted">cumulative R, all setups</span></div><div id="edgeEquity" class="chart" style="height:240px"></div>
+      <div class="sub-h">R per trade</div>${bars(s.r_hist || [], histLabels)}</div>
+    <div class="card"><div class="card-h"><h2>Calibration</h2><span class="small muted">do better grades win more?</span></div>
+      <div class="table-wrap"><table class="jtable"><thead><tr><th>Grade</th><th class="num">Trades</th><th class="num">Won</th><th class="num">Predicted</th><th class="num">Avg</th></tr></thead><tbody>
+      ${(cal.grades || []).map((g) => `<tr><td>${esc(g.grade)}</td><td class="num">${g.n}</td><td class="num">${pctx(g.win_rate)}</td><td class="num">${pctx(g.predicted_win_rate)}</td><td class="num">${fmtR(g.expectancy_r)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="small">${cal.monotonic === false ? "<b class='age-bad'>The grades don't separate outcomes:</b> a lower grade did as well or better. The grading needs fixing before it's trusted." : cal.monotonic ? "Better grades had better results." : ""} ${isNum(cal.brier) ? `Brier score ${cal.brier} (second half, forecasts from the first half).` : ""}</p></div>
+    <div class="card"><div class="card-h"><h2>Where it works and where it doesn't</h2></div>
+      ${heat(s.heatmaps?.setup_x_hour, "Setup × hour (ET): average R, trades")}${heat(s.heatmaps?.setup_x_regime, "Setup × 1h regime")}
+      <div class="sub-h">Worst conditions (20+ trades)</div><ul class="bullets small">${(s.worst_conditions || []).map((w) => `<li>${esc(w.key)}: ${fmtR(w.expectancy_r)} over ${w.n}</li>`).join("") || "<li>none with 20+ trades</li>"}</ul>
+      ${by("ticker", "By market")}${by("vix", "By VIX move")}${by("qqq", "By QQQ trend")}${by("weekday", "By weekday (0 = Monday)")}</div>
+    <div class="card"><div class="card-h"><h2>Stability and risk</h2></div>
+      <div class="sub-h">Time slices (walk-forward)</div><div class="table-wrap"><table class="jtable">${STAT_HEAD}<tbody>${(s.folds || []).map((f) => statRow(`${f.fold}: ${f.from} to ${f.to}`, f)).join("")}</tbody></table></div>
+      <p class="small">Monte Carlo (${mc.runs || 0} reshuffles of ${mc.trades_per_run || 0} trades at ${mc.risk_pct || 0.5}% risk): worst drawdown median ${mc.max_drawdown_pct?.p50 ?? "–"}%, 95th percentile ${mc.max_drawdown_pct?.p95 ?? "–"}% (${mc.max_drawdown_r?.p95 ?? "–"}R).</p>
+      <div class="sub-h">Stops and targets (best / worst excursion)</div><div class="table-wrap"><table class="jtable"><thead><tr><th>Setup</th><th class="num">Median best</th><th class="num">Median worst</th><th class="num">Losers that reached +1R</th><th class="num">Winners that went -0.8R</th></tr></thead><tbody>
+      ${(s.excursions || []).map((x) => `<tr><td>${esc(x.setup)}</td><td class="num">${x.median_mfe_r}R</td><td class="num">${x.median_mae_r}R</td><td class="num">${pctx(x.losers_that_reached_1r)}</td><td class="num">${pctx(x.winners_that_went_minus_0_8r)}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card"><div class="card-h"><h2>Directional accuracy</h2><span class="small muted">every card, WAIT included</span></div>
+      <p class="small">${["1h", "4h", "eod", "5d"].map((h) => dir[h] ? `${h}: ${pctx(dir[h].accuracy)} of ${dir[h].n}` : "").filter(Boolean).join(" · ")}. ${dir.wait_was_right ? `WAIT was right ${pctx(dir.wait_was_right.share)} of ${dir.wait_was_right.n} times (${esc(dir.wait_was_right.note)}).` : ""}</p>
+      <p class="small muted">Calls: ${Object.entries(s.calls?.by_action || {}).map(([k, v]) => `${esc(k)} ${v}`).join(" · ")}. Most common reasons to wait: ${Object.keys(s.calls?.top_wait_reasons || {}).slice(0, 4).map(esc).join("; ")}.</p></div>
+    ${score ? `<div class="card"><div class="card-h"><h2>Scorecard: live vs backtest</h2><span class="small muted">logged Decision Cards, settled from later prices</span></div>
+      <div class="table-wrap"><table class="jtable"><thead><tr><th>Setup</th><th class="num">Live trades</th><th class="num">Live avg</th><th class="num">Last 20</th><th class="num">Last 50</th><th class="num">Backtest avg</th><th>Status</th></tr></thead><tbody>
+      ${(score.setups || []).map((x) => `<tr><td>${esc(x.setup)}</td><td class="num">${x.n}</td><td class="num">${fmtR(x.avg_r)}</td><td class="num">${fmtR(x.rolling_20)}</td><td class="num">${fmtR(x.rolling_50)}</td><td class="num">${fmtR(x.backtest_avg_r)}</td><td>${esc(x.status || "")}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">No settled live cards yet.</td></tr>`}</tbody></table></div>
+      <p class="small muted">${esc(score.note || "")}</p></div>` : ""}`;
+  drawEquity(s.equity || []);
+}
+
+function drawEquity(eq) {
+  const el = $("#edgeEquity");
+  if (!el || !eq.length || typeof LightweightCharts === "undefined") return;
+  if (edgeState.chart) edgeState.chart.remove();
+  const ch = LightweightCharts.createChart(el, { height: 240, layout: { background: { color: "transparent" }, textColor: cssVar("--muted") },
+    grid: { vertLines: { visible: false }, horzLines: { color: cssVar("--border") } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false } });
+  const s = ch.addLineSeries({ color: cssVar("--accent"), lineWidth: 2 });
+  const seen = new Set();
+  s.setData(eq.map((p, i) => ({ time: Math.floor(new Date(p.t + "Z").getTime() / 1000) + i, value: p.r })).filter((p) => !seen.has(p.time) && seen.add(p.time)));
+  ch.timeScale().fitContent();
+  edgeState.chart = ch;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("#edgeBtn")?.addEventListener("click", showEdge);
+  $("#edgeClose")?.addEventListener("click", closeEdge);
+});

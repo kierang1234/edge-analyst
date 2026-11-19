@@ -100,6 +100,36 @@ def sw():
     return FileResponse(STATIC / "sw.js", media_type="application/javascript")
 
 
+_LATENCY: list = []  # (path, ms, status) of recent API calls: /api/latency
+
+
+@app.middleware("http")
+async def _timing(request: Request, call_next):
+    import time as _t
+    t0 = _t.perf_counter()
+    resp = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        _LATENCY.append((request.url.path, round((_t.perf_counter() - t0) * 1000), resp.status_code, int(_t.time())))
+        del _LATENCY[:-500]
+    return resp
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True}
+
+
+@app.get("/api/latency")
+def latency():
+    """Recent API timings per endpoint (median and slowest, ms), from this server process."""
+    import statistics as _st
+    by: dict = {}
+    for path, ms, code, _ in _LATENCY:
+        by.setdefault(path, []).append(ms)
+    return {"endpoints": {k: {"n": len(v), "median_ms": _st.median(v), "max_ms": max(v)} for k, v in sorted(by.items())},
+            "note": "Since this server process started (a Render free-tier restart clears it)."}
+
+
 @app.get("/api/status")
 def status():
     # ai: the server has its own key. byok: visitors may supply theirs (always allowed).
@@ -630,6 +660,21 @@ async def position(request: Request):
     p = load_params()
     card = decide(snap, p, load_edge())
     return jsonable({"position": manage(snap, pos, p, card), "decision": card})
+
+
+@app.get("/api/edge")
+def edge_report():
+    """The latest engine backtest (backtests/edge/latest.json, committed) and the live scorecard when the journal has one."""
+    import json as _json
+    from pathlib import Path as _P
+    f = _P(__file__).resolve().parents[1] / "backtests" / "edge" / "latest.json"
+    out = {"backtest": _json.loads(f.read_text()) if f.exists() else None}
+    try:
+        from quantscreen.edge.tracker import scorecard
+        out["scorecard"] = scorecard()
+    except Exception as e:
+        out["scorecard"] = {"setups": [], "note": f"Live scorecard unavailable ({type(e).__name__})."}
+    return jsonable(out)
 
 
 @app.get("/api/markets")

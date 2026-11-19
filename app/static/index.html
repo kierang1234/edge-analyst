@@ -40,6 +40,7 @@
       <button type="button" class="btn" id="setupsBtn" title="Validated setups only: no trade unless one passed">Setups</button>
       <button type="button" class="btn" id="journalBtn" title="Every plan and how it turned out">Journal</button>
       <button type="button" class="btn" id="filingsBtn" title="Economic calendar, insider and congress trades, government contracts (public filings, not signals)">Filings</button>
+      <button type="button" class="btn" id="edgeBtn" title="Does the engine make money? The latest out-of-sample backtest and the live scorecard">Edge</button>
       <button type="button" class="btn" id="libraryBtn" title="Every past US100 (QQQ) trade the tested setups took, with charts and confluences">Library</button>
       <label class="btn icon" title="Upload a chart screenshot" aria-label="Upload a chart screenshot">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
@@ -277,6 +278,12 @@
     <p class="muted small" id="scanFoot"></p>
   </section>
 
+  <section id="edgeView" class="dash" hidden>
+    <div class="card"><div class="card-h"><h2>Edge Report</h2><button type="button" class="btn small-btn ghost" id="edgeClose">Close</button></div>
+      <p class="small muted">Does the decision engine make money? Its latest replay on past data it was never fitted to, after costs, and its live record.</p></div>
+    <div id="edgeBody"></div>
+  </section>
+
   <section id="libraryView" class="dash" hidden>
     <div class="card">
       <div class="card-h"><h2>Backtest library · US100 (QQQ)</h2><button type="button" class="btn small-btn ghost" id="libraryClose">Close</button></div>
@@ -495,6 +502,7 @@
 <script src="/static/live.js"></script>
 <script src="/static/aiproviders.js"></script>
 <script src="/static/decision.js"></script>
+<script src="/static/edge.js"></script>
 <script src="/static/report.js"></script>
 <script src="/static/app.js"></script>
 </body>
