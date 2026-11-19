@@ -4,6 +4,8 @@
   run      replay the live engine on the stored history and grade every call (--universe nasdaq100|core|all --start --end)
   report   print the latest run's plain-English summary
   improve  propose small changes, test them walk-forward, accept only what passes (writes proposals, never live params)
+  approve  make a proposal live: `approve 2` copies config/proposals/engine_params_v2.yaml to config/engine_params.yaml
+           (the old version is kept in config/proposals/ and the change is logged in docs/CHANGELOG_EDGE.md)
 """
 from __future__ import annotations
 
@@ -14,7 +16,8 @@ import sys
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.edge")
-    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve"])
+    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve", "approve"])
+    ap.add_argument("version", nargs="?", type=int)
     ap.add_argument("--universe", default="nasdaq100")
     ap.add_argument("--mode", default="trade")
     ap.add_argument("--start")
@@ -36,6 +39,10 @@ def main(argv=None) -> int:
         print(f"Run {s['run']['run_id']} ({s['run']['universe']}):")
         for line in s["summary"]:
             print(" -", line)
+        return 0
+    if a.cmd == "approve":
+        from .improve import approve
+        print(approve(a.version))
         return 0
     if a.cmd == "improve":
         from .improve import improve

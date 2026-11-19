@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import anthropic
 import base64
+
+import pandas as pd
 import json
 import warnings
 from pathlib import Path
@@ -149,8 +151,32 @@ def _market_hint(q: str) -> Optional[str]:
     return None
 
 
+def _replay(symbols: list, mode: str, as_of: str) -> dict:
+    """Phase 3B replay: the engine's Decision Cards as they would have been at as_of (UTC), through the live code path.
+    The other dashboard panels are live-only; the Decision Card is the call."""
+    from quantscreen.engine import analyze as _an
+    try:
+        t = pd.Timestamp(as_of)
+        t = t.tz_localize("UTC") if t.tz is None else t
+    except Exception:
+        raise HTTPException(400, "as_of must be a UTC time such as 2026-11-18T15:00Z")
+    if t > pd.Timestamp.now(tz="UTC"):
+        raise HTTPException(400, "as_of is in the future")
+    cards = []
+    for sym in symbols:
+        try:
+            cards.append(jsonable(_an(sym, mode, t)))
+        except Exception as e:
+            cards.append({"ticker": sym, "action": "ERROR", "error": f"{type(e).__name__}: {e}"[:160]})
+    return {"replay": True, "as_of_utc": t.isoformat(), "mode": mode, "cards": cards,
+            "note": "Replay: data cut off at as_of (closed bars only; look-ahead guarded). Events use their published calendar dates; "
+                    "fundamentals are not point-in-time, so invest replays use the technical rules only."}
+
+
 @app.get("/api/analyze")
-def analyze(ticker: str):
+def analyze(ticker: str, as_of: Optional[str] = None):
+    if as_of:
+        return _replay([ticker], "invest", as_of)
     hint = _market_hint(ticker)
     try:
         t = clean_ticker(ticker)
@@ -164,9 +190,11 @@ def analyze(ticker: str):
 
 @app.get("/api/trade")
 def trade(symbol: str, price: Optional[float] = None, offset: Optional[float] = None, session_id: Optional[str] = None,
-          account: Optional[float] = None, risk_pct: Optional[float] = None, currency: str = "EUR"):
+          account: Optional[float] = None, risk_pct: Optional[float] = None, currency: str = "EUR", as_of: Optional[str] = None):
     """price: the user's live broker price (sets the offset). offset: keep an earlier alignment on refresh.
-    session_id: refresh inside an existing chat session instead of starting a new one."""
+    session_id: refresh inside an existing chat session instead of starting a new one. as_of: replay (Decision Card only)."""
+    if as_of:
+        return _replay([symbol], "trade", as_of)
     try:
         pack = build_trade(symbol, price if price and price > 0 else None, offset)
     except ValueError as e:
@@ -218,10 +246,14 @@ async def screen_text(request: Request):
 
 
 @app.get("/api/scan")
-def scan(mode: str = "trade", horizon: str = "", tickers: str = "", fresh: int = 0):
+def scan(mode: str = "trade", horizon: str = "", tickers: str = "", fresh: int = 0, as_of: Optional[str] = None):
     """Rank markets (trade) or stocks (invest) by today's setup score. Streams NDJSON:
     progress lines while it works, then one result line. fresh=1: the scan view's automatic
-    re-rank, which rebuilds anything older than a minute."""
+    re-rank, which rebuilds anything older than a minute. as_of: replay of the engine's cards (JSON, not streamed)."""
+    if as_of:
+        from quantscreen.edge.data import UNIVERSES
+        syms = [t.strip().upper() for t in tickers.split(",") if t.strip()] or UNIVERSES["core"]
+        return _replay(syms[:30], "invest" if mode == "invest" else "trade", as_of)
     import queue
     import threading
     from quantscreen.scan import DEFAULT_HORIZON, HORIZONS
@@ -281,7 +313,10 @@ def livescan(symbols: str, mode: str = "trade"):
 
 
 @app.get("/api/setups")
-def setups_view():
+def setups_view(as_of: Optional[str] = None):
+    if as_of:
+        from quantscreen.edge.data import UNIVERSES
+        return _replay(UNIVERSES["core"], "trade", as_of)
     """Prompt 6: approved setups only ('No trade' when none), with near-misses and today's state."""
     try:
         return build_setups()

@@ -266,6 +266,11 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
     al = fx.aligned(groups, side, p["groups"]["aligned_min"])
     grade = conviction(e, len(al), p)
 
+    for blk in p.get("blocks") or []:  # narrow filters accepted by the improvement loop (engine_params.yaml, versioned)
+        if blk.get("setup") == pick["id"] and (
+                ("hours_et" in blk and (snap["as_of"] - pd.Timedelta(minutes=15)).tz_convert(ET).hour in blk["hours_et"]) or
+                ("regimes" in blk and regs["1h"]["regime"] in blk["regimes"])):
+            wait.append(f"{pick['name']} is filtered out here ({blk.get('why', 'accepted filter')}, params v{p.get('version')})")
     if regs["1h"]["regime"] not in pick["allowed_regimes"]:
         wait.append(f"{pick['name']} isn't allowed in a 1h '{regs['1h']['regime']}' regime")
     if conflict and not pick["counter_trend"]:
