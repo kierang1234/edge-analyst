@@ -92,3 +92,37 @@ document.addEventListener("submit", async (e) => {
       `<input name="closed_r" inputmode="decimal" placeholder="Closed at ... R" aria-label="Closed result in R"><button type="button" class="btn small-btn ghost" data-record="close" data-sym="${esc(f.dataset.sym)}" data-side="${esc(d.side)}">Record close</button></div>`;
   } catch (err) { out.textContent = err.message; }
 });
+
+
+// ---------- Phase 6: engine scan (compact cards) ----------
+function compactCard(c, paper) {
+  const t = (c.targets || [])[0] || {};
+  return `<div class="card dc-compact" data-sym="${esc(c.ticker)}">
+    <div class="dc-head"><span class="dc-action ${ACTION_TONE[c.action] || "neutral"}">${esc(c.action)}</span>
+      <div class="dc-title"><b>${esc(c.ticker)}</b> · ${esc(c.setup || "")}${c.side ? ` (${esc(c.side)})` : ""} · grade ${esc(c.conviction || "C")}${paper ? ` <span class="dc-paper">PAPER ONLY</span>` : ""}</div>
+      <span class="small ${c.data?.stale ? "age-bad" : "age-ok"}">${esc(c.data?.badge || "")}</span></div>
+    ${c.entry ? `<div class="small mono">Entry ${esc(c.entry.type)} ${dnum(c.entry.zone?.[0], c.price)}–${dnum(c.entry.zone?.[1], c.price)} (until ${esc(c.entry.valid_until || "")}) · stop ${dnum(c.stop?.price, c.price)} · T1 ${dnum(t.price, c.price)} (${t.R}R) · T2 ${dnum((c.targets || [])[1]?.price, c.price)}</div>` : ""}
+    <div class="small">${esc(paper ? (c.wait_reasons || [])[0] || c.plain_english : c.plain_english)}</div>
+    <button type="button" class="btn small-btn ghost" data-open-trade="${esc(c.ticker)}">Open</button></div>`;
+}
+
+async function runEngineScan() {
+  const body = $("#engineScanBody");
+  body.innerHTML = `<p class="small muted">Running the engine on 20 markets (about 20 seconds the first time)...</p>`;
+  try {
+    const q = new URLSearchParams();
+    if (typeof riskParam === "function") q.set("risk", riskParam());
+    const r = await fetch(`/api/enginescan?${q}`);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Engine scan failed");
+    body.innerHTML = `<p><b>${esc(d.summary)}</b></p>` + (d.top || []).map((c) => compactCard(c, false)).join("") +
+      ((d.near || []).length ? `<div class="sub-h">Closest paper setups (not trades)</div>` + d.near.map((c) => compactCard(c, true)).join("") : "") +
+      `<p class="small muted">Scanned ${d.scanned} at ${esc(d.built_utc)} UTC${(d.errors || []).length ? `; couldn't load ${esc(d.errors.join(", "))}` : ""}.</p>`;
+  } catch (e) { body.innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
+}
+
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#engineScanBtn")) runEngineScan();
+  const o = e.target.closest("[data-open-trade]");
+  if (o) { if (state.mode !== "trade") setMode("trade", { load: o.dataset.openTrade }); else loadTrade(o.dataset.openTrade); }
+});

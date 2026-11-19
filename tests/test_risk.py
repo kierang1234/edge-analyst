@@ -32,3 +32,19 @@ def test_size_and_margin_warning():
     assert ps["units"] == 5.0 and ps["leverage"] == 5 and ps["margin_estimate"] == 180.0 and "margin_warning" not in ps
     big = apply_risk({**CARD, "risk_points": 0.1}, {"account": 1000, "risk_pct": 1, "currency": "USD"}, {}, "stock")
     assert "margin_warning" in big["position_size"]
+
+
+def test_scanner_ranks_by_expected_value_and_alerts_only_a_grades():
+    from quantscreen.engine.scanner import alerts, expected_value
+    a = {"action": "LONG", "conviction": "A", "edge": {"avg_R": 0.3}}
+    b = {"action": "LONG", "conviction": "C", "edge": {"avg_R": 0.5}}
+    assert expected_value(a) > expected_value(b)                  # 0.24 vs 0.20
+    assert alerts([a, b, {"action": "WAIT", "conviction": "A+"}]) == [a]
+
+
+def test_alert_email_carries_the_plan():
+    from quantscreen.notify.__main__ import engine_alert
+    c = {"action": "LONG", "ticker": "QQQ", "setup": "VWAP reclaim", "conviction": "A", "entry": {"type": "stop", "zone": [1, 2], "valid_until": "15:30 ET"},
+         "stop": {"price": 0.5, "reason": "below"}, "targets": [{"price": 3, "R": 1.5}, {"price": 4}], "edge": {"backtest_trades": 200, "avg_R": 0.2}}
+    m = engine_alert([c])
+    assert "LONG QQQ" in m["subject"] and "15:30 ET" in m["html"] and "200 out-of-sample" in m["html"]

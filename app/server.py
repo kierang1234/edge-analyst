@@ -711,6 +711,17 @@ async def position(request: Request):
     return jsonable({"position": manage(snap, pos, p, card), "decision": card})
 
 
+@app.get("/api/enginescan")
+def enginescan(tickers: str = "", risk: Optional[str] = None):
+    """Phase 6: the engine's scan, ranked by measured edge (top 5 valid cards, else the closest paper setups)."""
+    from quantscreen.engine.scanner import scan as _scan
+    syms = [t.strip().upper() for t in tickers.split(",") if t.strip()][:30] or None
+    out = _scan(syms)
+    if risk:
+        out = {**out, "top": [_risked(c, risk, None, None, "EUR", None) for c in out["top"]]}
+    return jsonable(out)
+
+
 @app.get("/api/edge")
 def edge_report():
     """The latest engine backtest (backtests/edge/latest.json, committed) and the live scorecard when the journal has one."""

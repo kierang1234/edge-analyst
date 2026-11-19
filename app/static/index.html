@@ -275,8 +275,13 @@
       </form>
       <div class="scan-progress" id="scanProgress" hidden><div class="bar"><i id="scanBar"></i></div><span class="small muted" id="scanStatus"></span></div>
     </div>
+    <div class="card" id="engineScan"><div class="card-h"><h2>Ranked by measured edge</h2><button type="button" class="btn small-btn" id="engineScanBtn">Run engine scan</button></div>
+      <p class="small muted">The decision engine on 20 markets: only setups that pass every hard rule with a proven out-of-sample edge, ranked by expectancy × conviction, top 5.</p>
+      <div id="engineScanBody"></div></div>
+    <details class="card legacy-scan"><summary><b>Indicator scan (older, untested scores)</b></summary>
     <p class="scan-live-note small" id="scanLiveNote" aria-live="polite"></p>
     <div id="scanList" class="scan-list"></div>
+    </details>
     <p class="muted small" id="scanFoot"></p>
   </section>
 

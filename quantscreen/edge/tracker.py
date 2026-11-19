@@ -175,13 +175,15 @@ def tick(universe: str = "core", log=print, budget_s: int = 600) -> dict:
     """The scheduled job: log a card for every market in the universe, then settle what can be settled."""
     from ..engine import analyze
     from .data import UNIVERSES
-    t0, logged = time.time(), 0
+    t0, logged, cards = time.time(), 0, []
     for sym in UNIVERSES[universe]:
         if time.time() - t0 > budget_s:
             break
         try:
-            logged += log_card(analyze(sym, "trade"), "scanner")
+            c = analyze(sym, "trade")
+            cards.append(c)
+            logged += log_card(c, "scanner")
         except Exception as e:
             log(f"track {sym}: {type(e).__name__}: {str(e)[:80]}")
     settled = settle(log=log) if time.time() - t0 < budget_s else 0
-    return {"logged": logged, "settled": settled, "seconds": round(time.time() - t0)}
+    return {"logged": logged, "settled": settled, "seconds": round(time.time() - t0), "cards": cards}

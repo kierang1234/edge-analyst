@@ -137,6 +137,25 @@ def mark_sent(slot: datetime, path: Path = STATE) -> None:
     path.write_text(json.dumps({"last_setup_slot": slot.isoformat()}))
 
 
+def engine_alert(cards: list) -> dict:
+    """The alert email for A / A+ Decision Cards: entry zone, stop, targets, expiry, grade and measured edge."""
+    import html as _h
+    rows = []
+    for c in cards:
+        t = c.get("targets") or [{}, {}]
+        e = c.get("edge") or {}
+        rows.append(f"<div style='border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0'><b>{_h.escape(c['action'])} {_h.escape(c['ticker'])}</b> "
+                    f"· {_h.escape(c.get('setup') or '')} · grade {_h.escape(c.get('conviction') or '')}<br>"
+                    f"Entry {_h.escape(str(c['entry']['type']))} {c['entry']['zone'][0]}–{c['entry']['zone'][1]}, valid until {_h.escape(c['entry']['valid_until'])}<br>"
+                    f"Stop {c['stop']['price']} ({_h.escape(c['stop']['reason'])})<br>Target 1 {t[0].get('price')} ({t[0].get('R')}R after costs), target 2 {t[1].get('price')}<br>"
+                    f"Measured edge: {e.get('backtest_trades')} out-of-sample trades, {e.get('avg_R')}R average<br>"
+                    f"{_h.escape(c.get('time_stop') or '')}<br><i>{_h.escape(c.get('plain_english') or '')}</i></div>")
+    return {"subject": f"Edge alert: {', '.join(c['action'] + ' ' + c['ticker'] for c in cards)}",
+            "html": "<h2>Decision engine: A / A+ setups</h2>" + "".join(rows) +
+                    "<p style='color:#666'>Rule-based engine; not financial advice. CFDs are leveraged and most retail CFD accounts lose money.</p>",
+            "images": []}
+
+
 def due(only: str | None = None) -> int:
     """Called by the schedule: send whichever email is due; a Mac that woke too late, or a closed market, sends nothing.
     only='setups' or 'movers' (GitHub Actions, where no state survives a run, so each schedule does one kind)."""
@@ -146,6 +165,11 @@ def due(only: str | None = None) -> int:
             from ..edge.tracker import tick
             r = tick("core", log=print, budget_s=420)
             print(f"{now:%Y-%m-%d %H:%M} tracker: {r['logged']} cards logged, {r['settled']} settled, {r['seconds']}s")
+            from ..engine.scanner import alerts
+            hot = alerts(r["cards"])
+            if hot:  # Phase 6: A / A+ calls only, every rule passed with a proven edge
+                emails.send(engine_alert(hot))
+                print(f"{now:%Y-%m-%d %H:%M} alert sent: {', '.join(c['ticker'] for c in hot)}")
         except Exception as e:
             print(f"tracker failed: {type(e).__name__}")
     if not emails.markets_open(utc):
