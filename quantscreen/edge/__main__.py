@@ -16,7 +16,7 @@ import sys
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.edge")
-    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve", "approve"])
+    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve", "approve", "email"])
     ap.add_argument("version", nargs="?", type=int)
     ap.add_argument("--universe", default="nasdaq100")
     ap.add_argument("--mode", default="trade")
@@ -39,6 +39,23 @@ def main(argv=None) -> int:
         print(f"Run {s['run']['run_id']} ({s['run']['universe']}):")
         for line in s["summary"]:
             print(" -", line)
+        return 0
+    if a.cmd == "email":
+        from .run import SITE
+        from ..notify.emails import send
+        import html as _h
+        sm = json.loads(SITE.read_text())
+        edge = json.loads((SITE.parents[2] / "config" / "edge.json").read_text())
+        avoid = [k for k, v in edge.get("setups", {}).items() if v.get("status") == "avoid"]
+        proven = [k for k, v in edge.get("setups", {}).items() if v.get("status") == "proven"]
+        cl = (SITE.parents[2] / "docs" / "CHANGELOG_EDGE.md")
+        last = cl.read_text().split("\n## ")[-1] if cl.exists() else "no improvement run yet"
+        body = ("<h2>Edge Analyst: weekly engine run</h2><ul>" + "".join(f"<li>{_h.escape(x)}</li>" for x in sm["summary"]) + "</ul>"
+                f"<p><b>Proven setups:</b> {_h.escape(', '.join(proven) or 'none')}<br><b>AVOID:</b> {_h.escape(', '.join(avoid) or 'none')}</p>"
+                f"<h3>Improvement loop</h3><pre style='white-space:pre-wrap'>{_h.escape(last)}</pre>"
+                "<p>Any proposed change waits for your approval in a pull request on GitHub.</p>")
+        send({"subject": f"Edge weekly run {sm['run']['run_id']}: {len(proven)} proven, {len(avoid)} AVOID", "html": body, "images": []})
+        print("summary sent")
         return 0
     if a.cmd == "approve":
         from .improve import approve
