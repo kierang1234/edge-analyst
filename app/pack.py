@@ -114,6 +114,7 @@ def build_pack(ticker: str, max_age_s: int = 300) -> dict:
         "built_at": datetime.now().isoformat(timespec="seconds"),
     }
     pack.update(invest_data(ticker, daily))
+    pack["decision"] = decision_card(ticker, "invest", fundamentals=pack.get("fundamentals"))
     try:
         pack["odds"] = invest_odds(ticker, pack["levels"])
     except Exception:
@@ -202,6 +203,16 @@ def plan_record() -> dict:
     return _RECORD["data"]
 
 
+def decision_card(symbol: str, mode: str, as_of=None, fundamentals: dict | None = None) -> dict:
+    """The engine's Decision Card (quantscreen/engine). Never breaks a page: an error becomes a WAIT card saying so."""
+    try:
+        from quantscreen.engine import analyze
+        return jsonable(analyze(symbol, mode, as_of, fundamentals=fundamentals))
+    except Exception as e:
+        return {"ticker": symbol, "mode": mode, "action": "WAIT", "error": f"{type(e).__name__}: {e}"[:200],
+                "plain_english": "No call: the decision engine couldn't run on this market's data.", "wait_reasons": ["engine error"]}
+
+
 def trade_window(now: pd.Timestamp | None = None) -> tuple:
     """An intraday trade's window: now until today's US close (16:00 New York), or 8 hours when that has passed."""
     now = now if now is not None else pd.Timestamp.now(tz="UTC")
@@ -254,6 +265,7 @@ def build_trade(query: str, broker_price: float | None = None, offset: float | N
         pack["odds"] = {"n": 0}
     pack["record"] = plan_record().get(f"dash.{(pack.get('plan') or {}).get('style', 'plan')}")
     pack.update(backdrop(pack["symbol"], pack.get("kind") == "stock", trade_window()))
+    pack["decision"] = decision_card(pack["symbol"], "trade")
     _TRADES[key] = (time.time(), pack)
     _trim(_TRADES)
     journal_log("dashboard", pack)

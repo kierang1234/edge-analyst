@@ -13,6 +13,12 @@ async function fetchTrade(symbol, { price = null, keepSession = false } = {}) {
   if (price) q.set("price", price);
   else if (state.offset) q.set("offset", state.offset);
   if (keepSession && state.sessionId) q.set("session_id", state.sessionId);
+  const acct = parseFloat((store.get("qs_acct") || "").replace(/,/g, ""));
+  if (acct > 0) {
+    q.set("account", acct);
+    q.set("risk_pct", store.get("qs_risk") || "0.5");
+    q.set("currency", { "£": "GBP", "$": "USD", "€": "EUR" }[store.get("qs_cur")] || "EUR");
+  }
   const r = await fetch(`/api/trade?${q}`);
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(body.detail || `Couldn't load ${symbol}`);
@@ -99,6 +105,7 @@ function renderTrade(p, { keepChart = false } = {}) {
     (p.broker_offset ? ` · aligned to your Trading 212 price (offset ${p.broker_offset > 0 ? "+" : ""}${fmtPx(p.broker_offset)})` : "") +
     (p.closed_through_utc ? ` · signals use bars closed by ${new Date(p.closed_through_utc).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "");
   a.className = `small ${dq.status ? freshClass(dq) : age <= 5 ? "age-ok" : age <= 20 ? "age-warn" : "age-bad"}`;
+  renderDecision("#tDecision", p.decision);
   renderClock("#tClock", p.clock);
   renderContext("#tContext", p);
   $("#brokerClear").hidden = !p.broker_offset;

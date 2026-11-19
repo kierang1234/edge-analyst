@@ -1,0 +1,88 @@
+"use strict";
+// The Decision Card: the engine's one call for this market, drawn at the top of both dashboards.
+// Every number comes from the server (quantscreen/engine); this file only lays it out. Relies on $, esc from app.js.
+
+const ACTION_TONE = { LONG: "bull", BUY: "bull", ADD: "bull", SHORT: "bear", EXIT: "bear", TRIM: "neutral", WAIT: "neutral", HOLD: "neutral", AVOID: "muted" };
+const dnum = (x, ref) => (x === null || x === undefined || !Number.isFinite(+x) ? "–" :
+  (+x).toLocaleString(undefined, { maximumFractionDigits: Math.abs(ref ?? x) < 5 ? 5 : Math.abs(ref ?? x) < 50 ? 4 : 2 }));
+
+function edgeLine(e) {
+  if (!e || !e.backtest_trades) return `<b>Measured edge: untested.</b> No out-of-sample backtest of this setup yet, so it's paper only.`;
+  const live = e.live_trades ? ` Live: ${e.live_trades} trades, ${e.live_avg_R >= 0 ? "+" : ""}${e.live_avg_R}R.` : "";
+  return `<b>Measured edge</b> (out-of-sample backtest, after costs): ${e.backtest_trades} trades, ${Math.round((e.win_rate || 0) * 100)}% won, ` +
+    `${e.avg_R >= 0 ? "+" : ""}${e.avg_R}R a trade${e.profit_factor ? `, profit factor ${e.profit_factor}` : ""}.${live}`;
+}
+
+function groupBars(g) {
+  if (!g) return "";
+  return `<div class="dc-groups">` + Object.entries(g).map(([k, v]) => {
+    const s = +v.score || 0, w = Math.round(Math.abs(s) * 50);
+    return `<div class="dc-g"><span>${esc(k)}</span><div class="dc-bar"><i class="${s >= 0 ? "up" : "down"}" style="width:${w}%;${s >= 0 ? "left:50%" : `left:${50 - w}%`}"></i></div><b class="mono">${s >= 0 ? "+" : ""}${s.toFixed(2)}</b></div>`;
+  }).join("") + `</div>`;
+}
+
+function renderDecision(sel, c) {
+  const el = $(sel);
+  if (!el) return;
+  if (!c) { el.hidden = true; return; }
+  el.hidden = false;
+  const tone = ACTION_TONE[c.action] || "neutral";
+  const ref = c.price || c.entry?.price;
+  const lvl = (k, v, sub) => `<div class="lvl"><div class="k">${k}</div><div class="v mono">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+  const t = c.targets || [];
+  const levels = c.entry ? `<div class="plan-grid">` +
+    lvl(`Entry (${esc(c.entry.type)})`, `${dnum(c.entry.zone?.[0], ref)} – ${dnum(c.entry.zone?.[1], ref)}`, `valid until ${esc(c.entry.valid_until || "")}`) +
+    lvl("Stop", dnum(c.stop?.price, ref), esc(c.stop?.reason || "")) +
+    (t[0] ? lvl("Target 1", dnum(t[0].price, ref), `${t[0].R}R after costs · ${esc(t[0].reason)} · ${esc(t[0].action || "")}`) : "") +
+    (t[1] ? lvl("Target 2", dnum(t[1].price, ref), `${t[1].R}R · ${esc(t[1].reason)}`) : "") + `</div>` : "";
+  const ps = c.position_size || {};
+  const size = ps.units ? `<b class="mono">${ps.units}</b> units (risking ${ps.risk_pct}%${ps.risk_eur ? `, €${ps.risk_eur}` : ""}). ${esc(ps.note || "")}` : esc(ps.note || "");
+  const rr = c.risk_reward_t1 !== undefined ? `<span>R:R to target 1 after costs <b class="mono">${c.risk_reward_t1}</b>${c.cost_confirmed === false ? " (costs are estimates)" : ""}</span>` : "";
+  const reasons = [...(c.avoid_reasons || []).map((x) => `<li class="age-bad">AVOID: ${esc(x)}</li>`), ...(c.wait_reasons || []).map((x) => `<li>${esc(x)}</li>`)].join("");
+  const list = (xs, cls, mark) => (xs || []).slice(0, 8).map((x) => `<li class="${cls}"><span aria-hidden="true">${mark}</span> ${esc(x)}</li>`).join("");
+  const regime = c.regime ? Object.entries(c.regime).map(([k, v]) => `${k}: ${esc(v.regime || "–")}`).join(" · ") : "";
+  el.innerHTML = `
+    <div class="dc-head">
+      <span class="dc-action ${tone}" role="status">${esc(c.action)}${c.side && c.action !== "LONG" && c.action !== "SHORT" && c.setup ? ` <small>(${esc(c.side)} setup)</small>` : ""}</span>
+      <div class="dc-title"><b>${esc(c.setup || "No setup")}</b>${c.conviction ? ` · grade <b>${esc(c.conviction)}</b>` : ""}${c.paper_only ? ` <span class="dc-paper">PAPER ONLY</span>` : ""}
+        <div class="small muted">${esc(c.ticker)} · ${c.mode === "invest" ? "Invest (weekly trend, daily timing)" : "Trade (daily bias, 1h structure, 15m trigger)"} · engine v${esc(c.engine_version ?? "?")}</div></div>
+      <span class="small ${c.data?.stale ? "age-bad" : c.data?.delayed ? "age-warn" : "age-ok"}">${esc(c.data?.badge || "")}</span>
+    </div>
+    <p class="dc-plain">${esc(c.plain_english || "")}</p>
+    ${reasons ? `<div class="sub-h">Why not a trade${c.action === "AVOID" ? "" : " yet"}</div><ul class="bullets small">${reasons}</ul>` : ""}
+    ${levels}
+    <div class="dc-meta small">${rr}${c.time_stop ? `<span>Time stop: ${esc(c.time_stop)}</span>` : ""}${size ? `<span>Size: ${size}</span>` : ""}</div>
+    <p class="small">${edgeLine(c.edge)}</p>
+    ${(c.confluences || c.against) ? `<div class="grid2 dc-why"><div><div class="sub-h">For the ${esc(c.side || c.lean || "")} side</div><ul class="bullets small">${list(c.confluences, "up", "✓")}</ul></div>
+      <div><div class="sub-h">Against it</div><ul class="bullets small">${list(c.against, "down", "✗")}</ul></div></div>` : ""}
+    ${c.flip_condition || c.invalidation ? `<p class="small"><b>What changes it:</b> ${esc(c.flip_condition || c.invalidation)}</p>` : ""}
+    ${c.thesis ? `<p class="small"><b>Thesis:</b> ${esc(c.thesis)} · <b>Valuation:</b> ${esc(c.valuation_check || "")}</p>` : ""}
+    ${c.groups ? `<details class="dc-details"><summary>Factor groups and regime</summary>${groupBars(c.groups)}<p class="small muted">${esc(regime)}${c.rvol != null ? ` · RVOL ${c.rvol}` : ""}</p></details>` : ""}
+    ${c.mode === "trade" ? `<details class="dc-details"><summary>I'm already in this trade</summary>
+      <form class="dc-pos" data-sym="${esc(c.ticker)}" autocomplete="off">
+        <select name="side" aria-label="Side"><option value="long">Long</option><option value="short">Short</option></select>
+        <input name="entry" inputmode="decimal" placeholder="Entry price" aria-label="Entry price" required>
+        <input name="stop" inputmode="decimal" placeholder="Your stop (optional)" aria-label="Your stop">
+        <button class="btn small-btn" type="submit">Check</button>
+      </form><div class="dc-pos-out small"></div></details>` : ""}
+    ${c.error ? `<p class="small age-bad">${esc(c.error)}</p>` : ""}
+    <p class="muted small">Rule-based engine, deterministic; no AI in the call. Not financial advice. CFDs are leveraged and most retail CFD accounts lose money.</p>`;
+}
+
+document.addEventListener("submit", async (e) => {
+  const f = e.target.closest(".dc-pos");
+  if (!f) return;
+  e.preventDefault();
+  const out = f.parentElement.querySelector(".dc-pos-out");
+  const d = Object.fromEntries(new FormData(f));
+  out.textContent = "Checking...";
+  try {
+    const r = await fetch("/api/position", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ symbol: f.dataset.sym, side: d.side, entry: d.entry, stop: d.stop || null }) });
+    const b = await r.json();
+    if (!r.ok) throw new Error(b.detail || "Couldn't check the position");
+    const p = b.position;
+    out.innerHTML = `<b class="dc-action ${ACTION_TONE[p.action] || "neutral"}">${esc(p.action)}</b> Open P&amp;L <b class="mono">${p.open_R >= 0 ? "+" : ""}${p.open_R}R</b>` +
+      (p.new_stop ? ` · move your stop to <b class="mono">${p.new_stop}</b>` : "") + `<div>${esc(p.why || "")}</div>`;
+  } catch (err) { out.textContent = err.message; }
+});

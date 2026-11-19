@@ -383,6 +383,7 @@ async function showDashboardFor(ticker) {
 // ---------- dashboard ----------
 function renderPack(p) {
   if ($("#qFresh")) { $("#qFresh").textContent = p.data?.badge || ""; $("#qFresh").className = `small ${freshClass(p.data)}`; }
+  renderDecision("#qDecision", p.decision);
   renderClock("#qClock", p.clock);
   renderContext("#qContext", p);
   state.pack = p;

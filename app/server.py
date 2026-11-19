@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from .auth import do_login, guard, login_page  # noqa: E402
 from .limits import rate_limit  # noqa: E402
 from .ai import MODEL, ai_available, chat_stream, new_session, update_session  # noqa: E402
-from .pack import build_live, build_live_many, build_order_flow, build_setups, build_pack, build_trade, clean_ticker, run_scan  # noqa: E402
+from .pack import build_live, build_live_many, build_order_flow, build_setups, build_pack, build_trade, clean_ticker, jsonable, run_scan  # noqa: E402
 from quantscreen.instruments import QUICK_MARKETS  # noqa: E402
 
 STATIC = Path(__file__).parent / "static"
@@ -133,7 +133,8 @@ def analyze(ticker: str):
 
 
 @app.get("/api/trade")
-def trade(symbol: str, price: Optional[float] = None, offset: Optional[float] = None, session_id: Optional[str] = None):
+def trade(symbol: str, price: Optional[float] = None, offset: Optional[float] = None, session_id: Optional[str] = None,
+          account: Optional[float] = None, risk_pct: Optional[float] = None, currency: str = "EUR"):
     """price: the user's live broker price (sets the offset). offset: keep an earlier alignment on refresh.
     session_id: refresh inside an existing chat session instead of starting a new one."""
     try:
@@ -142,6 +143,9 @@ def trade(symbol: str, price: Optional[float] = None, offset: Optional[float] = 
         raise HTTPException(400, str(e))
     except Exception as e:
         raise HTTPException(502, f"Data source error for {symbol}: {e}")
+    if account and pack.get("decision"):  # size the card for this viewer (the cached pack stays unsized)
+        from quantscreen.engine.decision import size_card
+        pack = {**pack, "decision": jsonable(size_card(pack["decision"], {"account": account, "risk_pct": risk_pct, "currency": currency}))}
     off = pack.get("broker_offset") or None
     if session_id and update_session(session_id, pack["symbol"], off):
         return {"session_id": session_id, "pack": pack}
@@ -591,6 +595,41 @@ def orderflow(symbol: str, mode: str = "invest", range: str = "today", price: Op
         raise HTTPException(400, str(e))
     except Exception as e:
         raise HTTPException(502, f"Order flow unavailable for {symbol}: {e}")
+
+
+@app.get("/api/decision")
+def decision(symbol: str, mode: str = "trade", as_of: Optional[str] = None, account: Optional[float] = None,
+             risk_pct: Optional[float] = None, currency: str = "EUR"):
+    """The engine's Decision Card. as_of (UTC, e.g. 2026-11-18T15:00Z) replays what it would have said then."""
+    from quantscreen.engine import analyze
+    from quantscreen.engine.decision import size_card
+    try:
+        card = analyze(symbol, "invest" if mode == "invest" else "trade", as_of)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        raise HTTPException(502, f"Decision unavailable for {symbol}: {e}")
+    return jsonable(size_card(card, {"account": account, "risk_pct": risk_pct, "currency": currency}) if account else card)
+
+
+@app.post("/api/position")
+async def position(request: Request):
+    """'I'm already in': {symbol, side, entry, stop?, t1?, size?, entered_utc?} -> HOLD / TRIM / ADD / EXIT / MOVE STOP."""
+    from quantscreen.engine.decision import decide, load_edge, load_params, manage
+    from quantscreen.engine.snapshot import build_snapshot
+    b = await request.json()
+    try:
+        side = str(b["side"]).lower()
+        if side not in ("long", "short"):
+            raise ValueError("side must be long or short")
+        pos = {"side": side, "entry": float(b["entry"]), "stop": float(b["stop"]) if b.get("stop") else None,
+               "t1": float(b["t1"]) if b.get("t1") else None, "size": b.get("size"), "entered_utc": b.get("entered_utc")}
+        snap = build_snapshot(str(b["symbol"]), "trade")
+    except (KeyError, ValueError, TypeError) as e:
+        raise HTTPException(400, f"Position not understood: {e}")
+    p = load_params()
+    card = decide(snap, p, load_edge())
+    return jsonable({"position": manage(snap, pos, p, card), "decision": card})
 
 
 @app.get("/api/markets")

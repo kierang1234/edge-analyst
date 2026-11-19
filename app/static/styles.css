@@ -469,3 +469,25 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .alt-bar .tabs { flex-wrap: wrap; }
 .alt-bar input { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border, #ccc); background: var(--surface); color: var(--text); min-width: 0; flex: 1 1 180px; max-width: 280px; }
 .report-btn { margin-top: 6px; }
+
+/* Decision Card (engine) */
+.decision-card { border-left: 4px solid var(--accent); }
+.dc-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.dc-title { flex: 1 1 200px; min-width: 0; }
+.dc-action { font-weight: 800; font-size: 1.15rem; padding: 4px 12px; border-radius: 8px; letter-spacing: .02em; }
+.dc-action small { font-weight: 600; font-size: .75rem; }
+.dc-action.bull { background: color-mix(in srgb, var(--bull) 22%, transparent); color: var(--bull); }
+.dc-action.bear { background: color-mix(in srgb, var(--bear) 22%, transparent); color: var(--bear); }
+.dc-action.neutral { background: color-mix(in srgb, var(--neutral) 22%, transparent); color: var(--neutral); }
+.dc-action.muted { background: color-mix(in srgb, var(--text) 12%, transparent); }
+.dc-paper { font-size: .7rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--neutral); color: var(--neutral); }
+.dc-plain { font-size: 1rem; margin: 8px 0; }
+.dc-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0; }
+.dc-groups { display: grid; gap: 4px; margin: 6px 0; }
+.dc-g { display: grid; grid-template-columns: 90px 1fr 48px; gap: 8px; align-items: center; font-size: .85rem; }
+.dc-bar { position: relative; height: 8px; background: color-mix(in srgb, var(--text) 10%, transparent); border-radius: 4px; }
+.dc-bar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.dc-bar i.up { background: var(--bull); } .dc-bar i.down { background: var(--bear); }
+.dc-details { margin: 6px 0; } .dc-details summary { cursor: pointer; font-weight: 600; }
+.dc-pos { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .dc-pos input { width: 130px; }
+.dc-why ul { margin: 0; }
