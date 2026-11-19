@@ -246,17 +246,20 @@ class Journal:
                 self._add_missing_columns(c)
             _READY.add(key)
 
+    # columns added after the first release (Phase 7: link to the Decision Card, planned levels, mistake tags)
+    EXTRA_COLUMNS = [("confluences", "TEXT"), ("card_id", "TEXT"), ("idea", "TEXT"), ("mistakes", "TEXT"),
+                     ("planned_entry", "DOUBLE PRECISION"), ("planned_stop", "DOUBLE PRECISION"), ("planned_tp1", "DOUBLE PRECISION")]
+
     def _add_missing_columns(self, c) -> None:
         """Databases created before a column existed get it added (SQLite has no ADD COLUMN IF NOT EXISTS)."""
         if self.kind == "pg":
             have = {r["column_name"] for r in c.execute(
                 "SELECT column_name FROM information_schema.columns WHERE table_name='plans'").fetchall()}
-            if "confluences" not in have:
-                c.execute("ALTER TABLE plans ADD COLUMN confluences TEXT")
-            return
-        cols = {r[1] for r in c.execute("PRAGMA table_info(plans)").fetchall()}
-        if "confluences" not in cols:
-            c.execute("ALTER TABLE plans ADD COLUMN confluences TEXT")
+        else:
+            have = {r[1] for r in c.execute("PRAGMA table_info(plans)").fetchall()}
+        for col, typ in self.EXTRA_COLUMNS:
+            if col not in have:
+                c.execute(f"ALTER TABLE plans ADD COLUMN {col} {typ if self.kind == 'pg' else typ.replace('DOUBLE PRECISION', 'REAL')}")
 
     def conn(self):
         return _PgConn(self.url) if self.kind == "pg" else _SqliteConn(self.path)

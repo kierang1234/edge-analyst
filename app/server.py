@@ -503,6 +503,10 @@ async def journal_add(request: Request):
         raise HTTPException(400, "Those levels don't make a valid plan (stop must be on the losing side, target on the winning side).")
     if conf:
         j.update_plan(pid, confluences=",".join(conf[:20]))
+    link = {"card_id": (b.get("card_id") or "")[:120] or None, "idea": "card" if b.get("card_id") else (b.get("idea") or "own")[:10],
+            "mistakes": ",".join(str(x)[:30] for x in (b.get("mistakes") or [])[:10]) or None,
+            "planned_entry": f("planned_entry"), "planned_stop": f("planned_stop"), "planned_tp1": f("planned_tp1")}
+    j.update_plan(pid, **link)
     if b.get("screenshot"):
         data, mime = _image(b["screenshot"])
         try:
@@ -526,6 +530,13 @@ def pd_ts(x):
     import pandas as pd
     t = pd.Timestamp(x, unit="s", tz="UTC") if isinstance(x, (int, float)) else pd.Timestamp(x)
     return t.tz_localize("Europe/Dublin") if t.tzinfo is None else t
+
+
+@app.get("/api/journal/review")
+def journal_review(request: Request, days: int = 7):
+    """Phase 7: your execution vs the system's result on the same calls, mistakes, and the weekly review."""
+    from quantscreen.journal.review import review
+    return jsonable(review(_journal(request), days=max(1, min(int(days), 90))))
 
 
 @app.get("/api/journal/extract-spec")
