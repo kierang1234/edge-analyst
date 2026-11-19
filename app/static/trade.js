@@ -13,12 +13,7 @@ async function fetchTrade(symbol, { price = null, keepSession = false } = {}) {
   if (price) q.set("price", price);
   else if (state.offset) q.set("offset", state.offset);
   if (keepSession && state.sessionId) q.set("session_id", state.sessionId);
-  const acct = parseFloat((store.get("qs_acct") || "").replace(/,/g, ""));
-  if (acct > 0) {
-    q.set("account", acct);
-    q.set("risk_pct", store.get("qs_risk") || "0.5");
-    q.set("currency", { "£": "GBP", "$": "USD", "€": "EUR" }[store.get("qs_cur")] || "EUR");
-  }
+  if (typeof riskParam === "function") q.set("risk", riskParam());  // Phase 5: size and limits, enforced on the server
   const r = await fetch(`/api/trade?${q}`);
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(body.detail || `Couldn't load ${symbol}`);

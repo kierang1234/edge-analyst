@@ -498,3 +498,9 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .edge-bars .eb i { width: 100%; display: block; border-radius: 2px 2px 0 0; background: var(--bull); }
 .edge-bars .eb i.down { background: var(--bear); }
 .edge-bars .eb small { font-size: 9px; color: var(--muted); writing-mode: vertical-rl; transform: rotate(180deg); margin-top: 2px; }
+
+/* Risk settings and lockout */
+.lock-banner { border-left: 4px solid var(--bear); background: var(--bear-bg); margin: 8px 0; }
+.risk-form { display: grid; gap: 8px; min-width: min(420px, 90vw); }
+.risk-form label { display: grid; gap: 2px; font-size: .9rem; }
+.risk-actions { display: flex; gap: 8px; justify-content: flex-end; }

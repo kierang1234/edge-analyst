@@ -36,7 +36,10 @@ function renderDecision(sel, c) {
     (t[0] ? lvl("Target 1", dnum(t[0].price, ref), `${t[0].R}R after costs · ${esc(t[0].reason)} · ${esc(t[0].action || "")}`) : "") +
     (t[1] ? lvl("Target 2", dnum(t[1].price, ref), `${t[1].R}R · ${esc(t[1].reason)}`) : "") + `</div>` : "";
   const ps = c.position_size || {};
-  const size = ps.units ? `<b class="mono">${ps.units}</b> units (risking ${ps.risk_pct}%${ps.risk_eur ? `, €${ps.risk_eur}` : ""}). ${esc(ps.note || "")}` : esc(ps.note || "");
+  const money = Object.entries(ps).find(([k]) => k.startsWith("risk_") && k !== "risk_pct");
+  const size = ps.units ? `<b class="mono">${ps.units}</b> units (risking ${ps.risk_pct}%${money ? `, ${money[1]} ${esc(money[0].slice(5).toUpperCase())}` : ""}). ${esc(ps.note || "")}` +
+    (ps.margin_estimate ? ` Margin about ${ps.margin_estimate} at ${ps.leverage}:1.` : "") + (ps.margin_warning ? ` <b class="age-bad">${esc(ps.margin_warning)}</b>` : "") : esc(ps.note || "");
+  const rk = c.risk || {};
   const rr = c.risk_reward_t1 !== undefined ? `<span>R:R to target 1 after costs <b class="mono">${c.risk_reward_t1}</b>${c.cost_confirmed === false ? " (costs are estimates)" : ""}</span>` : "";
   const reasons = [...(c.avoid_reasons || []).map((x) => `<li class="age-bad">AVOID: ${esc(x)}</li>`), ...(c.wait_reasons || []).map((x) => `<li>${esc(x)}</li>`)].join("");
   const list = (xs, cls, mark) => (xs || []).slice(0, 8).map((x) => `<li class="${cls}"><span aria-hidden="true">${mark}</span> ${esc(x)}</li>`).join("");
@@ -48,6 +51,7 @@ function renderDecision(sel, c) {
         <div class="small muted">${esc(c.ticker)} · ${c.mode === "invest" ? "Invest (weekly trend, daily timing)" : "Trade (daily bias, 1h structure, 15m trigger)"} · engine v${esc(c.engine_version ?? "?")}</div></div>
       <span class="small ${c.data?.stale ? "age-bad" : c.data?.delayed ? "age-warn" : "age-ok"}">${esc(c.data?.badge || "")}</span>
     </div>
+    ${rk.lockout ? `<div class="lock-banner small"><b>Locked for today:</b> ${esc(rk.reasons[0])}</div>` : ""}
     <p class="dc-plain">${esc(c.plain_english || "")}</p>
     ${reasons ? `<div class="sub-h">Why not a trade${c.action === "AVOID" ? "" : " yet"}</div><ul class="bullets small">${reasons}</ul>` : ""}
     ${levels}
@@ -83,6 +87,8 @@ document.addEventListener("submit", async (e) => {
     if (!r.ok) throw new Error(b.detail || "Couldn't check the position");
     const p = b.position;
     out.innerHTML = `<b class="dc-action ${ACTION_TONE[p.action] || "neutral"}">${esc(p.action)}</b> Open P&amp;L <b class="mono">${p.open_R >= 0 ? "+" : ""}${p.open_R}R</b>` +
-      (p.new_stop ? ` · move your stop to <b class="mono">${p.new_stop}</b>` : "") + `<div>${esc(p.why || "")}</div>`;
+      (p.new_stop ? ` · move your stop to <b class="mono">${p.new_stop}</b>` : "") + `<div>${esc(p.why || "")}</div>` +
+      `<div class="dc-pos" style="margin-top:6px"><button type="button" class="btn small-btn" data-record="open" data-sym="${esc(f.dataset.sym)}" data-side="${esc(d.side)}">I took this trade</button>` +
+      `<input name="closed_r" inputmode="decimal" placeholder="Closed at ... R" aria-label="Closed result in R"><button type="button" class="btn small-btn ghost" data-record="close" data-sym="${esc(f.dataset.sym)}" data-side="${esc(d.side)}">Record close</button></div>`;
   } catch (err) { out.textContent = err.message; }
 });

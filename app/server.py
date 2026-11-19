@@ -190,7 +190,8 @@ def analyze(ticker: str, as_of: Optional[str] = None):
 
 @app.get("/api/trade")
 def trade(symbol: str, price: Optional[float] = None, offset: Optional[float] = None, session_id: Optional[str] = None,
-          account: Optional[float] = None, risk_pct: Optional[float] = None, currency: str = "EUR", as_of: Optional[str] = None):
+          account: Optional[float] = None, risk_pct: Optional[float] = None, currency: str = "EUR", as_of: Optional[str] = None,
+          risk: Optional[str] = None):
     """price: the user's live broker price (sets the offset). offset: keep an earlier alignment on refresh.
     session_id: refresh inside an existing chat session instead of starting a new one. as_of: replay (Decision Card only)."""
     if as_of:
@@ -201,9 +202,8 @@ def trade(symbol: str, price: Optional[float] = None, offset: Optional[float] = 
         raise HTTPException(400, str(e))
     except Exception as e:
         raise HTTPException(502, f"Data source error for {symbol}: {e}")
-    if account and pack.get("decision"):  # size the card for this viewer (the cached pack stays unsized)
-        from quantscreen.engine.decision import size_card
-        pack = {**pack, "decision": jsonable(size_card(pack["decision"], {"account": account, "risk_pct": risk_pct, "currency": currency}))}
+    if pack.get("decision") and (risk or account):  # this viewer's size and risk limits (the cached pack stays as it was)
+        pack = {**pack, "decision": jsonable(_risked(pack["decision"], risk, account, risk_pct, currency, pack.get("kind")))}
     off = pack.get("broker_offset") or None
     if session_id and update_session(session_id, pack["symbol"], off):
         return {"session_id": session_id, "pack": pack}
@@ -662,19 +662,33 @@ def orderflow(symbol: str, mode: str = "invest", range: str = "today", price: Op
         raise HTTPException(502, f"Order flow unavailable for {symbol}: {e}")
 
 
+def _risked(card: dict, risk: Optional[str], account, risk_pct, currency, kind) -> dict:
+    """Phase 5: size the card and enforce your limits. risk = JSON {settings: {...}, state: {day_r, day_trades, open}}."""
+    from quantscreen.engine.risk import apply_risk
+    try:
+        r = json.loads(risk) if risk else {}
+    except ValueError:
+        raise HTTPException(400, "risk must be JSON")
+    st = {**({"account": account, "risk_pct": risk_pct, "currency": currency} if account else {}), **(r.get("settings") or {})}
+    k = "index" if kind == "index" else "commodity" if kind == "commodity" else "fx" if kind == "fx" else "crypto" if kind == "crypto" else "stock"
+    return apply_risk(card, st, r.get("state"), k)
+
+
 @app.get("/api/decision")
 def decision(symbol: str, mode: str = "trade", as_of: Optional[str] = None, account: Optional[float] = None,
-             risk_pct: Optional[float] = None, currency: str = "EUR"):
+             risk_pct: Optional[float] = None, currency: str = "EUR", risk: Optional[str] = None):
     """The engine's Decision Card. as_of (UTC, e.g. 2026-11-18T15:00Z) replays what it would have said then."""
     from quantscreen.engine import analyze
-    from quantscreen.engine.decision import size_card
     try:
         card = analyze(symbol, "invest" if mode == "invest" else "trade", as_of)
     except ValueError as e:
         raise HTTPException(400, str(e))
     except Exception as e:
         raise HTTPException(502, f"Decision unavailable for {symbol}: {e}")
-    return jsonable(size_card(card, {"account": account, "risk_pct": risk_pct, "currency": currency}) if account else card)
+    if risk or account:
+        from quantscreen.instruments import resolve
+        card = _risked(card, risk, account, risk_pct, currency, resolve(symbol)["kind"])
+    return jsonable(card)
 
 
 @app.post("/api/position")

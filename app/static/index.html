@@ -27,6 +27,7 @@
     <button type="button" role="tab" data-mode="invest" class="on" aria-selected="true">Invest</button>
     <button type="button" role="tab" data-mode="trade" aria-selected="false">Trade</button>
   </div>
+  <button type="button" id="riskBtn" class="ai-status" title="Account size, risk per trade and daily limits">Risk</button>
   <button type="button" id="aiStatus" class="ai-status" title="AI settings" aria-haspopup="dialog">AI</button>
 </header>
 
@@ -61,6 +62,7 @@
     </label>
   </section>
 
+  <div id="lockBanner" class="card lock-banner" role="alert" hidden></div>
   <section id="dash" class="dash" hidden>
     <div class="card decision-card" id="qDecision" hidden></div>
     <div class="quote card">
@@ -489,6 +491,24 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" hidden></div>
+<dialog id="riskDialog" class="dialog">
+  <form method="dialog" id="riskForm" class="risk-form">
+    <h2>Risk settings</h2>
+    <p class="small muted">Kept on this device. Every Decision Card is sized from your stop and these limits, and the server enforces them.</p>
+    <label>Account size <input name="account" inputmode="decimal" placeholder="e.g. 5000"></label>
+    <label>Currency <select name="currency"><option>EUR</option><option>GBP</option><option>USD</option></select></label>
+    <label>Risk per trade, % (max 1) <input name="risk_pct" inputmode="decimal"></label>
+    <label>Max daily loss, R <input name="max_daily_loss_r" inputmode="decimal"></label>
+    <label>Max trades a day <input name="max_trades" inputmode="numeric"></label>
+    <label>Max open positions <input name="max_open" inputmode="numeric"></label>
+    <label>Max same-direction Nasdaq-tech positions <input name="max_correlated" inputmode="numeric"></label>
+    <label>CFD leverage (blank = Trading 212's: indices 20, commodities 10, shares 5) <input name="leverage" inputmode="numeric"></label>
+    <p class="small" id="riskMc"></p>
+    <div class="small" id="riskLedger"></div>
+    <p class="small muted">Record trades from "I'm already in this trade" on a Decision Card; the ledger resets each day.</p>
+    <div class="risk-actions"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="save">Save</button></div>
+  </form>
+</dialog>
 <script src="/static/insights.js"></script>
 <script src="/static/trade.js"></script>
 <script src="/static/ocr.js"></script>
@@ -502,6 +522,7 @@
 <script src="/static/live.js"></script>
 <script src="/static/aiproviders.js"></script>
 <script src="/static/decision.js"></script>
+<script src="/static/risk.js"></script>
 <script src="/static/edge.js"></script>
 <script src="/static/report.js"></script>
 <script src="/static/app.js"></script>
