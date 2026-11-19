@@ -9,10 +9,17 @@ const REPORT_LIBS = [
 ];
 let reportLibs = null;
 
+// Subresource Integrity: the browser refuses a file whose contents don't match these hashes
+const SRI = {
+  "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js": "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk",
+  "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js": "sha384-fCAW/rDWORTbQXSiB7mOg0QtQ5c+r0f544y6XoKjuVva0nMBlCpNUjiFeG5iMdS3",
+};
+
 function loadScript(src) {
   return new Promise((ok, fail) => {
     const s = document.createElement("script");
     s.src = src;
+    if (SRI[src]) { s.integrity = SRI[src]; s.crossOrigin = "anonymous"; }
     s.onload = ok;
     s.onerror = () => fail(new Error("Couldn't load the PDF maker. Check your connection and try again."));
     document.head.appendChild(s);
@@ -116,7 +123,9 @@ async function downloadReport() {
     y += h + 10;
   }
 
-  const cards = [...dash.querySelectorAll(":scope > .card, :scope > .grid2 > .card")].filter((c) => !c.hidden && c.offsetParent !== null && !c.classList.contains("quote"));
+  // top-level cards and the ones inside the collapsed Details section (open or not), but not the section itself
+  const cards = [...dash.querySelectorAll(":scope > .card, :scope > .grid2 > .card, :scope > details > .card, :scope > details > .grid2 > .card")]
+    .filter((c) => !c.hidden && !c.classList.contains("quote") && !c.classList.contains("more-details"));
   for (const card of cards) {
     const { title, text } = cardText(card);
     const tables = [...card.querySelectorAll("table")].filter((t) => t.rows.length);

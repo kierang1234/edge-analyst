@@ -102,6 +102,21 @@ def sw():
     return FileResponse(STATIC / "sw.js", media_type="application/javascript")
 
 
+# Content-Security-Policy (Phase 9): your AI key lives in this browser's storage, so only these sources may run code or
+# receive data. Libraries are self-hosted (with SRI); the PDF maker and screenshot reader load on demand from cdnjs /
+# jsDelivr with SRI; TradingView's widget script can't be pinned (it has no versioned URL), so only its host is allowed.
+CSP = "; ".join([
+    "default-src 'self'",
+    "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://s3.tradingview.com 'wasm-unsafe-eval' blob:",
+    "worker-src 'self' blob: https://cdn.jsdelivr.net",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self' data: https://generativelanguage.googleapis.com http://localhost:11434 http://127.0.0.1:11434 "
+    "https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://tessdata.projectnaptha.com",
+    "frame-src https://*.tradingview.com https://www.tradingview-widget.com",
+    "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'",
+])
 _LATENCY: list = []  # (path, ms, status) of recent API calls: /api/latency
 
 
@@ -110,6 +125,9 @@ async def _timing(request: Request, call_next):
     import time as _t
     t0 = _t.perf_counter()
     resp = await call_next(request)
+    resp.headers.setdefault("Content-Security-Policy", CSP)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     if request.url.path.startswith("/api/"):
         _LATENCY.append((request.url.path, round((_t.perf_counter() - t0) * 1000), resp.status_code, int(_t.time())))
         del _LATENCY[:-500]

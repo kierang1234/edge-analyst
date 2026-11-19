@@ -18,6 +18,8 @@ function loadTesseract() {
   tesseractLoading = tesseractLoading || new Promise((res, rej) => {
     const s = document.createElement("script");
     s.src = TESSERACT_SRC;
+    s.integrity = "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";  // Subresource Integrity
+    s.crossOrigin = "anonymous";
     s.onload = res;
     s.onerror = () => { tesseractLoading = null; rej(new Error("Couldn't load the screenshot reader. Check your connection.")); };
     document.head.appendChild(s);

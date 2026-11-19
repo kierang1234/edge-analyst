@@ -230,10 +230,10 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
     wait, avoid = [], []
     ts = time_stop(snap, p)
     card["time_stop"] = ts["text"]
-    if snap["data"].get("stale"):
-        wait.append(f"data stale ({snap['data'].get('badge')})")
     if snap["live"] and not snap.get("market_open", True):
-        wait.append("market closed")
+        wait.append(f"market closed ({snap['data'].get('badge')})")
+    elif snap["data"].get("stale"):
+        wait.append(f"data stale ({snap['data'].get('badge')})")
     for tf in ("15m", "1h"):
         if regs[tf]["regime"] == "high-volatility chop":
             wait.append(f"{tf} regime is high-volatility chop")

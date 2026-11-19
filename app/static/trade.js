@@ -221,13 +221,17 @@ function drawTradeChart() {
   const p = state.tpack;
   const data = p?.series?.[state.ttf] || [];
   const pl = p.plan;
+  // the engine's levels (the call) when the card has them; the older plan's otherwise
+  const dc = p.decision || {};
+  const lv = dc.entry ? { entry: dc.entry.price, stop: dc.stop?.price, tp1: dc.targets?.[0]?.price, tp2: dc.targets?.[1]?.price, tag: dc.paper_only ? " (paper)" : "" }
+    : { entry: pl.entry, stop: pl.stop, tp1: pl.tp1, tp2: pl.tp2, tag: " (old plan)" };
   const lines = [
     { price: p.vwap, color: cssVar("--e50"), title: "VWAP", style: 0 },
-    { price: pl.style === "breakout" ? pl.entry : pl.entry, color: cssVar("--accent"), title: "Entry", style: 2 },
-    { price: pl.stop, color: cssVar("--bear"), title: "Stop", style: 2 },
-    { price: pl.tp1, color: cssVar("--bull"), title: "TP1", style: 2 },
-    { price: pl.tp2, color: cssVar("--bull"), title: "TP2", style: 2 },
-  ];
+    { price: lv.entry, color: cssVar("--accent"), title: `Entry${lv.tag}`, style: 2 },
+    { price: lv.stop, color: cssVar("--bear"), title: "Stop", style: 2 },
+    { price: lv.tp1, color: cssVar("--bull"), title: "T1", style: 2 },
+    { price: lv.tp2, color: cssVar("--bull"), title: "T2", style: 2 },
+  ].filter((x) => isNum(x.price));
   state.tchart = candleChart(el, data, { intraday: state.ttf !== "1D", lines, ema50: false, visible: 160, smc: true });
   renderSmcContext("#tSmcCtx", state.tchart?._zones, p.price);
 }

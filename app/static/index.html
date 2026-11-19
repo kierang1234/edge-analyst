@@ -14,9 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="/static/styles.css">
-<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="/static/vendor/lightweight-charts-4.1.3.js" integrity="sha384-JZigAjwiaZtkUbA44CWkPaT3iBb/mU5pO6QOANp+OqHd4q+1+7MG1kzp2OOP9ZfP"></script>
+<script src="/static/vendor/marked-12.0.2.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi"></script>
+<script src="/static/vendor/purify-3.1.6.min.js" integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a"></script>
 </head>
 <body>
 <header class="topbar">
@@ -79,6 +79,24 @@
       <div class="handoff" data-handoff></div>
     </div>
 
+    <div class="card chart-card">
+      <div class="card-h">
+        <h2>Chart</h2>
+        <div class="tabs" id="tfTabs" role="tablist">
+          <button data-tf="1H" role="tab">1H</button><button data-tf="1D" role="tab" class="on">1D</button>
+          <button data-tf="1W" role="tab">1W</button><button data-tf="1M" role="tab">1M</button>
+        </div>
+      </div>
+      <div id="chart" class="chart"></div>
+      <div class="legend"><span class="l8">8 EMA</span><span class="l21">21 EMA</span><span class="l50">50 EMA</span></div>
+      <div class="smc-toggles small" data-smc-toggles></div>
+      <div class="sub-h">Smart money on this chart</div>
+      <ul class="of-reads" id="smcCtx"></ul>
+    </div>
+
+
+    <details class="card more-details" id="dashMore">
+      <summary><b>Details: bias by timeframe, fundamentals, big money, order flow, levels</b></summary>
     <div class="card"><div class="card-h"><h2>Upcoming event risk</h2><span class="small muted">next 14 days</span></div><div id="qEvents"></div></div>
 
     <div class="card"><div class="card-h"><h2>Market context</h2><span class="small muted" id="qClock"></span></div><div id="qContext"></div></div>
@@ -102,21 +120,6 @@
       <div class="card-h"><h2>Market bias</h2><span class="pill metric" id="biasOverall" data-m="bias" tabindex="0"></span></div>
       <p class="muted" id="biasAlign"></p>
       <div class="bias-grid" id="biasGrid"></div>
-    </div>
-
-    <div class="card chart-card">
-      <div class="card-h">
-        <h2>Chart</h2>
-        <div class="tabs" id="tfTabs" role="tablist">
-          <button data-tf="1H" role="tab">1H</button><button data-tf="1D" role="tab" class="on">1D</button>
-          <button data-tf="1W" role="tab">1W</button><button data-tf="1M" role="tab">1M</button>
-        </div>
-      </div>
-      <div id="chart" class="chart"></div>
-      <div class="legend"><span class="l8">8 EMA</span><span class="l21">21 EMA</span><span class="l50">50 EMA</span></div>
-      <div class="smc-toggles small" data-smc-toggles></div>
-      <div class="sub-h">Smart money on this chart</div>
-      <ul class="of-reads" id="smcCtx"></ul>
     </div>
 
     <div class="card of-card" data-of="invest">
@@ -157,6 +160,7 @@
       <div class="kv" id="fundKv"></div>
       <ul class="flags" id="flags"></ul>
     </div>
+    </details>
   </section>
 
   <section id="tdash" class="dash" hidden>
@@ -185,6 +189,24 @@
     </div>
 
 
+    <div class="card chart-card">
+      <div class="card-h">
+        <h2>Chart</h2>
+        <div class="tabs" id="ttfTabs" role="tablist">
+          <button data-tf="5m">5m</button><button data-tf="15m" class="on">15m</button><button data-tf="1H">1H</button>
+          <button data-tf="4H">4H</button><button data-tf="1D">1D</button><button data-tf="TV" title="Live TradingView chart">TradingView</button>
+        </div>
+      </div>
+      <div id="tchart" class="chart"></div>
+      <div class="legend" id="tLegend"><span class="l8">8 EMA</span><span class="l21">21 EMA</span><span class="lvw">VWAP</span><span class="lplan">Entry / stop / targets</span></div>
+      <div class="smc-toggles small" data-smc-toggles></div>
+      <div class="sub-h">Smart money on this chart</div>
+      <ul class="of-reads" id="tSmcCtx"></ul>
+    </div>
+
+
+    <details class="card more-details" id="tdashMore">
+      <summary><b>Details: indicators, levels, order flow, and the older untested plan</b></summary>
     <div class="card"><div class="card-h"><h2>Upcoming event risk</h2><span class="small muted">next 14 days</span></div><div id="tEvents"></div></div>
 
     <div class="card"><div class="card-h"><h2>Market context</h2><span class="small muted" id="tClock"></span></div><div id="tContext"></div></div>
@@ -204,7 +226,7 @@
       <span class="key-hint">Hover, or press and hold on a phone, any number to see what it means.</span></p>
 
     <div class="card plan-card">
-      <div class="card-h"><h2>Trade plan</h2><span class="dir metric" id="tDir" data-m="tdir" tabindex="0"></span></div>
+      <div class="card-h"><h2>Older indicator plan (untested; the Decision Card is the call)</h2><span class="dir metric" id="tDir" data-m="tdir" tabindex="0"></span></div>
       <p class="why" id="tWhy"></p>
       <div class="plan-grid" id="tPlan"></div>
       <div class="alt" id="tAlt"></div>
@@ -226,21 +248,6 @@
       <div class="bias-grid" id="tBiasGrid"></div>
     </div>
 
-    <div class="card chart-card">
-      <div class="card-h">
-        <h2>Chart</h2>
-        <div class="tabs" id="ttfTabs" role="tablist">
-          <button data-tf="5m">5m</button><button data-tf="15m" class="on">15m</button><button data-tf="1H">1H</button>
-          <button data-tf="4H">4H</button><button data-tf="1D">1D</button><button data-tf="TV" title="Live TradingView chart">TradingView</button>
-        </div>
-      </div>
-      <div id="tchart" class="chart"></div>
-      <div class="legend" id="tLegend"><span class="l8">8 EMA</span><span class="l21">21 EMA</span><span class="lvw">VWAP</span><span class="lplan">Entry / stop / targets</span></div>
-      <div class="smc-toggles small" data-smc-toggles></div>
-      <div class="sub-h">Smart money on this chart</div>
-      <ul class="of-reads" id="tSmcCtx"></ul>
-    </div>
-
     <div class="card of-card" data-of="trade">
       <div class="card-h">
         <h2>Order flow</h2>
@@ -260,6 +267,7 @@
         <ul class="bullets small" id="tNotes"></ul>
       </div>
     </div>
+    </details>
   </section>
 
   <section id="scanView" class="dash" hidden>
