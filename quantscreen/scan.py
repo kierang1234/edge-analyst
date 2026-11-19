@@ -81,7 +81,8 @@ def _rnd(x: float, ref: float) -> float:
 
 # ---------------------------------------------------------------- shared plan maths
 def _frame(series: list) -> pd.DataFrame:
-    df = pd.DataFrame(series)
+    """Closed bars only: bars flagged 'forming' are for charts, never for a call."""
+    df = pd.DataFrame([b for b in series if not b.get("forming")])
     return df.rename(columns={"o": "Open", "h": "High", "l": "Low", "c": "Close", "v": "Volume"})
 
 
@@ -353,7 +354,10 @@ def trade_card(p: dict, horizon: str) -> dict:
     s += max(-20, min(20, edge * 100))
     # The tested rule is the whole filter (break + 21-EMA slope + weekly trend): extra untested
     # conditions would make the record above describe a different plan
-    ready = st in ("now", "pending") and wk > -2 and has_edge
+    stale = bool((p.get("data") or {}).get("stale")) and cfg["intraday"]
+    if stale:
+        cons.insert(0, f"{p['data']['badge']}: no intraday call on stale data")
+    ready = st in ("now", "pending") and wk > -2 and has_edge and not stale
     direction = ("LONG" if sgn > 0 else "SHORT") if ready else "WAIT" if has_edge else "NO EDGE"
     verdict = {"LONG": "LONG", "SHORT": "SHORT", "WAIT": f"WAIT · {side}", "NO EDGE": f"NO EDGE · {side}"}[direction]
     if ready and st == "pending":

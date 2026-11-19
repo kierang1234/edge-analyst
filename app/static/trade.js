@@ -94,9 +94,13 @@ function renderTrade(p, { keepChart = false } = {}) {
   $("#tPrice").textContent = fmtPx(p.price);
   const age = p.data_age_min;
   const a = $("#tAge");
-  a.textContent = p.broker_offset ? `Aligned to your Trading 212 price (offset ${p.broker_offset > 0 ? "+" : ""}${fmtPx(p.broker_offset)})`
-    : `Feed ${p.price_source}, ${age < 1 ? "live" : `${Math.round(age)} min old`}`;
-  a.className = `small ${p.broker_offset ? "age-ok" : age <= 5 ? "age-ok" : age <= 20 ? "age-warn" : "age-bad"}`;
+  const dq = p.data || {};
+  a.textContent = (dq.badge ? `${dq.badge} · ${p.price_source}` : `Feed ${p.price_source}, ${age < 1 ? "live" : `${Math.round(age)} min old`}`) +
+    (p.broker_offset ? ` · aligned to your Trading 212 price (offset ${p.broker_offset > 0 ? "+" : ""}${fmtPx(p.broker_offset)})` : "") +
+    (p.closed_through_utc ? ` · signals use bars closed by ${new Date(p.closed_through_utc).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "");
+  a.className = `small ${dq.status ? freshClass(dq) : age <= 5 ? "age-ok" : age <= 20 ? "age-warn" : "age-bad"}`;
+  renderClock("#tClock", p.clock);
+  renderContext("#tContext", p);
   $("#brokerClear").hidden = !p.broker_offset;
 
   // plan

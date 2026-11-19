@@ -46,3 +46,53 @@ def minutes_since_open(index: pd.DatetimeIndex) -> np.ndarray:
 
 def et_dates(index: pd.DatetimeIndex) -> np.ndarray:
     return np.asarray(index.tz_convert(ET).date)
+
+
+# ---- the clock the dashboards show (Phase 1): stored in UTC, shown in Dublin time, phases in New York time
+DUBLIN = "Europe/Dublin"
+PHASES = [  # (start minute ET, label)
+    (4 * 60, "pre-market"), (OPEN_MIN, "opening 15 minutes"), (OPEN_MIN + 15, "morning"), (11 * 60 + 30, "lunch"),
+    (13 * 60 + 30, "afternoon"), (15 * 60, "power hour"), (CLOSE_MIN, "after hours"), (20 * 60, "closed"),
+]
+
+
+def us_phase(now: pd.Timestamp) -> str:
+    """Where the US stock session is right now: pre-market, opening 15 minutes, morning, lunch, afternoon,
+    power hour, after hours, or closed (weekends; NYSE holidays are not modelled)."""
+    et = now.tz_convert(ET)
+    if et.dayofweek >= 5:
+        return "closed"
+    m = et.hour * 60 + et.minute
+    close = EARLY_CLOSE_MIN if bool(early_close([et.date()])[0]) else CLOSE_MIN
+    if m < 4 * 60 or m >= 20 * 60:
+        return "closed"
+    if close == EARLY_CLOSE_MIN and OPEN_MIN <= m < 20 * 60 and m >= close:
+        return "after hours"
+    label = "closed"
+    for start, name in PHASES:
+        if m >= start:
+            label = name
+    return label
+
+
+def market_open(now: pd.Timestamp, session: str, kind: str = "") -> bool:
+    """Is this market trading now? 'us' stocks: the regular session (Yahoo stock bars are regular hours only).
+    Futures, FX and CFDs on them: Sunday 18:00 to Friday 17:00 ET, except the daily 17:00-18:00 ET break.
+    Crypto: always. 'local' (non-US cash markets): weekdays only (their hours vary)."""
+    et = now.tz_convert(ET)
+    if session == "crypto":
+        return True
+    if session == "us" and kind not in ("index", "commodity"):
+        return us_phase(now) in ("opening 15 minutes", "morning", "lunch", "afternoon", "power hour")
+    if session in ("us", "fx", "us_fut"):
+        d, m = et.dayofweek, et.hour * 60 + et.minute
+        if d == 5 or (d == 4 and m >= 17 * 60) or (d == 6 and m < 18 * 60):
+            return False
+        return not (17 * 60 <= m < 18 * 60)
+    return et.dayofweek < 5
+
+
+def clock(now: pd.Timestamp | None = None) -> dict:
+    now = now if now is not None else pd.Timestamp.now(tz="UTC")
+    return {"utc": now.tz_convert("UTC").isoformat(timespec="minutes"), "dublin": now.tz_convert(DUBLIN).strftime("%a %d %b %H:%M"),
+            "new_york": now.tz_convert(ET).strftime("%a %H:%M ET"), "us_phase": us_phase(now)}

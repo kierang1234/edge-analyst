@@ -178,8 +178,11 @@ function liveStatusTrade(p, d) {
     if (x.level === (buy ? "bad" : "good") && /Price is (at|filling)/.test(x.text)) conf -= 8;
     why.push(x);
   }
+  if ((call === "BUY NOW" || call === "SELL NOW") && p.data?.stale) {
+    call = "WAIT"; tone = "ok"; head = `${p.data.badge}: no new entries on stale data. ${head}`;
+  }
   if (call === "BUY NOW" || call === "SELL NOW") live.entered = key;
-  if (isNum(p.odds?.p_profit) && p.odds.n >= 30) why.push({ level: p.odds.exp_r > 0 ? "good" : "bad", text: `History of this plan here: ${Math.round(p.odds.p_profit)}% profitable, ${p.odds.p_tp1}% reached TP1, average ${p.odds.exp_r > 0 ? "+" : ""}${p.odds.exp_r}R (${p.odds.n} past setups)` });
+  if (isNum(p.odds?.p_profit) && p.odds.n >= 30) why.push({ level: p.odds.exp_r > 0 ? "good" : "bad", text: `History of this plan here (in-sample, overlapping, before costs: untested): ${Math.round(p.odds.p_profit)}% profitable, ${p.odds.p_tp1}% reached TP1, average ${p.odds.exp_r > 0 ? "+" : ""}${p.odds.exp_r}R (${p.odds.n} past setups)` });
   return { call, tone, head, why, conf: Math.max(0, Math.min(100, Math.round(conf))) };
 }
 
@@ -228,7 +231,7 @@ function liveStatusInvest(p, d) {
     why.push({ level: r >= 2 ? "good" : r >= 1 ? "ok" : "bad", text: `Volume so far is ${num(r, 1)}x normal for this time of day (vs the last 20 sessions)${r >= 2 ? " (institutional surge)" : r < 1 ? " (light)" : ""}` });
   }
   for (const x of smcContext(state.chart?._zones, px).slice(0, 3)) why.push(x);
-  if (isNum(p.odds?.p_profit) && p.odds.n >= 30) why.push({ level: p.odds.exp_r > 0 ? "good" : "bad", text: `History of these levels: ${Math.round(p.odds.p_profit)}% profitable over 8 weeks, ${p.odds.p_tp1}% reached T1, average ${p.odds.exp_r > 0 ? "+" : ""}${p.odds.exp_r}R (${p.odds.n} past setups)` });
+  if (isNum(p.odds?.p_profit) && p.odds.n >= 30) why.push({ level: p.odds.exp_r > 0 ? "good" : "bad", text: `History of these levels (in-sample, before costs: untested): ${Math.round(p.odds.p_profit)}% profitable over 8 weeks, ${p.odds.p_tp1}% reached T1, average ${p.odds.exp_r > 0 ? "+" : ""}${p.odds.exp_r}R (${p.odds.n} past setups)` });
   return { call, tone, head, why, conf: Math.max(0, Math.min(100, Math.round(conf))) };
 }
 

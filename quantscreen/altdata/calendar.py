@@ -172,3 +172,35 @@ def event_risk(symbol: str | None, start, end, store: AltStore | None = None) ->
     """Scheduled events between start and end (UTC) for a symbol, from data/altdata.db."""
     ev = (store or AltStore()).load("events")
     return filter_events(ev.to_dict("records"), symbol, start, end) if len(ev) else []
+
+
+def event_window(symbol: str | None, start, end, now=None, soon_min: int = 30) -> dict:
+    """Phase 1: scheduled events that fall inside a trade's window (start-end, UTC), from the local database or the
+    committed snapshot (the website), plus Forex Factory high-impact events for the market's currencies. 'soon' lists
+    the ones within soon_min minutes of now. The engine (Phase 2) decides what to do with them; this only finds them."""
+    from .snapshot import load_for_site
+    now = pd.Timestamp(now) if now is not None else pd.Timestamp.now(tz="UTC")
+    now = now.tz_localize("UTC") if now.tz is None else now
+    d = load_for_site() or {}
+    rows = filter_events(d.get("events", []), symbol, start, end)
+    for r in rows:
+        r["impact"] = "High"
+    try:
+        from . import forexfactory as ff
+        feed = ff.fetch()
+        if feed:
+            s, e = pd.Timestamp(start), pd.Timestamp(end)
+            s, e = (s.tz_localize("UTC") if s.tz is None else s), (e.tz_localize("UTC") if e.tz is None else e)
+            for when, cur, impact, title, *_ in ff.events_for(symbol or "US100", s.to_pydatetime(), e.to_pydatetime(), feed, impacts=("High",)):
+                ts = pd.Timestamp(when)
+                if not any(abs((pd.Timestamp(r["when_utc"]) - ts).total_seconds()) < 3600 and title.split()[0].lower() in r["event"].lower() for r in rows):
+                    rows.append({"when_utc": ts.isoformat(), "when_et": ts.tz_convert(ET).strftime("%a %d %b %H:%M ET"), "kind": "economic",
+                                 "event": f"{title} ({cur})", "symbol": "", "source": "Forex Factory", "impact": impact})
+    except Exception:
+        pass
+    rows.sort(key=lambda r: r["when_utc"])
+    soon = [r for r in rows if now <= pd.Timestamp(r["when_utc"]) <= now + pd.Timedelta(minutes=soon_min)]
+    gen = d.get("generated_at")
+    age = (now - pd.Timestamp(gen)).total_seconds() / 86400 if gen else None
+    return {"events": rows, "in_window": bool(rows), "soon": soon, "soon_min": soon_min, "source": d.get("source") or "none",
+            "as_of": gen, "stale": age is None or age > 7}

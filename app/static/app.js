@@ -382,6 +382,9 @@ async function showDashboardFor(ticker) {
 
 // ---------- dashboard ----------
 function renderPack(p) {
+  if ($("#qFresh")) { $("#qFresh").textContent = p.data?.badge || ""; $("#qFresh").className = `small ${freshClass(p.data)}`; }
+  renderClock("#qClock", p.clock);
+  renderContext("#qContext", p);
   state.pack = p;
   Tip.hide();
   $("#tdash").hidden = true;
@@ -614,4 +617,29 @@ function renderSmcContext(sel, zones, price) {
   const items = isNum(price) ? smcContext(zones, price) : [];
   el.innerHTML = items.length ? items.map((x) => `<li><i class="dot-${x.level}" aria-hidden="true"></i>${esc(x.text)}</li>`).join("")
     : `<li class="muted">No active order blocks, gaps or liquidity pools near the price on this timeframe.</li>`;
+}
+
+
+// ---------- Phase 1: freshness badge, clock and market context (shared by both dashboards) ----------
+function freshClass(d) { return !d ? "age-bad" : d.status === "live" ? "age-ok" : d.status === "delayed" ? "age-warn" : "age-bad"; }
+
+function renderClock(sel, c) {
+  const el = $(sel);
+  if (el) el.textContent = c ? `${c.dublin} Dublin · ${c.new_york} · US ${c.us_phase}` : "";
+}
+
+function renderContext(sel, p) {
+  const el = $(sel);
+  if (!el) return;
+  const c = p.context || {};
+  const ew = p.events_window || {};
+  const lines = (c.summary || []).map((x) => `<li>${esc(x)}</li>`).join("");
+  const soon = (ew.soon || []).map((e) => `<li class="age-bad"><b>Within ${ew.soon_min} min:</b> ${esc(e.event)} (${esc(e.when_et)})</li>`).join("");
+  const inWin = (ew.events || []).length
+    ? `<div class="sub-h">Scheduled events inside this ${p.mode === "trade" ? "trade's window (until today's US close)" : "14-day window"}</div><ul class="bullets small">` +
+      ew.events.slice(0, 6).map((e) => `<li>${esc(e.when_et)} · ${esc(e.event)}${e.symbol ? ` (${esc(e.symbol)})` : ""} <span class="muted">${esc(e.source)}</span></li>`).join("") + "</ul>"
+    : `<p class="small muted">No scheduled events found inside this ${p.mode === "trade" ? "trade's window" : "window"}${ew.stale ? " (calendar data is out of date: check manually)" : ""}.</p>`;
+  el.innerHTML = (soon ? `<ul class="bullets small">${soon}</ul>` : "") +
+    (lines ? `<ul class="bullets small">${lines}</ul>` : `<p class="small muted">Market context unavailable right now.</p>`) + inWin +
+    `<p class="muted small">${esc(c.note || "")}</p>`;
 }

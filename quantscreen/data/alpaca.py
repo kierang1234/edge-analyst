@@ -2,8 +2,9 @@
 APCA_API_SECRET_KEY), which you add yourself. Keys are only sent to Alpaca's data host and
 are never printed, logged or put in error messages.
 
-Free (Basic) plan: IEX exchange feed only (a few % of US volume, so volume is far lower than the
-consolidated tape), 200 requests a minute, and the latest 15 minutes of history can't be queried.
+Free (Basic) plan: the IEX exchange feed in real time (a few % of US volume, so volume is far lower than the
+consolidated tape: use Yahoo's consolidated volume for RVOL and flow), 200 requests a minute; the consolidated SIP
+feed only with the latest 15 minutes withheld.
 How far back history goes isn't consistently documented: the quality report measures it.
 """
 from __future__ import annotations
@@ -57,7 +58,8 @@ class AlpacaBars(BarProvider):
         if tf == "1w":
             return weekly_from_daily(self.bars(symbol, "1d", start, end))
         now = pd.Timestamp.now(tz="UTC")
-        end = min(end or now, now - pd.Timedelta(minutes=16))  # free plan: no data from the last 15 min
+        # free plan: the consolidated SIP feed has no data from the last 15 minutes; the IEX feed is real time
+        end = min(end or now, now - pd.Timedelta(minutes=16)) if self.feed == "sip" else min(end or now, now)
         start = start or pd.Timestamp("2015-01-01", tz="UTC")
         params = {"timeframe": _TF[tf], "start": start.isoformat(), "end": end.isoformat(), "limit": 10000,
                   "adjustment": "all", "feed": self.feed, "sort": "asc"}
@@ -87,7 +89,7 @@ class AlpacaBars(BarProvider):
         return {
             "provider": "alpaca", "feed": f"Alpaca {self.feed.upper()} feed",
             "history": {"15m": "measured in the quality report", "1h": "measured", "1d": "measured", "1w": "from daily"},
-            "delay": "historical: latest 15 minutes not available on the free plan",
+            "delay": "IEX: real time; SIP: latest 15 minutes withheld on the free plan",
             "adjusted": "splits and dividends (adjustment=all)",
             "extended_hours": "IEX bars include extended hours where IEX traded",
             "fragility": "IEX is one exchange: volume and some prints differ from your broker's chart",

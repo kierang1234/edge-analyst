@@ -69,12 +69,15 @@
       <div class="q-px">
         <div class="mono big" id="qPrice"></div>
         <div class="mono" id="qChg"></div>
+        <div class="small" id="qFresh"></div>
         <button type="button" class="btn small-btn ghost report-btn" data-report title="Save this market's bias, levels and chart as a PDF to share">Download PDF</button>
       </div>
       <div class="handoff" data-handoff></div>
     </div>
 
     <div class="card"><div class="card-h"><h2>Upcoming event risk</h2><span class="small muted">next 14 days</span></div><div id="qEvents"></div></div>
+
+    <div class="card"><div class="card-h"><h2>Market context</h2><span class="small muted" id="qClock"></span></div><div id="qContext"></div></div>
 
 
     <div class="card live-card" data-live="invest">
@@ -178,6 +181,8 @@
 
 
     <div class="card"><div class="card-h"><h2>Upcoming event risk</h2><span class="small muted">next 14 days</span></div><div id="tEvents"></div></div>
+
+    <div class="card"><div class="card-h"><h2>Market context</h2><span class="small muted" id="tClock"></span></div><div id="tContext"></div></div>
 
     <div class="card live-card" data-live="trade">
       <div class="card-h"><h2>Live status</h2><span class="live-age small"></span></div>

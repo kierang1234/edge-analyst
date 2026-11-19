@@ -113,6 +113,7 @@ def build_pack(ticker: str, max_age_s: int = 300) -> dict:
         },
         "built_at": datetime.now().isoformat(timespec="seconds"),
     }
+    pack.update(invest_data(ticker, daily))
     try:
         pack["odds"] = invest_odds(ticker, pack["levels"])
     except Exception:
@@ -201,6 +202,46 @@ def plan_record() -> dict:
     return _RECORD["data"]
 
 
+def trade_window(now: pd.Timestamp | None = None) -> tuple:
+    """An intraday trade's window: now until today's US close (16:00 New York), or 8 hours when that has passed."""
+    now = now if now is not None else pd.Timestamp.now(tz="UTC")
+    close = now.tz_convert("America/New_York").normalize() + pd.Timedelta(hours=16)
+    end = close.tz_convert("UTC") if close > now else now + pd.Timedelta(hours=8)
+    return now, end
+
+
+def backdrop(symbol: str, is_stock: bool, window: tuple) -> dict:
+    """Market context and the scheduled events inside the trade's window (Phase 1). Never breaks a page."""
+    from quantscreen.altdata.calendar import event_window
+    from quantscreen.context import market_context
+    out = {}
+    try:
+        out["context"] = jsonable(market_context(symbol if is_stock else None))
+    except Exception as e:
+        out["context"] = {"error": f"unavailable ({type(e).__name__})", "summary": []}
+    try:
+        out["events_window"] = jsonable(event_window(symbol, *window))
+    except Exception as e:
+        out["events_window"] = {"error": f"unavailable ({type(e).__name__})", "events": [], "soon": []}
+    return out
+
+
+def invest_data(ticker: str, daily: pd.DataFrame) -> dict:
+    """Freshness, clock, context and the next 14 days' events for the Invest dashboard (daily decisions)."""
+    from quantscreen.data.fresh import closed_daily
+    from quantscreen.data.sessions import clock
+    now = pd.Timestamp.now(tz="UTC")
+    d = daily if daily.index.tz is not None else daily.tz_localize("America/New_York")
+    dc = closed_daily(d, now)
+    last = dc.index[-1] if len(dc) else None
+    age_days = (now - last.tz_convert("UTC")).days if last is not None else None
+    data = {"source": f"Yahoo daily ({ticker})", "status": "stale" if age_days is None or age_days > 5 else "live",
+            "stale": age_days is None or age_days > 5, "last_closed_session": str(last.date()) if last is not None else None,
+            "badge": f"Daily bars through {last:%a %d %b} (closed sessions)" if last is not None else "No daily data",
+            "fetched_utc": now.isoformat(timespec="seconds")}
+    return {"data": data, "clock": clock(now), **backdrop(ticker, True, (now, now + pd.Timedelta(days=14)))}
+
+
 def build_trade(query: str, broker_price: float | None = None, offset: float | None = None, max_age_s: int = 45) -> dict:
     key = ((query or "").strip().upper(), round(broker_price, 6) if broker_price else None, round(offset or 0, 6))
     hit = _TRADES.get(key)
@@ -212,6 +253,7 @@ def build_trade(query: str, broker_price: float | None = None, offset: float | N
     except Exception:
         pack["odds"] = {"n": 0}
     pack["record"] = plan_record().get(f"dash.{(pack.get('plan') or {}).get('style', 'plan')}")
+    pack.update(backdrop(pack["symbol"], pack.get("kind") == "stock", trade_window()))
     _TRADES[key] = (time.time(), pack)
     _trim(_TRADES)
     journal_log("dashboard", pack)

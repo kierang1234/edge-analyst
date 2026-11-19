@@ -133,6 +133,18 @@ upcoming event risk.
 - "Download PDF" on both dashboards (`app/static/report.js`): jsPDF + autotable from cdnjs, loaded on click, built in the browser from
   the open dashboard (chart picture, every card's text and tables, the latest AI reply) with a not-advice footer. No server code.
 
+## Upgrade phases (docs/AUDIT.md is the Phase 0 audit, 19 Nov 2026)
+- Phase 1 (data you can trust), 19 Nov 2026: `quantscreen/data/fresh.py` (closed candles: `closed_intraday`, `closed_daily`
+  (today's bar until 17:00 ET), `closed_period` (running week/month); `freshness()` = source, age, expected feed delay, status
+  live / delayed / stale / closed; stale = older than one trigger bar (15m) + 5 min, or market closed). `daytrade.trade_pack` and
+  `bias.multi_timeframe` score closed bars only; chart series flag the forming bar (`"forming": true`), `scan._frame` drops it.
+  Stale data turns LONG/SHORT into WAIT (dashboard, scan cards, live.js). `data/sessions.py`: `us_phase`, `market_open`, `clock`
+  (UTC stored, Dublin and New York shown). `quantscreen/context.py`: QQQ/SPY trend, VIX bucket, 10y and DXY direction, sector ETF
+  and relative strength, cached 5 min, descriptive only. `altdata/calendar.event_window`: events inside a trade's window plus
+  Forex Factory high-impact, `soon` = within 30 min. Packs carry `data`, `clock`, `context`, `events_window`.
+- Alpaca: IEX feed is real time on the free plan (only SIP withholds 15 min); IEX volume is a few % of the tape, so RVOL and flow
+  stay on Yahoo's consolidated volume. Alpaca covers US stocks/ETFs, not ^NDX, NQ or crude.
+
 ## Running it
 - Local: `.venv/bin/python -m app --port 8000`, then http://localhost:8000.
 - Deploy: pushing `main` redeploys https://edge-analyst.onrender.com (Render, `render.yaml`).

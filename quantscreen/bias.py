@@ -127,11 +127,15 @@ def multi_timeframe(symbol: str) -> dict:
     y = YahooProvider(symbol)
     daily = y.prices("max")
     daily.index = daily.index.tz_localize(None) if daily.index.tz is not None else daily.index
+    # closed candles only (Phase 1): not the forming hour, today's daily bar before the close, this week or this month
+    from .data.fresh import closed_daily, closed_intraday, closed_period
+    now = pd.Timestamp.now(tz="UTC")
+    daily = closed_daily(daily.tz_localize("America/New_York"), now).tz_localize(None)
     frames = {
-        "1H": y.prices("60d", "1h"),
+        "1H": closed_intraday(y.prices("60d", "1h"), "1h", now),
         "Daily": daily.iloc[-500:],
-        "Weekly": _resample(daily, "W-FRI").iloc[-300:],
-        "Monthly": _resample(daily, "ME").iloc[-240:],
+        "Weekly": closed_period(_resample(daily, "W-FRI"), now).iloc[-300:],
+        "Monthly": closed_period(_resample(daily, "ME"), now).iloc[-240:],
     }
     out = [score_frame(df, name) for name, df in frames.items()]
     valid = [f for f in out if "score" in f]
