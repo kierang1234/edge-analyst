@@ -143,6 +143,7 @@ const outcomeCell = (p) => p.outcome === "win" || p.outcome === "loss" || p.outc
   ? `<span class="${OUTCOME[p.outcome]}">${esc(p.outcome)}</span> ${jR(p.realised_r)}` : `<span class="muted">${esc(p.outcome || p.status)}</span>`;
 
 function renderMine() {
+  loadReview();
   const rows = journal.data.plans.filter((p) => p.mine);
   $("#journalMine").innerHTML = `<tr><th>Opened</th><th>Market</th><th>Setup</th><th>Plan</th><th>Result</th><th>Confluences</th><th></th></tr>` +
     (rows.map((p) => `<tr data-id="${p.id}" class="jrow"><td>${jTime(p.created_utc)}</td><td>${esc(p.market)}</td><td class="small">${esc(p.setup_id)}</td>
@@ -418,6 +419,7 @@ function closeDetail() {
 const tagList = (xs, cls) => xs.map((x) => `<span class="ctag ${cls}">${esc(x)}</span>`).join(" ");
 
 function renderDetail(d) {
+  journal.detail = d;
   const p = d.plan, c = d.context || {}, ch = d.chart || {}, an = c.analysis || null;
   const box = $("#journalDetail");
   journal.detailChart?.remove?.();
@@ -471,7 +473,8 @@ function renderDetail(d) {
       const r = await jfetch(`/api/journal/screenshot/${fig.dataset.sid}`);
       if (!r.ok) throw new Error();
       const url = URL.createObjectURL(await r.blob());
-      fig.querySelector(".jshot-img").outerHTML = `<img src="${url}" data-url="${url}" alt="Your trade screenshot" class="jshot-img">`;
+      fig.querySelector(".jshot-img").outerHTML = `<img src="${url}" data-url="${url}" alt="Your trade screenshot" class="jshot-img">` +
+        `<button type="button" class="btn small-btn ghost" data-annotate>Draw the levels on it</button>`;
       fig.querySelector("img").addEventListener("click", () => showShot(fig.dataset.sid));
     } catch { fig.querySelector(".jshot-img").textContent = "Couldn't load the screenshot."; }
   });
@@ -505,6 +508,8 @@ async function submitJournalForm(e) {
   body.taken = fd.get("taken") === "on";
   body.off_system = fd.get("off_system") === "on";
   body.confluences = [...fd.getAll("conf"), ...(fd.get("conf_other") ? [fd.get("conf_other")] : [])];
+  body.mistakes = fd.getAll("mistakes");
+  for (const k of ["card_id", "planned_entry", "planned_stop", "planned_tp1"]) if (!body[k]) delete body[k];
   delete body.conf;
   delete body.conf_other;
   delete body.shot;
@@ -548,3 +553,95 @@ function initJournal() {
   $("#journalForm").addEventListener("input", (e) => e.target.classList?.remove("need"));
   document.querySelectorAll("#journalView [data-jtab]").forEach((b) => b.addEventListener("click", () => setJTab(b.dataset.jtab)));
 }
+
+
+// ---------- Phase 7: execution review, logging from a Decision Card, screenshot annotation ----------
+async function loadReview() {
+  const el = $("#jReviewBody");
+  if (!el) return;
+  try {
+    const r = await jfetch("/api/journal/review");
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Review unavailable");
+    const x = d.execution || {}, w = d.weekly || {};
+    const R = (v) => (isNum(v) ? `${v > 0 ? "+" : ""}${num(v, 2)}R` : "–");
+    el.classList.remove("muted");
+    el.innerHTML = `<p>Trades linked to a Decision Card: <b>${x.linked_trades ?? 0}</b>. You made <b>${R(x.your_avg_r)}</b> a trade; the same cards made <b>${R(x.cards_avg_r)}</b> on their own
+      (gap ${R(x.avg_gap_r)}: that's execution). Your own ideas: ${x.own_ideas ?? 0} trades, ${R(x.own_avg_r)} a trade.</p>
+      ${(d.mistakes || []).length ? `<div class="sub-h">What your mistakes cost (all time)</div><ul class="bullets">${d.mistakes.map((m) => `<li>${esc(m.mistake)}: ${m.n} trades, ${R(m.total_r)} in all</li>`).join("")}</ul>` : ""}
+      <div class="sub-h">This week</div><p>${w.trades ?? 0} settled trades, ${R(w.total_r)} in all.
+      ${(w.best || []).length ? ` Best: ${w.best.map((b) => `${esc(b.setup)} ${R(b.total_r)}`).join(", ")}.` : ""}
+      ${(w.worst || []).length ? ` Worst: ${w.worst.map((b) => `${esc(b.setup)} ${R(b.total_r)}`).join(", ")}.` : ""}
+      ${(w.rule_breaks || []).length ? ` Rule breaks: ${w.rule_breaks.map((b) => `${esc(b.mistake)} ×${b.n}`).join(", ")}.` : ""}</p>
+      <p><b>One thing to fix next week:</b> ${esc(w.one_thing_to_fix || "")}</p><p class="muted">${esc(d.note || "")}</p>`;
+  } catch (e) { el.textContent = e.message; }
+}
+
+function logFromCard(c) {
+  if (typeof showJournal === "function") showJournal();
+  const f = $("#journalForm");
+  if (!f || !c?.entry) return;
+  const set = (k, v) => { if (f.elements[k] && v !== undefined && v !== null) f.elements[k].value = v; };
+  set("market", c.ticker); set("direction", c.side); set("timeframe", "15m"); set("setup_id", c.setup_id);
+  set("entry", c.entry.price); set("stop", c.stop?.price); set("tp1", c.targets?.[0]?.price); set("tp2", c.targets?.[1]?.price);
+  set("idea", "card"); set("card_id", c.card_id); set("planned_entry", c.entry.price); set("planned_stop", c.stop?.price); set("planned_tp1", c.targets?.[0]?.price);
+  $("#jCardLink").textContent = `Linked to the ${c.action} card for ${c.ticker} (${c.setup || "no setup"}) at ${c.as_of_utc}. Change entry / exit to what you actually got.`;
+  f.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// Annotate a screenshot: click two points on the price axis and type their prices; levels are then drawn at the right height.
+function annotateShot(img, plan, tags) {
+  const wrap = document.createElement("div");
+  wrap.className = "annot";
+  const cv = document.createElement("canvas");
+  cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+  const g = cv.getContext("2d");
+  g.drawImage(img, 0, 0);
+  const help = document.createElement("p");
+  help.className = "small";
+  help.textContent = "Click a point on the chart's price axis and type its price; then a second one. Levels are drawn from those two.";
+  const save = document.createElement("button");
+  save.className = "btn small-btn"; save.textContent = "Save annotated image"; save.disabled = true;
+  wrap.append(help, cv, save);
+  img.closest("figure").append(wrap);
+  const cal = [];
+  cv.addEventListener("click", (e) => {
+    if (cal.length >= 2) return;
+    const r = cv.getBoundingClientRect();
+    const y = (e.clientY - r.top) * (cv.height / r.height);
+    const px = parseFloat(prompt("Price at that point on the axis?") || "");
+    if (!Number.isFinite(px)) return;
+    cal.push({ y, px });
+    if (cal.length < 2) { help.textContent = "Now a second point on the price axis, as far from the first as you can."; return; }
+    const k = (cal[1].y - cal[0].y) / (cal[1].px - cal[0].px);
+    const yOf = (p) => cal[0].y + (p - cal[0].px) * k;
+    const lines = [[plan.entry, "#2563eb", "Entry"], [plan.stop, "#dc2626", "Stop"], [plan.tp1, "#16a34a", "Target 1"], [plan.tp2, "#16a34a", "Target 2"]];
+    g.lineWidth = Math.max(2, cv.width / 600);
+    g.font = `${Math.round(cv.width / 60)}px sans-serif`;
+    for (const [p, col, name] of lines) {
+      if (!isNum(p)) continue;
+      const y = yOf(p);
+      g.strokeStyle = col; g.fillStyle = col; g.setLineDash([12, 6]);
+      g.beginPath(); g.moveTo(0, y); g.lineTo(cv.width, y); g.stroke();
+      g.setLineDash([]); g.fillText(`${name} ${p}`, 10, y - 6);
+    }
+    if (tags.length) { g.fillStyle = "#111"; g.fillText(`Confluences: ${tags.join(", ")}`, 10, cv.height - 14); }
+    help.textContent = "Levels drawn from your two price points.";
+    save.disabled = false;
+  });
+  save.addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = cv.toDataURL("image/png"); a.download = `${plan.market || "trade"}_annotated.png`; a.click();
+  });
+}
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-annotate]");
+  if (!b) return;
+  const fig = b.closest("figure");
+  const img = fig?.querySelector("img");
+  const p = journal.detail?.plan;
+  if (!img || !p) { toast("Open the screenshot first"); return; }
+  annotateShot(img, p, (journal.detail?.context?.confluences) || []);
+  b.remove();
+});

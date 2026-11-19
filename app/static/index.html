@@ -346,6 +346,7 @@
       <div id="journalStats" data-jpane="system" hidden></div>
     </div>
     <div id="journalDetail" class="card jdetail" hidden></div>
+    <div class="card" data-jpane="mine" id="jReview"><h2>How you trade the calls</h2><div id="jReviewBody" class="small muted">Loading...</div></div>
     <div class="card" data-jpane="mine"><h2>Your trades</h2><div class="table-wrap"><table class="jtable" id="journalMine"></table></div></div>
     <div class="card" data-jpane="mine"><h2>By confluence and setup</h2><div id="journalGroupsMine"></div></div>
     <div class="card" data-jpane="system" hidden><h2>By group</h2><div id="journalGroups"></div></div>
@@ -379,6 +380,19 @@
         <label>Closed at<input name="closed" type="datetime-local"></label>
         <label class="check"><input type="checkbox" name="taken" checked> I took it</label>
         <label class="check"><input type="checkbox" name="off_system"> Off-system (not from a system setup)</label>
+        <label>Idea<select name="idea"><option value="own">My own idea</option><option value="card">From a Decision Card</option></select></label>
+        <input type="hidden" name="card_id"><input type="hidden" name="planned_entry"><input type="hidden" name="planned_stop"><input type="hidden" name="planned_tp1">
+        <p class="small muted wide" id="jCardLink"></p>
+        <fieldset class="wide jconf"><legend>Mistakes (be honest: this is how the review finds what costs you)</legend>
+          <label class="check"><input type="checkbox" name="mistakes" value="early entry"> Early entry</label>
+          <label class="check"><input type="checkbox" name="mistakes" value="moved stop"> Moved stop</label>
+          <label class="check"><input type="checkbox" name="mistakes" value="no stop"> No stop</label>
+          <label class="check"><input type="checkbox" name="mistakes" value="overtrading"> Overtrading</label>
+          <label class="check"><input type="checkbox" name="mistakes" value="revenge trade"> Revenge trade</label>
+          <label class="check"><input type="checkbox" name="mistakes" value="ignored WAIT"> Ignored a WAIT</label>
+          <label class="check"><input type="checkbox" name="mistakes" value="late exit"> Late exit</label>
+          <label class="check"><input type="checkbox" name="mistakes" value="early exit"> Early exit</label>
+        </fieldset>
         <fieldset class="wide jconf"><legend>Confluences (tick what lined up)</legend>
           <label class="check"><input type="checkbox" name="conf" value="VWAP"> VWAP</label>
           <label class="check"><input type="checkbox" name="conf" value="Prior-day high/low"> Prior-day high/low</label>

@@ -21,9 +21,11 @@ function groupBars(g) {
   }).join("") + `</div>`;
 }
 
+const shownCards = {};
 function renderDecision(sel, c) {
   const el = $(sel);
   if (!el) return;
+  shownCards[sel] = c;
   if (!c) { el.hidden = true; return; }
   el.hidden = false;
   const tone = ACTION_TONE[c.action] || "neutral";
@@ -69,6 +71,7 @@ function renderDecision(sel, c) {
         <input name="stop" inputmode="decimal" placeholder="Your stop (optional)" aria-label="Your stop">
         <button class="btn small-btn" type="submit">Check</button>
       </form><div class="dc-pos-out small"></div></details>` : ""}
+    ${c.entry && c.mode === "trade" ? `<button type="button" class="btn small-btn ghost" data-log-card="${esc(sel)}">Log this trade in the journal</button>` : ""}
     ${c.error ? `<p class="small age-bad">${esc(c.error)}</p>` : ""}
     <p class="muted small">Rule-based engine, deterministic; no AI in the call. Not financial advice. CFDs are leveraged and most retail CFD accounts lose money.</p>`;
 }
@@ -125,4 +128,9 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#engineScanBtn")) runEngineScan();
   const o = e.target.closest("[data-open-trade]");
   if (o) { if (state.mode !== "trade") setMode("trade", { load: o.dataset.openTrade }); else loadTrade(o.dataset.openTrade); }
+});
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-log-card]");
+  if (b && typeof logFromCard === "function") logFromCard(shownCards[b.dataset.logCard]);
 });

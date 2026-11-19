@@ -208,6 +208,8 @@ def decision_card(symbol: str, mode: str, as_of=None, fundamentals: dict | None 
     try:
         from quantscreen.engine import analyze
         card = jsonable(analyze(symbol, mode, as_of, fundamentals=fundamentals))
+        from quantscreen.edge.tracker import card_id as _cid
+        card["card_id"] = _cid(card)  # the journal links your trade to this card
         if as_of is None:  # Phase 4: every live card is logged (in the background; never slows the page)
             import threading
             from quantscreen.edge.tracker import log_card
