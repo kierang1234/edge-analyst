@@ -216,7 +216,7 @@ async function analyzeTicker(raw, { keepThread = false } = {}) {
     $("#toast").hidden = true;
     if (state.ai && !keepThread) {
       setBusy(false);
-      await sendChat(`Give me the full analysis of ${t}.`, null);
+      await sendChat(`Explain the Decision Card for ${t}, with the research behind it.`, null);
     }
   } catch (e) {
     // an index, commodity or FX pair typed in Invest mode: open it where it works instead of stopping at an error
@@ -357,10 +357,15 @@ async function sendChat(text, file) {
           if (!state.pack || state.pack.ticker !== ev.ticker) showDashboardFor(ev.ticker);
         } else if (ev.type === "error") {
           addMsg("err", esc(ev.text));
+        } else if (ev.type === "cost") {
+          ai.dataset.cost = isNum(ev.usd) ? `about $${ev.usd.toFixed(3)}${ev.partial ? "+" : ""}` : "cost unknown";
+          ai.dataset.prompt = (ev.prompt_version || "").split(" (")[0];
         }
       }
     }
     flush();
+    markSecondOpinion(body);
+    if (ai.dataset.cost) ai.insertAdjacentHTML("beforeend", `<div class="small muted">${esc(ai.dataset.cost)} · prompt ${esc(ai.dataset.prompt || "")} · explains the engine's card; it doesn't make the call</div>`);
     ai.querySelector(".status")?.remove();
     if (!acc.trim()) ai.remove();
   } catch (e) {
@@ -643,4 +648,21 @@ function renderContext(sel, p) {
   el.innerHTML = (soon ? `<ul class="bullets small">${soon}</ul>` : "") +
     (lines ? `<ul class="bullets small">${lines}</ul>` : `<p class="small muted">Market context unavailable right now.</p>`) + inWin +
     `<p class="muted small">${esc(c.note || "")}</p>`;
+}
+
+// Phase 8: put the AI's "AI second opinion" section in its own labelled box, so it's never read as the call
+function markSecondOpinion(body) {
+  const mark = [...body.querySelectorAll("strong, h2, h3, h4, p")].find((el) => /AI second opinion/i.test(el.textContent || ""));
+  if (!mark) return;
+  const start = mark.closest("p, h2, h3, h4") || mark;
+  const box = document.createElement("div");
+  box.className = "second-opinion";
+  start.before(box);
+  let n = start;
+  while (n) {
+    const next = n.nextElementSibling;
+    if (n !== start && /^H[1-4]$/.test(n.tagName)) break;
+    box.appendChild(n);
+    n = next;
+  }
 }

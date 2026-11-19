@@ -748,6 +748,35 @@ def edge_report():
     return jsonable(out)
 
 
+@app.post("/api/explain")
+async def explain(request: Request, x_anthropic_key: Optional[str] = Header(None)):
+    """Phase 8: Claude explains the current Decision Card as structured JSON (never changes it). Body: {symbol, mode}."""
+    from .ai import ai_available, explain_card
+    b = await request.json()
+    key = (x_anthropic_key or "").strip() or None
+    if key and (not key.startswith("sk-ant-") or len(key) > 300):
+        raise HTTPException(400, "That doesn't look like an Anthropic API key (it should start with sk-ant-).")
+    if not key and not ai_available():
+        raise HTTPException(400, "Add your Claude key in AI settings to get an explanation.")
+    sym, mode = str(b.get("symbol", "")), ("invest" if b.get("mode") == "invest" else "trade")
+    try:
+        if mode == "trade":
+            pack = build_trade(sym)
+            from .pack import trade_ai_view
+            card, ctx = pack.get("decision") or {}, trade_ai_view(pack)
+        else:
+            pack = build_pack(clean_ticker(sym))
+            from .pack import ai_view
+            card, ctx = pack.get("decision") or {}, ai_view(pack)
+        return jsonable(explain_card(card, ctx, key))
+    except anthropic.AuthenticationError:
+        raise HTTPException(401, "Your Anthropic API key was rejected. Check it in AI settings.")
+    except anthropic.APIError as e:
+        raise HTTPException(502, f"Claude couldn't explain it right now ({type(e).__name__}).")
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
 @app.get("/api/markets")
 def markets():
     return {"quick": QUICK_MARKETS}

@@ -71,7 +71,9 @@ function renderDecision(sel, c) {
         <input name="stop" inputmode="decimal" placeholder="Your stop (optional)" aria-label="Your stop">
         <button class="btn small-btn" type="submit">Check</button>
       </form><div class="dc-pos-out small"></div></details>` : ""}
-    ${c.entry && c.mode === "trade" ? `<button type="button" class="btn small-btn ghost" data-log-card="${esc(sel)}">Log this trade in the journal</button>` : ""}
+    <div class="dc-actions">${c.entry && c.mode === "trade" ? `<button type="button" class="btn small-btn ghost" data-log-card="${esc(sel)}">Log this trade in the journal</button>` : ""}
+      <button type="button" class="btn small-btn ghost" data-explain="${esc(c.ticker)}" data-mode="${esc(c.mode)}">Explain (AI)</button></div>
+    <div class="dc-explain"></div>
     ${c.error ? `<p class="small age-bad">${esc(c.error)}</p>` : ""}
     <p class="muted small">Rule-based engine, deterministic; no AI in the call. Not financial advice. CFDs are leveraged and most retail CFD accounts lose money.</p>`;
 }
@@ -133,4 +135,27 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-log-card]");
   if (b && typeof logFromCard === "function") logFromCard(shownCards[b.dataset.logCard]);
+});
+
+// Phase 8: the AI explains the card (structured JSON); its disagreement shows only in a labelled second-opinion box
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-explain]");
+  if (!b) return;
+  const box = b.closest(".decision-card").querySelector(".dc-explain");
+  box.innerHTML = `<p class="small muted">Asking Claude to explain the card (it can't change it)...</p>`;
+  try {
+    const key = (() => { try { return localStorage.getItem("qs_ak") || ""; } catch { return ""; } })();
+    const r = await fetch("/api/explain", { method: "POST", headers: { "Content-Type": "application/json", ...(key ? { "x-anthropic-key": key } : {}) },
+      body: JSON.stringify({ symbol: b.dataset.explain, mode: b.dataset.mode }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "No explanation");
+    const li = (xs) => (xs || []).map((x) => `<li>${esc(x)}</li>`).join("");
+    box.innerHTML = `<div class="sub-h">AI explanation</div><p>${esc(d.summary)}</p>
+      ${(d.why || []).length ? `<ul class="bullets small">${li(d.why)}</ul>` : ""}
+      ${(d.risks || []).length ? `<div class="small"><b>Risks:</b></div><ul class="bullets small">${li(d.risks)}</ul>` : ""}
+      <p class="small"><b>What changes it:</b> ${esc(d.what_changes_it || "")}</p>
+      ${(d.inconsistencies || []).length ? `<p class="small age-warn"><b>Looks inconsistent:</b></p><ul class="bullets small">${li(d.inconsistencies)}</ul>` : ""}
+      <div class="second-opinion small"><b>AI second opinion</b> (not the call): ${d.second_opinion?.agrees ? "agrees with the card." : "disagrees."} ${esc(d.second_opinion?.note || "")}</div>
+      <p class="small muted">${esc(d.model || "")} · ${d.cached ? "cached for this 15-minute bar" : isNum(d.cost_usd) ? `about $${d.cost_usd.toFixed(3)}` : "cost unknown"} · prompt ${esc((d.prompt_version || "").split(" (")[0])}</p>`;
+  } catch (err) { box.innerHTML = `<p class="small age-bad">${esc(err.message)}</p>`; }
 });

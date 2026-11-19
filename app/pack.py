@@ -127,8 +127,9 @@ def build_pack(ticker: str, max_age_s: int = 300) -> dict:
 
 
 def ai_view(pack: dict) -> dict:
-    """Compact copy for Claude: no chart series, trimmed lists."""
-    v = {k: val for k, val in pack.items() if k != "series"}
+    """Compact copy for Claude: the Decision Card first, no chart series, trimmed lists; the older untested levels and odds
+    are left out so they can't be mistaken for the call."""
+    v = {"decision": pack.get("decision"), **{k: val for k, val in pack.items() if k not in ("series", "levels", "odds", "decision")}}
     bm = dict(v.get("big_money") or {})
     for k, n in (("volume_footprints", 8), ("insider_transactions", 8), ("top_institutions", 10)):
         if isinstance(bm.get(k), list):
@@ -279,8 +280,13 @@ def build_trade(query: str, broker_price: float | None = None, offset: float | N
     return pack
 
 
+LEGACY_FOR_AI = ("series", "plan", "alt_plan", "odds", "direction", "lean", "why", "record", "levels_plan")
+
+
 def trade_ai_view(pack: dict) -> dict:
-    v = {k: val for k, val in pack.items() if k != "series"}
+    """For the AI: the Decision Card first, then the context. The older untested dashboard plan, odds and direction are
+    left out so the AI can't present them as the call."""
+    v = {"decision": pack.get("decision"), **{k: val for k, val in pack.items() if k not in LEGACY_FOR_AI and k != "decision"}}
     s = pack.get("series", {})
     v["recent_15m_bars"] = [{k: b[k] for k in ("t", "o", "h", "l", "c")} for b in s.get("15m", [])[-16:]]
     v["recent_1h_bars"] = [{k: b[k] for k in ("t", "o", "h", "l", "c")} for b in s.get("1H", [])[-12:]]

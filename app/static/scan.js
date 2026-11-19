@@ -443,15 +443,8 @@ function askAboutScan(i) {
   if (!state.ai) { toast("AI is off: pick one in AI settings (Gemini and Local are free)"); openAiSettings(); return; }
   const others = scan.cards.slice(0, 5).filter((x) => x !== c).map((x) => `${x.symbol} ${x.score}`).join(", ");
   const head = `I want to hold for ${scan.label} (${c.hold}). My scan ranked ${c.symbol} #${i + 1}. ${scanSummaryLine(c)} Other top scores: ${others}. `;
-  const ask = state.mode === "trade"
-    ? "Check this against the app's validation results (no setup is approved) and the live data above. Does it match an approved setup? " +
-      "If not, say \"No approved setup: no trade\" and tell me what would have to happen for one to appear. Quote no odds that aren't from a " +
-      "results file. If I still want to paper-trade it for practice, give the full trade-idea format and log it in the journal."
-    : "Run it through my full 3-phase framework (Phase 1 quant screen and valuation safety net, Phase 2 moat, management and growth engine, " +
-      "Phase 3 RVOL, 8/20 EMA alignment and timing) and answer in my required format: 1. Strategy Verdict (Definitive Buy / Conditional Buy / Sell / Avoid) " +
-      "with Short-Term, Medium-Term and Long-Term lines; 2. Fundamental & Earnings Quality Audit (valuation, FCF vs net income, moat); " +
-      "3. Technical & Momentum Status (RVOL, EMA alignment, safety floor); 4. Exact Actionable Trade Plan (entry zone or trigger, stop-loss, " +
-      `profit targets 1 and 2, expected holding window). Focus the trade plan on my ${scan.label} hold.`;
+  const ask = "Explain the decision engine's card for this market: its action, why, its levels and what would change it. " +
+    "If you disagree, say so only in an \"AI second opinion\" section; the card stays the call. Quote no odds that aren't on the card.";
   openFromScanThenAsk(c.symbol, head + ask);
 }
 

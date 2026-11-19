@@ -39,7 +39,7 @@ async function loadTrade(raw, { price = null, analyze = true, keepThread = false
     if (state.ai && analyze) {
       setBusy(false);
       const at = pack.broker_offset ? ` My Trading 212 price is ${pack.price}.` : "";
-      await sendChat(`Give me today's trade plan for ${pack.symbol}.${at}`, null);
+      await sendChat(`Explain the Decision Card for ${pack.symbol}.${at}`, null);
     }
   } catch (e) {
     toast(e.message);
