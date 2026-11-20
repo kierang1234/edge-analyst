@@ -1,7 +1,8 @@
 # The engine's data, backtest and improvement loop (Phase 3B), so they run with the laptop closed.
 # Nightly after the US close: update the bar store (kept between runs in the Actions cache).
-# Saturday: replay the engine on the stored history, run the guarded improvement loop, open a pull request with the
-# results and any proposed parameter change (nothing goes live until you merge it and run `approve`), and email a summary.
+# Saturday: replay the engine on the last 8 weeks (monitoring only: backtests/edge/recent.json), open a pull request with it,
+# and email a summary. The full-history replay (5+ hours on 8 cores) and the improvement loop run on the Mac: a 2-core runner
+# would need about a day, past GitHub's 6-hour job limit. They alone write config/edge.json and proposals.
 name: Edge engine
 
 on:
@@ -11,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "fetch (data only) or weekly (backtest + improve + PR + email)"
+        description: "fetch (data only) or weekly (8-week monitoring replay + PR + email)"
         default: weekly
         type: choice
         options: [fetch, weekly]
@@ -27,7 +28,7 @@ permissions:
 jobs:
   edge:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 300
     env:
       TZ: Europe/London
       PYTHONWARNINGS: ignore
@@ -60,11 +61,9 @@ jobs:
         with:
           path: data/bars.db
           key: bars-${{ github.run_id }}
-      - name: Backtest and improve
+      - name: Monitoring replay (last 8 weeks)
         if: github.event.schedule == '0 7 * * 6' || inputs.mode == 'weekly'
-        run: |
-          python -m quantscreen.edge run --universe all --workers 4 --no-update
-          python -m quantscreen.edge improve --universe all --workers 4
+        run: python -m quantscreen.edge run --universe all --workers 4 --no-update --monitor --weeks 8
       - name: Open a pull request with the results
         if: github.event.schedule == '0 7 * * 6' || inputs.mode == 'weekly'
         run: |
@@ -72,11 +71,11 @@ jobs:
           git config user.email "edge-bot@users.noreply.github.com"
           b="edge/run-$(date -u +%Y%m%d-%H%M)"
           git checkout -b "$b"
-          git add backtests/edge/latest.json config/edge.json docs/CHANGELOG_EDGE.md config/holdout_ledger.json config/proposals 2>/dev/null || true
+          git add backtests/edge/recent.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
-          git commit -m "Edge engine weekly run: results and any proposals (needs your approval)"
+          git commit -m "Edge engine weekly monitoring replay (last 8 weeks)"
           git push origin "$b"
-          gh pr create --title "Edge weekly run $(date -u +%Y-%m-%d)" --body "Backtest results, the edge table the live engine reads, and any proposed parameter change from the improvement loop. Merge to accept; a proposal only goes live after \`python -m quantscreen.edge approve <version>\`." --base main --head "$b"
+          gh pr create --title "Edge weekly run $(date -u +%Y-%m-%d)" --body "The engine replayed on the last 8 weeks (backtests/edge/recent.json). Monitoring only: it doesn't change config/edge.json; setups are judged on the full-history run on the Mac." --base main --head "$b"
       - name: Email the summary
         if: (github.event.schedule == '0 7 * * 6' || inputs.mode == 'weekly') && env.QS_EMAIL_APP_PASSWORD != ''
         run: python -m quantscreen.edge email
