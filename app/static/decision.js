@@ -9,8 +9,13 @@ const dnum = (x, ref) => (x === null || x === undefined || !Number.isFinite(+x) 
 function edgeLine(e) {
   if (!e || !e.backtest_trades) return `<b>Measured edge: untested.</b> No out-of-sample backtest of this setup yet, so it's paper only.`;
   const live = e.live_trades ? ` Live: ${e.live_trades} trades, ${e.live_avg_R >= 0 ? "+" : ""}${e.live_avg_R}R.` : "";
-  return `<b>Measured edge</b> (out-of-sample backtest, after costs): ${e.backtest_trades} trades, ${Math.round((e.win_rate || 0) * 100)}% won, ` +
-    `${e.avg_R >= 0 ? "+" : ""}${e.avg_R}R a trade${e.profit_factor ? `, profit factor ${e.profit_factor}` : ""}.${live}`;
+  const sg = (x) => (x >= 0 ? "+" : "") + x;
+  const ci = e.ci_low != null && e.ci_high != null ? ` (95% interval ${sg(e.ci_low)} to ${sg(e.ci_high)}R)` : "";
+  const when = e.from && e.to ? `, ${esc(e.from)} to ${esc(e.to)}` : "";
+  const pm = e.r_per_month != null ? ` <b>${sg(e.r_per_month)}R a month</b> at ${e.trades_per_month} trades a month.` : "";
+  const why = e.why_not && e.why_not.length ? ` Not proven: ${esc(e.why_not.join("; "))}.` : "";
+  return `<b>Measured edge</b> (out-of-sample backtest after estimated costs${when}): ${e.backtest_trades} trades, ` +
+    `${sg(e.avg_R)}R a trade${ci}, ${Math.round((e.win_rate || 0) * 100)}% won (reported, not the goal).${pm}${why}${live}`;
 }
 
 function groupBars(g) {

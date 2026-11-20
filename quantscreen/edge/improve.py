@@ -102,7 +102,16 @@ def replay_window(symbols: list, start, end, params: dict, workers: int) -> pd.D
 
 def compare(base: pd.DataFrame, cand: pd.DataFrame, bar: float) -> dict:
     sb, sc = m.stats(base["net_r"]) if len(base) else {"n": 0}, m.stats(cand["net_r"]) if len(cand) else {"n": 0}
-    gain = (sc.get("expectancy_r") or 0) - (sb.get("expectancy_r") or 0)
+    # Phase 1 objective: rank by R a month (expectancy x trades a month over the same test window), never by win rate.
+    # The bar (in R a trade) is scaled to R a month by the larger trade rate, so a filter can't pass by trading less.
+    from .objective import months
+    both = pd.concat([x["fill_utc"] for x in (base, cand) if len(x) and "fill_utc" in x]) \
+        if any(len(x) and "fill_utc" in x for x in (base, cand)) else pd.Series(dtype=str)  # same window: no dates, rates per window
+    mo = months(pd.to_datetime(both, utc=True).min(), pd.to_datetime(both, utc=True).max()) if len(both) else 1.0
+    tpm_b, tpm_c = sb.get("n", 0) / mo, sc.get("n", 0) / mo
+    rpm_b, rpm_c = (sb.get("expectancy_r") or 0) * tpm_b, (sc.get("expectancy_r") or 0) * tpm_c
+    gain = rpm_c - rpm_b
+    bar = bar * max(tpm_b, tpm_c, 1e-9)
     groups_ok = 0
     for g in ("mega-cap tech", "other Nasdaq-100", "volatile"):
         b, c = base[base["symbol"].map(group_of) == g], cand[cand["symbol"].map(group_of) == g]
@@ -111,14 +120,16 @@ def compare(base: pd.DataFrame, cand: pd.DataFrame, bar: float) -> dict:
     dd_ok = (sc.get("max_drawdown_r") or 0) <= (sb.get("max_drawdown_r") or 0) * (1 + MAX_DD_WORSE) + 1e-9
     reasons = []
     if gain <= bar:
-        reasons.append(f"expectancy gain {gain:+.3f}R is not above the bar {bar:.3f}R")
+        reasons.append(f"R-a-month gain {gain:+.3f} is not above the bar {bar:.3f} ({rpm_b:+.2f} -> {rpm_c:+.2f}R a month)")
     if sc.get("n", 0) < MIN_TRADES:
         reasons.append(f"only {sc.get('n', 0)} test trades (needs {MIN_TRADES})")
     if not dd_ok:
         reasons.append("max drawdown more than 10% worse")
     if groups_ok < 2:
         reasons.append(f"holds in {groups_ok} of 3 ticker groups (needs 2)")
-    return {"base": sb, "candidate": sc, "gain_r": round(gain, 3), "groups_ok": groups_ok, "passed": not reasons, "reasons": reasons}
+    return {"base": sb, "candidate": sc, "gain_r_per_month": round(gain, 3), "r_per_month": {"base": round(rpm_b, 3), "candidate": round(rpm_c, 3)},
+            "gain_r": round((sc.get("expectancy_r") or 0) - (sb.get("expectancy_r") or 0), 3), "groups_ok": groups_ok, "passed": not reasons,
+            "reasons": reasons}
 
 
 def improve(universe: str = "nasdaq100", workers: int = 6, log=print) -> dict:

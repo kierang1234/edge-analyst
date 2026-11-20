@@ -116,12 +116,15 @@ def edge_for(setup_id: str, edge: dict) -> dict:
     return {"backtest_trades": e.get("oos_trades"), "win_rate": e.get("oos_win_rate"), "avg_R": e.get("oos_avg_r"),
             "profit_factor": e.get("oos_profit_factor"), "ci_low": e.get("oos_ci_low"), "live_trades": e.get("live_trades"),
             "live_avg_R": e.get("live_avg_r"), "source": e.get("run_id") or "untested",
-            "status": e.get("status") or "untested"}
+            "status": e.get("status") or "untested", "ci_high": e.get("oos_ci_high"), "r_per_month": e.get("oos_r_per_month"),
+            "trades_per_month": e.get("oos_trades_per_month"), "from": e.get("oos_from"), "to": e.get("oos_to"),
+            "drawdown_12m_p95_pct": e.get("oos_drawdown_12m_p95_pct"), "why_not": e.get("why_not")}
 
 
 def proven(e: dict) -> bool:
     """Positive out-of-sample expectancy after costs on 100+ trades, and not losing live over 30+."""
-    ok = (e.get("backtest_trades") or 0) >= 100 and (e.get("avg_R") or 0) > 0 and (e.get("ci_low") is None or e["ci_low"] > 0)
+    ok = (e.get("backtest_trades") or 0) >= 100 and (e.get("avg_R") or 0) > 0 and (e.get("ci_low") is None or e["ci_low"] > 0) \
+        and not e.get("why_not")  # Phase 1: every objective constraint (edge/objective.py), drawdown included
     live_bad = (e.get("live_trades") or 0) >= 30 and (e.get("live_avg_R") or 0) < 0
     return ok and not live_bad
 

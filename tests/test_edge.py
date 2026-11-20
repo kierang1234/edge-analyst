@@ -10,6 +10,7 @@ from quantscreen.engine.decision import load_params
 
 P = load_params()
 ET = "America/New_York"
+PERFECT = {"market_delay_bars": 0, "stop_slippage_atr": 0.0}  # the arithmetic tests below use a perfect fill
 
 
 def bars(rows, start="2026-11-02 14:30"):
@@ -33,7 +34,7 @@ def test_planted_breakout_gives_the_exact_trade(monkeypatch):
                   (100.2, 101.5, 100.1, 101.4),   # stop entry at 101
                   (101.4, 104.5, 101.2, 104.2),   # T1 104: half off (+1.5R), stop to breakeven
                   (104.2, 107.5, 104.0, 107.1)])  # T2 107: rest off (+3R)
-    r = simulate(card(), after, "QQQ", P)
+    r = simulate(card(), after, "QQQ", P, fills=PERFECT)
     assert r["filled"] and r["fill"] == 101.0
     assert r["gross_r"] == pytest.approx(0.5 * 1.5 + 0.5 * 3.0)
     assert r["net_r"] == pytest.approx(r["gross_r"]) and r["hold_bars"] == 3
@@ -42,26 +43,26 @@ def test_planted_breakout_gives_the_exact_trade(monkeypatch):
 def test_stop_first_when_a_bar_touches_both(monkeypatch):
     no_cost(monkeypatch)
     after = bars([(101.2, 101.5, 101.0, 101.3), (101.3, 104.5, 98.5, 102.0)])
-    r = simulate(card(etype="market", entry=101.2, stop=99.0), after, "QQQ", P)
+    r = simulate(card(etype="market", entry=101.2, stop=99.0), after, "QQQ", P, fills=PERFECT)
     assert r["gross_r"] == pytest.approx(-1.0)
 
 
 def test_gap_through_the_stop_fills_at_the_open(monkeypatch):
     no_cost(monkeypatch)
     after = bars([(101.0, 101.2, 100.8, 101.0), (97.0, 97.5, 96.5, 97.2)])
-    r = simulate(card(etype="market", entry=101.0, stop=99.0), after, "QQQ", P)
+    r = simulate(card(etype="market", entry=101.0, stop=99.0), after, "QQQ", P, fills=PERFECT)
     assert r["gross_r"] == pytest.approx((97.0 - 101.0) / 2.0)
 
 
 def test_unfilled_stop_entry_expires():
     after = bars([(100, 100.5, 99.8, 100.2)] * 4)
-    assert simulate(card(), after, "QQQ", P) == {"filled": False}
+    assert simulate(card(), after, "QQQ", P, fills=PERFECT) == {"filled": False}
 
 
 def test_time_stop_exits_at_the_next_bars_open(monkeypatch):
     no_cost(monkeypatch)
     after = bars([(101.0, 101.5, 100.9, 101.2), (101.2, 101.6, 101.0, 101.5), (101.8, 102.0, 101.7, 101.9)])
-    r = simulate(card(etype="market", entry=101.0, stop=99.0, ts="2026-11-02 15:00"), after, "QQQ", P)
+    r = simulate(card(etype="market", entry=101.0, stop=99.0, ts="2026-11-02 15:00"), after, "QQQ", P, fills=PERFECT)
     assert r["gross_r"] == pytest.approx((101.8 - 101.0) / 2.0)
 
 
@@ -69,9 +70,9 @@ def test_costs_change_r_by_cost_over_risk(monkeypatch):
     import quantscreen.edge.replay as rp
     after = bars([(101.0, 101.2, 100.9, 101.0), (101.0, 104.5, 100.9, 104.2), (104.2, 107.5, 104.0, 107.1)])
     monkeypatch.setattr(rp, "round_trip", lambda s, px: 0.0)
-    free = simulate(card(etype="market", entry=101.0), after, "QQQ", P)
+    free = simulate(card(etype="market", entry=101.0), after, "QQQ", P, fills=PERFECT)
     monkeypatch.setattr(rp, "round_trip", lambda s, px: 0.5)
-    paid = simulate(card(etype="market", entry=101.0), after, "QQQ", P)
+    paid = simulate(card(etype="market", entry=101.0), after, "QQQ", P, fills=PERFECT)
     assert free["net_r"] - paid["net_r"] == pytest.approx(0.5 / 2.0)
 
 
@@ -120,3 +121,52 @@ def test_edge_table_statuses():
     assert m.edge_table(bad, "r1")["x"]["status"] == "avoid"
     few = good.iloc[:20]
     assert m.edge_table(few, "r1")["x"]["status"] == "too few trades"
+
+
+# ---- Phase 1 (v2 upgrade): realistic retail fills and financing
+def test_market_entry_fills_one_bar_late(monkeypatch):
+    no_cost(monkeypatch)
+    after = bars([(101.0, 101.3, 100.9, 101.2), (101.4, 101.6, 101.3, 101.5), (101.5, 104.5, 101.4, 104.2), (104.2, 107.5, 104.0, 107.1)])
+    late = simulate(card(etype="market", entry=101.0, stop=99.0), after, "QQQ", P, fills={"market_delay_bars": 1, "stop_slippage_atr": 0.0})
+    assert late["fill"] == 101.4 and late["fill_delay_bars"] == 1
+    assert late["gross_r"] == pytest.approx(0.5 * (104 - 101.4) / 2.4 + 0.5 * (107 - 101.4) / 2.4)
+
+
+def test_no_trade_when_price_runs_past_the_stop_while_reacting(monkeypatch):
+    no_cost(monkeypatch)
+    after = bars([(101.0, 101.1, 98.8, 99.2), (99.2, 99.5, 98.0, 98.5)])
+    r = simulate(card(etype="market", entry=101.0, stop=99.0), after, "QQQ", P, fills={"market_delay_bars": 1, "stop_slippage_atr": 0.0})
+    assert not r["filled"] and "before a delayed market fill" in r["why"]
+
+
+def test_stop_orders_slip(monkeypatch):
+    no_cost(monkeypatch)
+    after = bars([(100.2, 101.5, 100.1, 101.4), (101.4, 101.5, 98.0, 98.5)])
+    c = {**card(), "volatility": {"atr": 2.0}}
+    r = simulate(c, after, "QQQ", P, fills={"market_delay_bars": 0, "stop_slippage_atr": 0.05})
+    assert r["fill"] == pytest.approx(101.1)  # stop entry 101 + 0.1
+    assert r["gross_r"] == pytest.approx((98.9 - 101.1) / (101.1 - 99.0))  # stop 99 - 0.1
+
+
+def test_overnight_financing_estimate_for_cfds(monkeypatch):
+    no_cost(monkeypatch)
+    import quantscreen.edge.replay as rp
+    monkeypatch.setattr(rp, "overnight", lambda *a, **k: None)  # nothing in data/costs.csv
+    idx = pd.DatetimeIndex([pd.Timestamp("2026-11-02 15:00", tz="UTC"), pd.Timestamp("2026-11-03 15:00", tz="UTC")])
+    after = pd.DataFrame({"Open": [100.0, 100.0], "High": [100.5, 100.5], "Low": [99.5, 99.5], "Close": [100.0, 100.0], "Volume": 1.0}, index=idx)
+    c = card(etype="market", entry=100.0, stop=98.0, t1=110, t2=120, ts="2026-11-05 20:00")
+    r = simulate(c, after, "US100", P, fills=PERFECT, financing={"benchmark_pct_yr": 4.0, "markup_pct_yr": 2.5})
+    assert r["financing_r"] == pytest.approx(100 * 0.065 / 365 / 2.0)  # one night, long pays benchmark + markup
+
+
+def test_objective_is_r_per_month_with_constraints():
+    from quantscreen.edge.objective import evaluate, score
+    rng = np.random.default_rng(2)
+    days = pd.bdate_range("2025-01-02", periods=240, tz="UTC")
+    good = pd.DataFrame({"net_r": rng.choice([2.0, -1.0], 240, p=[0.45, 0.55]), "fill_utc": days.astype(str)})
+    ev = evaluate(good, "2025-01-01", "2025-12-31")
+    assert ev["n"] == 240 and ev["trades_per_month"] == pytest.approx(240 / ev["months"], rel=1e-2)
+    assert ev["r_per_month"] == pytest.approx(ev["expectancy_r"] * ev["trades_per_month"], rel=1e-2)
+    assert "win_rate_reported_not_optimised" in ev
+    few = evaluate(good.iloc[:50], "2025-01-01", "2025-12-31")
+    assert not few["meets"] and score(few) == float("-inf") and any("needs 100" in x for x in few["why_not"])

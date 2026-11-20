@@ -41,8 +41,18 @@ def _window(df: pd.DataFrame, t: pd.Timestamp, n: int, tf_min: int) -> pd.DataFr
     return df.iloc[max(0, i - n - 2):i + 1]
 
 
-def simulate(card: dict, after: pd.DataFrame, symbol: str, p: dict) -> dict:
-    """after: the trigger bars from the first bar after the decision. Returns the trade's outcome in R after costs."""
+def simulate(card: dict, after: pd.DataFrame, symbol: str, p: dict, fills: dict | None = None, financing: dict | None = None) -> dict:
+    """after: the trigger bars from the first bar after the decision. Returns the trade's outcome in R after costs.
+    fills (config/objective.json): market_delay_bars (a market entry fills that many bars late: retail reaction time; no trade
+    if price has passed the stop or target 1 by then) and stop_slippage_atr (stop-market fills, entry and exit, slip this many
+    15m ATRs). financing: CFD overnight estimate when data/costs.csv has none."""
+    if fills is None or financing is None:
+        from .objective import load_objective
+        cfg = load_objective()
+        fills = cfg["fills"] if fills is None else fills
+        financing = cfg["financing"] if financing is None else financing
+    delay = int(fills.get("market_delay_bars", 0))
+    slip = float(fills.get("stop_slippage_atr", 0.0)) * float((card.get("volatility") or {}).get("atr") or 0.0)
     side = 1 if card["side"] == "long" else -1
     e, stop = card["entry"]["price"], card["stop"]["price"]
     t1, t2 = card["targets"][0]["price"], card["targets"][1]["price"]
@@ -52,13 +62,20 @@ def simulate(card: dict, after: pd.DataFrame, symbol: str, p: dict) -> dict:
     o, h, l, c = (after[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))
     idx = after.index
     fill_i, fill = None, None
-    for i in range(min(valid, len(after))):
-        if card["entry"]["type"] == "market":
-            fill_i, fill = 0, o[0]
-            break
+    if card["entry"]["type"] == "market":
+        if delay >= len(after):
+            return {"filled": False, "why": "no bar to fill on"}
+        # price may run through the stop or target 1 while the trader reacts: that trade doesn't happen
+        for j in range(delay):
+            if (side > 0 and (l[j] <= stop or h[j] >= t1)) or (side < 0 and (h[j] >= stop or l[j] <= t1)):
+                return {"filled": False, "why": "stop or target 1 reached before a delayed market fill"}
+        if (o[delay] - stop) * side <= 0 or (t1 - o[delay]) * side <= 0:
+            return {"filled": False, "why": "opened beyond the stop or target 1 before a delayed market fill"}
+        fill_i, fill = delay, o[delay]
+    for i in range(min(valid, len(after)) if fill_i is None else 0):
         if card["entry"]["type"] == "stop":
             if (side > 0 and h[i] >= e) or (side < 0 and l[i] <= e):
-                fill_i, fill = i, (max(e, o[i]) if side > 0 else min(e, o[i]))
+                fill_i, fill = i, (max(e, o[i]) if side > 0 else min(e, o[i])) + side * slip
                 break
         else:  # limit
             lo, hi = card["entry"]["zone"]
@@ -80,8 +97,8 @@ def simulate(card: dict, after: pd.DataFrame, symbol: str, p: dict) -> dict:
         adv = (l[i] - fill) / risk if side > 0 else (fill - h[i]) / risk   # worst price reached, in R
         mfe, mae = max(mfe, fav), min(mae, adv)
         hit_stop = (side > 0 and l[i] <= cur_stop) or (side < 0 and h[i] >= cur_stop)
-        if hit_stop:  # stop first; a gap through it fills at the open
-            px = (min(cur_stop, o[i]) if side > 0 else max(cur_stop, o[i])) if i > fill_i else cur_stop
+        if hit_stop:  # stop first; a gap through it fills at the open; a stop-market order slips
+            px = ((min(cur_stop, o[i]) if side > 0 else max(cur_stop, o[i])) if i > fill_i else cur_stop) - side * slip
             legs += [(px, 0.5 if half_done else 1.0)]
             exit_i, reason = i, "breakeven stop" if half_done else "stop"
             break
@@ -98,11 +115,18 @@ def simulate(card: dict, after: pd.DataFrame, symbol: str, p: dict) -> dict:
     gross = sum(side * (px - fill) * w for px, w in legs)
     cost = float(round_trip(symbol, fill))
     nights = max(0, (idx[exit_i].tz_convert(ET).normalize() - idx[fill_i].tz_convert(ET).normalize()).days)
+    fin = 0.0
     if nights:
-        cost += overnight(symbol, fill, nights, "long" if side > 0 else "short") or 0.0
+        fin = overnight(symbol, fill, nights, "long" if side > 0 else "short")
+        if fin is None:  # no figure in data/costs.csv: the CFD financing estimate (config/objective.json)
+            b, mk = financing.get("benchmark_pct_yr", 0.0), financing.get("markup_pct_yr", 0.0)
+            rate = (b + mk) if side > 0 else max(0.0, mk - b)
+            fin = fill * rate / 100 / 365 * nights
+        cost += fin
     return {"filled": True, "fill": fill, "fill_utc": idx[fill_i].isoformat(), "exit_utc": idx[exit_i].isoformat(),
             "gross_r": gross / risk, "net_r": (gross - cost) / risk, "cost_r": cost / risk, "mfe_r": mfe, "mae_r": mae,
-            "hold_bars": exit_i - fill_i + 1, "risk_points": risk, "exit_reason": reason}
+            "hold_bars": exit_i - fill_i + 1, "risk_points": risk, "exit_reason": reason, "financing_r": fin / risk if risk else 0.0,
+            "fill_delay_bars": delay if card["entry"]["type"] == "market" else 0}
 
 
 def forward_returns(t15: pd.DataFrame, at: pd.Timestamp, px: float, atr: float) -> dict:
@@ -156,12 +180,16 @@ def replay_symbol(symbol: str, bars: dict, ctx: dict, events: list, start=None, 
             card["time_stop_utc"] = time_stop(snap, p)["at_utc"]
             after = t15[t15.index >= at]
             res = simulate(card, after, symbol, p)
+            perfect = simulate(card, after, symbol, p, fills={"market_delay_bars": 0, "stop_slippage_atr": 0.0})
             row["filled"] = res["filled"]
+            if not res["filled"] and perfect.get("filled"):
+                row["missed_by_delay"] = True
             if res["filled"]:
                 trades.append({**{k: row[k] for k in ("as_of", "symbol", "setup_id", "side", "conviction", "aligned", "regime_1h", "regime_1d",
                                                        "hour_et", "dow", "vix", "qqq_trend", "rr_t1")}, **res,
                                "entry": card["entry"]["price"], "stop": card["stop"]["price"], "t1": card["targets"][0]["price"],
-                               "t2": card["targets"][1]["price"], "counter_trend": bool(card.get("counter_trend"))})
+                               "t2": card["targets"][1]["price"], "counter_trend": bool(card.get("counter_trend")),
+                               "net_r_perfect_fill": perfect.get("net_r") if perfect.get("filled") else None})
                 busy_until = pd.Timestamp(res["exit_utc"]) + pd.Timedelta(minutes=15)
         cards.append(row)
     return {"symbol": symbol, "cards": cards, "trades": trades, "random": random_baseline(symbol, t15, trades, cards, p)}

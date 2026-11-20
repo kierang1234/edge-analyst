@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "date": "2026-11-20",
+ "objective": "Maximise out-of-sample expectancy in R after costs x trades per month (R per month). Win rate is reported, never optimised.",
+ "constraints": {
+  "min_oos_trades": 100,
+  "max_drawdown_pct": 10.0,
+  "drawdown_basis": "95th percentile of the Monte Carlo max drawdown over 12 months of trades at risk_pct (reshuffled trade order)",
+  "ci_low_above_zero": true
+ },
+ "risk_pct": 0.5,
+ "fills": {
+  "market_delay_bars": 1,
+  "market_delay_note": "A retail trader sees the card after the 15m bar closes and enters by hand: a market entry fills at the open of the bar AFTER the next one (one bar later than a perfect fill). If price has already passed the stop or target 1 by then, there is no trade. Stop and limit orders rest at the broker and are not delayed.",
+  "stop_slippage_atr": 0.05,
+  "stop_slippage_note": "Stop-market orders (stop entries and stop-loss exits) fill a little worse than the stop: 0.05 x the 15m ATR, an estimate."
+ },
+ "financing": {
+  "benchmark_pct_yr": 4.0,
+  "markup_pct_yr": 2.5,
+  "note": "CFD overnight financing when data/costs.csv has no figure: longs pay benchmark + markup, shorts pay max(0, markup - benchmark), % a year of the position value per night. Estimates, unconfirmed; intraday trades close before the US close and pay none."
+ }
+}

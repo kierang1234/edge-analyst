@@ -64,8 +64,26 @@ def _qqq_windows(trades: pd.DataFrame) -> dict:
             "trades_avg_pct": round(float(np.mean(own)), 4) if own else None}
 
 
+def _period(cards: pd.DataFrame, run: dict) -> tuple:
+    """The test period: the first to the last decision replayed (months with no trades count)."""
+    if len(cards) and "as_of" in cards:
+        t = pd.to_datetime(cards["as_of"], utc=True)
+        return t.min(), t.max()
+    return pd.Timestamp(run.get("start") or "2000-01-01", tz="UTC"), pd.Timestamp.now(tz="UTC")
+
+
 def summarise(cards: pd.DataFrame, trades: pd.DataFrame, rnd: pd.DataFrame, run: dict) -> dict:
+    from . import objective as ob
     s = {"run": run, "overall": m.stats(trades["net_r"], trades.get("hold_bars")) if len(trades) else {"n": 0}}
+    a, b = _period(cards, run)
+    cfg = ob.load_objective()
+    s["objective"] = {"definition": cfg["objective"], "constraints": cfg["constraints"], "risk_pct": cfg["risk_pct"], "fills": cfg["fills"],
+                      "overall": ob.evaluate(trades, a, b, cfg)}
+    if len(trades) and "net_r_perfect_fill" in trades:
+        pf = trades["net_r_perfect_fill"].dropna()
+        missed = int(cards.get("missed_by_delay", pd.Series(dtype=bool)).fillna(False).sum()) if len(cards) else 0
+        s["objective"]["fill_delay_cost"] = {"trades": int(len(pf)), "net_r_with_delay": round(float(trades.loc[pf.index, "net_r"].mean()), 3),
+                                             "net_r_perfect_fill": round(float(pf.mean()), 3), "trades_lost_to_delay": missed}
     if len(trades):
         s["overall"]["gross_expectancy_r"] = round(float(trades["gross_r"].mean()), 3)
         s["overall"]["ci95"] = m.bootstrap_ci(trades)
@@ -75,8 +93,11 @@ def summarise(cards: pd.DataFrame, trades: pd.DataFrame, rnd: pd.DataFrame, run:
         s["leaderboard"] = []
         for k, g in trades.groupby("setup_key"):
             lo, hi = m.bootstrap_ci(g)
-            s["leaderboard"].append({"setup": k, **m.stats(g["net_r"], g["hold_bars"]), "ci95": [lo, hi]})
-        s["leaderboard"].sort(key=lambda x: -(x.get("expectancy_r") or -9))
+            ev = ob.evaluate(g, a, b, cfg)
+            s["leaderboard"].append({"setup": k, **m.stats(g["net_r"], g["hold_bars"]), "ci95": [lo, hi], "r_per_month": ev["r_per_month"],
+                                     "trades_per_month": ev["trades_per_month"], "drawdown_12m_p95_pct": ev["drawdown_12m_p95_pct"],
+                                     "meets_objective": ev["meets"], "why_not": ev["why_not"]})
+        s["leaderboard"].sort(key=lambda x: -(x.get("r_per_month") or -9))  # ranked by R per month, never by win rate
         s["by"] = {b: m.table(trades, c) for b, c in (("side", "side"), ("regime_1h", "regime_1h"), ("hour_et", "hour_et"), ("weekday", "dow"),
                                                     ("ticker", "symbol"), ("conviction", "conviction"), ("vix", "vix_move"), ("qqq", "qqq"))}
         s["heatmaps"] = {"setup_x_hour": m.heatmap(trades, "setup_key", "hour_et"), "setup_x_regime": m.heatmap(trades, "setup_key", "regime_1h")}
@@ -103,8 +124,16 @@ def plain(s: dict) -> list:
     o = s["overall"]
     if not o.get("n"):
         return ["No trades: the engine's hard rules let no setup through in this period."]
-    lines = [f"{o['n']} trades from {s['run']['start'] or 'the start of the data'} to {s['run']['end'] or 'now'}, {o['win_rate']:.0%} won, "
-             f"{o['expectancy_r']:+.3f}R a trade after costs (gross {o['gross_expectancy_r']:+.3f}R; 95% interval {o['ci95'][0]} to {o['ci95'][1]})."]
+    ob_ = s["objective"]["overall"]
+    lines = [f"Objective: {ob_['r_per_month']:+.2f}R a month after costs ({ob_['trades_per_month']} trades a month x {ob_['expectancy_r']:+.3f}R; "
+             f"95% interval {ob_['r_per_month_ci95'][0]} to {ob_['r_per_month_ci95'][1]}R a month) from {ob_['from']} to {ob_['to']}: "
+             + ("meets every constraint." if ob_["meets"] else "fails: " + "; ".join(ob_["why_not"]) + "."),
+             f"{o['n']} trades, {o['win_rate']:.0%} won (reported, not optimised), {o['expectancy_r']:+.3f}R a trade after costs "
+             f"(gross {o['gross_expectancy_r']:+.3f}R; 95% interval {o['ci95'][0]} to {o['ci95'][1]})."]
+    fd = s["objective"].get("fill_delay_cost")
+    if fd:
+        lines.append(f"Retail fill delay: {fd['net_r_with_delay']:+.3f}R a trade with it vs {fd['net_r_perfect_fill']:+.3f}R with a perfect fill "
+                     f"({fd['trades']} trades); {fd['trades_lost_to_delay']} signals ran past the stop or target before a delayed fill.")
     rb = s["baselines"]["random_entries"]
     if rb.get("n"):
         lines.append(f"Random entries with the same stops and targets: {rb['expectancy_r']:+.3f}R over {rb['n']}.")
@@ -112,7 +141,7 @@ def plain(s: dict) -> list:
         verdict = ("a real edge" if x["n"] >= m.MIN_TRADES and (x["ci95"][0] or -1) > 0 else
                    "no edge (loses after costs)" if x["expectancy_r"] <= 0 else
                    "too few trades to judge" if x["n"] < m.MIN_TRADES else "positive but not significant")
-        lines.append(f"{x['setup']}: {x['expectancy_r']:+.3f}R over {x['n']} trades: {verdict}.")
+        lines.append(f"{x['setup']}: {x['r_per_month']:+.2f}R a month ({x['expectancy_r']:+.3f}R over {x['n']} trades, CI {x['ci95'][0]} to {x['ci95'][1]}): {verdict}.")
     for w in s.get("worst_conditions", [])[:3]:
         lines.append(f"Worst condition: {w['key']}: {w['expectancy_r']:+.3f}R over {w['n']}.")
     return lines
@@ -152,7 +181,8 @@ def run(universe: str = "nasdaq100", mode: str = "trade", start: str | None = No
     SITE.parent.mkdir(parents=True, exist_ok=True)
     SITE.write_text(json.dumps(summ, default=str))
     if write_edge:
-        EDGE.write_text(json.dumps({"run_id": run_id, "engine_version": p.get("version"), "setups": m.edge_table(trades, run_id),
+        a, b = _period(cards, info)
+        EDGE.write_text(json.dumps({"run_id": run_id, "engine_version": p.get("version"), "setups": m.edge_table(trades, run_id, a, b),
                                     "note": "Out-of-sample replay results per setup. Live results are merged in by the tracker (Phase 4)."}, indent=1))
     log(f"run {run_id}: {len(cards)} cards, {len(trades)} trades, {round(time.time() - t0)}s")
     for line in summ["summary"]:

@@ -153,18 +153,25 @@ def folds(trades: pd.DataFrame, k: int = 4) -> list:
     return out
 
 
-def edge_table(trades: pd.DataFrame, run_id: str) -> dict:
-    """What the live engine reads (config/edge.json): per setup, out-of-sample results and a status."""
+def edge_table(trades: pd.DataFrame, run_id: str, start=None, end=None) -> dict:
+    """What the live engine reads (config/edge.json): per setup, out-of-sample results and a status. 'proven' needs the full
+    Phase 1 objective (edge/objective.py): 100+ trades, CI above zero, positive R a month, drawdown inside the limit."""
+    from .objective import evaluate
     out = {}
     if trades.empty:
         return out
+    start = start if start is not None else pd.to_datetime(trades["fill_utc"], utc=True).min()
+    end = end if end is not None else pd.to_datetime(trades["fill_utc"], utc=True).max()
     key = trades["setup_id"] + np.where(trades.get("counter_trend", False), "_ct", "")
     for k, g in trades.groupby(key):
         s = stats(g["net_r"])
-        lo, hi = bootstrap_ci(g)
-        status = ("proven" if s["n"] >= MIN_TRADES and lo is not None and lo > 0 else
+        ev = evaluate(g, start, end)
+        lo, hi = ev.get("ci95", [None, None])
+        status = ("proven" if ev["meets"] else
                   "avoid" if s["n"] >= MIN_TRADES and (s["expectancy_r"] <= 0) else
                   "too few trades" if s["n"] < MIN_TRADES else "not significant")
         out[k] = {"oos_trades": s["n"], "oos_win_rate": s["win_rate"], "oos_avg_r": s["expectancy_r"], "oos_profit_factor": s.get("profit_factor"),
-                  "oos_ci_low": lo, "oos_ci_high": hi, "status": status, "run_id": run_id}
+                  "oos_ci_low": lo, "oos_ci_high": hi, "oos_r_per_month": ev.get("r_per_month"), "oos_trades_per_month": ev.get("trades_per_month"),
+                  "oos_drawdown_12m_p95_pct": ev.get("drawdown_12m_p95_pct"), "oos_from": ev.get("from"), "oos_to": ev.get("to"),
+                  "why_not": ev.get("why_not"), "status": status, "run_id": run_id}
     return out

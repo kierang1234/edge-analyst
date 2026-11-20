@@ -45,6 +45,8 @@ def test_settle_uses_the_simulator(jr, monkeypatch):
     monkeypatch.setattr(tk, "_bars_after", lambda s, since: bars)
     import quantscreen.edge.replay as rp
     monkeypatch.setattr(rp, "round_trip", lambda s, px: 0.0)
+    import quantscreen.edge.objective as ob  # this test checks the settlement arithmetic with a perfect fill
+    monkeypatch.setattr(ob, "load_objective", lambda: {"fills": {"market_delay_bars": 0, "stop_slippage_atr": 0.0}, "financing": {}})
     assert tk.settle() == 1
     with jr.conn() as c:
         row = c.execute("SELECT status, result FROM decision_cards").fetchone()
