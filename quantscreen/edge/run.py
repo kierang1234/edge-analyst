@@ -20,6 +20,7 @@ from . import metrics as m
 ROOT = Path(__file__).resolve().parents[2]
 REPORTS = ROOT / "reports"
 SITE = ROOT / "backtests" / "edge" / "latest.json"
+RECENT = ROOT / "backtests" / "edge" / "recent.json"  # the cloud's weekly monitoring replay (recent weeks only)
 EDGE = ROOT / "config" / "edge.json"
 
 
@@ -170,7 +171,11 @@ def resummarise(run_id: str, write_edge: bool = True, log=print) -> dict:
 
 
 def run(universe: str = "nasdaq100", mode: str = "trade", start: str | None = None, end: str | None = None, workers: int = 6,
-        update: bool = True, write_edge: bool = True, log=print) -> dict:
+        update: bool = True, write_edge: bool = True, monitor: bool = False, log=print) -> dict:
+    """monitor=True (the cloud's weekly job): a short recent replay, written to backtests/edge/recent.json only; the full-history
+    Edge Report (latest.json) and config/edge.json, which need 100+ trades per setup, are left alone."""
+    if monitor:
+        write_edge = False
     if mode != "trade":
         raise SystemExit("Only trade mode is replayed: invest-mode fundamentals aren't point-in-time in the free data.")
     syms = ed.UNIVERSES[universe]
@@ -201,7 +206,7 @@ def run(universe: str = "nasdaq100", mode: str = "trade", start: str | None = No
     rnd.to_csv(out / "random.csv", index=False)
     (out / "summary.json").write_text(json.dumps(summ, indent=1, default=str))
     SITE.parent.mkdir(parents=True, exist_ok=True)
-    SITE.write_text(json.dumps(summ, default=str))
+    (RECENT if monitor else SITE).write_text(json.dumps(summ, default=str))
     if write_edge:
         a, b = _period(cards, info)
         EDGE.write_text(json.dumps({"run_id": run_id, "engine_version": p.get("version"), "setups": m.edge_table(trades, run_id, a, b),

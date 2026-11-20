@@ -6,6 +6,9 @@
   improve  propose small changes, test them walk-forward, accept only what passes (writes proposals, never live params)
   approve  make a proposal live: `approve 2` copies config/proposals/engine_params_v2.yaml to config/engine_params.yaml
            (the old version is kept in config/proposals/ and the change is logged in docs/CHANGELOG_EDGE.md)
+  exits    Phase 2: re-play a saved run's trades under other exit rules, walk-forward by quarter (--run RUN_ID, default the
+           run in config/edge.json); writes backtests/edge/exits.json and docs/EXITS.md
+  resummarise  rebuild a saved run's summary, Edge Report and config/edge.json from its files (--run RUN_ID)
 """
 from __future__ import annotations
 
@@ -16,7 +19,7 @@ import sys
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.edge")
-    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve", "approve", "email"])
+    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve", "approve", "email", "exits", "resummarise"])
     ap.add_argument("version", nargs="?", type=int)
     ap.add_argument("--universe", default="nasdaq100")
     ap.add_argument("--mode", default="trade")
@@ -24,6 +27,9 @@ def main(argv=None) -> int:
     ap.add_argument("--end")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--no-update", action="store_true")
+    ap.add_argument("--run")
+    ap.add_argument("--monitor", action="store_true", help="recent replay only: writes backtests/edge/recent.json, not edge.json")
+    ap.add_argument("--weeks", type=int, help="with run: replay only the last N weeks")
     a = ap.parse_args(argv)
     if a.cmd == "fetch":
         from .data import UNIVERSES, update
@@ -31,7 +37,19 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "run":
         from .run import run
-        run(a.universe, a.mode, a.start, a.end, a.workers, update=not a.no_update)
+        start = a.start
+        if a.weeks:
+            import pandas as pd
+            start = str((pd.Timestamp.now(tz="UTC") - pd.Timedelta(weeks=a.weeks)).date())
+        run(a.universe, a.mode, start, a.end, a.workers, update=not a.no_update, monitor=a.monitor)
+        return 0
+    if a.cmd == "exits":
+        from .exits import study
+        study(a.run)
+        return 0
+    if a.cmd == "resummarise":
+        from .run import resummarise
+        resummarise(a.run)
         return 0
     if a.cmd == "report":
         from .run import SITE
@@ -44,13 +62,16 @@ def main(argv=None) -> int:
         from .run import SITE
         from ..notify.emails import send
         import html as _h
-        sm = json.loads(SITE.read_text())
+        from .run import RECENT
+        sm = json.loads((RECENT if RECENT.exists() and RECENT.stat().st_mtime > SITE.stat().st_mtime else SITE).read_text())
         edge = json.loads((SITE.parents[2] / "config" / "edge.json").read_text())
         avoid = [k for k, v in edge.get("setups", {}).items() if v.get("status") == "avoid"]
         proven = [k for k, v in edge.get("setups", {}).items() if v.get("status") == "proven"]
         cl = (SITE.parents[2] / "docs" / "CHANGELOG_EDGE.md")
         last = cl.read_text().split("\n## ")[-1] if cl.exists() else "no improvement run yet"
-        body = ("<h2>Edge Analyst: weekly engine run</h2><ul>" + "".join(f"<li>{_h.escape(x)}</li>" for x in sm["summary"]) + "</ul>"
+        body = (f"<h2>Edge Analyst: weekly engine run</h2><p>{_h.escape(str(sm['run'].get('start') or 'full history'))} to "
+                f"{_h.escape(str(sm['run'].get('end') or 'now'))}. Setups are judged (proven / AVOID) only on the full-history run "
+                "on the Mac; a few weeks is progress, not evidence.</p><ul>" + "".join(f"<li>{_h.escape(x)}</li>" for x in sm["summary"]) + "</ul>"
                 f"<p><b>Proven setups:</b> {_h.escape(', '.join(proven) or 'none')}<br><b>AVOID:</b> {_h.escape(', '.join(avoid) or 'none')}</p>"
                 f"<h3>Improvement loop</h3><pre style='white-space:pre-wrap'>{_h.escape(last)}</pre>"
                 "<p>Any proposed change waits for your approval in a pull request on GitHub.</p>")
