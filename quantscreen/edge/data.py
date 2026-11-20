@@ -23,6 +23,7 @@ UNIVERSES = {
     "all": ["QQQ", "US100", "OIL"] + NASDAQ100_LIQUID + MORE + ["BE"],
 }
 CTX = ["QQQ", "SPY", "^VIX", "^TNX", "DX-Y.NYB", "EURUSD=X", "XLK", "XLC", "XLY", "XLP", "XLV", "XLF", "XLI", "XLE", "SMH"]
+ALPACA_START = pd.Timestamp("2022-06-01", tz="UTC")
 SURVIVORSHIP = ("Survivorship bias: today's Nasdaq-100 members only; removed or delisted names are missing from the free "
                 "data, so stock results are biased upward.")
 
@@ -47,6 +48,11 @@ def update(symbols: list, log=print) -> dict:
         for tf in ("15m", "1h", "1d"):
             p = prov["alpaca"] if (tf == "15m" and stock_like and prov["alpaca"]) else prov["yahoo"]
             try:
+                if p is prov["alpaca"] and store.last_ts("alpaca", f, tf) is None:
+                    # first Alpaca download: from ALPACA_START, not 2015 (years of 15m bars for ~50 stocks would take hours)
+                    df = p.bars(f, tf, start=ALPACA_START)
+                    done[(f, tf)] = store.write("alpaca", f, tf, df)
+                    continue
                 done[(f, tf)] = store.update(f, tf, p)
             except Exception as e:
                 log(f"{f} {tf} ({p.name}): {type(e).__name__}: {str(e)[:100]}")

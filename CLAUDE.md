@@ -113,10 +113,9 @@ upcoming event risk.
   `/api/altdata` and `/api/eventrisk`: the Mac's `data/altdata.db`, else the committed `backtests/altdata/snapshot.json`
   (Render). Refresh the site's copy: `update`, then `python -m quantscreen.altdata snapshot`, commit, push, deploy.
   The page shows the snapshot date and flags it stale after 7 days.
-- Scheduled refresh (Mac): launchd job `com.edgeanalyst.altdata-refresh` (~/Library/LaunchAgents) runs
-  `scripts/refresh_altdata.sh` Mondays and Thursdays 07:00: update, report, snapshot, commit only the snapshot and
-  ALTDATA.md, push (never forced; stops if main diverged), deploy. Log: `data/altdata_refresh.log`. Test without
-  committing: `scripts/refresh_altdata.sh --dry-run`. Stop it: `launchctl bootout gui/$(id -u)/com.edgeanalyst.altdata-refresh`.
+- Scheduled refresh: GitHub Actions (`schedules.yml`, Mon/Thu 07:00 UTC) since 20 Nov 2026; the Mac launchd job
+  `com.edgeanalyst.altdata-refresh` was removed (plist renamed `.disabled-20261120`). `scripts/refresh_altdata.sh --dry-run`
+  still works for a manual local run.
 - Event setups: `setups/events/` (insider_buy_follow, congress_buy_follow, pelosi_follow, gov_contract_follow),
   committed before any run. `python -m quantscreen.bt events` runs them on development data only and writes
   `EVENTS.md` (in-sample, with a random-entry baseline on the same years). They are not in the Prompt 5 list and never
@@ -168,6 +167,11 @@ upcoming event risk.
   `/api/explain` structured JSON, cached per card per bar, cost shown. Phase 9: card first, details collapsed, libraries self-hosted
   in `app/static/vendor/` with SRI, CSP header (`server.CSP`), `errorText()` messages, golden test `tests/test_golden.py`
   (re-record only for a deliberate engine change: `GOLDEN_RECORD=1`).
+- Cloud schedules (20 Nov 2026, `.github/workflows/schedules.yml`, copy in `scripts/schedules-workflow.yml`): warm-up pings of
+  /healthz before the London and New York opens; alt-data refresh Mon/Thu 07:00 UTC (data/altdata.db kept in the Actions cache,
+  snapshot committed to main, then deploy); pre-market 13:23, post-close 21:23 (weekdays) and weekly review Sat 10:00 UTC run
+  `quantscreen.routine` and email the report (`notify send-report`). Secrets added: QS_CONTACT_EMAIL, RENDER_DEPLOY_HOOK_URL.
+  The Mac's Claude scheduled briefs are paused (not deleted); manual run: `gh workflow run schedules.yml -f job=<name>`.
 - Alpaca: IEX feed is real time on the free plan (only SIP withholds 15 min); IEX volume is a few % of the tape, so RVOL and flow
   stay on Yahoo's consolidated volume. Alpaca covers US stocks/ETFs, not ^NDX, NQ or crude.
 
