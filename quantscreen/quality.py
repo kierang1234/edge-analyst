@@ -42,7 +42,8 @@ def oglove(annual: pd.DataFrame, quarterly: pd.DataFrame) -> dict:
     ttm_ni, ttm_fcf, ttm_ocf = (_ttm(quarterly, c) for c in ("net_income", "fcf", "operating_cf"))
     out.update(ttm_net_income=ttm_ni, ttm_fcf=ttm_fcf, ttm_operating_cf=ttm_ocf)
     last3 = a.iloc[-3:]
-    cum_ni, cum_fcf, cum_ocf = (float(last3[c].sum()) for c in ("net_income", "fcf", "operating_cf"))
+    # min_count: a missing year makes the 3-year sum unknown (NaN), not a smaller number that can trip a red flag
+    cum_ni, cum_fcf, cum_ocf = (float(last3[c].sum(min_count=max(1, len(last3)))) for c in ("net_income", "fcf", "operating_cf"))
     out.update(cum3y_net_income=cum_ni, cum3y_fcf=cum_fcf,
                fcf_to_ni_ttm=ttm_fcf / ttm_ni if ttm_ni and ttm_ni > 0 else np.nan,
                fcf_to_ni_3y=cum_fcf / cum_ni if cum_ni > 0 else np.nan)
@@ -63,11 +64,16 @@ def oglove(annual: pd.DataFrame, quarterly: pd.DataFrame) -> dict:
         flags.append(("WARN", f"Net income {ttm_ni/1e9:.1f}B exceeds after-tax operating income "
                               f"{ttm_opinc*0.79/1e9:.1f}B by >15%: non-operating items doing the lifting."))
 
+    unknown = []
+    if any(np.isnan(x) for x in (ttm_ni, ttm_fcf, cum_ni, cum_fcf, cum_ocf)):
+        unknown.append("net income vs free cash flow (statements incomplete)")
     ni_gt_fcf_ttm = ttm_ni > 0 and ttm_fcf < ttm_ni
     ni_gt_fcf_3y = cum_ni > 0 and cum_fcf < cum_ni
     ocf_covers_ni = cum_ocf >= core_cum_ni and (np.isnan(ttm_ocf) or ttm_ocf >= 0.9 * core_ttm_ni)
     out["ocf_to_core_ni_ttm"] = ttm_ocf / core_ttm_ni if core_ttm_ni > 0 else np.nan
-    if ni_gt_fcf_ttm and ni_gt_fcf_3y:
+    if unknown:
+        flags.append(("UNKNOWN", "Net income vs free cash flow: not enough statement data to check (unknown, not a failure)."))
+    elif ni_gt_fcf_ttm and ni_gt_fcf_3y:
         if ocf_covers_ni:
             flags.append(("WARN", "Net income > FCF (TTM and 3y), but operating cash flow covers "
                                   "earnings: the gap is capex/investment, not accruals. Verify the "
@@ -124,7 +130,9 @@ def oglove(annual: pd.DataFrame, quarterly: pd.DataFrame) -> dict:
                                   "part of EPS growth is tax, not operations."))
 
     sev = [f for f in flags if f[0] == "SEVERE"]
-    out["verdict"] = "FAIL" if sev else ("CAUTION" if any(f[0] == "WARN" for f in flags) else "PASS")
+    checked = [f for f in flags if f[0] != "UNKNOWN"]
+    out["verdict"] = "FAIL" if sev else ("CAUTION" if any(f[0] == "WARN" for f in flags) else "PASS" if checked else "UNKNOWN")
+    out["unknown"] = unknown
     out["flags"] = flags
     return out
 

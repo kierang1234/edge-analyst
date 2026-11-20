@@ -306,11 +306,11 @@ const METRICS = {
   // ---------------- Day trading ----------------
   tdir: {
     title: "Trade direction",
-    what: "LONG or SHORT when the higher timeframes (1H, 4H, Daily) agree, the 5m/15m charts aren't fighting them, and price is on the right side of VWAP. Otherwise WAIT, with a trigger level each way.",
+    what: "The Decision Card's action: LONG or SHORT only when a named setup triggers (or is in play) with a measured edge and every hard rule passes. Otherwise WAIT, with the armed if/then plans.",
     rate(p) {
       const d = p.direction; if (!d) return NA;
       const level = d === "WAIT" ? "ok" : "good";
-      return { level, value: d === "WAIT" ? `WAIT (${p.lean} lean)` : d, here: p.why,
+      return { level, value: d === "WAIT" ? `WAIT${p.lean ? ` (${p.lean} lean)` : ""}` : d, here: p.why,
         long: d === "LONG" ? "The trend and intraday structure line up for buying pullbacks." : d === "SHORT" ? "Buying here means fighting the trend: counter-trend only, small size." : "Only on a break above the long trigger.",
         short: d === "SHORT" ? "The trend and intraday structure line up for selling rallies." : d === "LONG" ? "Shorting fights the trend: counter-trend only." : "Only on a break below the short trigger." };
     },

@@ -1,0 +1,63 @@
+# Decision engine parameters. Version history lives in docs/CHANGELOG_EDGE.md; never edit a released version in place:
+# copy it to a new version, and only `python -m quantscreen.backtest improve` (walk-forward, with your approval) may propose one.
+version: 1
+date: 2026-11-19
+produced_by: "hand-set starting values (Phase 2). Not tuned on any data: conventional textbook settings, equal group weights."
+
+timeframes:
+  trade: {bias: 1d, structure: 1h, trigger: 15m}
+  invest: {trend: 1w, timing: 1d}
+
+indicators:          # conventional defaults, not optimised
+  ema_fast: 20
+  ema_slow: 50
+  ema_long: 200
+  atr: 14
+  adx: 14
+  rsi: 14
+  stoch_rsi: [14, 14, 3, 3]
+  bollinger: [20, 2.0]
+  roc: 10
+  swing_k: 3
+  percentile_lookback: 100
+
+regime:
+  adx_trend: 20          # ADX at or above this, with the EMAs stacked and sloping, is a trend
+  atr_pct_chop: 90       # ATR percentile at or above this with ADX below adx_trend is high-volatility chop
+
+groups:                  # equal weights until a walk-forward test sets them (Phase 3)
+  weights: {trend: 1, momentum: 1, volume: 1, structure: 1, context: 1}
+  aligned_min: 0.25      # a group "agrees" when its score is at least this in the trade's direction
+
+setups:
+  touch_atr: 0.25        # "at the level" means within this many trigger-timeframe ATRs
+  stop_buffer_atr: 0.25  # volatility buffer beyond the structure level
+  max_stop_atr: 3.0      # wider than this and the setup is skipped (stop too far for an intraday trade)
+  rvol_min: 1.5          # opening-range and squeeze breakouts need this relative volume (same time of day)
+  stoch_low: 20
+  stoch_high: 80
+  squeeze_pct: 10        # Bollinger width percentile counted as a squeeze
+  orb_minutes: 15        # opening range length
+  orb_window_min: 120    # opening-range breakouts only in the first 2 hours
+  retest_bars: 6         # a break counts for this many trigger bars when waiting for the retest
+  entry_valid_bars: 2    # a stop / limit entry expires after this many trigger bars
+
+rules:                   # hard rules the engine enforces
+  min_rr: 1.5            # cost-adjusted R:R to the first realistic target
+  min_rr_b: 2.0          # ... for B and C conviction
+  open_quiet_min: 15     # no new trade in the first 15 minutes after 09:30 ET, except opening-range setups
+  event_quiet_min: 30    # no new trade with a high-impact release within 30 minutes
+  close_buffer_min: 15   # intraday time stop: flat 15 minutes before the US close
+  max_cost_frac: 0.25    # AVOID when the spread is more than 25% of the stop distance
+  min_dollar_volume: 50000000   # AVOID stocks trading less than $50M a day (20-day average)
+  trade_earnings: false  # set true to allow trades with the ticker's earnings inside the hold
+
+conviction:              # graded on measured edge, then the number of aligned factor groups
+  a_plus: {min_trades: 100, ci_low_above_zero: true, aligned: 4}
+  a: {min_trades: 100, aligned: 3}
+  b: {min_trades: 30, aligned: 2}
+
+risk:                    # defaults; your Settings page overrides them (Phase 5)
+  currency: EUR
+  risk_pct: 0.5
+  max_risk_pct: 1.0

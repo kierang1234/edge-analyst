@@ -1,8 +1,9 @@
 # Decision engine parameters. Version history lives in docs/CHANGELOG_EDGE.md; never edit a released version in place:
 # copy it to a new version, and only `python -m quantscreen.backtest improve` (walk-forward, with your approval) may propose one.
-version: 1
-date: 2026-11-19
-produced_by: "hand-set starting values (Phase 2). Not tuned on any data: conventional textbook settings, equal group weights."
+version: 2
+date: 2026-11-20
+produced_by: "v1 plus the 20 Nov 2026 live-review fixes (setup state, room to target). Rule changes, not tuned on any data;
+  v1 is archived as config/proposals/engine_params_v1_archived.yaml. Setup ids are unchanged; re-entries are a new id (<id>_reentry)."
 
 timeframes:
   trade: {bias: 1d, structure: 1h, trigger: 15m}
@@ -41,6 +42,7 @@ setups:
   orb_window_min: 120    # opening-range breakouts only in the first 2 hours
   retest_bars: 6         # a break counts for this many trigger bars when waiting for the retest
   entry_valid_bars: 2    # a stop / limit entry expires after this many trigger bars
+  state_bars: 8          # v2: a setup that fired in the last 8 bars stays in play until its stop / target 1 (re-entry offered)
 
 rules:                   # hard rules the engine enforces
   min_rr: 1.5            # cost-adjusted R:R to the first realistic target
@@ -51,6 +53,7 @@ rules:                   # hard rules the engine enforces
   max_cost_frac: 0.25    # AVOID when the spread is more than 25% of the stop distance
   min_dollar_volume: 50000000   # AVOID stocks trading less than $50M a day (20-day average)
   trade_earnings: false  # set true to allow trades with the ticker's earnings inside the hold
+  room_to_target: true   # v2: WAIT when target 1 is beyond the day's remaining expected range (daily ATR less the range done)
 
 conviction:              # graded on measured edge, then the number of aligned factor groups
   a_plus: {min_trades: 100, ci_low_above_zero: true, aligned: 4}

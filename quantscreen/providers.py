@@ -183,7 +183,11 @@ class YahooProvider:
             return full if days is None else full[full.index >= full.index[-1] - pd.Timedelta(days=days)]
         # Short bars go stale fast: 1 minute for 1m-5m, 3 minutes otherwise
         ttl = 1 / 60 if interval in ("1m", "2m", "5m") else 0.05
-        return _cached(f"yf_px_{self.symbol}_{period}_{interval}", ttl, load)
+        df = _cached(f"yf_px_{self.symbol}_{period}_{interval}", ttl, load)
+        if interval in ("5m", "15m", "30m", "60m", "1h", "90m"):
+            from .data.integrity import clean_intraday_volume  # Yahoo sometimes sends impossible volume prints (20 Nov 2026)
+            df = clean_intraday_volume(df)
+        return df
 
     def earnings_history(self) -> pd.DataFrame:
         """Columns: eps_estimate, eps_actual, surprise_pct; index = announce time."""

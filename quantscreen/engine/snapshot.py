@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from concurrent.futures import ThreadPoolExecutor
 
 from ..data.fresh import TF_MIN, freshness
 from ..data.sessions import clock, market_open
@@ -62,9 +63,11 @@ def guard(snap: dict) -> None:
 def _yahoo(sym: str, period: str, interval: str) -> pd.DataFrame:
     from ..providers import YahooProvider
     df = YahooProvider(sym).prices(period, interval)
+    rep = list(df.attrs.get("volume_repaired_at") or [])
     df = df[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"]).copy()
     if df.index.tz is None:
         df.index = df.index.tz_localize(ET)
+    df.attrs["volume_repaired_at"] = rep
     return df
 
 
@@ -108,12 +111,14 @@ def build_snapshot(symbol: str, mode: str = "trade", as_of: pd.Timestamp | str |
 
     raw = {}
     if bars is None:
-        b = _basis(spec) if (spec.get("fut") and basis is None) else (basis or 0.0)
-        for tf in tfs:
-            period, interval = TF_FETCH[tf]
-            src = feed  # one feed for every timeframe (futures shifted to the cash level), so live and replay agree
-            df = _yahoo(src, period, interval)
-            raw[tf] = df if src == spec["cash"] else _shift(df, b)
+        # one feed for every timeframe (futures shifted to the cash level), so live and replay agree; fetched in parallel
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            fb = ex.submit(_basis, spec) if (spec.get("fut") and basis is None) else None
+            jobs = {tf: ex.submit(_yahoo, feed, *TF_FETCH[tf]) for tf in tfs}
+            b = fb.result() if fb else (basis or 0.0)
+            for tf, j in jobs.items():
+                df = j.result()
+                raw[tf] = df if feed == spec["cash"] else _shift(df, b)
         if "1w" in raw:
             d = raw["1w"]
             raw["1w"] = d.resample("W-FRI").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna()
@@ -126,16 +131,21 @@ def build_snapshot(symbol: str, mode: str = "trade", as_of: pd.Timestamp | str |
             newest = _yahoo(feed, "1d", "5m").index[-1]
         except Exception:
             newest = raw["15m"].index[-1] if len(raw.get("15m", [])) else None
+    repaired = [t for t in (raw.get("15m").attrs.get("volume_repaired_at") or [] if raw.get("15m") is not None else [])
+                if pd.Timestamp(t).tz_convert(ET).date() == as_of.tz_convert(ET).date()]
     closed = {tf: cut(df, tf, as_of).iloc[-WINDOW[tf]:] for tf, df in raw.items()}
 
     sector = sector_of(spec["symbol"]) if is_stock and ctx_bars is None else None
     if ctx_bars is None:
-        ctx_bars = {}
-        for s in CTX + ([sector] if sector else []) + ([spec["symbol"]] if is_stock and mode == "trade" else []):
+        names = CTX + ([sector] if sector else []) + ([spec["symbol"]] if is_stock and mode == "trade" else [])
+
+        def one(sym):
             try:
-                ctx_bars[s] = _yahoo(s, "2y", "1d")
+                return sym, _yahoo(sym, "2y", "1d")
             except Exception:
-                pass
+                return sym, None
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            ctx_bars = {k: v for k, v in ex.map(one, names) if v is not None}
     ctx_closed = {s: cut(df, "1d", as_of).iloc[-WINDOW["ctx"]:] for s, df in ctx_bars.items()}
 
     if events is None:
@@ -157,5 +167,7 @@ def build_snapshot(symbol: str, mode: str = "trade", as_of: pd.Timestamp | str |
             "feed": feed, "basis": b, "bars": closed, "ctx_bars": ctx_closed, "sector": sector, "is_stock": is_stock,
             "events": events, "cost": cost_row(spec["symbol"]), "market_open": open_now,
             "data": fresh, "clock": clock(as_of), "trigger_tf": trigger}
+    if repaired:  # bad volume prints today (see data/integrity.py): RVOL and volume factors can't be trusted
+        snap["data"] = {**snap["data"], "volume_repaired_today": repaired}
     guard(snap)
     return snap

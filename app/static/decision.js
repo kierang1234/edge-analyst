@@ -22,6 +22,25 @@ function groupBars(g) {
 }
 
 const shownCards = {};
+// v2 (20 Nov 2026): where the setup is in its life (armed / triggered / in play / expired) and how much room is left today
+function stateLine(c) {
+  const bits = [];
+  if (c.setup_state) bits.push(`<b>Setup state:</b> ${esc(c.setup_state)}${c.setup_state === "in-play" ? " (it fired earlier and hasn't hit its stop or target 1: re-entry levels, untested)" : ""}`);
+  const rm = c.room_to_target;
+  if (rm) bits.push(`<b>Room today:</b> about <span class="mono">${num(rm.left, 2)}</span> left (daily ATR ${num(rm.atr_d, 2)}, ${num(rm.done, 2)} done)`);
+  const rec = (c.setups_recent || []).filter((x) => x.state !== "expired").slice(0, 3)
+    .map((x) => `${esc(x.setup)} ${esc(x.side)} at ${esc(x.signal_bar_et)} ET: ${esc(x.state)}`);
+  if (rec.length) bits.push(`<b>Recent signals:</b> ${rec.join("; ")}`);
+  return bits.length ? `<p class="small">${bits.join(" · ")}</p>` : "";
+}
+
+function armedList(a, ref) {
+  if (!a || !a.length) return "";
+  const li = a.slice(0, 4).map((x) => `<li><b>If</b> ${esc(x.if)} → <b>${esc(x.side.toUpperCase())}</b>: entry ≈ <span class="mono">${dnum(x.entry, ref)}</span>, ` +
+    `stop <span class="mono down">${dnum(x.stop, ref)}</span>, T1 <span class="mono up">${dnum(x.target_1, ref)}</span> (${x.R_t1}R before costs)${x.note ? ` · ${esc(x.note)}` : ""}</li>`).join("");
+  return `<div class="sub-h">Armed plans (if / then)</div><ul class="bullets small">${li}</ul><p class="small muted">Approximate until they trigger; paper only until measured.</p>`;
+}
+
 function renderDecision(sel, c) {
   const el = $(sel);
   if (!el) return;
@@ -62,6 +81,10 @@ function renderDecision(sel, c) {
     ${(c.confluences || c.against) ? `<div class="grid2 dc-why"><div><div class="sub-h">For the ${esc(c.side || c.lean || "")} side</div><ul class="bullets small">${list(c.confluences, "up", "✓")}</ul></div>
       <div><div class="sub-h">Against it</div><ul class="bullets small">${list(c.against, "down", "✗")}</ul></div></div>` : ""}
     ${c.flip_condition || c.invalidation ? `<p class="small"><b>What changes it:</b> ${esc(c.flip_condition || c.invalidation)}</p>` : ""}
+    ${stateLine(c)}
+    ${armedList(c.armed, c.price)}
+    ${c.data?.volume_note ? `<p class="small age-warn">${esc(c.data.volume_note)}</p>` : ""}
+    ${(c.notes || []).map((n) => `<p class="small age-warn">${esc(n)}</p>`).join("")}
     ${c.thesis ? `<p class="small"><b>Thesis:</b> ${esc(c.thesis)} · <b>Valuation:</b> ${esc(c.valuation_check || "")}</p>` : ""}
     ${c.groups ? `<details class="dc-details"><summary>Factor groups and regime</summary>${groupBars(c.groups)}<p class="small muted">${esc(regime)}${c.rvol != null ? ` · RVOL ${c.rvol}` : ""}</p></details>` : ""}
     ${c.mode === "trade" ? `<details class="dc-details"><summary>I'm already in this trade</summary>

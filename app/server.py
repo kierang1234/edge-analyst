@@ -6,6 +6,7 @@ import base64
 
 import pandas as pd
 import json
+import os
 import warnings
 from pathlib import Path
 from typing import Optional
@@ -46,6 +47,47 @@ def _journal_settler():
                 print(f"journal settle failed: {e}")
             _t.sleep(600)
     threading.Thread(target=loop, daemon=True, name="journal-settle").start()
+
+
+WARM = ("US100", "QQQ", "US500", "GOLD", "OIL", "DE40")  # your favourites plus QQQ: kept warm so the first view is fast
+SELF_URL = os.environ.get("RENDER_EXTERNAL_URL", "https://edge-analyst.onrender.com")
+
+
+@app.on_event("startup")
+def _keep_warm():
+    """Warm response < 3s (20 Nov 2026 review: /api/trade took 37s). During market hours (weekdays 07:00-21:15 UTC):
+    every 4 minutes rebuild the favourites' trade packs in the background so a visitor hits a filled cache, and on Render
+    ping our own public URL so the free instance doesn't sleep after 15 idle minutes. Never breaks the server."""
+    import threading
+    import urllib.request
+
+    def due(now):
+        return now.weekday() < 5 and (7 * 60) <= now.hour * 60 + now.minute <= (21 * 60 + 15)
+
+    def loop():
+        import time as _t
+        from datetime import datetime, timezone
+        from app import pack as _pack
+        _t.sleep(20)
+        last_ping = 0.0
+        while True:
+            now = datetime.now(timezone.utc)
+            if due(now) and os.environ.get("QS_WARM", "1") != "0":
+                for sym in WARM:
+                    try:
+                        _pack.build_trade(sym, max_age_s=200)
+                    except Exception as e:  # one market failing must not stop the rest
+                        print(f"warm {sym}: {type(e).__name__}: {str(e)[:80]}")
+                if os.environ.get("RENDER") and _t.time() - last_ping > 600:
+                    try:
+                        urllib.request.urlopen(f"{SELF_URL}/healthz", timeout=20).read()
+                        last_ping = _t.time()
+                    except Exception:
+                        pass
+            _t.sleep(240)
+    threading.Thread(target=loop, daemon=True, name="keep-warm").start()
+
+
 app.middleware("http")(rate_limit)
 app.middleware("http")(guard)  # password lock when .access-password / QS_PASSWORD is set
 app.mount("/static", StaticFiles(directory=STATIC), name="static")

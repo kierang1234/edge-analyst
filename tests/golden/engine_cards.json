@@ -37,17 +37,17 @@
    "1d": "trending up",
    "1h": "trending up"
   },
-  "risk_reward": 1.7,
-  "risk_reward_t1": 0.7,
+  "risk_reward": 1.48,
+  "risk_reward_t1": 0.48,
   "setup_id": "vwap_reclaim",
   "side": "long",
   "stop": 138.3348,
   "targets": [
-   140.0,
-   140.9604
+   139.787,
+   140.7474
   ],
   "wait_reasons": [
-   "cost-adjusted R:R to target 1 is 0.70, below 2.0"
+   "cost-adjusted R:R to target 1 is 0.48, below 2.0"
   ]
  }
 }

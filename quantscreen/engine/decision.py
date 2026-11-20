@@ -79,6 +79,7 @@ def levels(snap: dict, prep: dict) -> dict:
             named += [(out["orh"], "opening-range high"), (out["orl"], "opening-range low")]
         today = t.iloc[f:]
         out.update(day_high=float(today["High"].max()), day_low=float(today["Low"].min()))
+        named += [(out["day_high"], "today's high"), (out["day_low"], "today's low")]  # v2
     h = snap["bars"].get("1h")
     if h is not None and len(h) > 30:
         hi, lo = ind.swings(h.iloc[-200:], 3)
@@ -220,12 +221,34 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
               "structure": fx.structure_group(px, lv, h, p),
               "context": fx.context_group(snap["ctx_bars"], snap["ctx_bars"].get(snap["symbol"]), snap["is_stock"])}
     total = fx.combine(groups, p["groups"]["weights"])
+    if (snap["data"] or {}).get("volume_repaired_today"):  # bad volume prints today: RVOL unknown, not a wrong number
+        prep["rvol"] = None
     cands = su.detect(prep, lv, mom, vol, regs["1h"]["regime"], p)
+    _remember(snap, p, t, cands, lv)
     pick = su.choose(cands, regs["1h"]["regime"])
+    state = "triggered" if pick else None
+    recent = _recent(snap, p, t, regs["1h"]["regime"]) if p["setups"].get("state_bars") else []
+    if pick is None:
+        inplay = [x["reentry"] for x in recent if x["state"] == "in-play" and x.get("reentry")]
+        pick = su.choose(inplay, regs["1h"]["regime"])
+        state = "in-play" if pick else None
+    plans = []
+    for a in su.armed(prep, lv, mom, vol, regs["1h"]["regime"], p):
+        tg_a = targets(a, lv, p)
+        plans.append({"setup": a["name"], "setup_id": a["id"], "side": "long" if a["side"] > 0 else "short", "if": a["trigger"],
+                      "entry": round(a["entry"], 6), "stop": round(a["stop"], 6), "target_1": round(tg_a[0][0], 6),
+                      "R_t1": round(abs(tg_a[0][0] - a["entry"]) / a["risk"], 2), "note": a.get("note"),
+                      "status": "armed: approximate levels until it triggers; paper only until measured"})
     card = {**base, "regime": regs, "groups": {k: {"score": v["score"], "parts": v.get("parts", {})} for k, v in groups.items()},
             "group_total": total, "volatility": vol, "rvol": prep.get("rvol"), "price": round(px, 6),
             "levels": {k: round(v, 6) for k, v in lv.items() if k != "named"},
-            "candidates": [{"id": c["id"], "side": "long" if c["side"] > 0 else "short", "allowed": regs["1h"]["regime"] in c["allowed_regimes"]} for c in cands]}
+            "candidates": [{"id": c["id"], "side": "long" if c["side"] > 0 else "short", "allowed": regs["1h"]["regime"] in c["allowed_regimes"]} for c in cands],
+            "setup_state": state, "armed": plans,
+            "setups_recent": [{"setup": x["name"], "side": "long" if x["side"] > 0 else "short", "signal_bar_et": x["at_et"],
+                               "state": x["state"], "why": x["why"]} for x in recent]}
+    if (snap["data"] or {}).get("volume_repaired_today"):
+        card["data"]["volume_note"] = (f"{len(snap['data']['volume_repaired_today'])} of today's bars had impossible volume prints from the "
+                                       "feed: RVOL and volume readings are unknown today")
 
     wait, avoid = [], []
     ts = time_stop(snap, p)
@@ -246,7 +269,7 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
         why_none = (f"{wide[0]['name']} ({'long' if wide[0]['side'] > 0 else 'short'}) found, but its stop would be "
                     f"{wide[0]['risk'] / wide[0]['atr']:.1f} ATR away (max {p['setups']['max_stop_atr']})") if wide else "no named setup on the last closed 15m bar"
         card.update(action="WAIT", setup=None, conviction="C", side=None, wait_reasons=wait + [why_none],
-                    flip_condition=_flip_none(lv, px), edge=None)
+                    flip_condition=_flip_structural(lv, prep, px, side), edge=None)
         card["confluences"], card["against"] = _why(groups, side, snap, card) if side else ([], [])
         card["lean"] = "long" if side > 0 else "short" if side < 0 else None
         card["plain_english"] = (f"No trade: {why_none}. The factor groups lean "
@@ -254,7 +277,8 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
         return card
 
     side = pick["side"]
-    e = edge_for(pick["id"] + ("_ct" if pick["counter_trend"] else ""), edge)
+    sid = pick["id"] + ("_reentry" if pick.get("reentry") else "")
+    e = edge_for(sid + ("_ct" if pick["counter_trend"] else ""), edge)
     if assume_edge:
         e = {**e, "backtest_trades": 1000, "avg_R": 1.0, "ci_low": 1.0, "live_trades": 0, "status": "assumed for the backtest"}
     tg = targets(pick, lv, p)
@@ -288,6 +312,16 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
     earn = [x for x in hold_ev if x["kind"] == "earnings" and x.get("symbol") == snap["symbol"]]
     if earn and not p["rules"]["trade_earnings"]:
         wait.append(f"earnings inside the hold: {earn[0]['when_et']}")
+    room = _room(prep, d, pick["entry"], side)
+    if room is not None and p["rules"].get("room_to_target", True):
+        need = abs(tg[0][0] - pick["entry"])
+        if need > room["left"]:
+            wait.append(f"not enough room: target 1 is {need:.2f} away, but the day's remaining expected range is about {room['left']:.2f} "
+                        f"(daily ATR {room['atr_d']:.2f}, {room['done']:.2f} already done)")
+        elif abs(tg[1][0] - pick["entry"]) > room["left"]:
+            edge_px = pick["entry"] + side * room["left"]
+            tg = [tg[0], (edge_px, f"end of the day's expected range (daily ATR {room['atr_d']:.2f}); the next level is beyond it")]
+            rr2 = (abs(tg[1][0] - pick["entry"]) - cost) / r
     min_rr = p["rules"]["min_rr"] if grade in ("A+", "A") else p["rules"]["min_rr_b"]
     if rr1 < min_rr:
         wait.append(f"cost-adjusted R:R to target 1 is {rr1:.2f}, below {min_rr}")
@@ -314,7 +348,8 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
         action = "LONG" if side > 0 else "SHORT"
     valid = snap["as_of"] + pd.Timedelta(minutes=15 * p["setups"]["entry_valid_bars"])
     card.update(
-        action=action, side="long" if side > 0 else "short", setup=pick["name"], setup_id=pick["id"], conviction=grade, edge=e,
+        action=action, side="long" if side > 0 else "short", setup=pick["name"], setup_id=sid, conviction=grade, edge=e,
+        room_to_target=room,
         counter_trend=bool(pick["counter_trend"]),
         paper_only=action in ("WAIT", "AVOID"),
         entry={"type": pick["entry_type"], "price": round(pick["entry"], 6), "zone": [round(z, 6) for z in pick["zone"]],
@@ -334,32 +369,116 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
     return card
 
 
-def _flip_none(lv: dict, px: float) -> str:
-    up = min((x for x, _ in lv["named"] if x > px), default=None)
-    dn = max((x for x, _ in lv["named"] if x < px), default=None)
+# ---------------------------------------------------------------- setup state, room, flips (engine v2)
+from collections import OrderedDict
+
+_TRIG: "OrderedDict" = OrderedDict()  # (feed, bar, close, basis, version) -> (candidates, levels): earlier bars' detections
+
+
+def _tkey(snap: dict, p: dict, tp: pd.DataFrame) -> tuple:
+    return (snap["feed"], str(tp.index[-1]), round(float(tp["Close"].iloc[-1]), 6), round(float(snap.get("basis") or 0), 4), p.get("version"))
+
+
+def _remember(snap: dict, p: dict, t: pd.DataFrame, cands: list, lv: dict) -> None:
+    _TRIG[_tkey(snap, p, t)] = (cands, lv)
+    while len(_TRIG) > 50000:
+        _TRIG.popitem(last=False)
+
+
+def _recent(snap: dict, p: dict, t: pd.DataFrame, reg_h: str) -> list:
+    """Setups that fired on one of the last `state_bars` closed bars, with their state now (setups.follow)."""
+    K = int(p["setups"].get("state_bars") or 0)
+    out, px = [], float(t["Close"].iloc[-1])
+    A = float(ind.atr(t, p["indicators"]["atr"]).iloc[-1])
+    seen = set()
+    for j in range(1, min(K, len(t) - 60) + 1):
+        tp = t.iloc[:len(t) - j]
+        key = _tkey(snap, p, tp)
+        hit = _TRIG.get(key)
+        if hit is None:
+            pp = su.prepare(tp, snap["spec"])
+            if (snap["data"] or {}).get("volume_repaired_today"):
+                pp["rvol"] = None
+            lvp = levels(snap, pp)
+            hit = (su.detect(pp, lvp, fx.momentum_group(tp, p), fx.volatility_info(tp, p), reg_h, p), lvp)
+            _TRIG[key] = hit
+        cands, lvp = hit
+        after = t.iloc[len(t) - j:]
+        for c in su.choose_all(cands, reg_h):
+            if (c["id"], c["side"]) in seen:  # the latest signal of each setup and side only
+                continue
+            seen.add((c["id"], c["side"]))
+            t1 = c.get("target") if c.get("target") is not None else targets(c, lvp, p)[0][0]
+            st, why = su.follow(c, after, t1, p["setups"]["entry_valid_bars"])
+            row = {"name": c["name"], "id": c["id"], "side": c["side"], "state": st, "why": why,
+                   "at_et": f"{tp.index[-1].tz_convert(ET):%H:%M}"}
+            if st == "in-play":
+                row["reentry"] = su.reentry(c, px, A)
+            out.append(row)
+    return out
+
+
+def _room(prep: dict, d: pd.DataFrame, entry: float, side: int) -> dict | None:
+    """How far price can still be expected to travel today: the daily ATR less the range already made, measured from the
+    session extreme on the far side. None outside a session or without daily bars."""
+    f = prep.get("first_today")
+    if f is None or d is None or len(d) < 20:
+        return None
+    today = prep["bars"].iloc[f:]
+    if not len(today):
+        return None
+    A_d = float(ind.atr(d).iloc[-1])
+    hi, lo = float(today["High"].max()), float(today["Low"].min())
+    left = max(0.0, (lo + A_d) - entry) if side > 0 else max(0.0, entry - (hi - A_d))
+    return {"atr_d": round(A_d, 6), "done": round(hi - lo, 6), "left": round(left, 6)}
+
+
+def _flip_structural(lv: dict, prep: dict, px: float, lean: int) -> str:
+    """What would change the call, in structure (never a round number a point away): a reclaim of VWAP / the opening range /
+    the last 15m swing, followed by a higher low (or a lower high), at least half a 15m ATR from price."""
+    t = prep["bars"]
+    A = float(ind.atr(t).iloc[-1]) if len(t) > 20 else 0.0
+    hi, lo = ind.swings(t.iloc[-120:], 2)
+    above = [(lv["vwap"], "VWAP")] + ([(lv["orl"], "opening-range low")] if lv.get("orl") and px < lv["orl"] else []) \
+        + ([(lv["orh"], "opening-range high")] if lv.get("orh") and px < lv["orh"] else []) \
+        + ([(float(hi.iloc[-1]), "last 15m swing high")] if len(hi) else [])
+    below = [(lv["vwap"], "VWAP")] + ([(lv["orh"], "opening-range high")] if lv.get("orh") and px > lv["orh"] else []) \
+        + ([(lv["orl"], "opening-range low")] if lv.get("orl") and px > lv["orl"] else []) \
+        + ([(float(lo.iloc[-1]), "last 15m swing low")] if len(lo) else [])
+    up = sorted([x for x in above if x[0] - px >= 0.5 * A], key=lambda z: z[0] - px)
+    dn = sorted([x for x in below if px - x[0] >= 0.5 * A], key=lambda z: px - z[0])
     bits = []
-    if up is not None:
-        bits.append(f"a 15m close above {up:.2f} opens long setups")
-    if dn is not None:
-        bits.append(f"a 15m close below {dn:.2f} opens short setups")
-    return "; ".join(bits) or "wait for a setup"
+    if up:
+        bits.append(f"longs need a 15m close back above the {up[0][1]} {up[0][0]:.2f}, then a higher low")
+    if dn:
+        bits.append(f"shorts need a 15m close below the {dn[0][1]} {dn[0][0]:.2f}, then a lower high")
+    if lean < 0:
+        bits.reverse()
+    return "; ".join(bits) or "wait for a setup: no structural level within reach"
+
+
+GROUP_WORDS = {"trend": "trend (daily and 1h EMAs, slope, ADX)", "momentum": "momentum (RSI, Stochastic RSI, MACD, rate of change)",
+               "volume": "volume (VWAP side, OBV, buy/sell estimate, RVOL)", "structure": "structure (levels and swings)",
+               "context": "market context (QQQ/SPY, VIX, yields, dollar, sector)"}
 
 
 def _why(groups: dict, side: int, snap: dict, card: dict) -> tuple:
+    """One line per factor group, not per indicator: the readings inside a group are functions of the same prices
+    (18 'bearish' confluences on 20 Nov 2026 were about one piece of information). Each line says how many readings agree."""
     pro, con = [], []
     for g, v in groups.items():
-        for name, s in (v.get("parts") or {}).items():
-            word = "bullish" if s > 0 else "bearish"
-            if s * side > 0:
-                pro.append(f"{g}: {name} ({word})")
-            elif s * side < 0:
-                con.append(f"{g}: {name} ({word})")
+        parts = v.get("parts") or {}
+        n_bull = sum(1 for x in parts.values() if x > 0)
+        n_bear = sum(1 for x in parts.values() if x < 0)
+        sc = v.get("score") or 0
+        if not parts or abs(sc) < 0.05:
+            continue
+        word = "bullish" if sc > 0 else "bearish"
+        line = f"{GROUP_WORDS.get(g, g)}: {word} {sc:+.2f} ({n_bull} of {len(parts)} readings bullish, {n_bear} bearish; one piece of information)"
+        (pro if sc * side > 0 else con).append(line)
     rv = card.get("rvol")
     if rv is not None:
         (pro if rv >= 1.5 else con).append(f"RVOL {rv:.1f} (same time of day)")
-    ctx = groups["context"]
-    if ctx.get("vix") is not None and ctx.get("vix_chg_pct") is not None:
-        (con if ctx["vix_chg_pct"] * side > 0 else pro).append(f"VIX {ctx['vix']} ({ctx['vix_chg_pct']:+.1f}% on the day)")
     soon = _events(snap, snap["as_of"], snap["as_of"] + pd.Timedelta(days=1))
     con += [f"{x['event']} {x['when_et']}" for x in soon[:3]]
     return pro, con
@@ -414,16 +533,25 @@ def decide_invest(snap: dict, p: dict, edge: dict, settings: dict | None = None,
         wait.append("no weekly-trend daily-pullback setup today")
     if og and str(og).upper().startswith("FAIL"):
         wait.append(f"earnings quality check failed ({og})")
+    notes = []
+    if not og or str(og).upper() in ("UNKNOWN", "N/A"):
+        notes.append("earnings quality unknown (statements missing from the feed): counts as unknown, not a failure, but lowers confidence")
     if setup and not proven(e):
         wait.append("this setup has no proven out-of-sample edge yet: paper only")
     action = "BUY" if setup and not wait else "AVOID" if negative(e) else "WAIT"
     r = px - stop
     t1 = float(hi.iloc[-1]) if len(hi) and hi.iloc[-1] > px + r else px + 2 * r
+    t1_reason = "last daily swing high or 2R"
+    from ..data.integrity import measured_reach
+    reach = measured_reach(d, pct=50)
+    if reach and t1 > px * (1 + reach):  # NVDA's target sat 61% above price on 20 Nov 2026: cap at a measured distance
+        t1, t1_reason = px * (1 + reach), (f"capped at +{reach:.0%}: half of the 40-session windows in this market's last "
+                                           f"{len(d)} sessions gained less (in-sample, descriptive)")
     return {**base, "action": action, "setup": "Weekly trend, daily pullback" if setup else None, "setup_id": "weekly_trend_daily_pullback",
             "side": "long", "conviction": conviction(e, 0, p), "edge": e, "paper_only": action != "BUY", "regime": {"1w": rw, "1d": rd},
             "entry": {"type": "limit", "price": round(px, 4), "zone": [round(px - 0.25 * A, 4), round(px, 4)], "valid_until": "next 5 sessions"},
             "stop": {"price": round(stop, 4), "reason": "below the last daily swing low / 50-day EMA less 0.5 ATR"},
-            "targets": [{"price": round(t1, 4), "R": round((t1 - px) / r, 2) if r > 0 else None, "reason": "last daily swing high or 2R"}],
+            "targets": [{"price": round(t1, 4), "R": round((t1 - px) / r, 2) if r > 0 else None, "reason": t1_reason}], "notes": notes,
             "position_size": position_size(snap, r, settings, p) if r > 0 else None, "thesis": thesis, "valuation_check": valuation,
             "invalidation": f"a weekly close below the 50-day EMA {e50.iloc[-1]:.2f} or the swing low {swing_lo:.2f}", "wait_reasons": wait,
             "plain_english": (f"{'Buy' if action == 'BUY' else 'No buy'}: {thesis}. " + (wait[0] if wait else f"Stop {stop:.2f}, target {t1:.2f}.")),

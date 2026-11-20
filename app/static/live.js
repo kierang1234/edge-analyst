@@ -93,7 +93,12 @@ function liveChartUpdate(chart, tf, bars, { naiveEt = false } = {}) {
 
 // ---------- the live call ----------
 function liveStatusTrade(p, d) {
-  const pl = p.plan, px = d.price, sgn = pl.side === "long" ? 1 : -1, buy = sgn > 0;
+  const pl = p.plan, px = d.price;
+  if (!pl) {  // the Decision Card has no levels: say what would make a trade instead
+    return { call: "WAIT", tone: "ok", head: p.why || "No setup: nothing to trade yet.", conf: 0,
+      why: (p.armed || []).slice(0, 3).map((a) => ({ level: "ok", text: `If ${a.if} → ${a.side.toUpperCase()} near ${fmtPx(a.entry, px)}, stop ${fmtPx(a.stop, px)} (paper)` })) };
+  }
+  const sgn = pl.side === "long" ? 1 : -1, buy = sgn > 0;
   const f5 = d.flow?.["5m"]?.delta_pct, f15 = d.flow?.["15m"]?.delta_pct;
   const vwap = isNum(d.vwap) ? d.vwap : p.vwap;
   const atr = p.atr_15m || 1;
@@ -148,9 +153,12 @@ function liveStatusTrade(p, d) {
       call = "WAIT"; tone = "bad"; head = `Price slipped ${buy ? "below" : "above"} the zone toward the stop: only re-engage if it reclaims ${fp(buy ? lo : hi)}.`;
     }
   }
-  if (p.direction === "WAIT" && (call === "BUY NOW" || call === "SELL NOW")) why.push({ level: "ok", text: "Higher timeframes aren't fully aligned: this is the trigger plan, use smaller size" });
-  // Context that raises or lowers confidence
-  let conf = isNum(p.odds?.p_profit) && p.odds.n >= 30 ? 20 + (p.odds.p_profit - 30) : 40;
+  if (p.direction === "WAIT" && (call === "BUY NOW" || call === "SELL NOW")) {  // one answer: the engine says no trade
+    call = buy ? "PAPER BUY" : "PAPER SELL"; tone = "ok";
+    why.push({ level: "ok", text: "The Decision Card says WAIT: these are paper-trading levels, not a trade call" });
+  }
+  // Context that raises or lowers confidence (hand-weighted, untested)
+  let conf = 40;
   if (isNum(f5)) {
     if (f5 * sgn > 10) { conf += 12; why.push({ level: "good", text: `Live flow agrees: ${pct(f5, 0)} net ${f5 > 0 ? "buying" : "selling"} over 5 minutes, ${pct(f15, 0)} over 15` }); }
     else if (f5 * sgn < -10) { conf -= 12; why.push({ level: "bad", text: `Live flow is against it: ${pct(f5, 0)} over 5 minutes, ${pct(f15, 0)} over 15` }); }
@@ -182,7 +190,6 @@ function liveStatusTrade(p, d) {
     call = "WAIT"; tone = "ok"; head = `${p.data.badge}: no new entries on stale data. ${head}`;
   }
   if (call === "BUY NOW" || call === "SELL NOW") live.entered = key;
-  if (isNum(p.odds?.p_profit) && p.odds.n >= 30) why.push({ level: p.odds.exp_r > 0 ? "good" : "bad", text: `History of this plan here (in-sample, overlapping, before costs: untested): ${Math.round(p.odds.p_profit)}% profitable, ${p.odds.p_tp1}% reached TP1, average ${p.odds.exp_r > 0 ? "+" : ""}${p.odds.exp_r}R (${p.odds.n} past setups)` });
   return { call, tone, head, why, conf: Math.max(0, Math.min(100, Math.round(conf))) };
 }
 
@@ -214,7 +221,7 @@ function liveStatusInvest(p, d) {
   } else {
     call = "WAIT"; tone = "ok"; head = "No clear trend across timeframes: wait for alignment.";
   }
-  let conf = isNum(p.odds?.p_profit) && p.odds.n >= 30 ? 20 + (p.odds.p_profit - 30) : 40;
+  let conf = 40;
   if (isNum(f15)) {
     const lvl = f15 > 10 ? "good" : f15 < -10 ? "bad" : "ok";
     conf += lvl === "good" ? 10 : lvl === "bad" ? -10 : 0;
@@ -231,7 +238,6 @@ function liveStatusInvest(p, d) {
     why.push({ level: r >= 2 ? "good" : r >= 1 ? "ok" : "bad", text: `Volume so far is ${num(r, 1)}x normal for this time of day (vs the last 20 sessions)${r >= 2 ? " (institutional surge)" : r < 1 ? " (light)" : ""}` });
   }
   for (const x of smcContext(state.chart?._zones, px).slice(0, 3)) why.push(x);
-  if (isNum(p.odds?.p_profit) && p.odds.n >= 30) why.push({ level: p.odds.exp_r > 0 ? "good" : "bad", text: `History of these levels (in-sample, before costs: untested): ${Math.round(p.odds.p_profit)}% profitable over 8 weeks, ${p.odds.p_tp1}% reached T1, average ${p.odds.exp_r > 0 ? "+" : ""}${p.odds.exp_r}R (${p.odds.n} past setups)` });
   return { call, tone, head, why, conf: Math.max(0, Math.min(100, Math.round(conf))) };
 }
 

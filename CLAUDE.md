@@ -223,3 +223,12 @@ upcoming event risk.
 - Setup emails scan `emails.scan_universe()`: every market the system can price plus `data/t212_cfds.txt` (the user's own list, one symbol per line). Trading 212 blocks automated reading of its instrument page (403): don't scrape it.
 - Only liquid Trading 212 CFDs are emailed (`emails.tradable`): no Hong Kong lines, crypto, thin futures or bonds (`NOT_EMAILED`; bonds dropped by the user after the in-sample study); stocks need `MIN_STOCK_DOLLAR_VOL` a session. Cards show the Trading 212 name (`T212_NAME`). Order: TOP PICK (full setup with 4+ of 5 confirmations), then full, then close; within each the user's favourites (`FAVOURITES`: US100, US500, gold, crude oil, GER40) first, checks unchanged. Each card has 4H, 1H and 15m charts. GER40's volume comes from the DAX ETF EXS1.DE (`VOLUME_PROXY`), a labelled proxy. Finviz's robots.txt disallows its screener and exports, and Messari's API needs a paid key: neither is used.
 - Forward tests: `validation/forward_confluence.json` (old 6 checks, 6 of 6 and 4 of 6) and `validation/forward_confluence_v2.json` (the ordered check: full setups, and close setups as a second hypothesis) pin their code by hash; editing those files is a new hypothesis. Both cover QQQ + 14 stocks only. `python -m quantscreen.bt forward` reports them; `confluence-rate` counts signals only on development data.
+
+## Engine v2 and the 20 Nov 2026 live review (docs/AUDIT.md, last section)
+- Engine params version 2 (`config/engine_params.yaml`; v1 archived in `config/proposals/`): setup state (armed / triggered / in-play /
+  expired; re-entries are `<id>_reentry`, untested), armed if/then plans, room to target, structural flips, one line per factor group.
+- The trade dashboard has one answer: `plan` / `direction` / `why` come from the Decision Card (`app/pack.subordinate_legacy`); the old
+  `odds` block is gone (it was in-sample, overlapping, before costs). Never reintroduce a second plan.
+- Yahoo sometimes sends impossible intraday volume (seen on Render, 20 Nov 2026): `data/integrity.clean_intraday_volume` runs on every
+  Yahoo intraday download; RVOL is unknown on a day with repairs. Missing data is UNKNOWN, never FAIL (`integrity.check_quote`).
+- The server keeps the favourites warm and pings itself on Render on weekdays 07:00-21:15 UTC (`QS_WARM=0` turns it off).

@@ -107,7 +107,7 @@ function renderTrade(p, { keepChart = false } = {}) {
 
   // plan
   const dir = $("#tDir");
-  dir.textContent = p.direction === "WAIT" ? `WAIT · ${p.lean} lean` : p.direction;
+  dir.textContent = p.direction === "WAIT" ? `WAIT${p.lean ? ` · ${p.lean} lean` : ""}` : p.direction;
   dir.className = `dir metric ${p.direction}`;
   $("#tDirNv")?.remove();
   if (p.direction !== "WAIT") dir.insertAdjacentHTML("afterend", `<span id="tDirNv"> ${nvTag()}</span>`);
@@ -122,19 +122,22 @@ function renderTrade(p, { keepChart = false } = {}) {
       `${rec.expectancy > 0 ? "" : "These levels have lost money so far: treat them as context, not a trade signal."}</p>`);
   }
   const pl = p.plan;
-  const sideWord = pl.side === "long" ? "Buy" : "Sell";
-  const entryLabel = pl.style === "breakout" ? `${sideWord} trigger (${pl.side === "long" ? "above" : "below"})` : `${sideWord} zone`;
-  const entryVal = pl.style === "breakout" ? fmtPx(pl.entry) : `${fmtPx(pl.entry_zone[0])} – ${fmtPx(pl.entry_zone[1])}`;
-  const cell = (id, k, v, sub, cls = "") => `<div class="lvl metric" data-m="${id}" tabindex="0"><div class="k"><i class="dot-${metricLevel(id, p)}" aria-hidden="true"></i>${k}</div><div class="v mono ${cls}">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
-  $("#tPlan").innerHTML =
-    cell("tentry", entryLabel, entryVal, pl.style === "breakout" ? "on a 5–15m close through" : `ideal fill ${fmtPx(pl.entry)}`) +
-    cell("tstop", "Stop-loss", fmtPx(pl.stop), `${distLabel(p, pl.risk_points)} risk`, "down") +
-    cell("ttp1", "Take-profit 1", fmtPx(pl.tp1), `${pl.rr_tp1}R · take partials`, "up") +
-    cell("ttp2", "Take-profit 2", fmtPx(pl.tp2), `${pl.rr_tp2}R · runner`, "up");
-  const alt = p.alt_plan;
-  $("#tAlt").innerHTML = alt
-    ? `<b>${alt.side === "long" ? "Long" : "Short"} instead</b> ${alt.side === "long" ? "above" : "below"} <span class="mono">${fmtPx(alt.entry)}</span>: stop <span class="mono down">${fmtPx(alt.stop)}</span>, TP1 <span class="mono up">${fmtPx(alt.tp1)}</span> (${alt.rr_tp1}R), TP2 <span class="mono up">${fmtPx(alt.tp2)}</span> (${alt.rr_tp2}R).`
-    : "";
+  const ifThen = (p.armed || []).map((a) => `<li><b>If</b> ${esc(a.if)} → <b>${a.side.toUpperCase()}</b> near <span class="mono">${fmtPx(a.entry)}</span>, ` +
+    `stop <span class="mono down">${fmtPx(a.stop)}</span>, T1 <span class="mono up">${fmtPx(a.target_1)}</span> (${a.R_t1}R)${a.note ? ` · ${esc(a.note)}` : ""}</li>`).join("");
+  $("#tAlt").innerHTML = ifThen ? `<b>Armed plans</b> <span class="small muted">(approximate levels until they trigger; paper only until measured)</span><ul class="small">${ifThen}</ul>` : "";
+  if (!pl) {
+    $("#tPlan").innerHTML = `<p class="muted small">No levels: the Decision Card has no setup right now. ${esc(p.why || "")}</p>`;
+  } else {
+    const sideWord = pl.side === "long" ? "Buy" : "Sell";
+    const entryLabel = (pl.style === "breakout" ? `${sideWord} trigger` : `${sideWord} zone`) + (pl.paper_only ? " (paper)" : "");
+    const entryVal = pl.style === "breakout" ? fmtPx(pl.entry) : `${fmtPx(pl.entry_zone[0])} – ${fmtPx(pl.entry_zone[1])}`;
+    const cell = (id, k, v, sub, cls = "") => `<div class="lvl metric" data-m="${id}" tabindex="0"><div class="k"><i class="dot-${metricLevel(id, p)}" aria-hidden="true"></i>${k}</div><div class="v mono ${cls}">${v}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+    $("#tPlan").innerHTML =
+      cell("tentry", entryLabel, entryVal, pl.setup ? esc(pl.setup) : "") +
+      cell("tstop", "Stop-loss", fmtPx(pl.stop), `${distLabel(p, pl.risk_points)} risk`, "down") +
+      cell("ttp1", "Take-profit 1", fmtPx(pl.tp1), `${pl.rr_tp1}R after costs · take partials`, "up") +
+      cell("ttp2", "Take-profit 2", fmtPx(pl.tp2), `${pl.rr_tp2}R · runner`, "up");
+  }
   updateSize();
 
   // bias (map day-trade fields onto the shared renderer)
@@ -202,6 +205,7 @@ function updateSize() {
   store.set("qs_risk", $("#riskPct").value);
   store.set("qs_cur", cur);
   if (!isNum(acct) || !isNum(pct) || acct <= 0 || pct <= 0) { out.innerHTML = ""; return; }
+  if (!p.plan || !p.plan.risk_points) { out.innerHTML = `<span class="muted small">No levels to size: the Decision Card has no setup.</span>`; return; }
   const risk = (acct * pct) / 100;
   const qty = risk / p.plan.risk_points;  // units of the instrument: P/L per 1.0 price move
   const pip = pipSize(p);
@@ -223,8 +227,7 @@ function drawTradeChart() {
   const pl = p.plan;
   // the engine's levels (the call) when the card has them; the older plan's otherwise
   const dc = p.decision || {};
-  const lv = dc.entry ? { entry: dc.entry.price, stop: dc.stop?.price, tp1: dc.targets?.[0]?.price, tp2: dc.targets?.[1]?.price, tag: dc.paper_only ? " (paper)" : "" }
-    : { entry: pl.entry, stop: pl.stop, tp1: pl.tp1, tp2: pl.tp2, tag: " (old plan)" };
+  const lv = pl ? { entry: pl.entry, stop: pl.stop, tp1: pl.tp1, tp2: pl.tp2, tag: pl.paper_only ? " (paper)" : "" } : {};
   const lines = [
     { price: p.vwap, color: cssVar("--e50"), title: "VWAP", style: 0 },
     { price: lv.entry, color: cssVar("--accent"), title: `Entry${lv.tag}`, style: 2 },

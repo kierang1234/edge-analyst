@@ -244,3 +244,19 @@ Decisions I need from you before Phase 1:
 - Render: upgrade to an always-on plan, or stay free with a warm-up ping?
 - Should the Trade dashboard's live BUY NOW / SELL NOW be switched to WAIT now (a small change) while the engine is
   rebuilt, given its forward record?
+
+## Live review, Fri 20 Nov 2026 ~10:55 ET (QQQ 628.94, VIX 28.4): the nine findings and what changed
+
+| # | Finding | Cause found | Fix |
+|---|---------|-------------|-----|
+| 1 | `/api/trade` legacy plan SHORT while the engine said WAIT | the dashboard still drew `daytrade.trade_pack`'s own plan | `app/pack.subordinate_legacy`: `plan`, `direction`, `why` now come from the Decision Card (levels moved by the Trading 212 offset); `alt_plan`, `odds`, `record` removed; the live call says PAPER BUY / PAPER SELL, never BUY NOW, when the card says WAIT; legacy dashboard plans are no longer journal-logged |
+| 2 | Targets unreachable intraday (TP1 2R = 1.4 daily ATR) | that was the legacy plan; the engine had no room check | engine v2 `rules.room_to_target`: WAIT when target 1 is beyond the day's remaining expected range (daily ATR less the range done); target 2 cut to that range. MFE/MAE-based stops and targets: Phase 2 |
+| 3 | Move under the opening-range low undetected | setups only existed on their exact trigger bar | engine v2 setup state (armed / triggered / in-play / expired, `setups.follow`), re-entries as `<id>_reentry` (untested, paper), armed if/then plans on every card. Replay of 10:55 ET: ORB short from 10:15 in play, re-entry on a retest of 632.23, WAIT for room |
+| 4 | 18 confluences, ~1 piece of information | one line per indicator; bias grid repeated EMA checks on 7 timeframes | one line per factor group with "n of m readings, one piece of information"; bias readings shared by 3+ timeframes shown once. The real test is the Phase 3 factor audit |
+| 5 | Flip at 630.00 with price 628.94 | `_flip_none` used the nearest named level, round numbers included | `_flip_structural`: reclaim of VWAP / opening range / last 15m swing, at least half a 15m ATR away, then a higher low (lower high) |
+| 6 | RVOL 10.82 on QQQ | not the formula: Yahoo sent the website (Render) 15m bars of 75-137M shares (QQQ's whole day is ~50-80M); the Mac got ~5M for the same bars, same yfinance 1.2.0 | `data/integrity.clean_intraday_volume` on every Yahoo intraday download (bar > 6x its time-of-day median and > 2.5x the largest of the previous 20 sessions); RVOL is shown as unknown on a day that needed repairs. Tests: slots, bar size, closed bars, bad prints, real surges kept |
+| 7 | Intraday setups never validated; `odds` undocumented | `odds` was `scan.hit_odds` on the old plan's ATR multiples over the last 60 days: in-sample, overlapping, before costs | removed from the trade and invest packs. Intraday validation: Phases 1, 2 and 6 |
+| 8 | Missing NVDA data shown as FAIL; T2 +78% | O'Glove 3-year sums treated a missing year as 0; T2 = 52-week high | missing statements make a check UNKNOWN (verdict UNKNOWN when nothing could be checked); `integrity.check_quote` lists null fields and price jumps on the card; invest T2 capped at the stock's 75th-percentile 40-session gain, engine invest T1 at the median. NVDA's FAIL on 20 Nov is real (three severe flags from full statements) |
+| 9 | `/api/trade` 37 s, `/api/analyze` 41 s | cold downloads in series; Render sleeping | the snapshot fetches timeframes and 15 context markets in parallel; `build_trade` builds pack, card and backdrop side by side; the server keeps US100, QQQ, US500, gold, oil and GER40 warm every 4 min and pings itself on Render, weekdays 07:00-21:15 UTC. Local: cold 11.8 s, warm 0.05 s |
+
+Not changed: the Scan page still uses the older scanner's cards (`scan.py`); Phase 5's universe ranking replaces it.

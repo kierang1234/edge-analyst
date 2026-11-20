@@ -115,10 +115,16 @@ def build_pack(ticker: str, max_age_s: int = 300) -> dict:
     }
     pack.update(invest_data(ticker, daily))
     pack["decision"] = decision_card(ticker, "invest", fundamentals=pack.get("fundamentals"))
-    try:
-        pack["odds"] = invest_odds(ticker, pack["levels"])
-    except Exception:
-        pack["odds"] = {"n": 0}
+    from quantscreen.data.integrity import check_quote, measured_reach
+    pack["integrity"] = check_quote(pack["quote"], float(d["Close"].iloc[-2]) if len(d) > 1 else None)
+    if pack["integrity"]["issues"] and isinstance(pack.get("decision"), dict):
+        pack["decision"]["notes"] = (pack["decision"].get("notes") or []) + [f"Data check: {x}" for x in pack["integrity"]["issues"]]
+    reach = measured_reach(d, pct=75)
+    lv = pack.get("levels") or {}
+    if reach and lv.get("entry") and lv.get("t2") and lv["t2"] > lv["entry"] * (1 + reach):
+        cap = round(lv["entry"] * (1 + reach), 2)
+        lv.update(t2_uncapped=lv["t2"], t2=cap, t2_note=f"capped at +{reach:.0%}: 3 in 4 40-session windows in this stock's own "
+                  "history (last ~10 years, in-sample) gained less than that")
     pack = jsonable(pack)
     journal_log("invest", pack)
     _PACKS[ticker] = (time.time(), pack)
@@ -266,18 +272,77 @@ def build_trade(query: str, broker_price: float | None = None, offset: float | N
     hit = _TRADES.get(key)
     if hit and time.time() - hit[0] < max_age_s:
         return hit[1]
-    pack = jsonable(trade_pack(query, broker_price, offset))
-    try:
-        pack["odds"] = jsonable(trade_odds(pack))
-    except Exception:
-        pack["odds"] = {"n": 0}
-    pack["record"] = plan_record().get(f"dash.{(pack.get('plan') or {}).get('style', 'plan')}")
-    pack.update(backdrop(pack["symbol"], pack.get("kind") == "stock", trade_window()))
-    pack["decision"] = decision_card(pack["symbol"], "trade")
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=3) as ex:  # the three parts download different things: build them side by side
+        f_pack = ex.submit(trade_pack, query, broker_price, offset)
+        pack = jsonable(f_pack.result())
+        f_card = ex.submit(decision_card, pack["symbol"], "trade")
+        f_back = ex.submit(backdrop, pack["symbol"], pack.get("kind") == "stock", trade_window())
+        pack.update(f_back.result())
+        pack["decision"] = f_card.result()
+    subordinate_legacy(pack)
     _TRADES[key] = (time.time(), pack)
     _trim(_TRADES)
-    journal_log("dashboard", pack)
     return pack
+
+
+LEGACY_KEYS = ("plan", "alt_plan", "direction", "lean", "why", "odds", "record")
+
+
+def engine_plan(card: dict, offset: float = 0.0) -> dict | None:
+    """The dashboard's plan, taken from the Decision Card (one answer, 20 Nov 2026 review). Levels move by the Trading 212
+    offset when you've entered your broker price. None when the card has no levels."""
+    if not card or not card.get("entry") or not card.get("stop") or not card.get("targets"):
+        return None
+    o = offset or 0.0
+    t = card["targets"]
+    return {"side": card.get("side"), "style": "breakout" if card["entry"].get("type") in ("stop", "market") else "pullback",
+            "entry": card["entry"]["price"] + o, "entry_zone": [z + o for z in card["entry"].get("zone") or [card["entry"]["price"]] * 2],
+            "stop": card["stop"]["price"] + o, "tp1": t[0]["price"] + o, "tp2": (t[1] if len(t) > 1 else t[0])["price"] + o,
+            "rr_tp1": t[0].get("R"), "rr_tp2": (t[1] if len(t) > 1 else t[0]).get("R"), "risk_points": card.get("risk_points"),
+            "paper_only": bool(card.get("paper_only")), "setup": card.get("setup"), "source": "decision engine"}
+
+
+def subordinate_legacy(pack: dict) -> None:
+    """The older dashboard plan (direction / plan / alt_plan / odds) contradicted the engine (SHORT vs WAIT on QQQ, 20 Nov
+    2026). It is replaced by the Decision Card's answer: one action, one set of levels. The old 'odds' block (an in-sample,
+    overlapping, before-cost replay of the old plan's ATR multiples over the last 60 days) had no out-of-sample source and is
+    removed."""
+    card = pack.get("decision") or {}
+    for k in LEGACY_KEYS:
+        pack.pop(k, None)
+    act = card.get("action") or "WAIT"
+    pack["direction"] = act if act in ("LONG", "SHORT") else "WAIT"
+    pack["lean"] = card.get("side") or card.get("lean")
+    pack["why"] = card.get("plain_english") or "No call."
+    pack["plan"] = engine_plan(card, pack.get("broker_offset") or 0.0)
+    pack["armed"] = card.get("armed") or []
+    collapse_bias(pack.get("bias") or {})
+
+
+def collapse_bias(b: dict) -> None:
+    """The bias grid repeated the same EMA / MACD / RSI checks on every timeframe (one price move counted 7 times). A reading
+    that appears on 3+ timeframes is shown once, with the timeframes it holds on; each timeframe keeps what is different."""
+    import re
+    from collections import defaultdict
+    tfs = b.get("timeframes") or []
+    norm = lambda r: re.sub(r"RSI [0-9.]+", "RSI", r)  # only the RSI value varies; "8-EMA under 21-EMA" stays distinct
+    where = defaultdict(list)
+    for t in tfs:
+        for r in dict.fromkeys(t.get("reasons") or []):
+            where[norm(r)].append(t.get("timeframe") or t.get("tf") or "?")
+    common = {k: v for k, v in where.items() if len(v) >= 3}
+    if not common:
+        return
+    for t in tfs:
+        rest = [r for r in t.get("reasons") or [] if norm(r) not in common]
+        t["reasons"] = rest or ["(only the shared readings above)"]
+    b["common"] = [{"reading": k, "timeframes": v} for k, v in common.items()]
+    groups = defaultdict(list)
+    for k, v in common.items():
+        groups[", ".join(v)].append(k)
+    b["alignment"] = (b.get("alignment") or "").rstrip(". ") + ". Shared readings (one piece of information, not one per timeframe): " + \
+        "; ".join(f"{' / '.join(r)} on {tf}" for tf, r in groups.items())
 
 
 LEGACY_FOR_AI = ("series", "plan", "alt_plan", "odds", "direction", "lean", "why", "record", "levels_plan")
@@ -355,32 +420,6 @@ def build_order_flow(symbol: str, mode: str, rng: str, price: float | None, max_
     _FLOWS[key] = (time.time(), data)
     _trim(_FLOWS, 30)
     return data
-
-
-def _with_atr(plan: dict, atr: float) -> dict:
-    return {**plan, "atr": atr}
-
-
-def trade_odds(pack: dict) -> dict:
-    """How the main trade plan did historically: same stop/targets in 15m-ATR terms, 4-hour window."""
-    from quantscreen.scan import _trade_history, hit_odds
-    pl = pack.get("plan") or {}
-    if not pl.get("risk_points") or not pack.get("atr_15m"):
-        return {"n": 0}
-    hist = _trade_history(pack["symbol"], "15m", pack["series"]["15m"])
-    return hit_odds(hist, _with_atr(pl, pack["atr_15m"]), 16)
-
-
-def invest_odds(ticker: str, levels: dict) -> dict:
-    """The invest levels (stop below 20-EMA / swing low, T1 2R) tested on daily history over 40 sessions."""
-    from quantscreen.scan import _atr, hit_odds
-    if not levels or not levels.get("stop") or not levels.get("entry") or levels["entry"] <= levels["stop"]:
-        return {"n": 0}
-    px = YahooProvider(ticker).prices("max").iloc[-2600:]
-    risk = levels["entry"] - levels["stop"]
-    plan = {"side": "long", "atr": _atr(px), "risk_points": risk, "rr_tp1": 2.0,
-            "rr_tp2": round((levels["t2"] - levels["entry"]) / risk, 2) if levels.get("t2") else 3.5}
-    return hit_odds(px, plan, 40)
 
 
 _LIVE_SPEC: dict = {}  # (mode, symbol, offset) -> (built_at, feeds)
