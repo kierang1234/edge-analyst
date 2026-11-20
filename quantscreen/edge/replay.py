@@ -84,6 +84,8 @@ def simulate(card: dict, after: pd.DataFrame, symbol: str, p: dict, fills: dict 
                 break
     if fill_i is None:
         return {"filled": False}
+    if idx[fill_i] >= ts:  # a late signal plus the retail delay would fill at the time stop: no time left, no trade
+        return {"filled": False, "why": "would fill at or after the time stop"}
     risk = abs(fill - stop) or risk
     legs, cur_stop, half_done, reason = [], stop, False, None
     mfe = mae = 0.0

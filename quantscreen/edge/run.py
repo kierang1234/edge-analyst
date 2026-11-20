@@ -65,9 +65,13 @@ def _qqq_windows(trades: pd.DataFrame) -> dict:
 
 
 def _period(cards: pd.DataFrame, run: dict) -> tuple:
-    """The test period: the first to the last decision replayed (months with no trades count)."""
+    """The test period: the first to the last decision the engine could actually make (months with no trades count; decisions
+    that only said "not enough data", e.g. before the 1h history starts, and errors don't, or trades per month is understated)."""
     if len(cards) and "as_of" in cards:
-        t = pd.to_datetime(cards["as_of"], utc=True)
+        ok = cards["action"].ne("ERROR") if "action" in cards else pd.Series(True, index=cards.index)
+        if "wait" in cards:
+            ok &= ~cards["wait"].fillna("").astype(str).str.contains("not enough data", regex=False)
+        t = pd.to_datetime(cards.loc[ok if ok.any() else cards.index, "as_of"], utc=True)
         return t.min(), t.max()
     return pd.Timestamp(run.get("start") or "2000-01-01", tz="UTC"), pd.Timestamp.now(tz="UTC")
 
@@ -145,6 +149,24 @@ def plain(s: dict) -> list:
     for w in s.get("worst_conditions", [])[:3]:
         lines.append(f"Worst condition: {w['key']}: {w['expectancy_r']:+.3f}R over {w['n']}.")
     return lines
+
+
+def resummarise(run_id: str, write_edge: bool = True, log=print) -> dict:
+    """Rebuild a saved run's summary, the Edge Report and config/edge.json from its files (no replay)."""
+    out = REPORTS / run_id
+    cards = pd.read_csv(out / "calls.csv.gz", low_memory=False)
+    trades, rnd = pd.read_csv(out / "trades.csv"), pd.read_csv(out / "random.csv")
+    info = json.loads((out / "summary.json").read_text())["run"]
+    summ = summarise(cards, trades, rnd, info)
+    (out / "summary.json").write_text(json.dumps(summ, indent=1, default=str))
+    SITE.write_text(json.dumps(summ, default=str))
+    if write_edge:
+        a, b = _period(cards, info)
+        EDGE.write_text(json.dumps({"run_id": run_id, "engine_version": info.get("engine_version"), "setups": m.edge_table(trades, run_id, a, b),
+                                    "note": "Out-of-sample replay results per setup. Live results are merged in by the tracker (Phase 4)."}, indent=1))
+    for line in summ["summary"]:
+        log(line)
+    return summ
 
 
 def run(universe: str = "nasdaq100", mode: str = "trade", start: str | None = None, end: str | None = None, workers: int = 6,

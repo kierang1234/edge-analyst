@@ -170,3 +170,38 @@ def test_objective_is_r_per_month_with_constraints():
     assert "win_rate_reported_not_optimised" in ev
     few = evaluate(good.iloc[:50], "2025-01-01", "2025-12-31")
     assert not few["meets"] and score(few) == float("-inf") and any("needs 100" in x for x in few["why_not"])
+
+
+def test_no_fill_at_the_time_stop(monkeypatch):
+    """20 Nov 2026: a 15:30 ET signal plus the one-bar delay filled on the 15:45 time-stop bar and was held to the next open."""
+    no_cost(monkeypatch)
+    after = bars([(101.0, 101.2, 100.9, 101.1), (101.1, 101.3, 101.0, 101.2), (103.0, 103.5, 102.8, 103.2)], start="2026-11-02 20:15")
+    r = simulate(card(etype="market", entry=101.0, stop=99.0, ts="2026-11-02 20:30"), after, "QQQ", P,
+                 fills={"market_delay_bars": 1, "stop_slippage_atr": 0.0})
+    assert not r["filled"] and "time stop" in r["why"]
+
+
+# ---- Phase 2: exit re-player
+def _path(rows, ts_i=99, side=1, fill=101.0, stop=99.0, t1=104.0, t2=107.0, atr=1.0):
+    a = np.array(rows, float)
+    return {"side": side, "fill": fill, "stop": stop, "t1": t1, "t2": t2, "risk": abs(fill - stop), "cost_pts": 0.0, "fin_pts": 0.0,
+            "atr": atr, "slip": 0.0, "o": a[:, 0], "h": a[:, 1], "l": a[:, 2], "c": a[:, 3], "ts_i": ts_i}
+
+
+def test_exit_replayer_matches_the_simulator_rules():
+    from quantscreen.edge.exits import sim
+    x = _path([(101.0, 101.5, 100.8, 101.4), (101.4, 104.5, 101.2, 104.2), (104.2, 107.5, 104.0, 107.1)])
+    assert sim(x) == pytest.approx(0.5 * 1.5 + 0.5 * 3.0)            # half at T1, rest at T2
+    assert sim(x, manage="t1") == pytest.approx(1.5)
+    assert sim(x, manage="t2") == pytest.approx(3.0)
+    assert sim(x, stop_k=0.5) == pytest.approx(2 * (0.5 * 1.5 + 0.5 * 3.0))  # same prices, half the risk
+    assert sim(x, time_n=1) == pytest.approx((101.4 - 101.0) / 2.0)   # out at the open of the bar after the fill bar
+    both = _path([(101.0, 104.5, 98.5, 100.0)])                       # touches stop and T1: stop first
+    assert sim(both) == pytest.approx(-1.0)
+
+
+def test_trailing_stop_is_set_at_the_close_not_inside_the_bar():
+    from quantscreen.edge.exits import sim
+    # bar 1 reaches +1.5R (high 104) and closes; the trail (1 ATR) is 103 from bar 2 on; bar 2 dips to 102.9: out at 103
+    x = _path([(101.0, 101.5, 100.8, 101.4), (101.4, 104.0, 101.3, 103.8), (103.8, 103.9, 102.9, 103.0)], t1=110, t2=120)
+    assert sim(x, manage="trail1") == pytest.approx((103.0 - 101.0) / 2.0)
