@@ -193,7 +193,9 @@ def due(only: str | None = None) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.notify")
-    ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop", "settle", "results"])
+    ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop", "settle", "results", "send-report"])
+    ap.add_argument("file", nargs="?", help="send-report: the report file to email")
+    ap.add_argument("--subject", default="Edge Analyst report")
     ap.add_argument("--preview", help="write the email to this HTML file instead of sending it")
     ap.add_argument("--only", choices=["setups", "movers"], help="due: handle only this kind of email")
     a = ap.parse_args(argv)
@@ -201,6 +203,15 @@ def main(argv=None) -> int:
         return setup()
     if a.cmd == "due":
         return due(a.only)
+    if a.cmd == "send-report":  # the scheduled briefs in GitHub Actions email their report (code-computed numbers only)
+        import html as _h
+        text = Path(a.file).read_text()
+        emails.send({"subject": a.subject, "images": [],
+                     "html": "<div style='font-family:Arial,sans-serif;max-width:760px'><pre style='white-space:pre-wrap;font-family:inherit'>"
+                             + _h.escape(text) + "</pre><p style='color:#666'>Numbers computed by code from the journal, forward test and "
+                             "backtests. Paper trading only; nothing here is approved unless it says so. Not financial advice.</p></div>"})
+        print(f"sent: {a.subject}")
+        return 0
     if a.cmd in ("settle", "results"):
         print(f"settled {track.settle()} card(s)")
         print(track.report())

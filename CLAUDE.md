@@ -156,7 +156,9 @@ upcoming event risk.
   1126 trades, -0.044R after estimated costs, nothing proven. `improve`: findings from the first 60% only, tested on the next 25%,
   bar rising with variants tried (`config/holdout_ledger.json`), one-time holdout (last 15%), proposals in `config/proposals/`,
   log in `docs/CHANGELOG_EDGE.md`; `approve <v>` makes one live (archives the old file). as_of replay on analyze/trade/scan/setups.
-  The weekly GitHub job is drafted in `scripts/edge-workflow.yml` (copy to .github/workflows/edge.yml on github.com).
+  Scheduled in GitHub Actions (`.github/workflows/edge.yml`, added 20 Nov 2026; copy in `scripts/edge-workflow.yml`): nightly
+  data update (bar store kept in the Actions cache), Saturday 07:00 UTC backtest + improve, a pull request with the results and
+  any proposal (merge to accept; proposals go live only via `approve`), and a summary email. Manual: `gh workflow run edge.yml -f mode=weekly`.
 - Phase 4: `edge/tracker.py` logs every live card once per market per 15m bar (table `decision_cards`), settles with the
   backtest's simulator, merges live results into the engine's edge (30 losing settled cards -> AVOID); the hourly email run calls
   `tick("core")`. `/healthz`, `/api/latency`. Phase 5: `engine/risk.py` (server-enforced limits, lockout), Risk dialog + day ledger

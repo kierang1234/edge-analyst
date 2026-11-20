@@ -1,0 +1,113 @@
+# The jobs that used to need the Mac awake (moved 20 Nov 2026), so they run with the laptop closed. Times are UTC
+# (Irish time in winter; an hour earlier than Irish time in summer).
+#   warm-up    wakes the website before the London (08:00) and New York (09:30 ET) opens, GMT and BST variants
+#   altdata    Mon/Thu 07:00: public-data refresh (calendar, filings), commit the site's snapshot, redeploy
+#   premarket  weekdays 13:23: the pre-market brief, emailed
+#   postclose  weekdays 21:23: data update, journal settle, forward test, emailed
+#   weekly     Saturday 10:00: the weekly review, emailed
+name: Schedules
+
+on:
+  schedule:
+    - cron: "50 6,7 * * 1-5"
+    - cron: "20 13,14 * * 1-5"
+    - cron: "0 7 * * 1,4"
+    - cron: "23 13 * * 1-5"
+    - cron: "23 21 * * 1-5"
+    - cron: "0 10 * * 6"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Which job to run now"
+        default: warmup
+        type: choice
+        options: [warmup, altdata, premarket, postclose, weekly]
+
+concurrency:
+  group: schedules-${{ github.event.schedule || inputs.job }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  warmup:
+    if: github.event.schedule == '50 6,7 * * 1-5' || github.event.schedule == '20 13,14 * * 1-5' || inputs.job == 'warmup'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Wake the website (it sleeps when idle on Render's free plan)
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -sf -m 60 https://edge-analyst.onrender.com/healthz; then echo " awake"; exit 0; fi
+            sleep 15
+          done
+          echo "the site didn't answer"; exit 1
+
+  work:
+    if: github.event.schedule == '0 7 * * 1,4' || github.event.schedule == '23 13 * * 1-5' || github.event.schedule == '23 21 * * 1-5' || github.event.schedule == '0 10 * * 6' || (inputs.job && inputs.job != 'warmup')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      TZ: Europe/Dublin
+      PYTHONWARNINGS: ignore
+      QS_EMAIL_FROM: ${{ secrets.QS_EMAIL_FROM }}
+      QS_EMAIL_TO: ${{ secrets.QS_EMAIL_TO }}
+      QS_EMAIL_APP_PASSWORD: ${{ secrets.QS_EMAIL_APP_PASSWORD }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      QS_CONTACT_EMAIL: ${{ secrets.QS_CONTACT_EMAIL }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+      APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+      JOB: ${{ github.event.schedule == '0 7 * * 1,4' && 'altdata' || github.event.schedule == '23 13 * * 1-5' && 'premarket' || github.event.schedule == '23 21 * * 1-5' && 'postclose' || github.event.schedule == '0 10 * * 6' && 'weekly' || inputs.job }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install
+        run: pip install -q -r requirements.txt -r requirements-emails.txt
+      - name: Restore the data stores
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/bars.db
+            data/altdata.db
+          key: stores-${{ github.run_id }}
+          restore-keys: stores-
+      - name: Public-data refresh
+        if: env.JOB == 'altdata'
+        run: |
+          python -m quantscreen.altdata update || echo "some feeds failed (see ALTDATA.md): continuing"
+          python -m quantscreen.altdata report
+          python -m quantscreen.altdata snapshot
+      - name: Brief
+        if: env.JOB == 'premarket' || env.JOB == 'postclose' || env.JOB == 'weekly'
+        run: |
+          step=$([ "$JOB" = postclose ] && echo post_close || echo "$JOB")
+          python -m quantscreen.routine "$step" | tee report.txt
+      - name: Save the data stores
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/bars.db
+            data/altdata.db
+          key: stores-${{ github.run_id }}
+      - name: Commit the site's snapshot and redeploy
+        if: env.JOB == 'altdata'
+        run: |
+          git config user.name "edge-bot"
+          git config user.email "edge-bot@users.noreply.github.com"
+          git add backtests/altdata/snapshot.json ALTDATA.md
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Alt-data snapshot refresh $(date -u +%Y-%m-%d) (scheduled, GitHub Actions)"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
+          python -m app.deploy
+      - name: Email the brief
+        if: (env.JOB == 'premarket' || env.JOB == 'postclose' || env.JOB == 'weekly') && env.QS_EMAIL_APP_PASSWORD != ''
+        run: |
+          case "$JOB" in premarket) s="Edge pre-market brief";; postclose) s="Edge post-close run";; *) s="Edge weekly review";; esac
+          python -m quantscreen.notify send-report report.txt --subject "$s $(date -u +%a\ %d\ %b)"
