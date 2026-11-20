@@ -16,7 +16,7 @@ async function fetchTrade(symbol, { price = null, keepSession = false } = {}) {
   if (typeof riskParam === "function") q.set("risk", riskParam());  // Phase 5: size and limits, enforced on the server
   const r = await fetch(`/api/trade?${q}`);
   const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(body.detail || `Couldn't load ${symbol}`);
+  if (!r.ok) throw new Error(body.detail || (r.status >= 500 ? `server ${r.status}` : `Couldn't load ${symbol}`));
   return body;
 }
 
@@ -42,7 +42,7 @@ async function loadTrade(raw, { price = null, analyze = true, keepThread = false
       await sendChat(`Explain the Decision Card for ${pack.symbol}.${at}`, null);
     }
   } catch (e) {
-    toast(e.message);
+    toast(errorText(e));
   } finally {
     setBusy(false);
   }
@@ -55,7 +55,7 @@ async function refreshTrade({ price = null } = {}) {
     state.offset = pack.broker_offset || null;
     renderTrade(pack, { keepChart: state.ttf === "TV" });
   } catch (e) {
-    toast(e.message);
+    toast(errorText(e));
   }
 }
 
@@ -67,7 +67,7 @@ async function showTradeFor(symbol, brokerPrice) {
     renderTrade(pack);
     $("#tickerInput").value = pack.symbol;
   } catch (e) {
-    toast(e.message);
+    toast(errorText(e));
   }
 }
 

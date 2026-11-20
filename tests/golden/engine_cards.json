@@ -1,0 +1,53 @@
+{
+ "downtrend_random_walk": {
+  "action": "WAIT",
+  "aligned_groups": null,
+  "avoid_reasons": null,
+  "conviction": "C",
+  "entry": null,
+  "group_total": -0.23,
+  "regime": {
+   "15m": "range",
+   "1d": "trending down",
+   "1h": "trending down"
+  },
+  "risk_reward": null,
+  "risk_reward_t1": null,
+  "setup_id": null,
+  "side": null,
+  "stop": null,
+  "targets": [],
+  "wait_reasons": [
+   "no named setup on the last closed 15m bar"
+  ]
+ },
+ "planted_vwap_reclaim": {
+  "action": "WAIT",
+  "aligned_groups": [
+   "trend",
+   "volume",
+   "context"
+  ],
+  "avoid_reasons": [],
+  "conviction": "C",
+  "entry": 139.2952,
+  "group_total": 0.488,
+  "regime": {
+   "15m": "range",
+   "1d": "trending up",
+   "1h": "trending up"
+  },
+  "risk_reward": 1.7,
+  "risk_reward_t1": 0.7,
+  "setup_id": "vwap_reclaim",
+  "side": "long",
+  "stop": 138.3348,
+  "targets": [
+   140.0,
+   140.9604
+  ],
+  "wait_reasons": [
+   "cost-adjusted R:R to target 1 is 0.70, below 2.0"
+  ]
+ }
+}

@@ -142,6 +142,30 @@ upcoming event risk.
   (UTC stored, Dublin and New York shown). `quantscreen/context.py`: QQQ/SPY trend, VIX bucket, 10y and DXY direction, sector ETF
   and relative strength, cached 5 min, descriptive only. `altdata/calendar.event_window`: events inside a trade's window plus
   Forex Factory high-impact, `soon` = within 30 min. Packs carry `data`, `clock`, `context`, `events_window`.
+- Phase 2 (decision engine), `quantscreen/engine/`: `snapshot.build_snapshot(symbol, mode, as_of)` is the ONLY data the engine sees
+  (closed bars per tf from one feed, index futures shifted to cash; ctx daily bars; events; cost row; freshness; fixed windows
+  `WINDOW`); `guard()` raises `LookAhead`. `decision.decide()` is deterministic (no AI, no network): regime per tf, factor groups
+  -1..+1 (`factors.py`, correlated readings averaged), 7 named setups (`setups.py`, rules in docs/SETUPS.md), targets at levels,
+  cost-adjusted R:R, hard rules (WAIT / AVOID), conviction from measured edge. Untested setups are WAIT, paper only, with levels.
+  `manage()` never widens a stop. Params: `config/engine_params.yaml` (versioned; never edit a released version: proposals only).
+  `/api/decision?symbol&mode&as_of&risk`, `/api/position`; every pack carries `decision`; the card is drawn first (`decision.js`).
+- Phase 3/3B (`quantscreen/edge/`): `python -m quantscreen.edge fetch|run|report|improve|approve|email`. `run` replays the live
+  engine bar by bar (assume_edge mode lifts only the edge gate) and simulates fills; writes reports/<run>/ (gitignored),
+  `backtests/edge/latest.json` (Edge Report page, committed) and `config/edge.json` (what the live engine reads: proven only with
+  100+ out-of-sample trades and a day-blocked bootstrap CI above 0; avoid when 100+ and expectancy <= 0). First run 20261119-2125:
+  1126 trades, -0.044R after estimated costs, nothing proven. `improve`: findings from the first 60% only, tested on the next 25%,
+  bar rising with variants tried (`config/holdout_ledger.json`), one-time holdout (last 15%), proposals in `config/proposals/`,
+  log in `docs/CHANGELOG_EDGE.md`; `approve <v>` makes one live (archives the old file). as_of replay on analyze/trade/scan/setups.
+  The weekly GitHub job is drafted in `scripts/edge-workflow.yml` (copy to .github/workflows/edge.yml on github.com).
+- Phase 4: `edge/tracker.py` logs every live card once per market per 15m bar (table `decision_cards`), settles with the
+  backtest's simulator, merges live results into the engine's edge (30 losing settled cards -> AVOID); the hourly email run calls
+  `tick("core")`. `/healthz`, `/api/latency`. Phase 5: `engine/risk.py` (server-enforced limits, lockout), Risk dialog + day ledger
+  (`risk.js`, on the device). Phase 6: `engine/scanner.py`, `/api/enginescan` (top 5 valid by expectancy x conviction), A/A+ alert
+  emails. Phase 7: journal `card_id` / `idea` / `mistakes` / planned levels, `/api/journal/review`, screenshot level drawing.
+  Phase 8: prompts in `app/prompts/system.md` (versioned); the AI explains the card and never changes it ("AI second opinion" only);
+  `/api/explain` structured JSON, cached per card per bar, cost shown. Phase 9: card first, details collapsed, libraries self-hosted
+  in `app/static/vendor/` with SRI, CSP header (`server.CSP`), `errorText()` messages, golden test `tests/test_golden.py`
+  (re-record only for a deliberate engine change: `GOLDEN_RECORD=1`).
 - Alpaca: IEX feed is real time on the free plan (only SIP withholds 15 min); IEX volume is a few % of the tape, so RVOL and flow
   stay on Yahoo's consolidated volume. Alpaca covers US stocks/ETFs, not ^NDX, NQ or crude.
 

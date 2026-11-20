@@ -197,7 +197,7 @@ function setMode(mode, { load = null, keepThread = false } = {}) {
 async function loadPack(ticker) {
   const r = await fetch(`/api/analyze?ticker=${encodeURIComponent(ticker)}`);
   const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(body.detail || `Couldn't load ${ticker}`);
+  if (!r.ok) throw new Error(body.detail || (r.status >= 500 ? `server ${r.status}` : `Couldn't load ${ticker}`));
   return body;
 }
 
@@ -221,7 +221,7 @@ async function analyzeTicker(raw, { keepThread = false } = {}) {
   } catch (e) {
     // an index, commodity or FX pair typed in Invest mode: open it where it works instead of stopping at an error
     if (/Switch to Trade mode/.test(e.message)) { setTimeout(() => setMode("trade", { load: t }), 0); toast(`${t} is a market: opening it in Trade mode.`); }
-    else toast(e.message);
+    else toast(errorText(e));
   } finally {
     setBusy(false);
   }
@@ -559,6 +559,20 @@ function table(el, head, rows, empty) {
 }
 
 // Data-source errors read better as a plain sentence than a Python exception
+// Phase 9 error states: say what went wrong and what to do, in plain words
+function errorText(e) {
+  const m = String(e?.message || e || "");
+  if (/Failed to fetch|Load failed|NetworkError|server (502|503|504)/i.test(m))
+    return "Can't reach Edge Analyst's server right now. On the free hosting it sleeps when idle and takes about 40 seconds to wake: try again shortly.";
+  if (/returned no data|isn't a market I recognise|No price data found|doesn't look like a ticker|not found/i.test(m))
+    return `No data for that symbol. Check it (e.g. US100, GOLD, NVDA); if it's right, the data source may be limiting requests: try again in a minute.`;
+  if (/Too Many Requests|rate.?limit/i.test(m))
+    return "The market data source is limiting requests right now. Wait a minute and try again.";
+  if (/Data source error|unavailable/i.test(m))
+    return `The data provider failed for this request: ${m} Try again in a minute.`;
+  return m || "Something went wrong.";
+}
+
 function friendlyErr(e) {
   if (!e) return "";
   return /Too Many Requests|Rate limit|401|403/i.test(e)
