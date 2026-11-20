@@ -71,6 +71,7 @@ function renderEdge(d) {
   const dir = s.directional || {};
   const histLabels = Array.from({ length: (s.r_hist || []).length }, (_, i) => `${(-2 + i * 0.25).toFixed(2)}`);
   const score = d.scorecard;
+  const ex = d.exits;
   $("#edgeBody").innerHTML = `
     <div class="card"><div class="card-h"><h2>Verdict</h2><span class="small muted">run ${esc(run.run_id || "")} · engine v${esc(run.engine_version ?? "?")} · ${esc(run.universe || "")}</span></div>
       <ul class="bullets">${(s.summary || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
@@ -78,6 +79,7 @@ function renderEdge(d) {
     <div class="card"><div class="card-h"><h2>Setup leaderboard</h2><span class="small muted">out-of-sample, after costs</span></div>
       <div class="table-wrap"><table class="jtable">${STAT_HEAD}<tbody>${statRow("All setups", { ...o, ci95: o.ci95 })}${lb}${statRow("Random entries (baseline)", rb)}</tbody></table></div>
       <p class="small muted">Always-long QQQ over the same windows: ${isNum(qb.qqq_long_avg_pct) ? qb.qqq_long_avg_pct + "% a trade" : "–"} vs the trades' ${isNum(qb.trades_avg_pct) ? qb.trades_avg_pct + "%" : "–"}. A setup has an edge only with 100+ trades and a 95% interval above zero.</p></div>
+    ${exitsCard(ex)}
     <div class="card"><div class="card-h"><h2>Equity curve</h2><span class="small muted">cumulative R, all setups</span></div><div id="edgeEquity" class="chart" style="height:240px"></div>
       <div class="sub-h">R per trade</div>${bars(s.r_hist || [], histLabels)}</div>
     <div class="card"><div class="card-h"><h2>Calibration</h2><span class="small muted">do better grades win more?</span></div>
@@ -101,6 +103,23 @@ function renderEdge(d) {
       ${(score.setups || []).map((x) => `<tr><td>${esc(x.setup)}</td><td class="num">${x.n}</td><td class="num">${fmtR(x.avg_r)}</td><td class="num">${fmtR(x.rolling_20)}</td><td class="num">${fmtR(x.rolling_50)}</td><td class="num">${fmtR(x.backtest_avg_r)}</td><td>${esc(x.status || "")}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">No settled live cards yet.</td></tr>`}</tbody></table></div>
       <p class="small muted">${esc(score.note || "")}</p></div>` : ""}`;
   drawEquity(s.equity || []);
+}
+
+function exitsCard(ex) {
+  // Phase 2: the same entries under other exit rules, walk-forward by quarter (python -m quantscreen.edge exits)
+  if (!ex || !ex.walk_forward) return "";
+  const w = ex.walk_forward;
+  const row = (label, e) => `<tr><td>${esc(label)}</td><td class="num">${e.n}</td><td class="num">${fmtR(e.expectancy_r)}</td>` +
+    `<td class="num">${e.ci95 ? `${e.ci95[0] ?? "–"} to ${e.ci95[1] ?? "–"}` : "–"}</td><td class="num">${fmtR(e.r_per_month)}</td>` +
+    `<td class="num">${pctx(e.win_rate_reported_not_optimised)}</td><td>${e.meets ? "yes" : "no"}</td></tr>`;
+  const stops = (ex.by_stop || []).map((k) => `<tr><td>${esc(k.rule.split(",")[0])}</td><td class="num">${fmtR(k.expectancy_r)}</td><td class="num">${fmtR(k.gross_r)}</td><td class="num">${num(k.cost_r, 3)}R</td></tr>`).join("");
+  return `<div class="card"><div class="card-h"><h2>Exits</h2><span class="small muted">same entries, other exit rules · walk-forward ${esc(w.test_from)} to ${esc(w.test_to)} · run ${esc(ex.run_id)}</span></div>
+    <p class="small"><b>${esc(ex.verdict)}</b></p>
+    <div class="table-wrap"><table class="jtable"><thead><tr><th>Exit rules</th><th class="num">Trades</th><th class="num">Avg</th><th class="num">95% interval</th><th class="num">R a month</th><th class="num">Won</th><th>Meets objective</th></tr></thead><tbody>
+    ${row("Current: half at T1, breakeven, T2, time stop", w.baseline)}${row("Walk-forward pick per setup", w.selected)}${row("Walk-forward pooled pick", w.pooled_pick)}</tbody></table></div>
+    <p class="small">Gain of the per-setup pick: ${fmtR(w.gain_r_per_trade)} a trade (95% interval ${w.gain_ci95?.[0] ?? "–"} to ${w.gain_ci95?.[1] ?? "–"}). Each quarter's rules were picked from earlier quarters only.</p>
+    ${stops ? `<div class="sub-h">Stop width (whole period, in-sample, description only)</div><div class="table-wrap"><table class="jtable"><thead><tr><th>Stop</th><th class="num">After costs</th><th class="num">Before costs</th><th class="num">Costs</th></tr></thead><tbody>${stops}</tbody></table></div>
+    <p class="small muted">Costs are a fixed number of points, so a wider stop pays less of them per R. Before costs every exit rule is near zero: the entries carry no signal for exits to work with.</p>` : ""}</div>`;
 }
 
 function drawEquity(eq) {

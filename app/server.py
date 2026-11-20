@@ -800,6 +800,8 @@ def edge_report():
     from pathlib import Path as _P
     f = _P(__file__).resolve().parents[1] / "backtests" / "edge" / "latest.json"
     out = {"backtest": _json.loads(f.read_text()) if f.exists() else None}
+    fx = f.parent / "exits.json"  # Phase 2 exit study (python -m quantscreen.edge exits)
+    out["exits"] = _json.loads(fx.read_text()) if fx.exists() else None
     try:
         from quantscreen.edge.tracker import scorecard
         out["scorecard"] = scorecard()
