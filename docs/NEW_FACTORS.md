@@ -49,8 +49,8 @@ QQQ 15m (Alpaca IEX), regular session, 2022-06-01 to 2026-05-20 (development; ho
 - noise_boundary_momentum H1_spy: 675 trades, -0.022R a trade after costs (before costs +0.039R; 95% interval -0.22 to 0.195; without best 5 -0.148R), -0.31R a month; meets the objective: no.
 - noise_boundary_momentum H2_stocks_pooled: 18883 trades, -0.258R a trade after costs (before costs +0.005R; 95% interval -0.326 to -0.186; without best 5 -0.273R), -102.34R a month; meets the objective: no.
 - eod_momentum with the entry one bar later (15:45): -0.047R over 983.
-- Forward test of noise_boundary_momentum (validation/forward_noise_boundary.json): 0 of 100 trades since 2026-11-23; judged once at 100. Until then: paper only, no result quoted.
 - Development data, rules fixed before the run (from the papers, nothing fitted); not the holdout. Costs are estimates.
+- Forward test of noise_boundary_momentum (validation/forward_noise_boundary.json): 0 of 100 trades since 2026-11-23; judged once at 100. Until then: paper only, no result quoted.
 
 noise_boundary_momentum by year (avg R): 2022: +0.009 (108), 2023: +0.506 (157), 2024: +0.184 (160), 2025: +0.190 (155), 2026: -0.109 (68). Without the best 5 trades: +0.035R. Fails: 95% interval on expectancy [-0.039, 0.468] includes zero or less; 12-month drawdown (95th pct) 27.7% at 0.5% risk is over the 10.0% limit.
 
