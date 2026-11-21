@@ -241,6 +241,11 @@ upcoming event risk.
   fails on SPY and stocks; its forward test `validation/forward_noise_boundary.json` (from 23 Nov). Point-in-time Nasdaq-100 membership
   `data/n100_history.py` (Wikipedia API, saved in backtests/universe/), `python -m quantscreen.bt pit`; wide pullback forward test
   `validation/forward_pullback_wide.json` (every current member, from 22 Nov; `bt forward` refreshes their daily bars).
+- Pooled pullback forward test (21 Nov 2026, user's request to reach a verdict sooner): `validation/forward_pullback_us_large.json`,
+  daily_pullback_uptrend unchanged on `us_large_frozen` (346 S&P 500 + Nasdaq-100 stocks with $300M+ a session over the 20 sessions
+  before 22 Nov; `quantscreen/data/sp500.py`, list frozen in backtests/universe/us_large_frozen.csv, never rebuilt), from 23 Nov.
+  Chosen by liquidity only; T212 availability unchecked. `python -m quantscreen.bt devrate <prereg>` writes the trade-count-only rate
+  (backtests/universe/dev_rate_<id>.json) used for the estimated date. Judged once at 100 trades.
 - Phase 5: `python -m quantscreen.edge playbook` (rules `validation/playbook.json`): setup x regime; the card carries market_regime,
   playbook (expected R shrunk, P(T1), size_factor), drivers, best_elsewhere; position_size.units = size by edge (0 unless proven).
 - Phase 6: `python -m quantscreen.edge validate` (rules `validation/phase6.json`) used the factor holdout ONCE on 21 Nov 2026 for

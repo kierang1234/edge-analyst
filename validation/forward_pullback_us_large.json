@@ -1,0 +1,19 @@
+{
+ "written": "2026-11-21, before any data from its start date exists (user's request: reach the 100-trade trigger sooner)",
+ "purpose": "daily_pullback_uptrend, unchanged (rules pinned by hash), forward-tested on a pooled list of large, liquid US stocks so trades arrive faster than on the Nasdaq-100 alone. Pass means the rule makes money across this group; it says nothing about any single stock.",
+ "universe": {"name": "us_large_frozen", "file": "backtests/universe/us_large_frozen.csv", "meta": "backtests/universe/us_large_meta.json",
+  "rule": "current S&P 500 members (Wikipedia, 21 Nov 2026) plus current Nasdaq-100 members, kept if their average traded value over the 20 completed sessions before 2026-11-22 was at least $300M (the email liquidity bar). 346 of 517 kept. Frozen: never rebuilt for this test; a stock that later leaves an index stays in.",
+  "chosen_by": "liquidity only, from bars before the start. No backtest result on these stocks was looked at when choosing them.",
+  "caveats": "Trading 212 CFD availability is not checked (its site blocks automated reading): check a stock is offered before acting on any later result. Overlaps the Nasdaq-100 wide test (validation/forward_pullback_wide.json): shared trades count in both; each is judged on its own."},
+ "evidence_so_far": "development data only: +0.111R a trade over 4430 trades on point-in-time Nasdaq-100 members, 2007-02 to 2018-07, 64% of member-months priced (backtests/universe/pit_daily_pullback.json). Not proof. Never tested on the non-Nasdaq stocks.",
+ "evaluation_data": {"start_utc": "2026-11-23T00:00:00+00:00",
+  "trades_counted": "closed trades signalled on or after the start; earlier bars are warm-up only. Never reads any holdout."},
+ "costs": "shares cost profile in data/costs.csv (estimates, confirmed=false)",
+ "criteria": {"file": "validation/criteria.json", "rule": "as validation/forward.json, plus config/objective.json: 100+ closed trades, day-blocked bootstrap 95% interval of net R above zero, 12-month Monte Carlo p95 drawdown at most 10% at 0.5% risk"},
+ "revalidation_trigger": {"trades": 100, "rule": "judged once, at 100 closed trades. Until then progress only, never quoted as a win rate or expectancy, and the answer stays no trade."},
+ "hypotheses": [
+  {"id": "daily_pullback_uptrend_us_large", "setup": "daily_pullback_uptrend", "config": "setups/daily_pullback_uptrend.json",
+   "config_hash": "b08d5bbdd470", "group": "stocks", "unit": "trades", "universe": "us_large_frozen",
+   "caveat": "346 large, liquid US stocks (S&P 500 + Nasdaq-100, frozen 21 Nov 2026), pooled; shares costs; T212 availability unchecked"}
+ ]
+}

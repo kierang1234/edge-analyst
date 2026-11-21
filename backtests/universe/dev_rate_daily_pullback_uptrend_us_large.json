@@ -1,0 +1,14 @@
+{
+ "id": "daily_pullback_uptrend_us_large",
+ "universe": "us_large_frozen",
+ "symbols_with_dev_bars": 318,
+ "rate": {
+  "n": 10094,
+  "days": 1825.0,
+  "per_day": 5.530958904109589,
+  "from": "2013-07-19",
+  "to": "2018-07-18"
+ },
+ "written": "2026-11-21 20:42",
+ "note": "trade counts only, development data, no R computed"
+}

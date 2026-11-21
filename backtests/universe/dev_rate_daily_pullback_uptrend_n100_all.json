@@ -1,0 +1,14 @@
+{
+ "id": "daily_pullback_uptrend_n100_all",
+ "universe": "nasdaq100_current",
+ "symbols_with_dev_bars": 83,
+ "rate": {
+  "n": 2771,
+  "days": 1825.0,
+  "per_day": 1.5183561643835617,
+  "from": "2013-07-19",
+  "to": "2018-07-18"
+ },
+ "written": "2026-11-21 20:42",
+ "note": "trade counts only, development data, no R computed"
+}

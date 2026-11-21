@@ -39,6 +39,11 @@ def universe(name: str) -> list:
     if name == "nasdaq100_current":  # every current member (backtests/universe/nasdaq100_current.csv, Phase 4)
         f = ROOT / "backtests" / "universe" / "nasdaq100_current.csv"
         return list(pd.read_csv(f)["ticker"]) if f.exists() else list(NASDAQ100_LIQUID)
+    if name == "us_large_frozen":  # pooled pullback forward test: S&P 500 + Nasdaq-100, liquid, frozen at registration
+        f = ROOT / "backtests" / "universe" / "us_large_frozen.csv"
+        if not f.exists():
+            raise ValueError("backtests/universe/us_large_frozen.csv is missing (python -m quantscreen.data.sp500 freeze)")
+        return list(pd.read_csv(f)["ticker"])
     if name == "nasdaq100_stocks":
         return list(NASDAQ100_LIQUID)
     if name == "nasdaq100_stocks+invest":
