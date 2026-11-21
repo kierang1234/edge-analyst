@@ -95,9 +95,11 @@ def _true(v) -> bool:
 CHECKS = list(range(585, 916, 30))  # bar opens whose close is :00 / :30 from 10:00 to 15:30
 
 
-def noise_boundary(p: pd.DataFrame, end: pd.Timestamp | None = None, delay: int = 1) -> pd.DataFrame:
+def noise_boundary(p: pd.DataFrame, end: pd.Timestamp | None = None, delay: int = 1, start: pd.Timestamp | None = None) -> pd.DataFrame:
     out = []
     for date, g in p.groupby("date"):
+        if start is not None and date < start:  # earlier sessions only warm up the noise band (sigma), no trades are made
+            continue
         if end is not None and date >= end:
             break
         g = g.sort_values("tod")
@@ -139,6 +141,18 @@ def noise_boundary(p: pd.DataFrame, end: pd.Timestamp | None = None, delay: int 
                     pos = None
             i += 1
     return pd.DataFrame(out)
+
+
+def forward(p: pd.DataFrame) -> dict:
+    """Progress of the pre-registered forward test: trade count only before the trigger (never an expectancy or a win rate)."""
+    reg = json.loads((ROOT / "validation" / "forward_noise_boundary.json").read_text())
+    start = pd.Timestamp(reg["forward_start"])
+    tr = noise_boundary(p, None, start=start)
+    n = int(len(tr))
+    out = {"start": reg["forward_start"], "trigger": 100, "n": n, "last_bar": str(p.index.max())[:16]}
+    if n >= 100:
+        out["result"] = judge(tr.iloc[:100], reg["forward_start"], tr["exit_utc"].iloc[99][:10])
+    return out
 
 
 def judge(tr: pd.DataFrame, start, end, k: int = 1) -> dict:
@@ -184,6 +198,10 @@ def run(log=print) -> dict:
     s1 = res["setups"]["eod_momentum"]["sensitivity_entry_one_bar_later"]
     if s1.get("n"):
         lines.append(f"eod_momentum with the entry one bar later (15:45): {s1['expectancy_r']:+.3f}R over {s1['n']}.")
+    res["forward"] = forward(p)
+    f = res["forward"]
+    lines.append(f"Forward test of noise_boundary_momentum (validation/forward_noise_boundary.json): {f['n']} of {f['trigger']} trades since "
+                 f"{f['start']}; judged once at {f['trigger']}. Until then: paper only, no result quoted.")
     lines.append("Development data, rules fixed before the run (from the papers, nothing fitted); not the holdout. Costs are estimates.")
     res["lines"] = lines
     SITE.write_text(json.dumps(res, indent=1, default=str))
