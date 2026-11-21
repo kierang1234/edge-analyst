@@ -1,0 +1,897 @@
+{
+ "generated": "2026-11-21 11:46",
+ "run_id": "20261121-0216",
+ "release": "engine_params v2",
+ "holdout": {
+  "from": "2026-05-20",
+  "to": "2026-11-20",
+  "n": 2071
+ },
+ "rules": "validation/phase6.json",
+ "setups": [
+  {
+   "setup": "level_break_retest",
+   "holdout": {
+    "n": 477,
+    "expectancy_r": -0.174,
+    "ci95": [
+     -0.294,
+     -0.052
+    ],
+    "r_per_month": -13.73,
+    "trades_per_month": 78.91,
+    "pct_per_month_at_risk": -6.86,
+    "drawdown_12m_p95_pct": 114.7,
+    "win_rate_reported_not_optimised": 0.371,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.294, -0.052] includes zero or less",
+     "12-month drawdown (95th pct) 114.7% at 0.5% risk is over the 10.0% limit",
+     "-13.73R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 1901,
+   "dev_r": -0.1219,
+   "before_n": 2397,
+   "before_r": -0.134,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "range_reversion",
+   "holdout": {
+    "n": 296,
+    "expectancy_r": -0.018,
+    "ci95": [
+     -0.191,
+     0.16
+    ],
+    "r_per_month": -0.881,
+    "trades_per_month": 48.96,
+    "pct_per_month_at_risk": -0.44,
+    "drawdown_12m_p95_pct": 37.6,
+    "win_rate_reported_not_optimised": 0.419,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.191, 0.16] includes zero or less",
+     "12-month drawdown (95th pct) 37.6% at 0.5% risk is over the 10.0% limit",
+     "-0.88R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 847,
+   "dev_r": -0.1244,
+   "before_n": 1151,
+   "before_r": -0.106,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "sweep_reclaim_ct",
+   "holdout": {
+    "n": 221,
+    "expectancy_r": -0.173,
+    "ci95": [
+     -0.357,
+     0.024
+    ],
+    "r_per_month": -6.325,
+    "trades_per_month": 36.56,
+    "pct_per_month_at_risk": -3.16,
+    "drawdown_12m_p95_pct": 61.3,
+    "win_rate_reported_not_optimised": 0.362,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.357, 0.024] includes zero or less",
+     "12-month drawdown (95th pct) 61.3% at 0.5% risk is over the 10.0% limit",
+     "-6.32R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 720,
+   "dev_r": -0.1632,
+   "before_n": 958,
+   "before_r": -0.154,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "range_reversion_reentry",
+   "holdout": {
+    "n": 161,
+    "expectancy_r": -0.344,
+    "ci95": [
+     -0.602,
+     -0.053
+    ],
+    "r_per_month": -9.162,
+    "trades_per_month": 26.63,
+    "pct_per_month_at_risk": -4.58,
+    "drawdown_12m_p95_pct": 82.2,
+    "win_rate_reported_not_optimised": 0.342,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.602, -0.053] includes zero or less",
+     "12-month drawdown (95th pct) 82.2% at 0.5% risk is over the 10.0% limit",
+     "-9.16R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 609,
+   "dev_r": -0.3765,
+   "before_n": 826,
+   "before_r": -0.291,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "sweep_reclaim",
+   "holdout": {
+    "n": 156,
+    "expectancy_r": -0.005,
+    "ci95": [
+     -0.2,
+     0.187
+    ],
+    "r_per_month": -0.129,
+    "trades_per_month": 25.81,
+    "pct_per_month_at_risk": -0.06,
+    "drawdown_12m_p95_pct": 24.5,
+    "win_rate_reported_not_optimised": 0.429,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.2, 0.187] includes zero or less",
+     "12-month drawdown (95th pct) 24.5% at 0.5% risk is over the 10.0% limit",
+     "-0.13R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 534,
+   "dev_r": -0.2095,
+   "before_n": 702,
+   "before_r": -0.156,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "sweep_reclaim_reentry",
+   "holdout": {
+    "n": 128,
+    "expectancy_r": -0.392,
+    "ci95": [
+     -0.709,
+     -0.098
+    ],
+    "r_per_month": -8.3,
+    "trades_per_month": 21.17,
+    "pct_per_month_at_risk": -4.15,
+    "drawdown_12m_p95_pct": 69.3,
+    "win_rate_reported_not_optimised": 0.406,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.709, -0.098] includes zero or less",
+     "12-month drawdown (95th pct) 69.3% at 0.5% risk is over the 10.0% limit",
+     "-8.30R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 416,
+   "dev_r": -0.2409,
+   "before_n": 557,
+   "before_r": -0.287,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "trend_pullback",
+   "holdout": {
+    "n": 127,
+    "expectancy_r": -0.128,
+    "ci95": [
+     -0.314,
+     0.068
+    ],
+    "r_per_month": -2.689,
+    "trades_per_month": 21.01,
+    "pct_per_month_at_risk": -1.34,
+    "drawdown_12m_p95_pct": 29.9,
+    "win_rate_reported_not_optimised": 0.417,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.314, 0.068] includes zero or less",
+     "12-month drawdown (95th pct) 29.9% at 0.5% risk is over the 10.0% limit",
+     "-2.69R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 414,
+   "dev_r": -0.2271,
+   "before_n": 544,
+   "before_r": -0.172,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "sweep_reclaim_reentry_ct",
+   "holdout": {
+    "n": 114,
+    "expectancy_r": -0.62,
+    "ci95": [
+     -0.859,
+     -0.384
+    ],
+    "r_per_month": -11.692,
+    "trades_per_month": 18.86,
+    "pct_per_month_at_risk": -5.85,
+    "drawdown_12m_p95_pct": 87.9,
+    "win_rate_reported_not_optimised": 0.246,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.859, -0.384] includes zero or less",
+     "12-month drawdown (95th pct) 87.9% at 0.5% risk is over the 10.0% limit",
+     "-11.69R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 352,
+   "dev_r": -0.0769,
+   "before_n": 482,
+   "before_r": -0.182,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "level_break_retest_reentry",
+   "holdout": {
+    "n": 106,
+    "expectancy_r": -0.104,
+    "ci95": [
+     -0.348,
+     0.163
+    ],
+    "r_per_month": -1.824,
+    "trades_per_month": 17.53,
+    "pct_per_month_at_risk": -0.91,
+    "drawdown_12m_p95_pct": 28.8,
+    "win_rate_reported_not_optimised": 0.387,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.348, 0.163] includes zero or less",
+     "12-month drawdown (95th pct) 28.8% at 0.5% risk is over the 10.0% limit",
+     "-1.82R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 346,
+   "dev_r": -0.2319,
+   "before_n": 460,
+   "before_r": -0.212,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "trend_pullback_reentry",
+   "holdout": {
+    "n": 89,
+    "expectancy_r": -0.153,
+    "ci95": [
+     -0.358,
+     0.053
+    ],
+    "r_per_month": -2.253,
+    "trades_per_month": 14.72,
+    "pct_per_month_at_risk": -1.13,
+    "drawdown_12m_p95_pct": 25.6,
+    "win_rate_reported_not_optimised": 0.382,
+    "meets": false,
+    "why_not": [
+     "89 out-of-sample trades (needs 100)",
+     "95% interval on expectancy [-0.358, 0.053] includes zero or less",
+     "12-month drawdown (95th pct) 25.6% at 0.5% risk is over the 10.0% limit",
+     "-2.25R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 318,
+   "dev_r": -0.1746,
+   "before_n": 431,
+   "before_r": -0.191,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "vwap_reclaim_reentry",
+   "holdout": {
+    "n": 69,
+    "expectancy_r": 0.001,
+    "ci95": [
+     -0.292,
+     0.29
+    ],
+    "r_per_month": 0.011,
+    "trades_per_month": 11.41,
+    "pct_per_month_at_risk": 0.01,
+    "drawdown_12m_p95_pct": 15.8,
+    "win_rate_reported_not_optimised": 0.464,
+    "meets": false,
+    "why_not": [
+     "69 out-of-sample trades (needs 100)",
+     "95% interval on expectancy [-0.292, 0.29] includes zero or less",
+     "12-month drawdown (95th pct) 15.8% at 0.5% risk is over the 10.0% limit"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 213,
+   "dev_r": -0.3169,
+   "before_n": 295,
+   "before_r": -0.264,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "vwap_reclaim",
+   "holdout": {
+    "n": 60,
+    "expectancy_r": -0.185,
+    "ci95": [
+     -0.397,
+     0.036
+    ],
+    "r_per_month": -1.836,
+    "trades_per_month": 9.93,
+    "pct_per_month_at_risk": -0.92,
+    "drawdown_12m_p95_pct": 20.0,
+    "win_rate_reported_not_optimised": 0.383,
+    "meets": false,
+    "why_not": [
+     "60 out-of-sample trades (needs 100)",
+     "95% interval on expectancy [-0.397, 0.036] includes zero or less",
+     "12-month drawdown (95th pct) 20.0% at 0.5% risk is over the 10.0% limit",
+     "-1.84R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 250,
+   "dev_r": -0.0704,
+   "before_n": 314,
+   "before_r": -0.085,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "opening_range_breakout",
+   "holdout": {
+    "n": 28,
+    "expectancy_r": 0.466,
+    "ci95": [
+     -0.178,
+     1.201
+    ],
+    "r_per_month": 2.158,
+    "trades_per_month": 4.63,
+    "pct_per_month_at_risk": 1.08,
+    "drawdown_12m_p95_pct": 5.1,
+    "win_rate_reported_not_optimised": 0.571,
+    "meets": false,
+    "why_not": [
+     "28 out-of-sample trades (needs 100)",
+     "95% interval on expectancy [-0.178, 1.201] includes zero or less"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 159,
+   "dev_r": -0.1643,
+   "before_n": 187,
+   "before_r": -0.07,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "opening_range_breakout_reentry",
+   "holdout": {
+    "n": 17,
+    "expectancy_r": -0.386,
+    "ci95": [
+     -1.0,
+     0.381
+    ],
+    "r_per_month": -1.085,
+    "trades_per_month": 2.81,
+    "pct_per_month_at_risk": -0.54,
+    "drawdown_12m_p95_pct": null,
+    "win_rate_reported_not_optimised": 0.353,
+    "meets": false,
+    "why_not": [
+     "17 out-of-sample trades (needs 100)",
+     "95% interval on expectancy [-1.0, 0.381] includes zero or less",
+     "-1.09R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 86,
+   "dev_r": -0.3662,
+   "before_n": 103,
+   "before_r": -0.37,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "squeeze_breakout_reentry",
+   "holdout": {
+    "n": 13,
+    "expectancy_r": -0.326,
+    "ci95": [
+     -0.73,
+     0.04
+    ],
+    "r_per_month": -0.701,
+    "trades_per_month": 2.15,
+    "pct_per_month_at_risk": -0.35,
+    "drawdown_12m_p95_pct": null,
+    "win_rate_reported_not_optimised": 0.308,
+    "meets": false,
+    "why_not": [
+     "13 out-of-sample trades (needs 100)",
+     "95% interval on expectancy [-0.73, 0.04] includes zero or less",
+     "-0.70R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 47,
+   "dev_r": 0.0422,
+   "before_n": 64,
+   "before_r": -0.042,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "squeeze_breakout",
+   "holdout": {
+    "n": 8,
+    "expectancy_r": -0.04,
+    "ci95": [
+     null,
+     null
+    ],
+    "r_per_month": -0.053,
+    "trades_per_month": 1.32,
+    "pct_per_month_at_risk": -0.03,
+    "drawdown_12m_p95_pct": null,
+    "win_rate_reported_not_optimised": 0.375,
+    "meets": false,
+    "why_not": [
+     "8 out-of-sample trades (needs 100)",
+     "95% interval on expectancy [None, None] includes zero or less",
+     "-0.05R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 42,
+   "dev_r": -0.15,
+   "before_n": 67,
+   "before_r": -0.125,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  },
+  {
+   "setup": "vwap_reclaim_reentry_ct",
+   "holdout": {
+    "n": 1,
+    "expectancy_r": -1.143,
+    "ci95": [
+     null,
+     null
+    ],
+    "r_per_month": -0.189,
+    "trades_per_month": 0.17,
+    "pct_per_month_at_risk": -0.09,
+    "drawdown_12m_p95_pct": null,
+    "win_rate_reported_not_optimised": 0.0,
+    "meets": false,
+    "why_not": [
+     "1 out-of-sample trades (needs 100)",
+     "95% interval on expectancy [None, None] includes zero or less",
+     "-0.19R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_n": 6,
+   "dev_r": -0.5089,
+   "before_n": 7,
+   "before_r": -0.599,
+   "clean": false,
+   "passes": false,
+   "label": "already seen (Phase 1 report): forward test decides"
+  }
+ ],
+ "system": {
+  "n": 2071,
+  "expectancy_r": -0.171,
+  "ci95": [
+   -0.24,
+   -0.099
+  ],
+  "r_per_month": -58.582,
+  "trades_per_month": 342.59,
+  "pct_per_month_at_risk": -29.29,
+  "drawdown_12m_p95_pct": 423.7,
+  "win_rate_reported_not_optimised": 0.384,
+  "meets": false,
+  "why_not": [
+   "95% interval on expectancy [-0.24, -0.099] includes zero or less",
+   "12-month drawdown (95th pct) 423.7% at 0.5% risk is over the 10.0% limit",
+   "-58.58R a month: loses after costs"
+  ],
+  "from": "2026-05-20",
+  "to": "2026-11-20"
+ },
+ "monte_carlo_12m": {
+  "runs": 5000,
+  "trades_per_run": 4111,
+  "risk_pct": 0.5,
+  "max_drawdown_r": {
+   "p5": 575.19,
+   "p50": 710.98,
+   "p95": 845.24
+  },
+  "max_drawdown_pct": {
+   "p5": 287.6,
+   "p50": 355.5,
+   "p95": 422.6
+  },
+  "final_r": {
+   "p5": -838.63,
+   "p50": -703.05,
+   "p95": -565.35
+  }
+ },
+ "by_regime": [
+  {
+   "key": "range",
+   "n": 925,
+   "expectancy_r": -0.085,
+   "ci95": [
+    -0.185,
+    0.015
+   ]
+  },
+  {
+   "key": "trend down",
+   "n": 509,
+   "expectancy_r": -0.235,
+   "ci95": [
+    -0.352,
+    -0.12
+   ]
+  },
+  {
+   "key": "trend up",
+   "n": 483,
+   "expectancy_r": -0.199,
+   "ci95": [
+    -0.312,
+    -0.088
+   ]
+  },
+  {
+   "key": "quiet / squeeze",
+   "n": 104,
+   "expectancy_r": -0.277,
+   "ci95": [
+    -0.565,
+    -0.013
+   ]
+  },
+  {
+   "key": "high volatility",
+   "n": 50,
+   "expectancy_r": -0.633,
+   "ci95": [
+    -0.785,
+    -0.455
+   ]
+  }
+ ],
+ "by_hour": [
+  {
+   "key": "13",
+   "n": 416,
+   "expectancy_r": -0.167,
+   "ci95": [
+    -0.313,
+    -0.014
+   ]
+  },
+  {
+   "key": "12",
+   "n": 390,
+   "expectancy_r": -0.122,
+   "ci95": [
+    -0.261,
+    0.013
+   ]
+  },
+  {
+   "key": "11",
+   "n": 366,
+   "expectancy_r": -0.12,
+   "ci95": [
+    -0.262,
+    0.029
+   ]
+  },
+  {
+   "key": "14",
+   "n": 352,
+   "expectancy_r": -0.276,
+   "ci95": [
+    -0.414,
+    -0.141
+   ]
+  },
+  {
+   "key": "10",
+   "n": 315,
+   "expectancy_r": -0.123,
+   "ci95": [
+    -0.263,
+    0.022
+   ]
+  },
+  {
+   "key": "15",
+   "n": 148,
+   "expectancy_r": -0.334,
+   "ci95": [
+    -0.522,
+    -0.171
+   ]
+  },
+  {
+   "key": "9",
+   "n": 84,
+   "expectancy_r": -0.101,
+   "ci95": [
+    -0.396,
+    0.236
+   ]
+  }
+ ],
+ "by_ticker_group": [
+  {
+   "key": "stocks",
+   "n": 1975,
+   "expectancy_r": -0.175,
+   "ci95": [
+    -0.244,
+    -0.105
+   ]
+  },
+  {
+   "key": "index (QQQ / US100)",
+   "n": 65,
+   "expectancy_r": -0.323,
+   "ci95": [
+    -0.563,
+    -0.064
+   ]
+  },
+  {
+   "key": "crude (OIL)",
+   "n": 31,
+   "expectancy_r": 0.393,
+   "ci95": [
+    -0.217,
+    1.272
+   ]
+  }
+ ],
+ "clean": {
+  "meta_model_filter": {
+   "features": [
+    "trade/cost (R)",
+    "trade/stop distance (ATRs)",
+    "group/momentum score",
+    "trade/room left today (daily ATRs)",
+    "new/first half-hour return (QQQ)",
+    "new/first half-hour return (own)",
+    "new/open vs prior-day range",
+    "volatility/Bollinger width percentile 15m",
+    "trade/R:R to target 1 after costs",
+    "momentum/MACD histogram"
+   ],
+   "taken": {
+    "n": 999,
+    "expectancy_r": -0.09,
+    "ci95": [
+     -0.177,
+     0.005
+    ],
+    "r_per_month": -14.873,
+    "trades_per_month": 165.26,
+    "pct_per_month_at_risk": -7.44,
+    "drawdown_12m_p95_pct": 137.8,
+    "win_rate_reported_not_optimised": 0.397,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.177, 0.005] includes zero or less",
+     "12-month drawdown (95th pct) 137.8% at 0.5% risk is over the 10.0% limit",
+     "-14.87R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "all": {
+    "n": 2071,
+    "expectancy_r": -0.171,
+    "ci95": [
+     -0.24,
+     -0.099
+    ],
+    "r_per_month": -58.582,
+    "trades_per_month": 342.59,
+    "pct_per_month_at_risk": -29.29,
+    "drawdown_12m_p95_pct": 423.7,
+    "win_rate_reported_not_optimised": 0.384,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.24, -0.099] includes zero or less",
+     "12-month drawdown (95th pct) 423.7% at 0.5% risk is over the 10.0% limit",
+     "-58.58R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "dev_note": "dev walk-forward lift +0.007R, interval includes 0 (Phase 3)"
+  },
+  "playbook": {
+   "cells": [
+    "level_break_retest_reentry in quiet / squeeze",
+    "opening_range_breakout in trend up",
+    "sweep_reclaim in high volatility",
+    "sweep_reclaim_reentry in quiet / squeeze",
+    "vwap_reclaim in range"
+   ],
+   "result": {
+    "n": 41,
+    "expectancy_r": -0.18,
+    "ci95": [
+     -0.446,
+     0.102
+    ],
+    "r_per_month": -1.221,
+    "trades_per_month": 6.78,
+    "pct_per_month_at_risk": -0.61,
+    "drawdown_12m_p95_pct": 15.3,
+    "win_rate_reported_not_optimised": 0.415,
+    "meets": false,
+    "why_not": [
+     "41 out-of-sample trades (needs 100)",
+     "95% interval on expectancy [-0.446, 0.102] includes zero or less",
+     "12-month drawdown (95th pct) 15.3% at 0.5% risk is over the 10.0% limit",
+     "-1.22R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   }
+  },
+  "noise_boundary_momentum": {
+   "n": 82,
+   "expectancy_r": 0.412,
+   "ci95": [
+    -0.606,
+    1.653
+   ],
+   "r_per_month": 5.589,
+   "trades_per_month": 13.56,
+   "pct_per_month_at_risk": 2.79,
+   "drawdown_12m_p95_pct": 36.0,
+   "win_rate_reported_not_optimised": 0.402,
+   "meets": false,
+   "why_not": [
+    "82 out-of-sample trades (needs 100)",
+    "95% interval on expectancy [-0.606, 1.653] includes zero or less",
+    "12-month drawdown (95th pct) 36.0% at 0.5% risk is over the 10.0% limit"
+   ],
+   "from": "2026-05-20",
+   "to": "2026-11-20",
+   "without_best_5": -0.5845
+  }
+ },
+ "already_seen": {
+  "exits_picked_on_development": {
+   "rule": "stop 3x, trail2, time stop",
+   "fitted_as": "(3.0, 'trail2', None)",
+   "dev_r": -0.0437,
+   "holdout": {
+    "n": 2071,
+    "expectancy_r": -0.07,
+    "ci95": [
+     -0.1,
+     -0.037
+    ],
+    "r_per_month": -23.981,
+    "trades_per_month": 342.59,
+    "pct_per_month_at_risk": -11.99,
+    "drawdown_12m_p95_pct": 173.3,
+    "win_rate_reported_not_optimised": 0.394,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.1, -0.037] includes zero or less",
+     "12-month drawdown (95th pct) 173.3% at 0.5% risk is over the 10.0% limit",
+     "-23.98R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   },
+   "holdout_current_exits": {
+    "n": 2071,
+    "expectancy_r": -0.171,
+    "ci95": [
+     -0.24,
+     -0.099
+    ],
+    "r_per_month": -58.582,
+    "trades_per_month": 342.59,
+    "pct_per_month_at_risk": -29.29,
+    "drawdown_12m_p95_pct": 423.5,
+    "win_rate_reported_not_optimised": 0.384,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.24, -0.099] includes zero or less",
+     "12-month drawdown (95th pct) 423.5% at 0.5% risk is over the 10.0% limit",
+     "-58.58R a month: loses after costs"
+    ],
+    "from": "2026-05-20",
+    "to": "2026-11-20"
+   }
+  }
+ },
+ "passes": [],
+ "before_after": {
+  "before_run": "20261120-2303",
+  "after_run": "20261121-0216"
+ },
+ "verdict": [
+  "Holdout 2026-05-20 to 2026-11-20, read once for engine_params v2.",
+  "Whole engine on the holdout: -0.171R over 2071 (95% interval -0.24 to -0.099), -58.58R a month (-29.29% a month at 0.5% risk); 12-month Monte Carlo max drawdown at 0.5% risk: median 355.5%, 95th percentile 422.6%.",
+  "Clean items: meta-model filter -0.090R over 999 (95% interval -0.177 to 0.005) vs all -0.171R over 2071 (95% interval -0.24 to -0.099); playbook (5 cells chosen on development) -0.180R over 41 (95% interval -0.446 to 0.102); noise_boundary_momentum on QQQ +0.412R over 82 (95% interval -0.606 to 1.653).",
+  "Exits picked on development (stop 3x, trail2, time stop): -0.070R over 2071 (95% interval -0.1 to -0.037) vs current exits -0.171R over 2071 (95% interval -0.24 to -0.099) (this period was seen in Phase 2).",
+  "Setups with a holdout interval above zero (30+ trades): none.",
+  "Nothing passes. Verdict: no setup is +R after costs out of sample; the answer stays no trade. The forward tests continue."
+ ]
+}

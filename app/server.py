@@ -817,6 +817,8 @@ def edge_report():
     out = {"backtest": _json.loads(f.read_text()) if f.exists() else None}
     fx = f.parent / "exits.json"  # Phase 2 exit study (python -m quantscreen.edge exits)
     out["exits"] = _json.loads(fx.read_text()) if fx.exists() else None
+    fv = f.parent / "validation_v2.json"  # Phase 6 final validation (python -m quantscreen.edge validate)
+    out["validation"] = _json.loads(fv.read_text()) if fv.exists() else None
     try:
         from quantscreen.edge.tracker import scorecard
         out["scorecard"] = scorecard()

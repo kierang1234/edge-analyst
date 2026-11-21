@@ -4,5 +4,13 @@
  "start": "2026-05-20",
  "months": 6,
  "release": "engine_params v2",
- "uses": []
+ "uses": [
+  {
+   "date": "2026-11-21 11:46",
+   "release": "engine_params v2",
+   "run_id": "20261121-0216",
+   "what": "Phase 6 final validation",
+   "forced": false
+  }
+ ]
 }

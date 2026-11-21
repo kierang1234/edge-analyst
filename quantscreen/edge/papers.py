@@ -165,6 +165,20 @@ def wide(end, start, log=print) -> dict:
     return out
 
 
+def forward_only(log=print) -> dict:
+    """The weekly cloud job: refresh the forward-test progress in papers.json (QQQ 15m from the bar store), nothing else."""
+    res = json.loads(SITE.read_text()) if SITE.exists() else {"setups": {}, "lines": []}
+    p, _ = _bars("QQQ")
+    res["forward"] = forward(p)
+    f = res["forward"]
+    res["lines"] = [x for x in res.get("lines", []) if not x.startswith("Forward test of noise_boundary")] + [
+        f"Forward test of noise_boundary_momentum (validation/forward_noise_boundary.json): {f['n']} of {f['trigger']} trades since "
+        f"{f['start']}; judged once at {f['trigger']}. Until then: paper only, no result quoted."]
+    SITE.write_text(json.dumps(res, indent=1, default=str))
+    log(res["lines"][-1])
+    return f
+
+
 def forward(p: pd.DataFrame) -> dict:
     """Progress of the pre-registered forward test: trade count only before the trigger (never an expectancy or a win rate)."""
     reg = json.loads((ROOT / "validation" / "forward_noise_boundary.json").read_text())

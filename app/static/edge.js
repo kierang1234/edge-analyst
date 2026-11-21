@@ -79,6 +79,7 @@ function renderEdge(d) {
     <div class="card"><div class="card-h"><h2>Setup leaderboard</h2><span class="small muted">out-of-sample, after costs</span></div>
       <div class="table-wrap"><table class="jtable">${STAT_HEAD}<tbody>${statRow("All setups", { ...o, ci95: o.ci95 })}${lb}${statRow("Random entries (baseline)", rb)}</tbody></table></div>
       <p class="small muted">Always-long QQQ over the same windows: ${isNum(qb.qqq_long_avg_pct) ? qb.qqq_long_avg_pct + "% a trade" : "–"} vs the trades' ${isNum(qb.trades_avg_pct) ? qb.trades_avg_pct + "%" : "–"}. A setup has an edge only with 100+ trades and a 95% interval above zero.</p></div>
+    ${validationCard(d.validation)}
     ${exitsCard(ex)}
     <div class="card"><div class="card-h"><h2>Equity curve</h2><span class="small muted">cumulative R, all setups</span></div><div id="edgeEquity" class="chart" style="height:240px"></div>
       <div class="sub-h">R per trade</div>${bars(s.r_hist || [], histLabels)}</div>
@@ -103,6 +104,23 @@ function renderEdge(d) {
       ${(score.setups || []).map((x) => `<tr><td>${esc(x.setup)}</td><td class="num">${x.n}</td><td class="num">${fmtR(x.avg_r)}</td><td class="num">${fmtR(x.rolling_20)}</td><td class="num">${fmtR(x.rolling_50)}</td><td class="num">${fmtR(x.backtest_avg_r)}</td><td>${esc(x.status || "")}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">No settled live cards yet.</td></tr>`}</tbody></table></div>
       <p class="small muted">${esc(score.note || "")}</p></div>` : ""}`;
   drawEquity(s.equity || []);
+}
+
+function validationCard(v) {
+  // Phase 6: the one-time holdout (validation/phase6.json); before (Phase 1) vs development vs holdout, per setup
+  if (!v || !v.setups) return "";
+  const ci = (e) => (e && e.ci95 ? `${e.ci95[0] ?? "–"} to ${e.ci95[1] ?? "–"}` : "–");
+  const grp = (title, rows) => `<div class="sub-h">${esc(title)}</div><div class="table-wrap"><table class="jtable"><thead><tr><th></th><th class="num">Trades</th><th class="num">Avg</th><th class="num">95% interval</th></tr></thead><tbody>` +
+    rows.map((g) => `<tr><td>${esc(g.key)}</td><td class="num">${g.n}</td><td class="num">${fmtR(g.expectancy_r)}</td><td class="num">${g.ci95 ? `${g.ci95[0]} to ${g.ci95[1]}` : "–"}</td></tr>`).join("") + `</tbody></table></div>`;
+  const s = v.system || {}, mc = v.monte_carlo_12m || {};
+  return `<div class="card"><div class="card-h"><h2>Final validation</h2><span class="small muted">holdout ${esc(v.holdout.from)} to ${esc(v.holdout.to)} · read once for ${esc(v.release)}</span></div>
+    <ul class="bullets small">${v.verdict.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    <p class="small">Whole system at 0.5% risk: ${fmtR(s.r_per_month)} a month (${isNum(s.pct_per_month_at_risk) ? num(s.pct_per_month_at_risk, 2) : "–"}% a month); 12-month worst drawdown median ${mc.max_drawdown_pct?.p50 ?? "–"}%, 95th percentile ${mc.max_drawdown_pct?.p95 ?? "–"}%.</p>
+    <div class="table-wrap"><table class="jtable"><thead><tr><th>Setup</th><th class="num">Before (Phase 1)</th><th class="num">Development</th><th class="num">Holdout</th><th class="num">Holdout 95% interval</th><th>Meets objective</th></tr></thead><tbody>
+    ${v.setups.map((x) => `<tr><td>${esc(x.setup)}</td><td class="num">${fmtR(x.before_r)}<small class="muted"> ${x.before_n ?? ""}</small></td><td class="num">${fmtR(x.dev_r)}<small class="muted"> ${x.dev_n}</small></td>
+      <td class="num">${fmtR(x.holdout.expectancy_r)}<small class="muted"> ${x.holdout.n}</small></td><td class="num">${ci(x.holdout)}</td><td>${x.holdout.meets ? "yes" : "no"}</td></tr>`).join("")}</tbody></table></div>
+    <details class="dc-details"><summary>Holdout by regime, hour and market group</summary>${grp("By regime", v.by_regime)}${grp("By hour (ET)", v.by_hour)}${grp("By market group", v.by_ticker_group)}</details>
+    <p class="small muted">Before = Phase 1 as published (it still had the overnight-hold bug and covered every period). The engine's own setups on this period were already in the Phase 1 report, so only the forward test can promote them.</p></div>`;
 }
 
 function exitsCard(ex) {

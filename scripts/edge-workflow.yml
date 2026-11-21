@@ -64,6 +64,12 @@ jobs:
       - name: Monitoring replay (last 8 weeks)
         if: github.event.schedule == '0 7 * * 6' || inputs.mode == 'weekly'
         run: python -m quantscreen.edge run --universe all --workers 4 --no-update --monitor --weeks 8
+      - name: Forward tests (progress only; judged once at their triggers)
+        if: github.event.schedule == '0 7 * * 6' || inputs.mode == 'weekly'
+        continue-on-error: true
+        run: |
+          python -m quantscreen.bt forward
+          python -m quantscreen.edge papers --forward
       - name: Open a pull request with the results
         if: github.event.schedule == '0 7 * * 6' || inputs.mode == 'weekly'
         run: |
@@ -71,11 +77,11 @@ jobs:
           git config user.email "edge-bot@users.noreply.github.com"
           b="edge/run-$(date -u +%Y%m%d-%H%M)"
           git checkout -b "$b"
-          git add backtests/edge/recent.json 2>/dev/null || true
+          git add backtests/edge/recent.json FORWARD.md backtests/edge/papers.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -m "Edge engine weekly monitoring replay (last 8 weeks)"
           git push origin "$b"
-          gh pr create --title "Edge weekly run $(date -u +%Y-%m-%d)" --body "The engine replayed on the last 8 weeks (backtests/edge/recent.json). Monitoring only: it doesn't change config/edge.json; setups are judged on the full-history run on the Mac." --base main --head "$b"
+          gh pr create --title "Edge weekly run $(date -u +%Y-%m-%d)" --body "The engine replayed on the last 8 weeks (backtests/edge/recent.json) next to the full-history run, plus forward-test progress (FORWARD.md, backtests/edge/papers.json). Monitoring only: nothing here changes config/edge.json or makes a setup live. The factor audit, playbook and validator need the full replay and run on the Mac (python -m quantscreen.edge run / factors / playbook); a setup goes live only through a proposal you approve." --base main --head "$b"
       - name: Email the summary
         if: (github.event.schedule == '0 7 * * 6' || inputs.mode == 'weekly') && env.QS_EMAIL_APP_PASSWORD != ''
         run: python -m quantscreen.edge email

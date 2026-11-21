@@ -239,7 +239,7 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
     for a in su.armed(prep, lv, mom, vol, regs["1h"]["regime"], p):
         tg_a = targets(a, lv, p)
         plans.append({"setup": a["name"], "setup_id": a["id"], "side": "long" if a["side"] > 0 else "short", "if": a["trigger"],
-                      "entry": round(a["entry"], 6), "stop": round(a["stop"], 6), "target_1": round(tg_a[0][0], 6),
+                      "entry": round(a["entry"], 6), "stop": round(a["stop"], 6), "target_1": round(tg_a[0][0], 6), "entry_type": a.get("entry_type", "stop"),
                       "R_t1": round(abs(tg_a[0][0] - a["entry"]) / a["risk"], 2), "note": a.get("note"),
                       "status": "armed: approximate levels until it triggers; paper only until measured"})
     card = {**base, "regime": regs, "groups": {k: {"score": v["score"], "parts": v.get("parts", {})} for k, v in groups.items()},

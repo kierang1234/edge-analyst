@@ -233,6 +233,21 @@ upcoming event risk.
   `factors --holdout` reads it once per release and logs the use; a second look needs `--force` (logged). Not yet used.
 - Run 20261121-0216: no market reading passes; the only KEEP is `trade/cost (R)`, which is cost arithmetic, not a signal.
 
+## v2 upgrade Phases 4-6 (21 Nov 2026)
+- Proven-only trade calls (user's call, `quantscreen/proof.py`): LONG/SHORT/BUY/SELL only from a setup meeting `engine/decision.proven`;
+  Scan cards say WAIT / Watch and emails send WATCH ONLY otherwise. Never loosen this without the user asking.
+- Phase 4: 26 new readings (`edge/newfactors.py`, pre-registered `validation/phase4_factors.json`) judged by the factor audit: none
+  passes. Paper setups (`edge/papers.py`, `setups/intraday/`): eod_momentum fails; noise_boundary_momentum QQQ +0.204R dev (not proven),
+  fails on SPY and stocks; its forward test `validation/forward_noise_boundary.json` (from 23 Nov). Point-in-time Nasdaq-100 membership
+  `data/n100_history.py` (Wikipedia API, saved in backtests/universe/), `python -m quantscreen.bt pit`; wide pullback forward test
+  `validation/forward_pullback_wide.json` (every current member, from 22 Nov; `bt forward` refreshes their daily bars).
+- Phase 5: `python -m quantscreen.edge playbook` (rules `validation/playbook.json`): setup x regime; the card carries market_regime,
+  playbook (expected R shrunk, P(T1), size_factor), drivers, best_elsewhere; position_size.units = size by edge (0 unless proven).
+- Phase 6: `python -m quantscreen.edge validate` (rules `validation/phase6.json`) used the factor holdout ONCE on 21 Nov 2026 for
+  engine_params v2 (logged in config/factor_holdout.json): nothing passes. Never re-run without --force and the user's say-so.
+  Demotion: `backtests/edge/demote.json` (`python -m quantscreen.edge thresholds`): AVOID when the last 30 settled results average below
+  the backtest's 5th percentile, or below 0. Armed plans are logged and settled as paper cards (action ARMED).
+
 ## Engine v2 and the 20 Nov 2026 live review (docs/AUDIT.md, last section)
 - Engine params version 2 (`config/engine_params.yaml`; v1 archived in `config/proposals/`): setup state (armed / triggered / in-play /
   expired; re-entries are `<id>_reentry`, untested), armed if/then plans, room to target, structural flips, one line per factor group.

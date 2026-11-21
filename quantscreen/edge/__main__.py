@@ -15,6 +15,7 @@
            writes backtests/edge/papers.json
   playbook Phase 5: setup x regime on a saved run's development trades, walk-forward playbook; writes backtests/edge/playbook.json
            (the live card's expected R and size by edge) and docs/PLAYBOOK.md
+  validate Phase 6: the final validation on the one-time holdout (validation/phase6.json); --force for a logged second look
   resummarise  rebuild a saved run's summary, Edge Report and config/edge.json from its files (--run RUN_ID)
 """
 from __future__ import annotations
@@ -26,7 +27,7 @@ import sys
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.edge")
-    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve", "approve", "email", "exits", "resummarise", "factors", "papers", "playbook"])
+    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve", "approve", "email", "exits", "resummarise", "factors", "papers", "playbook", "validate", "thresholds"])
     ap.add_argument("version", nargs="?", type=int)
     ap.add_argument("--universe", default="nasdaq100")
     ap.add_argument("--mode", default="trade")
@@ -37,6 +38,7 @@ def main(argv=None) -> int:
     ap.add_argument("--run")
     ap.add_argument("--monitor", action="store_true", help="recent replay only: writes backtests/edge/recent.json, not edge.json")
     ap.add_argument("--weeks", type=int, help="with run: replay only the last N weeks")
+    ap.add_argument("--forward", action="store_true", help="papers: update only the forward-test progress")
     ap.add_argument("--refresh", action="store_true", help="factors: rebuild the readings cache")
     ap.add_argument("--holdout", action="store_true", help="factors: read the factor holdout (once per release)")
     ap.add_argument("--force", action="store_true", help="factors --holdout: a second look at the holdout (logged)")
@@ -57,13 +59,21 @@ def main(argv=None) -> int:
         from .exits import study
         study(a.run)
         return 0
+    if a.cmd == "thresholds":
+        from .tracker import thresholds
+        print(json.dumps(thresholds(a.run), indent=1))
+        return 0
+    if a.cmd == "validate":
+        from .validate import final
+        final(force=a.force)
+        return 0
     if a.cmd == "playbook":
         from .playbook import study
         study(a.run)
         return 0
     if a.cmd == "papers":
-        from .papers import run as papers
-        papers()
+        from .papers import forward_only, run as papers
+        forward_only() if a.forward else papers()
         return 0
     if a.cmd == "factors":
         from .factorlab import audit, holdout
