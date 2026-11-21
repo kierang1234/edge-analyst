@@ -1,0 +1,17 @@
+{
+ "id": "noise_boundary_momentum",
+ "version": 1,
+ "written": "2026-11-21, before any test run (Phase 4 of the v2 upgrade)",
+ "source": "Zarattini, Aziz & Barbon (2024), 'Beat the Market: An Effective Intraday Momentum Strategy for S&P500 ETF (SPY)': trade breakouts of a noise area around the open, with a VWAP trailing stop.",
+ "market": "QQQ (labelled proxy for the Trading 212 US Tech 100 CFD); 15m bars, regular session",
+ "hypothesis": "When QQQ leaves its usual intraday noise band and is on the same side of VWAP, the move continues to the close often enough to make money after costs.",
+ "noise_band": "sigma(t) = mean over the previous 14 sessions of |close at time-of-day t / that day's open - 1|. Upper = max(today's open, previous close) x (1 + sigma(t)); lower = min(today's open, previous close) x (1 - sigma(t)).",
+ "checks": "at the close of the bars ending at :00 and :30 ET from 10:00 to 15:30",
+ "entry": "long if the check bar closes above the upper band and above session VWAP; short if below the lower band and below VWAP. Market entry with the retail delay of config/objective.json (the open of the bar after the next).",
+ "stop": "trailing: long max(upper band, VWAP), short min(lower band, VWAP), updated at each check; exit at the next bar's open when a check bar closes beyond it. Initial risk (R) = |entry - trailing stop at the signal|; trades with a risk under 0.1 x ATR(15m) are skipped (R would be meaningless).",
+ "exit": "the trailing stop or the close of the 15:45 bar (16:00 ET). Re-entry allowed at a later check after an exit; one position at a time.",
+ "costs": "data/costs.csv round trip for QQQ (an estimate: confirmed=false)",
+ "variants": {"base": "as above"},
+ "data": "development period only: trades before 2026-05-20 (config/factor_holdout.json). The holdout is not read.",
+ "judged_by": "net R a trade with a day-blocked 95% interval, R per month, objective (config/objective.json)"
+}

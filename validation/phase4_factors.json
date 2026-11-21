@@ -1,0 +1,38 @@
+{
+ "written": "2026-11-21, before the readings were computed (Phase 4 of the v2 upgrade)",
+ "judge": "the Phase 3 factor audit (python -m quantscreen.edge factors), unchanged: walk-forward lift by quarter with Bonferroni intervals, the purged meta-model, KEEP / MERGE / DROP. Development trades only; the holdout (config/factor_holdout.json) is not read.",
+ "rules": "every reading uses completed bars before the signal (bars that open before as_of), daily bars before today, and events by their public date. Directional readings are signed by the trade's side.",
+ "readings": {
+  "new/opening RVOL 15m": "volume of today's 09:30 bar / average 09:30-bar volume of the previous 14 sessions (Zarattini, Barbon & Aziz 2024 use the first 5 minutes; only 15m bars are stored)",
+  "new/opening RVOL rank": "percentile of today's opening RVOL across the stocks in the universe that day",
+  "new/noise band position": "(price / open - 1) / sigma(t), signed; sigma as in setups/intraday/noise_boundary_momentum.json",
+  "new/outside noise band with VWAP": "+1 outside the band on the trade's side and on the trade's side of VWAP, -1 the same against the trade, 0 otherwise",
+  "new/first half-hour return (own)": "previous close to 10:00 ET, signed; missing before 10:00",
+  "new/first half-hour return (QQQ)": "the same for QQQ, signed",
+  "new/P(trend day)": "walk-forward logistic model (refitted each quarter on earlier days only) of a trend day (close in the outer 20% of the day's range and range >= 1 daily ATR) from opening-range width / ATR, opening RVOL, |gap| / ATR, the open's place in the prior-day range, measured at 10:00; missing before 10:00",
+  "new/opening range width (daily ATRs)": "high - low of the 09:30 and 09:45 bars / daily ATR; missing before 10:00",
+  "new/gap (daily ATRs)": "(today's open - previous close) / daily ATR, signed",
+  "new/gap size (daily ATRs)": "|gap| / daily ATR, no direction",
+  "new/open vs prior-day range": "today's open placed in the prior-day range (-1 low, +1 high), signed",
+  "new/RS vs QQQ since the open": "own return since the open - QQQ's, signed (stocks)",
+  "new/RS vs QQQ last hour": "own return over the last 4 bars - QQQ's, signed (stocks)",
+  "new/RS vs sector since the open": "own return since the open - SMH's (semiconductors) or XLK's (others), signed (stocks; XLK is a rough sector for non-tech names)",
+  "new/breadth above VWAP": "share of universe stocks above their session VWAP at the last closed bar, minus 0.5, signed",
+  "new/breadth vs opening range": "share above their 30-minute opening-range high minus share below its low, signed; missing before 10:00",
+  "new/up/down volume ratio": "log(volume of up bars / volume of down bars) across universe stocks since the open, signed",
+  "new/day of week": "0 Monday .. 4 Friday",
+  "new/monthly options expiry": "1 on the third Friday of the month",
+  "new/FOMC or CPI day": "1 on a day with an FOMC decision or CPI release (calendar from 2025 on; missing before)",
+  "new/VIX term structure": "VIX / VIX3M, previous day's close",
+  "new/VIX change (5 days)": "VIX previous close / 5 sessions earlier - 1",
+  "new/realised minus implied vol": "QQQ 20-day realised volatility (annualised %) - VIX, previous day",
+  "new/nearest level ahead (ATRs)": "distance from the entry to the nearest engine level in the trade's direction / ATR(15m)",
+  "new/yields 5-day direction": "-sign(10-year yield 5-day change), signed (rising yields counted against Nasdaq longs); daily only, intraday yields aren't stored",
+  "new/dollar 5-day direction": "-sign(DXY 5-day change), signed; daily only"
+ },
+ "not_testable_here": {
+  "intraday yields and dollar": "no intraday history for ^TNX or DX-Y.NYB in the store (Yahoo keeps 60 days of 15m)",
+  "first-5-minute volume": "only 15m bars are stored",
+  "estimate revisions": "no free point-in-time source"
+ }
+}

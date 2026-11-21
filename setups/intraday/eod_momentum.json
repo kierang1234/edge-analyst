@@ -1,0 +1,20 @@
+{
+ "id": "eod_momentum",
+ "version": 1,
+ "written": "2026-11-21, before any test run (Phase 4 of the v2 upgrade)",
+ "source": "Gao, Han, Li & Zhou (2018), 'Market intraday momentum', Journal of Financial Economics 129(2): the first half-hour return (previous close to 10:00 ET) predicts the last half-hour return (15:30-16:00 ET).",
+ "market": "QQQ (labelled proxy for the Trading 212 US Tech 100 CFD); 15m bars, regular session",
+ "hypothesis": "Trading the last half hour in the direction of the previous-close-to-10:00 return makes money after costs.",
+ "signal": "r1 = QQQ close of the 09:45 bar (10:00 ET) / previous regular-session close - 1. Long if r1 > 0, short if r1 < 0, no trade if r1 = 0 or a bar is missing.",
+ "entry": "market at the open of the 15:30 ET bar. The signal is known from 10:00, so the order can be placed in advance: no retail delay. Sensitivity: entry one bar later (15:45 open).",
+ "stop": "1.0 x ATR(14) of 15m bars at the 15:15 bar close, from the entry; stop first on a bar touching it, gap fills at the open, stop slippage 0.05 x ATR (config/objective.json)",
+ "exit": "close of the 15:45 bar (16:00 ET)",
+ "costs": "data/costs.csv round trip for QQQ (an estimate: confirmed=false)",
+ "variants": {
+  "all_days": "every day with a signal",
+  "high_volume": "first half-hour volume (09:30 and 09:45 bars) at least 1.25 x its average over the previous 14 sessions",
+  "high_volatility": "previous day's VIX close at or above its 70th percentile over the previous 252 sessions"
+ },
+ "data": "development period only: trades before the factor holdout start in config/factor_holdout.json (2026-05-20). The holdout is not read.",
+ "judged_by": "net R a trade with a day-blocked 95% interval, R per month, objective (config/objective.json); 3 variants tested, so a Bonferroni z for 3 tests is reported too"
+}
