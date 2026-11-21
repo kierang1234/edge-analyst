@@ -60,22 +60,37 @@ def parse_quarter(raw: bytes, symbols: set) -> pd.DataFrame:
         "shares": shares, "price": price, "value": shares * price})
 
 
-def update(store: AltStore | None = None, since: str = "2006q1", symbols: list | None = None, refresh_last: int = 1) -> dict:
-    """Download each quarter once (the newest `refresh_last` quarters are re-read, as SEC updates them)."""
+def default_symbols() -> set:
+    """The 30 Nasdaq-100 stocks plus, from 21 Nov 2026, the frozen large-US list of the pooled forward tests."""
+    from ..data.sp500 import US_LARGE
     from ..data.universe import NASDAQ100_LIQUID
+    syms = set(NASDAQ100_LIQUID)
+    if US_LARGE.exists():
+        syms |= set(pd.read_csv(US_LARGE)["ticker"])
+    return syms
+
+
+def update(store: AltStore | None = None, since: str = "2006q1", symbols: list | None = None, refresh_last: int = 1,
+           reread: bool = False) -> dict:
+    """Download each quarter once (the newest `refresh_last` quarters are re-read, as SEC updates them).
+    reread: read every quarter again once (logged as "wide <quarter>") for a wider symbol list; rows are keyed, so no duplicates."""
     store = store or AltStore()
-    syms = set(symbols or NASDAQ100_LIQUID)
+    syms = set(symbols) if symbols else default_symbols()
     links = {q: u for q, u in quarter_links(http.get(INDEX_URL).decode("utf-8", "replace")).items() if q >= since}
     newest = sorted(links)[-refresh_last:] if refresh_last else []
     out = {}
     for q in sorted(links):
-        if store.fetched("insider", q) and q not in newest:
+        tag = f"wide {q}"
+        if reread:
+            if store.fetched("insider", tag):
+                continue
+        elif (store.fetched("insider", q) or store.fetched("insider", tag)) and q not in newest:
             continue
         try:
             raw = http.get(links[q], gap=0.5, timeout=300)
             df = parse_quarter(raw, syms)
             n = store.upsert("insider", df)
-            store.log("insider", q, n)
+            store.log("insider", tag if reread else q, n)
             out[q] = n
             print(f"insider {q}: {n} rows", flush=True)
         except Exception as e:

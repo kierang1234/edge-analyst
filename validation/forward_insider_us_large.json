@@ -1,0 +1,23 @@
+{
+ "written": "2026-11-21, before any data from its start date exists, and before insider_sell_follow was run on any data (user's request: insider buys and sells on the pooled list)",
+ "purpose": "Forward test of the insider buy rule (unchanged, pinned by hash) and its mirror, the insider sell rule (setups/events/insider_sell_follow.json, committed afa0cc1 before any run), on the frozen large-US list of the pooled pullback test, so trades arrive faster than on the Nasdaq-100 alone.",
+ "universe": {"name": "us_large_frozen", "file": "backtests/universe/us_large_frozen.csv",
+  "rule": "the same 346 stocks as validation/forward_pullback_us_large.json, frozen by liquidity before 22 Nov 2026; never rebuilt"},
+ "evidence_so_far": "insider_buy_follow, development data on today's Nasdaq-100 stocks: +0.141R a trade over 75 trades, 2006-02-21 to 2018-06-15, 50th percentile vs random entries on the same stocks and years (+0.133R): no better than random (EVENTS.md). In-sample, survivorship-biased. insider_sell_follow: untested; never run before this registration.",
+ "evaluation_data": {"start_utc": "2026-11-23T00:00:00+00:00",
+  "signals": "only Form 4 filings whose filing date is on or after the start, and signal bars on or after it. The insider's trade date is never used.",
+  "trades_counted": "closed trades only; earlier bars feed the ATR only. Never reads any holdout.",
+  "source": "bars: BarStore; filings: data/altdata.db (SEC insider transactions data sets, published quarterly)"},
+ "data_lag": "SEC publishes the insider data sets quarterly, so forward trades can only be counted once the quarter's file is out (weeks after the quarter ends). Progress will arrive in steps, not daily.",
+ "costs": "shares cost profile in data/costs.csv (estimates, confirmed=false); shorts carry no borrow or CFD financing beyond that table",
+ "criteria": {"file": "validation/criteria.json", "rule": "as validation/forward_events.json, plus config/objective.json: 100+ closed trades, day-blocked bootstrap 95% interval of net R above zero, drawdown limit"},
+ "revalidation_trigger": {"trades": 100, "rule": "each hypothesis judged once, at 100 closed trades. Progress only until then; the answer stays no trade."},
+ "hypotheses": [
+  {"id": "insider_buy_follow_us_large", "setup": "insider_buy_follow", "config": "setups/events/insider_buy_follow.json",
+   "config_hash": "c4b99a0146e3", "group": "stocks", "unit": "trades", "universe": "us_large_frozen",
+   "caveat": "346 large, liquid US stocks (frozen 21 Nov 2026), pooled; no better than random in-sample on the Nasdaq-100; shares costs"},
+  {"id": "insider_sell_follow_us_large", "setup": "insider_sell_follow", "config": "setups/events/insider_sell_follow.json",
+   "config_hash": "d1483ffee0ac", "group": "stocks", "unit": "trades", "universe": "us_large_frozen",
+   "caveat": "short; untested before this forward test; most executive sales are pre-planned (10b5-1) or for tax and diversification, and the data set does not flag which; shares costs"}
+ ]
+}

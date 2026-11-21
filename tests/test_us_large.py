@@ -110,3 +110,17 @@ def test_congress_preregistration_pins_both_setups():
     for h in ids.values():
         assert h["universe"] == "us_large_frozen"
         assert config_hash(load_config(ROOT / h["config"])) == h["config_hash"]
+
+
+def test_insider_preregistration_pins_both_setups_and_the_feed_keeps_the_list():
+    from quantscreen.altdata.insider import default_symbols
+    from quantscreen.bt.registry import config_hash
+    from quantscreen.bt.run import load_config
+    pr = json.loads((ROOT / "validation" / "forward_insider_us_large.json").read_text())
+    ids = {h["setup"]: h for h in pr["hypotheses"]}
+    assert set(ids) == {"insider_buy_follow", "insider_sell_follow"}
+    for h in ids.values():
+        assert h["universe"] == "us_large_frozen" and config_hash(load_config(ROOT / h["config"])) == h["config_hash"]
+    assert load_config(ROOT / ids["insider_sell_follow"]["config"])["direction"] == "short"
+    if sp.US_LARGE.exists():
+        assert set(pd.read_csv(sp.US_LARGE)["ticker"]) <= default_symbols()
