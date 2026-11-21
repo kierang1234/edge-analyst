@@ -36,6 +36,9 @@ def universe(name: str) -> list:
     from ..scan import INVEST_UNIVERSE
     if name == "nasdaq100":
         return ["QQQ"] + NASDAQ100_LIQUID
+    if name == "nasdaq100_current":  # every current member (backtests/universe/nasdaq100_current.csv, Phase 4)
+        f = ROOT / "backtests" / "universe" / "nasdaq100_current.csv"
+        return list(pd.read_csv(f)["ticker"]) if f.exists() else list(NASDAQ100_LIQUID)
     if name == "nasdaq100_stocks":
         return list(NASDAQ100_LIQUID)
     if name == "nasdaq100_stocks+invest":

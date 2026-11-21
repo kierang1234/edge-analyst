@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-21 11:02",
+ "generated": "2026-11-21 11:14",
  "data": "QQQ 15m (Alpaca IEX), regular session, 2022-06-01 to 2026-05-20 (development; holdout from 2026-05-20 not read)",
  "setups": {
   "eod_momentum": {
@@ -309,6 +309,251 @@
    }
   }
  },
+ "wide": {
+  "file": "setups/intraday/noise_boundary_momentum_wide.json",
+  "H1_spy": {
+   "n": 675,
+   "months": 47.6,
+   "trades_per_month": 14.18,
+   "expectancy_r": -0.022,
+   "ci95": [
+    -0.22,
+    0.195
+   ],
+   "r_per_month": -0.312,
+   "r_per_month_ci95": [
+    -3.119,
+    2.765
+   ],
+   "pct_per_month_at_risk": -0.16,
+   "drawdown_12m_p95_r": 76.0,
+   "drawdown_12m_p95_pct": 38.0,
+   "win_rate_reported_not_optimised": 0.391,
+   "avg_win_r": 2.202,
+   "avg_loss_r": -1.45,
+   "meets": false,
+   "why_not": [
+    "95% interval on expectancy [-0.22, 0.195] includes zero or less",
+    "12-month drawdown (95th pct) 38.0% at 0.5% risk is over the 10.0% limit",
+    "-0.31R a month: loses after costs"
+   ],
+   "from": "2022-06-01",
+   "to": "2026-05-20",
+   "gross_r": 0.0386,
+   "cost_r": 0.0601,
+   "without_best_5": -0.1478,
+   "by_year": {
+    "2022": {
+     "n": 98,
+     "avg_r": 0.144
+    },
+    "2023": {
+     "n": 171,
+     "avg_r": 0.188
+    },
+    "2024": {
+     "n": 174,
+     "avg_r": -0.001
+    },
+    "2025": {
+     "n": 158,
+     "avg_r": -0.007
+    },
+    "2026": {
+     "n": 74,
+     "avg_r": -0.803
+    }
+   },
+   "ci_bonferroni": [
+    -0.2677,
+    0.2246
+   ],
+   "profit_factor": 0.98
+  },
+  "H2_stocks_pooled": {
+   "n": 18883,
+   "months": 47.6,
+   "trades_per_month": 396.65,
+   "expectancy_r": -0.258,
+   "ci95": [
+    -0.326,
+    -0.186
+   ],
+   "r_per_month": -102.337,
+   "r_per_month_ci95": [
+    -129.309,
+    -73.778
+   ],
+   "pct_per_month_at_risk": -51.17,
+   "drawdown_12m_p95_r": 1615.9,
+   "drawdown_12m_p95_pct": 807.9,
+   "win_rate_reported_not_optimised": 0.337,
+   "avg_win_r": 2.349,
+   "avg_loss_r": -1.586,
+   "meets": false,
+   "why_not": [
+    "95% interval on expectancy [-0.326, -0.186] includes zero or less",
+    "12-month drawdown (95th pct) 807.9% at 0.5% risk is over the 10.0% limit",
+    "-102.34R a month: loses after costs"
+   ],
+   "from": "2022-06-01",
+   "to": "2026-05-20",
+   "gross_r": 0.0048,
+   "cost_r": 0.2632,
+   "without_best_5": -0.2731,
+   "by_year": {
+    "2022": {
+     "n": 2823,
+     "avg_r": -0.367
+    },
+    "2023": {
+     "n": 4844,
+     "avg_r": -0.239
+    },
+    "2024": {
+     "n": 4666,
+     "avg_r": -0.281
+    },
+    "2025": {
+     "n": 4651,
+     "avg_r": -0.251
+    },
+    "2026": {
+     "n": 1899,
+     "avg_r": -0.108
+    }
+   },
+   "ci_bonferroni": [
+    -0.337,
+    -0.1798
+   ],
+   "profit_factor": 0.75
+  },
+  "stocks": 30,
+  "caveat": "Stocks are today's liquid Nasdaq-100 members: survivorship bias flatters them.",
+  "stocks_by_symbol": {
+   "AAPL": {
+    "n": 633,
+    "avg_r": -0.408
+   },
+   "ADBE": {
+    "n": 657,
+    "avg_r": -0.391
+   },
+   "ADI": {
+    "n": 664,
+    "avg_r": -0.385
+   },
+   "AMAT": {
+    "n": 590,
+    "avg_r": -0.094
+   },
+   "AMD": {
+    "n": 613,
+    "avg_r": -0.052
+   },
+   "AMGN": {
+    "n": 613,
+    "avg_r": -0.204
+   },
+   "AMZN": {
+    "n": 682,
+    "avg_r": -0.44
+   },
+   "AVGO": {
+    "n": 606,
+    "avg_r": -0.062
+   },
+   "BKNG": {
+    "n": 325,
+    "avg_r": -0.434
+   },
+   "COST": {
+    "n": 627,
+    "avg_r": -0.393
+   },
+   "CRWD": {
+    "n": 635,
+    "avg_r": -0.214
+   },
+   "CSCO": {
+    "n": 697,
+    "avg_r": -0.529
+   },
+   "GILD": {
+    "n": 677,
+    "avg_r": -0.292
+   },
+   "GOOGL": {
+    "n": 650,
+    "avg_r": -0.224
+   },
+   "INTC": {
+    "n": 673,
+    "avg_r": -0.024
+   },
+   "INTU": {
+    "n": 664,
+    "avg_r": -0.356
+   },
+   "ISRG": {
+    "n": 611,
+    "avg_r": -0.325
+   },
+   "LRCX": {
+    "n": 594,
+    "avg_r": -0.088
+   },
+   "META": {
+    "n": 627,
+    "avg_r": -0.124
+   },
+   "MRVL": {
+    "n": 622,
+    "avg_r": -0.07
+   },
+   "MSFT": {
+    "n": 644,
+    "avg_r": -0.338
+   },
+   "MU": {
+    "n": 628,
+    "avg_r": -0.225
+   },
+   "NFLX": {
+    "n": 616,
+    "avg_r": -0.083
+   },
+   "NVDA": {
+    "n": 646,
+    "avg_r": -0.186
+   },
+   "PANW": {
+    "n": 634,
+    "avg_r": -0.348
+   },
+   "PEP": {
+    "n": 637,
+    "avg_r": -0.399
+   },
+   "QCOM": {
+    "n": 626,
+    "avg_r": -0.188
+   },
+   "TMUS": {
+    "n": 674,
+    "avg_r": -0.556
+   },
+   "TSLA": {
+    "n": 643,
+    "avg_r": 0.057
+   },
+   "TXN": {
+    "n": 675,
+    "avg_r": -0.349
+   }
+  }
+ },
  "forward": {
   "start": "2026-11-23",
   "trigger": 100,
@@ -320,6 +565,8 @@
   "eod_momentum (high_volume): 235 trades 2022-06-01 to 2026-05-20, -0.055R a trade after costs (before costs -0.024R; 95% interval -0.166 to 0.057), -0.27R a month, won 46% (reported); meets the objective: no.",
   "eod_momentum (high_volatility): 272 trades 2022-06-01 to 2026-05-20, -0.036R a trade after costs (before costs -0.010R; 95% interval -0.145 to 0.077), -0.21R a month, won 47% (reported); meets the objective: no.",
   "noise_boundary_momentum (base): 648 trades 2022-06-01 to 2026-05-20, +0.204R a trade after costs (before costs +0.253R; 95% interval -0.039 to 0.468), +2.78R a month, won 40% (reported); meets the objective: no.",
+  "noise_boundary_momentum H1_spy: 675 trades, -0.022R a trade after costs (before costs +0.039R; 95% interval -0.22 to 0.195; without best 5 -0.148R), -0.31R a month; meets the objective: no.",
+  "noise_boundary_momentum H2_stocks_pooled: 18883 trades, -0.258R a trade after costs (before costs +0.005R; 95% interval -0.326 to -0.186; without best 5 -0.273R), -102.34R a month; meets the objective: no.",
   "eod_momentum with the entry one bar later (15:45): -0.047R over 983.",
   "Forward test of noise_boundary_momentum (validation/forward_noise_boundary.json): 0 of 100 trades since 2026-11-23; judged once at 100. Until then: paper only, no result quoted.",
   "Development data, rules fixed before the run (from the papers, nothing fitted); not the holdout. Costs are estimates."

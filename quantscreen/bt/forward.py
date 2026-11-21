@@ -36,7 +36,8 @@ PREREG_FUTURES = ROOT / "validation" / "forward_futures.json"
 PREREG_FUTURES_5OF6 = ROOT / "validation" / "forward_futures_5of6.json"
 # Every pre-registration beyond validation/forward.json. The CLI and the scheduled routines both pass this, so FORWARD.md is
 # always the full report (16 Nov 2026: the post-close routine ran the base five only and overwrote the full file)
-EXTRA_PREREGS = [PREREG_EVENTS, PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2, PREREG_CONFLUENCE_V3, PREREG_CONFLUENCE_V4, PREREG_FUTURES, PREREG_FUTURES_5OF6]
+PREREG_PULLBACK_WIDE = ROOT / "validation" / "forward_pullback_wide.json"  # Phase 4: every current Nasdaq-100 member
+EXTRA_PREREGS = [PREREG_PULLBACK_WIDE, PREREG_EVENTS, PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2, PREREG_CONFLUENCE_V3, PREREG_CONFLUENCE_V4, PREREG_FUTURES, PREREG_FUTURES_5OF6]
 RUNS = ROOT / "backtests" / "runs"
 OUT_MD = ROOT / "FORWARD.md"
 # calendar days of bars loaded before the start, for indicator warm-up only (200-SMA, ATR, 26-week momentum)
@@ -57,12 +58,29 @@ def _in_group(symbol: str, group: str) -> bool:
     return symbol == "QQQ" if group == "QQQ" else symbol != "QQQ"
 
 
-def forward_data(cfg: dict, group: str, store, start: pd.Timestamp) -> dict:
-    """Bars from (start - warm-up) on, for the hypothesis's symbols only."""
+def refresh_wide(store=None, log=print) -> int:
+    """Bring daily bars up to date for every current Nasdaq-100 member (the wide pullback forward test). Slow and polite: Yahoo
+    throttles bursts. Failures are logged and skipped (that member just has no new bars this run)."""
+    import time
+    from ..data.yahoo import YahooBars
+    store, y, n = store or BarStore(), YahooBars(), 0
+    for s in universe("nasdaq100_current"):
+        try:
+            n += store.update(s, "1d", y) or 0
+        except Exception as e:
+            log(f"  {s} 1d: {type(e).__name__}: {str(e)[:80]}")
+            if "Too Many" in str(e):
+                time.sleep(20)
+        time.sleep(0.5)
+    return n
+
+
+def forward_data(cfg: dict, group: str, store, start: pd.Timestamp, uni: str | None = None) -> dict:
+    """Bars from (start - warm-up) on, for the hypothesis's symbols only. uni: the hypothesis's own universe (pre-registered)."""
     tf = cfg["timeframe"]
     since = start - pd.Timedelta(days=WARM_UP_DAYS[tf])
     out = {}
-    for s in universe(cfg["universe"]):
+    for s in universe(uni or cfg["universe"]):
         if not _in_group(s, group):
             continue
         df = store.load(s, tf, start=since)
@@ -160,7 +178,7 @@ def evaluate(h: dict, store, start: pd.Timestamp, prereg: dict, runs: Path | Non
         last_bar = store.load("QQQ", "1w", start=start - pd.Timedelta(days=14)).index.max()
         r = t["excess"].to_numpy(float) * 100 if len(t) else np.array([])
     else:
-        data = forward_data(cfg, h["group"], store, start)
+        data = forward_data(cfg, h["group"], store, start, h.get("universe"))
         t = closed_forward_trades(cfg, data, start)
         last_bar = max((df.index.max() for df in data.values()), default=pd.NaT)
         r = t["net_r_shares"].to_numpy(float) if len(t) else np.array([])

@@ -95,7 +95,8 @@ def _true(v) -> bool:
 CHECKS = list(range(585, 916, 30))  # bar opens whose close is :00 / :30 from 10:00 to 15:30
 
 
-def noise_boundary(p: pd.DataFrame, end: pd.Timestamp | None = None, delay: int = 1, start: pd.Timestamp | None = None) -> pd.DataFrame:
+def noise_boundary(p: pd.DataFrame, end: pd.Timestamp | None = None, delay: int = 1, start: pd.Timestamp | None = None,
+                   sym: str = "QQQ") -> pd.DataFrame:
     out = []
     for date, g in p.groupby("date"):
         if start is not None and date < start:  # earlier sessions only warm up the noise band (sigma), no trades are made
@@ -131,16 +132,37 @@ def noise_boundary(p: pd.DataFrame, end: pd.Timestamp | None = None, delay: int 
                 if t in CHECKS and i >= pos["fill_i"]:
                     lvl = max(up[i], vw[i]) if s > 0 else min(lo[i], vw[i])
                     if np.isfinite(lvl) and s * (c[i] - lvl) < 0 and i + 1 < len(g):
-                        out.append(_trade(s, pos["fill"], idx[pos["fill_i"]], o[i + 1], idx[i + 1], pos["risk"], reason="trailing stop",
+                        out.append(_trade(s, pos["fill"], idx[pos["fill_i"]], o[i + 1], idx[i + 1], pos["risk"], sym=sym, reason="trailing stop",
                                           extra={"date": str(date.date())}))
                         pos = None
                         i += 1
                         continue
                 if last:
-                    out.append(_trade(s, pos["fill"], idx[pos["fill_i"]], c[i], idx[i], pos["risk"], reason="close", extra={"date": str(date.date())}))
+                    out.append(_trade(s, pos["fill"], idx[pos["fill_i"]], c[i], idx[i], pos["risk"], sym=sym, reason="close", extra={"date": str(date.date())}))
                     pos = None
             i += 1
     return pd.DataFrame(out)
+
+
+def wide(end, start, log=print) -> dict:
+    """noise_boundary_momentum on SPY and the 30 liquid Nasdaq-100 stocks (setups/intraday/noise_boundary_momentum_wide.json)."""
+    from ..data.universe import NASDAQ100_LIQUID
+    spy = noise_boundary(_bars("SPY")[0], end, sym="SPY")
+    parts = []
+    for s_ in NASDAQ100_LIQUID:
+        try:
+            p_, _ = _bars(s_)
+            if len(p_):
+                parts.append(noise_boundary(p_, end, sym=s_).assign(symbol=s_))
+        except Exception as e:
+            log(f"  {s_}: {type(e).__name__}: {e}"[:120])
+    st = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    out = {"file": "setups/intraday/noise_boundary_momentum_wide.json", "H1_spy": judge(spy, start, end, 2),
+           "H2_stocks_pooled": judge(st, start, end, 2), "stocks": len(parts),
+           "caveat": "Stocks are today's liquid Nasdaq-100 members: survivorship bias flatters them."}
+    if len(st):
+        out["stocks_by_symbol"] = {k: {"n": int(len(g)), "avg_r": round(float(g["net_r"].mean()), 3)} for k, g in st.groupby("symbol")}
+    return out
 
 
 def forward(p: pd.DataFrame) -> dict:
@@ -186,6 +208,7 @@ def run(log=print) -> dict:
     nb = noise_boundary(p, end)
     res["setups"]["noise_boundary_momentum"] = {"file": "setups/intraday/noise_boundary_momentum.json", "variants": {"base": judge(nb, start, end)},
                                                 "exit_reasons": nb["exit_reason"].value_counts().to_dict() if len(nb) else {}}
+    res["wide"] = wide(end, start, log)
     lines = []
     for sid, v in res["setups"].items():
         for name, j in v["variants"].items():
@@ -195,6 +218,12 @@ def run(log=print) -> dict:
             lines.append(f"{sid} ({name}): {j['n']} trades {j['from']} to {j['to']}, {j['expectancy_r']:+.3f}R a trade after costs "
                          f"(before costs {j['gross_r']:+.3f}R; 95% interval {j['ci95'][0]} to {j['ci95'][1]}), {j['r_per_month']:+.2f}R a month, "
                          f"won {j['win_rate_reported_not_optimised']:.0%} (reported); meets the objective: {'yes' if j['meets'] else 'no'}.")
+    for h in ("H1_spy", "H2_stocks_pooled"):
+        j = res["wide"][h]
+        if j.get("n"):
+            lines.append(f"noise_boundary_momentum {h}: {j['n']} trades, {j['expectancy_r']:+.3f}R a trade after costs (before costs {j['gross_r']:+.3f}R; "
+                         f"95% interval {j['ci95'][0]} to {j['ci95'][1]}; without best 5 {j['without_best_5']:+.3f}R), {j['r_per_month']:+.2f}R a month; "
+                         f"meets the objective: {'yes' if j['meets'] else 'no'}.")
     s1 = res["setups"]["eod_momentum"]["sensitivity_entry_one_bar_later"]
     if s1.get("n"):
         lines.append(f"eod_momentum with the entry one bar later (15:45): {s1['expectancy_r']:+.3f}R over {s1['n']}.")

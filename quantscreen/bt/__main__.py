@@ -64,7 +64,8 @@ def main(argv=None) -> int:
             print(measure_rate(BarStore(), load_prereg(p)))
         return 0
     if a.cmd == "forward":
-        from .forward import EXTRA_PREREGS, OUT_MD, run_forward
+        from .forward import EXTRA_PREREGS, OUT_MD, refresh_wide, run_forward
+        refresh_wide()
         for r in run_forward(extra=EXTRA_PREREGS):
             p = r["progress"]
             e = r["expectancy_so_far"]

@@ -46,6 +46,8 @@ QQQ 15m (Alpaca IEX), regular session, 2022-06-01 to 2026-05-20 (development; ho
 - eod_momentum (high_volume): 235 trades 2022-06-01 to 2026-05-20, -0.055R a trade after costs (before costs -0.024R; 95% interval -0.166 to 0.057), -0.27R a month, won 46% (reported); meets the objective: no.
 - eod_momentum (high_volatility): 272 trades 2022-06-01 to 2026-05-20, -0.036R a trade after costs (before costs -0.010R; 95% interval -0.145 to 0.077), -0.21R a month, won 47% (reported); meets the objective: no.
 - noise_boundary_momentum (base): 648 trades 2022-06-01 to 2026-05-20, +0.204R a trade after costs (before costs +0.253R; 95% interval -0.039 to 0.468), +2.78R a month, won 40% (reported); meets the objective: no.
+- noise_boundary_momentum H1_spy: 675 trades, -0.022R a trade after costs (before costs +0.039R; 95% interval -0.22 to 0.195; without best 5 -0.148R), -0.31R a month; meets the objective: no.
+- noise_boundary_momentum H2_stocks_pooled: 18883 trades, -0.258R a trade after costs (before costs +0.005R; 95% interval -0.326 to -0.186; without best 5 -0.273R), -102.34R a month; meets the objective: no.
 - eod_momentum with the entry one bar later (15:45): -0.047R over 983.
 - Forward test of noise_boundary_momentum (validation/forward_noise_boundary.json): 0 of 100 trades since 2026-11-23; judged once at 100. Until then: paper only, no result quoted.
 - Development data, rules fixed before the run (from the papers, nothing fitted); not the holdout. Costs are estimates.
