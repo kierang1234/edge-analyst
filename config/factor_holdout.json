@@ -1,0 +1,8 @@
+{
+ "written": "2026-11-21",
+ "note": "Phase 3 factor audit holdout, fixed BEFORE any factor analysis was run. Trades whose fill is on or after `start` are never read by the development analysis (python -m quantscreen.edge factors). `python -m quantscreen.edge factors --holdout` reads them once per release; a second use for the same release is refused unless --force, which is logged here and shown in the report.",
+ "start": "2026-05-20",
+ "months": 6,
+ "release": "engine_params v2",
+ "uses": []
+}

@@ -8,6 +8,9 @@
            (the old version is kept in config/proposals/ and the change is logged in docs/CHANGELOG_EDGE.md)
   exits    Phase 2: re-play a saved run's trades under other exit rules, walk-forward by quarter (--run RUN_ID, default the
            run in config/edge.json); writes backtests/edge/exits.json and docs/EXITS.md
+  factors  Phase 3: the factor audit on a saved run's trades (readings at each signal bar, redundancy, standalone and marginal
+           value walk-forward, KEEP / MERGE / DROP); writes backtests/edge/factor_audit.json and docs/FACTOR_AUDIT.md.
+           --holdout reads the last 6 months (config/factor_holdout.json) once per release.
   resummarise  rebuild a saved run's summary, Edge Report and config/edge.json from its files (--run RUN_ID)
 """
 from __future__ import annotations
@@ -19,7 +22,7 @@ import sys
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.edge")
-    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve", "approve", "email", "exits", "resummarise"])
+    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve", "approve", "email", "exits", "resummarise", "factors"])
     ap.add_argument("version", nargs="?", type=int)
     ap.add_argument("--universe", default="nasdaq100")
     ap.add_argument("--mode", default="trade")
@@ -30,6 +33,9 @@ def main(argv=None) -> int:
     ap.add_argument("--run")
     ap.add_argument("--monitor", action="store_true", help="recent replay only: writes backtests/edge/recent.json, not edge.json")
     ap.add_argument("--weeks", type=int, help="with run: replay only the last N weeks")
+    ap.add_argument("--refresh", action="store_true", help="factors: rebuild the readings cache")
+    ap.add_argument("--holdout", action="store_true", help="factors: read the factor holdout (once per release)")
+    ap.add_argument("--force", action="store_true", help="factors --holdout: a second look at the holdout (logged)")
     a = ap.parse_args(argv)
     if a.cmd == "fetch":
         from .data import UNIVERSES, update
@@ -46,6 +52,13 @@ def main(argv=None) -> int:
     if a.cmd == "exits":
         from .exits import study
         study(a.run)
+        return 0
+    if a.cmd == "factors":
+        from .factorlab import audit, holdout
+        if a.holdout:
+            holdout(a.run, force=a.force)
+        else:
+            audit(a.run, a.workers, refresh=a.refresh)
         return 0
     if a.cmd == "resummarise":
         from .run import resummarise

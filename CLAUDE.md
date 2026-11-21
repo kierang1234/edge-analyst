@@ -224,6 +224,15 @@ upcoming event risk.
 - Only liquid Trading 212 CFDs are emailed (`emails.tradable`): no Hong Kong lines, crypto, thin futures or bonds (`NOT_EMAILED`; bonds dropped by the user after the in-sample study); stocks need `MIN_STOCK_DOLLAR_VOL` a session. Cards show the Trading 212 name (`T212_NAME`). Order: TOP PICK (full setup with 4+ of 5 confirmations), then full, then close; within each the user's favourites (`FAVOURITES`: US100, US500, gold, crude oil, GER40) first, checks unchanged. Each card has 4H, 1H and 15m charts. GER40's volume comes from the DAX ETF EXS1.DE (`VOLUME_PROXY`), a labelled proxy. Finviz's robots.txt disallows its screener and exports, and Messari's API needs a paid key: neither is used.
 - Forward tests: `validation/forward_confluence.json` (old 6 checks, 6 of 6 and 4 of 6) and `validation/forward_confluence_v2.json` (the ordered check: full setups, and close setups as a second hypothesis) pin their code by hash; editing those files is a new hypothesis. Both cover QQQ + 14 stocks only. `python -m quantscreen.bt forward` reports them; `confluence-rate` counts signals only on development data.
 
+## Factor audit (Phase 3, 21 Nov 2026)
+- `python -m quantscreen.edge factors` (`quantscreen/edge/factorlab.py`): rebuilds every trade's 54 readings at its signal bar from a saved
+  run (cached in reports/<run>/features.csv.gz), then Spearman/VIF clusters, standalone IC and walk-forward lift, a purged quarterly
+  meta-model (L2 logistic, <=10 readings, Brier/calibration/AUC/linear SHAP, drop-one), KEEP/MERGE/DROP with Bonferroni intervals.
+  Writes `backtests/edge/factor_audit.json` (Factor Lab page, button in the Edge Report, `/api/factorlab`) and `docs/FACTOR_AUDIT.md`.
+- Holdout: `config/factor_holdout.json` (trades from 2026-05-20, fixed before the analysis). Development code never reads it;
+  `factors --holdout` reads it once per release and logs the use; a second look needs `--force` (logged). Not yet used.
+- Run 20261121-0216: no market reading passes; the only KEEP is `trade/cost (R)`, which is cost arithmetic, not a signal.
+
 ## Engine v2 and the 20 Nov 2026 live review (docs/AUDIT.md, last section)
 - Engine params version 2 (`config/engine_params.yaml`; v1 archived in `config/proposals/`): setup state (armed / triggered / in-play /
   expired; re-entries are `<id>_reentry`, untested), armed if/then plans, room to target, structural flips, one line per factor group.

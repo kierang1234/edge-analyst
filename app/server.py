@@ -793,6 +793,17 @@ def enginescan(tickers: str = "", risk: Optional[str] = None):
     return jsonable(out)
 
 
+@app.get("/api/factorlab")
+def factor_lab():
+    """The Phase 3 factor audit (backtests/edge/factor_audit.json, committed): python -m quantscreen.edge factors."""
+    import json as _json
+    from pathlib import Path as _P
+    f = _P(__file__).resolve().parents[1] / "backtests" / "edge" / "factor_audit.json"
+    if not f.exists():
+        raise HTTPException(404, "No factor audit yet: run python -m quantscreen.edge factors on the Mac.")
+    return _json.loads(f.read_text())
+
+
 @app.get("/api/edge")
 def edge_report():
     """The latest engine backtest (backtests/edge/latest.json, committed) and the live scorecard when the journal has one."""
