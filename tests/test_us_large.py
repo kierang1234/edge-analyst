@@ -78,3 +78,35 @@ def test_preregistration_pins_the_unchanged_setup():
     assert config_hash(load_config(ROOT / h["config"])) == h["config_hash"]
     assert pd.Timestamp(pr["evaluation_data"]["start_utc"]) > pd.Timestamp(json.loads(
         (ROOT / "backtests" / "universe" / "us_large_meta.json").read_text())["bars_before"], tz="UTC")
+
+
+def test_short_event_setup_opens_short_and_long_setups_stay_long():
+    from quantscreen.bt.events import orders_from_events
+    from quantscreen.bt.run import load_config
+    idx = pd.bdate_range("2025-01-01", periods=80, tz="UTC")
+    px = 100 + np.cumsum(np.random.default_rng(3).normal(0, 1, 80))
+    df = pd.DataFrame({"Open": px, "High": px + 1, "Low": px - 1, "Close": px, "Volume": 1e6}, index=idx)
+    d = [idx[60].tz_convert(None).normalize()]
+    sell = load_config(ROOT / "setups" / "events" / "congress_sell_follow.json")
+    buy = load_config(ROOT / "setups" / "events" / "congress_buy_follow.json")
+    assert [o["side"] for o in orders_from_events(df, d, sell)] == [-1]
+    assert [o["side"] for o in orders_from_events(df, d, buy)] == [1]
+
+
+def test_congress_feed_keeps_the_frozen_list():
+    from quantscreen.altdata.congress import default_symbols
+    if not sp.US_LARGE.exists():
+        pytest.skip("no frozen list")
+    k = default_symbols()
+    assert set(pd.read_csv(sp.US_LARGE)["ticker"]) <= k and "AAPL" in k
+
+
+def test_congress_preregistration_pins_both_setups():
+    from quantscreen.bt.registry import config_hash
+    from quantscreen.bt.run import load_config
+    pr = json.loads((ROOT / "validation" / "forward_congress_us_large.json").read_text())
+    ids = {h["setup"]: h for h in pr["hypotheses"]}
+    assert set(ids) == {"congress_buy_follow", "congress_sell_follow"}
+    for h in ids.values():
+        assert h["universe"] == "us_large_frozen"
+        assert config_hash(load_config(ROOT / h["config"])) == h["config_hash"]

@@ -70,6 +70,7 @@ def orders_from_events(df: pd.DataFrame, dates, cfg: dict) -> list:
     bar_days = pd.DatetimeIndex(df.index.tz_convert(None) if df.index.tz is not None else df.index).normalize()
     a = atr(df)
     seen, out = set(), []
+    side = -1 if cfg.get("direction") == "short" else 1  # every setup before congress_sell_follow is long
     for d in pd.DatetimeIndex(pd.to_datetime(list(dates))).normalize():
         if d > bar_days[-1] or d < bar_days[0]:
             continue  # after the data (or the development cut), or before it
@@ -78,7 +79,7 @@ def orders_from_events(df: pd.DataFrame, dates, cfg: dict) -> list:
             continue
         assert bar_days[i] <= d  # the signal bar never comes after the event became public... and the fill is i + 1
         seen.add(i)
-        out.append({"i": i, "side": 1, "type": "market", "stop_dist": cfg["stop"]["atr_mult"] * a[i], "valid_until": i + 1,
+        out.append({"i": i, "side": side, "type": "market", "stop_dist": cfg["stop"]["atr_mult"] * a[i], "valid_until": i + 1,
                     "exit_by": None, "max_bars": cfg["exit"]["max_bars"], "atr": float(a[i])})
     return out
 

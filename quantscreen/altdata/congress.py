@@ -62,11 +62,22 @@ def _pdf_text(raw: bytes) -> str:
     return " ".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(raw)).pages)
 
 
-def update(store: AltStore | None = None, years: list | None = None, symbols: list | None = None) -> dict:
-    """Fetch each year's index, then every electronic PTR not fetched before. Keeps universe tickers only."""
+def default_symbols() -> set:
+    """The 30 Nasdaq-100 stocks plus, from 21 Nov 2026, the frozen large-US list of the pooled forward tests."""
+    from ..data.sp500 import US_LARGE
     from ..data.universe import NASDAQ100_LIQUID
+    keep = set(["QQQ"] + NASDAQ100_LIQUID) | {"GOOG", "FB"}
+    if US_LARGE.exists():
+        keep |= set(pd.read_csv(US_LARGE)["ticker"])
+    return keep
+
+
+def update(store: AltStore | None = None, years: list | None = None, symbols: list | None = None, reread: bool = False) -> dict:
+    """Fetch each year's index, then every electronic PTR not fetched before. Keeps universe tickers only.
+    reread: parse every PTR again (once each, logged as "ptr-wide <doc>"), for a wider ticker list; rows are keyed by
+    (doc_id, line), so nothing is duplicated."""
     store = store or AltStore()
-    keep = set(symbols or (["QQQ"] + NASDAQ100_LIQUID)) | {"GOOG", "FB"}
+    keep = (set(symbols) | {"GOOG", "FB"}) if symbols else default_symbols()
     years = years or list(range(2013, pd.Timestamp.now().year + 1))
     out = {}
     for y in years:
@@ -80,8 +91,8 @@ def update(store: AltStore | None = None, years: list | None = None, symbols: li
         elec = idx[idx["doc_id"].astype(str).str.startswith("2")]
         n_rows = n_docs = 0
         for r in elec.itertuples():
-            item = f"ptr {r.doc_id}"
-            if store.fetched("congress", item):
+            item = f"ptr-wide {r.doc_id}" if reread else f"ptr {r.doc_id}"
+            if store.fetched("congress", item) or (not reread and store.fetched("congress", f"ptr-wide {r.doc_id}")):
                 continue
             try:
                 lines = parse_ptr_text(_pdf_text(http.get(PDF.format(year=r.year or y, doc=r.doc_id), gap=0.3)))

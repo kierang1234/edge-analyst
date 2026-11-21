@@ -1,0 +1,22 @@
+{
+ "written": "2026-11-21, before any data from its start date exists, and before congress_sell_follow was run on any data (user's request: congress buys and sells on the pooled list)",
+ "purpose": "Forward test of the congress buy rule (unchanged, pinned by hash) and its mirror, the congress sell rule (setups/events/congress_sell_follow.json, committed 1d1475d before any run), on the frozen large-US list of the pooled pullback test, so trades arrive faster than on the Nasdaq-100 alone.",
+ "universe": {"name": "us_large_frozen", "file": "backtests/universe/us_large_frozen.csv",
+  "rule": "the same 346 stocks as validation/forward_pullback_us_large.json, frozen by liquidity before 22 Nov 2026; never rebuilt"},
+ "evidence_so_far": "congress_buy_follow, development data on today's Nasdaq-100 stocks: +0.414R a trade over 94 trades, 2014-01-15 to 2018-07-10, 96.5th percentile vs random entries (EVENTS.md). In-sample, short, survivorship-biased. congress_sell_follow: untested; never run before this registration.",
+ "evaluation_data": {"start_utc": "2026-11-23T00:00:00+00:00",
+  "signals": "only filings whose public date (filing date + 1 day) is on or after the start, and signal bars on or after it. The member's trade date is never used (filed up to 45 days late).",
+  "trades_counted": "closed trades only; earlier bars feed the ATR only. Never reads any holdout.",
+  "source": "bars: BarStore; filings: data/altdata.db (House electronic periodic transaction reports)"},
+ "costs": "shares cost profile in data/costs.csv (estimates, confirmed=false); shorts carry no borrow or CFD financing beyond that table",
+ "criteria": {"file": "validation/criteria.json", "rule": "as validation/forward_events.json, plus config/objective.json: 100+ closed trades, day-blocked bootstrap 95% interval of net R above zero, drawdown limit"},
+ "revalidation_trigger": {"trades": 100, "rule": "each hypothesis judged once, at 100 closed trades. Progress only until then; the answer stays no trade."},
+ "hypotheses": [
+  {"id": "congress_buy_follow_us_large", "setup": "congress_buy_follow", "config": "setups/events/congress_buy_follow.json",
+   "config_hash": "fea99e2330ac", "group": "stocks", "unit": "trades", "universe": "us_large_frozen",
+   "caveat": "346 large, liquid US stocks (frozen 21 Nov 2026), pooled; House filings only (no Senate); shares costs"},
+  {"id": "congress_sell_follow_us_large", "setup": "congress_sell_follow", "config": "setups/events/congress_sell_follow.json",
+   "config_hash": "3174ff6b38d4", "group": "stocks", "unit": "trades", "universe": "us_large_frozen",
+   "caveat": "short; untested before this forward test; members sell for many non-informative reasons (taxes, diversification); House filings only; shares costs"}
+ ]
+}
