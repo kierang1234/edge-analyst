@@ -254,6 +254,11 @@ upcoming event risk.
   mirror `setups/events/insider_sell_follow.json` (committed before any run) on `us_large_frozen`, from 23 Nov. The insider feed keeps
   the frozen list (`insider.default_symbols`; `update(reread=True)` re-read 2006-2026). SEC publishes the data sets quarterly, so
   forward insider trades arrive in steps after each quarter's file is out; the estimated date ignores that lag.
+- Contracts on the pooled list (21 Nov 2026): `validation/forward_contracts_us_large.json`, gov_contract_follow unchanged on
+  `us_large_frozen`, from 23 Nov. USAspending has no tickers: `quantscreen/altdata/recipients.py` maps 317 of the 346 stocks to
+  recipient names (frozen in backtests/universe/us_large_recipients.csv; misses subsidiaries, can catch look-alikes). The scheduled
+  refresh fetches only the last two years for those stocks; their history was fetched once on the Mac. USAspending drops
+  connections under parallel load: fetch one request at a time.
 - Phase 5: `python -m quantscreen.edge playbook` (rules `validation/playbook.json`): setup x regime; the card carries market_regime,
   playbook (expected R shrunk, P(T1), size_factor), drivers, best_elsewhere; position_size.units = size by edge (0 unless proven).
 - Phase 6: `python -m quantscreen.edge validate` (rules `validation/phase6.json`) used the factor holdout ONCE on 21 Nov 2026 for

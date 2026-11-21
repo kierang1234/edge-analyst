@@ -1,0 +1,15 @@
+{
+ "id": "gov_contract_follow_us_large",
+ "universe": "us_large_frozen",
+ "symbols_with_dev_bars": 318,
+ "rate": {
+  "n": 768,
+  "days": 1825.0,
+  "per_day": 0.4208219178082192,
+  "from": "2013-07-19",
+  "to": "2018-07-18"
+ },
+ "since": null,
+ "written": "2026-11-21 22:54",
+ "note": "trade counts only, development data, no R computed"
+}

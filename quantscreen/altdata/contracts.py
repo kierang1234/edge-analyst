@@ -79,11 +79,12 @@ def fetch_year(symbol: str, year: int, floor: float = FLOOR) -> list:
 def update(store: AltStore | None = None, years: list | None = None, symbols: list | None = None) -> dict:
     store = store or AltStore()
     now = pd.Timestamp.now().year
-    years = years or list(range(2007, now + 1))
     out = {}
     for s in symbols or list(mapping()):
         n = 0
-        for y in years:
+        # default: full history for the hand map; the last two years only for the large-US map (its forward test needs no more,
+        # and its history was fetched once on the Mac on 21 Nov 2026), so the scheduled refresh stays short
+        for y in years or (list(range(2007, now + 1)) if s in RECIPIENTS else [now - 1, now]):
             item = f"{s} {y}"
             if y < now - 1 and store.fetched("contracts", item):  # the last two years keep changing
                 continue

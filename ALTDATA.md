@@ -1,4 +1,4 @@
-# Alternative data (2026-11-21 21:45)
+# Alternative data (2026-11-21 22:55)
 
 Public information only. Nothing here is a trading signal: a pattern becomes one only after a pre-registered setup passes on it (`EVENTS.md`, `VALIDATION.md`). The stock list is today's Nasdaq-100 members (survivorship bias).
 
@@ -7,29 +7,29 @@ Public information only. Nothing here is a trading signal: a pattern becomes one
 | events | 2986 | 2002-02-13 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
 | insider | 553735 | 2006-01-03 to 2026-09-30 | SEC Form 4, open-market purchases (P) and sales (S) only. Public date = filing date. Mega-cap insiders rarely buy on the open market, so purchases are few. |
 | congress | 20286 | 2014-01-07 to 2026-11-19 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
-| contracts | 101 | 2009-01-28 to 2026-10-12 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
+| contracts | 5577 | 2008-01-16 to 2026-12-28 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
 
 ## Fetches
 
-12643 fetches logged, 28 failed.
+16406 fetches logged, 1691 failed.
 
 | Feed | Item | Error |
 |---|---|---|
-| contracts | GOOGL 2025 | ('Connection aborted.', TimeoutError(60, 'Operation timed out')) |
-| contracts | INTC 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
-| contracts | NVDA 2026 | ('Connection aborted.', TimeoutError(60, 'Operation timed out')) |
-| contracts | ISRG 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
-| contracts | MU 2026 | ('Connection aborted.', TimeoutError(60, 'Operation timed out')) |
-| contracts | AMZN 2026 | ('Connection aborted.', TimeoutError(60, 'Operation timed out')) |
-| contracts | GOOGL 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
-| contracts | INTU 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
-| contracts | AVGO 2025 | ('Connection aborted.', OSError(49, "Can't assign requested address")) |
-| contracts | AVGO 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Max retries exceeded with url: /api/v2/se |
-| calendar | earnings GOOGL | Failed to perform, curl: (28) Operation timed out after 903695 milliseconds with 0 bytes received. S |
-| calendar | earnings QCOM | Failed to perform, curl: (28) Operation timed out after 992143 milliseconds with 0 bytes received. S |
-| calendar | earnings INTC | Failed to perform, curl: (28) Operation timed out after 991325 milliseconds with 0 bytes received. S |
-| calendar | earnings TXN | Failed to perform, curl: (28) Operation timed out after 931739 milliseconds with 0 bytes received. S |
-| calendar | earnings ADI | Failed to perform, curl: (28) Operation timed out after 581674 milliseconds with 0 bytes received. S |
+| contracts | ADP 2011 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | AME 2022 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | APP 2008 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | ADP 2012 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | AME 2023 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | APP 2009 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | ADP 2019 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | AME 2024 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | ADP 2020 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | APP 2010 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | APO 2007 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | ADP 2021 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | APP 2011 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | APO 2008 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | CNC 2017 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
 
 ## Insider open-market purchases by stock
 
