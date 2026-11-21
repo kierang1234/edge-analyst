@@ -1,0 +1,14 @@
+{
+ "written": "2026-11-21, before any data from its start date exists (Phase 4 of the v2 upgrade)",
+ "purpose": "daily_pullback_uptrend, unchanged, forward-tested on every current Nasdaq-100 member instead of the 30 largest, to reach the 100-trade trigger sooner. Going forward, today's members are the point-in-time members, so the survivorship bias of the 30-stock test does not apply to these forward trades (a name removed from the index later stays in the test).",
+ "evidence_so_far": "development data 2007-02 to 2018-07 on point-in-time members: +0.111R a trade over 4430 trades, 95% interval 0.067 to 0.159 (backtests/universe/pit_daily_pullback.json; preliminary: 64% of member-months had prices when written). Not proof: development data only.",
+ "evaluation_data": {"start_utc": "2026-11-22T00:00:00+00:00",
+  "trades_counted": "closed trades signalled on or after the start; earlier bars are warm-up only"},
+ "criteria": {"file": "validation/criteria.json", "rule": "as validation/forward.json, plus the objective in config/objective.json (100+ trades, 95% interval above zero, drawdown limit)"},
+ "revalidation_trigger": {"trades": 100, "weeks_portfolio": 100, "rule": "judged once, at 100 closed trades. Not before; progress only until then."},
+ "hypotheses": [
+  {"id": "daily_pullback_uptrend_n100_all", "setup": "daily_pullback_uptrend", "config": "setups/daily_pullback_uptrend.json",
+   "config_hash": "b08d5bbdd470", "group": "stocks", "unit": "trades", "universe": "nasdaq100_current",
+   "caveat": "every Nasdaq-100 member listed in backtests/universe/nasdaq100_current.csv (fetched 2026-11-21), pooled; shares costs"}
+ ]
+}
