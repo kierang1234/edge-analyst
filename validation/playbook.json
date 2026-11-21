@@ -1,0 +1,19 @@
+{
+ "written": "2026-11-21, before the playbook study was run (Phase 5 of the v2 upgrade)",
+ "regime_at_signal": {
+  "rule": "first match, from readings known at the signal bar (the factor audit's readings, reports/<run>/features*.csv.gz)",
+  "order": [
+   ["high volatility", "VIX previous close >= 25"],
+   ["chop", "1h regime = high-volatility chop"],
+   ["trend up", "1h regime = trending up"],
+   ["trend down", "1h regime = trending down"],
+   ["quiet / squeeze", "15m Bollinger width percentile <= 20"],
+   ["range", "anything else (1h regime = range)"]
+  ]
+ },
+ "data": "the engine run's trades that close before the holdout start in config/factor_holdout.json (2026-05-20); the holdout is not read",
+ "walk_forward": "calendar quarters of fills; a (setup, regime) cell is in the playbook for a quarter when earlier quarters' trades in that cell number 30+ and their shrunk mean net R (mean x n / (n + 50)) is above 0. Only those cells' trades in that quarter count as the playbook's out-of-sample result.",
+ "expected_r": "for the live card: the cell's shrunk mean net R on all development trades (mean x n / (n + 50)); P(target 1) the shrunk share of trades whose best price reached target 1 (toward the setup's overall share). Descriptive until proven; never quoted as a win chance.",
+ "size_by_edge": "risk = base risk x factor. Factor 0 when the cell's expected R <= 0 or the setup isn't proven (engine/decision.proven, the proven-only rule); proven: A+ 1.0, A 0.75, B 0.5.",
+ "judged_by": "the playbook's walk-forward trades against the objective (config/objective.json); the per-cell table is labelled in-sample description"
+}
