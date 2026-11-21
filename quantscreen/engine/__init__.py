@@ -13,6 +13,9 @@ def analyze(symbol: str, mode: str = "trade", as_of=None, settings: dict | None 
         card = decide_invest(snap, p, edge, settings, fundamentals)
     else:
         card = decide(snap, p, edge, settings)
+    if mode == "trade":
+        from .scanner import best_elsewhere
+        card["best_elsewhere"] = best_elsewhere(symbol)  # Phase 5: always say what to do next
     if position and mode == "trade":
         card["position"] = manage(snap, position, p, card)
     return card

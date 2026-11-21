@@ -46,6 +46,20 @@ function armedList(a, ref) {
   return `<div class="sub-h">Armed plans (if / then)</div><ul class="bullets small">${li}</ul><p class="small muted">Approximate until they trigger; paper only until measured.</p>`;
 }
 
+// Phase 5: regime, expected R there, P(target 1), size by edge, the top drivers and the best trade elsewhere
+function playbookLine(c) {
+  if (c.mode !== "trade") return "";
+  const pb = c.playbook || {};
+  const parts = [];
+  if (c.market_regime) parts.push(`<b>Regime:</b> ${esc(c.market_regime)}`);
+  if (c.setup && pb.expected_r != null) parts.push(`expected R here ${pb.expected_r > 0 ? "+" : ""}${num(pb.expected_r, 3)} (${pb.n} past trades, shrunk toward 0; a description, not proof)` +
+    (pb.p_t1 != null ? ` · reached target 1 in ${Math.round(pb.p_t1 * 100)}% of them (not a win chance)` : ""));
+  else if (c.setup) parts.push("expected R here: untested");
+  const drv = (c.drivers || []).length ? `<p class="small"><b>Top drivers:</b> ${c.drivers.map(esc).join(" · ")} <span class="muted">(descriptive: the factor audit found none predictive)</span></p>` : "";
+  const be = c.best_elsewhere ? `<p class="small"><b>Best trade elsewhere:</b> ${esc(c.best_elsewhere.text)}</p>` : "";
+  return (parts.length ? `<p class="small">${parts.join(" · ")}</p>` : "") + drv + be;
+}
+
 function renderDecision(sel, c) {
   const el = $(sel);
   if (!el) return;
@@ -63,7 +77,7 @@ function renderDecision(sel, c) {
     (t[1] ? lvl("Target 2", dnum(t[1].price, ref), `${t[1].R}R · ${esc(t[1].reason)}`) : "") + `</div>` : "";
   const ps = c.position_size || {};
   const money = Object.entries(ps).find(([k]) => k.startsWith("risk_") && k !== "risk_pct");
-  const size = ps.units ? `<b class="mono">${ps.units}</b> units (risking ${ps.risk_pct}%${money ? `, ${money[1]} ${esc(money[0].slice(5).toUpperCase())}` : ""}). ${esc(ps.note || "")}` +
+  const size = ps.size_factor === 0 && ps.size_why ? `<b class="mono">0</b> (size by edge: ${esc(ps.size_why)}${ps.units_full ? `; full size would be ${ps.units_full} units` : ""})` : ps.units ? `<b class="mono">${ps.units}</b> units (risking ${ps.risk_pct}%${money ? `, ${money[1]} ${esc(money[0].slice(5).toUpperCase())}` : ""}). ${esc(ps.note || "")}` +
     (ps.margin_estimate ? ` Margin about ${ps.margin_estimate} at ${ps.leverage}:1.` : "") + (ps.margin_warning ? ` <b class="age-bad">${esc(ps.margin_warning)}</b>` : "") : esc(ps.note || "");
   const rk = c.risk || {};
   const rr = c.risk_reward_t1 !== undefined ? `<span>R:R to target 1 after costs <b class="mono">${c.risk_reward_t1}</b>${c.cost_confirmed === false ? " (costs are estimates)" : ""}</span>` : "";
@@ -83,6 +97,7 @@ function renderDecision(sel, c) {
     ${levels}
     <div class="dc-meta small">${rr}${c.time_stop ? `<span>Time stop: ${esc(c.time_stop)}</span>` : ""}${size ? `<span>Size: ${size}</span>` : ""}</div>
     <p class="small">${edgeLine(c.edge)}</p>
+    ${playbookLine(c)}
     ${(c.confluences || c.against) ? `<div class="grid2 dc-why"><div><div class="sub-h">For the ${esc(c.side || c.lean || "")} side</div><ul class="bullets small">${list(c.confluences, "up", "✓")}</ul></div>
       <div><div class="sub-h">Against it</div><ul class="bullets small">${list(c.against, "down", "✗")}</ul></div></div>` : ""}
     ${c.flip_condition || c.invalidation ? `<p class="small"><b>What changes it:</b> ${esc(c.flip_condition || c.invalidation)}</p>` : ""}

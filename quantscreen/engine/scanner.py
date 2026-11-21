@@ -16,9 +16,29 @@ _CACHE: dict = {}
 TTL_S = 300
 
 
+TOP_N = 3  # Phase 5: the top 3
+
+
 def expected_value(card: dict) -> float:
+    """Expected R for the setup in the current regime (Phase 5 playbook, shrunk), else the measured expectancy x conviction."""
+    pb = card.get("playbook") or {}
+    if pb.get("expected_r") is not None:
+        return float(pb["expected_r"]) * (pb.get("size_factor") or 0)
     e = card.get("edge") or {}
     return float(e.get("avg_R") or 0) * CONVICTION_WEIGHT.get(card.get("conviction"), 0.4)
+
+
+def best_elsewhere(symbol: str) -> dict:
+    """The best proven trade on another market from the latest engine scan (cached; no new scan is started)."""
+    if not _CACHE:
+        return {"text": "Not scanned yet: run the engine scan to see the best trade elsewhere.", "card": None}
+    built, out = max(_CACHE.values(), key=lambda x: x[0])
+    others = [c for c in out["top"] if c.get("ticker") != symbol]
+    age = int((time.time() - built) / 60)
+    if others:
+        c = others[0]
+        return {"text": f"{c['ticker']}: {c['action']} {c.get('setup')} (scan {age} min ago)", "card": {k: c.get(k) for k in ("ticker", "action", "setup", "conviction", "entry", "stop", "targets", "playbook")}}
+    return {"text": f"None: no proven setup passes every rule on the {out['scanned']} markets scanned {age} min ago.", "card": None}
 
 
 def scan(symbols: list | None = None, workers: int = 6) -> dict:
@@ -40,10 +60,10 @@ def scan(symbols: list | None = None, workers: int = 6) -> dict:
     valid.sort(key=lambda c: (-expected_value(c), -(c.get("risk_reward_t1") or 0)))
     near = [c for c in cards if c.get("setup_id") and c.get("action") in ("WAIT", "AVOID")]
     near.sort(key=lambda c: (c.get("action") == "AVOID", len(c.get("wait_reasons") or []), -(c.get("risk_reward_t1") or 0)))
-    out = {"built_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "scanned": len(cards), "top": valid[:5], "near": near[:5],
+    out = {"built_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "scanned": len(cards), "top": valid[:TOP_N], "near": near[:TOP_N],
            "errors": [c["ticker"] for c in cards if c.get("action") == "ERROR"],
-           "summary": (f"{len(valid)} setup(s) pass every rule with a proven edge; showing the top {min(5, len(valid))}, ranked by measured "
-                       "expectancy x conviction, then R:R." if valid else
+           "summary": (f"{len(valid)} setup(s) pass every rule with a proven edge; showing the top {min(TOP_N, len(valid))}, ranked by expected R "
+                       "in the current regime x size by edge, then R:R." if valid else
                        "No trade: no setup passes every hard rule with a proven edge right now. The closest paper setups are listed below.")}
     _CACHE[key] = (time.time(), out)
     return out

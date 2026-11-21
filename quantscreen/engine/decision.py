@@ -249,6 +249,11 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
             "setup_state": state, "armed": plans,
             "setups_recent": [{"setup": x["name"], "side": "long" if x["side"] > 0 else "short", "signal_bar_et": x["at_et"],
                                "state": x["state"], "why": x["why"]} for x in recent]}
+    vix_b = snap["ctx_bars"].get("^VIX")
+    vix_now = float(vix_b["Close"].iloc[-1]) if vix_b is not None and len(vix_b) else None
+    from ..edge.playbook import regime_of
+    card["market_regime"] = regime_of(vix_now, regs["1h"]["regime"], vol.get("bb_width_pct"))  # Phase 5 (validation/playbook.json)
+    card["drivers"] = _drivers(groups, total)
     if (snap["data"] or {}).get("volume_repaired_today"):
         card["data"]["volume_note"] = (f"{len(snap['data']['volume_repaired_today'])} of today's bars had impossible volume prints from the "
                                        "feed: RVOL and volume readings are unknown today")
@@ -368,6 +373,16 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
                        f"and the bias turns neutral",
     )
     card["confluences"], card["against"] = _why(groups, side, snap, card)
+    from ..edge.playbook import for_card
+    pb = for_card(sid + ("_ct" if pick["counter_trend"] else ""), card["market_regime"], grade, proven(e) and action in ("LONG", "SHORT"))
+    card["playbook"] = pb
+    ps = card.get("position_size") or {}
+    if ps.get("units") is not None:
+        ps["units_full"] = ps["units"]
+        ps["units"] = round(ps["units"] * pb["size_factor"], 3) if pb["size_factor"] else 0
+    ps["size_factor"] = pb["size_factor"]
+    ps["size_why"] = pb["why"]
+    card["position_size"] = ps
     card["plain_english"] = _plain(card)
     return card
 
@@ -463,6 +478,12 @@ def _flip_structural(lv: dict, prep: dict, px: float, lean: int) -> str:
 GROUP_WORDS = {"trend": "trend (daily and 1h EMAs, slope, ADX)", "momentum": "momentum (RSI, Stochastic RSI, MACD, rate of change)",
                "volume": "volume (VWAP side, OBV, buy/sell estimate, RVOL)", "structure": "structure (levels and swings)",
                "context": "market context (QQQ/SPY, VIX, yields, dollar, sector)"}
+
+
+def _drivers(groups: dict, total: float) -> list:
+    """The three factor groups pulling hardest, signed. Descriptive: the factor audit found none predictive (docs/FACTOR_AUDIT.md)."""
+    g = sorted(((k, v["score"]) for k, v in groups.items() if abs(v.get("score") or 0) > 0), key=lambda kv: -abs(kv[1]))[:3]
+    return [f"{GROUP_WORDS.get(k, k)} {v:+.2f} ({'bullish' if v > 0 else 'bearish'})" for k, v in g]
 
 
 def _why(groups: dict, side: int, snap: dict, card: dict) -> tuple:

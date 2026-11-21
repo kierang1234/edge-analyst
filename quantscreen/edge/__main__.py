@@ -13,6 +13,8 @@
            --holdout reads the last 6 months (config/factor_holdout.json) once per release.
   papers   Phase 4: the pre-registered setups from published research (setups/intraday/) on QQQ development data;
            writes backtests/edge/papers.json
+  playbook Phase 5: setup x regime on a saved run's development trades, walk-forward playbook; writes backtests/edge/playbook.json
+           (the live card's expected R and size by edge) and docs/PLAYBOOK.md
   resummarise  rebuild a saved run's summary, Edge Report and config/edge.json from its files (--run RUN_ID)
 """
 from __future__ import annotations
@@ -24,7 +26,7 @@ import sys
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.edge")
-    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve", "approve", "email", "exits", "resummarise", "factors", "papers"])
+    ap.add_argument("cmd", choices=["fetch", "run", "report", "improve", "approve", "email", "exits", "resummarise", "factors", "papers", "playbook"])
     ap.add_argument("version", nargs="?", type=int)
     ap.add_argument("--universe", default="nasdaq100")
     ap.add_argument("--mode", default="trade")
@@ -53,6 +55,10 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "exits":
         from .exits import study
+        study(a.run)
+        return 0
+    if a.cmd == "playbook":
+        from .playbook import study
         study(a.run)
         return 0
     if a.cmd == "papers":

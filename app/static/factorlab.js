@@ -40,7 +40,7 @@ function renderFactorLab() {
         Holdout from ${esc(h.start)} (${h.n} trades): ${hres ? "read once, below" : "not read yet"}.</p></div>
     ${hres ? `<div class="card"><div class="card-h"><h2>Holdout</h2><span class="small muted">${esc(hres.from)} to ${esc(hres.to)} · read once for ${esc(h.release)}</span></div>
       <ul class="bullets small">${hres.lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
-    ${papersCard(a.papers)}${pitCard(a.pit)}
+    ${playbookCard(a.playbook)}${papersCard(a.papers)}${pitCard(a.pit)}
     <div class="card"><div class="card-h"><h2>Meta-model</h2><span class="small muted">P(trade wins after costs), refitted each quarter, out-of-sample</span></div>
       <p class="small">Readings (${m.features.length}, one per cluster, chosen on the first training block only): ${m.features.map(esc).join(", ")}.</p>
       <p class="small">Brier ${m.brier_model} vs ${m.brier_base_rate} for the training win rate (skill ${num(100 * m.brier_skill, 2)}%, 95% interval on the gain ${ci(m.brier_gain.ci95)}) · AUC ${m.auc ?? "–"} (0.5 = no better than a coin).</p>
@@ -68,6 +68,20 @@ function renderFactorLab() {
     <div class="card"><p class="small muted">${a.caveats.map(esc).join(" ")}</p></div>`;
   $("#flBack")?.addEventListener("click", showEdge);
   document.querySelectorAll("[data-flf]").forEach((b) => b.addEventListener("click", () => { flState.filter = b.dataset.flf; renderFactorLab(); }));
+}
+
+function playbookCard(pb) {
+  // Phase 5: setup x regime (python -m quantscreen.edge playbook)
+  if (!pb || !pb.table) return "";
+  const R = ["high volatility", "chop", "trend up", "trend down", "quiet / squeeze", "range"];
+  const cell = (c) => !c || !c.n ? `<td class="num muted">–</td>` :
+    `<td class="num" title="${c.n} trades, won ${pctx(c.won)}${c.ci95 ? `, 95% interval ${c.ci95[0]} to ${c.ci95[1]}` : ""}">${fmtR(c.avg_r)}<small class="muted"> ${c.n}</small></td>`;
+  const w = pb.playbook_oos || {};
+  return `<div class="card"><div class="card-h"><h2>Regime playbook</h2><span class="small muted">setup × regime · development ${esc(pb.development.from)} to ${esc(pb.development.to)}</span></div>
+    <ul class="bullets small">${pb.summary.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+    <div class="table-wrap"><table class="jtable"><thead><tr><th>Setup</th><th class="num">All</th>${R.map((r) => `<th class="num">${esc(r)}</th>`).join("")}</tr></thead><tbody>
+    ${pb.table.map((row) => `<tr><td>${esc(row.setup)}</td>${cell(row.all)}${R.map((r) => cell(row[r])).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="small muted">Average R after costs, trades. In-sample description; the walk-forward playbook (cells chosen from earlier quarters only) made ${fmtR(w.expectancy_r)} over ${w.n || 0} trades.</p></div>`;
 }
 
 function papersCard(pp) {
