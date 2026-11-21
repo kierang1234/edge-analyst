@@ -1,0 +1,14 @@
+{
+ "written": "2026-11-21, before the run (Phase 4 of the v2 upgrade)",
+ "question": "How much of daily_pullback_uptrend's stock result comes from survivorship bias (testing on today's 30 largest Nasdaq-100 stocks)?",
+ "setup": "setups/daily_pullback_uptrend.json, version 1, unchanged (config hash as registered)",
+ "membership": "Nasdaq-100 members on each signal date, rebuilt backwards from today's list (Wikipedia 'List of NASDAQ-100 companies') through the dated changes table (Wikipedia 'Historical components of the Nasdaq-100'), saved with the fetch date in backtests/universe/. A ticker counts only while it was a member.",
+ "prices": "Yahoo daily bars for every member ticker Yahoo still serves. Acquired and delisted names usually have none: the share of member-days without prices is reported, because the bias that remains comes from them.",
+ "window": "signal dates from the first date the changes table covers to the end of daily development data (backtests/holdout.json 1d holdout start, 2018-07-18). The 1d holdout was used once on 5 Nov 2026 and is not read again.",
+ "compare": {
+  "A_today_30": "today's 30 liquid members (the universe of the earlier result), same window",
+  "B_point_in_time": "every member with prices, only while a member",
+  "B_still_listed_vs_removed": "B split into tickers that are members today and tickers that were removed"
+ },
+ "judged_by": "net R a trade after the shares cost profile, day-blocked 95% interval; development data only. A changed universe is not a validation: if B is still positive, the next step is a forward test, not approval."
+}
