@@ -1,0 +1,22 @@
+{
+ "written": "2026-11-21, before any data from its start date exists, and before contract data was fetched for the new stocks (user's request: government contracts on the pooled list)",
+ "purpose": "Forward test of gov_contract_follow (unchanged, pinned by hash) on the frozen large-US list of the pooled pullback test, so trades arrive faster than on the 21 hand-mapped Nasdaq-100 companies. Contracts have no sell side, so there is no mirror rule.",
+ "universe": {"name": "us_large_frozen", "file": "backtests/universe/us_large_frozen.csv",
+  "rule": "the same 346 stocks as validation/forward_pullback_us_large.json, frozen by liquidity before 22 Nov 2026; never rebuilt"},
+ "recipient_map": {"file": "backtests/universe/us_large_recipients.csv", "code": "quantscreen/altdata/recipients.py",
+  "rule": "USAspending has no tickers: a contract counts for a stock when the recipient name starts with the stock's mapped name. 21 original hand mappings (exact prefix), 20 more by hand, 276 from the S&P 500 company names (normalised), 29 left out (short or ambiguous names, or Nasdaq-only members not mapped). Frozen with this file; written before any contract data was fetched for these stocks.",
+  "known_errors": "subsidiaries that contract under another name are missed; unrelated recipients whose names start the same way are wrongly counted. Neither is checked by hand."},
+ "evidence_so_far": "gov_contract_follow on the 21 hand-mapped Nasdaq-100 companies, development data: -0.036R a trade over 17 trades, 2009-01-28 to 2017-12-28, 18.5th percentile vs random entries on the same stocks and years (+0.246R): worse than random, and too few trades to judge (EVENTS.md). In-sample. Never tested on the new stocks.",
+ "evaluation_data": {"start_utc": "2026-11-23T00:00:00+00:00",
+  "signals": "only contract actions whose public date (action date + 90 days Defense, + 5 days otherwise; an assumption) is on or after the start, and signal bars on or after it",
+  "trades_counted": "closed trades only; earlier bars feed the ATR only. Never reads any holdout.",
+  "source": "bars: BarStore; contracts: data/altdata.db (USAspending.gov transactions of $10M or more)"},
+ "costs": "shares cost profile in data/costs.csv (estimates, confirmed=false)",
+ "criteria": {"file": "validation/criteria.json", "rule": "as validation/forward_events.json, plus config/objective.json: 100+ closed trades, day-blocked bootstrap 95% interval of net R above zero, drawdown limit"},
+ "revalidation_trigger": {"trades": 100, "rule": "judged once, at 100 closed trades. Progress only until then; the answer stays no trade."},
+ "hypotheses": [
+  {"id": "gov_contract_follow_us_large", "setup": "gov_contract_follow", "config": "setups/events/gov_contract_follow.json",
+   "config_hash": "69518cbfb882", "group": "stocks", "unit": "trades", "universe": "us_large_frozen",
+   "caveat": "317 of the 346 stocks name-mapped to contract recipients (frozen 21 Nov 2026); name matching misses subsidiaries and can catch look-alike names; public date is an assumption; shares costs"}
+ ]
+}

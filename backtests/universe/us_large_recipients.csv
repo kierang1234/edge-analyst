@@ -1,0 +1,347 @@
+ticker,company,search,prefixes,source,match
+MMM,3M,3M,3M,hand,normalised
+ABT,Abbott Laboratories,ABBOTT LABORATORIES,ABBOTT LABORATORIES,name,normalised
+ABBV,AbbVie,ABBVIE,ABBVIE,name,normalised
+ACN,Accenture,ACCENTURE,ACCENTURE,name,normalised
+ADBE,Adobe Inc.,ADOBE,ADOBE,hand,raw
+AMD,Advanced Micro Devices,ADVANCED MICRO DEVICES,ADVANCED MICRO DEVICES,hand,raw
+A,Agilent Technologies,AGILENT TECHNOLOGIES,AGILENT TECHNOLOGIES,name,normalised
+APD,Air Products,AIR PRODUCTS,AIR PRODUCTS,name,normalised
+ABNB,Airbnb,AIRBNB,AIRBNB,name,normalised
+AKAM,Akamai Technologies,AKAMAI TECHNOLOGIES,AKAMAI TECHNOLOGIES,name,normalised
+ALL,Allstate,ALLSTATE,ALLSTATE,name,normalised
+GOOGL,Alphabet Inc. (Class A),GOOGLE,GOOGLE,hand,raw
+GOOG,Alphabet Inc. (Class C),ALPHABET,ALPHABET,name,normalised
+MO,Altria,ALTRIA,ALTRIA,name,normalised
+AMZN,Amazon,AMAZON,AMAZON,hand,raw
+AEP,American Electric Power,AMERICAN ELECTRIC POWER,AMERICAN ELECTRIC POWER,name,normalised
+AXP,American Express,AMERICAN EXPRESS,AMERICAN EXPRESS,name,normalised
+AMT,American Tower,AMERICAN TOWER,AMERICAN TOWER,name,normalised
+AWK,American Water Works,AMERICAN WATER WORKS,AMERICAN WATER WORKS,name,normalised
+AMP,Ameriprise Financial,AMERIPRISE FINANCIAL,AMERIPRISE FINANCIAL,name,normalised
+AME,Ametek,AMETEK,AMETEK,name,normalised
+AMGN,Amgen,AMGEN,AMGEN,hand,raw
+APH,Amphenol,AMPHENOL,AMPHENOL,name,normalised
+ADI,Analog Devices,ANALOG DEVICES,ANALOG DEVICES,name,normalised
+AON,Aon plc,,,left out,
+APO,Apollo Global Management,APOLLO GLOBAL MANAGEMENT,APOLLO GLOBAL MANAGEMENT,name,normalised
+AAPL,Apple Inc.,APPLE INC,APPLE INC,hand,raw
+AMAT,Applied Materials,APPLIED MATERIALS,APPLIED MATERIALS,name,normalised
+APP,AppLovin,APPLOVIN,APPLOVIN,name,normalised
+ANET,Arista Networks,ARISTA NETWORKS,ARISTA NETWORKS,name,normalised
+AJG,Arthur J. Gallagher & Co.,ARTHUR J. GALLAGHER &,ARTHUR J GALLAGHER AND,name,normalised
+T,AT&T,AT&T,AT AND T,hand,normalised
+ADSK,Autodesk,AUTODESK,AUTODESK,name,normalised
+ADP,Automatic Data Processing,AUTOMATIC DATA PROCESSING,AUTOMATIC DATA PROCESSING,name,normalised
+AZO,AutoZone,AUTOZONE,AUTOZONE,name,normalised
+AXON,Axon Enterprise,AXON ENTERPRISE,AXON ENTERPRISE,name,normalised
+BKR,Baker Hughes,BAKER HUGHES,BAKER HUGHES,name,normalised
+BAC,Bank of America,BANK OF AMERICA,BANK OF AMERICA,name,normalised
+BDX,Becton Dickinson,BECTON DICKINSON,BECTON DICKINSON,name,normalised
+BRK-B,Berkshire Hathaway,BERKSHIRE HATHAWAY,BERKSHIRE HATHAWAY,name,normalised
+BLK,BlackRock,BLACKROCK,BLACKROCK,name,normalised
+BX,Blackstone Inc.,BLACKSTONE,BLACKSTONE,name,normalised
+XYZ,"Block, Inc.",,,left out,
+BE,Bloom Energy,BLOOM ENERGY,BLOOM ENERGY,name,normalised
+BNY,BNY Mellon,BNY MELLON,BNY MELLON,name,normalised
+BA,Boeing,BOEING,BOEING,name,normalised
+BKNG,Booking Holdings,BOOKING,BOOKING,name,normalised
+BSX,Boston Scientific,BOSTON SCIENTIFIC,BOSTON SCIENTIFIC,name,normalised
+BMY,Bristol Myers Squibb,BRISTOL MYERS SQUIBB,BRISTOL MYERS SQUIBB,name,normalised
+AVGO,Broadcom,BROADCOM,BROADCOM,hand,raw
+CDNS,Cadence Design Systems,CADENCE DESIGN SYSTEMS,CADENCE DESIGN SYSTEMS,name,normalised
+COF,Capital One,CAPITAL ONE,CAPITAL ONE,name,normalised
+CAH,Cardinal Health,CARDINAL HEALTH,CARDINAL HEALTH,name,normalised
+CCL,Carnival Corporation,CARNIVAL,CARNIVAL,name,normalised
+CARR,Carrier Global,CARRIER GLOBAL,CARRIER GLOBAL,name,normalised
+CVNA,Carvana,CARVANA,CARVANA,name,normalised
+CAT,Caterpillar Inc.,CATERPILLAR,CATERPILLAR,name,normalised
+COR,Cencora,CENCORA,CENCORA,name,normalised
+CNC,Centene Corporation,CENTENE,CENTENE,name,normalised
+CNP,CenterPoint Energy,CENTERPOINT ENERGY,CENTERPOINT ENERGY,name,normalised
+CRL,Charles River Laboratories,CHARLES RIVER LABORATORIES,CHARLES RIVER LABORATORIES,name,normalised
+SCHW,Charles Schwab Corporation,CHARLES SCHWAB,CHARLES SCHWAB,name,normalised
+CHTR,Charter Communications,CHARTER COMMUNICATIONS,CHARTER COMMUNICATIONS,name,normalised
+CVX,Chevron Corporation,CHEVRON,CHEVRON,name,normalised
+CMG,Chipotle Mexican Grill,CHIPOTLE MEXICAN GRILL,CHIPOTLE MEXICAN GRILL,name,normalised
+CB,Chubb Limited,,,left out,
+CIEN,Ciena,,,left out,
+CI,Cigna,CIGNA,CIGNA,hand,normalised
+CTAS,Cintas,CINTAS,CINTAS,name,normalised
+CSCO,Cisco,CISCO SYSTEMS,CISCO,hand,raw
+C,Citigroup,CITIGROUP,CITIGROUP,name,normalised
+CLX,Clorox,CLOROX,CLOROX,name,normalised
+CME,CME Group,,,left out,
+KO,Coca-Cola Company (The),COCA-COLA,COCA-COLA,name,normalised
+CTSH,Cognizant,COGNIZANT,COGNIZANT,name,normalised
+COHR,Coherent Corp.,COHERENT,COHERENT,name,normalised
+COIN,Coinbase,COINBASE,COINBASE,name,normalised
+CL,Colgate-Palmolive,COLGATE-PALMOLIVE,COLGATE-PALMOLIVE,name,normalised
+CMCSA,Comcast,COMCAST,COMCAST,name,normalised
+FIX,Comfort Systems USA,COMFORT SYSTEMS USA,COMFORT SYSTEMS USA,name,normalised
+COP,ConocoPhillips,CONOCOPHILLIPS,CONOCOPHILLIPS,name,normalised
+ED,Consolidated Edison,CONSOLIDATED EDISON,CONSOLIDATED EDISON,name,normalised
+STZ,Constellation Brands,CONSTELLATION BRANDS,CONSTELLATION BRANDS,name,normalised
+CEG,Constellation Energy,CONSTELLATION ENERGY,CONSTELLATION ENERGY,name,normalised
+CPRT,Copart,COPART,COPART,name,normalised
+GLW,Corning Inc.,CORNING,CORNING,name,normalised
+COST,Costco,COSTCO,COSTCO,name,normalised
+CRH,CRH plc,,,left out,
+CRWD,CrowdStrike,CROWDSTRIKE,CROWDSTRIKE,hand,raw
+CCI,Crown Castle,CROWN CASTLE,CROWN CASTLE,name,normalised
+CSX,CSX Corporation,CSX TRANSPORTATION,CSX TRANSPORTATION,hand,normalised
+CMI,Cummins,CUMMINS,CUMMINS,name,normalised
+CVS,CVS Health,CVS HEALTH,CVS HEALTH,name,normalised
+DHR,Danaher Corporation,DANAHER,DANAHER,name,normalised
+DDOG,Datadog,DATADOG,DATADOG,name,normalised
+DE,Deere & Company,DEERE &,DEERE AND,name,normalised
+DELL,Dell Technologies,DELL TECHNOLOGIES,DELL TECHNOLOGIES,name,normalised
+DAL,Delta Air Lines,DELTA AIR LINES,DELTA AIR LINES,name,normalised
+DVN,Devon Energy,DEVON ENERGY,DEVON ENERGY,name,normalised
+DXCM,Dexcom,DEXCOM,DEXCOM,name,normalised
+FANG,Diamondback Energy,DIAMONDBACK ENERGY,DIAMONDBACK ENERGY,name,normalised
+DLR,Digital Realty,DIGITAL REALTY,DIGITAL REALTY,name,normalised
+DLTR,Dollar Tree,DOLLAR TREE,DOLLAR TREE,name,normalised
+D,Dominion Energy,DOMINION ENERGY,DOMINION ENERGY,name,normalised
+DASH,DoorDash,DOORDASH,DOORDASH,name,normalised
+DHI,D. R. Horton,D. R. HORTON,D R HORTON,name,normalised
+DUK,Duke Energy,DUKE ENERGY,DUKE ENERGY,name,normalised
+ETN,Eaton Corporation,EATON,EATON,hand,normalised
+EBAY,eBay Inc.,,,left out,
+ECHO,EchoStar,ECHOSTAR,ECHOSTAR,name,normalised
+ECL,Ecolab,ECOLAB,ECOLAB,name,normalised
+EW,Edwards Lifesciences,EDWARDS LIFESCIENCES,EDWARDS LIFESCIENCES,name,normalised
+ELV,Elevance Health,ELEVANCE HEALTH,ELEVANCE HEALTH,name,normalised
+EME,Emcor|| Industrials,EMCOR|| INDUSTRIALS,EMCOR INDUSTRIALS,name,normalised
+EMR,Emerson Electric,EMERSON ELECTRIC,EMERSON ELECTRIC,name,normalised
+ETR,Entergy,ENTERGY,ENTERGY,name,normalised
+EOG,EOG Resources,EOG RESOURCES,EOG RESOURCES,name,normalised
+EQT,EQT Corporation,,,left out,
+EQIX,Equinix,EQUINIX,EQUINIX,name,normalised
+EL,Estée Lauder Companies (The),ESTÉE LAUDER COMPANIES,EST E LAUDER COMPANIES,name,normalised
+P,Everpure,EVERPURE,EVERPURE,name,normalised
+EXC,Exelon,EXELON,EXELON,name,normalised
+EXPE,Expedia Group,EXPEDIA,EXPEDIA,name,normalised
+EXPD,Expeditors International,EXPEDITORS INTERNATIONAL,EXPEDITORS INTERNATIONAL,name,normalised
+XOM,ExxonMobil,EXXONMOBIL,EXXONMOBIL,name,normalised
+FFIV,"F5, Inc.",,,left out,
+FICO,Fair Isaac,FAIR ISAAC,FAIR ISAAC,name,normalised
+FAST,Fastenal,FASTENAL,FASTENAL,name,normalised
+FDX,FedEx,FEDERAL EXPRESS,FEDERAL EXPRESS,hand,normalised
+FERG,Ferguson Enterprises,FERGUSON ENTERPRISES,FERGUSON ENTERPRISES,name,normalised
+FIS,Fidelity National Information Services,FIDELITY NATIONAL INFORMATION SERVICES,FIDELITY NATIONAL INFORMATION SERVICES,name,normalised
+FITB,Fifth Third Bancorp,FIFTH THIRD BANCORP,FIFTH THIRD BANCORP,name,normalised
+FSLR,First Solar,FIRST SOLAR,FIRST SOLAR,name,normalised
+FISV,Fiserv,FISERV,FISERV,name,normalised
+FLEX,Flex Ltd.,,,left out,
+F,Ford Motor Company,FORD MOTOR,FORD MOTOR,name,normalised
+FTNT,Fortinet,FORTINET,FORTINET,name,normalised
+FOXA,Fox Corporation (Class A),,,left out,
+FCX,Freeport-McMoRan,FREEPORT-MCMORAN,FREEPORT-MCMORAN,name,normalised
+GE,GE Aerospace,GENERAL ELECTRIC,GENERAL ELECTRIC,hand,normalised
+GEHC,GE HealthCare,GE HEALTHCARE,GE HEALTHCARE,name,normalised
+GEV,GE Vernova,GE VERNOVA,GE VERNOVA,name,normalised
+GD,General Dynamics,GENERAL DYNAMICS,GENERAL DYNAMICS,name,normalised
+GM,General Motors,GENERAL MOTORS,GENERAL MOTORS,name,normalised
+GILD,Gilead Sciences,GILEAD,GILEAD,hand,raw
+GPN,Global Payments,GLOBAL PAYMENTS,GLOBAL PAYMENTS,name,normalised
+GS,Goldman Sachs,GOLDMAN SACHS,GOLDMAN SACHS,name,normalised
+HAL,Halliburton,HALLIBURTON,HALLIBURTON,name,normalised
+HCA,HCA Healthcare,HCA HEALTHCARE,HCA HEALTHCARE,name,normalised
+HSY,Hershey Company (The),HERSHEY,HERSHEY,name,normalised
+HPE,Hewlett Packard Enterprise,HEWLETT PACKARD ENTERPRISE,HEWLETT PACKARD ENTERPRISE,name,normalised
+HLT,Hilton Worldwide,HILTON WORLDWIDE,HILTON WORLDWIDE,name,normalised
+HD,Home Depot (The),HOME DEPOT,HOME DEPOT,name,normalised
+HONA,Honeywell Aerospace,HONEYWELL AEROSPACE,HONEYWELL AEROSPACE,name,normalised
+HON,Honeywell Technologies,HONEYWELL,HONEYWELL,hand,normalised
+HWM,Howmet Aerospace,HOWMET AEROSPACE,HOWMET AEROSPACE,name,normalised
+HPQ,HP Inc.,HP INC,HP,hand,normalised
+HUBB,Hubbell Incorporated,HUBBELL,HUBBELL,name,normalised
+HUM,Humana,HUMANA,HUMANA,name,normalised
+IBM,IBM,INTERNATIONAL BUSINESS MACHINES,INTERNATIONAL BUSINESS MACHINES,hand,normalised
+IDXX,Idexx Laboratories,IDEXX LABORATORIES,IDEXX LABORATORIES,name,normalised
+ITW,Illinois Tool Works,ILLINOIS TOOL WORKS,ILLINOIS TOOL WORKS,name,normalised
+ILMN,"Illumina, Inc.",ILLUMINA,ILLUMINA,name,normalised
+IR,Ingersoll Rand,INGERSOLL RAND,INGERSOLL RAND,name,normalised
+INTC,Intel,INTEL CORPORATION,INTEL CORP,hand,raw
+IBKR,Interactive Brokers,INTERACTIVE BROKERS,INTERACTIVE BROKERS,name,normalised
+ICE,Intercontinental Exchange,INTERCONTINENTAL EXCHANGE,INTERCONTINENTAL EXCHANGE,name,normalised
+INTU,Intuit,INTUIT,INTUIT INC,hand,raw
+ISRG,Intuitive Surgical,INTUITIVE SURGICAL,INTUITIVE SURGICAL,hand,raw
+IQV,IQVIA,IQVIA,IQVIA,hand,normalised
+JNJ,Johnson & Johnson,JOHNSON & JOHNSON,JOHNSON AND JOHNSON,name,normalised
+JCI,Johnson Controls,JOHNSON CONTROLS,JOHNSON CONTROLS,name,normalised
+JPM,JPMorgan Chase,JPMORGAN CHASE,JPMORGAN CHASE,name,normalised
+KDP,Keurig Dr Pepper,KEURIG DR PEPPER,KEURIG DR PEPPER,name,normalised
+KEYS,Keysight Technologies,KEYSIGHT TECHNOLOGIES,KEYSIGHT TECHNOLOGIES,name,normalised
+KMB,Kimberly-Clark,KIMBERLY-CLARK,KIMBERLY-CLARK,name,normalised
+KMI,Kinder Morgan,KINDER MORGAN,KINDER MORGAN,name,normalised
+KKR,KKR & Co.,KKR &,KKR AND,name,normalised
+KLAC,KLA Corporation,KLA,KLA,hand,normalised
+KHC,Kraft Heinz,KRAFT HEINZ,KRAFT HEINZ,name,normalised
+KR,Kroger,KROGER,KROGER,name,normalised
+LHX,L3Harris,L3HARRIS,L3HARRIS,name,normalised
+LRCX,Lam Research,LAM RESEARCH,LAM RESEARCH,name,normalised
+LLY,Lilly (Eli),ELI LILLY,ELI LILLY,hand,normalised
+LIN,Linde plc,LINDE,LINDE,hand,normalised
+LYV,Live Nation Entertainment,LIVE NATION ENTERTAINMENT,LIVE NATION ENTERTAINMENT,name,normalised
+LMT,Lockheed Martin,LOCKHEED MARTIN,LOCKHEED MARTIN,name,normalised
+LOW,Lowe's,LOWE'S,LOWE S,name,normalised
+LULU,Lululemon Athletica,LULULEMON ATHLETICA,LULULEMON ATHLETICA,name,normalised
+LITE,Lumentum,LUMENTUM,LUMENTUM,name,normalised
+MPC,Marathon Petroleum,MARATHON PETROLEUM,MARATHON PETROLEUM,name,normalised
+MAR,Marriott International,MARRIOTT INTERNATIONAL,MARRIOTT INTERNATIONAL,name,normalised
+MRSH,Marsh McLennan,MARSH MCLENNAN,MARSH MCLENNAN,name,normalised
+MLM,Martin Marietta Materials,MARTIN MARIETTA MATERIALS,MARTIN MARIETTA MATERIALS,name,normalised
+MRVL,Marvell Technology,MARVELL TECHNOLOGY,MARVELL TECHNOLOGY,name,normalised
+MA,Mastercard,MASTERCARD,MASTERCARD,name,normalised
+MCD,McDonald's,MCDONALD'S,MCDONALD S,name,normalised
+MCK,McKesson,MCKESSON,MCKESSON,name,normalised
+MDT,Medtronic,MEDTRONIC,MEDTRONIC,name,normalised
+MRK,Merck & Co.,MERCK &,MERCK AND,name,normalised
+META,Meta Platforms,META PLATFORMS,META PLATFORMS|FACEBOOK,hand,raw
+MET,MetLife,METLIFE,METLIFE,name,normalised
+MCHP,Microchip Technology,MICROCHIP TECHNOLOGY,MICROCHIP TECHNOLOGY,name,normalised
+MU,Micron Technology,MICRON TECHNOLOGY,MICRON,hand,raw
+MSFT,Microsoft,MICROSOFT,MICROSOFT,hand,raw
+MRNA,Moderna,MODERNA,MODERNA,name,normalised
+MDLZ,Mondelez International,MONDELEZ INTERNATIONAL,MONDELEZ INTERNATIONAL,name,normalised
+MPWR,Monolithic Power Systems,MONOLITHIC POWER SYSTEMS,MONOLITHIC POWER SYSTEMS,name,normalised
+MNST,Monster Beverage,MONSTER BEVERAGE,MONSTER BEVERAGE,name,normalised
+MCO,Moody's Corporation,MOODY'S,MOODY S,name,normalised
+MS,Morgan Stanley,MORGAN STANLEY,MORGAN STANLEY,name,normalised
+MSI,Motorola Solutions,MOTOROLA SOLUTIONS,MOTOROLA SOLUTIONS,name,normalised
+MSCI,MSCI,,,left out,
+NDAQ,"Nasdaq, Inc.",NASDAQ,NASDAQ,name,normalised
+NTAP,NetApp,NETAPP,NETAPP,name,normalised
+NFLX,Netflix,NETFLIX,NETFLIX,name,normalised
+NEM,Newmont,NEWMONT,NEWMONT,name,normalised
+NEE,NextEra Energy,NEXTERA ENERGY,NEXTERA ENERGY,name,normalised
+NKE,"Nike, Inc.",,,left out,
+NSC,Norfolk Southern,NORFOLK SOUTHERN,NORFOLK SOUTHERN,name,normalised
+NOC,Northrop Grumman,NORTHROP GRUMMAN,NORTHROP GRUMMAN,name,normalised
+NCLH,Norwegian Cruise Line Holdings,NORWEGIAN CRUISE LINE,NORWEGIAN CRUISE LINE,name,normalised
+NRG,NRG Energy,NRG ENERGY,NRG ENERGY,name,normalised
+NUE,Nucor,NUCOR,NUCOR,hand,normalised
+NVDA,Nvidia,NVIDIA,NVIDIA,hand,raw
+NXPI,NXP Semiconductors,NXP SEMICONDUCTORS,NXP SEMICONDUCTORS,name,normalised
+ORLY,O'Reilly Automotive,O'REILLY AUTOMOTIVE,O REILLY AUTOMOTIVE,name,normalised
+OXY,Occidental Petroleum,OCCIDENTAL PETROLEUM,OCCIDENTAL PETROLEUM,name,normalised
+OKTA,"Okta, Inc.",,,left out,
+ODFL,Old Dominion,OLD DOMINION,OLD DOMINION,name,normalised
+ON,ON Semiconductor,ON SEMICONDUCTOR,ON SEMICONDUCTOR,name,normalised
+ORCL,Oracle Corporation,ORACLE,ORACLE,name,normalised
+OTIS,Otis Worldwide,OTIS WORLDWIDE,OTIS WORLDWIDE,name,normalised
+PCAR,Paccar,PACCAR,PACCAR,name,normalised
+PLTR,Palantir Technologies,PALANTIR TECHNOLOGIES,PALANTIR TECHNOLOGIES,name,normalised
+PANW,Palo Alto Networks,PALO ALTO NETWORKS,PALO ALTO NETWORKS,hand,raw
+PH,Parker Hannifin,PARKER HANNIFIN,PARKER HANNIFIN,name,normalised
+PAYX,Paychex,PAYCHEX,PAYCHEX,name,normalised
+PYPL,PayPal,PAYPAL,PAYPAL,name,normalised
+PEP,PepsiCo,PEPSICO,PEPSICO,name,normalised
+PFE,Pfizer,PFIZER,PFIZER,name,normalised
+PCG,PG&E Corporation,PG&E,PG AND E,name,normalised
+PM,Philip Morris International,PHILIP MORRIS INTERNATIONAL,PHILIP MORRIS INTERNATIONAL,name,normalised
+PSX,Phillips 66,PHILLIPS 66,PHILLIPS 66,name,normalised
+PNC,PNC Financial Services,PNC FINANCIAL SERVICES,PNC FINANCIAL SERVICES,name,normalised
+PPL,PPL Corporation,,,left out,
+PG,Procter & Gamble,PROCTER & GAMBLE,PROCTER AND GAMBLE,name,normalised
+PGR,Progressive Corporation,PROGRESSIVE,PROGRESSIVE,name,normalised
+PLD,Prologis,PROLOGIS,PROLOGIS,name,normalised
+PTC,PTC Inc.,,,left out,
+PSA,Public Storage,PUBLIC STORAGE,PUBLIC STORAGE,name,normalised
+QCOM,Qualcomm,QUALCOMM,QUALCOMM,hand,raw
+PWR,Quanta Services,QUANTA SERVICES,QUANTA SERVICES,name,normalised
+RDDT,Reddit,REDDIT,REDDIT,name,normalised
+O,Realty Income,REALTY INCOME,REALTY INCOME,name,normalised
+REGN,Regeneron Pharmaceuticals,REGENERON PHARMACEUTICALS,REGENERON PHARMACEUTICALS,name,normalised
+RSG,Republic Services,REPUBLIC SERVICES,REPUBLIC SERVICES,name,normalised
+RMD,ResMed,RESMED,RESMED,name,normalised
+HOOD,Robinhood Markets,ROBINHOOD MARKETS,ROBINHOOD MARKETS,name,normalised
+ROK,Rockwell Automation,ROCKWELL AUTOMATION,ROCKWELL AUTOMATION,name,normalised
+ROP,Roper Technologies,ROPER TECHNOLOGIES,ROPER TECHNOLOGIES,name,normalised
+ROST,Ross Stores,ROSS STORES,ROSS STORES,name,normalised
+RCL,Royal Caribbean Group,ROYAL CARIBBEAN,ROYAL CARIBBEAN,name,normalised
+RTX,RTX Corporation,RAYTHEON,RAYTHEON,hand,normalised
+SPGI,S&P Global,S&P GLOBAL,S AND P GLOBAL,name,normalised
+CRM,Salesforce,SALESFORCE,SALESFORCE,name,normalised
+SNDK,Sandisk,SANDISK,SANDISK,name,normalised
+SLB,Schlumberger,SCHLUMBERGER,SCHLUMBERGER,name,normalised
+STX,Seagate Technology,SEAGATE TECHNOLOGY,SEAGATE TECHNOLOGY,name,normalised
+SRE,Sempra,SEMPRA,SEMPRA,name,normalised
+NOW,ServiceNow,SERVICENOW,SERVICENOW,name,normalised
+SHW,Sherwin-Williams,SHERWIN-WILLIAMS,SHERWIN-WILLIAMS,name,normalised
+SPG,Simon Property Group,SIMON PROPERTY,SIMON PROPERTY,name,normalised
+SWKS,Skyworks Solutions,SKYWORKS SOLUTIONS,SKYWORKS SOLUTIONS,name,normalised
+SO,Southern Company,SOUTHERN,SOUTHERN,name,normalised
+SBUX,Starbucks,STARBUCKS,STARBUCKS,name,normalised
+SYK,Stryker Corporation,STRYKER,STRYKER,name,normalised
+SMCI,Supermicro,SUPERMICRO,SUPERMICRO,name,normalised
+SYF,Synchrony Financial,SYNCHRONY FINANCIAL,SYNCHRONY FINANCIAL,name,normalised
+SNPS,Synopsys,SYNOPSYS,SYNOPSYS,name,normalised
+SYY,Sysco,SYSCO,SYSCO,hand,normalised
+TMUS,T-Mobile US,T-MOBILE,T-MOBILE,hand,raw
+TTWO,Take-Two Interactive,TAKE-TWO INTERACTIVE,TAKE-TWO INTERACTIVE,name,normalised
+TPR,"Tapestry, Inc.",TAPESTRY,TAPESTRY,name,normalised
+TRGP,Targa Resources,TARGA RESOURCES,TARGA RESOURCES,name,normalised
+TGT,Target Corporation,TARGET,TARGET,name,normalised
+TEL,TE Connectivity,TE CONNECTIVITY,TE CONNECTIVITY,name,normalised
+TER,Teradyne,TERADYNE,TERADYNE,name,normalised
+TSLA,"Tesla, Inc.",TESLA,TESLA,hand,normalised
+TXN,Texas Instruments,TEXAS INSTRUMENTS,TEXAS INSTRUMENTS,hand,raw
+TMO,Thermo Fisher Scientific,THERMO FISHER SCIENTIFIC,THERMO FISHER SCIENTIFIC,name,normalised
+TJX,TJX Companies,TJX COMPANIES,TJX COMPANIES,name,normalised
+TSCO,Tractor Supply,TRACTOR SUPPLY,TRACTOR SUPPLY,name,normalised
+TT,Trane Technologies,TRANE TECHNOLOGIES,TRANE TECHNOLOGIES,name,normalised
+TDG,TransDigm Group,TRANSDIGM,TRANSDIGM,name,normalised
+TRV,Travelers Companies (The),TRAVELERS COMPANIES,TRAVELERS COMPANIES,name,normalised
+TFC,Truist Financial,TRUIST FINANCIAL,TRUIST FINANCIAL,name,normalised
+TWLO,Twilio,TWILIO,TWILIO,name,normalised
+TYL,Tyler Technologies,TYLER TECHNOLOGIES,TYLER TECHNOLOGIES,name,normalised
+USB,U.S. Bancorp,U.S. BANCORP,U S BANCORP,name,normalised
+UBER,Uber,,,left out,
+UNP,Union Pacific Corporation,UNION PACIFIC,UNION PACIFIC,name,normalised
+UAL,United Airlines Holdings,UNITED AIRLINES,UNITED AIRLINES,name,normalised
+UPS,United Parcel Service,UNITED PARCEL SERVICE,UNITED PARCEL SERVICE,name,normalised
+URI,United Rentals,UNITED RENTALS,UNITED RENTALS,name,normalised
+UNH,UnitedHealth Group,UNITEDHEALTH,UNITEDHEALTH,name,normalised
+VLO,Valero Energy,VALERO ENERGY,VALERO ENERGY,name,normalised
+VEEV,Veeva Systems,VEEVA SYSTEMS,VEEVA SYSTEMS,name,normalised
+VTR,Ventas,VENTAS,VENTAS,name,normalised
+VRSN,Verisign,VERISIGN,VERISIGN,name,normalised
+VZ,Verizon,VERIZON,VERIZON,name,normalised
+VRTX,Vertex Pharmaceuticals,VERTEX PHARMACEUTICALS,VERTEX PHARMACEUTICALS,name,normalised
+VRT,Vertiv,VERTIV,VERTIV,name,normalised
+V,Visa Inc.,,,left out,
+VST,Vistra Corp.,VISTRA,VISTRA,name,normalised
+VMRK,Vivmark Residential,VIVMARK RESIDENTIAL,VIVMARK RESIDENTIAL,name,normalised
+VMC,Vulcan Materials Company,VULCAN MATERIALS,VULCAN MATERIALS,name,normalised
+GWW,W. W. Grainger,W. W. GRAINGER,W W GRAINGER,name,normalised
+WMT,Walmart,WALMART,WALMART,name,normalised
+DIS,Walt Disney Company (The),WALT DISNEY,WALT DISNEY,name,normalised
+WM,Waste Management,WASTE MANAGEMENT,WASTE MANAGEMENT,name,normalised
+WAT,Waters Corporation,WATERS,WATERS,name,normalised
+WEC,WEC Energy Group,WEC ENERGY,WEC ENERGY,name,normalised
+WFC,Wells Fargo,WELLS FARGO,WELLS FARGO,name,normalised
+WELL,Welltower,WELLTOWER,WELLTOWER,name,normalised
+WST,West Pharmaceutical Services,WEST PHARMACEUTICAL SERVICES,WEST PHARMACEUTICAL SERVICES,name,normalised
+WDC,Western Digital,WESTERN DIGITAL,WESTERN DIGITAL,name,normalised
+WSM,"Williams-Sonoma, Inc.",WILLIAMS-SONOMA,WILLIAMS-SONOMA,name,normalised
+WMB,Williams Companies,WILLIAMS COMPANIES,WILLIAMS COMPANIES,name,normalised
+WDAY,"Workday, Inc.",WORKDAY,WORKDAY,name,normalised
+XEL,Xcel Energy,XCEL ENERGY,XCEL ENERGY,name,normalised
+XYL,Xylem Inc.,,,left out,
+YUM,Yum! Brands,YUM! BRANDS,YUM BRANDS,name,normalised
+ZTS,Zoetis,ZOETIS,ZOETIS,name,normalised
+ALNY,ALNYLAM PHARMACEUTICALS,ALNYLAM PHARMACEUTICALS,ALNYLAM PHARMACEUTICALS,hand,normalised
+ARM,,,,left out,
+ASML,,,,left out,
+ALAB,,,,left out,
+CRWV,,,,left out,
+MELI,,,,left out,
+MSTR,,,,left out,
+NBIS,,,,left out,
+PDD,,,,left out,
+RKLB,ROCKET LAB,ROCKET LAB,ROCKET LAB,hand,normalised
+SHOP,,,,left out,
+SPCX,,,,left out,

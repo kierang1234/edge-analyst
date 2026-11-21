@@ -124,3 +124,17 @@ def test_insider_preregistration_pins_both_setups_and_the_feed_keeps_the_list():
     assert load_config(ROOT / ids["insider_sell_follow"]["config"])["direction"] == "short"
     if sp.US_LARGE.exists():
         assert set(pd.read_csv(sp.US_LARGE)["ticker"]) <= default_symbols()
+
+
+def test_recipient_matching_and_contracts_preregistration():
+    from quantscreen.altdata import recipients as rc
+    from quantscreen.bt.registry import config_hash
+    from quantscreen.bt.run import load_config
+    assert rc.matches("AT&T CORP.", ("AT AND T",)) and rc.matches("LOCKHEED MARTIN CORPORATION", ("LOCKHEED MARTIN",))
+    assert not rc.matches("KLAUS SYSTEMS INC", ("KLA",))  # word boundary
+    assert rc.matches("APPLE INC.", ("APPLE INC",), "raw") and not rc.matches("APPLE HOSPITALITY", ("APPLE INC",), "raw")
+    pr = json.loads((ROOT / "validation" / "forward_contracts_us_large.json").read_text())
+    h = pr["hypotheses"][0]
+    assert h["universe"] == "us_large_frozen" and config_hash(load_config(ROOT / h["config"])) == h["config_hash"]
+    m = rc.load()
+    assert len(m) >= 300 and m["LMT"][1] == ("LOCKHEED MARTIN",)

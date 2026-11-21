@@ -38,12 +38,13 @@ def public_date(action_date: str, agency: str) -> str:
     return (pd.Timestamp(action_date) + pd.Timedelta(days=lag)).strftime("%Y-%m-%d")
 
 
-def rows_from(results: list, symbol: str, prefixes: tuple, floor: float = FLOOR) -> list:
+def rows_from(results: list, symbol: str, prefixes: tuple, floor: float = FLOOR, mode: str = "raw") -> list:
+    from .recipients import matches
     out = []
     for r in results:
         name = (r.get("Recipient Name") or "").upper()
         amt = r.get("Transaction Amount") or 0
-        if amt < floor or not name.startswith(prefixes) or not r.get("Action Date"):
+        if amt < floor or not matches(name, prefixes, mode) or not r.get("Action Date"):
             continue
         out.append({"txn_id": str(r.get("internal_id")), "symbol": symbol, "recipient": name,
                     "agency": r.get("Awarding Agency"), "action_date": r["Action Date"],
@@ -52,8 +53,16 @@ def rows_from(results: list, symbol: str, prefixes: tuple, floor: float = FLOOR)
     return out
 
 
+def mapping() -> dict:
+    """ticker -> (search text, prefixes, match mode): the hand map, plus the frozen large-US map (21 Nov 2026) for the rest."""
+    from .recipients import load
+    m = load()
+    m.update({t: (text, pre, "raw") for t, (text, pre) in RECIPIENTS.items()})
+    return m
+
+
 def fetch_year(symbol: str, year: int, floor: float = FLOOR) -> list:
-    text, prefixes = RECIPIENTS[symbol]
+    text, prefixes, mode = mapping()[symbol]
     start = max(pd.Timestamp(f"{year}-01-01"), pd.Timestamp("2007-10-01"))
     out, page = [], 1
     while True:
@@ -61,7 +70,7 @@ def fetch_year(symbol: str, year: int, floor: float = FLOOR) -> list:
                             "time_period": [{"start_date": start.strftime("%Y-%m-%d"), "end_date": f"{year}-12-31"}]},
                 "fields": FIELDS, "sort": "Transaction Amount", "order": "desc", "limit": 100, "page": page}
         res = http.post_json(URL, body).get("results", [])
-        out += rows_from(res, symbol, prefixes, floor)
+        out += rows_from(res, symbol, prefixes, floor, mode)
         if len(res) < 100 or (res[-1].get("Transaction Amount") or 0) < floor:  # sorted: the rest are smaller
             return out
         page += 1
@@ -72,7 +81,7 @@ def update(store: AltStore | None = None, years: list | None = None, symbols: li
     now = pd.Timestamp.now().year
     years = years or list(range(2007, now + 1))
     out = {}
-    for s in symbols or list(RECIPIENTS):
+    for s in symbols or list(mapping()):
         n = 0
         for y in years:
             item = f"{s} {y}"
