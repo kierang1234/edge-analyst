@@ -1,0 +1,15 @@
+{
+ "id": "insider_sell_follow_us_large",
+ "universe": "us_large_frozen",
+ "symbols_with_dev_bars": 318,
+ "rate": {
+  "n": 8421,
+  "days": 1825.0,
+  "per_day": 4.614246575342466,
+  "from": "2013-07-19",
+  "to": "2018-07-18"
+ },
+ "since": null,
+ "written": "2026-11-21 21:44",
+ "note": "trade counts only, development data, no R computed"
+}

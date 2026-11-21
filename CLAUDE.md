@@ -250,6 +250,10 @@ upcoming event risk.
   short mirror `setups/events/congress_sell_follow.json` (committed before any run) on `us_large_frozen`, from 23 Nov. The congress feed
   keeps the frozen list (`congress.default_symbols`); `update(reread=True)` re-read old filings for it (2013-14 indexes were empty on
   21 Nov, so the rate is counted from 2015: `bt devrate ... --since 2015-01-01`). The weekly job restores data/altdata.db for these.
+- Insider on the pooled list (21 Nov 2026): `validation/forward_insider_us_large.json`, insider_buy_follow unchanged and the new short
+  mirror `setups/events/insider_sell_follow.json` (committed before any run) on `us_large_frozen`, from 23 Nov. The insider feed keeps
+  the frozen list (`insider.default_symbols`; `update(reread=True)` re-read 2006-2026). SEC publishes the data sets quarterly, so
+  forward insider trades arrive in steps after each quarter's file is out; the estimated date ignores that lag.
 - Phase 5: `python -m quantscreen.edge playbook` (rules `validation/playbook.json`): setup x regime; the card carries market_regime,
   playbook (expected R shrunk, P(T1), size_factor), drivers, best_elsewhere; position_size.units = size by edge (0 unless proven).
 - Phase 6: `python -m quantscreen.edge validate` (rules `validation/phase6.json`) used the factor holdout ONCE on 21 Nov 2026 for

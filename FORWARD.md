@@ -1,6 +1,6 @@
 # Forward test (Part B)
 
-Run 2026-11-21 21:17. Pre-registration: `validation/forward.json` (written 2026-11-05, before this code) and, for the event setups, `validation/forward_events.json`. Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after each row's start date (UTC) only.
+Run 2026-11-21 21:45. Pre-registration: `validation/forward.json` (written 2026-11-05, before this code) and, for the event setups, `validation/forward_events.json`. Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after each row's start date (UTC) only.
 
 **It is too early to judge any of these. Each hypothesis is judged once, when it reaches its trigger (100 trades, or 100 weeks for the rotation); until then the numbers below are progress, not evidence, and the answer for every setup stays "no trade" (see VALIDATION.md).**
 
@@ -15,6 +15,8 @@ Run 2026-11-21 21:17. Pre-registration: `validation/forward.json` (written 2026-
 | daily_pullback_uptrend_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-11-20 00:00 | 165.9 trades/30 days (10094 in 2013-07-19 to 2018-07-18) | 2026-12-11 |
 | congress_buy_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-11-20 00:00 | 10.9 trades/30 days (467 in 2015-01-09 to 2018-07-18) | 2027-08-25 |
 | congress_sell_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-11-20 00:00 | 7.6 trades/30 days (327 in 2015-01-09 to 2018-07-18) | 2027-12-21 |
+| insider_buy_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-11-20 00:00 | 9.9 trades/30 days (603 in 2013-07-19 to 2018-07-18) | 2027-09-21 |
+| insider_sell_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-11-20 00:00 | 138.4 trades/30 days (8421 in 2013-07-19 to 2018-07-18) | 2026-12-14 |
 | insider_buy_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-11-20 00:00 | 0.5 trades/30 days (32 in 2013-07-19 to 2018-07-18) | 2042-07-02 |
 | congress_buy_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-11-20 00:00 | 1.7 trades/30 days (94 in 2014-01-15 to 2018-07-18) | 2031-09-05 |
 | pelosi_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-11-20 00:00 | 0.2 trades/30 days (5 in 2016-02-18 to 2018-07-18) | 2075-02-16 |
