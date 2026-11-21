@@ -1,6 +1,6 @@
 {
  "run_id": "20261121-0216",
- "generated": "2026-11-21 10:16",
+ "generated": "2026-11-21 10:27",
  "trades": 9331,
  "readings_failed": 0,
  "development": {
@@ -62,14 +62,14 @@
   "min_quarters": 4,
   "embargo_days": 1,
   "consistency": 0.7,
-  "tests": 54,
-  "z_bonferroni": 3.31,
+  "tests": 80,
+  "z_bonferroni": 3.42,
   "bootstrap": 2000
  },
  "counts": {
   "KEEP": 1,
-  "MERGE": 20,
-  "DROP": 33
+  "MERGE": 28,
+  "DROP": 51
  },
  "features": [
   {
@@ -94,10 +94,10 @@
      0.0417
     ],
     "ci_bonf": [
-     -0.0774,
-     0.075
+     -0.0799,
+     0.0775
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -112,7 +112,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 421856.6,
+   "vif": 423975.0,
    "cluster": "trend/daily EMA 20 vs 50",
    "cluster_size": 1,
    "ic": 0.0141,
@@ -127,16 +127,16 @@
      0.0146
     ],
     "ci_bonf": [
-     -0.0892,
-     0.0423
+     -0.0913,
+     0.0445
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.023R (Bonferroni interval -0.0892 to 0.0423)"
+   "reason": "no measured value: out-of-sample lift -0.023R (Bonferroni interval -0.0913 to 0.0445)"
   },
   {
    "feature": "trend/daily close vs EMA 200",
@@ -145,7 +145,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 421209.2,
+   "vif": 423326.5,
    "cluster": "trend/daily close vs EMA 200",
    "cluster_size": 1,
    "ic": 0.0037,
@@ -160,16 +160,16 @@
      0.0115
     ],
     "ci_bonf": [
-     -0.0998,
-     0.0413
+     -0.1022,
+     0.0436
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.029R (Bonferroni interval -0.0998 to 0.0413)"
+   "reason": "no measured value: out-of-sample lift -0.029R (Bonferroni interval -0.1022 to 0.0436)"
   },
   {
    "feature": "trend/1h EMA 20 vs 50",
@@ -178,7 +178,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 405708.9,
+   "vif": 407746.4,
    "cluster": "trend/1h EMA 20 vs 50",
    "cluster_size": 1,
    "ic": 0.0183,
@@ -193,16 +193,16 @@
      0.0251
     ],
     "ci_bonf": [
-     -0.057,
-     0.0465
+     -0.0587,
+     0.0482
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.005R (Bonferroni interval -0.057 to 0.0465)"
+   "reason": "no measured value: out-of-sample lift -0.005R (Bonferroni interval -0.0587 to 0.0482)"
   },
   {
    "feature": "trend/1h EMA 20 slope",
@@ -211,7 +211,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 420898.2,
+   "vif": 423009.2,
    "cluster": "regime/EMA 20 slope 1h",
    "cluster_size": 5,
    "ic": 0.0349,
@@ -226,10 +226,10 @@
      0.0271
     ],
     "ci_bonf": [
-     -0.0785,
-     0.0549
+     -0.0807,
+     0.057
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -244,7 +244,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 256300.0,
+   "vif": 257587.8,
    "cluster": "trend/1h structure",
    "cluster_size": 1,
    "ic": 0.0296,
@@ -259,16 +259,16 @@
      0.0586
     ],
     "ci_bonf": [
-     -0.0664,
-     0.0904
+     -0.069,
+     0.093
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.012R (Bonferroni interval -0.0664 to 0.0904)"
+   "reason": "no measured value: out-of-sample lift +0.012R (Bonferroni interval -0.069 to 0.093)"
   },
   {
    "feature": "trend/1h ADX direction",
@@ -277,7 +277,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 304420.5,
+   "vif": 305951.7,
    "cluster": "regime/EMA 20 slope 1h",
    "cluster_size": 5,
    "ic": 0.0385,
@@ -292,10 +292,10 @@
      0.0562
     ],
     "ci_bonf": [
-     -0.0819,
-     0.0911
+     -0.0847,
+     0.0939
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -312,7 +312,7 @@
    "mechanical": false,
    "vif": 1000000.0,
    "cluster": "group/momentum score",
-   "cluster_size": 11,
+   "cluster_size": 13,
    "ic": 0.068,
    "ic_same_sign_share": 0.82,
    "favoured_n": 2527,
@@ -325,28 +325,28 @@
      0.0591
     ],
     "ci_bonf": [
-     -0.0576,
-     0.0889
+     -0.06,
+     0.0913
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": true,
    "drop_one": {
-    "est": -0.0,
+    "est": 0.0,
     "se": 0.0001,
     "ci95": [
      -0.0002,
      0.0002
     ],
     "ci_bonf": [
-     -0.0003,
+     -0.0002,
      0.0002
     ],
     "z_bonf": 2.81
    },
-   "shap": 0.0569,
+   "shap": 0.053,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.016R (Bonferroni interval -0.0576 to 0.0889); removing it from the meta-model doesn't make the Brier score reliably worse"
+   "reason": "no measured value: out-of-sample lift +0.016R (Bonferroni interval -0.06 to 0.0913); removing it from the meta-model doesn't make the Brier score reliably worse"
   },
   {
    "feature": "momentum/RSI",
@@ -355,9 +355,9 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 579163.3,
+   "vif": 582016.2,
    "cluster": "group/momentum score",
-   "cluster_size": 11,
+   "cluster_size": 13,
    "ic": 0.0658,
    "ic_same_sign_share": 0.82,
    "favoured_n": 2504,
@@ -370,10 +370,10 @@
      0.0497
     ],
     "ci_bonf": [
-     -0.0724,
-     0.0837
+     -0.075,
+     0.0863
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -388,7 +388,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 377776.8,
+   "vif": 379610.3,
    "cluster": "momentum/Stochastic RSI",
    "cluster_size": 1,
    "ic": 0.0268,
@@ -403,16 +403,16 @@
      0.0976
     ],
     "ci_bonf": [
-     -0.0835,
-     0.1423
+     -0.0872,
+     0.146
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.029R (Bonferroni interval -0.0835 to 0.1423)"
+   "reason": "no measured value: out-of-sample lift +0.029R (Bonferroni interval -0.0872 to 0.146)"
   },
   {
    "feature": "momentum/MACD histogram",
@@ -421,7 +421,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 958302.7,
+   "vif": 962948.6,
    "cluster": "momentum/MACD histogram",
    "cluster_size": 2,
    "ic": 0.0359,
@@ -436,28 +436,28 @@
      0.0789
     ],
     "ci_bonf": [
-     -0.0644,
-     0.117
+     -0.0674,
+     0.12
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": true,
    "drop_one": {
-    "est": -0.0,
+    "est": -0.0001,
     "se": 0.0001,
     "ci95": [
      -0.0002,
-     0.0001
+     0.0
     ],
     "ci_bonf": [
-     -0.0002,
+     -0.0003,
      0.0001
     ],
     "z_bonf": 2.81
    },
-   "shap": 0.0217,
+   "shap": 0.0208,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.026R (Bonferroni interval -0.0644 to 0.117); removing it from the meta-model doesn't make the Brier score reliably worse"
+   "reason": "no measured value: out-of-sample lift +0.026R (Bonferroni interval -0.0674 to 0.12); removing it from the meta-model doesn't make the Brier score reliably worse"
   },
   {
    "feature": "momentum/rate of change",
@@ -468,7 +468,7 @@
    "mechanical": false,
    "vif": 1000000.0,
    "cluster": "group/momentum score",
-   "cluster_size": 11,
+   "cluster_size": 13,
    "ic": 0.05,
    "ic_same_sign_share": 0.91,
    "favoured_n": 2161,
@@ -481,10 +481,10 @@
      0.066
     ],
     "ci_bonf": [
-     -0.0662,
-     0.1003
+     -0.0689,
+     0.103
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -514,28 +514,16 @@
      0.0947
     ],
     "ci_bonf": [
-     -0.0266,
-     0.1262
+     -0.0291,
+     0.1287
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
-   "in_meta": true,
-   "drop_one": {
-    "est": -0.0001,
-    "se": 0.0001,
-    "ci95": [
-     -0.0002,
-     0.0001
-    ],
-    "ci_bonf": [
-     -0.0003,
-     0.0001
-    ],
-    "z_bonf": 2.81
-   },
-   "shap": 0.0254,
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.050R (Bonferroni interval -0.0266 to 0.1262); removing it from the meta-model doesn't make the Brier score reliably worse"
+   "reason": "no measured value: out-of-sample lift +0.050R (Bonferroni interval -0.0291 to 0.1287)"
   },
   {
    "feature": "volume/price vs VWAP",
@@ -559,10 +547,10 @@
      0.114
     ],
     "ci_bonf": [
-     -0.0238,
-     0.1469
+     -0.0266,
+     0.1497
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -592,16 +580,16 @@
      0.0813
     ],
     "ci_bonf": [
-     -0.033,
-     0.1105
+     -0.0353,
+     0.1128
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.039R (Bonferroni interval -0.033 to 0.1105)"
+   "reason": "no measured value: out-of-sample lift +0.039R (Bonferroni interval -0.0353 to 0.1128)"
   },
   {
    "feature": "volume/OBV slope (8 bars)",
@@ -625,10 +613,10 @@
      0.0722
     ],
     "ci_bonf": [
-     -0.0428,
-     0.1036
+     -0.0452,
+     0.106
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -645,7 +633,7 @@
    "mechanical": false,
    "vif": 1000000.0,
    "cluster": "group/momentum score",
-   "cluster_size": 11,
+   "cluster_size": 13,
    "ic": 0.0386,
    "ic_same_sign_share": 0.82,
    "favoured_n": 2488,
@@ -658,10 +646,10 @@
      0.0479
     ],
     "ci_bonf": [
-     -0.0751,
-     0.0794
+     -0.0776,
+     0.0819
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -678,7 +666,7 @@
    "mechanical": false,
    "vif": 1000000.0,
    "cluster": "group/momentum score",
-   "cluster_size": 11,
+   "cluster_size": 13,
    "ic": 0.0411,
    "ic_same_sign_share": 0.73,
    "favoured_n": 2499,
@@ -691,10 +679,10 @@
      0.048
     ],
     "ci_bonf": [
-     -0.0755,
-     0.0812
+     -0.078,
+     0.0837
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -711,7 +699,7 @@
    "mechanical": false,
    "vif": 1000000.0,
    "cluster": "group/momentum score",
-   "cluster_size": 11,
+   "cluster_size": 13,
    "ic": 0.027,
    "ic_same_sign_share": 0.64,
    "favoured_n": 1739,
@@ -724,10 +712,10 @@
      0.0662
     ],
     "ci_bonf": [
-     -0.0837,
-     0.1084
+     -0.0869,
+     0.1116
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -757,16 +745,16 @@
      0.0244
     ],
     "ci_bonf": [
-     -0.1478,
-     0.0669
+     -0.1513,
+     0.0705
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.040R (Bonferroni interval -0.1478 to 0.0669)"
+   "reason": "no measured value: out-of-sample lift -0.040R (Bonferroni interval -0.1513 to 0.0705)"
   },
   {
    "feature": "context/QQQ trend (EMA 20 vs 50)",
@@ -790,16 +778,16 @@
      0.0584
     ],
     "ci_bonf": [
-     -0.0765,
-     0.093
+     -0.0793,
+     0.0958
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.008R (Bonferroni interval -0.0765 to 0.093)"
+   "reason": "no measured value: out-of-sample lift +0.008R (Bonferroni interval -0.0793 to 0.0958)"
   },
   {
    "feature": "context/VIX change",
@@ -808,7 +796,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 889084.7,
+   "vif": 898682.7,
    "cluster": "context/VIX change",
    "cluster_size": 1,
    "ic": -0.0114,
@@ -823,16 +811,16 @@
      0.1052
     ],
     "ci_bonf": [
-     -0.1756,
-     0.1682
+     -0.1812,
+     0.1738
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.004R (Bonferroni interval -0.1756 to 0.1682)"
+   "reason": "no measured value: out-of-sample lift -0.004R (Bonferroni interval -0.1812 to 0.1738)"
   },
   {
    "feature": "context/relative strength vs QQQ (20 sessions)",
@@ -856,16 +844,16 @@
      0.0381
     ],
     "ci_bonf": [
-     -0.0502,
-     0.0605
+     -0.052,
+     0.0623
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.005R (Bonferroni interval -0.0502 to 0.0605)"
+   "reason": "no measured value: out-of-sample lift +0.005R (Bonferroni interval -0.052 to 0.0623)"
   },
   {
    "feature": "group/total score",
@@ -876,7 +864,7 @@
    "mechanical": false,
    "vif": 1000000.0,
    "cluster": "group/momentum score",
-   "cluster_size": 11,
+   "cluster_size": 13,
    "ic": 0.0586,
    "ic_same_sign_share": 0.82,
    "favoured_n": 2499,
@@ -889,10 +877,10 @@
      0.0638
     ],
     "ci_bonf": [
-     -0.0573,
-     0.0963
+     -0.0598,
+     0.0988
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -907,9 +895,9 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 13.5,
+   "vif": 13.6,
    "cluster": "group/momentum score",
-   "cluster_size": 11,
+   "cluster_size": 13,
    "ic": 0.0623,
    "ic_same_sign_share": 0.82,
    "favoured_n": 2407,
@@ -922,10 +910,10 @@
      0.0538
     ],
     "ci_bonf": [
-     -0.068,
-     0.0896
+     -0.0706,
+     0.0922
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -955,16 +943,16 @@
      0.0227
     ],
     "ci_bonf": [
-     -0.0722,
-     0.0485
+     -0.0741,
+     0.0505
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.012R (Bonferroni interval -0.0722 to 0.0485)"
+   "reason": "no measured value: out-of-sample lift -0.012R (Bonferroni interval -0.0741 to 0.0505)"
   },
   {
    "feature": "regime/EMA 20 slope 15m",
@@ -973,9 +961,9 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 5.7,
+   "vif": 8.0,
    "cluster": "group/momentum score",
-   "cluster_size": 11,
+   "cluster_size": 13,
    "ic": 0.0426,
    "ic_same_sign_share": 0.73,
    "favoured_n": 2487,
@@ -988,10 +976,10 @@
      0.0459
     ],
     "ci_bonf": [
-     -0.0763,
-     0.0797
+     -0.0789,
+     0.0822
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -1008,7 +996,7 @@
    "mechanical": false,
    "vif": 6.7,
    "cluster": "group/momentum score",
-   "cluster_size": 11,
+   "cluster_size": 13,
    "ic": 0.0485,
    "ic_same_sign_share": 0.82,
    "favoured_n": 1719,
@@ -1021,10 +1009,10 @@
      0.0828
     ],
     "ci_bonf": [
-     -0.0748,
-     0.1267
+     -0.0781,
+     0.13
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -1054,16 +1042,16 @@
      0.0414
     ],
     "ci_bonf": [
-     -0.0542,
-     0.0672
+     -0.0562,
+     0.0692
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.006R (Bonferroni interval -0.0542 to 0.0672)"
+   "reason": "no measured value: out-of-sample lift +0.006R (Bonferroni interval -0.0562 to 0.0692)"
   },
   {
    "feature": "regime/EMA 20 slope 1h",
@@ -1072,7 +1060,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 4.7,
+   "vif": 5.3,
    "cluster": "regime/EMA 20 slope 1h",
    "cluster_size": 5,
    "ic": 0.0415,
@@ -1087,28 +1075,16 @@
      0.0479
     ],
     "ci_bonf": [
-     -0.0711,
-     0.0792
+     -0.0736,
+     0.0816
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
-   "in_meta": true,
-   "drop_one": {
-    "est": -0.0001,
-    "se": 0.0001,
-    "ci95": [
-     -0.0004,
-     0.0001
-    ],
-    "ci_bonf": [
-     -0.0005,
-     0.0002
-    ],
-    "z_bonf": 2.81
-   },
-   "shap": 0.0223,
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.004R (Bonferroni interval -0.0711 to 0.0792); removing it from the meta-model doesn't make the Brier score reliably worse"
+   "reason": "no measured value: out-of-sample lift +0.004R (Bonferroni interval -0.0736 to 0.0816)"
   },
   {
    "feature": "regime/1h trending with the trade",
@@ -1132,10 +1108,10 @@
      0.056
     ],
     "ci_bonf": [
-     -0.1035,
-     0.0972
+     -0.1068,
+     0.1005
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -1150,7 +1126,7 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": false,
-   "vif": 1.7,
+   "vif": 1.8,
    "cluster": "regime/ATR percentile 1h",
    "cluster_size": 1,
    "ic": -0.0011,
@@ -1165,16 +1141,16 @@
      0.0343
     ],
     "ci_bonf": [
-     -0.085,
-     0.0614
+     -0.0874,
+     0.0638
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.012R (Bonferroni interval -0.085 to 0.0614)"
+   "reason": "no measured value: out-of-sample lift -0.012R (Bonferroni interval -0.0874 to 0.0638)"
   },
   {
    "feature": "regime/ADX 1d",
@@ -1198,16 +1174,16 @@
      0.037
     ],
     "ci_bonf": [
-     -0.062,
-     0.0612
+     -0.064,
+     0.0632
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.000R (Bonferroni interval -0.062 to 0.0612)"
+   "reason": "no measured value: out-of-sample lift -0.000R (Bonferroni interval -0.064 to 0.0632)"
   },
   {
    "feature": "regime/EMA 20 slope 1d",
@@ -1216,7 +1192,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 5.5,
+   "vif": 5.6,
    "cluster": "regime/1d trending with the trade",
    "cluster_size": 2,
    "ic": 0.0034,
@@ -1231,10 +1207,10 @@
      0.0094
     ],
     "ci_bonf": [
-     -0.1007,
-     0.0358
+     -0.1029,
+     0.038
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -1249,7 +1225,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 2.9,
+   "vif": 3.0,
    "cluster": "regime/1d trending with the trade",
    "cluster_size": 2,
    "ic": -0.0042,
@@ -1264,16 +1240,16 @@
      0.0272
     ],
     "ci_bonf": [
-     -0.1507,
-     0.0742
+     -0.1544,
+     0.0778
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.038R (Bonferroni interval -0.1507 to 0.0742)"
+   "reason": "no measured value: out-of-sample lift -0.038R (Bonferroni interval -0.1544 to 0.0778)"
   },
   {
    "feature": "regime/ATR percentile 1d",
@@ -1282,7 +1258,7 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": false,
-   "vif": 1.2,
+   "vif": 1.3,
    "cluster": "regime/ATR percentile 1d",
    "cluster_size": 1,
    "ic": 0.0262,
@@ -1297,16 +1273,16 @@
      0.0651
     ],
     "ci_bonf": [
-     -0.0339,
-     0.091
+     -0.036,
+     0.0931
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.029R (Bonferroni interval -0.0339 to 0.091)"
+   "reason": "no measured value: out-of-sample lift +0.029R (Bonferroni interval -0.036 to 0.0931)"
   },
   {
    "feature": "volatility/ATR percentile 15m",
@@ -1315,7 +1291,7 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": false,
-   "vif": 2.3,
+   "vif": 2.4,
    "cluster": "volatility/ATR percentile 15m",
    "cluster_size": 1,
    "ic": -0.0258,
@@ -1330,16 +1306,16 @@
      0.0402
     ],
     "ci_bonf": [
-     -0.063,
-     0.0674
+     -0.0651,
+     0.0695
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.002R (Bonferroni interval -0.063 to 0.0674)"
+   "reason": "no measured value: out-of-sample lift +0.002R (Bonferroni interval -0.0651 to 0.0695)"
   },
   {
    "feature": "volatility/Bollinger width percentile 15m",
@@ -1363,14 +1339,14 @@
      0.0413
     ],
     "ci_bonf": [
-     -0.0605,
-     0.0689
+     -0.0627,
+     0.071
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": true,
    "drop_one": {
-    "est": -0.0001,
+    "est": -0.0,
     "se": 0.0001,
     "ci95": [
      -0.0002,
@@ -1382,9 +1358,9 @@
     ],
     "z_bonf": 2.81
    },
-   "shap": 0.0275,
+   "shap": 0.0217,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.004R (Bonferroni interval -0.0605 to 0.0689); removing it from the meta-model doesn't make the Brier score reliably worse"
+   "reason": "no measured value: out-of-sample lift +0.004R (Bonferroni interval -0.0627 to 0.071); removing it from the meta-model doesn't make the Brier score reliably worse"
   },
   {
    "feature": "volatility/squeeze in the last 5 bars",
@@ -1408,16 +1384,16 @@
      0.0823
     ],
     "ci_bonf": [
-     -0.1266,
-     0.1388
+     -0.1309,
+     0.1431
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.006R (Bonferroni interval -0.1266 to 0.1388)"
+   "reason": "no measured value: out-of-sample lift +0.006R (Bonferroni interval -0.1309 to 0.1431)"
   },
   {
    "feature": "volume/RVOL (time of day)",
@@ -1426,7 +1402,7 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": false,
-   "vif": 1.5,
+   "vif": 2.6,
    "cluster": "volume/RVOL (time of day)",
    "cluster_size": 1,
    "ic": 0.0016,
@@ -1441,16 +1417,16 @@
      0.0442
     ],
     "ci_bonf": [
-     -0.0519,
-     0.0679
+     -0.0539,
+     0.0699
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.008R (Bonferroni interval -0.0519 to 0.0679)"
+   "reason": "no measured value: out-of-sample lift +0.008R (Bonferroni interval -0.0539 to 0.0699)"
   },
   {
    "feature": "momentum/RSI distance from 50",
@@ -1459,7 +1435,7 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": false,
-   "vif": 2.8,
+   "vif": 3.0,
    "cluster": "momentum/RSI distance from 50",
    "cluster_size": 1,
    "ic": -0.0016,
@@ -1474,16 +1450,16 @@
      0.0098
     ],
     "ci_bonf": [
-     -0.0981,
-     0.038
+     -0.1004,
+     0.0402
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.030R (Bonferroni interval -0.0981 to 0.038)"
+   "reason": "no measured value: out-of-sample lift -0.030R (Bonferroni interval -0.1004 to 0.0402)"
   },
   {
    "feature": "momentum/Stochastic RSI K",
@@ -1492,7 +1468,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 3.5,
+   "vif": 3.6,
    "cluster": "momentum/MACD histogram",
    "cluster_size": 2,
    "ic": 0.0529,
@@ -1507,10 +1483,10 @@
      0.0746
     ],
     "ci_bonf": [
-     -0.0317,
-     0.103
+     -0.0339,
+     0.1052
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -1525,7 +1501,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 6.7,
+   "vif": 9.1,
    "cluster": "trade/room left today (daily ATRs)",
    "cluster_size": 3,
    "ic": 0.05,
@@ -1540,10 +1516,10 @@
      0.0816
     ],
     "ci_bonf": [
-     -0.0321,
-     0.1098
+     -0.0344,
+     0.1122
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -1558,9 +1534,9 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 17.4,
+   "vif": 26.4,
    "cluster": "group/momentum score",
-   "cluster_size": 11,
+   "cluster_size": 13,
    "ic": 0.0485,
    "ic_same_sign_share": 0.82,
    "favoured_n": 2499,
@@ -1573,10 +1549,10 @@
      0.048
     ],
     "ci_bonf": [
-     -0.0755,
-     0.0812
+     -0.078,
+     0.0837
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -1591,7 +1567,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 1.5,
+   "vif": 1.6,
    "cluster": "context/QQQ 5-day change %",
    "cluster_size": 1,
    "ic": 0.011,
@@ -1606,28 +1582,16 @@
      0.0358
     ],
     "ci_bonf": [
-     -0.0993,
-     0.0684
+     -0.102,
+     0.0712
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
-   "in_meta": true,
-   "drop_one": {
-    "est": -0.0002,
-    "se": 0.0002,
-    "ci95": [
-     -0.0006,
-     0.0002
-    ],
-    "ci_bonf": [
-     -0.0008,
-     0.0004
-    ],
-    "z_bonf": 2.81
-   },
-   "shap": 0.0344,
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.015R (Bonferroni interval -0.0993 to 0.0684); removing it from the meta-model doesn't make the Brier score reliably worse"
+   "reason": "no measured value: out-of-sample lift -0.015R (Bonferroni interval -0.102 to 0.0712)"
   },
   {
    "feature": "context/VIX level",
@@ -1636,9 +1600,9 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": false,
-   "vif": 1.2,
-   "cluster": "context/VIX level",
-   "cluster_size": 1,
+   "vif": 3.9,
+   "cluster": "new/VIX term structure",
+   "cluster_size": 2,
    "ic": 0.0054,
    "ic_same_sign_share": 0.45,
    "favoured_n": 4120,
@@ -1651,16 +1615,16 @@
      0.0079
     ],
     "ci_bonf": [
-     -0.0357,
-     0.0198
+     -0.0366,
+     0.0207
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
-   "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.008R (Bonferroni interval -0.0357 to 0.0198)"
+   "verdict": "MERGE",
+   "reason": "moves with 'new/VIX term structure' (Spearman +0.73): one piece of information, keep one"
   },
   {
    "feature": "context/relative strength vs QQQ %",
@@ -1669,7 +1633,7 @@
    "coverage": 1.0,
    "directional": true,
    "mechanical": false,
-   "vif": 4.8,
+   "vif": 5.0,
    "cluster": "context/relative strength vs QQQ (20 sessions)",
    "cluster_size": 2,
    "ic": 0.0221,
@@ -1684,10 +1648,10 @@
      0.066
     ],
     "ci_bonf": [
-     -0.0356,
-     0.0926
+     -0.0376,
+     0.0947
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
@@ -1702,7 +1666,7 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": true,
-   "vif": 2.4,
+   "vif": 2.5,
    "cluster": "trade/stop distance (ATRs)",
    "cluster_size": 1,
    "ic": 0.1354,
@@ -1717,10 +1681,10 @@
      0.099
     ],
     "ci_bonf": [
-     -0.0083,
-     0.1252
+     -0.0105,
+     0.1274
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": true,
    "drop_one": {
@@ -1736,9 +1700,9 @@
     ],
     "z_bonf": 2.81
    },
-   "shap": 0.0063,
+   "shap": 0.0095,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.058R (Bonferroni interval -0.0083 to 0.1252); removing it from the meta-model doesn't make the Brier score reliably worse"
+   "reason": "no measured value: out-of-sample lift +0.058R (Bonferroni interval -0.0105 to 0.1274); removing it from the meta-model doesn't make the Brier score reliably worse"
   },
   {
    "feature": "trade/cost (R)",
@@ -1747,7 +1711,7 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": true,
-   "vif": 2.0,
+   "vif": 2.1,
    "cluster": "trade/cost (R)",
    "cluster_size": 1,
    "ic": -0.1639,
@@ -1762,10 +1726,10 @@
      0.1103
     ],
     "ci_bonf": [
-     0.0167,
-     0.1349
+     0.0148,
+     0.1368
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": true,
    "drop_one": {
@@ -1777,13 +1741,13 @@
     ],
     "ci_bonf": [
      -0.0002,
-     0.0003
+     0.0004
     ],
     "z_bonf": 2.81
    },
-   "shap": 0.0229,
+   "shap": 0.0251,
    "verdict": "KEEP",
-   "reason": "out-of-sample lift +0.076R a trade (Bonferroni interval +0.017 to +0.135); mechanical, not a market signal: cost is subtracted from every trade's R, so a trade whose cost is a small share of its stop scores better by arithmetic"
+   "reason": "out-of-sample lift +0.076R a trade (Bonferroni interval +0.015 to +0.137); mechanical, not a market signal: cost is subtracted from every trade's R, so a trade whose cost is a small share of its stop scores better by arithmetic"
   },
   {
    "feature": "trade/R:R to target 1 after costs",
@@ -1807,10 +1771,10 @@
      0.0477
     ],
     "ci_bonf": [
-     -0.0641,
-     0.0734
+     -0.0663,
+     0.0757
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": true,
    "drop_one": {
@@ -1818,7 +1782,7 @@
     "se": 0.0002,
     "ci95": [
      -0.0004,
-     0.0004
+     0.0003
     ],
     "ci_bonf": [
      -0.0006,
@@ -1826,9 +1790,9 @@
     ],
     "z_bonf": 2.81
    },
-   "shap": 0.0497,
+   "shap": 0.0479,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.005R (Bonferroni interval -0.0641 to 0.0734); removing it from the meta-model doesn't make the Brier score reliably worse"
+   "reason": "no measured value: out-of-sample lift +0.005R (Bonferroni interval -0.0663 to 0.0757); removing it from the meta-model doesn't make the Brier score reliably worse"
   },
   {
    "feature": "trade/room left today (daily ATRs)",
@@ -1837,7 +1801,7 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": false,
-   "vif": 4.3,
+   "vif": 6.6,
    "cluster": "trade/room left today (daily ATRs)",
    "cluster_size": 3,
    "ic": -0.0778,
@@ -1852,14 +1816,14 @@
      0.0564
     ],
     "ci_bonf": [
-     -0.054,
-     0.0863
+     -0.0563,
+     0.0886
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": true,
    "drop_one": {
-    "est": -0.0004,
+    "est": -0.0003,
     "se": 0.0002,
     "ci95": [
      -0.0008,
@@ -1871,9 +1835,9 @@
     ],
     "z_bonf": 2.81
    },
-   "shap": 0.0716,
+   "shap": 0.0673,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.016R (Bonferroni interval -0.054 to 0.0863); removing it from the meta-model doesn't make the Brier score reliably worse"
+   "reason": "no measured value: out-of-sample lift +0.016R (Bonferroni interval -0.0563 to 0.0886); removing it from the meta-model doesn't make the Brier score reliably worse"
   },
   {
    "feature": "trade/day's range already done (daily ATRs)",
@@ -1882,7 +1846,7 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": false,
-   "vif": 4.3,
+   "vif": 10.2,
    "cluster": "trade/day's range already done (daily ATRs)",
    "cluster_size": 1,
    "ic": -0.028,
@@ -1897,16 +1861,16 @@
      0.0711
     ],
     "ci_bonf": [
-     -0.0409,
-     0.1
+     -0.0433,
+     0.1023
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.029R (Bonferroni interval -0.0409 to 0.1)"
+   "reason": "no measured value: out-of-sample lift +0.029R (Bonferroni interval -0.0433 to 0.1023)"
   },
   {
    "feature": "time/minutes since the open",
@@ -1915,7 +1879,7 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": false,
-   "vif": 2.6,
+   "vif": 2.9,
    "cluster": "time/minutes since the open",
    "cluster_size": 1,
    "ic": 0.0129,
@@ -1930,16 +1894,49 @@
      0.0285
     ],
     "ci_bonf": [
-     -0.0783,
-     0.0561
+     -0.0805,
+     0.0583
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift -0.011R (Bonferroni interval -0.0783 to 0.0561)"
+   "reason": "no measured value: out-of-sample lift -0.011R (Bonferroni interval -0.0805 to 0.0583)"
+  },
+  {
+   "feature": "new/nearest level ahead (ATRs)",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.962,
+   "directional": false,
+   "mechanical": false,
+   "vif": 1.2,
+   "cluster": "new/nearest level ahead (ATRs)",
+   "cluster_size": 1,
+   "ic": -0.0183,
+   "ic_same_sign_share": 0.73,
+   "favoured_n": 2473,
+   "favoured_r": -0.144,
+   "lift": {
+    "est": 0.0268,
+    "se": 0.0201,
+    "ci95": [
+     -0.0123,
+     0.0656
+    ],
+    "ci_bonf": [
+     -0.0418,
+     0.0954
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift +0.027R (Bonferroni interval -0.0418 to 0.0954)"
   },
   {
    "feature": "volatility/daily ATR % of price",
@@ -1948,7 +1945,7 @@
    "coverage": 1.0,
    "directional": false,
    "mechanical": false,
-   "vif": 1.7,
+   "vif": 1.9,
    "cluster": "volatility/daily ATR % of price",
    "cluster_size": 1,
    "ic": 0.0397,
@@ -1963,16 +1960,877 @@
      0.0575
     ],
     "ci_bonf": [
-     -0.0291,
-     0.0802
+     -0.0308,
+     0.082
     ],
-    "z_bonf": 3.31
+    "z_bonf": 3.42
    },
    "in_meta": false,
    "drop_one": null,
    "shap": null,
    "verdict": "DROP",
-   "reason": "no measured value: out-of-sample lift +0.026R (Bonferroni interval -0.0291 to 0.0802)"
+   "reason": "no measured value: out-of-sample lift +0.026R (Bonferroni interval -0.0308 to 0.082)"
+  },
+  {
+   "feature": "new/opening RVOL 15m",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.996,
+   "directional": false,
+   "mechanical": false,
+   "vif": 3.3,
+   "cluster": "new/opening RVOL rank",
+   "cluster_size": 2,
+   "ic": -0.0015,
+   "ic_same_sign_share": 0.55,
+   "favoured_n": 2466,
+   "favoured_r": -0.1914,
+   "lift": {
+    "est": -0.0205,
+    "se": 0.0185,
+    "ci95": [
+     -0.0553,
+     0.0174
+    ],
+    "ci_bonf": [
+     -0.084,
+     0.0429
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "MERGE",
+   "reason": "moves with 'new/opening RVOL rank' (Spearman +0.90): one piece of information, keep one"
+  },
+  {
+   "feature": "new/opening RVOL rank",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.962,
+   "directional": false,
+   "mechanical": false,
+   "vif": 2.1,
+   "cluster": "new/opening RVOL rank",
+   "cluster_size": 2,
+   "ic": 0.0003,
+   "ic_same_sign_share": 0.4,
+   "favoured_n": 2480,
+   "favoured_r": -0.1888,
+   "lift": {
+    "est": -0.018,
+    "se": 0.017,
+    "ci95": [
+     -0.0488,
+     0.0161
+    ],
+    "ci_bonf": [
+     -0.0762,
+     0.0403
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.018R (Bonferroni interval -0.0762 to 0.0403)"
+  },
+  {
+   "feature": "new/noise band position",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.988,
+   "directional": true,
+   "mechanical": false,
+   "vif": 9.2,
+   "cluster": "group/momentum score",
+   "cluster_size": 13,
+   "ic": 0.0426,
+   "ic_same_sign_share": 0.73,
+   "favoured_n": 2515,
+   "favoured_r": -0.1524,
+   "lift": {
+    "est": 0.0184,
+    "se": 0.0215,
+    "ci95": [
+     -0.0252,
+     0.0597
+    ],
+    "ci_bonf": [
+     -0.055,
+     0.0919
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "MERGE",
+   "reason": "moves with 'group/momentum score' (Spearman +0.70): one piece of information, keep one"
+  },
+  {
+   "feature": "new/outside noise band with VWAP",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.988,
+   "directional": true,
+   "mechanical": false,
+   "vif": 3.4,
+   "cluster": "group/momentum score",
+   "cluster_size": 13,
+   "ic": 0.0395,
+   "ic_same_sign_share": 0.91,
+   "favoured_n": 287,
+   "favoured_r": -0.1418,
+   "lift": {
+    "est": 0.0291,
+    "se": 0.079,
+    "ci95": [
+     -0.1316,
+     0.1781
+    ],
+    "ci_bonf": [
+     -0.2411,
+     0.2993
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "MERGE",
+   "reason": "moves with 'group/momentum score' (Spearman +0.64): one piece of information, keep one"
+  },
+  {
+   "feature": "new/first half-hour return (own)",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.997,
+   "directional": true,
+   "mechanical": false,
+   "vif": 6.8,
+   "cluster": "new/first half-hour return (own)",
+   "cluster_size": 1,
+   "ic": 0.0368,
+   "ic_same_sign_share": 0.82,
+   "favoured_n": 2555,
+   "favoured_r": -0.1376,
+   "lift": {
+    "est": 0.0333,
+    "se": 0.0215,
+    "ci95": [
+     -0.0095,
+     0.0752
+    ],
+    "ci_bonf": [
+     -0.0402,
+     0.1068
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": true,
+   "drop_one": {
+    "est": -0.0001,
+    "se": 0.0002,
+    "ci95": [
+     -0.0004,
+     0.0002
+    ],
+    "ci_bonf": [
+     -0.0006,
+     0.0003
+    ],
+    "z_bonf": 2.81
+   },
+   "shap": 0.0397,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift +0.033R (Bonferroni interval -0.0402 to 0.1068); removing it from the meta-model doesn't make the Brier score reliably worse"
+  },
+  {
+   "feature": "new/first half-hour return (QQQ)",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 1.0,
+   "directional": true,
+   "mechanical": false,
+   "vif": 1.6,
+   "cluster": "new/first half-hour return (QQQ)",
+   "cluster_size": 1,
+   "ic": 0.0301,
+   "ic_same_sign_share": 0.82,
+   "favoured_n": 2529,
+   "favoured_r": -0.1749,
+   "lift": {
+    "est": -0.004,
+    "se": 0.0263,
+    "ci95": [
+     -0.0562,
+     0.049
+    ],
+    "ci_bonf": [
+     -0.0942,
+     0.0861
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": true,
+   "drop_one": {
+    "est": -0.0003,
+    "se": 0.0003,
+    "ci95": [
+     -0.001,
+     0.0003
+    ],
+    "ci_bonf": [
+     -0.0013,
+     0.0006
+    ],
+    "z_bonf": 2.81
+   },
+   "shap": 0.0478,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.004R (Bonferroni interval -0.0942 to 0.0861); removing it from the meta-model doesn't make the Brier score reliably worse"
+  },
+  {
+   "feature": "new/P(trend day)",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.994,
+   "directional": false,
+   "mechanical": false,
+   "vif": 26.4,
+   "cluster": "new/opening range width (daily ATRs)",
+   "cluster_size": 2,
+   "ic": -0.0202,
+   "ic_same_sign_share": 0.73,
+   "favoured_n": 2444,
+   "favoured_r": -0.1526,
+   "lift": {
+    "est": 0.0183,
+    "se": 0.0194,
+    "ci95": [
+     -0.0197,
+     0.0557
+    ],
+    "ci_bonf": [
+     -0.0482,
+     0.0848
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "MERGE",
+   "reason": "moves with 'new/opening range width (daily ATRs)' (Spearman +0.91): one piece of information, keep one"
+  },
+  {
+   "feature": "new/opening range width (daily ATRs)",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.994,
+   "directional": false,
+   "mechanical": false,
+   "vif": 21.1,
+   "cluster": "new/opening range width (daily ATRs)",
+   "cluster_size": 2,
+   "ic": -0.0334,
+   "ic_same_sign_share": 0.73,
+   "favoured_n": 2302,
+   "favoured_r": -0.14,
+   "lift": {
+    "est": 0.0309,
+    "se": 0.0207,
+    "ci95": [
+     -0.0104,
+     0.0706
+    ],
+    "ci_bonf": [
+     -0.04,
+     0.1017
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift +0.031R (Bonferroni interval -0.04 to 0.1017)"
+  },
+  {
+   "feature": "new/gap (daily ATRs)",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.996,
+   "directional": true,
+   "mechanical": false,
+   "vif": 5.4,
+   "cluster": "new/open vs prior-day range",
+   "cluster_size": 2,
+   "ic": 0.0177,
+   "ic_same_sign_share": 0.73,
+   "favoured_n": 2629,
+   "favoured_r": -0.1947,
+   "lift": {
+    "est": -0.0238,
+    "se": 0.0203,
+    "ci95": [
+     -0.0606,
+     0.018
+    ],
+    "ci_bonf": [
+     -0.0932,
+     0.0455
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "MERGE",
+   "reason": "moves with 'new/open vs prior-day range' (Spearman +0.78): one piece of information, keep one"
+  },
+  {
+   "feature": "new/gap size (daily ATRs)",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.996,
+   "directional": false,
+   "mechanical": false,
+   "vif": 1.7,
+   "cluster": "new/gap size (daily ATRs)",
+   "cluster_size": 1,
+   "ic": -0.0041,
+   "ic_same_sign_share": 0.73,
+   "favoured_n": 2647,
+   "favoured_r": -0.174,
+   "lift": {
+    "est": -0.0031,
+    "se": 0.0175,
+    "ci95": [
+     -0.038,
+     0.0303
+    ],
+    "ci_bonf": [
+     -0.0631,
+     0.0569
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.003R (Bonferroni interval -0.0631 to 0.0569)"
+  },
+  {
+   "feature": "new/open vs prior-day range",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.996,
+   "directional": true,
+   "mechanical": false,
+   "vif": 7.7,
+   "cluster": "new/open vs prior-day range",
+   "cluster_size": 2,
+   "ic": 0.0296,
+   "ic_same_sign_share": 0.73,
+   "favoured_n": 2528,
+   "favoured_r": -0.182,
+   "lift": {
+    "est": -0.0111,
+    "se": 0.0221,
+    "ci95": [
+     -0.0556,
+     0.0303
+    ],
+    "ci_bonf": [
+     -0.0866,
+     0.0643
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": true,
+   "drop_one": {
+    "est": -0.0001,
+    "se": 0.0001,
+    "ci95": [
+     -0.0002,
+     0.0001
+    ],
+    "ci_bonf": [
+     -0.0003,
+     0.0002
+    ],
+    "z_bonf": 2.81
+   },
+   "shap": 0.0238,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.011R (Bonferroni interval -0.0866 to 0.0643); removing it from the meta-model doesn't make the Brier score reliably worse"
+  },
+  {
+   "feature": "new/RS vs QQQ since the open",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.962,
+   "directional": true,
+   "mechanical": false,
+   "vif": 19.7,
+   "cluster": "new/RS vs QQQ since the open",
+   "cluster_size": 2,
+   "ic": 0.0272,
+   "ic_same_sign_share": 0.8,
+   "favoured_n": 2353,
+   "favoured_r": -0.1615,
+   "lift": {
+    "est": 0.0094,
+    "se": 0.0205,
+    "ci95": [
+     -0.0311,
+     0.0484
+    ],
+    "ci_bonf": [
+     -0.0607,
+     0.0795
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift +0.009R (Bonferroni interval -0.0607 to 0.0795)"
+  },
+  {
+   "feature": "new/RS vs QQQ last hour",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.811,
+   "directional": true,
+   "mechanical": false,
+   "vif": 1.7,
+   "cluster": "new/RS vs QQQ last hour",
+   "cluster_size": 1,
+   "ic": 0.0329,
+   "ic_same_sign_share": 0.6,
+   "favoured_n": 2029,
+   "favoured_r": -0.1872,
+   "lift": {
+    "est": -0.0163,
+    "se": 0.0234,
+    "ci95": [
+     -0.0615,
+     0.03
+    ],
+    "ci_bonf": [
+     -0.0965,
+     0.0638
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.016R (Bonferroni interval -0.0965 to 0.0638)"
+  },
+  {
+   "feature": "new/RS vs sector since the open",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.954,
+   "directional": true,
+   "mechanical": false,
+   "vif": 11.4,
+   "cluster": "new/RS vs QQQ since the open",
+   "cluster_size": 2,
+   "ic": 0.0195,
+   "ic_same_sign_share": 0.6,
+   "favoured_n": 2329,
+   "favoured_r": -0.1664,
+   "lift": {
+    "est": 0.0044,
+    "se": 0.0203,
+    "ci95": [
+     -0.0353,
+     0.0434
+    ],
+    "ci_bonf": [
+     -0.0649,
+     0.0737
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "MERGE",
+   "reason": "moves with 'new/RS vs QQQ since the open' (Spearman +0.93): one piece of information, keep one"
+  },
+  {
+   "feature": "new/breadth above VWAP",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 1.0,
+   "directional": true,
+   "mechanical": false,
+   "vif": 5.7,
+   "cluster": "new/breadth above VWAP",
+   "cluster_size": 2,
+   "ic": 0.0307,
+   "ic_same_sign_share": 0.82,
+   "favoured_n": 2601,
+   "favoured_r": -0.175,
+   "lift": {
+    "est": -0.0041,
+    "se": 0.022,
+    "ci95": [
+     -0.0477,
+     0.039
+    ],
+    "ci_bonf": [
+     -0.0792,
+     0.071
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.004R (Bonferroni interval -0.0792 to 0.071)"
+  },
+  {
+   "feature": "new/breadth vs opening range",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 0.937,
+   "directional": true,
+   "mechanical": false,
+   "vif": 5.9,
+   "cluster": "new/breadth above VWAP",
+   "cluster_size": 2,
+   "ic": 0.0184,
+   "ic_same_sign_share": 0.7,
+   "favoured_n": 2439,
+   "favoured_r": -0.1699,
+   "lift": {
+    "est": 0.0009,
+    "se": 0.0241,
+    "ci95": [
+     -0.0453,
+     0.0474
+    ],
+    "ci_bonf": [
+     -0.0816,
+     0.0835
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "MERGE",
+   "reason": "moves with 'new/breadth above VWAP' (Spearman +0.90): one piece of information, keep one"
+  },
+  {
+   "feature": "new/up/down volume ratio",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 1.0,
+   "directional": true,
+   "mechanical": false,
+   "vif": 2.0,
+   "cluster": "new/up/down volume ratio",
+   "cluster_size": 1,
+   "ic": 0.0176,
+   "ic_same_sign_share": 0.64,
+   "favoured_n": 2700,
+   "favoured_r": -0.1748,
+   "lift": {
+    "est": -0.0039,
+    "se": 0.0224,
+    "ci95": [
+     -0.0495,
+     0.0385
+    ],
+    "ci_bonf": [
+     -0.0807,
+     0.0729
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.004R (Bonferroni interval -0.0807 to 0.0729)"
+  },
+  {
+   "feature": "new/day of week",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 1.0,
+   "directional": false,
+   "mechanical": false,
+   "vif": 1.2,
+   "cluster": "new/day of week",
+   "cluster_size": 1,
+   "ic": 0.0118,
+   "ic_same_sign_share": 0.45,
+   "favoured_n": 2012,
+   "favoured_r": -0.1703,
+   "lift": {
+    "est": 0.0005,
+    "se": 0.0253,
+    "ci95": [
+     -0.0503,
+     0.0488
+    ],
+    "ci_bonf": [
+     -0.0858,
+     0.0869
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift +0.001R (Bonferroni interval -0.0858 to 0.0869)"
+  },
+  {
+   "feature": "new/monthly options expiry",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 1.0,
+   "directional": false,
+   "mechanical": false,
+   "vif": 1.2,
+   "cluster": "new/monthly options expiry",
+   "cluster_size": 1,
+   "ic": 0.0126,
+   "ic_same_sign_share": 0.5,
+   "favoured_n": 274,
+   "favoured_r": -0.1645,
+   "lift": {
+    "est": 0.0064,
+    "se": 0.0695,
+    "ci95": [
+     -0.1154,
+     0.16
+    ],
+    "ci_bonf": [
+     -0.2312,
+     0.244
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift +0.006R (Bonferroni interval -0.2312 to 0.244)"
+  },
+  {
+   "feature": "new/FOMC or CPI day",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 1.0,
+   "directional": false,
+   "mechanical": false,
+   "vif": 1.0,
+   "cluster": "new/FOMC or CPI day",
+   "cluster_size": 1,
+   "ic": -0.012,
+   "ic_same_sign_share": 0.6,
+   "favoured_n": 4056,
+   "favoured_r": -0.1779,
+   "lift": {
+    "est": -0.007,
+    "se": 0.0115,
+    "ci95": [
+     -0.0296,
+     0.0149
+    ],
+    "ci_bonf": [
+     -0.0462,
+     0.0321
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.007R (Bonferroni interval -0.0462 to 0.0321)"
+  },
+  {
+   "feature": "new/VIX term structure",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 1.0,
+   "directional": false,
+   "mechanical": false,
+   "vif": 4.1,
+   "cluster": "new/VIX term structure",
+   "cluster_size": 2,
+   "ic": 0.0015,
+   "ic_same_sign_share": 0.27,
+   "favoured_n": 2564,
+   "favoured_r": -0.1756,
+   "lift": {
+    "est": -0.0048,
+    "se": 0.0203,
+    "ci95": [
+     -0.0451,
+     0.0343
+    ],
+    "ci_bonf": [
+     -0.0742,
+     0.0647
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.005R (Bonferroni interval -0.0742 to 0.0647)"
+  },
+  {
+   "feature": "new/VIX change (5 days)",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 1.0,
+   "directional": false,
+   "mechanical": false,
+   "vif": 2.0,
+   "cluster": "new/VIX change (5 days)",
+   "cluster_size": 1,
+   "ic": -0.0043,
+   "ic_same_sign_share": 0.45,
+   "favoured_n": 2291,
+   "favoured_r": -0.19,
+   "lift": {
+    "est": -0.0191,
+    "se": 0.0225,
+    "ci95": [
+     -0.0629,
+     0.0251
+    ],
+    "ci_bonf": [
+     -0.096,
+     0.0578
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.019R (Bonferroni interval -0.096 to 0.0578)"
+  },
+  {
+   "feature": "new/realised minus implied vol",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 1.0,
+   "directional": false,
+   "mechanical": false,
+   "vif": 1.6,
+   "cluster": "new/realised minus implied vol",
+   "cluster_size": 1,
+   "ic": 0.0084,
+   "ic_same_sign_share": 0.64,
+   "favoured_n": 1740,
+   "favoured_r": -0.1933,
+   "lift": {
+    "est": -0.0225,
+    "se": 0.0287,
+    "ci95": [
+     -0.0811,
+     0.0313
+    ],
+    "ci_bonf": [
+     -0.1207,
+     0.0758
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.022R (Bonferroni interval -0.1207 to 0.0758)"
+  },
+  {
+   "feature": "new/yields 5-day direction",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 1.0,
+   "directional": true,
+   "mechanical": false,
+   "vif": 1.1,
+   "cluster": "new/yields 5-day direction",
+   "cluster_size": 1,
+   "ic": 0.0049,
+   "ic_same_sign_share": 0.64,
+   "favoured_n": 2738,
+   "favoured_r": -0.2149,
+   "lift": {
+    "est": -0.044,
+    "se": 0.0232,
+    "ci95": [
+     -0.0887,
+     0.0019
+    ],
+    "ci_bonf": [
+     -0.1234,
+     0.0353
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift -0.044R (Bonferroni interval -0.1234 to 0.0353)"
+  },
+  {
+   "feature": "new/dollar 5-day direction",
+   "group": "new",
+   "source": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)",
+   "coverage": 1.0,
+   "directional": true,
+   "mechanical": false,
+   "vif": 1.2,
+   "cluster": "new/dollar 5-day direction",
+   "cluster_size": 1,
+   "ic": -0.0052,
+   "ic_same_sign_share": 0.55,
+   "favoured_n": 2444,
+   "favoured_r": -0.1644,
+   "lift": {
+    "est": 0.0064,
+    "se": 0.0271,
+    "ci95": [
+     -0.0463,
+     0.0611
+    ],
+    "ci_bonf": [
+     -0.0863,
+     0.0992
+    ],
+    "z_bonf": 3.42
+   },
+   "in_meta": false,
+   "drop_one": null,
+   "shap": null,
+   "verdict": "DROP",
+   "reason": "no measured value: out-of-sample lift +0.006R (Bonferroni interval -0.0863 to 0.0992)"
   }
  ],
  "clusters": [
@@ -1999,7 +2857,9 @@
     "group/total score",
     "group/groups aligned",
     "group/structure score",
-    "structure/1h swing break"
+    "structure/1h swing break",
+    "new/noise band position",
+    "new/outside noise band with VWAP"
    ]
   },
   {
@@ -2037,6 +2897,48 @@
     "regime/EMA 20 slope 1d",
     "regime/1d trending with the trade"
    ]
+  },
+  {
+   "representative": "new/VIX term structure",
+   "members": [
+    "context/VIX level",
+    "new/VIX term structure"
+   ]
+  },
+  {
+   "representative": "new/opening RVOL rank",
+   "members": [
+    "new/opening RVOL 15m",
+    "new/opening RVOL rank"
+   ]
+  },
+  {
+   "representative": "new/opening range width (daily ATRs)",
+   "members": [
+    "new/P(trend day)",
+    "new/opening range width (daily ATRs)"
+   ]
+  },
+  {
+   "representative": "new/open vs prior-day range",
+   "members": [
+    "new/gap (daily ATRs)",
+    "new/open vs prior-day range"
+   ]
+  },
+  {
+   "representative": "new/RS vs QQQ since the open",
+   "members": [
+    "new/RS vs QQQ since the open",
+    "new/RS vs sector since the open"
+   ]
+  },
+  {
+   "representative": "new/breadth above VWAP",
+   "members": [
+    "new/breadth above VWAP",
+    "new/breadth vs opening range"
+   ]
   }
  ],
  "pairs": [
@@ -2051,6 +2953,11 @@
    "rho": 0.94
   },
   {
+   "a": "new/RS vs QQQ since the open",
+   "b": "new/RS vs sector since the open",
+   "rho": 0.93
+  },
+  {
    "a": "momentum/RSI",
    "b": "regime/EMA 20 slope 15m",
    "rho": 0.92
@@ -2061,13 +2968,28 @@
    "rho": 0.91
   },
   {
+   "a": "new/P(trend day)",
+   "b": "new/opening range width (daily ATRs)",
+   "rho": 0.91
+  },
+  {
    "a": "group/structure score",
    "b": "structure/1h swing break",
    "rho": 0.91
   },
   {
+   "a": "new/breadth above VWAP",
+   "b": "new/breadth vs opening range",
+   "rho": 0.9
+  },
+  {
    "a": "momentum/RSI",
    "b": "structure/prior-day range",
+   "rho": 0.9
+  },
+  {
+   "a": "new/opening RVOL 15m",
+   "b": "new/opening RVOL rank",
    "rho": 0.9
   },
   {
@@ -2136,6 +3058,11 @@
    "rho": 0.85
   },
   {
+   "a": "new/noise band position",
+   "b": "new/RS vs QQQ since the open",
+   "rho": 0.85
+  },
+  {
    "a": "volume/price vs VWAP",
    "b": "structure/distance from VWAP (ATRs)",
    "rho": 0.85
@@ -2176,6 +3103,11 @@
    "rho": 0.83
   },
   {
+   "a": "new/noise band position",
+   "b": "new/outside noise band with VWAP",
+   "rho": 0.82
+  },
+  {
    "a": "group/volume score",
    "b": "volume/OBV slope (8 bars)",
    "rho": 0.82
@@ -2188,6 +3120,11 @@
   {
    "a": "group/total score",
    "b": "structure/place in prior-day range",
+   "rho": 0.81
+  },
+  {
+   "a": "momentum/RSI",
+   "b": "new/noise band position",
    "rho": 0.81
   },
   {
@@ -2204,41 +3141,6 @@
    "a": "regime/EMA 20 slope 1h",
    "b": "regime/1h trending with the trade",
    "rho": 0.8
-  },
-  {
-   "a": "group/volume score",
-   "b": "group/total score",
-   "rho": 0.8
-  },
-  {
-   "a": "regime/15m trending with the trade",
-   "b": "regime/EMA 20 slope 1h",
-   "rho": 0.79
-  },
-  {
-   "a": "momentum/RSI",
-   "b": "momentum/rate of change",
-   "rho": 0.79
-  },
-  {
-   "a": "structure/prior-day range",
-   "b": "group/groups aligned",
-   "rho": 0.79
-  },
-  {
-   "a": "group/total score",
-   "b": "structure/distance from VWAP (ATRs)",
-   "rho": 0.79
-  },
-  {
-   "a": "group/total score",
-   "b": "regime/15m trending with the trade",
-   "rho": 0.79
-  },
-  {
-   "a": "group/groups aligned",
-   "b": "regime/EMA 20 slope 15m",
-   "rho": 0.78
   }
  ],
  "meta": {
@@ -2247,12 +3149,12 @@
    "trade/stop distance (ATRs)",
    "group/momentum score",
    "trade/room left today (daily ATRs)",
+   "new/first half-hour return (QQQ)",
+   "new/first half-hour return (own)",
+   "new/open vs prior-day range",
    "volatility/Bollinger width percentile 15m",
    "trade/R:R to target 1 after costs",
-   "momentum/MACD histogram",
-   "regime/EMA 20 slope 1h",
-   "group/volume score",
-   "context/QQQ 5-day change %"
+   "momentum/MACD histogram"
   ],
   "label": "trade wins after costs (net R > 0)",
   "model": "L2 logistic regression (lambda 1.0), standardised on each training window",
@@ -2260,139 +3162,139 @@
   "oos_from": "2024-10-01",
   "oos_to": "2026-05-19",
   "folds": 7,
-  "brier_model": 0.2393,
+  "brier_model": 0.2396,
   "brier_base_rate": 0.2385,
-  "brier_skill": -0.0033,
+  "brier_skill": -0.0047,
   "brier_gain": {
-   "est": -0.0008,
-   "se": 0.0005,
+   "est": -0.0011,
+   "se": 0.0007,
    "ci95": [
-    -0.0017,
-    0.0002
+    -0.0027,
+    0.0003
    ],
    "ci_bonf": [
-    -0.0017,
-    0.0002
+    -0.0026,
+    0.0003
    ],
    "z_bonf": 1.96
   },
-  "auc": 0.502,
+  "auc": 0.505,
   "win_rate_oos": 0.392,
   "calibration": [
    {
     "decile": 1,
     "n": 510,
-    "predicted": 0.328,
-    "actual": 0.412,
-    "avg_r": -0.087
+    "predicted": 0.313,
+    "actual": 0.388,
+    "avg_r": -0.111
    },
    {
     "decile": 2,
     "n": 510,
-    "predicted": 0.356,
-    "actual": 0.359,
-    "avg_r": -0.231
+    "predicted": 0.352,
+    "actual": 0.396,
+    "avg_r": -0.188
    },
    {
     "decile": 3,
     "n": 509,
-    "predicted": 0.367,
+    "predicted": 0.366,
     "actual": 0.385,
-    "avg_r": -0.165
+    "avg_r": -0.141
    },
    {
     "decile": 4,
     "n": 510,
     "predicted": 0.375,
-    "actual": 0.408,
-    "avg_r": -0.187
+    "actual": 0.394,
+    "avg_r": -0.184
    },
    {
     "decile": 5,
     "n": 510,
-    "predicted": 0.382,
-    "actual": 0.382,
-    "avg_r": -0.19
+    "predicted": 0.383,
+    "actual": 0.384,
+    "avg_r": -0.22
    },
    {
     "decile": 6,
     "n": 509,
-    "predicted": 0.388,
-    "actual": 0.383,
-    "avg_r": -0.164
+    "predicted": 0.39,
+    "actual": 0.379,
+    "avg_r": -0.173
    },
    {
     "decile": 7,
     "n": 510,
-    "predicted": 0.396,
-    "actual": 0.406,
-    "avg_r": -0.152
+    "predicted": 0.398,
+    "actual": 0.386,
+    "avg_r": -0.261
    },
    {
     "decile": 8,
     "n": 509,
-    "predicted": 0.405,
-    "actual": 0.422,
-    "avg_r": -0.138
+    "predicted": 0.407,
+    "actual": 0.393,
+    "avg_r": -0.129
    },
    {
     "decile": 9,
     "n": 510,
-    "predicted": 0.417,
-    "actual": 0.369,
-    "avg_r": -0.185
+    "predicted": 0.42,
+    "actual": 0.443,
+    "avg_r": -0.066
    },
    {
     "decile": 10,
     "n": 510,
-    "predicted": 0.443,
-    "actual": 0.394,
-    "avg_r": -0.209
+    "predicted": 0.458,
+    "actual": 0.371,
+    "avg_r": -0.236
    }
   ],
   "filter": {
    "rule": "take only trades the model rates above the training win rate",
-   "taken_n": 2437,
-   "taken_r": -0.1471,
+   "taken_n": 2552,
+   "taken_r": -0.1642,
    "all_r": -0.1709,
    "lift": {
-    "est": 0.0238,
-    "se": 0.0222,
+    "est": 0.0067,
+    "se": 0.0213,
     "ci95": [
-     -0.0175,
-     0.0676
+     -0.0345,
+     0.0484
     ],
     "ci_bonf": [
-     -0.0197,
-     0.0673
+     -0.0351,
+     0.0484
     ],
     "z_bonf": 1.96
    },
    "objective_taken": {
-    "n": 2437,
+    "n": 2552,
     "months": 19.5,
-    "trades_per_month": 124.67,
-    "expectancy_r": -0.147,
+    "trades_per_month": 130.55,
+    "expectancy_r": -0.164,
     "ci95": [
-     -0.203,
-     -0.092
+     -0.213,
+     -0.111
     ],
-    "r_per_month": -18.326,
+    "r_per_month": -21.41,
     "r_per_month_ci95": [
-     -25.307,
-     -11.469
+     -27.807,
+     -14.491
     ],
-    "pct_per_month_at_risk": -9.16,
-    "drawdown_12m_p95_r": 301.5,
-    "drawdown_12m_p95_pct": 150.8,
-    "win_rate_reported_not_optimised": 0.403,
-    "avg_win_r": 1.063,
-    "avg_loss_r": -0.964,
+    "pct_per_month_at_risk": -10.7,
+    "drawdown_12m_p95_r": 339.2,
+    "drawdown_12m_p95_pct": 169.6,
+    "win_rate_reported_not_optimised": 0.399,
+    "avg_win_r": 1.034,
+    "avg_loss_r": -0.961,
     "meets": false,
     "why_not": [
-     "95% interval on expectancy [-0.203, -0.092] includes zero or less",
-     "12-month drawdown (95th pct) 150.8% at 0.5% risk is over the 10.0% limit",
-     "-18.33R a month: loses after costs"
+     "95% interval on expectancy [-0.213, -0.111] includes zero or less",
+     "12-month drawdown (95th pct) 169.6% at 0.5% risk is over the 10.0% limit",
+     "-21.41R a month: loses after costs"
     ],
     "from": "2024-10-01",
     "to": "2026-05-19"
@@ -2437,7 +3339,7 @@
     ],
     "ci_bonf": [
      -0.0002,
-     0.0003
+     0.0004
     ],
     "z_bonf": 2.81
    },
@@ -2455,20 +3357,20 @@
     "z_bonf": 2.81
    },
    "group/momentum score": {
-    "est": -0.0,
+    "est": 0.0,
     "se": 0.0001,
     "ci95": [
      -0.0002,
      0.0002
     ],
     "ci_bonf": [
-     -0.0003,
+     -0.0002,
      0.0002
     ],
     "z_bonf": 2.81
    },
    "trade/room left today (daily ATRs)": {
-    "est": -0.0004,
+    "est": -0.0003,
     "se": 0.0002,
     "ci95": [
      -0.0008,
@@ -2480,8 +3382,47 @@
     ],
     "z_bonf": 2.81
    },
-   "volatility/Bollinger width percentile 15m": {
+   "new/first half-hour return (QQQ)": {
+    "est": -0.0003,
+    "se": 0.0003,
+    "ci95": [
+     -0.001,
+     0.0003
+    ],
+    "ci_bonf": [
+     -0.0013,
+     0.0006
+    ],
+    "z_bonf": 2.81
+   },
+   "new/first half-hour return (own)": {
     "est": -0.0001,
+    "se": 0.0002,
+    "ci95": [
+     -0.0004,
+     0.0002
+    ],
+    "ci_bonf": [
+     -0.0006,
+     0.0003
+    ],
+    "z_bonf": 2.81
+   },
+   "new/open vs prior-day range": {
+    "est": -0.0001,
+    "se": 0.0001,
+    "ci95": [
+     -0.0002,
+     0.0001
+    ],
+    "ci_bonf": [
+     -0.0003,
+     0.0002
+    ],
+    "z_bonf": 2.81
+   },
+   "volatility/Bollinger width percentile 15m": {
+    "est": -0.0,
     "se": 0.0001,
     "ci95": [
      -0.0002,
@@ -2498,7 +3439,7 @@
     "se": 0.0002,
     "ci95": [
      -0.0004,
-     0.0004
+     0.0003
     ],
     "ci_bonf": [
      -0.0006,
@@ -2507,81 +3448,42 @@
     "z_bonf": 2.81
    },
    "momentum/MACD histogram": {
-    "est": -0.0,
-    "se": 0.0001,
-    "ci95": [
-     -0.0002,
-     0.0001
-    ],
-    "ci_bonf": [
-     -0.0002,
-     0.0001
-    ],
-    "z_bonf": 2.81
-   },
-   "regime/EMA 20 slope 1h": {
-    "est": -0.0001,
-    "se": 0.0001,
-    "ci95": [
-     -0.0004,
-     0.0001
-    ],
-    "ci_bonf": [
-     -0.0005,
-     0.0002
-    ],
-    "z_bonf": 2.81
-   },
-   "group/volume score": {
     "est": -0.0001,
     "se": 0.0001,
     "ci95": [
      -0.0002,
-     0.0001
+     0.0
     ],
     "ci_bonf": [
      -0.0003,
      0.0001
     ],
     "z_bonf": 2.81
-   },
-   "context/QQQ 5-day change %": {
-    "est": -0.0002,
-    "se": 0.0002,
-    "ci95": [
-     -0.0006,
-     0.0002
-    ],
-    "ci_bonf": [
-     -0.0008,
-     0.0004
-    ],
-    "z_bonf": 2.81
    }
   },
   "shap_mean_abs": {
-   "trade/cost (R)": 0.0229,
-   "trade/stop distance (ATRs)": 0.0063,
-   "group/momentum score": 0.0569,
-   "trade/room left today (daily ATRs)": 0.0716,
-   "volatility/Bollinger width percentile 15m": 0.0275,
-   "trade/R:R to target 1 after costs": 0.0497,
-   "momentum/MACD histogram": 0.0217,
-   "regime/EMA 20 slope 1h": 0.0223,
-   "group/volume score": 0.0254,
-   "context/QQQ 5-day change %": 0.0344
+   "trade/cost (R)": 0.0251,
+   "trade/stop distance (ATRs)": 0.0095,
+   "group/momentum score": 0.053,
+   "trade/room left today (daily ATRs)": 0.0673,
+   "new/first half-hour return (QQQ)": 0.0478,
+   "new/first half-hour return (own)": 0.0397,
+   "new/open vs prior-day range": 0.0238,
+   "volatility/Bollinger width percentile 15m": 0.0217,
+   "trade/R:R to target 1 after costs": 0.0479,
+   "momentum/MACD histogram": 0.0208
   },
   "shap_direction": {
-   "trade/cost (R)": -0.6,
-   "trade/stop distance (ATRs)": -0.69,
-   "group/momentum score": 0.97,
+   "trade/cost (R)": -0.62,
+   "trade/stop distance (ATRs)": -0.08,
+   "group/momentum score": 0.94,
    "trade/room left today (daily ATRs)": 0.94,
+   "new/first half-hour return (QQQ)": 0.96,
+   "new/first half-hour return (own)": 0.98,
+   "new/open vs prior-day range": -0.49,
    "volatility/Bollinger width percentile 15m": 0.96,
    "trade/R:R to target 1 after costs": -0.97,
-   "momentum/MACD histogram": 0.79,
-   "regime/EMA 20 slope 1h": 0.84,
-   "group/volume score": 0.8,
-   "context/QQQ 5-day change %": 0.97
+   "momentum/MACD histogram": 0.51
   },
   "coefficients_by_quarter": [
    {
@@ -2589,16 +3491,16 @@
     "train_n": 2153,
     "test_n": 747,
     "coef": {
-     "trade/cost (R)": 0.0166,
-     "trade/stop distance (ATRs)": 0.0038,
-     "group/momentum score": 0.0724,
-     "trade/room left today (daily ATRs)": 0.14,
-     "volatility/Bollinger width percentile 15m": 0.0473,
-     "trade/R:R to target 1 after costs": -0.0701,
-     "momentum/MACD histogram": 0.0637,
-     "regime/EMA 20 slope 1h": 0.0295,
-     "group/volume score": 0.0295,
-     "context/QQQ 5-day change %": 0.0896
+     "trade/cost (R)": 0.0199,
+     "trade/stop distance (ATRs)": 0.0263,
+     "group/momentum score": 0.0344,
+     "trade/room left today (daily ATRs)": 0.1367,
+     "new/first half-hour return (QQQ)": 0.1084,
+     "new/first half-hour return (own)": 0.0265,
+     "new/open vs prior-day range": 0.0306,
+     "volatility/Bollinger width percentile 15m": 0.0353,
+     "trade/R:R to target 1 after costs": -0.0639,
+     "momentum/MACD histogram": 0.0804
     }
    },
    {
@@ -2606,16 +3508,16 @@
     "train_n": 2895,
     "test_n": 783,
     "coef": {
-     "trade/cost (R)": 0.0068,
-     "trade/stop distance (ATRs)": -0.0021,
-     "group/momentum score": 0.0675,
-     "trade/room left today (daily ATRs)": 0.1469,
-     "volatility/Bollinger width percentile 15m": 0.0422,
-     "trade/R:R to target 1 after costs": -0.1063,
-     "momentum/MACD histogram": 0.0384,
-     "regime/EMA 20 slope 1h": 0.0739,
-     "group/volume score": 0.0631,
-     "context/QQQ 5-day change %": 0.0433
+     "trade/cost (R)": 0.0041,
+     "trade/stop distance (ATRs)": 0.0186,
+     "group/momentum score": 0.0569,
+     "trade/room left today (daily ATRs)": 0.1243,
+     "new/first half-hour return (QQQ)": 0.0677,
+     "new/first half-hour return (own)": 0.0839,
+     "new/open vs prior-day range": 0.0126,
+     "volatility/Bollinger width percentile 15m": 0.0299,
+     "trade/R:R to target 1 after costs": -0.104,
+     "momentum/MACD histogram": 0.0373
     }
    },
    {
@@ -2623,16 +3525,16 @@
     "train_n": 3670,
     "test_n": 787,
     "coef": {
-     "trade/cost (R)": -0.0192,
-     "trade/stop distance (ATRs)": -0.0158,
-     "group/momentum score": 0.0553,
-     "trade/room left today (daily ATRs)": 0.0685,
-     "volatility/Bollinger width percentile 15m": 0.0172,
-     "trade/R:R to target 1 after costs": -0.0911,
-     "momentum/MACD histogram": 0.0165,
-     "regime/EMA 20 slope 1h": 0.0535,
-     "group/volume score": 0.0129,
-     "context/QQQ 5-day change %": 0.0466
+     "trade/cost (R)": -0.0237,
+     "trade/stop distance (ATRs)": -0.0068,
+     "group/momentum score": 0.0417,
+     "trade/room left today (daily ATRs)": 0.0626,
+     "new/first half-hour return (QQQ)": 0.0827,
+     "new/first half-hour return (own)": 0.0732,
+     "new/open vs prior-day range": -0.0226,
+     "volatility/Bollinger width percentile 15m": 0.0126,
+     "trade/R:R to target 1 after costs": -0.0871,
+     "momentum/MACD histogram": 0.0082
     }
    },
    {
@@ -2640,16 +3542,16 @@
     "train_n": 4472,
     "test_n": 665,
     "coef": {
-     "trade/cost (R)": -0.0365,
-     "trade/stop distance (ATRs)": -0.0137,
-     "group/momentum score": 0.0625,
-     "trade/room left today (daily ATRs)": 0.052,
-     "volatility/Bollinger width percentile 15m": 0.0347,
-     "trade/R:R to target 1 after costs": -0.0591,
-     "momentum/MACD histogram": 0.0165,
-     "regime/EMA 20 slope 1h": 0.0177,
-     "group/volume score": -0.0119,
-     "context/QQQ 5-day change %": 0.0462
+     "trade/cost (R)": -0.0431,
+     "trade/stop distance (ATRs)": -0.0142,
+     "group/momentum score": 0.0533,
+     "trade/room left today (daily ATRs)": 0.0591,
+     "new/first half-hour return (QQQ)": 0.0366,
+     "new/first half-hour return (own)": 0.0748,
+     "new/open vs prior-day range": -0.0501,
+     "volatility/Bollinger width percentile 15m": 0.0315,
+     "trade/R:R to target 1 after costs": -0.0552,
+     "momentum/MACD histogram": 0.0094
     }
    },
    {
@@ -2657,16 +3559,16 @@
     "train_n": 5132,
     "test_n": 787,
     "coef": {
-     "trade/cost (R)": -0.0416,
-     "trade/stop distance (ATRs)": -0.004,
-     "group/momentum score": 0.0774,
-     "trade/room left today (daily ATRs)": 0.0625,
-     "volatility/Bollinger width percentile 15m": 0.0388,
-     "trade/R:R to target 1 after costs": -0.0526,
-     "momentum/MACD histogram": 0.0049,
-     "regime/EMA 20 slope 1h": 0.0172,
-     "group/volume score": 0.0153,
-     "context/QQQ 5-day change %": 0.0276
+     "trade/cost (R)": -0.0448,
+     "trade/stop distance (ATRs)": -0.0034,
+     "group/momentum score": 0.0938,
+     "trade/room left today (daily ATRs)": 0.0606,
+     "new/first half-hour return (QQQ)": 0.0244,
+     "new/first half-hour return (own)": 0.0401,
+     "new/open vs prior-day range": -0.0347,
+     "volatility/Bollinger width percentile 15m": 0.0338,
+     "trade/R:R to target 1 after costs": -0.0527,
+     "momentum/MACD histogram": -0.008
     }
    },
    {
@@ -2674,16 +3576,16 @@
     "train_n": 5928,
     "test_n": 819,
     "coef": {
-     "trade/cost (R)": -0.0369,
-     "trade/stop distance (ATRs)": -0.0157,
-     "group/momentum score": 0.0624,
-     "trade/room left today (daily ATRs)": 0.0578,
-     "volatility/Bollinger width percentile 15m": 0.0206,
-     "trade/R:R to target 1 after costs": -0.0587,
-     "momentum/MACD histogram": 0.0089,
-     "regime/EMA 20 slope 1h": 0.0088,
-     "group/volume score": 0.021,
-     "context/QQQ 5-day change %": 0.0263
+     "trade/cost (R)": -0.0396,
+     "trade/stop distance (ATRs)": -0.0142,
+     "group/momentum score": 0.0804,
+     "trade/room left today (daily ATRs)": 0.0564,
+     "new/first half-hour return (QQQ)": 0.0324,
+     "new/first half-hour return (own)": 0.0341,
+     "new/open vs prior-day range": -0.0382,
+     "volatility/Bollinger width percentile 15m": 0.0157,
+     "trade/R:R to target 1 after costs": -0.0586,
+     "momentum/MACD histogram": -0.0014
     }
    },
    {
@@ -2691,16 +3593,16 @@
     "train_n": 6740,
     "test_n": 509,
     "coef": {
-     "trade/cost (R)": -0.0371,
-     "trade/stop distance (ATRs)": -0.0029,
-     "group/momentum score": 0.0305,
-     "trade/room left today (daily ATRs)": 0.0483,
-     "volatility/Bollinger width percentile 15m": 0.0238,
-     "trade/R:R to target 1 after costs": -0.0502,
-     "momentum/MACD histogram": -0.0039,
-     "regime/EMA 20 slope 1h": -0.0031,
-     "group/volume score": 0.0459,
-     "context/QQQ 5-day change %": 0.0256
+     "trade/cost (R)": -0.038,
+     "trade/stop distance (ATRs)": 0.0052,
+     "group/momentum score": 0.0401,
+     "trade/room left today (daily ATRs)": 0.0426,
+     "new/first half-hour return (QQQ)": 0.0281,
+     "new/first half-hour return (own)": 0.0438,
+     "new/open vs prior-day range": -0.0329,
+     "volatility/Bollinger width percentile 15m": 0.0189,
+     "trade/R:R to target 1 after costs": -0.0483,
+     "momentum/MACD histogram": 0.0003
     }
    }
   ]
@@ -2713,9 +3615,9 @@
  ],
  "summary": [
   "9331 trades from run 20261121-0216; development 7260 trades 2023-12-20 to 2026-05-19, walk-forward out-of-sample 5097 trades 2024-10-01 to 2026-05-19 (7 quarters). Holdout from 2026-05-20 not read.",
-  "54 readings: 1 KEEP, 20 MERGE (duplicates), 33 DROP. 54 tested, so about 2.7 would pass a plain 95% test by luck: intervals are Bonferroni-corrected (z 3.31).",
-  "Meta-model on 10 readings: Brier 0.2393 vs 0.2385 for the training win rate (skill -0.33%, interval on the gain -0.0017 to 0.0002), AUC 0.502.",
-  "Taking only trades it rates above the base rate: 2437 of 5097 trades at -0.147R vs -0.171R for all (lift +0.024R, 95% interval -0.0175 to 0.0676); -18.33R a month vs -44.59R (fewer trades, not a better edge per trade).",
+  "80 readings: 1 KEEP, 28 MERGE (duplicates), 51 DROP. 80 tested, so about 4.0 would pass a plain 95% test by luck: intervals are Bonferroni-corrected (z 3.42).",
+  "Meta-model on 10 readings: Brier 0.2396 vs 0.2385 for the training win rate (skill -0.47%, interval on the gain -0.0027 to 0.0003), AUC 0.505.",
+  "Taking only trades it rates above the base rate: 2552 of 5097 trades at -0.164R vs -0.171R for all (lift +0.007R, 95% interval -0.0345 to 0.0484); -21.41R a month vs -44.59R (fewer trades, not a better edge per trade).",
   "KEEP, but mechanical (cost arithmetic, not a market signal): trade/cost (R). Trades whose cost is a small share of the stop do better after costs; it repeats Phase 2's finding.",
   "No market reading passes: none of the trend, momentum, volume, structure, context, regime or volatility readings adds measured out-of-sample information about a trade's result after costs.",
   "Nothing meets the objective (100+ trades, interval above zero, drawdown limit): no trade."

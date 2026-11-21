@@ -1,0 +1,320 @@
+{
+ "generated": "2026-11-21 10:51",
+ "data": "QQQ 15m (Alpaca IEX), regular session, 2022-06-01 to 2026-05-20 (development; holdout from 2026-05-20 not read)",
+ "setups": {
+  "eod_momentum": {
+   "file": "setups/intraday/eod_momentum.json",
+   "variants": {
+    "all_days": {
+     "n": 983,
+     "months": 47.6,
+     "trades_per_month": 20.65,
+     "expectancy_r": -0.049,
+     "ci95": [
+      -0.109,
+      0.012
+     ],
+     "r_per_month": -1.012,
+     "r_per_month_ci95": [
+      -2.251,
+      0.248
+     ],
+     "pct_per_month_at_risk": -0.51,
+     "drawdown_12m_p95_r": 42.8,
+     "drawdown_12m_p95_pct": 21.4,
+     "win_rate_reported_not_optimised": 0.451,
+     "avg_win_r": 0.827,
+     "avg_loss_r": -0.768,
+     "meets": false,
+     "why_not": [
+      "95% interval on expectancy [-0.109, 0.012] includes zero or less",
+      "12-month drawdown (95th pct) 21.4% at 0.5% risk is over the 10.0% limit",
+      "-1.01R a month: loses after costs"
+     ],
+     "from": "2022-06-01",
+     "to": "2026-05-20",
+     "gross_r": -0.0141,
+     "cost_r": 0.0349,
+     "without_best_5": -0.0679,
+     "by_year": {
+      "2022": {
+       "n": 146,
+       "avg_r": -0.077
+      },
+      "2023": {
+       "n": 248,
+       "avg_r": -0.089
+      },
+      "2024": {
+       "n": 248,
+       "avg_r": -0.041
+      },
+      "2025": {
+       "n": 246,
+       "avg_r": -0.022
+      },
+      "2026": {
+       "n": 95,
+       "avg_r": 0.008
+      }
+     },
+     "ci_bonferroni": [
+      -0.1237,
+      0.0256
+     ],
+     "profit_factor": 0.88
+    },
+    "high_volume": {
+     "n": 235,
+     "months": 47.6,
+     "trades_per_month": 4.94,
+     "expectancy_r": -0.055,
+     "ci95": [
+      -0.166,
+      0.057
+     ],
+     "r_per_month": -0.272,
+     "r_per_month_ci95": [
+      -0.819,
+      0.281
+     ],
+     "pct_per_month_at_risk": -0.14,
+     "drawdown_12m_p95_r": 16.5,
+     "drawdown_12m_p95_pct": 8.3,
+     "win_rate_reported_not_optimised": 0.46,
+     "avg_win_r": 0.734,
+     "avg_loss_r": -0.727,
+     "meets": false,
+     "why_not": [
+      "95% interval on expectancy [-0.166, 0.057] includes zero or less",
+      "-0.27R a month: loses after costs"
+     ],
+     "from": "2022-06-01",
+     "to": "2026-05-20",
+     "gross_r": -0.0243,
+     "cost_r": 0.0311,
+     "without_best_5": -0.111,
+     "by_year": {
+      "2022": {
+       "n": 25,
+       "avg_r": -0.077
+      },
+      "2023": {
+       "n": 65,
+       "avg_r": -0.225
+      },
+      "2024": {
+       "n": 66,
+       "avg_r": -0.005
+      },
+      "2025": {
+       "n": 55,
+       "avg_r": 0.136
+      },
+      "2026": {
+       "n": 24,
+       "avg_r": -0.152
+      }
+     },
+     "ci_bonferroni": [
+      -0.1898,
+      0.079
+     ],
+     "profit_factor": 0.86
+    },
+    "high_volatility": {
+     "n": 272,
+     "months": 47.6,
+     "trades_per_month": 5.71,
+     "expectancy_r": -0.036,
+     "ci95": [
+      -0.145,
+      0.077
+     ],
+     "r_per_month": -0.206,
+     "r_per_month_ci95": [
+      -0.828,
+      0.44
+     ],
+     "pct_per_month_at_risk": -0.1,
+     "drawdown_12m_p95_r": 18.2,
+     "drawdown_12m_p95_pct": 9.1,
+     "win_rate_reported_not_optimised": 0.471,
+     "avg_win_r": 0.787,
+     "avg_loss_r": -0.767,
+     "meets": false,
+     "why_not": [
+      "95% interval on expectancy [-0.145, 0.077] includes zero or less",
+      "-0.21R a month: loses after costs"
+     ],
+     "from": "2022-06-01",
+     "to": "2026-05-20",
+     "gross_r": -0.0104,
+     "cost_r": 0.0252,
+     "without_best_5": -0.0903,
+     "by_year": {
+      "2022": {
+       "n": 56,
+       "avg_r": -0.163
+      },
+      "2023": {
+       "n": 4,
+       "avg_r": -0.15
+      },
+      "2024": {
+       "n": 87,
+       "avg_r": -0.074
+      },
+      "2025": {
+       "n": 87,
+       "avg_r": 0.024
+      },
+      "2026": {
+       "n": 38,
+       "avg_r": 0.115
+      }
+     },
+     "ci_bonferroni": [
+      -0.1735,
+      0.1023
+     ],
+     "profit_factor": 0.91
+    }
+   },
+   "sensitivity_entry_one_bar_later": {
+    "n": 983,
+    "months": 47.6,
+    "trades_per_month": 20.65,
+    "expectancy_r": -0.047,
+    "ci95": [
+     -0.097,
+     0.002
+    ],
+    "r_per_month": -0.97,
+    "r_per_month_ci95": [
+     -2.003,
+     0.041
+    ],
+    "pct_per_month_at_risk": -0.49,
+    "drawdown_12m_p95_r": 36.9,
+    "drawdown_12m_p95_pct": 18.5,
+    "win_rate_reported_not_optimised": 0.467,
+    "avg_win_r": 0.659,
+    "avg_loss_r": -0.665,
+    "meets": false,
+    "why_not": [
+     "95% interval on expectancy [-0.097, 0.002] includes zero or less",
+     "12-month drawdown (95th pct) 18.5% at 0.5% risk is over the 10.0% limit",
+     "-0.97R a month: loses after costs"
+    ],
+    "from": "2022-06-01",
+    "to": "2026-05-20",
+    "gross_r": -0.0117,
+    "cost_r": 0.0349,
+    "without_best_5": -0.06,
+    "by_year": {
+     "2022": {
+      "n": 146,
+      "avg_r": -0.077
+     },
+     "2023": {
+      "n": 248,
+      "avg_r": -0.057
+     },
+     "2024": {
+      "n": 248,
+      "avg_r": -0.082
+     },
+     "2025": {
+      "n": 246,
+      "avg_r": 0.014
+     },
+     "2026": {
+      "n": 95,
+      "avg_r": -0.036
+     }
+    },
+    "ci_bonferroni": [
+     -0.1085,
+     0.0153
+    ],
+    "profit_factor": 0.87
+   }
+  },
+  "noise_boundary_momentum": {
+   "file": "setups/intraday/noise_boundary_momentum.json",
+   "variants": {
+    "base": {
+     "n": 648,
+     "months": 47.6,
+     "trades_per_month": 13.61,
+     "expectancy_r": 0.204,
+     "ci95": [
+      -0.039,
+      0.468
+     ],
+     "r_per_month": 2.777,
+     "r_per_month_ci95": [
+      -0.531,
+      6.37
+     ],
+     "pct_per_month_at_risk": 1.39,
+     "drawdown_12m_p95_r": 55.5,
+     "drawdown_12m_p95_pct": 27.7,
+     "win_rate_reported_not_optimised": 0.403,
+     "avg_win_r": 2.501,
+     "avg_loss_r": -1.346,
+     "meets": false,
+     "why_not": [
+      "95% interval on expectancy [-0.039, 0.468] includes zero or less",
+      "12-month drawdown (95th pct) 27.7% at 0.5% risk is over the 10.0% limit"
+     ],
+     "from": "2022-06-01",
+     "to": "2026-05-20",
+     "gross_r": 0.2534,
+     "cost_r": 0.0499,
+     "without_best_5": 0.0353,
+     "by_year": {
+      "2022": {
+       "n": 108,
+       "avg_r": 0.009
+      },
+      "2023": {
+       "n": 157,
+       "avg_r": 0.506
+      },
+      "2024": {
+       "n": 160,
+       "avg_r": 0.184
+      },
+      "2025": {
+       "n": 155,
+       "avg_r": 0.19
+      },
+      "2026": {
+       "n": 68,
+       "avg_r": -0.109
+      }
+     },
+     "ci_bonferroni": [
+      -0.0562,
+      0.4633
+     ],
+     "profit_factor": 1.25
+    }
+   },
+   "exit_reasons": {
+    "trailing stop": 372,
+    "close": 276
+   }
+  }
+ },
+ "lines": [
+  "eod_momentum (all_days): 983 trades 2022-06-01 to 2026-05-20, -0.049R a trade after costs (before costs -0.014R; 95% interval -0.109 to 0.012), -1.01R a month, won 45% (reported); meets the objective: no.",
+  "eod_momentum (high_volume): 235 trades 2022-06-01 to 2026-05-20, -0.055R a trade after costs (before costs -0.024R; 95% interval -0.166 to 0.057), -0.27R a month, won 46% (reported); meets the objective: no.",
+  "eod_momentum (high_volatility): 272 trades 2022-06-01 to 2026-05-20, -0.036R a trade after costs (before costs -0.010R; 95% interval -0.145 to 0.077), -0.21R a month, won 47% (reported); meets the objective: no.",
+  "noise_boundary_momentum (base): 648 trades 2022-06-01 to 2026-05-20, +0.204R a trade after costs (before costs +0.253R; 95% interval -0.039 to 0.468), +2.78R a month, won 40% (reported); meets the objective: no.",
+  "eod_momentum with the entry one bar later (15:45): -0.047R over 983.",
+  "Development data, rules fixed before the run (from the papers, nothing fitted); not the holdout. Costs are estimates."
+ ]
+}

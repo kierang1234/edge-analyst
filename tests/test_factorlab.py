@@ -69,7 +69,7 @@ def test_readings_are_signed_by_the_side():
             continue
         if fl.directional(k) and k != "group/groups aligned":
             assert abs(v + sh[k]) < 1e-9, k
-        elif not fl.directional(k) and not k.startswith("trade/"):
+        elif not fl.directional(k) and not k.startswith(("trade/", "new/nearest level")):  # these depend on the side by design
             assert abs(v - sh[k]) < 1e-9, k
 
 

@@ -61,7 +61,7 @@ BOOT = 2000
 SOURCE = {"trend": "engine/factors.py trend_group", "momentum": "engine/factors.py momentum_group", "volume": "engine/factors.py volume_group",
           "structure": "engine/factors.py structure_group", "context": "engine/factors.py context_group", "group": "engine/factors.py combine / aligned",
           "regime": "engine/factors.py regime", "volatility": "engine/factors.py volatility_info", "trade": "engine/decision.py (stop, targets, cost, room)",
-          "time": "engine/setups.py prepare"}
+          "time": "engine/setups.py prepare", "new": "edge/newfactors.py (Phase 4, validation/phase4_factors.json)"}
 DIRECTIONAL_NOTE = "signed by the trade's side: + agrees with the trade"
 
 
@@ -125,6 +125,8 @@ def readings(snap: dict, p: dict, side: str, entry: float, stop: float, t1: floa
     f["trade/room left today (daily ATRs)"] = room["left"] / room["atr_d"] if room and room["atr_d"] else None
     f["trade/day's range already done (daily ATRs)"] = room["done"] / room["atr_d"] if room and room["atr_d"] else None
     f["time/minutes since the open"] = prep.get("mins_since_open")
+    ahead = [float(x) for k, x in lv.items() if k != "named" and isinstance(x, (int, float)) and np.isfinite(x) and s * (x - entry) > 0]
+    f["new/nearest level ahead (ATRs)"] = min(abs(x - entry) for x in ahead) / A if ahead and A else None  # Phase 4
     da = ind.atr(d)
     f["volatility/daily ATR % of price"] = 100 * float(da.iloc[-1]) / px if len(da) and pd.notna(da.iloc[-1]) else None
     return {k: (None if v is None or (isinstance(v, float) and np.isnan(v)) else float(v)) for k, v in f.items()}
@@ -177,7 +179,14 @@ def build_features(run_id: str, workers: int = 6, refresh: bool = False, log=pri
         f = pd.DataFrame(rows)
         f.to_csv(cache, index=False, compression="gzip")
     out = tr.merge(f, on="key", how="left")
-    return out
+    newc = d / "features_new.csv.gz"  # Phase 4 readings (newfactors.py), cached separately
+    if newc.exists() and not refresh:
+        nf = pd.read_csv(newc)
+    else:
+        from .newfactors import trade_readings
+        nf = trade_readings(tr, log=log).assign(key=tr["key"].to_numpy())
+        nf.to_csv(newc, index=False, compression="gzip")
+    return out.merge(nf, on="key", how="left")
 
 
 # --------------------------------------------------------------------------------------------------------- stats
@@ -336,7 +345,9 @@ def folds(dev: pd.DataFrame) -> list:
 MECHANICAL = {"trade/cost (R)": "cost is subtracted from every trade's R, so a trade whose cost is a small share of its stop scores better by arithmetic",
               "trade/stop distance (ATRs)": "a wider stop makes the same cost a smaller share of R (Phase 2 found the same)",
               "trade/R:R to target 1 after costs": "built from the stop, target and cost"}
-NON_DIRECTIONAL = ("regime/ADX", "regime/ATR percentile", "volatility/", "volume/RVOL", "momentum/RSI distance", "context/VIX level", "trade/", "time/")
+NON_DIRECTIONAL = ("regime/ADX", "regime/ATR percentile", "volatility/", "volume/RVOL", "momentum/RSI distance", "context/VIX level", "trade/", "time/",
+                   "new/opening RVOL", "new/P(trend day)", "new/opening range width", "new/gap size", "new/day of week", "new/monthly options",
+                   "new/FOMC", "new/VIX", "new/realised minus", "new/nearest level")
 
 
 def directional(c: str) -> bool:
@@ -345,7 +356,7 @@ def directional(c: str) -> bool:
 
 
 def feature_names(df: pd.DataFrame) -> list:
-    pre = ("group/", "trend/", "momentum/", "volume/", "structure/", "context/", "regime/", "volatility/", "trade/", "time/")
+    pre = ("group/", "trend/", "momentum/", "volume/", "structure/", "context/", "regime/", "volatility/", "trade/", "time/", "new/")
     return [c for c in df.columns if c.startswith(pre)]
 
 

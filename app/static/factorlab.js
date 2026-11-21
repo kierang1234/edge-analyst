@@ -40,6 +40,7 @@ function renderFactorLab() {
         Holdout from ${esc(h.start)} (${h.n} trades): ${hres ? "read once, below" : "not read yet"}.</p></div>
     ${hres ? `<div class="card"><div class="card-h"><h2>Holdout</h2><span class="small muted">${esc(hres.from)} to ${esc(hres.to)} · read once for ${esc(h.release)}</span></div>
       <ul class="bullets small">${hres.lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${papersCard(a.papers)}${pitCard(a.pit)}
     <div class="card"><div class="card-h"><h2>Meta-model</h2><span class="small muted">P(trade wins after costs), refitted each quarter, out-of-sample</span></div>
       <p class="small">Readings (${m.features.length}, one per cluster, chosen on the first training block only): ${m.features.map(esc).join(", ")}.</p>
       <p class="small">Brier ${m.brier_model} vs ${m.brier_base_rate} for the training win rate (skill ${num(100 * m.brier_skill, 2)}%, 95% interval on the gain ${ci(m.brier_gain.ci95)}) · AUC ${m.auc ?? "–"} (0.5 = no better than a coin).</p>
@@ -67,6 +68,29 @@ function renderFactorLab() {
     <div class="card"><p class="small muted">${a.caveats.map(esc).join(" ")}</p></div>`;
   $("#flBack")?.addEventListener("click", showEdge);
   document.querySelectorAll("[data-flf]").forEach((b) => b.addEventListener("click", () => { flState.filter = b.dataset.flf; renderFactorLab(); }));
+}
+
+function papersCard(pp) {
+  // Phase 4: the two pre-registered setups from published research (python -m quantscreen.edge papers)
+  if (!pp || !pp.setups) return "";
+  const rows = [];
+  for (const [sid, v] of Object.entries(pp.setups)) for (const [name, j] of Object.entries(v.variants)) rows.push([`${sid} (${name})`, j]);
+  return `<div class="card"><div class="card-h"><h2>Setups from research</h2><span class="small muted">${esc(pp.data)}</span></div>
+    <div class="table-wrap"><table class="jtable"><thead><tr><th>Setup</th><th class="num">Trades</th><th class="num">After costs</th><th class="num">95% interval</th>
+      <th class="num">Before costs</th><th class="num">Without best 5</th><th class="num">R a month</th><th>Meets objective</th></tr></thead><tbody>
+    ${rows.map(([n, j]) => `<tr><td>${esc(n)}</td><td class="num">${j.n ?? 0}</td><td class="num">${fmtR(j.expectancy_r)}</td><td class="num">${ci(j.ci95)}</td>
+      <td class="num">${fmtR(j.gross_r)}</td><td class="num">${fmtR(j.without_best_5)}</td><td class="num">${fmtR(j.r_per_month)}</td><td>${j.meets ? "yes" : "no"}</td></tr>`).join("")}</tbody></table></div>
+    <ul class="bullets small">${(pp.lines || []).slice(-2).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+}
+
+function pitCard(p) {
+  // Phase 4: daily_pullback_uptrend on point-in-time Nasdaq-100 members (python -m quantscreen.bt pit)
+  if (!p || !p.A_today_30) return "";
+  const row = (label, j) => `<tr><td>${esc(label)}</td><td class="num">${j.n ?? 0}</td><td class="num">${j.symbols ?? "–"}</td><td class="num">${fmtR(j.net_r)}</td><td class="num">${ci(j.ci95)}</td><td class="num">${fmtR(j.without_best_5)}</td></tr>`;
+  return `<div class="card"><div class="card-h"><h2>Survivorship check</h2><span class="small muted">${esc(p.setup)} · ${esc(p.window[0])} to ${esc(p.window[1])} · development</span></div>
+    <div class="table-wrap"><table class="jtable"><thead><tr><th>Universe</th><th class="num">Trades</th><th class="num">Stocks</th><th class="num">After costs</th><th class="num">95% interval</th><th class="num">Without best 5</th></tr></thead><tbody>
+    ${row("Today's 30 large members", p.A_today_30)}${row("Members at the time (point-in-time)", p.B_point_in_time)}${row("… still members today", p.B_members_today)}${row("… removed since", p.B_removed_since)}</tbody></table></div>
+    <p class="small muted">${p.tickers_ever} tickers were members; ${p.tickers_with_prices} have prices (${pctx(p.member_days_with_prices)} of member-months). ${esc(p.caveat)}</p></div>`;
 }
 
 document.addEventListener("DOMContentLoaded", () => {

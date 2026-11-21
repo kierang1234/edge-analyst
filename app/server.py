@@ -801,7 +801,10 @@ def factor_lab():
     f = _P(__file__).resolve().parents[1] / "backtests" / "edge" / "factor_audit.json"
     if not f.exists():
         raise HTTPException(404, "No factor audit yet: run python -m quantscreen.edge factors on the Mac.")
-    return _json.loads(f.read_text())
+    out = _json.loads(f.read_text())
+    for key, extra in (("papers", f.parent / "papers.json"), ("pit", f.parents[1] / "universe" / "pit_daily_pullback.json")):
+        out[key] = _json.loads(extra.read_text()) if extra.exists() else None  # Phase 4: paper setups, point-in-time universe
+    return out
 
 
 @app.get("/api/edge")

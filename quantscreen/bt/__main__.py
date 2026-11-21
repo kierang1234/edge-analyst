@@ -28,6 +28,7 @@ def main(argv=None) -> int:
     ev.add_argument("--reps", type=int, default=200)
     sub.add_parser("confluence-rate", help="Signal counts only, on development data, for the confluence forward test's estimated date")
     sub.add_parser("forward", help="Part B: progress of the pre-registered forward test (validation/forward.json)")
+    sub.add_parser("pit", help="Phase 4: daily_pullback_uptrend on point-in-time Nasdaq-100 members vs today's 30 (development data)")
     sub.add_parser("library", help="build the backtest library (QQQ trades, confluences, charts, study)")
     sh = sub.add_parser("show", help="print trades bar by bar")
     sh.add_argument("setup")
@@ -72,6 +73,10 @@ def main(argv=None) -> int:
         print("Too early to judge: progress only, not evidence, until each hypothesis reaches its trigger.")
         print(f"Wrote {OUT_MD}")
         return 0
+    if a.cmd == "pit":
+        from .pit import run as pit
+        pit()
+        return
     if a.cmd == "library":
         from .library import build
         print(build())
