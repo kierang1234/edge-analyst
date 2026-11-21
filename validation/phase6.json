@@ -1,0 +1,15 @@
+{
+ "written": "2026-11-21, before the holdout was read (Phase 6 of the v2 upgrade)",
+ "holdout": "trades of engine run 20261121-0216 with a fill on or after 2026-05-20 (config/factor_holdout.json), and QQQ bars from that date to 2026-11-20 for noise_boundary_momentum. Read once, for the release 'engine_params v2'; the use is logged in the ledger.",
+ "what_is_clean": {
+  "clean": ["the meta-model filter (fitted on development trades only, Phase 3)",
+            "the playbook: setup x regime cells chosen on development trades only (Phase 5 rule: 30+ trades, shrunk mean > 0)",
+            "noise_boundary_momentum on QQQ (rules from the paper, tested on development data only in Phase 4)"],
+  "already_seen": ["the engine's setups as they are: Phase 1's replay report covered this period",
+                   "the exit rules: Phase 2's walk-forward used this period's quarters as test quarters; the rule here is picked on development quarters only, but the period isn't new"],
+  "rule": "only a clean item can be promoted on this holdout; already-seen items are reported for completeness, labelled, and can be promoted only by the forward test (the live tracker)"
+ },
+ "pass": "config/objective.json on the holdout trades: 100+ trades, 95% day-blocked interval on expectancy above zero, 12-month drawdown (95th pct) within 10% at 0.5% risk; and the item's development result positive. An item with under 100 holdout trades can't pass here; it goes on to its forward test.",
+ "report": "per setup; per regime (validation/playbook.json rule), hour of day (ET) and ticker group (index: QQQ / US100, crude: OIL, stocks) for the engine's holdout trades; the system's R a month at 0.5% risk with a Monte Carlo drawdown range; before (Phase 1 run 20261120-2303, as published at commit 225423d) vs after, per setup.",
+ "promotion": "a passing item becomes a proposal (config/proposals/); nothing goes live without the user's approval"
+}
