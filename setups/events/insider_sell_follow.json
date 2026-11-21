@@ -1,0 +1,25 @@
+{
+  "id": "insider_sell_follow",
+  "timeframe": "1d",
+  "hypothesis": "After an officer or director files a Form 4 for an open-market sale of at least $100k in a large US stock, the stock falls over the next 20 trading days. The mirror of insider_buy_follow: same filter size, timing, stop, targets and hold, code S instead of P, short instead of long.",
+  "direction": "short",
+  "entry": {
+    "rule": "event",
+    "source": "insider",
+    "filter": {
+      "code": "S",
+      "relationship_any": ["Officer", "Director"],
+      "min_value": 100000
+    },
+    "public_date": "filing_date",
+    "lag_days": 0,
+    "timing": "signal bar = last daily bar dated on or before the public date; market fill at the next bar's open"
+  },
+  "stop": {"rule": "atr", "atr_mult": 2.0},
+  "targets": [{"r": 1, "size": 0.5}, {"r": 3, "size": 0.5}],
+  "exit": {"max_bars": 20},
+  "universe": "us_large_frozen",
+  "costs": ["shares"],
+  "version": 1,
+  "written": "2026-11-21, before any test run of an insider sell rule on any data (user's request)"
+}
