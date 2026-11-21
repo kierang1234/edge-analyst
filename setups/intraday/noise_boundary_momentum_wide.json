@@ -1,0 +1,19 @@
+{
+ "id": "noise_boundary_momentum_wide",
+ "version": 1,
+ "written": "2026-11-21, before any run on these markets (Phase 4; QQQ result known: +0.204R over 648 development trades, not proven)",
+ "rules": "identical to setups/intraday/noise_boundary_momentum.json v1 (same code: quantscreen/edge/papers.py noise_boundary); nothing changed",
+ "why": "the QQQ forward test would take ~15 months to reach 100 trades; more markets give more independent-ish trades a month. SPY is the paper's own market (Zarattini, Aziz & Barbon 2024).",
+ "markets": {
+  "SPY": "Alpaca 15m, regular session",
+  "stocks": "today's liquid Nasdaq-100 list (quantscreen/data/universe.py NASDAQ100_LIQUID, 30 names), Alpaca 15m, regular session; survivorship bias applies (today's members) and is stated with the result"
+ },
+ "hypotheses": {
+  "H1_spy": "SPY alone: positive after costs",
+  "H2_stocks_pooled": "the 30 stocks pooled: positive after costs"
+ },
+ "costs": "data/costs.csv: SPY row for SPY, STOCK row for stocks (estimates, confirmed=false)",
+ "data": "development only: sessions before 2026-05-20 (config/factor_holdout.json)",
+ "judged_by": "net R a trade, day-blocked 95% interval, without the best 5 trades, by year, objective (config/objective.json). 2 hypotheses: Bonferroni z for 2 tests also reported. If a hypothesis is positive with its interval above zero, its forward test starts 2026-11-23 (pre-registered here): judged once at 100 trades.",
+ "forward_start": "2026-11-23"
+}
