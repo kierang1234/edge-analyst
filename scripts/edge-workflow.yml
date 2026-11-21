@@ -48,6 +48,14 @@ jobs:
           cache-dependency-path: requirements*.txt
       - name: Install
         run: pip install -q -r requirements.txt -r requirements-emails.txt
+      - name: Restore the filings store (for the event forward tests; the bar store restored next overwrites its older bars.db)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/bars.db
+            data/altdata.db
+          key: stores-${{ github.run_id }}
+          restore-keys: stores-
       - name: Restore the bar store
         uses: actions/cache/restore@v4
         with:
