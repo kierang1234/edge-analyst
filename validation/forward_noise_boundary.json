@@ -1,0 +1,12 @@
+{
+ "written": "2026-11-21, before any forward data (Phase 4 of the v2 upgrade)",
+ "hypothesis": "noise_boundary_momentum makes money after costs on QQQ.",
+ "setup": "setups/intraday/noise_boundary_momentum.json version 1, unchanged; code quantscreen/edge/papers.py noise_boundary()",
+ "development_result": "648 trades 2022-06-01 to 2026-05-19, +0.204R a trade after costs, 95% interval -0.039 to 0.468 (backtests/edge/papers.json): not proven.",
+ "forward_start": "2026-11-23",
+ "counts": "closed trades whose fill is on or after forward_start, from Alpaca QQQ 15m bars as they arrive",
+ "trigger": "judge once at 100 forward trades (about 15 months at the development rate of 13 a month)",
+ "pass": "the objective in config/objective.json on the forward trades: 100+ trades, 95% interval on expectancy above zero, 12-month drawdown (95th pct) within 10% at 0.5% risk",
+ "before_the_trigger": "progress only, never quoted as a win rate or expectancy; the answer stays paper only",
+ "also": "the factor holdout (trades from 2026-05-20, config/factor_holdout.json) may be read once for this setup in Phase 6, as a second check; it can't pass alone (about 80 trades)"
+}
