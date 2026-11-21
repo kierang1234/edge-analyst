@@ -1,0 +1,15 @@
+{
+ "id": "congress_sell_follow_us_large",
+ "universe": "us_large_frozen",
+ "symbols_with_dev_bars": 318,
+ "rate": {
+  "n": 327,
+  "days": 1286.0,
+  "per_day": 0.25427682737169516,
+  "from": "2015-01-09",
+  "to": "2018-07-18"
+ },
+ "since": "2015-01-01",
+ "written": "2026-11-21 21:16",
+ "note": "trade counts only, development data, no R computed"
+}

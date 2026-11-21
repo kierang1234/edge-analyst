@@ -246,6 +246,10 @@ upcoming event risk.
   before 22 Nov; `quantscreen/data/sp500.py`, list frozen in backtests/universe/us_large_frozen.csv, never rebuilt), from 23 Nov.
   Chosen by liquidity only; T212 availability unchecked. `python -m quantscreen.bt devrate <prereg>` writes the trade-count-only rate
   (backtests/universe/dev_rate_<id>.json) used for the estimated date. Judged once at 100 trades.
+- Congress on the pooled list (21 Nov 2026): `validation/forward_congress_us_large.json`, congress_buy_follow unchanged and the new
+  short mirror `setups/events/congress_sell_follow.json` (committed before any run) on `us_large_frozen`, from 23 Nov. The congress feed
+  keeps the frozen list (`congress.default_symbols`); `update(reread=True)` re-read old filings for it (2013-14 indexes were empty on
+  21 Nov, so the rate is counted from 2015: `bt devrate ... --since 2015-01-01`). The weekly job restores data/altdata.db for these.
 - Phase 5: `python -m quantscreen.edge playbook` (rules `validation/playbook.json`): setup x regime; the card carries market_regime,
   playbook (expected R shrunk, P(T1), size_factor), drivers, best_elsewhere; position_size.units = size by edge (0 unless proven).
 - Phase 6: `python -m quantscreen.edge validate` (rules `validation/phase6.json`) used the factor holdout ONCE on 21 Nov 2026 for

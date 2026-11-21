@@ -162,7 +162,7 @@ def rate_file(hid: str) -> Path:
     return RATE_DIR / f"dev_rate_{hid}.json"
 
 
-def universe_dev_rate(h: dict, store=None) -> dict:
+def universe_dev_rate(h: dict, store=None, since: str | None = None) -> dict:
     """Development trade rate of a hypothesis on its own (pre-registered) universe, for the estimated date only.
     Counts trades; computes no R, so nothing about the result can steer the registration."""
     from .split import load_dev
@@ -182,8 +182,11 @@ def universe_dev_rate(h: dict, store=None) -> dict:
         t = event_trades(cfg, data, event_dates(cfg, AltStore()))
     else:
         t = trades_for(cfg, data)
-    rate = dev_rate(t["signal_time"] if len(t) else [], holdout_start(tf, store))
-    out = {"id": h["id"], "universe": h["universe"], "symbols_with_dev_bars": len(data), "rate": rate,
+    ts = pd.to_datetime(t["signal_time"], utc=True) if len(t) else pd.Series([], dtype="datetime64[ns, UTC]")
+    if since:  # e.g. the first year whose data covers the whole universe
+        ts = ts[ts >= pd.Timestamp(since, tz="UTC")]
+    rate = dev_rate(ts, holdout_start(tf, store))
+    out = {"id": h["id"], "universe": h["universe"], "symbols_with_dev_bars": len(data), "rate": rate, "since": since,
            "written": str(pd.Timestamp.now(tz="UTC"))[:16], "note": "trade counts only, development data, no R computed"}
     rate_file(h["id"]).write_text(json.dumps(out, indent=1))
     return out

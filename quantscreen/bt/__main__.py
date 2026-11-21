@@ -30,6 +30,7 @@ def main(argv=None) -> int:
     sub.add_parser("forward", help="Part B: progress of the pre-registered forward test (validation/forward.json)")
     dr = sub.add_parser("devrate", help="development trade rate (counts only) of a pre-registered wide forward test, for its estimated date")
     dr.add_argument("prereg")
+    dr.add_argument("--since", default=None, help="count trades from this date only (data incomplete before it)")
     sub.add_parser("pit", help="Phase 4: daily_pullback_uptrend on point-in-time Nasdaq-100 members vs today's 30 (development data)")
     sub.add_parser("library", help="build the backtest library (QQQ trades, confluences, charts, study)")
     sh = sub.add_parser("show", help="print trades bar by bar")
@@ -81,7 +82,7 @@ def main(argv=None) -> int:
         from .forward import universe_dev_rate
         for h in _j.loads(open(a.prereg).read())["hypotheses"]:
             if h.get("universe"):
-                o = universe_dev_rate(h)
+                o = universe_dev_rate(h, since=a.since)
                 r = o["rate"]
                 print(f"{h['id']}: {r['n']} trades in {r['from']} to {r['to']} on {o['symbols_with_dev_bars']} symbols "
                       f"({(r['per_day'] or 0) * 30:.1f} a 30 days)")
