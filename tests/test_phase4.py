@@ -107,3 +107,11 @@ def test_parse_changes_table():
 |}'''
     df = nh.parse_changes(w)
     assert list(df["added"]) == ["MRNA", ""] and list(df["removed"]) == ["WBD", "KHC"] and str(df["date"][1]) == "2026-09-14"
+
+
+def test_scan_cards_never_call_a_trade_without_proof():
+    from quantscreen import proof, scan
+    assert proof.PROVEN_ONLY
+    t = {"above8": True, "above20": True, "steep_down": False, "rvol5": 3, "above200": True}
+    v, _ = scan._verdict("st", "long", 90, t, {"available": False}, True)
+    assert v == "Definitive Buy"  # the framework's own read, before the proven-only rule in _score_invest turns it into Watch

@@ -93,6 +93,10 @@ def test_evidence_only_needs_a_positive_measured_group(monkeypatch):
                         "metals and energy": {"from": "a", "to": "b", "full": {"n": 12, "won_pct": 60, "avg_r": 0.5}}},
              "symbols": {"CORN": {"group": "agricultural"}, "US100": {"group": "index futures"}, "GOLD": {"group": "metals and energy"}}}
     monkeypatch.setattr(emails, "_insample", lambda rules="v3": study)
+    from quantscreen import proof
+    ok, why = emails.evidence({"symbol": "CORN", "check": _res()})  # proven only (21 Nov 2026): in-sample gains are not proof
+    assert not ok and "no proven out-of-sample" in why and "not proof" in why
+    monkeypatch.setattr(proof, "PROVEN_ONLY", False)  # the older in-sample rule, kept for when a rule set is proven
     assert emails.evidence({"symbol": "CORN", "check": _res()})[0]
     ok, why = emails.evidence({"symbol": "US100", "check": _res()})
     assert not ok and "lost money" in why

@@ -21,7 +21,7 @@ const SCAN_COPY = {
   invest: { title: "Best stocks for your hold", sub: "Ranked with your 3-phase framework. Phase 1 (ROIC, balance sheet, O'Glove earnings quality, valuation) counts for more the longer you hold. Phase 3 (RVOL 2-3x, above the 8/20 EMAs, no steep downtrend) sets the timing. Phase 2 (moat, management, growth engine) needs the AI review: tap Ask AI." },
 };
 const VERDICT_CLASS = { "Definitive Buy": "LONG", "Conditional Buy": "COND", "Sell": "SHORT", "Avoid": "AVOID", LONG: "LONG", SHORT: "SHORT",
-  WAIT: "WAIT", "NO EDGE": "AVOID" };
+  WAIT: "WAIT", "NO EDGE": "AVOID", Watch: "WAIT", WATCH: "WAIT" };
 const TERM_NAME = { st: "Short term (1-8 wk)", mt: "Medium (3-6 mo)", lt: "Long (1+ yr)" };
 
 function scanHorizon() {

@@ -373,6 +373,12 @@ MIN_EVIDENCE_N = 30
 def evidence(c: dict) -> tuple:
     """(ok, reason). ok when the card may be sent as a trade under the evidence-only rule."""
     res = c["check"]
+    from ..proof import PROVEN_ONLY, RULE
+    if PROVEN_ONLY:  # user's call, 21 Nov 2026: in-sample results are not proof; nothing is sent as a trade until a rule set is proven
+        m = measured(c["symbol"], res) if full(res) else None
+        st = ((m or {}).get("stats") or {})
+        past = f" (in-sample: {st['n']} trades, {st['avg_r']:+.2f}R, not proof)" if st.get("n") else ""
+        return False, f"{res.get('rules', 'v3')} has no proven out-of-sample positive R{past}. {RULE}"
     if not full(res):
         return False, "5 of 6 / POTENTIAL setups have no measured results"
     m = measured(c["symbol"], res)
@@ -1075,7 +1081,12 @@ def build_setups(cards: list, failed: list, session: str, fetch=None, live=None,
     if not picks:  # the per-rule-set counts are all zero: say plainly that there is no trade
         note = (f"No trade this time. Below are the {len(watch)} closest (held-back setups first, then most of the 6 steps): WATCH ONLY, not trades."
                 if watch else "No trade this time.")
-    if EVIDENCE_ONLY:
+    from ..proof import PROVEN_ONLY, RULE
+    if PROVEN_ONLY:
+        note = (f"Proven only: {RULE}. No email rule set has that yet, so every setup below is WATCH ONLY. " + note)
+        if held:
+            note += f" Passed the checks but held back ({len(held)}): {_names(held)}."
+    elif EVIDENCE_ONLY:
         note = ("Evidence only: a setup is sent as a trade only when its rules made money on average after costs in past data on that kind "
                 f"of market ({MIN_EVIDENCE_N}+ trades). That allows: {'; '.join(evidence_groups()) or 'nothing'}. These are in-sample results "
                 "within their error margins, not proof. " + note)

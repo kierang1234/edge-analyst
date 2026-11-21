@@ -357,7 +357,10 @@ def trade_card(p: dict, horizon: str) -> dict:
     stale = bool((p.get("data") or {}).get("stale")) and cfg["intraday"]
     if stale:
         cons.insert(0, f"{p['data']['badge']}: no intraday call on stale data")
-    ready = st in ("now", "pending") and wk > -2 and has_edge and not stale
+    from .proof import PROVEN_ONLY, held_reason
+    if PROVEN_ONLY and has_edge and st in ("now", "pending"):  # the scan's own study is not the proven standard: no trade call
+        cons.insert(0, held_reason("This scan plan"))
+    ready = st in ("now", "pending") and wk > -2 and has_edge and not stale and not PROVEN_ONLY
     direction = ("LONG" if sgn > 0 else "SHORT") if ready else "WAIT" if has_edge else "NO EDGE"
     verdict = {"LONG": "LONG", "SHORT": "SHORT", "WAIT": f"WAIT · {side}", "NO EDGE": f"NO EDGE · {side}"}[direction]
     if ready and st == "pending":
@@ -615,6 +618,10 @@ def _score_invest(h: str, base: dict, t: dict) -> dict:
     if w >= .25 and fund.get("fail"):
         score = min(score, 39)
     verdict, condition = _verdict(h, side, score, t, fund, ready)
+    from .proof import PROVEN_ONLY, held_reason
+    if PROVEN_ONLY and verdict in ("Definitive Buy", "Conditional Buy", "Sell"):  # an untested score: describe, don't call
+        condition = (f"Framework read: {verdict}" + (f" ({condition})" if condition else "") + ". " + held_reason("This framework"))
+        verdict = "Watch"
     if verdict == "Avoid":
         score = min(score, 45)
     return {"horizon": h, "hold": cfg["hold"], "side": side, "plan": plan, "score": score, "grade": grade(score),
@@ -634,7 +641,7 @@ def invest_card(ticker: str, horizon: str) -> dict:
     return {
         "symbol": ticker, "name": ticker, "price": round(t["price"], 2), "change_pct": round(t["change_pct"], 2),
         "rvol": round(t["rvol"], 2),
-        "direction": {"Definitive Buy": "BUY", "Conditional Buy": "BUY?", "Sell": "SELL", "Avoid": "AVOID"}[main["verdict"]],
+        "direction": {"Definitive Buy": "BUY", "Conditional Buy": "BUY?", "Sell": "SELL", "Avoid": "AVOID", "Watch": "WATCH"}[main["verdict"]],
         **main,
         "terms": {h: {"verdict": v["verdict"], "score": v["score"], "p_profit": v["odds"].get("p_profit")} for h, v in terms.items()},
         "fundamentals": {k: fund.get(k) for k in ("available", "oglove", "roic", "fcf_to_ni_3y", "peg", "note")},
