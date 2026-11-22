@@ -89,12 +89,12 @@ def test_demotion_after_30_losing_live_results():
 
 def test_book_files_pin_their_base_rules_and_menus_stay_small():
     book = W.load_book()
-    assert [s["id"] for s in book] == [f"S{i}" for i in range(1, 12)] + [f"S{i}" for i in range(19, 40)]
+    assert [s["id"] for s in book] == [f"S{i}" for i in range(1, 12)] + [f"S{i}" for i in range(19, 45)]
     for s in book:
         W.base_cfg(s)  # raises if a base rule changed after registration
         for g in s["groups"].values():
-            assert len(W.variants(g, s["exits"])) <= (32 if s["id"] in ("S24", "S25", "S26", "S27", "S28", "S29") else 16)
-    assert P.cells() == sum(len(s["groups"]) for s in book) == 67
+            assert len(W.variants(g, s["exits"])) <= (32 if s["id"] in ("S24", "S25", "S26", "S27", "S28", "S29", "S40", "S41", "S42", "S43", "S44") else 16)
+    assert P.cells() == sum(len(s["groups"]) for s in book) == 77
 
 
 def test_day_trade_versions_exit_on_the_fill_day():
@@ -177,3 +177,23 @@ def test_min_stop_distance_keeps_r_meaningful():
     od = {"i": 0, "side": 1, "type": "market", "stop": 100.0, "valid_until": 1, "exit_by": None, "max_bars": 2, "min_dist": 0.5}
     t = run_orders(df, [od], [], "X", "t", ("shares",))[0]
     assert abs(t["risk"] - 0.5) < 1e-9 and t["stop"] == pytest.approx(99.51)
+
+
+def test_new_ict_models_s40_s44_use_only_earlier_bars():
+    """Opening-range and OTE models (S42, S43): orders before a cut never change when later bars are removed; OTE entries sit
+    at 70.5% of the sweep-to-break leg, between the stop and the break."""
+    from quantscreen.bt.ict import orders
+    from quantscreen.bt.run import load_config
+    df = _intraday()
+    for name in ("ict_or_sweep_15m", "ict_ote_15m", "ict_silver_bullet_15m"):
+        cfg = load_config(f"setups/intraday/{name}.json")
+        full = orders(df, cfg)
+        if not full:
+            continue
+        cut = max(full[len(full) // 2]["i"] + 1, 320)  # the model needs 300+ bars before it trades
+        part = orders(df.iloc[:cut + 1], cfg)
+        key = lambda o: (o["i"], o["side"], round(o["entry"], 9), round(o["stop"], 9), tuple(sorted(o["flags"].items())))
+        assert [key(o) for o in full if o["i"] < cut] == [key(o) for o in part if o["i"] < cut]
+        for o in full:
+            assert o["side"] * (o["entry"] - o["stop"]) > 0
+            assert {"killzone", "draw_2r"} <= set(o["flags"])

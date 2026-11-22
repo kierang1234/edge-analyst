@@ -1,0 +1,57 @@
+{
+ "id": "S42",
+ "version": 1,
+ "name": "ICT opening-range sweep (15m)",
+ "written": "2026-11-22, before any run (user's request: new ICT day-trade models built from confluences, tested like the rest)",
+ "how_it_works": "Only the 09:30-10:00 range counts as liquidity: from 10:00 to 12:00 a run through its low (or high) that closes back inside, a break of structure, a limit at the FVG's 50%; stop beyond the sweep; half at 1R, half at 2R; closed by the New York close. Confluences on the menu: volume, order_flow, discount, htf_bias, draw_2r (draw_2r = the previous session's opposite extreme is 2R+ away; killzone = break by 11:00).",
+ "base": {
+  "file": "setups/intraday/ict_or_sweep_15m.json",
+  "config_hash": "c129d417814f",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)",
+   "filters": [
+    "volume",
+    "order_flow",
+    "discount",
+    "htf_bias",
+    "draw_2r"
+   ]
+  },
+  "nasdaq_stocks": {
+   "markets": "nasdaq100_current",
+   "provider": "alpaca",
+   "cost": "shares",
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "filters": [
+    "volume",
+    "order_flow",
+    "discount",
+    "htf_bias",
+    "draw_2r"
+   ]
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_rule": "every on/off combination of the group's filters (ICT: 5 confluences = 32 variants; others: 3 filters = 8), fixed before any run",
+ "status": "registered",
+ "min_stop": "0.25 ATR minimum stop distance from the start (the S24+ rule)"
+}

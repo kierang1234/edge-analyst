@@ -1,0 +1,46 @@
+{
+ "id": "ict_ob_killzone_15m",
+ "timeframe": "15m",
+ "hypothesis": "Order block in the New York open killzone: sweep, break of structure and a retest of the last opposite candle before the break, all between 09:30 and 11:00.",
+ "direction": "both",
+ "entry": {
+  "rule": "ict",
+  "zone": "ob",
+  "swing_n": 2,
+  "bos_within": 8,
+  "valid_bars": 8,
+  "window": [
+   "09:30",
+   "11:00"
+  ],
+  "stop_atr_buffer": 0.1,
+  "levels": [
+   "swing",
+   "pdl"
+  ]
+ },
+ "stop": {
+  "rule": "sweep_extreme",
+  "atr_buffer": 0.1
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: new ICT day-trade models built from confluences, tested like the rest)"
+}

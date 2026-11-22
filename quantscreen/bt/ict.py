@@ -13,7 +13,12 @@ Long (shorts are the mirror image: prices negated, same code):
 Confluence flags (the walk-forward menu): stoch_rsi (Stochastic RSI K under 20 between sweep and break), volume (sweep or break
 bar at 1.5x the usual volume for that time of day), order_flow (estimated delta from sweep to break above 0), discount (entry at or
 below the 50% equilibrium of the sweep-to-break range), htf_bias (the 4H trend agrees: EMA 21 > EMA 50 of 4H closes, built here
-as the base timeframe's EMA of 21x / 50x the 4H bar length, using completed bars only)."""
+as the base timeframe's EMA of 21x / 50x the 4H bar length, using completed bars only).
+
+Options added for S40-S44 (22 Nov 2026; defaults keep S24-S29 unchanged): `levels` (which liquidity counts: "swing", "pdl" = the
+previous session's low, "or" = the opening range's low, known only once the range has closed, `or_minutes` after 09:30); zone
+`ote` (a limit at the 70.5% retracement of the sweep-to-break leg); two more flags: killzone (break bar starts by 11:00 New York)
+and draw_2r (the previous session's high, the opposite liquidity, is at least 2R above the entry)."""
 from __future__ import annotations
 
 import numpy as np
@@ -44,17 +49,26 @@ def _long_orders(o, h, l, c, v, rv, d, a, k, cfg, ema_f, ema_s) -> list:
     n, K = e.get("swing_n", 2), e.get("bos_within", 8)
     zone, valid = e["zone"], e.get("valid_bars", 8)
     w0, w1 = _hm(e.get("window", ["09:30", "15:00"])[0]), _hm(e.get("window", ["09:30", "15:00"])[1])
+    levels = e.get("levels", ["swing", "pdl"])
     sl, sh = _pivots(l, n, True), _pivots(h, n, False)
     m = len(c)
-    # previous session's low, per bar
-    pdl = np.full(m, np.nan)
+    # previous session's low and high, per bar
+    pdl, pdh = np.full(m, np.nan), np.full(m, np.nan)
     for s, t in zip(d["starts"][1:], d["ends"][1:]):
         prev_s = d["first"][s - 1]
         pdl[s:t + 1] = l[prev_s:s].min()
+        pdh[s:t + 1] = h[prev_s:s].max()
+    orl = np.full(m, np.nan)  # opening-range low: usable from the first bar after the range closes
+    if "or" in levels:
+        or_end = _hm("09:30") + e.get("or_minutes", 30)
+        for s, t in zip(d["starts"], d["ends"]):
+            rng = [j for j in range(s, t + 1) if d["mins"][j] < or_end]
+            if rng and rng[-1] < t:
+                orl[rng[-1] + 1:t + 1] = l[rng[0]:rng[-1] + 1].min()
     delta = np.where(h > l, v * (2 * c - h - l) / np.where(h > l, h - l, 1), 0.0)
     out, i = [], 1
     while i < m - 1:
-        lev = [x for x in (sl[i - 1], pdl[i]) if not np.isnan(x)]
+        lev = [x for name, x in (("swing", sl[i - 1]), ("pdl", pdl[i]), ("or", orl[i])) if name in levels and not np.isnan(x)]
         swept = [x for x in lev if l[i] < x < c[i]]
         if not swept or d["mins"][i] < w0 - 30 or d["mins"][i] > w1 or np.isnan(sh[i]) or np.isnan(a[i]):
             i += 1
@@ -81,6 +95,8 @@ def _long_orders(o, h, l, c, v, rv, d, a, k, cfg, ema_f, ema_s) -> list:
                 if h[j] < top and (c[j + 1:b + 1] > top).any():
                     entry = top
                     break
+        elif zone == "ote":
+            entry = h[s:b + 1].max() - 0.705 * (h[s:b + 1].max() - low_s)
         elif zone == "ob":
             for j in range(b - 1, s - 1, -1):
                 if c[j] < o[j]:
@@ -95,7 +111,9 @@ def _long_orders(o, h, l, c, v, rv, d, a, k, cfg, ema_f, ema_s) -> list:
                  "volume": bool(np.nan_to_num(np.nanmax(rv[[s, b]]), nan=0) >= 1.5),
                  "order_flow": bool(delta[s:b + 1].sum() > 0),
                  "discount": bool(entry <= (low_s + rng_hi) / 2),
-                 "htf_bias": bool(ema_f[b] > ema_s[b])}
+                 "htf_bias": bool(ema_f[b] > ema_s[b]),
+                 "killzone": bool(d["mins"][b] <= _hm("11:00")),
+                 "draw_2r": bool(not np.isnan(pdh[b]) and pdh[b] >= entry + 2 * (entry - stop))}
         last_entry_bar = min(b + valid, last)
         while last_entry_bar > b and d["mins"][last_entry_bar] > w1:
             last_entry_bar -= 1
