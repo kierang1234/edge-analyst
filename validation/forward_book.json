@@ -1,0 +1,136 @@
+{
+ "id": "forward_book_v1",
+ "written": "2026-11-22, before any forward data (user's request: forward-test only the strategies with a positive record)",
+ "forward_start": "2026-11-23",
+ "counts": "closed trades whose signal bar opens on or after forward_start, simulated with the book's engine on bars as they arrive (completed bars, next-bar fills, stop first, costs). Earlier bars are indicator warm-up only.",
+ "cells": [
+  {
+   "strategy": "S43",
+   "group": "cfd_proxies",
+   "variant": "stoch_rsi+volume+order_flow+htf_bias",
+   "spec_file": "setups/book/S43_v1.json",
+   "record_before": {
+    "trades": 215,
+    "from": "2017-01-05",
+    "to": "2026-09-17",
+    "net_r": 0.1666,
+    "trades_per_month": 1.77
+   },
+   "forward_bars": "Yahoo 15m bars of the same 8 ETFs, kept by the nightly refresh from 2026-11-23 (the GitHub job has no Alpaca keys); a labelled change of feed, not of the rule"
+  },
+  {
+   "strategy": "S25",
+   "group": "cfd_proxies",
+   "variant": "stoch_rsi+volume+order_flow+discount+htf_bias",
+   "spec_file": "setups/book/S25_v1.json",
+   "record_before": {
+    "trades": 66,
+    "from": "2017-07-11",
+    "to": "2026-07-23",
+    "net_r": 0.1101,
+    "trades_per_month": 0.54
+   },
+   "forward_bars": "Yahoo 15m bars of the same 8 ETFs, kept by the nightly refresh from 2026-11-23 (the GitHub job has no Alpaca keys); a labelled change of feed, not of the rule"
+  },
+  {
+   "strategy": "S26",
+   "group": "cfd_proxies",
+   "variant": "stoch_rsi+volume+order_flow+discount",
+   "spec_file": "setups/book/S26_v1.json",
+   "record_before": {
+    "trades": 133,
+    "from": "2017-04-10",
+    "to": "2026-11-06",
+    "net_r": 0.0501,
+    "trades_per_month": 1.09
+   },
+   "forward_bars": "Yahoo 15m bars of the same 8 ETFs, kept by the nightly refresh from 2026-11-23 (the GitHub job has no Alpaca keys); a labelled change of feed, not of the rule"
+  },
+  {
+   "strategy": "S4",
+   "group": "stocks_filings",
+   "variant": "base|wide",
+   "spec_file": "setups/book/S4_v1.json",
+   "record_before": {
+    "trades": 2057,
+    "from": "2014-01-06",
+    "to": "2026-10-30",
+    "net_r": 0.0804,
+    "trades_per_month": 10.15
+   }
+  },
+  {
+   "strategy": "S2",
+   "group": "stocks",
+   "variant": "rel_strength+insider_net_buy",
+   "spec_file": "setups/book/S2_v2.json",
+   "record_before": {
+    "trades": 493,
+    "from": "2017-01-06",
+    "to": "2026-11-04",
+    "net_r": 0.0801,
+    "trades_per_month": 2.43
+   }
+  },
+  {
+   "strategy": "S3",
+   "group": "stocks_filings",
+   "variant": "market_trend|wide",
+   "spec_file": "setups/book/S3_v1.json",
+   "record_before": {
+    "trades": 1102,
+    "from": "2014-01-07",
+    "to": "2026-11-16",
+    "net_r": 0.0555,
+    "trades_per_month": 5.44
+   }
+  },
+  {
+   "strategy": "S1",
+   "group": "stocks",
+   "variant": "base|wide",
+   "spec_file": "setups/book/S1_v2.json",
+   "record_before": {
+    "trades": 117517,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "net_r": 0.0278,
+    "trades_per_month": 579.92
+   }
+  },
+  {
+   "strategy": "ETF-TREND",
+   "group": "etfs+etfs_wide",
+   "variant": "base",
+   "spec_file": [
+    "setups/search/X203_v1.json",
+    "setups/search/X401_v1.json"
+   ],
+   "record_before": {
+    "locked_years": {
+     "trades": 410,
+     "net_r": 0.9201,
+     "gross_r": 0.9766,
+     "won_pct": 42.9,
+     "ci95": [
+      0.3179,
+      1.4955
+     ],
+     "open_at_end_marked": 0,
+     "pass": true,
+     "by_year": {
+      "2024": 0.548,
+      "2025": 1.919,
+      "2026": -0.4
+     }
+    },
+    "trades_per_month": 10.93
+   }
+  }
+ ],
+ "fixed": "each strategy's rule (pinned by its file's config hash) AND today's variant are frozen: no re-picking. A refinement is a new hypothesis: it is built and judged on development data in the strategy search first and, if it beats the original there, added here as a new cell with its own start date.",
+ "trigger": "judge each cell once at 100 forward trades (config/objective.json min_oos_trades)",
+ "pass": "config/objective.json on the forward trades: 100+ trades, day-blocked 95% interval of net R above 0, 12-month drawdown (95th pct) within 10% at 0.5% risk",
+ "before_the_trigger": "progress only (trades so far, estimated judging date): never quoted as a win rate or expectancy; labels stay TRIAL",
+ "costs": "as in each cell's record: ICT cells T212 CFD spreads (us100_cfd_est), stock cells shares (0.31% round trip), ETF trend shares"
+}

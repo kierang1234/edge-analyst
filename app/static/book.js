@@ -94,6 +94,29 @@ function etfTrendCard(d, compact) {
     <p class="small muted">${esc(d.instrument)}. ${esc(d.note)}</p></div>`;
 }
 
+function forwardCard(f) {
+  if (!f || !f.cells) return "";
+  const rows = f.cells.map((c) => c.error ? `<tr><td>${esc(c.strategy)}</td><td colspan="4" class="small age-bad">${esc(c.error)}</td></tr>` :
+    `<tr><td><b>${esc(c.strategy)}</b> <span class="muted small">${esc(c.group)}</span></td><td class="small">${esc(c.variant)}</td>
+      <td class="mono">${c.trades} / ${c.trigger}</td><td class="small">${esc(c.estimated_judging_date || "–")}</td>
+      <td class="small">${c.verdict ? (c.verdict.pass ? "<b>PASS</b>" : "<b>FAIL</b>") + ` (${c.verdict.trades} trades, ${rTxt(c.verdict.net_r, 2)} a trade)` : "in progress"}</td></tr>`).join("");
+  return `<div class="card" id="forwardCard"><div class="card-h"><h2>Forward test: the strategies with a positive record</h2>
+      <span class="small muted">from ${esc(f.forward_start)} · updated ${esc(f.built || "–")} UTC</span></div>
+    <p class="small">Each strategy is frozen as it is today (rule and settings) and scored on new bars only. It is judged once, at ${f.trigger} trades;
+      until then this shows progress, not a win rate (too few trades mean nothing). Improvements are tested on old data first and join as new rows.</p>
+    <div class="table-wrap"><table class="small"><thead><tr><th>Strategy</th><th>Frozen settings</th><th>Trades</th><th>Judged about</th><th>Result</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></div>`;
+}
+
+async function loadForward(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/book/forward");
+    el.innerHTML = r.ok ? forwardCard(await r.json()) : "";
+  } catch (e) { el.innerHTML = ""; }
+}
+
 async function loadEtfTrend(where, compact) {
   const el = $(where);
   if (!el) return;
@@ -113,8 +136,9 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="etfTrendBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="etfTrendBook"></div><div id="forwardBook"></div>`);
     loadEtfTrend("#etfTrendBook", false);
+    loadForward("#forwardBook");
   } catch (e) { $("#bookBody").innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
   $("#bookView").scrollIntoView({ behavior: "smooth", block: "start" });
 }

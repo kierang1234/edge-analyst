@@ -222,6 +222,10 @@ upcoming event risk.
 - On the site and in emails (22 Nov 2026, user's call): `book/etf_trend.py` builds every ETF's state at the last completed month-end
   (BUY / SELL / HOLD / OUT, stop 5 ATR) into `signals.json` (`etf_trend`, nightly `book signals --save`; `book refresh` updates the
   180 ETFs). `/api/book/etf_trend`; card on the Strategies page and the Scan page; emails' strategy-book section. Label TRIAL.
+- Forward test of the positive strategies (22 Nov 2026, user's request): `validation/forward_book.json` (S43, S25, S26 on the CFD
+  proxies via Yahoo 15m; S4, S2, S3, S1 on stocks; the ETF trend), each frozen at today's variant, from 2026-11-23, judged once at
+  100 trades. `book/forward.py`, run weekly inside `book signals --save` (key `forward` in signals.json), `/api/book/forward`, card
+  on the Strategies page. Progress only before the trigger. Refinements: strategy search on development data first, then a new cell.
 - Monthly ETF email (`notify/etf_monthly.py`, user's request): the hourly `notify due` job sends it once per new month-end (month-ends
   under 10 days old only; sent keys in table sent_monthly, else data/etf_email_state.json). Manual: `python -m quantscreen.notify
   etf-trend --preview FILE` or `--force`. Normally lands the first weekday morning after the month-end (signals are built 23:15 UTC).

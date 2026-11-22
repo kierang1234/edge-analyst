@@ -157,3 +157,17 @@ def test_bos_liquidity_uses_earlier_bars_and_targets_liquidity():
         assert od["side"] * (od["target_px"] - c[od["i"]]) >= od["side"] * (c[od["i"]] - od["stop"]) - 1e-9
     for t in run_orders(df, full, [], "X", "t", ("shares",)):
         assert t["exit_reason"] in ("stop", "tp1", "session_close")
+
+
+def test_forward_book_cells_are_pinned_and_frozen():
+    import json as _j
+    from quantscreen.book.forward import PREREG, _specs
+    from quantscreen.book.walkforward import base_cfg, variants
+    pre = _j.loads(PREREG.read_text())
+    assert pre["forward_start"] == "2026-11-23"
+    for c in pre["cells"]:
+        sp = _specs(c)
+        assert sp, c["strategy"]
+        for spec, gid in sp:
+            base_cfg(spec)  # the rule is unchanged since registration
+            assert c["variant"] in [v["id"] for v in variants(spec["groups"][gid], spec["exits"])]

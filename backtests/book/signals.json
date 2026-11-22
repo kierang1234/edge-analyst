@@ -1,5 +1,5 @@
 {
- "built": "2026-11-22 20:37",
+ "built": "2026-11-22 21:45",
  "cards": [
   {
    "setup_id": "S55",
@@ -5523,5 +5523,85 @@
    }
   },
   "note": "Signals are for the last completed month-end; 'would qualify today' is a preview only. Backtest fills were at the next open after the month-end: buying later fills at a different price. Today's ETFs only (survivorship)."
+ },
+ "forward": {
+  "id": "forward_book_v1",
+  "forward_start": "2026-11-23",
+  "built": "2026-11-22 21:45",
+  "trigger": 100,
+  "cells": [
+   {
+    "strategy": "S43",
+    "group": "cfd_proxies",
+    "variant": "stoch_rsi+volume+order_flow+htf_bias",
+    "trades": 0,
+    "trigger": 100,
+    "last_signal": null,
+    "estimated_judging_date": "2031-08-06"
+   },
+   {
+    "strategy": "S25",
+    "group": "cfd_proxies",
+    "variant": "stoch_rsi+volume+order_flow+discount+htf_bias",
+    "trades": 0,
+    "trigger": 100,
+    "last_signal": null,
+    "estimated_judging_date": "2042-04-22"
+   },
+   {
+    "strategy": "S26",
+    "group": "cfd_proxies",
+    "variant": "stoch_rsi+volume+order_flow+discount",
+    "trades": 0,
+    "trigger": 100,
+    "last_signal": null,
+    "estimated_judging_date": "2034-07-12"
+   },
+   {
+    "strategy": "S4",
+    "group": "stocks_filings",
+    "variant": "base|wide",
+    "trades": 0,
+    "trigger": 100,
+    "last_signal": null,
+    "estimated_judging_date": "2027-09-18"
+   },
+   {
+    "strategy": "S2",
+    "group": "stocks",
+    "variant": "rel_strength+insider_net_buy",
+    "trades": 0,
+    "trigger": 100,
+    "last_signal": null,
+    "estimated_judging_date": "2030-04-27"
+   },
+   {
+    "strategy": "S3",
+    "group": "stocks_filings",
+    "variant": "market_trend|wide",
+    "trades": 0,
+    "trigger": 100,
+    "last_signal": null,
+    "estimated_judging_date": "2028-06-03"
+   },
+   {
+    "strategy": "S1",
+    "group": "stocks",
+    "variant": "base|wide",
+    "trades": 0,
+    "trigger": 100,
+    "last_signal": null,
+    "estimated_judging_date": "2026-11-28"
+   },
+   {
+    "strategy": "ETF-TREND",
+    "group": "etfs+etfs_wide",
+    "variant": "base",
+    "trades": 0,
+    "trigger": 100,
+    "last_signal": null,
+    "estimated_judging_date": "2027-08-28"
+   }
+  ]
  }
 }

@@ -179,6 +179,8 @@ def simulate(job: tuple) -> list:
     tf = spec["base"]["timeframe"]
     intraday = tf != "1d"
     df = load_bars(symbol, tf, gid, provider=g.get("provider", "yahoo"))
+    if spec.get("bars_from"):  # forward test: only the warm-up bars before the start, not the whole history
+        df = df[df.index >= pd.Timestamp(spec["bars_from"], tz="UTC")]
     if len(df) < 260:
         return []
     df.attrs.update(symbol=symbol, group=gid)  # rules that compare with a linked market (SMT) know which one this is
@@ -215,6 +217,8 @@ def simulate(job: tuple) -> list:
     cost = g["cost"]
     rows = []
     for v in variants(g, spec["exits"]):
+        if spec.get("only_variant") and v["id"] != spec["only_variant"]:
+            continue  # forward test: the frozen variant only
         keep = np.ones(len(orders), bool)
         for f in v["filters"]:
             keep &= mk[f]

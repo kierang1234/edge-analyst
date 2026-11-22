@@ -834,6 +834,16 @@ def strategy_book_etf_trend():
     return jsonable({**et, "built": d.get("built"), "stale": d.get("stale")})
 
 
+@app.get("/api/book/forward")
+def strategy_book_forward():
+    """Forward test of the strategies with a positive record (validation/forward_book.json): progress, judged once at 100 trades."""
+    from quantscreen.book.live import cached_signals
+    f = cached_signals().get("forward")
+    if not f or f.get("error"):
+        raise HTTPException(404, (f or {}).get("error") or "No forward test results yet: the nightly job writes them weekly.")
+    return jsonable(f)
+
+
 @app.get("/api/book/export/{sid}/{group}")
 def strategy_book_export(sid: str, group: str):
     """One strategy's out-of-sample record trades as CSV, to step through in FX Replay or TradingView."""
