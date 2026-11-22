@@ -126,6 +126,31 @@
     },
     "trades_per_month": 10.93
    }
+  },
+  {
+   "strategy": "X702",
+   "group": "cfd_proxies",
+   "variant": "volume+htf_bias+killzone",
+   "spec_file": "setups/search/X702_v1.json",
+   "added": "2026-11-22, before any forward data (amendment 1: a refinement that beat S43 on the same development data; its one look at the locked years was inconclusive: 18 trades, +0.13R, interval includes 0)",
+   "forward_bars": "Yahoo 15m bars of the same 8 ETFs, as for S43",
+   "record_before": {
+    "trades": 132,
+    "from": "2016-10-12",
+    "to": "2023-12-22",
+    "net_r": 0.3369,
+    "trades_per_month": 1.53,
+    "locked_years": {
+     "trades": 18,
+     "net_r": 0.1303,
+     "won_pct": 38.9,
+     "ci95": [
+      -0.2935,
+      0.5614
+     ],
+     "pass": false
+    }
+   }
   }
  ],
  "fixed": "each strategy's rule (pinned by its file's config hash) AND today's variant are frozen: no re-picking. A refinement is a new hypothesis: it is built and judged on development data in the strategy search first and, if it beats the original there, added here as a new cell with its own start date.",

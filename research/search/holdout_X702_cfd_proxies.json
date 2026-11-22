@@ -1,0 +1,24 @@
+{
+ "id": "X702",
+ "group": "cfd_proxies",
+ "variant": "volume+htf_bias+killzone",
+ "locked_years": [
+  "2024-01-01",
+  "2026-11-21"
+ ],
+ "trades": 18,
+ "net_r": 0.1303,
+ "gross_r": 0.2533,
+ "won_pct": 38.9,
+ "ci95": [
+  -0.2935,
+  0.5614
+ ],
+ "random_pctl_info": 88.0,
+ "pass": false,
+ "by_year": {
+  "2024": 0.027,
+  "2025": -0.105,
+  "2026": 0.358
+ }
+}

@@ -18,5 +18,12 @@
   "variant": "base",
   "at": "2026-11-22 20:28",
   "exception": true
+ },
+ {
+  "id": "X702",
+  "group": "cfd_proxies",
+  "variant": "volume+htf_bias+killzone",
+  "at": "2026-11-22 22:04",
+  "exception": false
  }
 ]
