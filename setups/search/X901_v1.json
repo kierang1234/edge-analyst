@@ -1,0 +1,36 @@
+{
+ "id": "X901",
+ "version": 1,
+ "name": "Deep entry (79%), US100 + US500, stop 0.1 ATR beyond the sweep",
+ "written": "2026-11-22, before any run (strategy search round 9: the 79% deep entry on the cheapest markets, US100 and US500, with wider stop buffers so the spread is a smaller share of each trade; user's go-ahead)",
+ "round": 9,
+ "how_it_works": "Deep entry (79%), US100 + US500, stop 0.1 ATR beyond the sweep: sweep, break of structure, a limit at the 79% retracement of the sweep-to-break leg; half at 1R, half at 2R; out by the New York close.",
+ "base": {
+  "file": "setups/search/search_x702.json",
+  "config_hash": "4a27f7e3cb04",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "us100_us500": {
+   "markets": [
+    "QQQ",
+    "SPY"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US Tech 100 and US 500 CFDs (QQQ and SPY proxies): the cheapest CFDs to trade",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "order_flow",
+    "htf_bias",
+    "killzone"
+   ]
+  }
+ },
+ "exits": {
+  "base": null
+ }
+}
