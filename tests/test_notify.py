@@ -379,9 +379,15 @@ def test_potential_without_a_same_day_target_gets_full_levels():
 
 def test_success_badge_cites_sample_size_or_untested(monkeypatch):
     monkeypatch.setattr(emails, "measured", lambda s, r: {"stats": {"n": 114, "won_pct": 34.2}})
-    assert emails.success_badge({"symbol": "GOLD", "check": {}}) == "Past success rate: 34% of 114 trades (past data, in-sample)"
+    import quantscreen.book.live as bl
+    monkeypatch.setattr(bl, "email_label", lambda rules, sym: {"id": "S11", "name": "Email check v3", "trades": 0})
+    assert emails.success_badge({"symbol": "GOLD", "check": {}}) == "Strategy S11 Email check v3. Past success rate: 34% of 114 trades (past data, in-sample)"
     monkeypatch.setattr(emails, "measured", lambda s, r: None)
-    assert emails.success_badge({"symbol": "EURUSD", "check": {}}) == "Past success rate: untested"
+    assert emails.success_badge({"symbol": "EURUSD", "check": {}}) == "Strategy S11 Email check v3. Past success rate: untested"
+    # with an out-of-sample book record, that comes first (strategy number and historical win rate)
+    monkeypatch.setattr(bl, "email_label", lambda rules, sym: {"id": "S11", "name": "Email check v3", "trades": 150, "won_pct": 51.0,
+                                                               "from": "2025-01-02", "to": "2026-11-20", "net_r": 0.04})
+    assert emails.success_badge({"symbol": "GOLD", "check": {}}).startswith("Strategy S11 Email check v3: won 51% of 150 past out-of-sample trades")
 
 
 def test_chart_draws_with_overlays():

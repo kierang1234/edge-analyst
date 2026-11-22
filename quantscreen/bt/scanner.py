@@ -39,8 +39,9 @@ def labels() -> dict:
     meta = ho.pop("_meta", {})
     # the date the holdout was last used, from its ledger (a file's modified time changes on every fresh checkout)
     ledger = VAL.parent / "holdout.json"
+    # Prompt 5's own uses only: later logged reads (forced repeats, the 22 Nov 2026 cross-market study's event setups) aren't that validation
     used = [u.get("at", "") for tf in (json.loads(ledger.read_text()).values() if ledger.exists() else [])
-            if isinstance(tf, dict) for u in tf.get("used", [])]
+            if isinstance(tf, dict) for u in tf.get("used", []) if not u.get("forced_repeat") and u.get("setup") in ho]
     validated_at = max(used)[:10] if used else None
     return {"groups": ho, "dev": dev, "meta": meta, "validated_at": validated_at}
 

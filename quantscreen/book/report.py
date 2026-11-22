@@ -20,7 +20,7 @@ def save(res: dict, merge: bool = False) -> dict:
               "base_file": s["base"]["file"], "file": s["_file"],
               "groups": {g: {"markets": v["markets"] if isinstance(v["markets"], list) else v["markets"], "filters": v["filters"],
                              "t212": v.get("t212")} for g, v in s["groups"].items()}} for s in load_book()]
-    out = {"built": str(pd.Timestamp.now(tz="UTC"))[:16], "data_end": res["end"][:10], "proof_rule": "walk-forward (user's call, 22 Nov 2026): "
+    out = {"built": str(pd.Timestamp.now(tz="UTC"))[:16], "data_end": str((pd.Timestamp(res["end"]) - pd.Timedelta(days=1)).date()), "proof_rule": "walk-forward (user's call, 22 Nov 2026): "
            "100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries",
            "strategies": specs, "cells": sorted(cells, key=lambda c: (int(c["strategy"][1:]), c["group"]))}
     BOOK.write_text(json.dumps(out, indent=1, default=str))
