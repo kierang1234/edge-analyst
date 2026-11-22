@@ -23,7 +23,7 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X105 | VWAP trend at 10:45, wide stop | cfd_proxies | 0 | | | | | | | no |
 | X105 | VWAP trend at 10:45, wide stop | cfd_new | 0 | | | | | | | no |
 | X105 | VWAP trend at 10:45, wide stop | nasdaq_stocks | 0 | | | | | | | no |
-| X106 | Time-series momentum: above the 200-day average (Invest) | etfs | 1630 | 25.2 | +0.115 | +0.069 | -0.005 to +0.150 | -0.030 to +0.197 | 0.0 | no |
-| X106 | Time-series momentum: above the 200-day average (Invest) | stocks | 18635 | 25.5 | +0.243 | +0.213 | +0.168 to +0.262 | +0.137 to +0.289 | 0.0 | no |
+| X106 | Time-series momentum: above the 200-day average (Invest) | etfs | 1630 | 25.2 | +0.115 | +0.069 | -0.005 to +0.150 | -0.030 to +0.197 | 96.0 | no |
+| X106 | Time-series momentum: above the 200-day average (Invest) | stocks | 18635 | 25.5 | +0.243 | +0.213 | +0.168 to +0.262 | +0.137 to +0.289 | 100.0 | YES |
 | X107 | 52-week-high breakout (Invest) | etfs | 143 | 27.3 | -0.207 | -0.270 | -0.465 to -0.053 | -0.549 to +0.049 | 0.0 | no |
 | X107 | 52-week-high breakout (Invest) | stocks | 24992 | 38.6 | +0.136 | +0.088 | +0.056 to +0.119 | +0.040 to +0.136 | 0.0 | no |

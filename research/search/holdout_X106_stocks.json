@@ -1,0 +1,24 @@
+{
+ "id": "X106",
+ "group": "stocks",
+ "variant": "market_trend+rel_strength",
+ "locked_years": [
+  "2024-01-01",
+  "2026-11-21"
+ ],
+ "trades": 4282,
+ "net_r": -0.012,
+ "gross_r": 0.0134,
+ "won_pct": 20.7,
+ "ci95": [
+  -0.0706,
+  0.0582
+ ],
+ "random_pctl_info": 0.0,
+ "pass": false,
+ "by_year": {
+  "2024": -0.008,
+  "2025": 0.201,
+  "2026": -0.222
+ }
+}

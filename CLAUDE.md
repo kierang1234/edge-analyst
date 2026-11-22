@@ -208,6 +208,11 @@ upcoming event risk.
   with their current picks fixed, on markets never used to pick them (EWG EWU EWJ, BNO CPER PPLT PALL UGA CORN WEAT SOYB; Nasdaq-100
   stocks). All fail: S43 -0.218R net over 98 new CFD-proxy trades (gross -0.02R); on stocks gross +0.22R but -0.72R after the CFD
   spread (break-even 0.07% round trip). Treat S43's record as specific to its 8 markets or luck.
+- Strategy search (22 Nov 2026, `research/search/`: protocol.json, run.py, ledger.csv, SEARCH.md; rules `setups/search/X*`,
+  code `bt/wide.py`): ideas built on bars before 2024-01-01 only; every cell logged, bar = 1 - 0.05/N; finalists get ONE look at
+  2024-01-01..2026-11-20 (`holdout.py`, `holdout_used.json`, refuses a second look); stock finalists first pass point-in-time
+  Nasdaq-100 members (`pit_check.py`). Round 1: wide-stop day trades have no edge before costs; X106 (200-day trend, Invest
+  shares, stocks) was a finalist and passed PIT, then FAILED the locked years (4282 trades, -0.012R, worse than random holds).
 - `altdata/insider_live.py`: Form 4s from EDGAR's daily index for the covered stocks (QS_CONTACT_EMAIL, sec.gov only, ~4 req/s),
   same `insider` table (trans_sk 'L<n>'), so S21 can fire the next day; the nightly book job runs it before the signals.
 - Scheduled: `.github/workflows/book.yml` (copy `scripts/book-workflow.yml`): weekdays 23:15 UTC refresh + signals, Saturday 10:30
