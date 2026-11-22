@@ -31,6 +31,7 @@ jobs:
       TZ: Europe/London
       PYTHONWARNINGS: ignore
       RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      QS_CONTACT_EMAIL: ${{ secrets.QS_CONTACT_EMAIL }}
       WEEKLY: ${{ github.event.schedule == '30 10 * * 6' || inputs.mode == 'weekly' }}
     steps:
       - uses: actions/checkout@v4
@@ -65,6 +66,9 @@ jobs:
       - name: Weekly walk-forward
         if: env.WEEKLY == 'true'
         run: python -m quantscreen.book run --workers 2
+      - name: Insider filings from the last 5 business days (EDGAR daily index, for S21)
+        continue-on-error: true
+        run: python -m quantscreen.altdata.insider_live 5
       - name: Today's signals
         run: python -m quantscreen.book signals --save
       - name: Commit and redeploy

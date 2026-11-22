@@ -106,3 +106,24 @@ def test_day_trade_versions_exit_on_the_fill_day():
     assert orders[0]["max_bars"] == 1 and "stop" not in orders[0] and orders[0]["stop_dist"] == 2.0
     t = run_orders(df, orders, spec["day_trade"]["targets"], "X", "S19", ("shares",))
     assert len(t) == 1 and t[0]["fill_time"] == t[0]["exit_time"] == idx[2] and t[0]["nights"] == 0
+
+
+def test_live_form4_parsing():
+    from quantscreen.altdata import insider_live as IL
+    idx = """Form Type   Company Name      CIK         Date Filed  File Name
+---------------------------------------------------------------------------
+4           PROLOGIS INC      1045609     20261119    edgar/data/1045609/0001045609-26-000123.txt
+4           SOMEONE JOHN      1999999     20261119    edgar/data/1999999/0001045609-26-000123.txt
+8-K         PROLOGIS INC      1045609     20261119    edgar/data/1045609/0001045609-26-000124.txt
+"""
+    assert IL.parse_index(idx, {1045609: "PLD"}) == [(1045609, "2026-11-19", "edgar/data/1045609/0001045609-26-000123.txt")]
+    doc = """<SEC-DOCUMENT><XML><ownershipDocument><issuer><issuerTradingSymbol>PLD</issuerTradingSymbol></issuer>
+<reportingOwner><reportingOwnerId><rptOwnerCik>0001</rptOwnerCik><rptOwnerName>Doe Jane</rptOwnerName></reportingOwnerId>
+<reportingOwnerRelationship><isDirector>1</isDirector><isOfficer>0</isOfficer></reportingOwnerRelationship></reportingOwner>
+<nonDerivativeTable><nonDerivativeTransaction><transactionDate><value>2026-11-18</value></transactionDate>
+<transactionCoding><transactionCode>P</transactionCode></transactionCoding><transactionAmounts><transactionShares><value>1000</value></transactionShares>
+<transactionPricePerShare><value>120.5</value></transactionPricePerShare><transactionAcquiredDisposedCode><value>A</value></transactionAcquiredDisposedCode>
+</transactionAmounts></nonDerivativeTransaction><nonDerivativeTransaction><transactionCoding><transactionCode>M</transactionCode></transactionCoding>
+</nonDerivativeTransaction></nonDerivativeTable></ownershipDocument></XML></SEC-DOCUMENT>"""
+    rows = IL.parse_filing(doc, "PLD", "2026-11-19", "0001045609-26-000123")
+    assert len(rows) == 1 and rows[0]["relationship"] == "Director" and rows[0]["value"] == 120500.0 and rows[0]["filing_date"] == "2026-11-19"

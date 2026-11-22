@@ -189,6 +189,12 @@ upcoming event risk.
 - Every card names its strategy and historical win rate from a results file (`book.live.label / engine_label / email_label / tag`):
   Decision Cards, engine scan, email badges, the email's Strategy book section, the Scan page's "Strategy book signals" card, and the
   Strategies page (`app/static/book.js`, `/api/book`, `/api/book/signals`, `/api/book/export/{sid}/{group}`).
+- S19-S23 (22 Nov 2026): same-day versions of S1-S5 (next open to the close, 1 ATR stop, 1R/2R; daily bars, stop first).
+  `book.live.SAME_DAY_ONLY` (user's call): trade calls only from same-day strategies; overnight ones are WATCH "holds overnight".
+  First full run (bars to 2026-11-20, 34 cells): only S21 (day-trade insider buy, stocks with filings) is proven: 1749 trades
+  2013-01 to 2026-09, won 54.8%, +0.051R after estimated costs (break-even at 3x the cost estimate); its pick is market_trend.
+- `altdata/insider_live.py`: Form 4s from EDGAR's daily index for the covered stocks (QS_CONTACT_EMAIL, sec.gov only, ~4 req/s),
+  same `insider` table (trans_sk 'L<n>'), so S21 can fire the next day; the nightly book job runs it before the signals.
 - Scheduled: `.github/workflows/book.yml` (copy `scripts/book-workflow.yml`): weekdays 23:15 UTC refresh + signals, Saturday 10:30
   UTC walk-forward + signals; commits to main and deploys. Universes: `us_broad` (S&P 500/400/600 + Nasdaq-100 today's members,
   `data/sp500.py fetch_broad`), `commodities` (18 Yahoo futures), `us_filings` (us_large_frozen + Nasdaq-100).

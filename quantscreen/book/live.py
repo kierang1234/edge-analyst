@@ -205,6 +205,8 @@ def signals(save: bool = False, only_proven: bool = False, max_markets: int | No
         spec = specs.get(cell["strategy"])
         if spec is None or spec["id"] in ("S10", "S11") or (only_proven and cell["status"] != "proven"):
             continue
+        if not (cell.get("current_pick") or {}).get("variant"):
+            continue  # sitting out today: no variant to run, so no bars to load
         g = spec["groups"][cell["group"]]
         tf = spec["base"]["timeframe"]
         for s in markets(g)[:max_markets]:
