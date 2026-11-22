@@ -1,0 +1,24 @@
+{
+ "id": "search_tsmom_200",
+ "timeframe": "1d",
+ "hypothesis": "Time-series momentum: above the 200-day average (Invest)",
+ "direction": "long",
+ "entry": {
+  "rule": "tsmom_200"
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 4
+ },
+ "targets": [],
+ "exit": {
+  "max_bars": 252
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (strategy search round 1: wide stops; user's request to keep building strategies until one shows strong positive R)"
+}

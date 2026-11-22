@@ -1,0 +1,14 @@
+{
+ "id": "strategy_search_v1",
+ "written": "2026-11-22, before any run (strategy search round 1: wide stops; user's request to keep building strategies until one shows strong positive R)",
+ "why": "Trying many ideas until one looks good finds luck. So: every idea is built and judged on development data only (bars before 2024-01-01); every strategy x market group tried is logged in research/search/ledger.csv and the bar rises with the count; finalists get ONE look at the locked data (2024-01-01 to 2026-11-20).",
+ "dev_end": "2024-01-01",
+ "holdout": [
+  "2024-01-01",
+  "2026-11-21"
+ ],
+ "finalist": "development walk-forward record (each fold's variant picked from earlier data only): 100+ trades, day-blocked interval above 0 at 1 - 0.05/N (N = every cell in the ledger so far, this round included), better than 90% of random entries",
+ "holdout_pass": "the finalist's current pick (fixed) on the locked years: 30+ trades, mean net R > 0 and the day-blocked 95% interval above 0. Used once per finalist; never re-run.",
+ "per_market": "results per market (e.g. US100 alone) are descriptive only: a single market's result is never a finalist on its own unless that market was its own group, registered before the run",
+ "costs": "Trading 212 spreads (data/costs.csv); CFDs for same-day groups, shares (0.31% round trip, close to T212 Invest's FX fee + spread) for Invest groups"
+}

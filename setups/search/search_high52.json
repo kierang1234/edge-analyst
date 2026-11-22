@@ -1,0 +1,24 @@
+{
+ "id": "search_high52",
+ "timeframe": "1d",
+ "hypothesis": "52-week-high breakout (Invest)",
+ "direction": "long",
+ "entry": {
+  "rule": "high52"
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 3
+ },
+ "targets": [],
+ "exit": {
+  "max_bars": 252
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (strategy search round 1: wide stops; user's request to keep building strategies until one shows strong positive R)"
+}

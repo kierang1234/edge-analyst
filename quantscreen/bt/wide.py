@@ -1,0 +1,115 @@
+"""Wide-stop strategies for the strategy search (research/search/protocol.json, round 1 written 22 Nov 2026 before any run).
+
+Same-day CFD rules run on completed 15m regular-session bars. Their stops are in DAILY ATRs (the ATR(14) of earlier sessions'
+high-low-close, never today's), so the stop is wide next to a CFD spread. Every order is closed by the New York close. Shorts are
+the mirror image (prices negated), so "trend up" for a short means the market is below its 20-day average.
+- orb_trend: the 09:30-10:00 range; with the prior close above its 20-day average, a buy stop above the range high until 12:00.
+- pdh_break: from 10:00 to 14:00, a buy stop above the previous session's high (not gapped above it), with the 20-day trend.
+- gap_go: the session opens 0.3+ daily ATR above the prior close, with the trend, and the first 15m bar closes up: buy next bar.
+- gap_fade: the session opens 0.5+ daily ATR below the prior close (any trend): buy next bar (a fade back toward the close).
+- vwap_trend: the 10:45 bar closes above session VWAP and above the open, with the trend: buy next bar.
+
+Invest rules (daily bars, shares, held for weeks or months; long only):
+- tsmom_200: a close crossing above the 200-day average; out at the first close back below it (at most 252 days); 4 ATR stop.
+- high52: a close at a 52-week high, above the 200-day average; 3 ATR stop, trailed 4 ATR, out after 126 days."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from .archetypes import _both
+from .rules import _hm, atr, day_info, session_vwap
+
+INTRADAY = ("orb_trend", "pdh_break", "gap_go", "gap_fade", "vwap_trend")
+DAILY = ("tsmom_200", "high52")
+
+
+def _sessions(df: pd.DataFrame, d: dict) -> dict:
+    """Per session: open/high/low/close, and the prior sessions' daily ATR(14) and 20-day average (known before the open)."""
+    o, h, l, c = (df[x].to_numpy(float) for x in ("Open", "High", "Low", "Close"))
+    s, e = d["starts"], d["ends"]
+    so = o[s]
+    sh = np.array([h[a:b + 1].max() for a, b in zip(s, e)])
+    sl = np.array([l[a:b + 1].min() for a, b in zip(s, e)])
+    sc = c[e]
+    prev_c = np.r_[np.nan, sc[:-1]]
+    tr = np.nanmax(np.c_[sh - sl, np.abs(sh - prev_c), np.abs(sl - prev_c)], axis=1)
+    datr = pd.Series(tr).rolling(14, min_periods=14).mean().shift(1).to_numpy()  # completed sessions only
+    sma20 = pd.Series(sc).rolling(20, min_periods=20).mean().shift(1).to_numpy()
+    return {"open": so, "pdh": np.r_[np.nan, sh[:-1]], "pdl": np.r_[np.nan, sl[:-1]], "pdc": prev_c, "datr": datr, "sma20": sma20}
+
+
+def _intraday(df: pd.DataFrame, cfg: dict) -> list:
+    rule, e = cfg["entry"]["rule"], cfg["entry"]
+    k = e.get("stop_datr", 0.5)
+    d = day_info(df)
+    S = _sessions(df, d)
+    o, h, l, c = (df[x].to_numpy(float) for x in ("Open", "High", "Low", "Close"))
+    vw = session_vwap(df, d) if rule == "vwap_trend" else None
+    mins = d["mins"]
+    out = []
+    for j, (s, t) in enumerate(zip(d["starts"], d["ends"])):
+        da, pdc, ma = S["datr"][j], S["pdc"][j], S["sma20"][j]
+        if np.isnan(da) or np.isnan(pdc) or np.isnan(ma):
+            continue
+        step = int(round((mins[s + 1] - mins[s]))) if t > s else 15  # bar length in minutes
+        until = lambda i, hm: int(i + max(0, (_hm(hm) - mins[i]) // max(step, 1)))  # by the clock, not by later bars
+        trend = pdc > ma
+        od = None
+        if rule == "orb_trend" and trend:
+            rng = [i for i in range(s, t + 1) if mins[i] < _hm("10:00")]
+            if not rng or mins[rng[-1]] + step < _hm("10:00"):
+                continue  # the range isn't complete yet
+            hi = h[rng[0]:rng[-1] + 1].max()
+            od = {"i": rng[-1], "type": "stop", "entry": float(hi), "stop": float(hi - k * da), "valid_until": until(rng[-1], "12:00")}
+        elif rule == "pdh_break" and trend and o[s] < S["pdh"][j]:
+            pre = [i for i in range(s, t + 1) if mins[i] < _hm("10:00")]
+            if not pre or mins[pre[-1]] + step < _hm("10:00") or (h[s:pre[-1] + 1] > S["pdh"][j]).any():
+                continue  # no 09:45 bar yet, or already through the level before 10:00
+            lvl = S["pdh"][j]
+            od = {"i": pre[-1], "type": "stop", "entry": float(lvl), "stop": float(lvl - k * da), "valid_until": until(pre[-1], "14:00")}
+        elif rule == "gap_go" and trend and (o[s] - pdc) >= 0.3 * da and c[s] > o[s]:
+            od = {"i": s, "type": "market", "stop_dist": float(k * da), "valid_until": s + 1}
+        elif rule == "gap_fade" and (pdc - o[s]) >= 0.5 * da:
+            od = {"i": s, "type": "market", "stop_dist": float(k * da), "valid_until": s + 1}
+        elif rule == "vwap_trend" and trend:
+            i = next((i for i in range(s, t) if mins[i] == _hm("10:45")), None)
+            if i is not None and c[i] > vw[i] and c[i] > o[s]:
+                od = {"i": i, "type": "market", "stop_dist": float(k * da), "valid_until": i + 1}
+        if od is not None:
+            od.update(side=1, exit_by=int(t), max_bars=None, atr=float(da))
+            out.append(od)
+    return out
+
+
+def _daily(df: pd.DataFrame, cfg: dict) -> list:
+    rule = cfg["entry"]["rule"]
+    c, h = df["Close"], df["High"]
+    a = atr(df)
+    sma = c.rolling(200).mean().to_numpy()
+    cv = c.to_numpy(float)
+    out = []
+    if rule == "tsmom_200":
+        cross = (cv > sma) & (np.r_[np.nan, cv[:-1]] <= np.r_[np.nan, sma[:-1]])
+        for i in np.nonzero(cross[:-1])[0]:
+            if np.isnan(a[i]):
+                continue
+            below = np.nonzero(cv[i + 1:] < sma[i + 1:])[0]
+            hold = int(min(below[0] + 1 if len(below) else 252, 252))  # out on the bar after the close back below
+            out.append({"i": int(i), "side": 1, "type": "market", "stop_dist": 4 * float(a[i]), "valid_until": int(i) + 1,
+                        "exit_by": None, "max_bars": hold + 1, "atr": float(a[i])})
+    elif rule == "high52":
+        hi = h.shift(1).rolling(252, min_periods=252).max().to_numpy()
+        sig = (cv > hi) & (cv > sma)
+        for i in np.nonzero(sig[:-1])[0]:
+            if np.isnan(a[i]):
+                continue
+            out.append({"i": int(i), "side": 1, "type": "market", "stop_dist": 3 * float(a[i]), "valid_until": int(i) + 1,
+                        "exit_by": None, "max_bars": 126, "trail": 4 * float(a[i]), "atr": float(a[i])})
+    return out
+
+
+def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] in DAILY:
+        return _daily(df, cfg)
+    return _both(df, cfg, _intraday)

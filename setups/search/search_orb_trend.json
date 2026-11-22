@@ -1,0 +1,34 @@
+{
+ "id": "search_orb_trend",
+ "timeframe": "15m",
+ "hypothesis": "Opening-range breakout with the trend, wide stop",
+ "direction": "both",
+ "entry": {
+  "rule": "orb_trend",
+  "stop_datr": 0.5
+ },
+ "stop": {
+  "rule": "daily_atr",
+  "mult": 0.5
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (strategy search round 1: wide stops; user's request to keep building strategies until one shows strong positive R)"
+}

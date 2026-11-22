@@ -1,0 +1,75 @@
+{
+ "id": "X103",
+ "version": 1,
+ "name": "Gap and go with the trend, wide stop",
+ "written": "2026-11-22, before any run (strategy search round 1: wide stops; user's request to keep building strategies until one shows strong positive R)",
+ "round": 1,
+ "how_it_works": "the session opens 0.3+ daily ATR above the prior close, with the trend, and the first 15m bar closes up: buy next bar.",
+ "base": {
+  "file": "setups/search/search_gap_go.json",
+  "config_hash": "655e06bcebea",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, gas CFDs (ETF proxies)"
+  },
+  "cfd_new": {
+   "markets": [
+    "EWG",
+    "EWU",
+    "EWJ",
+    "BNO",
+    "CPER",
+    "PPLT",
+    "PALL",
+    "UGA",
+    "CORN",
+    "WEAT",
+    "SOYB"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "Germany 40, UK 100, Japan 225, Brent, copper, platinum, palladium, gasoline, corn, wheat, soybeans CFDs (ETF proxies; most commodity spreads estimated)"
+  },
+  "nasdaq_stocks": {
+   "markets": "nasdaq100_current",
+   "provider": "alpaca",
+   "cost": "stock_cfd",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "Nasdaq-100 stock CFDs"
+  }
+ },
+ "exits": {
+  "base": null,
+  "close_only": null
+ }
+}

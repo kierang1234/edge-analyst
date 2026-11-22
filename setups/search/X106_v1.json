@@ -1,0 +1,81 @@
+{
+ "id": "X106",
+ "version": 1,
+ "name": "Time-series momentum: above the 200-day average (Invest)",
+ "written": "2026-11-22, before any run (strategy search round 1: wide stops; user's request to keep building strategies until one shows strong positive R)",
+ "round": 1,
+ "how_it_works": "a close crossing above the 200-day average; out at the first close back below it (at most 252 days); 4 ATR stop.",
+ "base": {
+  "file": "setups/search/search_tsmom_200.json",
+  "config_hash": "1420dedd38b8",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "etfs": {
+   "markets": [
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLI",
+    "XLY",
+    "XLP",
+    "XLU",
+    "XLB",
+    "XLRE",
+    "XLC",
+    "SMH",
+    "XBI",
+    "KRE",
+    "XHB",
+    "ITB",
+    "GDX",
+    "GDXJ",
+    "XOP",
+    "OIH",
+    "TAN",
+    "EFA",
+    "EEM",
+    "FXI",
+    "EWJ",
+    "EWZ",
+    "EWG",
+    "INDA",
+    "TLT",
+    "IEF",
+    "HYG",
+    "LQD",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG",
+    "DBA",
+    "ARKK",
+    "IBB",
+    "VNQ"
+   ],
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US-listed ETFs: sectors, international, bonds, gold, silver, oil, gas, agriculture (shares)"
+  },
+  "stocks": {
+   "markets": "us_broad",
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "rel_strength",
+    "insider_net_buy"
+   ],
+   "t212": "US stocks (today's S&P 500, MidCap 400, SmallCap 600 and Nasdaq-100 members; survivorship bias)"
+  }
+ },
+ "exits": {
+  "base": null
+ }
+}
