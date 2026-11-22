@@ -193,6 +193,13 @@ upcoming event risk.
   `book.live.SAME_DAY_ONLY` (user's call): trade calls only from same-day strategies; overnight ones are WATCH "holds overnight".
   First full run (bars to 2026-11-20, 34 cells): only S21 (day-trade insider buy, stocks with filings) is proven: 1749 trades
   2013-01 to 2026-09, won 54.8%, +0.051R after estimated costs (break-even at 3x the cost estimate); its pick is market_trend.
+- S24-S44 (22 Nov 2026, registered before any run): ICT models (S24-S29 sweep/BOS + FVG/IFVG/OB, 15m and 1h; S40-S44 Silver Bullet,
+  Judas swing, opening-range sweep, OTE, killzone order block, `bt/ict.py` options `levels`, zone `ote`, flags killzone / draw_2r),
+  archetypes S30-S34 (`bt/archetypes.py`), insider setups S35-S39 with the A+ checklist (`bt/insider_setups.py`). Intraday ones use
+  Alpaca SIP 15m/1h from 2016 on SPY QQQ DIA IWM GLD SLV USO UNG (`cfd_proxies`) and the Nasdaq-100. Stops >= 0.25 ATR (amendment 1).
+  Costs are Trading 212's published spreads (`data/costs.csv`, read 22 Nov 2026; `stock_cfd` adds the nightly fee). Cells: 77.
+  Results with those costs (bars to 2026-11-20): nothing proven. Best: S43 OTE on cfd_proxies, 215 walk-forward trades 2017-2026,
+  +0.167R net, strict interval includes zero (watch). Every intraday stock strategy loses after the 0.27% stock spread.
 - `altdata/insider_live.py`: Form 4s from EDGAR's daily index for the covered stocks (QS_CONTACT_EMAIL, sec.gov only, ~4 req/s),
   same `insider` table (trans_sk 'L<n>'), so S21 can fire the next day; the nightly book job runs it before the signals.
 - Scheduled: `.github/workflows/book.yml` (copy `scripts/book-workflow.yml`): weekdays 23:15 UTC refresh + signals, Saturday 10:30

@@ -1,5 +1,5 @@
 {
- "built": "2026-11-22 15:23",
+ "built": "2026-11-22 16:49",
  "data_end": "2026-11-20",
  "proof_rule": "walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries",
  "strategies": [
@@ -11648,6 +11648,411 @@
    ]
   },
   {
+   "strategy": "S24",
+   "name": "ICT sweep + BOS + FVG (15m)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "markets": 101,
+   "markets_traded": 101,
+   "variants": 32,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 22284,
+     "net_r": -0.4838
+    },
+    "discount": {
+     "trades": 5626,
+     "net_r": -0.6763
+    },
+    "discount+htf_bias": {
+     "trades": 2738,
+     "net_r": -0.6523
+    },
+    "htf_bias": {
+     "trades": 11671,
+     "net_r": -0.4678
+    },
+    "order_flow": {
+     "trades": 20940,
+     "net_r": -0.4782
+    },
+    "order_flow+discount": {
+     "trades": 5131,
+     "net_r": -0.67
+    },
+    "order_flow+discount+htf_bias": {
+     "trades": 2491,
+     "net_r": -0.6427
+    },
+    "order_flow+htf_bias": {
+     "trades": 10982,
+     "net_r": -0.4612
+    },
+    "stoch_rsi": {
+     "trades": 9640,
+     "net_r": -0.5041
+    },
+    "stoch_rsi+discount": {
+     "trades": 2588,
+     "net_r": -0.6965
+    },
+    "stoch_rsi+discount+htf_bias": {
+     "trades": 1300,
+     "net_r": -0.6696
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 5161,
+     "net_r": -0.4957
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 8962,
+     "net_r": -0.4967
+    },
+    "stoch_rsi+order_flow+discount": {
+     "trades": 2318,
+     "net_r": -0.6918
+    },
+    "stoch_rsi+order_flow+discount+htf_bias": {
+     "trades": 1168,
+     "net_r": -0.661
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 4806,
+     "net_r": -0.4901
+    },
+    "stoch_rsi+volume": {
+     "trades": 2279,
+     "net_r": -0.4507
+    },
+    "stoch_rsi+volume+discount": {
+     "trades": 666,
+     "net_r": -0.5835
+    },
+    "stoch_rsi+volume+discount+htf_bias": {
+     "trades": 345,
+     "net_r": -0.6091
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 1216,
+     "net_r": -0.4567
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 2125,
+     "net_r": -0.4465
+    },
+    "stoch_rsi+volume+order_flow+discount": {
+     "trades": 607,
+     "net_r": -0.5954
+    },
+    "stoch_rsi+volume+order_flow+discount+htf_bias": {
+     "trades": 313,
+     "net_r": -0.6391
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 1137,
+     "net_r": -0.4605
+    },
+    "volume": {
+     "trades": 5430,
+     "net_r": -0.4279
+    },
+    "volume+discount": {
+     "trades": 1523,
+     "net_r": -0.5929
+    },
+    "volume+discount+htf_bias": {
+     "trades": 718,
+     "net_r": -0.6378
+    },
+    "volume+htf_bias": {
+     "trades": 2718,
+     "net_r": -0.4359
+    },
+    "volume+order_flow": {
+     "trades": 5099,
+     "net_r": -0.4242
+    },
+    "volume+order_flow+discount": {
+     "trades": 1401,
+     "net_r": -0.5921
+    },
+    "volume+order_flow+discount+htf_bias": {
+     "trades": 655,
+     "net_r": -0.6512
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 2568,
+     "net_r": -0.4365
+    }
+   },
+   "equity_monthly": []
+  },
+  {
    "strategy": "S25",
    "name": "ICT sweep + BOS + IFVG (15m)",
    "version": 1,
@@ -12315,6 +12720,411 @@
      7.26
     ]
    ]
+  },
+  {
+   "strategy": "S25",
+   "name": "ICT sweep + BOS + IFVG (15m)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "markets": 101,
+   "markets_traded": 101,
+   "variants": 32,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 27422,
+     "net_r": -0.5109
+    },
+    "discount": {
+     "trades": 9051,
+     "net_r": -0.6913
+    },
+    "discount+htf_bias": {
+     "trades": 4371,
+     "net_r": -0.6802
+    },
+    "htf_bias": {
+     "trades": 14196,
+     "net_r": -0.4999
+    },
+    "order_flow": {
+     "trades": 25613,
+     "net_r": -0.5054
+    },
+    "order_flow+discount": {
+     "trades": 8253,
+     "net_r": -0.6905
+    },
+    "order_flow+discount+htf_bias": {
+     "trades": 3983,
+     "net_r": -0.6819
+    },
+    "order_flow+htf_bias": {
+     "trades": 13267,
+     "net_r": -0.4963
+    },
+    "stoch_rsi": {
+     "trades": 12340,
+     "net_r": -0.5072
+    },
+    "stoch_rsi+discount": {
+     "trades": 3089,
+     "net_r": -0.6835
+    },
+    "stoch_rsi+discount+htf_bias": {
+     "trades": 1557,
+     "net_r": -0.6692
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 6518,
+     "net_r": -0.5045
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 11381,
+     "net_r": -0.5014
+    },
+    "stoch_rsi+order_flow+discount": {
+     "trades": 2769,
+     "net_r": -0.6809
+    },
+    "stoch_rsi+order_flow+discount+htf_bias": {
+     "trades": 1407,
+     "net_r": -0.6635
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 6057,
+     "net_r": -0.4983
+    },
+    "stoch_rsi+volume": {
+     "trades": 3009,
+     "net_r": -0.4657
+    },
+    "stoch_rsi+volume+discount": {
+     "trades": 848,
+     "net_r": -0.564
+    },
+    "stoch_rsi+volume+discount+htf_bias": {
+     "trades": 437,
+     "net_r": -0.5715
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 1588,
+     "net_r": -0.4947
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 2775,
+     "net_r": -0.4638
+    },
+    "stoch_rsi+volume+order_flow+discount": {
+     "trades": 767,
+     "net_r": -0.5836
+    },
+    "stoch_rsi+volume+order_flow+discount+htf_bias": {
+     "trades": 399,
+     "net_r": -0.5827
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 1471,
+     "net_r": -0.4918
+    },
+    "volume": {
+     "trades": 6789,
+     "net_r": -0.4565
+    },
+    "volume+discount": {
+     "trades": 2374,
+     "net_r": -0.5588
+    },
+    "volume+discount+htf_bias": {
+     "trades": 1106,
+     "net_r": -0.5884
+    },
+    "volume+htf_bias": {
+     "trades": 3359,
+     "net_r": -0.4768
+    },
+    "volume+order_flow": {
+     "trades": 6319,
+     "net_r": -0.4538
+    },
+    "volume+order_flow+discount": {
+     "trades": 2161,
+     "net_r": -0.566
+    },
+    "volume+order_flow+discount+htf_bias": {
+     "trades": 1006,
+     "net_r": -0.5957
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 3123,
+     "net_r": -0.4773
+    }
+   },
+   "equity_monthly": []
   },
   {
    "strategy": "S26",
@@ -13173,6 +13983,411 @@
    ]
   },
   {
+   "strategy": "S26",
+   "name": "ICT sweep + BOS + order block (15m)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "markets": 101,
+   "markets_traded": 101,
+   "variants": 32,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 43044,
+     "net_r": -0.4587
+    },
+    "discount": {
+     "trades": 6720,
+     "net_r": -0.7236
+    },
+    "discount+htf_bias": {
+     "trades": 3339,
+     "net_r": -0.6935
+    },
+    "htf_bias": {
+     "trades": 23334,
+     "net_r": -0.4509
+    },
+    "order_flow": {
+     "trades": 40095,
+     "net_r": -0.4525
+    },
+    "order_flow+discount": {
+     "trades": 5875,
+     "net_r": -0.7153
+    },
+    "order_flow+discount+htf_bias": {
+     "trades": 2940,
+     "net_r": -0.6862
+    },
+    "order_flow+htf_bias": {
+     "trades": 21658,
+     "net_r": -0.4446
+    },
+    "stoch_rsi": {
+     "trades": 18104,
+     "net_r": -0.4942
+    },
+    "stoch_rsi+discount": {
+     "trades": 3042,
+     "net_r": -0.7145
+    },
+    "stoch_rsi+discount+htf_bias": {
+     "trades": 1561,
+     "net_r": -0.7061
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 9849,
+     "net_r": -0.4914
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 16520,
+     "net_r": -0.4845
+    },
+    "stoch_rsi+order_flow+discount": {
+     "trades": 2607,
+     "net_r": -0.7073
+    },
+    "stoch_rsi+order_flow+discount+htf_bias": {
+     "trades": 1362,
+     "net_r": -0.6997
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 9019,
+     "net_r": -0.4846
+    },
+    "stoch_rsi+volume": {
+     "trades": 4468,
+     "net_r": -0.4574
+    },
+    "stoch_rsi+volume+discount": {
+     "trades": 895,
+     "net_r": -0.6062
+    },
+    "stoch_rsi+volume+discount+htf_bias": {
+     "trades": 456,
+     "net_r": -0.637
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 2401,
+     "net_r": -0.4755
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 4090,
+     "net_r": -0.4495
+    },
+    "stoch_rsi+volume+order_flow+discount": {
+     "trades": 781,
+     "net_r": -0.6109
+    },
+    "stoch_rsi+volume+order_flow+discount+htf_bias": {
+     "trades": 410,
+     "net_r": -0.6278
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 2220,
+     "net_r": -0.4687
+    },
+    "volume": {
+     "trades": 10873,
+     "net_r": -0.4161
+    },
+    "volume+discount": {
+     "trades": 2010,
+     "net_r": -0.6317
+    },
+    "volume+discount+htf_bias": {
+     "trades": 976,
+     "net_r": -0.639
+    },
+    "volume+htf_bias": {
+     "trades": 5554,
+     "net_r": -0.4219
+    },
+    "volume+order_flow": {
+     "trades": 10139,
+     "net_r": -0.4103
+    },
+    "volume+order_flow+discount": {
+     "trades": 1771,
+     "net_r": -0.6307
+    },
+    "volume+order_flow+discount+htf_bias": {
+     "trades": 878,
+     "net_r": -0.6306
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 5186,
+     "net_r": -0.4138
+    }
+   },
+   "equity_monthly": []
+  },
+  {
    "strategy": "S27",
    "name": "ICT sweep + BOS + FVG (1h)",
    "version": 1,
@@ -13573,6 +14788,411 @@
     "volume+order_flow+htf_bias": {
      "trades": 6,
      "net_r": 0.1838
+    }
+   },
+   "equity_monthly": []
+  },
+  {
+   "strategy": "S27",
+   "name": "ICT sweep + BOS + FVG (1h)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "1h",
+   "markets": 101,
+   "markets_traded": 100,
+   "variants": 32,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 870,
+     "net_r": -0.2538
+    },
+    "discount": {
+     "trades": 157,
+     "net_r": -0.2358
+    },
+    "discount+htf_bias": {
+     "trades": 71,
+     "net_r": -0.2542
+    },
+    "htf_bias": {
+     "trades": 446,
+     "net_r": -0.2699
+    },
+    "order_flow": {
+     "trades": 855,
+     "net_r": -0.2538
+    },
+    "order_flow+discount": {
+     "trades": 152,
+     "net_r": -0.2439
+    },
+    "order_flow+discount+htf_bias": {
+     "trades": 68,
+     "net_r": -0.2558
+    },
+    "order_flow+htf_bias": {
+     "trades": 441,
+     "net_r": -0.2673
+    },
+    "stoch_rsi": {
+     "trades": 260,
+     "net_r": -0.246
+    },
+    "stoch_rsi+discount": {
+     "trades": 61,
+     "net_r": -0.2229
+    },
+    "stoch_rsi+discount+htf_bias": {
+     "trades": 31,
+     "net_r": -0.1568
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 152,
+     "net_r": -0.2481
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 254,
+     "net_r": -0.2445
+    },
+    "stoch_rsi+order_flow+discount": {
+     "trades": 59,
+     "net_r": -0.2181
+    },
+    "stoch_rsi+order_flow+discount+htf_bias": {
+     "trades": 29,
+     "net_r": -0.1425
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 150,
+     "net_r": -0.2466
+    },
+    "stoch_rsi+volume": {
+     "trades": 49,
+     "net_r": -0.2128
+    },
+    "stoch_rsi+volume+discount": {
+     "trades": 16,
+     "net_r": -0.236
+    },
+    "stoch_rsi+volume+discount+htf_bias": {
+     "trades": 7,
+     "net_r": -0.245
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 27,
+     "net_r": -0.2351
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 47,
+     "net_r": -0.2257
+    },
+    "stoch_rsi+volume+order_flow+discount": {
+     "trades": 16,
+     "net_r": -0.236
+    },
+    "stoch_rsi+volume+order_flow+discount+htf_bias": {
+     "trades": 7,
+     "net_r": -0.245
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 27,
+     "net_r": -0.2351
+    },
+    "volume": {
+     "trades": 172,
+     "net_r": -0.1703
+    },
+    "volume+discount": {
+     "trades": 36,
+     "net_r": -0.0815
+    },
+    "volume+discount+htf_bias": {
+     "trades": 16,
+     "net_r": -0.2136
+    },
+    "volume+htf_bias": {
+     "trades": 82,
+     "net_r": -0.2216
+    },
+    "volume+order_flow": {
+     "trades": 169,
+     "net_r": -0.1717
+    },
+    "volume+order_flow+discount": {
+     "trades": 35,
+     "net_r": -0.0708
+    },
+    "volume+order_flow+discount+htf_bias": {
+     "trades": 16,
+     "net_r": -0.2136
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 82,
+     "net_r": -0.2216
     }
    },
    "equity_monthly": []
@@ -13983,6 +15603,411 @@
    "equity_monthly": []
   },
   {
+   "strategy": "S28",
+   "name": "ICT sweep + BOS + IFVG (1h)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "1h",
+   "markets": 101,
+   "markets_traded": 101,
+   "variants": 32,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 1447,
+     "net_r": -0.2371
+    },
+    "discount": {
+     "trades": 305,
+     "net_r": -0.2756
+    },
+    "discount+htf_bias": {
+     "trades": 148,
+     "net_r": -0.2624
+    },
+    "htf_bias": {
+     "trades": 707,
+     "net_r": -0.2393
+    },
+    "order_flow": {
+     "trades": 1410,
+     "net_r": -0.2383
+    },
+    "order_flow+discount": {
+     "trades": 299,
+     "net_r": -0.2867
+    },
+    "order_flow+discount+htf_bias": {
+     "trades": 142,
+     "net_r": -0.2852
+    },
+    "order_flow+htf_bias": {
+     "trades": 684,
+     "net_r": -0.2425
+    },
+    "stoch_rsi": {
+     "trades": 546,
+     "net_r": -0.2378
+    },
+    "stoch_rsi+discount": {
+     "trades": 92,
+     "net_r": -0.2824
+    },
+    "stoch_rsi+discount+htf_bias": {
+     "trades": 57,
+     "net_r": -0.3315
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 310,
+     "net_r": -0.2524
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 520,
+     "net_r": -0.2362
+    },
+    "stoch_rsi+order_flow+discount": {
+     "trades": 88,
+     "net_r": -0.3057
+    },
+    "stoch_rsi+order_flow+discount+htf_bias": {
+     "trades": 53,
+     "net_r": -0.374
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 293,
+     "net_r": -0.2536
+    },
+    "stoch_rsi+volume": {
+     "trades": 127,
+     "net_r": -0.1571
+    },
+    "stoch_rsi+volume+discount": {
+     "trades": 23,
+     "net_r": 0.04
+    },
+    "stoch_rsi+volume+discount+htf_bias": {
+     "trades": 13,
+     "net_r": 0.0151
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 70,
+     "net_r": -0.1314
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 117,
+     "net_r": -0.1534
+    },
+    "stoch_rsi+volume+order_flow+discount": {
+     "trades": 20,
+     "net_r": 0.0145
+    },
+    "stoch_rsi+volume+order_flow+discount+htf_bias": {
+     "trades": 10,
+     "net_r": -0.0433
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 65,
+     "net_r": -0.1284
+    },
+    "volume": {
+     "trades": 340,
+     "net_r": -0.1689
+    },
+    "volume+discount": {
+     "trades": 80,
+     "net_r": -0.0612
+    },
+    "volume+discount+htf_bias": {
+     "trades": 38,
+     "net_r": -0.004
+    },
+    "volume+htf_bias": {
+     "trades": 150,
+     "net_r": -0.1314
+    },
+    "volume+order_flow": {
+     "trades": 329,
+     "net_r": -0.167
+    },
+    "volume+order_flow+discount": {
+     "trades": 76,
+     "net_r": -0.0665
+    },
+    "volume+order_flow+discount+htf_bias": {
+     "trades": 34,
+     "net_r": -0.0092
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 144,
+     "net_r": -0.1276
+    }
+   },
+   "equity_monthly": []
+  },
+  {
    "strategy": "S29",
    "name": "ICT sweep + BOS + order block (1h)",
    "version": 1,
@@ -14383,6 +16408,411 @@
     "volume+order_flow+htf_bias": {
      "trades": 15,
      "net_r": 0.0697
+    }
+   },
+   "equity_monthly": []
+  },
+  {
+   "strategy": "S29",
+   "name": "ICT sweep + BOS + order block (1h)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "1h",
+   "markets": 101,
+   "markets_traded": 101,
+   "variants": 32,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 1595,
+     "net_r": -0.2506
+    },
+    "discount": {
+     "trades": 190,
+     "net_r": -0.2509
+    },
+    "discount+htf_bias": {
+     "trades": 89,
+     "net_r": -0.2378
+    },
+    "htf_bias": {
+     "trades": 796,
+     "net_r": -0.2383
+    },
+    "order_flow": {
+     "trades": 1538,
+     "net_r": -0.2507
+    },
+    "order_flow+discount": {
+     "trades": 182,
+     "net_r": -0.2516
+    },
+    "order_flow+discount+htf_bias": {
+     "trades": 85,
+     "net_r": -0.2325
+    },
+    "order_flow+htf_bias": {
+     "trades": 769,
+     "net_r": -0.2417
+    },
+    "stoch_rsi": {
+     "trades": 518,
+     "net_r": -0.2598
+    },
+    "stoch_rsi+discount": {
+     "trades": 69,
+     "net_r": -0.2002
+    },
+    "stoch_rsi+discount+htf_bias": {
+     "trades": 37,
+     "net_r": -0.2357
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 299,
+     "net_r": -0.2721
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 487,
+     "net_r": -0.2545
+    },
+    "stoch_rsi+order_flow+discount": {
+     "trades": 65,
+     "net_r": -0.1898
+    },
+    "stoch_rsi+order_flow+discount+htf_bias": {
+     "trades": 35,
+     "net_r": -0.2025
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 285,
+     "net_r": -0.2668
+    },
+    "stoch_rsi+volume": {
+     "trades": 115,
+     "net_r": -0.2376
+    },
+    "stoch_rsi+volume+discount": {
+     "trades": 16,
+     "net_r": -0.2633
+    },
+    "stoch_rsi+volume+discount+htf_bias": {
+     "trades": 8,
+     "net_r": -0.5365
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 66,
+     "net_r": -0.2629
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 108,
+     "net_r": -0.2211
+    },
+    "stoch_rsi+volume+order_flow+discount": {
+     "trades": 15,
+     "net_r": -0.1813
+    },
+    "stoch_rsi+volume+order_flow+discount+htf_bias": {
+     "trades": 7,
+     "net_r": -0.3998
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 64,
+     "net_r": -0.2457
+    },
+    "volume": {
+     "trades": 324,
+     "net_r": -0.1955
+    },
+    "volume+discount": {
+     "trades": 45,
+     "net_r": -0.1092
+    },
+    "volume+discount+htf_bias": {
+     "trades": 20,
+     "net_r": -0.0473
+    },
+    "volume+htf_bias": {
+     "trades": 167,
+     "net_r": -0.1447
+    },
+    "volume+order_flow": {
+     "trades": 313,
+     "net_r": -0.1884
+    },
+    "volume+order_flow+discount": {
+     "trades": 42,
+     "net_r": -0.0908
+    },
+    "volume+order_flow+discount+htf_bias": {
+     "trades": 18,
+     "net_r": -0.0087
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 164,
+     "net_r": -0.1417
     }
    },
    "equity_monthly": []
@@ -17062,6 +19492,315 @@
    "equity_monthly": []
   },
   {
+   "strategy": "S32",
+   "name": "Opening-drive momentum pullback (15m)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "markets": 101,
+   "markets_traded": 101,
+   "variants": 8,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 10381,
+     "net_r": -0.822
+    },
+    "market_trend": {
+     "trades": 9037,
+     "net_r": -0.8519
+    },
+    "market_trend+rvol_1_5": {
+     "trades": 4051,
+     "net_r": -0.6544
+    },
+    "market_trend+vix_below_25": {
+     "trades": 8530,
+     "net_r": -0.8711
+    },
+    "market_trend+vix_below_25+rvol_1_5": {
+     "trades": 3807,
+     "net_r": -0.6649
+    },
+    "rvol_1_5": {
+     "trades": 4616,
+     "net_r": -0.6354
+    },
+    "vix_below_25": {
+     "trades": 9117,
+     "net_r": -0.8594
+    },
+    "vix_below_25+rvol_1_5": {
+     "trades": 4044,
+     "net_r": -0.6632
+    }
+   },
+   "equity_monthly": []
+  },
+  {
    "strategy": "S33",
    "name": "Range mean reversion (daily)",
    "version": 1,
@@ -18031,6 +20770,315 @@
    "equity_monthly": []
   },
   {
+   "strategy": "S34",
+   "name": "Range mean reversion (15m)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "markets": 101,
+   "markets_traded": 101,
+   "variants": 8,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 56163,
+     "net_r": -0.9141
+    },
+    "market_trend": {
+     "trades": 46587,
+     "net_r": -0.9671
+    },
+    "market_trend+rvol_1_5": {
+     "trades": 11028,
+     "net_r": -0.8695
+    },
+    "market_trend+vix_below_25": {
+     "trades": 43803,
+     "net_r": -0.9842
+    },
+    "market_trend+vix_below_25+rvol_1_5": {
+     "trades": 10287,
+     "net_r": -0.8902
+    },
+    "rvol_1_5": {
+     "trades": 13225,
+     "net_r": -0.8177
+    },
+    "vix_below_25": {
+     "trades": 48306,
+     "net_r": -0.9632
+    },
+    "vix_below_25+rvol_1_5": {
+     "trades": 11161,
+     "net_r": -0.8726
+    }
+   },
+   "equity_monthly": []
+  },
+  {
    "strategy": "S35",
    "name": "Spring + insider buying",
    "version": 1,
@@ -18308,6 +21356,291 @@
     "base": {
      "trades": 4027,
      "net_r": -0.0889
+    }
+   },
+   "equity_monthly": []
+  },
+  {
+   "strategy": "S37",
+   "name": "CEO/CFO buy, VWAP reclaim",
+   "version": 1,
+   "group": "nasdaq_filings_15m",
+   "timeframe": "15m",
+   "markets": 101,
+   "markets_traded": 19,
+   "variants": 2,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP 15m bars from 2016)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "a_plus": {
+     "trades": 17,
+     "net_r": -0.6778
+    },
+    "base": {
+     "trades": 30,
+     "net_r": -0.2451
     }
    },
    "equity_monthly": []
@@ -18980,6 +22313,411 @@
    "equity_monthly": []
   },
   {
+   "strategy": "S40",
+   "name": "ICT Silver Bullet (15m)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "markets": 101,
+   "markets_traded": 100,
+   "variants": 32,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 2211,
+     "net_r": -0.3296
+    },
+    "draw_2r": {
+     "trades": 304,
+     "net_r": -0.4122
+    },
+    "htf_bias": {
+     "trades": 1095,
+     "net_r": -0.2976
+    },
+    "htf_bias+draw_2r": {
+     "trades": 139,
+     "net_r": -0.3952
+    },
+    "order_flow": {
+     "trades": 2110,
+     "net_r": -0.328
+    },
+    "order_flow+draw_2r": {
+     "trades": 287,
+     "net_r": -0.4186
+    },
+    "order_flow+htf_bias": {
+     "trades": 1043,
+     "net_r": -0.2914
+    },
+    "order_flow+htf_bias+draw_2r": {
+     "trades": 128,
+     "net_r": -0.3917
+    },
+    "stoch_rsi": {
+     "trades": 647,
+     "net_r": -0.373
+    },
+    "stoch_rsi+draw_2r": {
+     "trades": 66,
+     "net_r": -0.3827
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 326,
+     "net_r": -0.3664
+    },
+    "stoch_rsi+htf_bias+draw_2r": {
+     "trades": 28,
+     "net_r": -0.3253
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 607,
+     "net_r": -0.3731
+    },
+    "stoch_rsi+order_flow+draw_2r": {
+     "trades": 57,
+     "net_r": -0.4284
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 305,
+     "net_r": -0.3675
+    },
+    "stoch_rsi+order_flow+htf_bias+draw_2r": {
+     "trades": 23,
+     "net_r": -0.3748
+    },
+    "stoch_rsi+volume": {
+     "trades": 126,
+     "net_r": -0.3656
+    },
+    "stoch_rsi+volume+draw_2r": {
+     "trades": 9,
+     "net_r": -0.3097
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 61,
+     "net_r": -0.2611
+    },
+    "stoch_rsi+volume+htf_bias+draw_2r": {
+     "trades": 4,
+     "net_r": -0.1649
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 113,
+     "net_r": -0.3836
+    },
+    "stoch_rsi+volume+order_flow+draw_2r": {
+     "trades": 6,
+     "net_r": -0.6723
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 57,
+     "net_r": -0.2804
+    },
+    "stoch_rsi+volume+order_flow+htf_bias+draw_2r": {
+     "trades": 2,
+     "net_r": -0.5703
+    },
+    "volume": {
+     "trades": 441,
+     "net_r": -0.2628
+    },
+    "volume+draw_2r": {
+     "trades": 54,
+     "net_r": -0.1945
+    },
+    "volume+htf_bias": {
+     "trades": 206,
+     "net_r": -0.2287
+    },
+    "volume+htf_bias+draw_2r": {
+     "trades": 27,
+     "net_r": -0.2448
+    },
+    "volume+order_flow": {
+     "trades": 412,
+     "net_r": -0.26
+    },
+    "volume+order_flow+draw_2r": {
+     "trades": 49,
+     "net_r": -0.2185
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 194,
+     "net_r": -0.2216
+    },
+    "volume+order_flow+htf_bias+draw_2r": {
+     "trades": 24,
+     "net_r": -0.2742
+    }
+   },
+   "equity_monthly": []
+  },
+  {
    "strategy": "S41",
    "name": "ICT Judas swing, previous day's low/high (15m)",
    "version": 1,
@@ -19495,6 +23233,411 @@
    ]
   },
   {
+   "strategy": "S41",
+   "name": "ICT Judas swing, previous day's low/high (15m)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "markets": 101,
+   "markets_traded": 99,
+   "variants": 32,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 2202,
+     "net_r": -0.3092
+    },
+    "discount": {
+     "trades": 242,
+     "net_r": -0.3482
+    },
+    "discount+draw_2r": {
+     "trades": 136,
+     "net_r": -0.3958
+    },
+    "discount+htf_bias": {
+     "trades": 105,
+     "net_r": -0.1988
+    },
+    "discount+htf_bias+draw_2r": {
+     "trades": 61,
+     "net_r": -0.2462
+    },
+    "draw_2r": {
+     "trades": 500,
+     "net_r": -0.3701
+    },
+    "htf_bias": {
+     "trades": 1029,
+     "net_r": -0.2838
+    },
+    "htf_bias+draw_2r": {
+     "trades": 228,
+     "net_r": -0.3673
+    },
+    "order_flow": {
+     "trades": 2098,
+     "net_r": -0.3107
+    },
+    "order_flow+discount": {
+     "trades": 223,
+     "net_r": -0.3297
+    },
+    "order_flow+discount+draw_2r": {
+     "trades": 124,
+     "net_r": -0.3925
+    },
+    "order_flow+discount+htf_bias": {
+     "trades": 101,
+     "net_r": -0.1829
+    },
+    "order_flow+discount+htf_bias+draw_2r": {
+     "trades": 57,
+     "net_r": -0.2213
+    },
+    "order_flow+draw_2r": {
+     "trades": 466,
+     "net_r": -0.3619
+    },
+    "order_flow+htf_bias": {
+     "trades": 985,
+     "net_r": -0.2839
+    },
+    "order_flow+htf_bias+draw_2r": {
+     "trades": 212,
+     "net_r": -0.3701
+    },
+    "volume": {
+     "trades": 453,
+     "net_r": -0.2104
+    },
+    "volume+discount": {
+     "trades": 49,
+     "net_r": -0.2942
+    },
+    "volume+discount+draw_2r": {
+     "trades": 23,
+     "net_r": -0.6391
+    },
+    "volume+discount+htf_bias": {
+     "trades": 19,
+     "net_r": -0.2732
+    },
+    "volume+discount+htf_bias+draw_2r": {
+     "trades": 10,
+     "net_r": -0.8306
+    },
+    "volume+draw_2r": {
+     "trades": 95,
+     "net_r": -0.1959
+    },
+    "volume+htf_bias": {
+     "trades": 197,
+     "net_r": -0.1724
+    },
+    "volume+htf_bias+draw_2r": {
+     "trades": 39,
+     "net_r": -0.3242
+    },
+    "volume+order_flow": {
+     "trades": 428,
+     "net_r": -0.2132
+    },
+    "volume+order_flow+discount": {
+     "trades": 43,
+     "net_r": -0.2505
+    },
+    "volume+order_flow+discount+draw_2r": {
+     "trades": 19,
+     "net_r": -0.6281
+    },
+    "volume+order_flow+discount+htf_bias": {
+     "trades": 16,
+     "net_r": -0.1037
+    },
+    "volume+order_flow+discount+htf_bias+draw_2r": {
+     "trades": 7,
+     "net_r": -0.6821
+    },
+    "volume+order_flow+draw_2r": {
+     "trades": 88,
+     "net_r": -0.1794
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 185,
+     "net_r": -0.1583
+    },
+    "volume+order_flow+htf_bias+draw_2r": {
+     "trades": 34,
+     "net_r": -0.2822
+    }
+   },
+   "equity_monthly": []
+  },
+  {
    "strategy": "S42",
    "name": "ICT opening-range sweep (15m)",
    "version": 1,
@@ -19895,6 +24038,411 @@
     "volume+order_flow+htf_bias+draw_2r": {
      "trades": 7,
      "net_r": 0.1736
+    }
+   },
+   "equity_monthly": []
+  },
+  {
+   "strategy": "S42",
+   "name": "ICT opening-range sweep (15m)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "markets": 101,
+   "markets_traded": 99,
+   "variants": 32,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 2066,
+     "net_r": -0.3666
+    },
+    "discount": {
+     "trades": 402,
+     "net_r": -0.4773
+    },
+    "discount+draw_2r": {
+     "trades": 164,
+     "net_r": -0.4904
+    },
+    "discount+htf_bias": {
+     "trades": 179,
+     "net_r": -0.5061
+    },
+    "discount+htf_bias+draw_2r": {
+     "trades": 67,
+     "net_r": -0.5623
+    },
+    "draw_2r": {
+     "trades": 504,
+     "net_r": -0.4474
+    },
+    "htf_bias": {
+     "trades": 1043,
+     "net_r": -0.3543
+    },
+    "htf_bias+draw_2r": {
+     "trades": 241,
+     "net_r": -0.4546
+    },
+    "order_flow": {
+     "trades": 2005,
+     "net_r": -0.3618
+    },
+    "order_flow+discount": {
+     "trades": 385,
+     "net_r": -0.4729
+    },
+    "order_flow+discount+draw_2r": {
+     "trades": 156,
+     "net_r": -0.4775
+    },
+    "order_flow+discount+htf_bias": {
+     "trades": 171,
+     "net_r": -0.5087
+    },
+    "order_flow+discount+htf_bias+draw_2r": {
+     "trades": 63,
+     "net_r": -0.5534
+    },
+    "order_flow+draw_2r": {
+     "trades": 479,
+     "net_r": -0.4351
+    },
+    "order_flow+htf_bias": {
+     "trades": 1011,
+     "net_r": -0.3537
+    },
+    "order_flow+htf_bias+draw_2r": {
+     "trades": 227,
+     "net_r": -0.4542
+    },
+    "volume": {
+     "trades": 498,
+     "net_r": -0.3077
+    },
+    "volume+discount": {
+     "trades": 119,
+     "net_r": -0.3774
+    },
+    "volume+discount+draw_2r": {
+     "trades": 44,
+     "net_r": -0.4573
+    },
+    "volume+discount+htf_bias": {
+     "trades": 51,
+     "net_r": -0.445
+    },
+    "volume+discount+htf_bias+draw_2r": {
+     "trades": 15,
+     "net_r": -0.5002
+    },
+    "volume+draw_2r": {
+     "trades": 125,
+     "net_r": -0.4154
+    },
+    "volume+htf_bias": {
+     "trades": 246,
+     "net_r": -0.2673
+    },
+    "volume+htf_bias+draw_2r": {
+     "trades": 51,
+     "net_r": -0.3533
+    },
+    "volume+order_flow": {
+     "trades": 486,
+     "net_r": -0.292
+    },
+    "volume+order_flow+discount": {
+     "trades": 109,
+     "net_r": -0.336
+    },
+    "volume+order_flow+discount+draw_2r": {
+     "trades": 39,
+     "net_r": -0.3338
+    },
+    "volume+order_flow+discount+htf_bias": {
+     "trades": 46,
+     "net_r": -0.4187
+    },
+    "volume+order_flow+discount+htf_bias+draw_2r": {
+     "trades": 13,
+     "net_r": -0.3202
+    },
+    "volume+order_flow+draw_2r": {
+     "trades": 119,
+     "net_r": -0.3639
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 241,
+     "net_r": -0.2586
+    },
+    "volume+order_flow+htf_bias+draw_2r": {
+     "trades": 49,
+     "net_r": -0.2996
     }
    },
    "equity_monthly": []
@@ -20826,6 +25374,411 @@
    ]
   },
   {
+   "strategy": "S43",
+   "name": "ICT optimal trade entry (15m)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "markets": 101,
+   "markets_traded": 101,
+   "variants": 32,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 23839,
+     "net_r": -0.8425
+    },
+    "htf_bias": {
+     "trades": 12220,
+     "net_r": -0.8268
+    },
+    "htf_bias+killzone": {
+     "trades": 4446,
+     "net_r": -0.5873
+    },
+    "killzone": {
+     "trades": 9095,
+     "net_r": -0.5915
+    },
+    "order_flow": {
+     "trades": 21601,
+     "net_r": -0.8388
+    },
+    "order_flow+htf_bias": {
+     "trades": 11041,
+     "net_r": -0.824
+    },
+    "order_flow+htf_bias+killzone": {
+     "trades": 3963,
+     "net_r": -0.5823
+    },
+    "order_flow+killzone": {
+     "trades": 8134,
+     "net_r": -0.5874
+    },
+    "stoch_rsi": {
+     "trades": 8383,
+     "net_r": -0.8885
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 4400,
+     "net_r": -0.8683
+    },
+    "stoch_rsi+htf_bias+killzone": {
+     "trades": 1021,
+     "net_r": -0.5992
+    },
+    "stoch_rsi+killzone": {
+     "trades": 2006,
+     "net_r": -0.6056
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 7462,
+     "net_r": -0.8799
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 3945,
+     "net_r": -0.8608
+    },
+    "stoch_rsi+order_flow+htf_bias+killzone": {
+     "trades": 914,
+     "net_r": -0.581
+    },
+    "stoch_rsi+order_flow+killzone": {
+     "trades": 1778,
+     "net_r": -0.6004
+    },
+    "stoch_rsi+volume": {
+     "trades": 2062,
+     "net_r": -0.7439
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 1072,
+     "net_r": -0.7308
+    },
+    "stoch_rsi+volume+htf_bias+killzone": {
+     "trades": 189,
+     "net_r": -0.3892
+    },
+    "stoch_rsi+volume+killzone": {
+     "trades": 363,
+     "net_r": -0.4324
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 1841,
+     "net_r": -0.7382
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 970,
+     "net_r": -0.72
+    },
+    "stoch_rsi+volume+order_flow+htf_bias+killzone": {
+     "trades": 167,
+     "net_r": -0.3956
+    },
+    "stoch_rsi+volume+order_flow+killzone": {
+     "trades": 318,
+     "net_r": -0.4554
+    },
+    "volume": {
+     "trades": 5769,
+     "net_r": -0.7132
+    },
+    "volume+htf_bias": {
+     "trades": 2842,
+     "net_r": -0.7421
+    },
+    "volume+htf_bias+killzone": {
+     "trades": 805,
+     "net_r": -0.5271
+    },
+    "volume+killzone": {
+     "trades": 1665,
+     "net_r": -0.4722
+    },
+    "volume+order_flow": {
+     "trades": 5223,
+     "net_r": -0.7043
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 2572,
+     "net_r": -0.7339
+    },
+    "volume+order_flow+htf_bias+killzone": {
+     "trades": 701,
+     "net_r": -0.5199
+    },
+    "volume+order_flow+killzone": {
+     "trades": 1473,
+     "net_r": -0.4732
+    }
+   },
+   "equity_monthly": []
+  },
+  {
    "strategy": "S44",
    "name": "ICT order block, New York killzone (15m)",
    "version": 1,
@@ -21218,6 +26171,411 @@
     "volume+order_flow+draw_2r": {
      "trades": 10,
      "net_r": 0.2978
+    }
+   },
+   "equity_monthly": []
+  },
+  {
+   "strategy": "S44",
+   "name": "ICT order block, New York killzone (15m)",
+   "version": 1,
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "markets": 101,
+   "markets_traded": 101,
+   "variants": 32,
+   "folds": 41,
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-04-01",
+     "to": "2024-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-07-01",
+     "to": "2024-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2024-10-01",
+     "to": "2025-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-01-01",
+     "to": "2025-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-04-01",
+     "to": "2025-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-07-01",
+     "to": "2025-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2025-10-01",
+     "to": "2026-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-01-01",
+     "to": "2026-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-04-01",
+     "to": "2026-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2026-10-01",
+     "to": "2026-11-21",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "current_pick": {
+    "from": "2026-11-21",
+    "to": "2026-11-22",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "random_pctl": null,
+   "record": {
+    "trades": 0
+   },
+   "status": "sits out",
+   "why_not": [
+    "no variant had a positive lower 95% bound on earlier data in any fold"
+   ],
+   "all_history": {
+    "base": {
+     "trades": 7485,
+     "net_r": -0.2865
+    },
+    "discount": {
+     "trades": 346,
+     "net_r": -0.4187
+    },
+    "discount+draw_2r": {
+     "trades": 135,
+     "net_r": -0.3438
+    },
+    "draw_2r": {
+     "trades": 842,
+     "net_r": -0.3514
+    },
+    "order_flow": {
+     "trades": 7012,
+     "net_r": -0.2869
+    },
+    "order_flow+discount": {
+     "trades": 306,
+     "net_r": -0.4196
+    },
+    "order_flow+discount+draw_2r": {
+     "trades": 120,
+     "net_r": -0.3915
+    },
+    "order_flow+draw_2r": {
+     "trades": 764,
+     "net_r": -0.3553
+    },
+    "stoch_rsi": {
+     "trades": 1867,
+     "net_r": -0.3166
+    },
+    "stoch_rsi+discount": {
+     "trades": 107,
+     "net_r": -0.3793
+    },
+    "stoch_rsi+discount+draw_2r": {
+     "trades": 46,
+     "net_r": -0.2899
+    },
+    "stoch_rsi+draw_2r": {
+     "trades": 181,
+     "net_r": -0.3933
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 1698,
+     "net_r": -0.3152
+    },
+    "stoch_rsi+order_flow+discount": {
+     "trades": 89,
+     "net_r": -0.4475
+    },
+    "stoch_rsi+order_flow+discount+draw_2r": {
+     "trades": 35,
+     "net_r": -0.4969
+    },
+    "stoch_rsi+order_flow+draw_2r": {
+     "trades": 156,
+     "net_r": -0.4203
+    },
+    "stoch_rsi+volume": {
+     "trades": 330,
+     "net_r": -0.2654
+    },
+    "stoch_rsi+volume+discount": {
+     "trades": 29,
+     "net_r": -0.4188
+    },
+    "stoch_rsi+volume+discount+draw_2r": {
+     "trades": 14,
+     "net_r": -0.348
+    },
+    "stoch_rsi+volume+draw_2r": {
+     "trades": 33,
+     "net_r": -0.2222
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 298,
+     "net_r": -0.265
+    },
+    "stoch_rsi+volume+order_flow+discount": {
+     "trades": 24,
+     "net_r": -0.5359
+    },
+    "stoch_rsi+volume+order_flow+discount+draw_2r": {
+     "trades": 12,
+     "net_r": -0.4374
+    },
+    "stoch_rsi+volume+order_flow+draw_2r": {
+     "trades": 29,
+     "net_r": -0.2316
+    },
+    "volume": {
+     "trades": 1376,
+     "net_r": -0.244
+    },
+    "volume+discount": {
+     "trades": 79,
+     "net_r": -0.3927
+    },
+    "volume+discount+draw_2r": {
+     "trades": 28,
+     "net_r": -0.3943
+    },
+    "volume+draw_2r": {
+     "trades": 163,
+     "net_r": -0.2912
+    },
+    "volume+order_flow": {
+     "trades": 1284,
+     "net_r": -0.2471
+    },
+    "volume+order_flow+discount": {
+     "trades": 64,
+     "net_r": -0.3372
+    },
+    "volume+order_flow+discount+draw_2r": {
+     "trades": 23,
+     "net_r": -0.3746
+    },
+    "volume+order_flow+draw_2r": {
+     "trades": 149,
+     "net_r": -0.2768
     }
    },
    "equity_monthly": []

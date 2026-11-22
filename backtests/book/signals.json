@@ -1,6 +1,3076 @@
 {
- "built": "2026-11-22 12:11",
- "cards": [],
- "errors": 2,
- "book_built": "2026-11-22 11:45"
+ "built": "2026-11-22 16:55",
+ "cards": [
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "AOS",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 63.24,
+   "stop": 59.2186,
+   "t1": 71.2829,
+   "t2": 79.3257,
+   "risk": 4.0214,
+   "atr": 2.0107,
+   "rr_cost_adjusted": 3.77,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (59.22) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "ALLE",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 183.61,
+   "stop": 174.57,
+   "t1": 201.69,
+   "t2": 219.77,
+   "risk": 9.04,
+   "atr": 4.52,
+   "rr_cost_adjusted": 3.7,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (174.57) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "BRK-B",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 570.0,
+   "stop": 546.7657,
+   "t1": 616.4686,
+   "t2": 662.9372,
+   "risk": 23.2343,
+   "atr": 11.6171,
+   "rr_cost_adjusted": 3.65,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (546.77) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "BIIB",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 249.59,
+   "stop": 235.0043,
+   "t1": 278.7614,
+   "t2": 307.9328,
+   "risk": 14.5857,
+   "atr": 7.2929,
+   "rr_cost_adjusted": 3.75,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (235.00) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "DRI",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 225.74,
+   "stop": 211.9443,
+   "t1": 253.3314,
+   "t2": 280.9229,
+   "risk": 13.7957,
+   "atr": 6.8979,
+   "rr_cost_adjusted": 3.76,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (211.94) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "GPN",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 91.83,
+   "stop": 81.82,
+   "t1": 111.85,
+   "t2": 131.87,
+   "risk": 10.01,
+   "atr": 5.005,
+   "rr_cost_adjusted": 3.86,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (81.82) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "MDT",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 99.94,
+   "stop": 94.7143,
+   "t1": 110.3914,
+   "t2": 120.8429,
+   "risk": 5.2257,
+   "atr": 2.6129,
+   "rr_cost_adjusted": 3.72,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (94.71) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "OKTA",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 191.46,
+   "stop": 162.7996,
+   "t1": 248.7809,
+   "t2": 306.1017,
+   "risk": 28.6604,
+   "atr": 14.3302,
+   "rr_cost_adjusted": 3.9,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (162.80) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "OMC",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 85.18,
+   "stop": 80.2186,
+   "t1": 95.1029,
+   "t2": 105.0257,
+   "risk": 4.9614,
+   "atr": 2.4807,
+   "rr_cost_adjusted": 3.75,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (80.22) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "TYL",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 404.44,
+   "stop": 378.3114,
+   "t1": 456.6971,
+   "t2": 508.9543,
+   "risk": 26.1286,
+   "atr": 13.0643,
+   "rr_cost_adjusted": 3.77,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (378.31) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "CHH",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 117.17,
+   "stop": 109.4686,
+   "t1": 132.5729,
+   "t2": 147.9757,
+   "risk": 7.7014,
+   "atr": 3.8507,
+   "rr_cost_adjusted": 3.77,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (109.47) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "CSL",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 378.85,
+   "stop": 347.9627,
+   "t1": 440.6247,
+   "t2": 502.3993,
+   "risk": 30.8873,
+   "atr": 15.4437,
+   "rr_cost_adjusted": 3.82,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (347.96) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "NJR",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 55.54,
+   "stop": 52.8314,
+   "t1": 60.9571,
+   "t2": 66.3743,
+   "risk": 2.7086,
+   "atr": 1.3543,
+   "rr_cost_adjusted": 3.7,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (52.83) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "PCTY",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 173.43,
+   "stop": 159.6487,
+   "t1": 200.9926,
+   "t2": 228.5551,
+   "risk": 13.7813,
+   "atr": 6.8906,
+   "rr_cost_adjusted": 3.81,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (159.65) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "R",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 276.1,
+   "stop": 258.9772,
+   "t1": 310.3457,
+   "t2": 344.5914,
+   "risk": 17.1229,
+   "atr": 8.5614,
+   "rr_cost_adjusted": 3.76,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (258.98) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "RGA",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 266.78,
+   "stop": 253.7421,
+   "t1": 292.8557,
+   "t2": 318.9315,
+   "risk": 13.0379,
+   "atr": 6.5189,
+   "rr_cost_adjusted": 3.7,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (253.74) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "SBRA",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 20.39,
+   "stop": 19.3059,
+   "t1": 22.5582,
+   "t2": 24.7264,
+   "risk": 1.0841,
+   "atr": 0.542,
+   "rr_cost_adjusted": 3.72,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (19.31) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "SIGI",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 103.25,
+   "stop": 97.6557,
+   "t1": 114.4386,
+   "t2": 125.6271,
+   "risk": 5.5943,
+   "atr": 2.7971,
+   "rr_cost_adjusted": 3.73,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (97.66) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "THG",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 243.19,
+   "stop": 231.9171,
+   "t1": 265.7357,
+   "t2": 288.2814,
+   "risk": 11.2729,
+   "atr": 5.6364,
+   "rr_cost_adjusted": 3.69,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (231.92) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "ABM",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 53.61,
+   "stop": 51.0671,
+   "t1": 58.6957,
+   "t2": 63.7814,
+   "risk": 2.5429,
+   "atr": 1.2714,
+   "rr_cost_adjusted": 3.69,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (51.07) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "ADUS",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 122.5,
+   "stop": 113.6943,
+   "t1": 140.1114,
+   "t2": 157.7229,
+   "risk": 8.8057,
+   "atr": 4.4029,
+   "rr_cost_adjusted": 3.79,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (113.69) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "AMPH",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 28.25,
+   "stop": 25.6886,
+   "t1": 33.3729,
+   "t2": 38.4957,
+   "risk": 2.5614,
+   "atr": 1.2807,
+   "rr_cost_adjusted": 3.83,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (25.69) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "CENTA",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 39.6,
+   "stop": 37.0729,
+   "t1": 44.6543,
+   "t2": 49.7086,
+   "risk": 2.5271,
+   "atr": 1.2636,
+   "rr_cost_adjusted": 3.77,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (37.07) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "CON",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 41.84,
+   "stop": 38.9648,
+   "t1": 47.5904,
+   "t2": 53.3407,
+   "risk": 2.8752,
+   "atr": 1.4376,
+   "rr_cost_adjusted": 3.78,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (38.96) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "DLX",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 25.14,
+   "stop": 22.5319,
+   "t1": 30.3563,
+   "t2": 35.5726,
+   "risk": 2.6081,
+   "atr": 1.3041,
+   "rr_cost_adjusted": 3.85,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (22.53) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "DRH",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 14.21,
+   "stop": 13.4829,
+   "t1": 15.6643,
+   "t2": 17.1186,
+   "risk": 0.7271,
+   "atr": 0.3636,
+   "rr_cost_adjusted": 3.71,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (13.48) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "EPC",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 28.47,
+   "stop": 25.6557,
+   "t1": 34.0986,
+   "t2": 39.7271,
+   "risk": 2.8143,
+   "atr": 1.4071,
+   "rr_cost_adjusted": 3.85,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (25.66) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "GFF",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 102.43,
+   "stop": 93.0171,
+   "t1": 121.2557,
+   "t2": 140.0814,
+   "risk": 9.4129,
+   "atr": 4.7064,
+   "rr_cost_adjusted": 3.84,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (93.02) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "LFST",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 13.82,
+   "stop": 12.1566,
+   "t1": 17.1469,
+   "t2": 20.4737,
+   "risk": 1.6634,
+   "atr": 0.8317,
+   "rr_cost_adjusted": 3.87,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (12.16) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "LTH",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 46.33,
+   "stop": 42.6569,
+   "t1": 53.6763,
+   "t2": 61.0226,
+   "risk": 3.6731,
+   "atr": 1.8366,
+   "rr_cost_adjusted": 3.81,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (42.66) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "SUPN",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 28.61,
+   "stop": 25.4457,
+   "t1": 34.9386,
+   "t2": 41.2671,
+   "risk": 3.1643,
+   "atr": 1.5821,
+   "rr_cost_adjusted": 3.86,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (25.45) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "WKC",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 36.45,
+   "stop": 34.0557,
+   "t1": 41.2386,
+   "t2": 46.0271,
+   "risk": 2.3943,
+   "atr": 1.1971,
+   "rr_cost_adjusted": 3.77,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (34.06) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S1",
+   "strategy": "Trend pullback",
+   "variant": "base|wide",
+   "market": "XNCR",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 33.26,
+   "stop": 28.929,
+   "t1": 41.922,
+   "t2": 50.584,
+   "risk": 4.331,
+   "atr": 2.1655,
+   "rr_cost_adjusted": 3.88,
+   "holding": "holds overnight (up to 15 bars)",
+   "invalidation": "price trades through the stop (28.93) before or after the fill; time exit after 15 bars",
+   "signal_bar": "2026-11-20 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-11-25T13:30:00+00:00",
+     "when_et": "Wed 25 Nov 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    }
+   ],
+   "record": {
+    "id": "S1",
+    "name": "Trend pullback",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 46.3,
+    "trades": 117517,
+    "net_r": 0.0278,
+    "from": "2010-01-04",
+    "to": "2026-11-18",
+    "sample": "out-of-sample walk-forward",
+    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+  }
+ ],
+ "errors": 11,
+ "book_built": "2026-11-22 16:49"
 }
