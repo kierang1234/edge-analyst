@@ -1,0 +1,18 @@
+{
+ "id": "replicate_ict_v1",
+ "written": "2026-11-22, before any run (user's request: test the positive-R same-day strategies on many more markets)",
+ "question": "Do the three positive same-day ICT strategies keep making money on markets that were never used to choose their settings?",
+ "strategies": {
+  "S43": {"variant": "stoch_rsi+volume+order_flow+htf_bias", "why": "S43's current walk-forward pick (22 Nov 2026)"},
+  "S25": {"variant": "stoch_rsi+volume+order_flow+discount+htf_bias", "why": "S25's current pick"},
+  "S26": {"variant": "stoch_rsi+volume+order_flow+discount", "why": "S26's current pick"}
+ },
+ "rules": "Each strategy's base rule pinned by its book file's config hash; the variant above is fixed (no re-picking). Same engine as the book: completed 15m regular-session bars, next-bar fills, stop first, closed by the New York close, stop >= 0.25 ATR. 2016-01 to 2026-11-20.",
+ "markets": {
+  "indices_new": {"markets": ["EWG", "EWU", "EWJ"], "cost": "us100_cfd_est", "t212": "Germany 40, UK 100, Japan 225 CFDs via US-listed ETFs (US hours only)"},
+  "commodities_new": {"markets": ["BNO", "CPER", "PPLT", "PALL", "UGA", "CORN", "WEAT", "SOYB"], "cost": "us100_cfd_est", "t212": "Brent, copper, platinum, palladium, gasoline, corn, wheat, soybeans CFDs via ETFs; spreads other than Brent are estimates (confirmed=false)"},
+  "stocks_nasdaq": {"markets": "nasdaq100_current", "cost": "stock_cfd", "t212": "Nasdaq-100 stock CFDs; also reports R before costs and the break-even round-trip cost"},
+  "original_8": {"markets": ["SPY", "QQQ", "DIA", "IWM", "GLD", "SLV", "USO", "UNG"], "cost": "us100_cfd_est", "t212": "reference only: the markets the settings were picked on (in-sample)"}
+ },
+ "verdict": "On indices_new + commodities_new pooled, per strategy: 'replicates' = 100+ trades, mean net R > 0 and the day-blocked 95% interval above 0; 'positive, not significant' = mean > 0 but the interval includes 0; 'fails' = mean <= 0. Stocks: the same labels on stocks_nasdaq, plus the break-even cost. Evidence only: it changes no label in the book (a proven label still needs the book's walk-forward rule)."
+}
