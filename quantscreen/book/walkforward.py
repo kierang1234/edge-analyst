@@ -181,6 +181,7 @@ def simulate(job: tuple) -> list:
     df = load_bars(symbol, tf, gid, provider=g.get("provider", "yahoo"))
     if len(df) < 260:
         return []
+    df.attrs.update(symbol=symbol, group=gid)  # rules that compare with a linked market (SMT) know which one this is
     if spec["id"] in ("S10", "S11"):
         return _confluence(spec, gid, symbol, df)
     cfg = base_cfg(spec)

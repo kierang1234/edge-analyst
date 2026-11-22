@@ -1,0 +1,39 @@
+{
+ "id": "search_x601",
+ "timeframe": "15m",
+ "hypothesis": "Break of structure + volume, break-and-retest entry, reachable liquidity (15m)",
+ "direction": "both",
+ "entry": {
+  "rule": "bos_liquidity",
+  "swing_n": 2,
+  "rvol": 1.5,
+  "window": [
+   "09:30",
+   "15:00"
+  ],
+  "retest": true,
+  "max_target_r": 3,
+  "flags": [
+   "htf_bias",
+   "vwap_side",
+   "first_bos",
+   "smt"
+  ]
+ },
+ "stop": {
+  "rule": "last_swing",
+  "atr_buffer": 0.1,
+  "max_atr": 4
+ },
+ "targets": [],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (strategy search round 6: refinements of the user's round 5 rule aimed at what round 5 showed, plus SMT divergence at the user's request)"
+}

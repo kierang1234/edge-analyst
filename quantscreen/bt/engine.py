@@ -105,6 +105,8 @@ def run_orders(df: pd.DataFrame, orders: list, targets: list, symbol: str = "", 
             if sgn * (od["target_px"] - ref) <= 0:
                 continue
             tps = [(float(od["target_px"]), 1.0, (od["target_px"] - ref) * sgn / risk)]
+            if od.get("scale_r"):  # half off at scale_r R first, the rest at the price target
+                tps = [(ref + sgn * od["scale_r"] * risk, 0.5, od["scale_r"]), (float(od["target_px"]), 0.5, tps[0][2])]
         hit = [False] * len(tps)
         remaining, gross, mfe, mae = 1.0, 0.0, 0.0, 0.0
         reason, exit_bar = None, end

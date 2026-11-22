@@ -1,0 +1,67 @@
+{
+ "id": "X602",
+ "version": 1,
+ "name": "Break of structure + volume, half off at 1R, rest at reachable liquidity (15m)",
+ "written": "2026-11-22, before any run (strategy search round 6: refinements of the user's round 5 rule aimed at what round 5 showed, plus SMT divergence at the user's request)",
+ "round": 6,
+ "how_it_works": "Round 5's rule (break of structure on 1.5x volume, stop beyond the last swing, target the nearest liquidity, out by the New York close) with: half the position off at 1R and the rest at the nearest liquidity 1R to 3R away. Menu: 4H trend, VWAP side, first break of the day, SMT divergence with a linked market.",
+ "base": {
+  "file": "setups/search/search_x602.json",
+  "config_hash": "21fb3d21edd6",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "us100": {
+   "markets": [
+    "QQQ"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "htf_bias",
+    "vwap_side",
+    "first_bos",
+    "smt"
+   ],
+   "t212": "US Tech 100 CFD (QQQ proxy): the user's market, its own group registered before the run"
+  },
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "htf_bias",
+    "vwap_side",
+    "first_bos",
+    "smt"
+   ],
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, gas CFDs (ETF proxies)"
+  },
+  "nasdaq_stocks": {
+   "markets": "nasdaq100_current",
+   "provider": "alpaca",
+   "cost": "stock_cfd",
+   "filters": [
+    "htf_bias",
+    "vwap_side",
+    "first_bos",
+    "smt"
+   ],
+   "t212": "Nasdaq-100 stock CFDs"
+  }
+ },
+ "exits": {
+  "base": null
+ }
+}
