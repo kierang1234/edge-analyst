@@ -1,0 +1,28 @@
+{
+ "written": "2026-11-22, before any data from its start date exists and before the historic cross-market study (research/historic_cross_market.json) had produced any result (user's request: test the indices and update as new data comes in)",
+ "purpose": "Every daily and hourly price setup, unchanged (pinned by hash), forward-tested on the S&P 500, Dow and Russell 2000 index ETFs, pooled across the three. Pass means the rule makes money across these index ETFs; the ETFs are proxies for Trading 212's US 500, US Wall St 30 and US Small Cap 2000 CFDs.",
+ "universe": {"name": "us_index_etfs", "symbols": ["SPY", "DIA", "IWM"],
+  "rule": "fixed list. QQQ keeps its own forward tests (validation/forward.json)."},
+ "evidence_so_far": "none on these markets before this registration; the historic study runs on their development and pre-1999 history after this file is written and does not change it",
+ "evaluation_data": {"start_utc": "2026-11-23T00:00:00+00:00",
+  "trades_counted": "closed trades signalled on or after the start; earlier bars are warm-up only. Hourly setups use regular-session bars. Never reads any holdout.",
+  "source": "BarStore (yahoo), refreshed by python -m quantscreen.bt forward (refresh_wide: 1d and 1h for these three)"},
+ "costs": "shares cost profile in data/costs.csv (SPY row; DIA and IWM use the default stock row), estimates, confirmed=false. CFD costs are not modelled here.",
+ "criteria": {"file": "validation/criteria.json", "rule": "as validation/forward.json, plus config/objective.json: 100+ closed trades, day-blocked bootstrap 95% interval of net R above zero, drawdown limit"},
+ "revalidation_trigger": {"trades": 100, "rule": "each hypothesis judged once, at 100 closed trades. Progress only until then; the answer stays no trade."},
+ "caveat_all": "the three ETFs move together, so trades on the same day are not independent; the day-blocked interval accounts for that",
+ "hypotheses": [
+  {"id": "daily_pullback_uptrend_indices", "setup": "daily_pullback_uptrend", "config": "setups/daily_pullback_uptrend.json", "config_hash": "b08d5bbdd470",
+   "group": "indices", "unit": "trades", "universe": "us_index_etfs", "caveat": "SPY/DIA/IWM, pooled; ETF proxies for the index CFDs"},
+  {"id": "tight_base_breakout_indices", "setup": "tight_base_breakout", "config": "setups/tight_base_breakout.json", "config_hash": "de42685ac948",
+   "group": "indices", "unit": "trades", "universe": "us_index_etfs", "caveat": "SPY/DIA/IWM, pooled; ETF proxies for the index CFDs"},
+  {"id": "orb_1h_indices", "setup": "orb_1h", "config": "setups/orb_1h.json", "config_hash": "609d7bf210d5",
+   "group": "indices", "unit": "trades", "universe": "us_index_etfs", "caveat": "SPY/DIA/IWM regular session, pooled"},
+  {"id": "failed_breakout_1h_indices", "setup": "failed_breakout_1h", "config": "setups/failed_breakout_1h.json", "config_hash": "9fcdc35a511c",
+   "group": "indices", "unit": "trades", "universe": "us_index_etfs", "caveat": "SPY/DIA/IWM regular session, pooled"},
+  {"id": "stochrsi_vol_1h_indices", "setup": "stochrsi_vol_1h", "config": "setups/stochrsi_vol_1h.json", "config_hash": "706a93994c58",
+   "group": "indices", "unit": "trades", "universe": "us_index_etfs", "caveat": "SPY/DIA/IWM regular session, pooled"},
+  {"id": "vwap_pullback_1h_indices", "setup": "vwap_pullback_1h", "config": "setups/vwap_pullback_1h.json", "config_hash": "49b8374f327d",
+   "group": "indices", "unit": "trades", "universe": "us_index_etfs", "caveat": "SPY/DIA/IWM regular session, pooled"}
+ ]
+}

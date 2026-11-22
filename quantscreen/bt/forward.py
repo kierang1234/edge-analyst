@@ -41,9 +41,10 @@ PREREG_PULLBACK_US = ROOT / "validation" / "forward_pullback_us_large.json"  # p
 PREREG_CONGRESS_US = ROOT / "validation" / "forward_congress_us_large.json"  # congress buys and sells on the same frozen list
 PREREG_INSIDER_US = ROOT / "validation" / "forward_insider_us_large.json"  # insider buys and sells on the same frozen list
 PREREG_CONTRACTS_US = ROOT / "validation" / "forward_contracts_us_large.json"  # government contracts on the same frozen list
+PREREG_INDICES = ROOT / "validation" / "forward_indices.json"  # every price setup on SPY, DIA and IWM
 PREREG_MORE_US = ROOT / "validation" / "forward_more_us_large.json"  # tight-base breakout and Pelosi buys on the same frozen list
 RATE_DIR = ROOT / "backtests" / "universe"
-EXTRA_PREREGS = [PREREG_PULLBACK_WIDE, PREREG_PULLBACK_US, PREREG_CONGRESS_US, PREREG_INSIDER_US, PREREG_CONTRACTS_US, PREREG_MORE_US, PREREG_EVENTS, PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2, PREREG_CONFLUENCE_V3, PREREG_CONFLUENCE_V4, PREREG_FUTURES, PREREG_FUTURES_5OF6]
+EXTRA_PREREGS = [PREREG_PULLBACK_WIDE, PREREG_PULLBACK_US, PREREG_CONGRESS_US, PREREG_INSIDER_US, PREREG_CONTRACTS_US, PREREG_MORE_US, PREREG_INDICES, PREREG_EVENTS, PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2, PREREG_CONFLUENCE_V3, PREREG_CONFLUENCE_V4, PREREG_FUTURES, PREREG_FUTURES_5OF6]
 RUNS = ROOT / "backtests" / "runs"
 OUT_MD = ROOT / "FORWARD.md"
 # calendar days of bars loaded before the start, for indicator warm-up only (200-SMA, ATR, 26-week momentum)
@@ -65,7 +66,8 @@ def _in_group(symbol: str, group: str) -> bool:
 
 
 def refresh_wide(store=None, log=print) -> int:
-    """Bring daily bars up to date for every current Nasdaq-100 member and the frozen large-US list (the wide forward tests). Slow and polite: Yahoo
+    """Bring daily bars up to date for every current Nasdaq-100 member and the frozen large-US list (the wide forward tests), and
+    daily and hourly bars for the index ETFs (validation/forward_indices.json). Slow and polite: Yahoo
     throttles bursts. Failures are logged and skipped (that member just has no new bars this run)."""
     import time
     from ..data.yahoo import YahooBars
@@ -73,11 +75,12 @@ def refresh_wide(store=None, log=print) -> int:
     names = list(universe("nasdaq100_current"))
     if (RATE_DIR / "us_large_frozen.csv").exists():
         names = list(dict.fromkeys(names + universe("us_large_frozen")))
-    for s in names:
+    jobs = [(s, "1d") for s in names] + [(s, tf) for s in universe("us_index_etfs") for tf in ("1d", "1h")]
+    for s, tf in jobs:
         try:
-            n += store.update(s, "1d", y) or 0
+            n += store.update(s, tf, y) or 0
         except Exception as e:
-            log(f"  {s} 1d: {type(e).__name__}: {str(e)[:80]}")
+            log(f"  {s} {tf}: {type(e).__name__}: {str(e)[:80]}")
             if "Too Many" in str(e):
                 time.sleep(20)
         time.sleep(0.5)
