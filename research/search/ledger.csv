@@ -50,3 +50,7 @@ round,id,group,trades,net_r,finalist
 8,X802,cfd_new,0,,False
 8,X803,cfd_proxies,113,-0.0453,False
 8,X804,cfd_proxies,0,,False
+9,X901,us100_us500,77,0.1636,False
+9,X902,us100_us500,2,1.2013,False
+9,X903,us100_us500,43,0.0489,False
+9,X904,us100_us500,0,,False

@@ -94,3 +94,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X802 | Deep OTE entry (79%) on 11 new markets (replication) | cfd_new | 0 | | | | | | | no |
 | X803 | Deep FVG entry (79% into the gap) | cfd_proxies | 113 | 49.6 | +0.030 | -0.045 | -0.196 to +0.098 | -0.291 to +0.248 | 69.0 | no |
 | X804 | Deep OTE entry (79%) on 1h candles | cfd_proxies | 0 | | | | | | | no |
+
+## Round 9 (55 cells in the search so far; strict level 0.99909)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X901 | Deep entry (79%), US100 + US500, stop 0.1 ATR beyond the sweep | us100_us500 | 77 | 39.0 | +0.248 | +0.164 | -0.099 to +0.426 | -0.260 to +0.576 | 97.0 | no |
+| X902 | Deep entry (79%), US100 + US500, stop 0.5 ATR beyond the sweep | us100_us500 | 2 | 100.0 | +1.239 | +1.201 | +0.940 to +1.463 | +0.940 to +1.463 | 86.0 | no |
+| X903 | Deep entry (79%), US100 + US500, stop 1 ATR beyond the sweep | us100_us500 | 43 | 46.5 | +0.072 | +0.049 | -0.242 to +0.345 | -0.412 to +0.512 | 69.0 | no |
+| X904 | Deep entry (79%) on 5m, US100 + US500, stop 0.5 ATR beyond the sweep | us100_us500 | 0 | | | | | | | no |
