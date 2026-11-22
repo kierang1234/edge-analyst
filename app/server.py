@@ -823,7 +823,7 @@ def strategy_book_export(sid: str, group: str):
     from fastapi.responses import Response
     if not _re.fullmatch(r"S\d{1,2}", sid) or not _re.fullmatch(r"[a-z0-9_]{1,30}", group):
         raise HTTPException(400, "bad strategy or group")
-    f = _P(__file__).resolve().parents[1] / "backtests" / "book" / "trades" / f"{sid}_{group}.csv.gz"
+    f = _P(__file__).resolve().parents[1] / "backtests" / "book" / "site_trades" / f"{sid}_{group}.csv.gz"  # latest 5,000 per cell
     if not f.exists():
         raise HTTPException(404, "no record trades for that strategy and group")
     import pandas as _pd

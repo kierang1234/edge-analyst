@@ -46,6 +46,10 @@ function renderBook(d) {
     <div class="card"><p class="small">Bars to <b>${esc(d.data_end)}</b>, built ${esc(d.built)} UTC. Proof rule: ${esc(d.proof_rule)}.
       Every figure is out-of-sample: each year's (daily) or quarter's (hourly) variant is picked from earlier data only, then scored on that period.
       Costs are estimates; won % is a past rate, not a promise for the next trade. Download any record as CSV to step through it in FX Replay or TradingView.</p></div>
+    ${d.combined && d.combined.trades ? `<div class="card"><div class="card-h"><h2>All strategies combined</h2></div><p class="small">Every out-of-sample record trade taken together
+      (${esc(d.combined.from)} to ${esc(d.combined.to)}): <b>${d.combined.trades}</b> trades, won ${pctTxt(d.combined.won_pct)}, ${rTxt(d.combined.net_r)} a trade.
+      Without S1 on stocks (most of the trades): ${d.combined.without_S1_stocks.trades} trades, ${rTxt(d.combined.without_S1_stocks.net_r)}.
+      ${esc(d.combined.note)}.</p></div>` : ""}
     ${strat}
     <div class="card"><div class="card-h"><h2>S12–S18 Decision engine setups</h2></div>
       <p class="small muted">The engine's intraday setups, judged by its own out-of-sample replay (Edge Report).</p><ul class="bullets small">${eng}</ul></div>`;
@@ -70,7 +74,8 @@ function signalCard(c) {
   const ev = (c.event_risk || []).slice(0, 3).map((e) => esc(e.name || e.kind || "")).join(", ");
   return `<div class="card dc-compact"><div class="dc-head"><span class="dc-action ${c.action === "WATCH" ? "neutral" : c.action === "LONG" ? "up" : "down"}">${esc(c.action)}</span>
     <div class="dc-title"><b>${esc(c.market)}</b> · <b>${esc(c.setup_id)} ${esc(c.strategy)}</b> (${esc(c.side)}, ${esc(c.timeframe)})</div></div>
-    <div class="small mono">Entry ≈ ${num(c.entry, 2)} (${esc(c.entry_trigger)}) · stop ${num(c.stop, 2)} · T1 ${num(c.t1, 2)} · T2 ${num(c.t2, 2)} · R:R after costs ${num(c.rr_cost_adjusted, 2)}</div>
+    <div class="small mono">Entry ≈ ${num(c.entry, 2)} (${esc(c.entry_trigger)}) · stop ${num(c.stop, 2)} · ${isNum(c.t2) ? `T1 ${num(c.t1, 2)} · T2 ${num(c.t2, 2)} · R:R after costs ${num(c.rr_cost_adjusted, 2)}` : "no fixed target: sold at the close"}</div>
+    <div class="small"><b>${esc(c.holding || "")}</b></div>
     <div class="small">Strategy ${esc(c.setup_id)}: ${acc}. Variant: ${esc(c.variant)}.</div>
     <div class="small muted">Invalidated if ${esc(c.invalidation)}. Event risk: ${ev || "none listed"}. ${esc(c.why)}</div></div>`;
 }

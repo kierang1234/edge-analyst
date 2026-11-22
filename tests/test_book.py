@@ -88,9 +88,21 @@ def test_demotion_after_30_losing_live_results():
 
 def test_book_files_pin_their_base_rules_and_menus_stay_small():
     book = W.load_book()
-    assert [s["id"] for s in book] == [f"S{i}" for i in range(1, 12)]
+    assert [s["id"] for s in book] == [f"S{i}" for i in range(1, 12)] + [f"S{i}" for i in range(19, 24)]
     for s in book:
         W.base_cfg(s)  # raises if a base rule changed after registration
         for g in s["groups"].values():
             assert len(W.variants(g, s["exits"])) <= 16
-    assert P.cells() == sum(len(s["groups"]) for s in book) == 25
+    assert P.cells() == sum(len(s["groups"]) for s in book) == 34
+
+
+def test_day_trade_versions_exit_on_the_fill_day():
+    from quantscreen.bt.engine import run_orders
+    spec = next(s for s in W.load_book() if s["id"] == "S19")
+    idx = pd.bdate_range("2024-01-01", periods=5, tz="UTC")
+    df = pd.DataFrame({"Open": [100, 101, 102, 103, 104.0], "High": [101, 102, 103.5, 104, 105.0], "Low": [99, 100, 101.5, 102, 103.0],
+                       "Close": [100.5, 101.5, 103, 103.5, 104.5], "Volume": 1e6}, index=idx)
+    orders = W.day_trade(spec, [{"i": 1, "side": 1, "type": "market", "stop": 90.0, "max_dist": 50.0, "valid_until": 2, "max_bars": 15, "atr": 2.0}])
+    assert orders[0]["max_bars"] == 1 and "stop" not in orders[0] and orders[0]["stop_dist"] == 2.0
+    t = run_orders(df, orders, spec["day_trade"]["targets"], "X", "S19", ("shares",))
+    assert len(t) == 1 and t[0]["fill_time"] == t[0]["exit_time"] == idx[2] and t[0]["nights"] == 0

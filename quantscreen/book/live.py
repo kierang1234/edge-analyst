@@ -20,6 +20,7 @@ ENGINE_IDS = {"opening_range_breakout": "S12", "trend_pullback": "S13", "level_b
               "vwap_reclaim": "S16", "squeeze_breakout": "S17", "range_reversion": "S18"}
 EMAIL_IDS = {"v2": "S10", "v3": "S11"}
 _CACHE: dict = {}
+SAME_DAY_ONLY = True  # user's call, 22 Nov 2026: trade calls only from strategies that close the same day (no overnight holds)
 
 
 def _book() -> dict:
@@ -131,8 +132,14 @@ def card_for(spec: dict, cell: dict, symbol: str, df: pd.DataFrame, ctx, ins: di
     mk = masks(df, np.array([last]), v["filters"], ctx, cfg["timeframe"] != "1d", symbol, ins)
     if not all(mk[f][0] for f in v["filters"]):
         return None
-    o = orders[0]
+    from .walkforward import base_targets, day_trade
     a = atr(df)[last]
+    for od in orders:
+        od["atr"] = None if np.isnan(a) else float(a)
+    orders = day_trade(spec, orders)
+    if not orders:
+        return None
+    o = orders[0]
     px = float(df["Close"].iloc[-1])
     side = o.get("side", 1)
     stop = float(o["stop"]) if o.get("stop") is not None else px - side * float(o["stop_dist"])
@@ -141,13 +148,14 @@ def card_for(spec: dict, cell: dict, symbol: str, df: pd.DataFrame, ctx, ins: di
     risk = abs(px - stop)
     if risk <= 0:
         return None
-    tg = cfg["targets"] if v["exit"] == "base" else TARGETS[v["exit"]]
-    t1, t2 = px + side * tg[0]["r"] * risk, px + side * tg[-1]["r"] * risk
+    tg = base_targets(spec, cfg) if v["exit"] == "base" else TARGETS[v["exit"]]
+    t1, t2 = (px + side * tg[0]["r"] * risk, px + side * tg[-1]["r"] * risk) if tg else (None, None)
     from ..data.costs import round_trip
     cost = round_trip("STOCK" if cell["group"] == "stocks" else symbol, px)
-    rr = (abs(t2 - px) - cost) / (risk + cost)
+    rr = (abs(t2 - px) - cost) / (risk + cost) if t2 is not None else None
     lab = label(spec["id"], symbol, cell["group"])
-    proven = cell["status"] == "proven"
+    same_day = bool(spec.get("same_day") or cfg["exit"].get("session_close"))
+    proven = cell["status"] == "proven" and (same_day or not SAME_DAY_ONLY)
     from ..altdata.calendar import event_risk
     try:
         er = event_risk(symbol, pd.Timestamp.now(tz="UTC"), pd.Timestamp.now(tz="UTC") + pd.Timedelta(days=cfg["exit"].get("max_bars", 1) * 1.5))
@@ -156,11 +164,15 @@ def card_for(spec: dict, cell: dict, symbol: str, df: pd.DataFrame, ctx, ins: di
     return {"setup_id": spec["id"], "strategy": spec["name"], "variant": pick, "market": symbol, "group": cell["group"], "timeframe": cfg["timeframe"],
             "action": ("LONG" if side > 0 else "SHORT") if proven else "WATCH", "side": "long" if side > 0 else "short",
             "entry_trigger": "market order at the next bar's open after the signal bar" + (" (event made public)" if cfg["entry"]["rule"] == "event" else ""),
-            "entry": round(px, 4), "stop": round(stop, 4), "t1": round(t1, 4), "t2": round(t2, 4), "risk": round(risk, 4),
+            "entry": round(px, 4), "stop": round(stop, 4), "t1": None if t1 is None else round(t1, 4), "t2": None if t2 is None else round(t2, 4), "risk": round(risk, 4),
             "atr": None if np.isnan(a) else round(float(a), 4), "rr_cost_adjusted": round(rr, 2),
-            "invalidation": f"price trades through the stop ({stop:.2f}) before or after the fill; time exit after {cfg['exit'].get('max_bars', 'the session')} bars",
+            "holding": "same day: sold before the US close" if same_day else f"holds overnight (up to {cfg['exit'].get('max_bars', '?')} bars)",
+            "invalidation": (f"price trades through the stop ({stop:.2f}); whatever is left is sold at the US close" if same_day else
+                             f"price trades through the stop ({stop:.2f}) before or after the fill; time exit after {cfg['exit'].get('max_bars', 'the session')} bars"),
             "signal_bar": str(df.index[-1]), "event_risk": er, "record": lab,
-            "why": "proven: trade call allowed" if proven else f"not proven ({'; '.join(cell.get('why_not') or [cell['status']])}): watch only"}
+            "why": ("proven: trade call allowed" if proven else
+                    "proven, but it holds overnight and you trade same-day only: watch only" if cell["status"] == "proven" else
+                    f"not proven ({'; '.join(cell.get('why_not') or [cell['status']])}): watch only")}
 
 
 def _variants(spec, gid):

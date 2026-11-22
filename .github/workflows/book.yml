@@ -71,7 +71,7 @@ jobs:
         run: |
           git config user.name "edge-bot"
           git config user.email "edge-bot@users.noreply.github.com"
-          git add backtests/book/signals.json backtests/book/book.json backtests/book/trades STRATEGIES.md 2>/dev/null || true
+          git add backtests/book/signals.json backtests/book/book.json backtests/book/site_trades STRATEGIES.md 2>/dev/null || true
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -m "Strategy book $([ "$WEEKLY" = true ] && echo 'walk-forward and signals' || echo signals) $(date -u +%Y-%m-%d) (scheduled, GitHub Actions)"
           git pull -q --rebase origin main && git push -q origin HEAD:main

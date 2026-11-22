@@ -20,7 +20,7 @@ BOOK_DIR = ROOT / "setups" / "book"
 OUT_DIR = ROOT / "backtests" / "book"
 FIRST_YEAR = 2010
 MIN_TRAIN = 30
-TARGETS = {"wide": [{"r": 2, "size": 0.5}, {"r": 4, "size": 0.5}]}
+TARGETS = {"wide": [{"r": 2, "size": 0.5}, {"r": 4, "size": 0.5}], "close_only": []}
 
 
 # ---------------------------------------------------------------- the book
@@ -77,6 +77,25 @@ def folds(intraday: bool, start: pd.Timestamp, end: pd.Timestamp) -> list:
         nxt = q + pd.offsets.QuarterBegin(startingMonth=1)
         out.append((q, min(nxt, end)))
         q = nxt
+    return out
+
+
+def base_targets(spec: dict, cfg: dict) -> list:
+    return spec["day_trade"]["targets"] if spec.get("day_trade") else cfg["targets"]
+
+
+def day_trade(spec: dict, orders: list) -> list:
+    """Same-day versions (S19-S23): fill at the next open, stop 1 daily ATR away, exit by that day's close (one bar)."""
+    if not spec.get("day_trade"):
+        return orders
+    k = spec["day_trade"]["stop_atr"]
+    out = []
+    for od in orders:
+        if not od.get("atr"):
+            continue
+        od = {key: v for key, v in od.items() if key not in ("stop", "max_dist")}
+        od.update(stop_dist=k * od["atr"], max_bars=1, type="market")
+        out.append(od)
     return out
 
 
@@ -148,6 +167,7 @@ def simulate(job: tuple) -> list:
     a = atr(df)
     for od in orders:
         od["atr"] = float(a[od["i"]]) if not np.isnan(a[od["i"]]) else None
+    orders = day_trade(spec, orders)
     idx = np.array([od["i"] for od in orders])
     mk = masks(df, idx, g["filters"], _W["ctx"], intraday, symbol, _W["ins"])
     cost = g["cost"]
@@ -159,7 +179,7 @@ def simulate(job: tuple) -> list:
         sel = [dict(od) for od, k in zip(orders, keep) if k]
         if not sel:
             continue
-        tg = cfg["targets"] if v["exit"] == "base" else TARGETS[v["exit"]]
+        tg = base_targets(spec, cfg) if v["exit"] == "base" else TARGETS[v["exit"]]
         for t in run_orders(df, sel, tg, symbol, spec["id"], (cost,)):
             if "end_of_data" in str(t["exit_reason"]):
                 continue

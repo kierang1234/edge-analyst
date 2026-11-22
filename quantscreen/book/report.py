@@ -31,8 +31,45 @@ def _f(x, nd=3):
     return "–" if x is None else f"{x:+.{nd}f}R"
 
 
+def combined() -> dict:
+    """Every strategy's out-of-sample record trades taken together (as if all were followed at once), and per strategy."""
+    import numpy as np
+    frames = []
+    for f in sorted((OUT_DIR / "trades").glob("S*_*.csv.gz")):
+        t = pd.read_csv(f, usecols=["signal_time", "net_r"])
+        frames.append(t.assign(strategy=f.name.split("_")[0], cell=f.name[:-7]))
+    if not frames:
+        return {"trades": 0}
+    t = pd.concat(frames)
+    r = t["net_r"].to_numpy(float)
+    by = {k: {"trades": int(len(g)), "net_r": round(float(g["net_r"].mean()), 4), "won_pct": round(float((g["net_r"] > 0).mean() * 100), 1)}
+          for k, g in t.groupby("cell")}
+    ex_big = t[~t["cell"].str.startswith("S1_stocks")]
+    return {"trades": int(len(r)), "net_r": round(float(r.mean()), 4), "won_pct": round(float((r > 0).mean() * 100), 1),
+            "from": str(pd.to_datetime(t["signal_time"], utc=True).min().date()), "to": str(pd.to_datetime(t["signal_time"], utc=True).max().date()),
+            "without_S1_stocks": {"trades": int(len(ex_big)), "net_r": round(float(ex_big["net_r"].mean()), 4) if len(ex_big) else None},
+            "by_cell": by, "note": "a combination's average is the trade-weighted average of its parts: combining adds trades, not edge"}
+
+
+SITE_TRADES = OUT_DIR / "site_trades"
+SITE_CAP = 5000
+
+
+def site_trades() -> None:
+    """The website's copies (committed): the latest SITE_CAP record trades per cell. The full lists (backtests/book/trades/) stay local."""
+    SITE_TRADES.mkdir(exist_ok=True)
+    for f in SITE_TRADES.glob("*.csv.gz"):
+        f.unlink()
+    for f in (OUT_DIR / "trades").glob("S*_*.csv.gz"):
+        t = pd.read_csv(f)
+        t.sort_values("signal_time").tail(SITE_CAP).to_csv(SITE_TRADES / f.name, index=False)
+
+
 def write_md() -> str:
     b = json.loads(BOOK.read_text())
+    b["combined"] = combined()
+    site_trades()
+    BOOK.write_text(json.dumps(b, indent=1, default=str))
     L = ["# Strategy book: measured record", "",
          f"Built {b['built']} UTC from bars to {b['data_end']}. How each strategy works: `docs/STRATEGIES.md`. Proof rule: {b['proof_rule']}.",
          "Every number is out-of-sample walk-forward (each year's or quarter's variant picked from earlier data only), after estimated costs "
@@ -48,6 +85,11 @@ def write_md() -> str:
                  f"{'–' if r.get('won_pct') is None else str(r['won_pct']) + '%'} | {_f(r.get('net_r'))} | "
                  f"{'–' if not a else f'{a[0]:+.3f} to {a[1]:+.3f}'} | {'–' if not s else f'{s[0]:+.3f} to {s[1]:+.3f}'} | "
                  f"{'–' if c.get('random_pctl') is None else c['random_pctl']} | {cp} | **{c['status']}** |")
+    cb = b.get("combined") or {}
+    if cb.get("trades"):
+        L += ["", f"All strategies combined (every record trade, {cb['from']} to {cb['to']}): {cb['trades']} trades, won {cb['won_pct']}%, "
+              f"{cb['net_r']:+.3f}R a trade; without S1 on stocks (most of the trades): {cb['without_S1_stocks']['trades']} trades, "
+              f"{_f(cb['without_S1_stocks']['net_r'])}. {cb['note']}."]
     L += ["", "Why each is not proven:", ""]
     for c in b["cells"]:
         if c["status"] != "proven":

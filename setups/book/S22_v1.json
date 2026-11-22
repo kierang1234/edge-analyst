@@ -1,0 +1,48 @@
+{
+ "id": "S22",
+ "version": 1,
+ "name": "Day-trade government contract",
+ "written": "2026-11-22, before any run (user's request: New York session only, sell before the close, no overnight holds)",
+ "how_it_works": "Same signal as S4 Government contract follow (taken from the previous day's completed bar), traded inside one New York session: buy at the next open, stop 1 daily ATR below, half off at 1R, half at 2R, the rest sold at that day's close. Never held overnight.",
+ "base": {
+  "file": "setups/events/gov_contract_follow.json",
+  "config_hash": "69518cbfb882",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "day_trade": {
+  "entry": "market order at the New York open of the day after the signal",
+  "stop_atr": 1.0,
+  "targets": [
+   {
+    "r": 1,
+    "size": 0.5
+   },
+   {
+    "r": 2,
+    "size": 0.5
+   }
+  ],
+  "exit": "whatever is left is sold at that day's close",
+  "same_bar_rule": "daily bars: if the stop and a target are both inside the day's range, the stop counts first (assumes the worst)"
+ },
+ "same_day": true,
+ "groups": {
+  "stocks_filings": {
+   "markets": "us_filings",
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "rel_strength",
+    "vix_below_25"
+   ],
+   "t212": "US stocks with stored filings, same day"
+  }
+ },
+ "exits": {
+  "base": null,
+  "close_only": null
+ },
+ "menu_rule": "every on/off combination of the group's filters x the exits (1R/2R targets, or just the close): at most 16 variants, fixed before any run",
+ "status": "registered"
+}

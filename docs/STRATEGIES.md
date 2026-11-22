@@ -24,9 +24,21 @@ what happened on past unseen years, not a promise for the next trade.
 | S10 | Email check v2 | Hourly + 4H | The email's ordered check: volume spike, 4H liquidity sweep, break of structure with FVG / IFVG / order block, a 2R+ draw, plus 2 of 5 confirmations. Full setups only. | Hourly futures bars (Yahoo continuous) |
 | S11 | Email check v3 | Hourly + 4H | Liquidity sweep, 4H bias against it, 1H break of structure, IFVG / FVG / order block, target reachable before the 21:00 UK close-out. Full setups only. | Hourly futures bars |
 
+| S19 | Day-trade trend pullback | Daily signal, one session | S1's signal from the previous day's close; buy at the next New York open, stop 1 daily ATR, half at 1R, half at 2R, the rest sold at that day's close. Never held overnight. | Daily bars (decades), open / high / low / close |
+| S20 | Day-trade tight-base breakout | Daily signal, one session | S2's signal, traded the same way inside one session. | Daily bars and volume |
+| S21 | Day-trade insider buy | Daily signal, one session | S3's signal (filing made public), traded inside one session. | SEC Form 4, filing date only |
+| S22 | Day-trade government contract | Daily signal, one session | S4's signal, traded inside one session. | USAspending (public-date assumption as S4) |
+| S23 | Day-trade congress buy | Daily signal, one session | S5's signal, traded inside one session. | House periodic transaction reports |
+
+**Same day only (your call, 22 Nov 2026):** trade calls in scans and emails come only from strategies that close the same day
+(S6 to S9, S11, S19 to S23, and the engine's intraday setups). Strategies that hold overnight (S1 to S5, S10) are shown as WATCH
+with "holds overnight", even if proven. With daily bars a day's path is unknown, so when the stop and a target are both inside
+the day's range the stop is counted first (the worst case).
+
 Markets per strategy (each group judged on its own):
 - Daily price strategies (S1, S2): US indices (SPY, QQQ, DIA, IWM, Germany 40, UK 100), about 1,500 US stocks (today's S&P 500,
   400 and 600 and Nasdaq-100 members, so survivorship bias flatters them), and 18 commodities.
+- Same-day strategies (S19 to S23): US index ETFs (SPY, QQQ, DIA, IWM), the 40 ETFs and the US stocks; S21 to S23 the stocks with filings.
 - Event strategies (S3 to S5): the US stocks with stored filings (the 346 large US stocks and the Nasdaq-100).
 - Hourly strategies (S6 to S9): the US index ETFs and the commodities. S10 and S11: index, metal and energy futures.
 

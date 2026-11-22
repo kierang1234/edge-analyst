@@ -1,0 +1,114 @@
+{
+ "id": "S20",
+ "version": 1,
+ "name": "Day-trade tight-base breakout",
+ "written": "2026-11-22, before any run (user's request: New York session only, sell before the close, no overnight holds)",
+ "how_it_works": "Same signal as S2 Tight-base breakout (taken from the previous day's completed bar), traded inside one New York session: buy at the next open, stop 1 daily ATR below, half off at 1R, half at 2R, the rest sold at that day's close. Never held overnight.",
+ "base": {
+  "file": "setups/tight_base_breakout.json",
+  "config_hash": "de42685ac948",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "day_trade": {
+  "entry": "market order at the New York open of the day after the signal",
+  "stop_atr": 1.0,
+  "targets": [
+   {
+    "r": 1,
+    "size": 0.5
+   },
+   {
+    "r": 2,
+    "size": 0.5
+   }
+  ],
+  "exit": "whatever is left is sold at that day's close",
+  "same_bar_rule": "daily bars: if the stop and a target are both inside the day's range, the stop counts first (assumes the worst)"
+ },
+ "same_day": true,
+ "groups": {
+  "indices_us": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM"
+   ],
+   "cost": "us100_cfd_est",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US500, US100, US30, US2000 CFDs (ETF proxies), same day: no overnight fee"
+  },
+  "etfs": {
+   "markets": [
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLI",
+    "XLY",
+    "XLP",
+    "XLU",
+    "XLB",
+    "XLRE",
+    "XLC",
+    "SMH",
+    "XBI",
+    "KRE",
+    "XHB",
+    "ITB",
+    "GDX",
+    "GDXJ",
+    "XOP",
+    "OIH",
+    "TAN",
+    "EFA",
+    "EEM",
+    "FXI",
+    "EWJ",
+    "EWZ",
+    "EWG",
+    "INDA",
+    "TLT",
+    "IEF",
+    "HYG",
+    "LQD",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG",
+    "DBA",
+    "ARKK",
+    "IBB",
+    "VNQ"
+   ],
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US-listed ETFs, same day"
+  },
+  "stocks": {
+   "markets": "us_broad",
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "rel_strength",
+    "insider_net_buy"
+   ],
+   "t212": "US stocks, same day"
+  }
+ },
+ "exits": {
+  "base": null,
+  "close_only": null
+ },
+ "menu_rule": "every on/off combination of the group's filters x the exits (1R/2R targets, or just the close): at most 16 variants, fixed before any run",
+ "status": "registered"
+}

@@ -95,6 +95,8 @@ def _random_one(job: tuple) -> tuple:
     if len(df) < 60:
         return None
     cfg = {**base_cfg(spec), "costs": [spec["groups"][gid]["cost"]]}
+    if spec.get("day_trade"):  # random entries get the same one-day trade: fill at the open, out by the close
+        cfg = {**cfg, "targets": spec["day_trade"]["targets"], "exit": {"max_bars": 1}}
     t = t.assign(**{f"net_r_{cfg['costs'][0]}": t["net_r"]})
     out = random_entries({symbol: df}, cfg, t, reps)
     dist = out.get(f"net_{cfg['costs'][0]}_dist")

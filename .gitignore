@@ -20,3 +20,7 @@ data/email_state.json
 data/ff_calendar.json
 data/ff_calendar.failed
 data/sent_cards.jsonl
+
+# strategy book: full record trade lists stay local (the site uses backtests/book/site_trades/)
+backtests/book/trades/
+backtests/book/exports/
