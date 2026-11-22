@@ -1,5 +1,5 @@
 {
- "built": "2026-11-22 21:45",
+ "built": "2026-11-22 22:11",
  "cards": [
   {
    "setup_id": "S55",
@@ -5527,7 +5527,7 @@
  "forward": {
   "id": "forward_book_v1",
   "forward_start": "2026-11-23",
-  "built": "2026-11-22 21:45",
+  "built": "2026-11-22 22:11",
   "trigger": 100,
   "cells": [
    {
@@ -5601,6 +5601,15 @@
     "trigger": 100,
     "last_signal": null,
     "estimated_judging_date": "2027-08-28"
+   },
+   {
+    "strategy": "X702",
+    "group": "cfd_proxies",
+    "variant": "volume+htf_bias+killzone",
+    "trades": 0,
+    "trigger": 100,
+    "last_signal": null,
+    "estimated_judging_date": "2032-05-01"
    }
   ]
  }
