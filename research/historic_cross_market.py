@@ -90,10 +90,15 @@ def summarise(cfg, t, data, cell, reps):
     return row
 
 
+def clean(df: pd.DataFrame) -> pd.DataFrame:
+    """Amendment 1: drop bars with no price range (back-filled or close-only history); stops can't be simulated on them."""
+    return df[df["High"] > df["Low"]] if len(df) else df
+
+
 def daily_data(markets, store, start, end):
     out = {}
     for s in markets:
-        df = store.load(s, "1d", start=start - WARM if start > VOL_FROM else start, end=end)
+        df = clean(store.load(s, "1d", start=start - WARM if start > VOL_FROM else start, end=end))
         if end >= holdout_start("1d", store):
             raise SystemExit("the daily holdout is never read")
         if len(df) > 260:
@@ -119,7 +124,7 @@ def main():
 
     # 2. the development years on non-Nasdaq indices
     c = cells["same_years_indices"]
-    data = {s: load_dev(s, "1d", store) for s in c["markets"]}
+    data = {s: clean(load_dev(s, "1d", store)) for s in c["markets"]}
     data = {s: df[df.index >= QQQ_FIRST - WARM] for s, df in data.items() if len(df) > 260}
     for sid, h in pr["setups"]["daily"].items():
         cfg = cfg_for(sid, h)
@@ -130,7 +135,7 @@ def main():
     c = cells["hourly_index_etfs"]
     data = {}
     for s in c["markets"]:
-        df = load_dev(s, "1h", store)
+        df = clean(load_dev(s, "1h", store))
         df = df[df["Session"] == "regular"]
         if len(df) > 60:
             data[s] = df
@@ -145,7 +150,7 @@ def main():
     names = [s for s in universe("us_large_frozen") if s not in ndq]
     data = {}
     for s in names:
-        df = load_dev(s, "1d", store)
+        df = clean(load_dev(s, "1d", store))
         if len(df) > 260:
             data[s] = df
     assert all(df.index[-1] < cut1d for df in data.values())
@@ -181,7 +186,7 @@ def render(out, pr) -> str:
     cells = {c["id"]: c for c in pr["cells"]}
     L = ["# Historic cross-market study", "",
          f"Pre-registered in `{out['prereg']}` before it was run; run {out['run_at']} UTC. Every setup unchanged (pinned by hash).",
-         "Development data only: no holdout window was read. Costs: shares profile, estimates (`data/costs.csv`, confirmed=false).",
+         "Development data only: no holdout window was read. Bars with no price range are dropped (amendment 1 in the plan). Costs: shares profile, estimates (`data/costs.csv`, confirmed=false).",
          "**Evidence only.** This cannot approve a setup or turn on trade calls; a setup it supports still needs its forward test.",
          "Reading: *supports* = 100+ trades, day-blocked 95% interval above 0 and better than 90% of random entries; *against* = net mean at or below 0; otherwise *unclear*.",
          ""]
