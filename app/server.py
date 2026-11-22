@@ -805,6 +805,14 @@ def strategy_book():
     out = _json.loads(f.read_text())
     from quantscreen.book.live import ENGINE_IDS, engine_label
     out["engine"] = [engine_label(k) for k in ENGINE_IDS]  # S12-S18: the decision engine's setups, out-of-sample replay
+    rep = _P(__file__).resolve().parents[1] / "backtests" / "replication" / "ict.json"
+    if rep.exists():  # the replication on new markets (research/replicate_ict.json): shown next to the record it tested
+        r = _json.loads(rep.read_text()).get("results", {})
+        for c in out["cells"]:
+            p = (r.get(c["strategy"]) or {}).get("new_cfd_pooled") if c["group"] == "cfd_proxies" else None
+            if p and p.get("all", {}).get("trades"):
+                c["replication"] = (f"replication on 11 new index and commodity markets: {p['all']['trades']} trades, "
+                                    f"{p['all']['net_r']:+.2f}R a trade ({p['label']})")
     return jsonable(out)
 
 

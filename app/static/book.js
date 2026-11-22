@@ -3,7 +3,19 @@
 // (/api/book, from backtests/book/book.json), plus today's signals on the Scan page (/api/book/signals). Every number comes from
 // those files. Relies on $, esc, num, isNum (app.js) and hideOtherViews (edge.js).
 
-const STATUS_TONE = { proven: "up", watch: "neutral", against: "down", "sits out": "muted", "no trades": "muted" };
+const STATUS_TONE = { proven: "up", trial: "neutral", "too few": "muted", watch: "neutral", against: "down", loses: "down", "sits out": "muted", "no trades": "muted" };
+// Shown status (user's call, 22 Nov 2026): a strategy whose out-of-sample record made money after costs reads TRIAL (trade small);
+// one whose record lost reads LOSES. Proven stays proven. Trade calls in scans and emails are unchanged (proven only).
+function shownStatus(c) {
+  const r = c.record || {};
+  if (c.status === "proven") return "proven";
+  if (r.trades && isNum(r.net_r) && r.net_r <= 0) return "loses";
+  if (r.trades >= 30 && isNum(r.net_r)) return "trial";
+  if (r.trades) return "too few";
+  return c.status;
+}
+// ranked by net R a trade; records under 30 trades (too few to judge) rank after every record with 30 or more
+const cellScore = (c) => { const r = c.record || {}; return !(r.trades && isNum(r.net_r)) ? -99 : r.trades >= 30 ? r.net_r : r.net_r - 50; };
 const pctTxt = (x) => (isNum(x) ? `${num(x, 0)}%` : "–");
 const rTxt = (x, d = 3) => (isNum(x) ? `${x > 0 ? "+" : ""}${num(x, d)}R` : "–");
 
@@ -24,18 +36,21 @@ function cellRow(c) {
   return `<tr><td>${esc(c.group)} <span class="muted">(${c.markets_traded}/${c.markets})</span></td><td class="mono">${r.trades || 0}</td>
     <td class="small">${esc(r.from || "–")} to ${esc(r.to || "–")}</td><td class="mono">${pctTxt(r.won_pct)}</td><td class="mono">${rTxt(r.net_r)}</td>
     <td class="mono small">${ci}</td><td class="mono">${isNum(c.random_pctl) ? num(c.random_pctl, 0) : "–"}</td><td class="small">${esc(pick)}</td>
-    <td><span class="dc-action ${STATUS_TONE[c.status] || "neutral"}">${esc(c.status)}</span></td>
+    <td><span class="dc-action ${STATUS_TONE[shownStatus(c)] || "neutral"}">${esc(shownStatus(c).toUpperCase())}</span></td>
     <td>${sparkline(c.equity_monthly)}</td>
     <td>${r.trades ? `<a class="small" href="/api/book/export/${encodeURIComponent(c.strategy)}/${encodeURIComponent(c.group)}">CSV</a>` : ""}</td></tr>
-    ${c.why_not && c.why_not.length && c.status !== "proven" ? `<tr><td colspan="11" class="small muted">Why not proven: ${esc(c.why_not.join("; "))}</td></tr>` : ""}`;
+    ${c.why_not && c.why_not.length && c.status !== "proven" ? `<tr><td colspan="11" class="small muted">${shownStatus(c) === "trial" ? "TRIAL: made money after costs in its unseen years, but not yet proven" : "Why not proven"}: ${esc(c.why_not.join("; "))}${c.replication ? ` · ${esc(c.replication)}` : ""}</td></tr>` : ""}`;
 }
 
 function renderBook(d) {
   const cells = d.cells || [];
-  const strat = (d.strategies || []).map((s) => {
-    const mine = cells.filter((c) => c.strategy === s.id);
+  // most effective first: each strategy ranked by its best market group's out-of-sample net R a trade; never-traded ones last
+  const best = (id) => Math.max(-99, ...cells.filter((c) => c.strategy === id).map(cellScore));
+  const ordered = [...(d.strategies || [])].sort((a, b) => best(b.id) - best(a.id));
+  const strat = ordered.map((s, k) => {
+    const mine = cells.filter((c) => c.strategy === s.id).sort((a, b) => cellScore(b) - cellScore(a));
     const groups = Object.entries(s.groups).map(([g, v]) => `<li><b>${esc(g)}</b>: ${esc(v.t212 || (Array.isArray(v.markets) ? v.markets.join(", ") : v.markets))}; filters on the menu: ${esc((v.filters || []).join(", "))}</li>`).join("");
-    return `<div class="card book-strat"><div class="card-h"><h2>${esc(s.id)} ${esc(s.name)}</h2><span class="small muted">${esc(s.timeframe)} · v${s.version} · <code>${esc(s.file)}</code></span></div>
+    return `<div class="card book-strat"><div class="card-h"><h2>${best(s.id) > -40 ? `#${k + 1} ` : ""}${esc(s.id)} ${esc(s.name)}</h2><span class="small muted">${esc(s.timeframe)} · v${s.version} · <code>${esc(s.file)}</code></span></div>
       <p class="small">${esc(s.how_it_works)}</p>
       <ul class="bullets small">${groups}</ul>
       ${mine.length ? `<div class="table-wrap"><table class="small"><thead><tr><th>Markets</th><th>Trades</th><th>Dates</th><th>Won</th><th>Net a trade</th><th>95% interval</th><th>Random pctl</th><th>Today's variant</th><th>Status</th><th>Record</th><th></th></tr></thead>
@@ -43,7 +58,11 @@ function renderBook(d) {
   }).join("");
   const eng = (d.engine || []).map((e) => `<li><b>${esc(e.id)} ${esc(e.name)}</b>: ${e.trades ? `won ${pctTxt(e.won_pct)} of ${e.trades} out-of-sample replay trades (${esc(e.from || "")} to ${esc(e.to || "")}), ${rTxt(e.net_r, 2)} a trade; status ${esc(e.status || "–")}` : "untested"}</li>`).join("");
   $("#bookBody").innerHTML = `
-    <div class="card"><p class="small">Bars to <b>${esc(d.data_end)}</b>, built ${esc(d.built)} UTC. Proof rule: ${esc(d.proof_rule)}.
+    <div class="card"><p class="small"><b>Order:</b> most effective first, by the best market group's out-of-sample net R a trade after costs.
+      <b>TRIAL</b> = made money after costs in years that were not used to pick its settings, but not proven: trade it small, if at all.
+      <b>LOSES</b> = lost money in those years. <b>TOO FEW</b> = under 30 trades, too few to judge. <b>SITS OUT</b> = never looked good enough on earlier data to be traded. Scans and emails still give
+      LONG / SHORT only for proven strategies.</p>
+      <p class="small">Bars to <b>${esc(d.data_end)}</b>, built ${esc(d.built)} UTC. Proof rule: ${esc(d.proof_rule)}.
       Every figure is out-of-sample: each year's (daily) or quarter's (hourly) variant is picked from earlier data only, then scored on that period.
       Costs are estimates; won % is a past rate, not a promise for the next trade. Download any record as CSV to step through it in FX Replay or TradingView.</p></div>
     ${d.combined && d.combined.trades ? `<div class="card"><div class="card-h"><h2>All strategies combined</h2></div><p class="small">Every out-of-sample record trade taken together
