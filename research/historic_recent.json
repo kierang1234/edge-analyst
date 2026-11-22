@@ -1,0 +1,20 @@
+{
+ "written": "2026-11-22, before the run and before the second (corrected) run of research/historic_cross_market.py had produced results (user's request: use data up to Friday 20 Nov 2026 to decide)",
+ "purpose": "One read of the holdout years (daily from 2018-07-18, hourly from 2025-12-21, to the last completed bar) on markets these setups were never run on in those years: the S&P 500, Dow and Russell 2000 (indices and ETFs) and the non-Nasdaq stocks of the frozen large-US list. QQQ, ^NDX and ^IXIC are left out: the QQQ holdout was used on 5 Nov 2026 (VALIDATION.md) and these track it.",
+ "holdout_use": "logged with quantscreen.bt.split.claim_holdout(force=True) for every setup and timeframe, so backtests/holdout.json records it. Done once; never re-run.",
+ "setups": "every setup in research/historic_cross_market.json, unchanged, same hashes; none is picked or dropped after any result",
+ "cells": [
+  {"id": "recent_indices", "kind": "daily", "markets": ["SPY", "DIA", "IWM", "^GSPC", "^DJI", "^RUT"], "period": "signals from 2018-07-18 to the last completed daily bar"},
+  {"id": "recent_hourly", "kind": "hourly", "markets": ["SPY", "DIA", "IWM"], "period": "signals from 2025-12-21 to the last completed hourly bar, regular session"},
+  {"id": "recent_stocks", "kind": "daily+events", "markets": "non-Nasdaq stocks of backtests/universe/us_large_frozen.csv", "period": "signals from 2018-07-18 to the last completed daily bar"}
+ ],
+ "data_rules": "completed bars only; earlier bars for indicator warm-up only; bars with no price range dropped (amendment 1 of the cross-market study); event setups use the public date only",
+ "metric": "as research/historic_cross_market.json: net R after the shares cost profile (estimates), day-blocked bootstrap interval, percentile vs random entries",
+ "reading": {
+  "tests": 14,
+  "supports": "100+ trades, the day-blocked interval at the Bonferroni level for 14 tests (99.64%) above 0, and the net mean above the 90th percentile of random entries",
+  "against": "net mean at or below 0",
+  "unclear": "anything else",
+  "rule": "Evidence only. Nothing switches on trade calls automatically: a setup that supports here is shown to the user, who decides. The recent stock cell is today's members (survivorship bias) and the indices move together, so read the index cell as one market more than six."
+ }
+}
