@@ -269,7 +269,7 @@ def equity(record: pd.DataFrame) -> list:
     return [[k, int(c), round(float(v), 2)] for k, c, v in zip(g.index, g["count"], cum)]
 
 
-def run(end: pd.Timestamp, only: list | None = None, workers: int | None = None, log=print) -> dict:
+def run(end: pd.Timestamp, only: list | None = None, workers: int | None = None, log=print, groups: list | None = None) -> dict:
     """Simulate, walk forward and judge every strategy x group. Writes backtests/book/."""
     from .proof import judge, random_pctl, with_random
     book = [s for s in load_book() if not only or s["id"] in only]
@@ -280,6 +280,8 @@ def run(end: pd.Timestamp, only: list | None = None, workers: int | None = None,
     with ProcessPoolExecutor(workers, initializer=_init, initargs=(end.isoformat(),)) as ex:
         for spec in book:
             for gid, g in spec["groups"].items():
+                if groups and gid not in groups:
+                    continue
                 names = markets(g)
                 jobs = [(spec, gid, s) for s in names]
                 rows = [r for out in ex.map(simulate, jobs, chunksize=4) for r in out]

@@ -15,6 +15,7 @@ def main(argv=None) -> int:
     r.add_argument("--end", default=None, help="bars before this date (default: now)")
     r.add_argument("--only", nargs="*")
     r.add_argument("--workers", type=int, default=None)
+    r.add_argument("--groups", nargs="*", help="only these market groups (e.g. indices commodities)")
     sub.add_parser("report", help="rewrite STRATEGIES.md from backtests/book/book.json")
     sg = sub.add_parser("signals", help="today's book signals")
     sg.add_argument("--save", action="store_true", help="write backtests/book/signals.json (the website and emails read it)")
@@ -27,8 +28,8 @@ def main(argv=None) -> int:
     if a.cmd == "run":
         from .walkforward import run
         end = pd.Timestamp(a.end, tz="UTC") if a.end else pd.Timestamp.now(tz="UTC").floor("D")
-        res = run(end, a.only, a.workers)
-        report.save(res, merge=bool(a.only))
+        res = run(end, a.only, a.workers, groups=a.groups)
+        report.save(res, merge=bool(a.only or a.groups))
         print(report.write_md())
     elif a.cmd == "report":
         print(report.write_md())
