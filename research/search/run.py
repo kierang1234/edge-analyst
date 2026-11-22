@@ -72,7 +72,7 @@ def main(rnd: int, only=None, workers: int = 7, recheck: bool = False):
                 t = t[pd.to_datetime(t["exit_time"], utc=True) < DEV_END] if len(t) else t
                 intraday = spec["base"]["timeframe"] != "1d"
                 first = pd.to_datetime(t["signal_time"], utc=True).min() if len(t) else DEV_END
-                fl = W.folds(intraday, first, DEV_END)
+                fl = W.folds(intraday, first, DEV_END, spec.get("first_year", W.FIRST_YEAR))
                 record, picks = W.walk(t, fl)
                 s = summary(record, conf)
                 daily = spec["base"]["timeframe"] == "1d"  # amendment 1: daily rules are compared with random trades of the same holding lengths

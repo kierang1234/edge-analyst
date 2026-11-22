@@ -70,9 +70,9 @@ def base_cfg(spec: dict) -> dict | None:
     return cfg
 
 
-def folds(intraday: bool, start: pd.Timestamp, end: pd.Timestamp) -> list:
+def folds(intraday: bool, start: pd.Timestamp, end: pd.Timestamp, first_year: int = FIRST_YEAR) -> list:
     if not intraday:
-        return [(pd.Timestamp(f"{y}-01-01", tz="UTC"), min(pd.Timestamp(f"{y + 1}-01-01", tz="UTC"), end)) for y in range(FIRST_YEAR, end.year + 1)
+        return [(pd.Timestamp(f"{y}-01-01", tz="UTC"), min(pd.Timestamp(f"{y + 1}-01-01", tz="UTC"), end)) for y in range(first_year, end.year + 1)
                 if pd.Timestamp(f"{y}-01-01", tz="UTC") < end]
     q = (start + pd.Timedelta(days=182)).to_period("Q").start_time.tz_localize("UTC")
     if q < start + pd.Timedelta(days=182):
