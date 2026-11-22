@@ -1,0 +1,42 @@
+{
+ "id": "X704",
+ "version": 1,
+ "name": "S43 with half off at 1R and the rest held to the close",
+ "written": "2026-11-22, before any run (strategy search round 7: refinements of S43, the user's request; each judged against S43 unchanged on the same development data)",
+ "round": 7,
+ "how_it_works": "Sweep of a swing low / previous day's low (or high) and a break of structure, then a limit at the 70.5% retracement of the sweep-to-break leg (the OTE band); stop beyond the sweep; half at 1R, half at 2R; closed by the New York close. Confluences on the menu: stoch_rsi, volume, order_flow, htf_bias, killzone (draw_2r = the previous session's opposite extreme is 2R+ away; killzone = break by 11:00). Change: same entry; half at 1R, the rest rides to the stop or the New York close (catch trend days).",
+ "base": {
+  "file": "setups/intraday/ict_ote_15m.json",
+  "config_hash": "e6c082d47231",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "order_flow",
+    "htf_bias",
+    "killzone"
+   ]
+  }
+ },
+ "exits": {
+  "half1_close": null
+ }
+}

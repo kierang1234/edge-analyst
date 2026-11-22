@@ -96,7 +96,7 @@ def _long_orders(o, h, l, c, v, rv, d, a, k, cfg, ema_f, ema_s) -> list:
                     entry = top
                     break
         elif zone == "ote":
-            entry = h[s:b + 1].max() - 0.705 * (h[s:b + 1].max() - low_s)
+            entry = h[s:b + 1].max() - e.get("ote_level", 0.705) * (h[s:b + 1].max() - low_s)  # ote_level: search round 7 option
         elif zone == "ob":
             for j in range(b - 1, s - 1, -1):
                 if c[j] < o[j]:

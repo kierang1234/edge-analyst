@@ -25,7 +25,8 @@ from .filters import NAMES as FILTER_NAMES  # noqa: E402
 MIN_STOP_FROM = 24  # S24 on: wick / bar stops get a 0.25 ATR minimum distance (found after the first run: S31 had -307R trades)
 INSIDER_RULES = ("spring", "rsi2_snapback", "vwap_reclaim_filing", "gap_down_demand", "bull_trap_short")
 
-TARGETS = {"wide": [{"r": 2, "size": 0.5}, {"r": 4, "size": 0.5}], "close_only": []}
+TARGETS = {"wide": [{"r": 2, "size": 0.5}, {"r": 4, "size": 0.5}], "close_only": [],
+           "half1_close": [{"r": 1, "size": 0.5}]}  # search round 7: half at 1R, the rest held to the stop or the New York close
 
 
 # ---------------------------------------------------------------- the book
