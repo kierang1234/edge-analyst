@@ -20,7 +20,7 @@ ENGINE_IDS = {"opening_range_breakout": "S12", "trend_pullback": "S13", "level_b
               "vwap_reclaim": "S16", "squeeze_breakout": "S17", "range_reversion": "S18"}
 EMAIL_IDS = {"v2": "S10", "v3": "S11"}
 _CACHE: dict = {}
-SAME_DAY_ONLY = True  # user's call, 22 Nov 2026: trade calls only from strategies that close the same day (no overnight holds)
+SAME_DAY_ONLY = False  # user's call, 22 Nov 2026 (later that day): same-day preferred, but a proven strategy may hold overnight
 
 
 def _book() -> dict:
@@ -170,7 +170,7 @@ def card_for(spec: dict, cell: dict, symbol: str, df: pd.DataFrame, ctx, ins: di
             "entry_trigger": "market order at the next bar's open after the signal bar" + (" (event made public)" if cfg["entry"]["rule"] == "event" else ""),
             "entry": round(px, 4), "stop": round(stop, 4), "t1": None if t1 is None else round(t1, 4), "t2": None if t2 is None else round(t2, 4), "risk": round(risk, 4),
             "atr": None if np.isnan(a) else round(float(a), 4), "rr_cost_adjusted": round(rr, 2),
-            "holding": "same day: sold before the US close" if same_day else f"holds overnight (up to {cfg['exit'].get('max_bars', '?')} bars)",
+            "holding": "same day: sold before the US close" if same_day else f"holds overnight (up to {cfg['exit'].get('max_bars', '?')} bars; as a CFD the nightly fee applies, the stock records assume real shares)",
             "invalidation": (f"price trades through the stop ({stop:.2f}); whatever is left is sold at the US close" if same_day else
                              f"price trades through the stop ({stop:.2f}) before or after the fill; time exit after {cfg['exit'].get('max_bars', 'the session')} bars"),
             "signal_bar": str(df.index[-1]), "event_risk": er, "record": lab,

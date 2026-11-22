@@ -1,5 +1,5 @@
 {
- "built": "2026-11-22 18:23",
+ "built": "2026-11-22 18:41",
  "cards": [
   {
    "setup_id": "S55",
@@ -54,7 +54,7 @@
    "risk": 4.0214,
    "atr": 2.0107,
    "rr_cost_adjusted": 3.77,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (59.22) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -147,7 +147,7 @@
    "risk": 9.04,
    "atr": 4.52,
    "rr_cost_adjusted": 3.7,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (174.57) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -240,7 +240,7 @@
    "risk": 23.2343,
    "atr": 11.6171,
    "rr_cost_adjusted": 3.65,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (546.77) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -333,7 +333,7 @@
    "risk": 14.5857,
    "atr": 7.2929,
    "rr_cost_adjusted": 3.75,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (235.00) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -426,7 +426,7 @@
    "risk": 13.7957,
    "atr": 6.8979,
    "rr_cost_adjusted": 3.76,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (211.94) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -519,7 +519,7 @@
    "risk": 10.01,
    "atr": 5.005,
    "rr_cost_adjusted": 3.86,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (81.82) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -612,7 +612,7 @@
    "risk": 5.2257,
    "atr": 2.6129,
    "rr_cost_adjusted": 3.72,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (94.71) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -705,7 +705,7 @@
    "risk": 28.6604,
    "atr": 14.3302,
    "rr_cost_adjusted": 3.9,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (162.80) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -798,7 +798,7 @@
    "risk": 4.9614,
    "atr": 2.4807,
    "rr_cost_adjusted": 3.75,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (80.22) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -891,7 +891,7 @@
    "risk": 26.1286,
    "atr": 13.0643,
    "rr_cost_adjusted": 3.77,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (378.31) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -984,7 +984,7 @@
    "risk": 7.7014,
    "atr": 3.8507,
    "rr_cost_adjusted": 3.77,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (109.47) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -1077,7 +1077,7 @@
    "risk": 30.8873,
    "atr": 15.4437,
    "rr_cost_adjusted": 3.82,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (347.96) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -1170,7 +1170,7 @@
    "risk": 2.7086,
    "atr": 1.3543,
    "rr_cost_adjusted": 3.7,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (52.83) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -1263,7 +1263,7 @@
    "risk": 13.7813,
    "atr": 6.8906,
    "rr_cost_adjusted": 3.81,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (159.65) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -1356,7 +1356,7 @@
    "risk": 17.1229,
    "atr": 8.5614,
    "rr_cost_adjusted": 3.76,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (258.98) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -1449,7 +1449,7 @@
    "risk": 13.0379,
    "atr": 6.5189,
    "rr_cost_adjusted": 3.7,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (253.74) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -1542,7 +1542,7 @@
    "risk": 1.0841,
    "atr": 0.542,
    "rr_cost_adjusted": 3.72,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (19.31) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -1635,7 +1635,7 @@
    "risk": 5.5943,
    "atr": 2.7971,
    "rr_cost_adjusted": 3.73,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (97.66) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -1728,7 +1728,7 @@
    "risk": 11.2729,
    "atr": 5.6364,
    "rr_cost_adjusted": 3.69,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (231.92) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -1821,7 +1821,7 @@
    "risk": 2.5429,
    "atr": 1.2714,
    "rr_cost_adjusted": 3.69,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (51.07) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -1914,7 +1914,7 @@
    "risk": 8.8057,
    "atr": 4.4029,
    "rr_cost_adjusted": 3.79,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (113.69) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -2007,7 +2007,7 @@
    "risk": 2.5614,
    "atr": 1.2807,
    "rr_cost_adjusted": 3.83,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (25.69) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -2100,7 +2100,7 @@
    "risk": 2.5271,
    "atr": 1.2636,
    "rr_cost_adjusted": 3.77,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (37.07) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -2193,7 +2193,7 @@
    "risk": 2.8752,
    "atr": 1.4376,
    "rr_cost_adjusted": 3.78,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (38.96) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -2286,7 +2286,7 @@
    "risk": 2.6081,
    "atr": 1.3041,
    "rr_cost_adjusted": 3.85,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (22.53) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -2379,7 +2379,7 @@
    "risk": 0.7271,
    "atr": 0.3636,
    "rr_cost_adjusted": 3.71,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (13.48) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -2472,7 +2472,7 @@
    "risk": 2.8143,
    "atr": 1.4071,
    "rr_cost_adjusted": 3.85,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (25.66) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -2565,7 +2565,7 @@
    "risk": 9.4129,
    "atr": 4.7064,
    "rr_cost_adjusted": 3.84,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (93.02) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -2658,7 +2658,7 @@
    "risk": 1.6634,
    "atr": 0.8317,
    "rr_cost_adjusted": 3.87,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (12.16) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -2751,7 +2751,7 @@
    "risk": 3.6731,
    "atr": 1.8366,
    "rr_cost_adjusted": 3.81,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (42.66) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -2844,7 +2844,7 @@
    "risk": 3.1643,
    "atr": 1.5821,
    "rr_cost_adjusted": 3.86,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (25.45) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -2937,7 +2937,7 @@
    "risk": 2.3943,
    "atr": 1.1971,
    "rr_cost_adjusted": 3.77,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (34.06) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
@@ -3030,7 +3030,7 @@
    "risk": 4.331,
    "atr": 2.1655,
    "rr_cost_adjusted": 3.88,
-   "holding": "holds overnight (up to 15 bars)",
+   "holding": "holds overnight (up to 15 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
    "invalidation": "price trades through the stop (28.93) before or after the fill; time exit after 15 bars",
    "signal_bar": "2026-11-20 00:00:00+00:00",
    "event_risk": [
