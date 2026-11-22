@@ -53,7 +53,71 @@ def mark(key: str) -> None:
     STATE.write_text(json.dumps(d))
 
 
-def build(et: dict) -> dict:
+TOP = 10
+
+
+def top(et: dict, n: int = TOP) -> list:
+    """The qualifying ETFs (BUY or HOLD) with the strongest trend: the biggest gain over the last year. A ranking by trend strength,
+    not a probability: whether the strongest trends do better than the rest is untested."""
+    q = [r for r in et["rows"] if r["action"] in ("BUY", "HOLD") and r.get("year_ago")]
+    for r in q:
+        r["gain_12m_pct"] = round((r["last_close"] / r["year_ago"] - 1) * 100, 1)
+    return sorted(q, key=lambda r: -r["gain_12m_pct"])[:n]
+
+
+def _daily(sym: str) -> pd.DataFrame:
+    """Daily bars: the Mac's bar store, else Yahoo (GitHub Actions has no store)."""
+    try:
+        from ..data.store import BarStore
+        df = BarStore().load(sym, "1d")
+        if len(df) > 260:
+            return df
+    except Exception:
+        pass
+    from ..providers import YahooProvider
+    return YahooProvider(sym).prices("2y")[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
+
+
+def chart(r: dict, df: pd.DataFrame) -> bytes:
+    """One year of daily closes with the 210-day average (the rule's line) and the stop if bought now."""
+    import io
+    from .draw import BG, FG, GRID, UP, plt
+    c = df["Close"].astype(float)
+    avg = c.rolling(210).mean()
+    view = slice(max(0, len(c) - 260), len(c))
+    x = c.index[view]
+    fig, ax = plt.subplots(figsize=(7.2, 3.0), dpi=110)
+    fig.patch.set_facecolor(BG)
+    ax.set_facecolor(BG)
+    ax.plot(x, c.iloc[view], color=UP, lw=1.6, label="close")
+    ax.plot(x, avg.iloc[view], color="#f59e0b", lw=1.2, label="210-day average (the rule's line)")
+    ax.axhline(r["stop_if_bought_now"], color="#ef5350", lw=1, ls="--", label=f"stop {r['stop_if_bought_now']:.2f}")
+    ax.axhline(r["year_ago"], color="#9ca3af", lw=0.8, ls=":", label=f"a year ago {r['year_ago']:.2f}")
+    ax.set_title(f"{r['market']} · {r['action']} · {r['gain_12m_pct']:+.1f}% over 12 months · last close {r['last_close']:.2f}",
+                 color=FG, fontsize=10, loc="left", fontweight="bold")
+    ax.tick_params(colors=FG, labelsize=7)
+    for s in ax.spines.values():
+        s.set_color(GRID)
+    ax.grid(color=GRID, lw=0.5)
+    ax.legend(loc="upper left", fontsize=7, facecolor=BG, edgecolor=GRID, labelcolor=FG)
+    fig.tight_layout()
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", facecolor=BG)
+    plt.close(fig)
+    return buf.getvalue()
+
+
+def charts(et: dict, log=print) -> list:
+    out = []
+    for r in top(et):
+        try:
+            out.append((r, chart(r, _daily(r["market"]))))
+        except Exception as e:
+            log(f"  chart {r['market']}: {type(e).__name__}")
+    return out
+
+
+def build(et: dict, with_charts: bool = True) -> dict:
     E = html.escape
     rows = et["rows"]
     buy = [r for r in rows if r["action"] == "BUY"]
@@ -65,10 +129,17 @@ def build(et: dict) -> dict:
     table = "".join(f"<tr><td {td}><b>{E(r['market'])}</b></td><td {td}>{r['last_close']:.2f}</td><td {td}>{r['stop_if_bought_now']:.2f}</td>"
                     f"<td {td}>{(1 - r['stop_if_bought_now'] / r['last_close']) * 100:.1f}%</td></tr>" for r in buy)
     me = et.get("month_end")
+    pics = charts(et) if with_charts else []
+    images = [(f"etf{i}", png) for i, (_, png) in enumerate(pics)]
+    top_html = ("<h3>Top 10 strongest trends you could own now (charts)</h3><p style='color:#6b7280'>Ranked by the gain over the last 12 "
+                "months among the ETFs that qualify (Buy or Keep holding). This is a ranking by trend strength, not a probability of "
+                "winning: whether the strongest trends do better than the rest is untested.</p>" +
+                "".join(f"<p><img src='cid:etf{i}' alt='{E(r['market'])} chart' style='max-width:100%'></p>" for i, (r, _) in enumerate(pics))) if pics else ""
     body = f"""<h2>Monthly ETF trend (Invest) · <span style="background:#fef3c7;padding:2px 6px;border-radius:4px">{E(et['label'])}</span></h2>
 <p>Month-end <b>{E(str(me))}</b>. {len(buy)} to buy, {len(sell)} to sell, {len(hold)} to keep.</p>
 <h3>Buy ({len(buy)})</h3>
 {"<table style='border-collapse:collapse;font-size:14px'><tr><th align=left>ETF</th><th align=left>Last close</th><th align=left>Stop</th><th align=left>Stop distance</th></tr>" + table + "</table>" if buy else "<p>None this month.</p>"}
+{top_html}
 <h3>Sell ({len(sell)})</h3><p>{E(', '.join(r['market'] for r in sell)) or 'None this month.'}</p>
 <h3>Keep holding ({len(hold)})</h3><p style="color:#374151">{E(', '.join(r['market'] for r in hold)) or 'None.'}</p>
 <h3>What to do (Trading 212 Invest, real shares)</h3>
@@ -81,7 +152,7 @@ def build(et: dict) -> dict:
 {dv.get('trades', 0)} walk-forward trades, {dv.get('net_r', 0):+.2f}R a trade. Most trades are small; the money comes from a few long trends.</p>
 <p style="color:#6b7280">{E(et['how'])} {E(et['why_label'])}. {E(et['note'])} Prices are the last close before this email; you will
 fill at a different price. Not financial advice.</p>"""
-    return {"subject": f"ETF trend (Invest, {et['label']}): {len(buy)} to buy, {len(sell)} to sell · month-end {me}", "html": body, "images": []}
+    return {"subject": f"ETF trend (Invest, {et['label']}): {len(buy)} to buy, {len(sell)} to sell · month-end {me}", "html": body, "images": images}
 
 
 def maybe_send(force: bool = False, preview: str | None = None, log=print) -> bool:
@@ -94,7 +165,7 @@ def maybe_send(force: bool = False, preview: str | None = None, log=print) -> bo
         return False
     age = (pd.Timestamp.now().normalize() - pd.Timestamp(et["month_end"])).days
     key = f"etf_trend:{et['month_end']}"
-    mail = build(et)
+    mail = build(et, with_charts=not preview)
     if preview:
         Path(preview).write_text(mail["html"])
         log(f"etf trend: preview written to {preview}")
