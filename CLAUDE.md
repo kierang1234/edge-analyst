@@ -204,6 +204,10 @@ upcoming event risk.
 - S45-S60 (22 Nov 2026): the same models on 5m (Alpaca SIP from 2020), 1h and 4h (`walkforward.four_hour`: 04:00-08:00,
   08:00-12:00, 12:00-16:00 New York from completed 1h bars). Nothing positive out-of-sample on 5m; 4h same-day gives a handful of
   trades a decade; all stock versions lose. 109 cells.
+- Replication (22 Nov 2026, `research/replicate_ict.json` / `.py` -> `REPLICATION.md`, `backtests/replication/ict.json`): S43, S25, S26
+  with their current picks fixed, on markets never used to pick them (EWG EWU EWJ, BNO CPER PPLT PALL UGA CORN WEAT SOYB; Nasdaq-100
+  stocks). All fail: S43 -0.218R net over 98 new CFD-proxy trades (gross -0.02R); on stocks gross +0.22R but -0.72R after the CFD
+  spread (break-even 0.07% round trip). Treat S43's record as specific to its 8 markets or luck.
 - `altdata/insider_live.py`: Form 4s from EDGAR's daily index for the covered stocks (QS_CONTACT_EMAIL, sec.gov only, ~4 req/s),
   same `insider` table (trans_sk 'L<n>'), so S21 can fire the next day; the nightly book job runs it before the signals.
 - Scheduled: `.github/workflows/book.yml` (copy `scripts/book-workflow.yml`): weekdays 23:15 UTC refresh + signals, Saturday 10:30
