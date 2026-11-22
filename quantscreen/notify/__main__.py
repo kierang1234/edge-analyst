@@ -172,6 +172,11 @@ def due(only: str | None = None) -> int:
                 print(f"{now:%Y-%m-%d %H:%M} alert sent: {', '.join(c['ticker'] for c in hot)}")
         except Exception as e:
             print(f"tracker failed: {type(e).__name__}")
+        try:  # live paper setups from the positive-record day-trade strategies (X702, S43, S25, S26), New York session only
+            from ..book.live_scan import alert as live_alert
+            live_alert()
+        except Exception as e:
+            print(f"live setups failed: {type(e).__name__}")
         try:  # the monthly ETF trend email (Invest, TRIAL): once per new month-end, whatever the market hours
             from .etf_monthly import maybe_send
             maybe_send()

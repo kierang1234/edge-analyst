@@ -844,6 +844,13 @@ def strategy_book_forward():
     return jsonable(f)
 
 
+@app.get("/api/live_setups")
+def live_setups():
+    """Today's live paper setups from the positive-record day-trade strategies (X702, S43, S25, S26), cached 5 minutes."""
+    from quantscreen.book.live_scan import scan
+    return jsonable(scan())
+
+
 @app.get("/api/book/export/{sid}/{group}")
 def strategy_book_export(sid: str, group: str):
     """One strategy's out-of-sample record trades as CSV, to step through in FX Replay or TradingView."""

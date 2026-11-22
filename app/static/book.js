@@ -166,6 +166,27 @@ function signalCard(c) {
     <div class="small muted">Invalidated if ${esc(c.invalidation)}. Event risk: ${ev || "none listed"}. ${esc(c.why)}</div></div>`;
 }
 
+async function loadLiveSetups() {
+  const el = $("#liveSetups");
+  if (!el) return;
+  try {
+    const r = await fetch("/api/live_setups");
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || `Live setups unavailable (${r.status})`);
+    const rows = (d.setups || []).map((s) => {
+      const c = s.cfd_levels;
+      return `<div class="card dc-compact"><div class="dc-head"><span class="dc-action neutral">${esc(s.side)}</span>
+        <div class="dc-title"><b>${esc(s.cfd)}</b> · <b>${esc(s.strategy)}</b> ${esc(s.name)} · TRIAL, paper</div></div>
+        ${c ? `<div class="small mono">CFD (approx.): limit ${num(c.entry, 2)} · stop ${num(c.stop, 2)} · T1 ${num(c.t1, 2)} · T2 ${num(c.t2, 2)}</div>` : ""}
+        <div class="small mono">${esc(s.market)}: limit ${num(s.entry, 2)} · stop ${num(s.stop, 2)} · T1 ${num(s.t1, 2)} · T2 ${num(s.t2, 2)}</div>
+        <div class="small">Signal ${esc(s.signal_bar)} UK · valid until ${esc(String(s.valid_until))} · <b>${esc(s.status)}</b></div></div>`;
+    }).join("");
+    el.innerHTML = `<div class="card"><div class="card-h"><h2>Live setups (positive-record day trades)</h2><span class="small muted">checked ${esc(d.built || "")} UK</span></div>
+      <p class="small muted">X702, S43, S25 and S26 on US100, US500, US30, US2000, gold, silver, oil and gas, with their frozen settings. ${esc(d.note || "")}</p>
+      ${rows || `<p class="small"><b>No setup today yet.</b> These fire about once a day across all 8 markets; most days have one or none.</p>`}</div>`;
+  } catch (e) { el.innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
+}
+
 async function loadBookSignals() {
   const body = $("#bookScanBody");
   if (!body) return;
@@ -187,4 +208,6 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#bookClose")?.addEventListener("click", () => { $("#bookView").hidden = true; });
   loadBookSignals();
   setInterval(loadBookSignals, 10 * 60 * 1000);
+  loadLiveSetups();
+  setInterval(loadLiveSetups, 5 * 60 * 1000);
 });

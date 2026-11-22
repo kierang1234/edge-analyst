@@ -228,6 +228,10 @@ upcoming event risk.
   on the Strategies page. Progress only before the trigger. Refinements: strategy search on development data first, then a new cell.
   Since 22 Nov 2026 it runs every night and keeps a daily paper-trade log per cell (`forward.daily_picks`: one trade per signal day,
   the lowest cost in R; no signal, no trade), shown with totals marked "too few to judge" under 30 trades. X702 added (amendment 1).
+- Live scanner (`book/live_scan.py`, user's request): X702, S43, S25, S26 (frozen settings from forward_book.json) on the 8 CFD
+  proxies from Yahoo 15m closed bars; `/api/live_setups` (cached 5 min) and the "Live setups" card on the Scan page; the hourly
+  `notify due` job e-mails new setups still waiting for their limit (weekdays 13-20 UTC, once per setup, keys in sent_monthly).
+  CFD levels are scaled by today's underlying/ETF ratio (approximate). Paper only: TRIAL.
 - Monthly ETF email (`notify/etf_monthly.py`, user's request): the hourly `notify due` job sends it once per new month-end (month-ends
   under 10 days old only; sent keys in table sent_monthly, else data/etf_email_state.json). Manual: `python -m quantscreen.notify
   etf-trend --preview FILE` or `--force`. Normally lands the first weekday morning after the month-end (signals are built 23:15 UTC).
