@@ -172,6 +172,11 @@ def due(only: str | None = None) -> int:
                 print(f"{now:%Y-%m-%d %H:%M} alert sent: {', '.join(c['ticker'] for c in hot)}")
         except Exception as e:
             print(f"tracker failed: {type(e).__name__}")
+        try:  # the monthly ETF trend email (Invest, TRIAL): once per new month-end, whatever the market hours
+            from .etf_monthly import maybe_send
+            maybe_send()
+        except Exception as e:
+            print(f"etf trend email failed: {type(e).__name__}")
     if not emails.markets_open(utc):
         print(f"{now:%Y-%m-%d %H:%M} markets closed: nothing sent")
         return 0
@@ -193,16 +198,21 @@ def due(only: str | None = None) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.notify")
-    ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop", "settle", "results", "send-report"])
+    ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop", "settle", "results", "send-report", "etf-trend"])
     ap.add_argument("file", nargs="?", help="send-report: the report file to email")
     ap.add_argument("--subject", default="Edge Analyst report")
     ap.add_argument("--preview", help="write the email to this HTML file instead of sending it")
     ap.add_argument("--only", choices=["setups", "movers"], help="due: handle only this kind of email")
+    ap.add_argument("--force", action="store_true", help="etf-trend: send now even if already sent this month")
     a = ap.parse_args(argv)
     if a.cmd == "setup":
         return setup()
     if a.cmd == "due":
         return due(a.only)
+    if a.cmd == "etf-trend":  # the monthly ETF trend email: --preview FILE to look, --force to send again
+        from .etf_monthly import maybe_send
+        maybe_send(force=a.force, preview=a.preview)
+        return 0
     if a.cmd == "send-report":  # the scheduled briefs in GitHub Actions email their report (code-computed numbers only)
         import html as _h
         text = Path(a.file).read_text()

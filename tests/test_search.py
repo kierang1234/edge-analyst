@@ -119,3 +119,23 @@ def test_etf_trend_live_state_matches_the_backtest_rule():
             assert (st["action"] == "BUY") == (i in entries)
             checked += 1
     assert checked > 30
+
+
+def test_etf_email_sends_once_per_fresh_month_end(tmp_path, monkeypatch):
+    from quantscreen.notify import etf_monthly as M
+    monkeypatch.setattr(M, "STATE", tmp_path / "s.json")
+    monkeypatch.setattr(M, "_db", lambda: None)
+    sent = []
+    import quantscreen.notify.emails as em
+    monkeypatch.setattr(em, "send", lambda mail: sent.append(mail))
+    me = (pd.Timestamp.now().normalize() - pd.Timedelta(days=2)).strftime("%Y-%m-%d")
+    rows = [{"market": "XLK", "action": "BUY", "last_close": 100.0, "stop_if_bought_now": 93.0}, {"market": "EEM", "action": "SELL", "last_close": 40.0, "stop_if_bought_now": 37.0},
+            {"market": "SPY", "action": "HOLD", "last_close": 600.0, "stop_if_bought_now": 560.0}]
+    et = {"rows": rows, "month_end": me, "label": "TRIAL", "how": "h", "why_label": "w", "note": "n", "record": {}}
+    import quantscreen.book.live as live
+    monkeypatch.setattr(live, "cached_signals", lambda: {"etf_trend": et, "stale": False})
+    assert M.maybe_send(log=lambda *_: None) and len(sent) == 1
+    assert "XLK" in sent[0]["html"] and "1 to buy, 1 to sell" in sent[0]["subject"]
+    assert not M.maybe_send(log=lambda *_: None) and len(sent) == 1  # once per month-end
+    et["month_end"] = (pd.Timestamp.now().normalize() - pd.Timedelta(days=25)).strftime("%Y-%m-%d")
+    assert not M.maybe_send(log=lambda *_: None)  # a stale month-end is never mailed

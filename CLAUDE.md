@@ -222,6 +222,9 @@ upcoming event risk.
 - On the site and in emails (22 Nov 2026, user's call): `book/etf_trend.py` builds every ETF's state at the last completed month-end
   (BUY / SELL / HOLD / OUT, stop 5 ATR) into `signals.json` (`etf_trend`, nightly `book signals --save`; `book refresh` updates the
   180 ETFs). `/api/book/etf_trend`; card on the Strategies page and the Scan page; emails' strategy-book section. Label TRIAL.
+- Monthly ETF email (`notify/etf_monthly.py`, user's request): the hourly `notify due` job sends it once per new month-end (month-ends
+  under 10 days old only; sent keys in table sent_monthly, else data/etf_email_state.json). Manual: `python -m quantscreen.notify
+  etf-trend --preview FILE` or `--force`. Normally lands the first weekday morning after the month-end (signals are built 23:15 UTC).
 - `altdata/insider_live.py`: Form 4s from EDGAR's daily index for the covered stocks (QS_CONTACT_EMAIL, sec.gov only, ~4 req/s),
   same `insider` table (trans_sk 'L<n>'), so S21 can fire the next day; the nightly book job runs it before the signals.
 - Scheduled: `.github/workflows/book.yml` (copy `scripts/book-workflow.yml`): weekdays 23:15 UTC refresh + signals, Saturday 10:30
