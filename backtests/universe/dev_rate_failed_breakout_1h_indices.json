@@ -1,0 +1,15 @@
+{
+ "id": "failed_breakout_1h_indices",
+ "universe": "us_index_etfs",
+ "symbols_with_dev_bars": 3,
+ "rate": {
+  "n": 769,
+  "days": 723.3,
+  "per_day": 1.063225509116571,
+  "from": "2023-12-28",
+  "to": "2025-12-21"
+ },
+ "since": null,
+ "written": "2026-11-22 10:41",
+ "note": "trade counts only, development data, no R computed"
+}

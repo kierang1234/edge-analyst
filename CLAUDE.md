@@ -262,6 +262,13 @@ upcoming event risk.
 - Breakout and Pelosi on the pooled list (22 Nov 2026): `validation/forward_more_us_large.json`, tight_base_breakout and pelosi_follow
   unchanged on `us_large_frozen`, from 23 Nov. Left out, with reasons in the file: orb_1h on stocks (already Rejected in Prompt 5),
   weekly_momentum_rotation (counts weeks, so a wider list is no faster), noise_boundary_momentum on stocks (failed in development).
+- Index forward tests (22 Nov 2026): `validation/forward_indices.json`, every daily and hourly price setup unchanged on SPY/DIA/IWM
+  (`universe("us_index_etfs")`), from 23 Nov; `refresh_wide` updates their 1d and 1h bars. Dev rates count regular-session hourly bars.
+- Historic cross-market study (22 Nov 2026): `research/historic_cross_market.json` (plan, amendment 1 drops zero-range bars) and
+  `.py` -> `HISTORIC.md`, `backtests/historic/cross_market.json`. Development data only; evidence, never a trade call. Only
+  tight_base_breakout on non-Nasdaq stocks reads "supports" (+0.173R, 15248 trades, in-sample years, survivorship-biased).
+  `research/historic_recent.py` (one-time read of the holdout years on non-Nasdaq markets) is registered but NOT run: it needs the
+  user's explicit go-ahead in chat.
 - Phase 5: `python -m quantscreen.edge playbook` (rules `validation/playbook.json`): setup x regime; the card carries market_regime,
   playbook (expected R shrunk, P(T1), size_factor), drivers, best_elsewhere; position_size.units = size by edge (0 unless proven).
 - Phase 6: `python -m quantscreen.edge validate` (rules `validation/phase6.json`) used the factor holdout ONCE on 21 Nov 2026 for

@@ -180,6 +180,8 @@ def universe_dev_rate(h: dict, store=None, since: str | None = None) -> dict:
         if not _in_group(s, h["group"]):
             continue
         df = load_dev(s, tf, store)
+        if tf in ("15m", "1h"):  # same bars as forward_data: regular session only
+            df = df[df["Session"] == "regular"]
         if len(df) > 60:
             data[s] = df
     if cfg["entry"]["rule"] == "event":

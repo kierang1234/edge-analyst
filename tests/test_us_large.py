@@ -150,3 +150,27 @@ def test_more_us_large_preregistration_pins_both_setups():
     assert set(ids) == {"tight_base_breakout", "pelosi_follow"}
     for h in ids.values():
         assert h["universe"] == "us_large_frozen" and config_hash(load_config(ROOT / h["config"])) == h["config_hash"]
+
+
+def test_index_forward_preregistration_pins_every_setup():
+    from quantscreen.bt.forward import EXTRA_PREREGS, PREREG_INDICES
+    from quantscreen.bt.registry import config_hash
+    from quantscreen.bt.run import load_config, universe
+    pr = json.loads(PREREG_INDICES.read_text())
+    assert PREREG_INDICES in EXTRA_PREREGS and universe("us_index_etfs") == ["SPY", "DIA", "IWM"]
+    for h in pr["hypotheses"]:
+        assert h["universe"] == "us_index_etfs" and config_hash(load_config(ROOT / h["config"])) == h["config_hash"]
+
+
+def test_universe_dev_rate_uses_regular_session_hourly_bars(monkeypatch, tmp_path):
+    from quantscreen.bt import forward as fw
+    seen = {}
+    idx = pd.date_range("2024-01-02 09:00", periods=200, freq="h", tz="UTC")
+    df = pd.DataFrame({"Open": 1.0, "High": 1.0, "Low": 1.0, "Close": 1.0, "Volume": 1.0,
+                       "Session": ["pre", "regular"] * 100}, index=idx)
+    monkeypatch.setattr("quantscreen.bt.split.load_dev", lambda s, tf, store=None: df)
+    monkeypatch.setattr(fw, "trades_for", lambda cfg, data: seen.update(data) or pd.DataFrame())
+    monkeypatch.setattr(fw, "holdout_start", lambda tf, store=None: pd.Timestamp("2025-12-21", tz="UTC"))
+    monkeypatch.setattr(fw, "RATE_DIR", tmp_path)
+    fw.universe_dev_rate({"id": "x", "config": "setups/orb_1h.json", "universe": "us_index_etfs", "group": "indices"}, store=object())
+    assert seen and all((d["Session"] == "regular").all() for d in seen.values())

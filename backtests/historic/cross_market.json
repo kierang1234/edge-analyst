@@ -1,0 +1,484 @@
+{
+ "prereg": "research/historic_cross_market.json",
+ "run_at": "2026-11-22 10:51",
+ "rows": [
+  {
+   "cell": "pre_qqq_indices",
+   "setup": "daily_pullback_uptrend",
+   "timeframe": "1d",
+   "markets": 7,
+   "trades": 544,
+   "from": "1962-12-19",
+   "to": "1999-02-11",
+   "net_mean": -0.0087,
+   "gross_mean": 0.1364,
+   "ci95": [
+    -0.1137,
+    0.1011
+   ],
+   "won_pct": 49.8,
+   "random_net_mean": 0.06386275640359507,
+   "pctl_vs_random": 2.0,
+   "by_market": {
+    "DIA": [
+     3,
+     -0.4324
+    ],
+    "SPY": [
+     44,
+     0.0639
+    ],
+    "^DJI": [
+     54,
+     0.0705
+    ],
+    "^GSPC": [
+     225,
+     -0.0096
+    ],
+    "^IXIC": [
+     73,
+     -0.0907
+    ],
+    "^NDX": [
+     89,
+     -0.0153
+    ],
+    "^RUT": [
+     56,
+     0.0017
+    ]
+   },
+   "reading": "against"
+  },
+  {
+   "cell": "pre_qqq_indices",
+   "setup": "tight_base_breakout",
+   "timeframe": "1d",
+   "markets": 7,
+   "trades": 86,
+   "from": "1962-11-02",
+   "to": "1998-03-06",
+   "net_mean": 0.4109,
+   "gross_mean": 0.5364,
+   "ci95": [
+    0.0988,
+    0.7242
+   ],
+   "won_pct": 61.6,
+   "random_net_mean": 0.16541791872935632,
+   "pctl_vs_random": 97.5,
+   "by_market": {
+    "SPY": [
+     24,
+     0.5986
+    ],
+    "^DJI": [
+     5,
+     0.0906
+    ],
+    "^GSPC": [
+     41,
+     0.3451
+    ],
+    "^IXIC": [
+     7,
+     0.4427
+    ],
+    "^NDX": [
+     4,
+     -0.038
+    ],
+    "^RUT": [
+     5,
+     0.6848
+    ]
+   },
+   "reading": "unclear"
+  },
+  {
+   "cell": "same_years_indices",
+   "setup": "daily_pullback_uptrend",
+   "timeframe": "1d",
+   "markets": 6,
+   "trades": 756,
+   "from": "1999-03-25",
+   "to": "2018-06-26",
+   "net_mean": -0.0126,
+   "gross_mean": 0.0198,
+   "ci95": [
+    -0.1204,
+    0.0988
+   ],
+   "won_pct": 48.4,
+   "random_net_mean": 0.05429778318961095,
+   "pctl_vs_random": 1.5,
+   "by_market": {
+    "DIA": [
+     125,
+     -0.0666
+    ],
+    "IWM": [
+     120,
+     -0.021
+    ],
+    "SPY": [
+     130,
+     0.0295
+    ],
+    "^DJI": [
+     120,
+     -0.0972
+    ],
+    "^GSPC": [
+     135,
+     -0.0452
+    ],
+    "^RUT": [
+     126,
+     0.1208
+    ]
+   },
+   "reading": "against"
+  },
+  {
+   "cell": "same_years_indices",
+   "setup": "tight_base_breakout",
+   "timeframe": "1d",
+   "markets": 6,
+   "trades": 108,
+   "from": "1999-04-12",
+   "to": "2018-01-19",
+   "net_mean": 0.2689,
+   "gross_mean": 0.2977,
+   "ci95": [
+    -0.0318,
+    0.5681
+   ],
+   "won_pct": 58.3,
+   "random_net_mean": 0.11571426913827555,
+   "pctl_vs_random": 93.5,
+   "by_market": {
+    "DIA": [
+     31,
+     0.4676
+    ],
+    "IWM": [
+     24,
+     -0.2757
+    ],
+    "SPY": [
+     15,
+     0.1514
+    ],
+    "^DJI": [
+     23,
+     0.5682
+    ],
+    "^GSPC": [
+     8,
+     0.396
+    ],
+    "^RUT": [
+     7,
+     0.3801
+    ]
+   },
+   "reading": "unclear"
+  },
+  {
+   "cell": "hourly_index_etfs",
+   "setup": "orb_1h",
+   "timeframe": "1h",
+   "markets": 3,
+   "trades": 1291,
+   "from": "2023-12-26",
+   "to": "2025-12-19",
+   "net_mean": -0.0339,
+   "gross_mean": 0.0379,
+   "ci95": [
+    -0.0945,
+    0.0264
+   ],
+   "won_pct": 48.6,
+   "random_net_mean": -0.07649500483889088,
+   "pctl_vs_random": 94.5,
+   "by_market": {
+    "DIA": [
+     421,
+     -0.0999
+    ],
+    "IWM": [
+     415,
+     -0.0305
+    ],
+    "SPY": [
+     455,
+     0.0239
+    ]
+   },
+   "reading": "against"
+  },
+  {
+   "cell": "hourly_index_etfs",
+   "setup": "failed_breakout_1h",
+   "timeframe": "1h",
+   "markets": 3,
+   "trades": 769,
+   "from": "2023-12-28",
+   "to": "2025-12-19",
+   "net_mean": -0.1043,
+   "gross_mean": 0.0002,
+   "ci95": [
+    -0.1723,
+    -0.035
+   ],
+   "won_pct": 42.0,
+   "random_net_mean": -0.11610553977562336,
+   "pctl_vs_random": 65.5,
+   "by_market": {
+    "DIA": [
+     267,
+     -0.1215
+    ],
+    "IWM": [
+     251,
+     -0.1523
+    ],
+    "SPY": [
+     251,
+     -0.0379
+    ]
+   },
+   "reading": "against"
+  },
+  {
+   "cell": "hourly_index_etfs",
+   "setup": "stochrsi_vol_1h",
+   "timeframe": "1h",
+   "markets": 3,
+   "trades": 51,
+   "from": "2024-02-13",
+   "to": "2025-12-17",
+   "net_mean": 0.0182,
+   "gross_mean": 0.0714,
+   "ci95": [
+    -0.2159,
+    0.2551
+   ],
+   "won_pct": 54.9,
+   "random_net_mean": -0.06709685142864925,
+   "pctl_vs_random": 84.0,
+   "by_market": {
+    "DIA": [
+     15,
+     0.2069
+    ],
+    "IWM": [
+     16,
+     -0.0524
+    ],
+    "SPY": [
+     20,
+     -0.067
+    ]
+   },
+   "reading": "unclear"
+  },
+  {
+   "cell": "hourly_index_etfs",
+   "setup": "vwap_pullback_1h",
+   "timeframe": "1h",
+   "markets": 3,
+   "trades": 208,
+   "from": "2023-12-29",
+   "to": "2025-12-19",
+   "net_mean": -0.206,
+   "gross_mean": -0.0453,
+   "ci95": [
+    -0.3133,
+    -0.096
+   ],
+   "won_pct": 38.0,
+   "random_net_mean": -0.15088891127972687,
+   "pctl_vs_random": 19.0,
+   "by_market": {
+    "DIA": [
+     59,
+     -0.4305
+    ],
+    "IWM": [
+     80,
+     -0.2214
+    ],
+    "SPY": [
+     69,
+     0.0038
+    ]
+   },
+   "reading": "against"
+  },
+  {
+   "cell": "non_nasdaq_stocks",
+   "setup": "daily_pullback_uptrend",
+   "timeframe": "1d",
+   "markets": 237,
+   "trades": 39923,
+   "from": "1962-10-15",
+   "to": "2018-07-09",
+   "net_mean": 0.0898,
+   "gross_mean": 0.1333,
+   "ci95": [
+    0.0737,
+    0.1062
+   ],
+   "won_pct": 51.2,
+   "random_net_mean": 0.08682993934756544,
+   "pctl_vs_random": 74.0,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "non_nasdaq_stocks",
+   "setup": "tight_base_breakout",
+   "timeframe": "1d",
+   "markets": 237,
+   "trades": 15248,
+   "from": "1962-03-21",
+   "to": "2018-06-26",
+   "net_mean": 0.1729,
+   "gross_mean": 0.216,
+   "ci95": [
+    0.1484,
+    0.1976
+   ],
+   "won_pct": 51.0,
+   "random_net_mean": 0.13952827069016813,
+   "pctl_vs_random": 100.0,
+   "by_market": null,
+   "reading": "supports"
+  },
+  {
+   "cell": "non_nasdaq_stocks",
+   "setup": "insider_buy_follow",
+   "timeframe": "1d",
+   "markets": 237,
+   "trades": 1158,
+   "from": "2006-01-13",
+   "to": "2018-06-14",
+   "net_mean": 0.1593,
+   "gross_mean": 0.1722,
+   "ci95": [
+    0.0975,
+    0.2212
+   ],
+   "won_pct": 55.4,
+   "random_net_mean": 0.11735934317481737,
+   "pctl_vs_random": 90.0,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "non_nasdaq_stocks",
+   "setup": "insider_sell_follow",
+   "timeframe": "1d",
+   "markets": 237,
+   "trades": 12753,
+   "from": "2006-01-03",
+   "to": "2018-07-10",
+   "net_mean": -0.156,
+   "gross_mean": -0.1406,
+   "ci95": [
+    -0.1815,
+    -0.1311
+   ],
+   "won_pct": 39.0,
+   "random_net_mean": -0.17671290767284806,
+   "pctl_vs_random": 100.0,
+   "by_market": null,
+   "reading": "against"
+  },
+  {
+   "cell": "non_nasdaq_stocks",
+   "setup": "congress_buy_follow",
+   "timeframe": "1d",
+   "markets": 237,
+   "trades": 339,
+   "from": "2015-01-09",
+   "to": "2018-06-15",
+   "net_mean": -0.038,
+   "gross_mean": -0.0194,
+   "ci95": [
+    -0.2149,
+    0.1553
+   ],
+   "won_pct": 43.1,
+   "random_net_mean": 0.09594091323940651,
+   "pctl_vs_random": 0.0,
+   "by_market": null,
+   "reading": "against"
+  },
+  {
+   "cell": "non_nasdaq_stocks",
+   "setup": "congress_sell_follow",
+   "timeframe": "1d",
+   "markets": 237,
+   "trades": 242,
+   "from": "2015-01-09",
+   "to": "2018-06-11",
+   "net_mean": -0.1243,
+   "gross_mean": -0.1073,
+   "ci95": [
+    -0.2672,
+    0.0396
+   ],
+   "won_pct": 38.8,
+   "random_net_mean": -0.11701687490307774,
+   "pctl_vs_random": 52.0,
+   "by_market": null,
+   "reading": "against"
+  },
+  {
+   "cell": "non_nasdaq_stocks",
+   "setup": "gov_contract_follow",
+   "timeframe": "1d",
+   "markets": 237,
+   "trades": 1538,
+   "from": "2007-10-05",
+   "to": "2018-06-18",
+   "net_mean": 0.1523,
+   "gross_mean": 0.1693,
+   "ci95": [
+    0.0891,
+    0.2179
+   ],
+   "won_pct": 52.5,
+   "random_net_mean": 0.13526176082011335,
+   "pctl_vs_random": 76.0,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "non_nasdaq_stocks",
+   "setup": "pelosi_follow",
+   "timeframe": "1d",
+   "markets": 237,
+   "trades": 3,
+   "from": "2015-01-13",
+   "to": "2016-02-18",
+   "net_mean": -0.2554,
+   "gross_mean": -0.2381,
+   "ci95": [
+    -1.0199,
+    0.7335
+   ],
+   "won_pct": 33.3,
+   "random_net_mean": 0.1278199801991197,
+   "pctl_vs_random": 24.0,
+   "by_market": null,
+   "reading": "against"
+  }
+ ],
+ "sample": "development data only; no holdout window read",
+ "costs": "shares profile, data/costs.csv estimates (confirmed=false)"
+}
