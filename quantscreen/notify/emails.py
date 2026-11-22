@@ -1057,7 +1057,7 @@ def book_section(max_watch: int = 5) -> tuple:
         ev = ", ".join((e.get("name") or e.get("kind") or "") for e in (c.get("event_risk") or [])[:3]) or "none listed"
         rows.append(f"""<div style="border:1px solid #d1d5db;border-radius:8px;padding:10px;margin:8px 0">
 <b>{E(c['action'])}</b> {E(c['market'])} · <b>Strategy {E(c['setup_id'])} {E(c['strategy'])}</b> ({E(c['side'])}, {E(c['timeframe'])})<br>
-Entry about {c['entry']:.2f} ({E(c['entry_trigger'])}) · stop {c['stop']:.2f} · {"T1 %.2f · T2 %.2f · R:R after costs %.2f" % (c['t1'], c['t2'], c['rr_cost_adjusted']) if c.get('t2') is not None else "no fixed target: sold at the close"} · {E(c.get('holding', ''))}<br>
+Entry about {c['entry']:.2f} ({E(c['entry_trigger'])}) · stop {c['stop']:.2f} · {"T1 %.2f · T2 %.2f · R:R after costs %.2f" % (c['t1'], c['t2'], c['rr_cost_adjusted']) if c.get('t2') is not None else "no fixed target: sold at the close"} · {E(c.get('holding', ''))}{(' · ' + E(c['instrument'])) if c.get('instrument') else ''}<br>
 Strategy {E(c['setup_id'])}: {E(acc)}. Invalidated if {E(c['invalidation'])}. Event risk: {E(ev)}.<br><span style="color:#6b7280">{E(c['why'])}</span></div>""")
     head = (f"<h3>Strategy book ({len(calls)} trade call{'s' if len(calls) != 1 else ''} from proven strategies"
             f"{'' if calls else '; watch only'})</h3><p style='color:#6b7280'>Signals built {E(str(d.get('built')))} UTC"

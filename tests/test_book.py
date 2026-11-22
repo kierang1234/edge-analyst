@@ -209,3 +209,10 @@ def test_four_hour_bars_end_at_the_new_york_close_and_use_only_their_own_hours()
     assert [t.hour for t in et] == [4, 8, 12]
     assert d["Close"].iloc[-1] == h1["Close"].iloc[11]  # the 15:00-16:00 bar's close: nothing after the close is used
     assert d["Volume"].tolist() == [4.0, 4.0, 4.0]
+
+
+def test_cards_say_shares_for_overnight_stocks_and_cfds_for_indices():
+    from quantscreen.book.live import instrument
+    assert "Invest" in instrument("stocks", False) and "shares" in instrument("stocks_filings", False)
+    assert "CFD" in instrument("cfd_proxies", True) and "same day" in instrument("cfd_proxies", True)
+    assert "spread" in instrument("nasdaq_stocks", True)

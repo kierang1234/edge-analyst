@@ -170,6 +170,7 @@ def card_for(spec: dict, cell: dict, symbol: str, df: pd.DataFrame, ctx, ins: di
             "entry_trigger": "market order at the next bar's open after the signal bar" + (" (event made public)" if cfg["entry"]["rule"] == "event" else ""),
             "entry": round(px, 4), "stop": round(stop, 4), "t1": None if t1 is None else round(t1, 4), "t2": None if t2 is None else round(t2, 4), "risk": round(risk, 4),
             "atr": None if np.isnan(a) else round(float(a), 4), "rr_cost_adjusted": round(rr, 2),
+            "instrument": instrument(cell["group"], same_day),
             "holding": "same day: sold before the US close" if same_day else f"holds overnight (up to {cfg['exit'].get('max_bars', '?')} bars; as a CFD the nightly fee applies, the stock records assume real shares)",
             "invalidation": (f"price trades through the stop ({stop:.2f}); whatever is left is sold at the US close" if same_day else
                              f"price trades through the stop ({stop:.2f}) before or after the fill; time exit after {cfg['exit'].get('max_bars', 'the session')} bars"),
@@ -177,6 +178,17 @@ def card_for(spec: dict, cell: dict, symbol: str, df: pd.DataFrame, ctx, ins: di
             "why": ("proven: trade call allowed" if proven else
                     "proven, but it holds overnight and you trade same-day only: watch only" if cell["status"] == "proven" else
                     f"not proven ({'; '.join(cell.get('why_not') or [cell['status']])}): watch only")}
+
+
+def instrument(group: str, same_day: bool) -> str:
+    """How to trade it (user's call, 22 Nov 2026): CFDs for indices and commodities held a day or less; stocks held overnight as real
+    shares in Trading 212 Invest (no nightly CFD fee)."""
+    stock = group.startswith("stocks") or group.startswith("nasdaq")
+    if stock and not same_day:
+        return "Trading 212 Invest: buy the shares (not a CFD: the nightly CFD fee turns these multi-day results negative)"
+    if stock:
+        return "stock CFD (same day): no tested strategy beats the 0.27% stock CFD spread"
+    return "Trading 212 CFD (index / commodity), closed the same day" if same_day else "Trading 212 CFD; holds overnight, so the nightly fee applies"
 
 
 def _variants(spec, gid):

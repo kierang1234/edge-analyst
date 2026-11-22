@@ -75,7 +75,7 @@ function signalCard(c) {
   return `<div class="card dc-compact"><div class="dc-head"><span class="dc-action ${c.action === "WATCH" ? "neutral" : c.action === "LONG" ? "up" : "down"}">${esc(c.action)}</span>
     <div class="dc-title"><b>${esc(c.market)}</b> · <b>${esc(c.setup_id)} ${esc(c.strategy)}</b> (${esc(c.side)}, ${esc(c.timeframe)})</div></div>
     <div class="small mono">Entry ≈ ${num(c.entry, 2)} (${esc(c.entry_trigger)}) · stop ${num(c.stop, 2)} · ${isNum(c.t2) ? `T1 ${num(c.t1, 2)} · T2 ${num(c.t2, 2)} · R:R after costs ${num(c.rr_cost_adjusted, 2)}` : "no fixed target: sold at the close"}</div>
-    <div class="small"><b>${esc(c.holding || "")}</b></div>
+    <div class="small"><b>${esc(c.holding || "")}</b>${c.instrument ? ` · ${esc(c.instrument)}` : ""}</div>
     <div class="small">Strategy ${esc(c.setup_id)}: ${acc}. Variant: ${esc(c.variant)}.</div>
     <div class="small muted">Invalidated if ${esc(c.invalidation)}. Event risk: ${ev || "none listed"}. ${esc(c.why)}</div></div>`;
 }
