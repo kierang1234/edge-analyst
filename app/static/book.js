@@ -55,6 +55,36 @@ function renderBook(d) {
       <p class="small muted">The engine's intraday setups, judged by its own out-of-sample replay (Edge Report).</p><ul class="bullets small">${eng}</ul></div>`;
 }
 
+function etfTrendCard(d, compact) {
+  if (!d || !d.rows) return "";
+  const rec = d.record || {}, lk = rec.locked_years, dv = rec.development;
+  const list = (a) => d.rows.filter((r) => r.action === a);
+  const chips = (rows, withStop) => rows.length ? rows.map((r) => `<span class="mono">${esc(r.market)}${withStop ? ` (≈${num(r.last_close, 2)}, stop ${num(r.stop_if_bought_now, 2)})` : ""}</span>`).join(", ") : "none";
+  const recTxt = [lk ? `locked 2024–2026 test: <b>${lk.trades}</b> trades, won ${pctTxt(lk.won_pct)}, <b>${rTxt(lk.net_r, 2)}</b> a trade (95% range ${rTxt(lk.ci95[0], 2)} to ${rTxt(lk.ci95[1], 2)})` : "",
+    dv ? `development ${esc(dv.from)} to ${esc(dv.to)}: ${dv.trades} walk-forward trades, ${rTxt(dv.net_r, 2)} a trade` : ""].filter(Boolean).join("; ");
+  const prev = d.rows.filter((r) => r.would_qualify_today !== null && (r.would_qualify_today !== (r.action === "BUY" || r.action === "HOLD")));
+  return `<div class="card" id="etfTrendCard"><div class="card-h"><h2>Monthly ETF trend (Invest) <span class="dc-action neutral">${esc(d.label)}</span></h2>
+      <span class="small muted">month-end ${esc(d.month_end || "–")}${d.built ? ` · built ${esc(d.built)} UTC` : ""}${d.stale ? " · stale" : ""}</span></div>
+    <p class="small">${esc(d.how)}</p>
+    <p class="small">Record: ${recTxt || "untested"}. ${esc(d.why_label)}.</p>
+    <div class="small"><b>Buy</b> (turned yes at the month-end, ${list("BUY").length}): ${chips(list("BUY"), !compact)}</div>
+    <div class="small"><b>Sell</b> (turned no, ${list("SELL").length}): ${chips(list("SELL"), false)}</div>
+    ${compact ? `<div class="small muted">Hold ${d.counts.HOLD} · out ${d.counts.OUT}. Full list on the Strategies page.</div>` :
+      `<div class="small"><b>Hold</b> (${list("HOLD").length}): ${chips(list("HOLD"), false)}</div>
+       <div class="small muted">Would change if the month ended today (preview, not a signal): ${prev.length ? prev.map((r) => esc(r.market)).join(", ") : "none"}.</div>`}
+    <p class="small muted">${esc(d.instrument)}. ${esc(d.note)}</p></div>`;
+}
+
+async function loadEtfTrend(where, compact) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/book/etf_trend");
+    if (!r.ok) { el.innerHTML = ""; return; }
+    el.innerHTML = etfTrendCard(await r.json(), compact);
+  } catch (e) { el.innerHTML = ""; }
+}
+
 async function showBook() {
   hideOtherViews();
   $("#bookView").hidden = false;
@@ -64,6 +94,8 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="etfTrendBook"></div>`);
+    loadEtfTrend("#etfTrendBook", false);
   } catch (e) { $("#bookBody").innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
   $("#bookView").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -91,7 +123,8 @@ async function loadBookSignals() {
     const cards = d.cards || [];
     const proven = cards.filter((c) => c.action !== "WATCH");
     body.innerHTML = (proven.length ? "" : `<p class="small"><b>No trade</b> from a proven strategy right now.${cards.length ? " Watch-only signals:" : ""}</p>`) +
-      cards.slice(0, 12).map(signalCard).join("");
+      cards.slice(0, 12).map(signalCard).join("") + `<div id="etfTrendScan"></div>`;
+    loadEtfTrend("#etfTrendScan", true);
   } catch (e) { body.innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
 }
 

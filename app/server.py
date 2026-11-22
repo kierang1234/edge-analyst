@@ -815,6 +815,17 @@ def strategy_book_signals():
     return jsonable(cached_signals())
 
 
+@app.get("/api/book/etf_trend")
+def strategy_book_etf_trend():
+    """The monthly ETF trend rule for Invest (TRIAL): each ETF's state at the last completed month-end, from the nightly signals file."""
+    from quantscreen.book.live import cached_signals
+    d = cached_signals()
+    et = d.get("etf_trend")
+    if not et or et.get("error"):
+        raise HTTPException(404, (et or {}).get("error") or "No ETF trend signals yet: the nightly job writes them.")
+    return jsonable({**et, "built": d.get("built"), "stale": d.get("stale")})
+
+
 @app.get("/api/book/export/{sid}/{group}")
 def strategy_book_export(sid: str, group: str):
     """One strategy's out-of-sample record trades as CSV, to step through in FX Replay or TradingView."""

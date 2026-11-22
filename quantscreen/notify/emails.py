@@ -1047,8 +1047,6 @@ def book_section(max_watch: int = 5) -> tuple:
     cards = d.get("cards") or []
     calls = [c for c in cards if c.get("action") in ("LONG", "SHORT")]
     show = calls + [c for c in cards if c.get("action") == "WATCH"][:max_watch]
-    if not show:
-        return "", []
     rows = []
     for c in show:
         r = c.get("record") or {}
@@ -1059,6 +1057,18 @@ def book_section(max_watch: int = 5) -> tuple:
 <b>{E(c['action'])}</b> {E(c['market'])} · <b>Strategy {E(c['setup_id'])} {E(c['strategy'])}</b> ({E(c['side'])}, {E(c['timeframe'])})<br>
 Entry about {c['entry']:.2f} ({E(c['entry_trigger'])}) · stop {c['stop']:.2f} · {"T1 %.2f · T2 %.2f · R:R after costs %.2f" % (c['t1'], c['t2'], c['rr_cost_adjusted']) if c.get('t2') is not None else "no fixed target: sold at the close"} · {E(c.get('holding', ''))}{(' · ' + E(c['instrument'])) if c.get('instrument') else ''}<br>
 Strategy {E(c['setup_id'])}: {E(acc)}. Invalidated if {E(c['invalidation'])}. Event risk: {E(ev)}.<br><span style="color:#6b7280">{E(c['why'])}</span></div>""")
+    et = d.get("etf_trend") or {}
+    if et.get("rows"):
+        lk = (et.get("record") or {}).get("locked_years") or {}
+        buys = [r["market"] for r in et["rows"] if r["action"] == "BUY"]
+        sells = [r["market"] for r in et["rows"] if r["action"] == "SELL"]
+        rows.append(f"""<div style="border:1px solid #d1d5db;border-radius:8px;padding:10px;margin:8px 0">
+<b>{E(et['label'])}</b> · <b>{E(et['name'])}</b>, month-end {E(str(et.get('month_end')))}<br>
+Buy: {E(', '.join(buys) or 'none')} · Sell: {E(', '.join(sells) or 'none')} · Hold: {et['counts'].get('HOLD', 0)}<br>
+{E(et['instrument'])}. Locked 2024-2026 test: {lk.get('trades', 0)} trades, won {lk.get('won_pct', 0):.0f}%, {lk.get('net_r', 0):+.2f}R a trade.
+<span style="color:#6b7280">{E(et['why_label'])}.</span></div>""")
+    if not show and not et.get("rows"):
+        return "", []
     head = (f"<h3>Strategy book ({len(calls)} trade call{'s' if len(calls) != 1 else ''} from proven strategies"
             f"{'' if calls else '; watch only'})</h3><p style='color:#6b7280'>Signals built {E(str(d.get('built')))} UTC"
             f"{' (stale)' if d.get('stale') else ''}. A win rate is a past out-of-sample rate, not a promise.</p>")

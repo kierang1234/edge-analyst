@@ -377,7 +377,8 @@ def refresh(log=print, pause: float = 0.6) -> int:
     from ..data.store import BarStore
     from ..data.yahoo import YahooBars
     store, y, n = BarStore(), YahooBars(), 0
-    jobs = [("SPY", "1d"), ("^VIX", "1d")]
+    from .etf_trend import markets as etf_markets
+    jobs = [("SPY", "1d"), ("^VIX", "1d")] + [(s, "1d") for s in etf_markets()]  # the monthly ETF trend rule's 180 ETFs
     for spec in load_book():
         tf = spec["base"]["timeframe"]
         for g in spec["groups"].values():

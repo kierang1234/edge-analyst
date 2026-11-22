@@ -98,3 +98,24 @@ def test_calendar_days_and_monthly_trend():
     me = np.r_[di.month[1:] != di.month[:-1], False]
     for o in od:
         assert me[o["i"]]  # signals only on a month's last bar
+
+
+def test_etf_trend_live_state_matches_the_backtest_rule():
+    """A live BUY at a month-end is exactly a backtest entry signal at that bar (same rule, same bars)."""
+    from quantscreen.book.etf_trend import state
+    from quantscreen.bt.wide import _monthly_trend
+    rng = np.random.default_rng(4)
+    n = 1500
+    px = 100 * np.exp(np.cumsum(rng.normal(0.0003, 0.012, n)))
+    idx = pd.bdate_range("2015-01-01", periods=n, tz="UTC")
+    df = pd.DataFrame({"Open": px, "High": px * 1.01, "Low": px * 0.99, "Close": px, "Volume": 1e6}, index=idx)
+    entries = {o["i"] for o in _monthly_trend(df)}
+    m = idx.tz_convert(None).to_period("M")
+    checked = 0
+    for i in range(400, n - 2):
+        if m[i + 1] != m[i]:
+            st = state(df.iloc[:i + 2], today=idx[i + 1])  # the first bar of the next month exists
+            assert st["month_end"] == str(idx[i].date())
+            assert (st["action"] == "BUY") == (i in entries)
+            checked += 1
+    assert checked > 30

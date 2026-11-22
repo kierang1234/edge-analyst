@@ -235,6 +235,11 @@ def signals(save: bool = False, only_proven: bool = False, max_markets: int | No
                 errors += 1
     cards.sort(key=lambda c: (c["action"] == "WATCH", -(c["record"].get("net_r") or -9)))
     out = {"built": str(pd.Timestamp.now(tz="UTC"))[:16], "cards": cards, "errors": errors, "book_built": b.get("built")}
+    try:  # the monthly ETF trend rule for Invest (TRIAL): every ETF's state at the last completed month-end
+        from .etf_trend import build as etf_build
+        out["etf_trend"] = etf_build(store) if store is not None else None
+    except Exception as e:
+        out["etf_trend"] = {"error": f"{type(e).__name__}: {str(e)[:80]}"}
     if save:
         SIGNALS.write_text(json.dumps(out, indent=1, default=str))
     return out
