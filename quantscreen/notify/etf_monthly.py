@@ -107,9 +107,12 @@ def chart(r: dict, df: pd.DataFrame) -> bytes:
     return buf.getvalue()
 
 
-def charts(et: dict, log=print) -> list:
+MAX_BUY_CHARTS = 30
+
+
+def charts(et: dict, log=print, rows: list | None = None) -> list:
     out = []
-    for r in top(et):
+    for r in (top(et) if rows is None else rows):
         try:
             out.append((r, chart(r, _daily(r["market"]))))
         except Exception as e:
@@ -131,6 +134,20 @@ def build(et: dict, with_charts: bool = True) -> dict:
     me = et.get("month_end")
     pics = charts(et) if with_charts else []
     images = [(f"etf{i}", png) for i, (_, png) in enumerate(pics)]
+    # a chart for every Buy too (strongest 12-month trend first), reusing a top-10 chart when the ETF is in both
+    have = {r["market"]: f"etf{i}" for i, (r, _) in enumerate(pics)}
+    for r in buy:
+        if r.get("year_ago"):
+            r["gain_12m_pct"] = round((r["last_close"] / r["year_ago"] - 1) * 100, 1)
+    buys_sorted = sorted([r for r in buy if r.get("year_ago")], key=lambda r: -r["gain_12m_pct"])[:MAX_BUY_CHARTS]
+    new = charts(et, rows=[r for r in buys_sorted if r["market"] not in have]) if with_charts else []
+    for j, (r, png) in enumerate(new):
+        have[r["market"]] = f"buy{j}"
+        images.append((f"buy{j}", png))
+    buy_html = ("<h3>Charts of this month's buys</h3><p style='color:#6b7280'>Every ETF that turned to Buy at the month-end, strongest "
+                "12-month trend first. The order is not a probability.</p>" +
+                "".join(f"<p><img src='cid:{have[r['market']]}' alt='{E(r['market'])} chart' style='max-width:100%'></p>"
+                        for r in buys_sorted if r["market"] in have)) if with_charts and buys_sorted else ""
     top_html = ("<h3>Top 10 strongest trends you could own now (charts)</h3><p style='color:#6b7280'>Ranked by the gain over the last 12 "
                 "months among the ETFs that qualify (Buy or Keep holding). This is a ranking by trend strength, not a probability of "
                 "winning: whether the strongest trends do better than the rest is untested.</p>" +
@@ -139,6 +156,7 @@ def build(et: dict, with_charts: bool = True) -> dict:
 <p>Month-end <b>{E(str(me))}</b>. {len(buy)} to buy, {len(sell)} to sell, {len(hold)} to keep.</p>
 <h3>Buy ({len(buy)})</h3>
 {"<table style='border-collapse:collapse;font-size:14px'><tr><th align=left>ETF</th><th align=left>Last close</th><th align=left>Stop</th><th align=left>Stop distance</th></tr>" + table + "</table>" if buy else "<p>None this month.</p>"}
+{buy_html}
 {top_html}
 <h3>Sell ({len(sell)})</h3><p>{E(', '.join(r['market'] for r in sell)) or 'None this month.'}</p>
 <h3>Keep holding ({len(hold)})</h3><p style="color:#374151">{E(', '.join(r['market'] for r in hold)) or 'None.'}</p>
