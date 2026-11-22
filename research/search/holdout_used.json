@@ -4,5 +4,19 @@
   "group": "stocks",
   "variant": "market_trend+rel_strength",
   "at": "2026-11-22 20:13"
+ },
+ {
+  "id": "X203",
+  "group": "etfs",
+  "variant": "base",
+  "at": "2026-11-22 20:27",
+  "exception": true
+ },
+ {
+  "id": "X401",
+  "group": "etfs_wide",
+  "variant": "base",
+  "at": "2026-11-22 20:28",
+  "exception": true
  }
 ]

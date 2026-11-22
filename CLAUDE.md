@@ -213,6 +213,12 @@ upcoming event risk.
   2024-01-01..2026-11-20 (`holdout.py`, `holdout_used.json`, refuses a second look); stock finalists first pass point-in-time
   Nasdaq-100 members (`pit_check.py`). Round 1: wide-stop day trades have no edge before costs; X106 (200-day trend, Invest
   shares, stocks) was a finalist and passed PIT, then FAILED the locked years (4282 trades, -0.012R, worse than random holds).
+  Round 2-4: day trades (turn of month, pre-holiday) fail; the monthly ETF trend rule (`wide.monthly_trend`: month-end close above
+  the 210-day average and above its level 252 days ago, out after the first month-end that fails, 5 ATR stop; shares) was +0.37R
+  (X203, 40 ETFs) and +0.48R (X401, 140 new ETFs, `backtests/universe/etfs_wide.txt`) in development, short of the strict bar.
+  Amendment 2 (user's call): one look at the locked years for both cells, pooled: 410 trades, +0.92R, 95% interval +0.32 to +1.50,
+  PASS (`holdout_etf_trend_pooled.json`; 2024 +0.55, 2025 +1.92, 2026 -0.40). Used: never look again. A logged exception, not the
+  finalist route; today's ETFs (survivorship).
 - `altdata/insider_live.py`: Form 4s from EDGAR's daily index for the covered stocks (QS_CONTACT_EMAIL, sec.gov only, ~4 req/s),
   same `insider` table (trans_sk 'L<n>'), so S21 can fire the next day; the nightly book job runs it before the signals.
 - Scheduled: `.github/workflows/book.yml` (copy `scripts/book-workflow.yml`): weekdays 23:15 UTC refresh + signals, Saturday 10:30
