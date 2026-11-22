@@ -55,9 +55,9 @@ def summary(t: pd.DataFrame, conf: float) -> dict:
             "trades_per_month": round(len(t) / max(1, (pd.to_datetime(t["signal_time"], utc=True).max() - pd.to_datetime(t["signal_time"], utc=True).min()).days / 30.4), 2)}
 
 
-def main(rnd: int, only=None, workers: int = 7):
+def main(rnd: int, only=None, workers: int = 7, recheck: bool = False):
     todo = specs(rnd, only)
-    n_cells = ledger_count() + sum(len(s["groups"]) for s in todo)
+    n_cells = ledger_count() + (0 if recheck else sum(len(s["groups"]) for s in todo))  # a recheck re-scores cells already counted
     conf = 1 - 0.05 / n_cells
     res = {"round": rnd, "protocol": PROTO["id"], "dev_end": PROTO["dev_end"], "cells_in_search": n_cells, "strict_level": round(conf, 5),
            "built": str(pd.Timestamp.now(tz="UTC"))[:16], "cells": []}
@@ -75,7 +75,8 @@ def main(rnd: int, only=None, workers: int = 7):
                 fl = W.folds(intraday, first, DEV_END)
                 record, picks = W.walk(t, fl)
                 s = summary(record, conf)
-                pct = random_pctl(spec, gid, record, ex) if len(record) else None
+                daily = spec["base"]["timeframe"] == "1d"  # amendment 1: daily rules are compared with random trades of the same holding lengths
+                pct = random_pctl(dict(spec, random_match_holds=daily), gid, record, ex) if len(record) else None
                 fin = bool(s.get("trades", 0) >= 100 and s.get("ci_strict") and s["ci_strict"][0] > 0 and pct is not None and pct > 90)
                 cell = {"id": spec["id"], "name": spec["name"], "group": gid, "timeframe": spec["base"]["timeframe"], "record": s, "random_pctl": pct,
                         "finalist": fin, "current_pick": W.current_pick(t, DEV_END) if len(t) else None,
@@ -85,6 +86,15 @@ def main(rnd: int, only=None, workers: int = 7):
                 res["cells"].append(cell)
                 new_rows.append({"round": rnd, "id": spec["id"], "group": gid, "trades": s.get("trades", 0), "net_r": s.get("net_r"), "finalist": fin})
                 print(spec["id"], gid, s, "pctl", pct, "FINALIST" if fin else "", flush=True)
+    if recheck:  # keep the round's other cells; the ledger already counts these
+        old = json.loads((HERE / f"round{rnd}.json").read_text())
+        redo = {(c["id"], c["group"]) for c in res["cells"]}
+        res["cells"] = [c for c in old["cells"] if (c["id"], c["group"]) not in redo] + res["cells"]
+        res["cells_in_search"], res["strict_level"] = old["cells_in_search"], old["strict_level"]
+        res["rechecked"] = sorted({c[0] for c in redo})
+        (HERE / f"round{rnd}.json").write_text(json.dumps(res, indent=1, default=str))
+        write_md()
+        return res
     (HERE / f"round{rnd}.json").write_text(json.dumps(res, indent=1, default=str))
     exists = LEDGER.exists()
     with LEDGER.open("a", newline="") as fh:
@@ -119,5 +129,6 @@ if __name__ == "__main__":
     ap.add_argument("--round", type=int, required=True)
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--workers", type=int, default=7)
+    ap.add_argument("--recheck", action="store_true", help="re-score cells already in the ledger (protocol amendments); not counted again")
     a = ap.parse_args()
-    main(a.round, a.only, a.workers)
+    main(a.round, a.only, a.workers, a.recheck)

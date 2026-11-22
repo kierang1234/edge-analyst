@@ -10,10 +10,12 @@ from .rules import atr, day_info, eligible_bars
 REPS = 200
 
 
-def random_entries(data: dict, cfg: dict, trades: pd.DataFrame, reps: int = REPS, seed: int = 7) -> dict:
+def random_entries(data: dict, cfg: dict, trades: pd.DataFrame, reps: int = REPS, seed: int = 7, holds=None) -> dict:
     """data: symbol -> dev bars. For each symbol, the same number of trades as the setup took there,
     signalled on random eligible bars, with sides and stop distances (in ATRs) drawn from the
-    setup's own trades, the same targets and exits. Returns the distribution of mean net R."""
+    setup's own trades, the same targets and exits. Returns the distribution of mean net R.
+    holds: optional holding lengths (bars) of the setup's own trades; each random trade then draws its time exit from them, so a
+    rule with its own exit (e.g. a close back below an average) is compared with random trades held about as long."""
     if trades.empty:
         return {"reps": 0}
     rng = np.random.default_rng(seed)
@@ -42,7 +44,7 @@ def random_entries(data: dict, cfg: dict, trades: pd.DataFrame, reps: int = REPS
                 sgn = int(rng.choice(sides))
                 orders.append({"i": int(i), "side": sgn, "type": "market", "stop_dist": float(rng.choice(ratios)) * a[i],
                                "valid_until": int(i) + 1, "exit_by": int(last[i]) if intraday and cfg["exit"].get("session_close") else None,
-                               "max_bars": cfg["exit"].get("max_bars")})
+                               "max_bars": int(rng.choice(holds)) if holds is not None and len(holds) else cfg["exit"].get("max_bars")})
             t = run_orders(df, orders, cfg["targets"], sym, "random", tuple(cfg["costs"]))
             if len(t) > k:  # spread over the whole period like the setup's own trades
                 t = [t[x] for x in sorted(rng.choice(len(t), size=k, replace=False))]

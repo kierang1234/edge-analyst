@@ -1,0 +1,29 @@
+# Strategy search
+
+Trying many ideas until one looks good finds luck. So: every idea is built and judged on development data only (bars before 2024-01-01); every strategy x market group tried is logged in research/search/ledger.csv and the bar rises with the count; finalists get ONE look at the locked data (2024-01-01 to 2026-11-20).
+
+Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one look per finalist).
+
+## Round 1 (19 cells in the search so far; strict level 0.99737)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X101 | Opening-range breakout with the trend, wide stop | cfd_proxies | 0 | | | | | | | no |
+| X101 | Opening-range breakout with the trend, wide stop | cfd_new | 0 | | | | | | | no |
+| X101 | Opening-range breakout with the trend, wide stop | nasdaq_stocks | 0 | | | | | | | no |
+| X102 | Previous day's high/low break with the trend, wide stop | cfd_proxies | 0 | | | | | | | no |
+| X102 | Previous day's high/low break with the trend, wide stop | cfd_new | 0 | | | | | | | no |
+| X102 | Previous day's high/low break with the trend, wide stop | nasdaq_stocks | 0 | | | | | | | no |
+| X103 | Gap and go with the trend, wide stop | cfd_proxies | 23 | 26.1 | -0.127 | -0.170 | -0.641 to +0.504 | -0.760 to +0.897 | 23.0 | no |
+| X103 | Gap and go with the trend, wide stop | cfd_new | 0 | | | | | | | no |
+| X103 | Gap and go with the trend, wide stop | nasdaq_stocks | 0 | | | | | | | no |
+| X104 | Gap fade, wide stop | cfd_proxies | 0 | | | | | | | no |
+| X104 | Gap fade, wide stop | cfd_new | 0 | | | | | | | no |
+| X104 | Gap fade, wide stop | nasdaq_stocks | 0 | | | | | | | no |
+| X105 | VWAP trend at 10:45, wide stop | cfd_proxies | 0 | | | | | | | no |
+| X105 | VWAP trend at 10:45, wide stop | cfd_new | 0 | | | | | | | no |
+| X105 | VWAP trend at 10:45, wide stop | nasdaq_stocks | 0 | | | | | | | no |
+| X106 | Time-series momentum: above the 200-day average (Invest) | etfs | 1630 | 25.2 | +0.115 | +0.069 | -0.005 to +0.150 | -0.030 to +0.197 | 0.0 | no |
+| X106 | Time-series momentum: above the 200-day average (Invest) | stocks | 18635 | 25.5 | +0.243 | +0.213 | +0.168 to +0.262 | +0.137 to +0.289 | 0.0 | no |
+| X107 | 52-week-high breakout (Invest) | etfs | 143 | 27.3 | -0.207 | -0.270 | -0.465 to -0.053 | -0.549 to +0.049 | 0.0 | no |
+| X107 | 52-week-high breakout (Invest) | stocks | 24992 | 38.6 | +0.136 | +0.088 | +0.056 to +0.119 | +0.040 to +0.136 | 0.0 | no |

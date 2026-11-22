@@ -10,5 +10,11 @@
  "finalist": "development walk-forward record (each fold's variant picked from earlier data only): 100+ trades, day-blocked interval above 0 at 1 - 0.05/N (N = every cell in the ledger so far, this round included), better than 90% of random entries",
  "holdout_pass": "the finalist's current pick (fixed) on the locked years: 30+ trades, mean net R > 0 and the day-blocked 95% interval above 0. Used once per finalist; never re-run.",
  "per_market": "results per market (e.g. US100 alone) are descriptive only: a single market's result is never a finalist on its own unless that market was its own group, registered before the run",
- "costs": "Trading 212 spreads (data/costs.csv); CFDs for same-day groups, shares (0.31% round trip, close to T212 Invest's FX fee + spread) for Invest groups"
+ "costs": "Trading 212 spreads (data/costs.csv); CFDs for same-day groups, shares (0.31% round trip, close to T212 Invest's FX fee + spread) for Invest groups",
+ "amendment_1": {
+  "at": "2026-11-22, after round 1",
+  "change": "for daily rules the random-entry baseline draws each random trade's time exit from the rule's own holding lengths (bars from signal to exit) instead of the config's maximum",
+  "why": "round 1's Invest rules exit on their own signal (a close back below the 200-day average, or a trail) after weeks, but the random trades were held the full 252 / 126 days, so in rising markets they earned more just by being held longer: an unfair yardstick. No rule, market or cost changed.",
+  "survivorship": "the stocks group is today's index members: long-only rules on it are flattered. A stock-group finalist must also pass on point-in-time Nasdaq-100 members (bt/pit.py) before the locked years."
+ }
 }

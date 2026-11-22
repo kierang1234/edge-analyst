@@ -98,7 +98,11 @@ def _random_one(job: tuple) -> tuple:
     if spec.get("day_trade"):  # random entries get the same one-day trade: fill at the open, out by the close
         cfg = {**cfg, "targets": spec["day_trade"]["targets"], "exit": {"max_bars": 1}}
     t = t.assign(**{f"net_r_{cfg['costs'][0]}": t["net_r"]})
-    out = random_entries({symbol: df}, cfg, t, reps)
+    holds = None
+    if spec.get("random_match_holds"):  # strategy search (protocol amendment 1): random trades held as long as the rule's own
+        ix = df.index
+        holds = np.maximum(1, ix.searchsorted(pd.to_datetime(t["exit_time"], utc=True)) - ix.searchsorted(pd.to_datetime(t["signal_time"], utc=True)))
+    out = random_entries({symbol: df}, cfg, t, reps, holds=holds)
     dist = out.get(f"net_{cfg['costs'][0]}_dist")
     return (np.asarray(dist, float) * len(t), len(t)) if dist and len(dist) == reps else None
 
