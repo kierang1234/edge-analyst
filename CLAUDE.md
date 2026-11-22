@@ -175,6 +175,24 @@ upcoming event risk.
 - Alpaca: IEX feed is real time on the free plan (only SIP withholds 15 min); IEX volume is a few % of the tape, so RVOL and flow
   stay on Yahoo's consolidated volume. Alpaca covers US stocks/ETFs, not ^NDX, NQ or crude.
 
+## Strategy book (22 Nov 2026, user's call: walk-forward proof)
+- `setups/book/S<n>_v<k>.json`: S1-S11, each an existing rule (pinned by hash) + a fixed menu (up to 3 filters on/off x exits, <=16
+  variants), by market group. Never edit a released version: bump `version`. How each works: `docs/STRATEGIES.md`. S12-S18 are the
+  decision engine's 7 setups (`book.live.ENGINE_IDS`), judged by `config/edge.json`.
+- `python -m quantscreen.book run [--end] [--only S1]` (`book/walkforward.py`): simulate every variant, pick per fold (daily: years
+  from 2010; hourly: quarters from 6 months in) from trades CLOSED before the fold, score the fold, stitch. `book/proof.py`: proven =
+  100+ record trades, day-blocked interval above 0 at Bonferroni for 19 cells, drawdown limit, >90th pct of random entries; demoted
+  after 30 live results below 0. Writes `backtests/book/book.json`, `trades/`, `STRATEGIES.md`. `signals --save` writes
+  `backtests/book/signals.json`; `refresh` updates the book markets' bars; `export S2` writes replay CSVs.
+- This replaces "forward trades only" for book strategies (`proof.RULE`); forward tests keep running. Filters use only data public
+  before the signal bar (hourly: yesterday's SPY/VIX). No fundamentals (no point-in-time history); earnings filter dropped (30 stocks).
+- Every card names its strategy and historical win rate from a results file (`book.live.label / engine_label / email_label / tag`):
+  Decision Cards, engine scan, email badges, the email's Strategy book section, the Scan page's "Strategy book signals" card, and the
+  Strategies page (`app/static/book.js`, `/api/book`, `/api/book/signals`, `/api/book/export/{sid}/{group}`).
+- Scheduled: `.github/workflows/book.yml` (copy `scripts/book-workflow.yml`): weekdays 23:15 UTC refresh + signals, Saturday 10:30
+  UTC walk-forward + signals; commits to main and deploys. Universes: `us_broad` (S&P 500/400/600 + Nasdaq-100 today's members,
+  `data/sp500.py fetch_broad`), `commodities` (18 Yahoo futures), `us_filings` (us_large_frozen + Nasdaq-100).
+
 ## Running it
 - Local: `.venv/bin/python -m app --port 8000`, then http://localhost:8000.
 - Deploy: pushing `main` redeploys https://edge-analyst.onrender.com (Render, `render.yaml`).

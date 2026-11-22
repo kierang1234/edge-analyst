@@ -1,4 +1,4 @@
-"""python -m quantscreen.book run [--end YYYY-MM-DD] [--only S1 S2] | report | signals | export S2 [--group stocks]"""
+"""python -m quantscreen.book run [--end YYYY-MM-DD] [--only S1 S2] | report | signals [--save] | refresh | export S2 [--group stocks]"""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +16,9 @@ def main(argv=None) -> int:
     r.add_argument("--only", nargs="*")
     r.add_argument("--workers", type=int, default=None)
     sub.add_parser("report", help="rewrite STRATEGIES.md from backtests/book/book.json")
-    sub.add_parser("signals", help="print today's book signals")
+    sg = sub.add_parser("signals", help="today's book signals")
+    sg.add_argument("--save", action="store_true", help="write backtests/book/signals.json (the website and emails read it)")
+    sub.add_parser("refresh", help="update the bars of every book market (polite, one request at a time)")
     e = sub.add_parser("export", help="trades CSV for replay (FX Replay / TradingView)")
     e.add_argument("strategy")
     e.add_argument("--group", default=None)
@@ -32,7 +34,12 @@ def main(argv=None) -> int:
         print(report.write_md())
     elif a.cmd == "signals":
         from .live import signals
-        print(json.dumps(signals(), indent=1, default=str))
+        out = signals(save=a.save)
+        print(json.dumps({"built": out["built"], "cards": len(out["cards"]), "calls": sum(c["action"] != "WATCH" for c in out["cards"]),
+                          "errors": out["errors"]}) if a.save else json.dumps(out, indent=1, default=str))
+    elif a.cmd == "refresh":
+        from .walkforward import refresh
+        print(refresh(), "new bars")
     elif a.cmd == "export":
         print(report.export(a.strategy, a.group))
     return 0

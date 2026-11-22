@@ -305,3 +305,26 @@ def run(end: pd.Timestamp, only: list | None = None, workers: int | None = None,
                 cells.append(cell)
                 log(f"{spec['id']} {gid}: {cell['record'].get('trades', 0)} record trades, net {cell['record'].get('net_r')}, {cell['status']}")
     return {"end": str(end), "cells": cells}
+
+
+def refresh(log=print, pause: float = 0.6) -> int:
+    """Bring every book market's bars up to date (daily, and hourly for the hourly strategies), plus SPY and VIX. Polite: one
+    request at a time; failures are logged and skipped."""
+    import time
+    from ..data.store import BarStore
+    from ..data.yahoo import YahooBars
+    store, y, n = BarStore(), YahooBars(), 0
+    jobs = [("SPY", "1d"), ("^VIX", "1d")]
+    for spec in load_book():
+        tf = spec["base"]["timeframe"]
+        for g in spec["groups"].values():
+            jobs += [(s, tf) for s in markets(g)]
+    for s, tf in dict.fromkeys(jobs):
+        try:
+            n += store.update(s, tf, y) or 0
+        except Exception as e:
+            log(f"  {s} {tf}: {type(e).__name__}: {str(e)[:80]}")
+            if "Too Many" in str(e):
+                time.sleep(30)
+        time.sleep(pause)
+    return n

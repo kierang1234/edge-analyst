@@ -1,0 +1,78 @@
+# Strategy book (docs/STRATEGIES.md), so it keeps updating with the laptop closed.
+# Weekdays after the US close: refresh every book market's bars, rebuild today's signals (backtests/book/signals.json), commit, redeploy.
+# Saturday: also re-run the walk-forward to the newest completed bars (the menu is fixed; only each strategy's pick can change),
+# rewrite backtests/book/book.json and STRATEGIES.md, commit, redeploy.
+name: Strategy book
+
+on:
+  schedule:
+    - cron: "15 23 * * 1-5"   # nightly signals
+    - cron: "30 10 * * 6"     # weekly walk-forward
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "signals (nightly) or weekly (walk-forward + signals)"
+        default: signals
+        type: choice
+        options: [signals, weekly]
+
+concurrency:
+  group: edge
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  book:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      TZ: Europe/London
+      PYTHONWARNINGS: ignore
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      WEEKLY: ${{ github.event.schedule == '30 10 * * 6' || inputs.mode == 'weekly' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install
+        run: pip install -q -r requirements.txt -r requirements-emails.txt
+      - name: Restore the filings store
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/bars.db
+            data/altdata.db
+          key: stores-${{ github.run_id }}
+          restore-keys: stores-
+      - name: Restore the bar store
+        uses: actions/cache/restore@v4
+        with:
+          path: data/bars.db
+          key: bars-${{ github.run_id }}
+          restore-keys: bars-
+      - name: Refresh the book's markets
+        run: python -m quantscreen.book refresh
+      - name: Save the bar store
+        uses: actions/cache/save@v4
+        with:
+          path: data/bars.db
+          key: bars-${{ github.run_id }}
+      - name: Weekly walk-forward
+        if: env.WEEKLY == 'true'
+        run: python -m quantscreen.book run --workers 2
+      - name: Today's signals
+        run: python -m quantscreen.book signals --save
+      - name: Commit and redeploy
+        run: |
+          git config user.name "edge-bot"
+          git config user.email "edge-bot@users.noreply.github.com"
+          git add backtests/book/signals.json backtests/book/book.json backtests/book/trades STRATEGIES.md 2>/dev/null || true
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Strategy book $([ "$WEEKLY" = true ] && echo 'walk-forward and signals' || echo signals) $(date -u +%Y-%m-%d) (scheduled, GitHub Actions)"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
+          python -m app.deploy
