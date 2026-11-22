@@ -20,24 +20,27 @@ H0, H1 = (pd.Timestamp(x, tz="UTC") for x in PROTO["holdout"])
 LEDGER = HERE / "holdout_used.json"
 
 
-def main(sid: str, gid: str):
+def main(sid: str, gid: str, exception: bool = False):
     used = json.loads(LEDGER.read_text()) if LEDGER.exists() else []
     if any(u["id"] == sid and u["group"] == gid for u in used):
         raise SystemExit(f"{sid} {gid} has already had its one look at the locked years")
     spec = json.loads(next((ROOT / "setups" / "search").glob(f"{sid}_v*.json")).read_text())
     rnd = json.loads((HERE / f"round{spec['round']}.json").read_text())
     cell = next(c for c in rnd["cells"] if c["id"] == sid and c["group"] == gid)
-    if not cell["finalist"]:
-        raise SystemExit("not a finalist")
+    amend = PROTO.get("amendment_2", {})
+    if not cell["finalist"] and not (exception and sid in amend.get("change", "") and gid in amend.get("change", "")):
+        raise SystemExit("not a finalist (and not named in a logged exception)")
     pick = cell["current_pick"]["variant"]
-    used.append({"id": sid, "group": gid, "variant": pick, "at": str(pd.Timestamp.now(tz="UTC"))[:16]})
+    used.append({"id": sid, "group": gid, "variant": pick, "at": str(pd.Timestamp.now(tz="UTC"))[:16], "exception": bool(exception)})
     LEDGER.write_text(json.dumps(used, indent=1))  # logged before the numbers are seen
     g = spec["groups"][gid]
     with ProcessPoolExecutor(8, initializer=W._init, initargs=(H1.isoformat(),)) as ex:
-        rows = [r for out in ex.map(W.simulate, [(spec, gid, s) for s in W.markets(g)], chunksize=4) for r in out]
+        sim = dict(spec, keep_open=exception)
+        rows = [r for out in ex.map(W.simulate, [(sim, gid, s) for s in W.markets(g)], chunksize=4) for r in out]
         t = pd.DataFrame(rows)
         st = pd.to_datetime(t["signal_time"], utc=True)
-        t = t[(t["variant"] == pick) & (st >= H0) & (pd.to_datetime(t["exit_time"], utc=True) < H1)]
+        t = t[(t["variant"] == pick) & (st >= H0) & (pd.to_datetime(t["exit_time"], utc=True) <= H1)]
+        t.to_csv(HERE / f"holdout_{sid}_{gid}_trades.csv.gz", index=False)
         r = t["net_r"].to_numpy(float)
         lo, hi = day_ci(r, pd.to_datetime(t["signal_time"], utc=True).dt.floor("D").to_numpy(), 0.95)
         pct = random_pctl(dict(spec, random_match_holds=spec["base"]["timeframe"] == "1d"), gid, t, ex) if len(t) else None
@@ -50,4 +53,4 @@ def main(sid: str, gid: str):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], "--exception" in sys.argv)

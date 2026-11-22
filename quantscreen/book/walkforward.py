@@ -222,8 +222,8 @@ def simulate(job: tuple) -> list:
             continue
         tg = base_targets(spec, cfg) if v["exit"] == "base" else TARGETS[v["exit"]]
         for t in run_orders(df, sel, tg, symbol, spec["id"], (cost,)):
-            if "end_of_data" in str(t["exit_reason"]):
-                continue
+            if "end_of_data" in str(t["exit_reason"]) and not spec.get("keep_open"):
+                continue  # keep_open (strategy search, amendment 2): a trade still open at the end is marked at the last close
             rows.append({"variant": v["id"], "symbol": symbol, "side": t["side"], "signal_time": t["signal_time"], "fill_time": t["fill_time"],
                          "exit_time": t["exit_time"], "fill": t["fill"], "stop": t["stop"], "risk": t["risk"], "risk_atr": t["risk_atr"],
                          "exit_reason": t["exit_reason"], "gross_r": t["gross_r"], "net_r": t[f"net_r_{cost}"], "nights": t["nights"]})
