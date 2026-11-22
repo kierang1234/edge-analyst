@@ -41,8 +41,7 @@ def test_missing_overnight_fee_is_flagged(table):
     assert r["overnight_missing"] is True
 
 
-def test_real_table_has_trading212_us100_unconfirmed():
+def test_real_table_has_trading212_us100_from_its_published_spread():
     costs._load.cache_clear()
-    with pytest.warns(UserWarning):
-        row = costs.load_costs()["US100"]
-    assert row["broker"] == "Trading 212" and row["confirmed"] is False and row["spread"] == ""
+    row = costs.load_costs()["US100"]  # filled from trading212.com's CFD page on 22 Nov 2026
+    assert row["broker"] == "Trading 212" and row["confirmed"] is True and float(row["spread"]) > 0 and "trading212.com" in row["source"]

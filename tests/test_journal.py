@@ -85,7 +85,7 @@ def test_dedupe_and_settle_open(tmp_path):
     assert log_scan_cards(j, [card], "trade", "hours") == 1
     assert log_scan_cards(j, [card], "trade", "hours") == 0      # same open plan: not logged twice
     p = j.plans()[0]
-    assert p["entry_type"] == "stop" and p["setup_id"] == "scan.hours.breakout" and p["planned_r"] == pytest.approx(2 - 2.0 / 2)
+    assert p["entry_type"] == "stop" and p["setup_id"] == "scan.hours.breakout" and p["planned_r"] == pytest.approx(2 - __import__("quantscreen.data.costs", fromlist=["round_trip"]).round_trip("US100", 100.0) / 2)
     j.update_plan(p["id"], created_utc=int(T0.timestamp()))
     b = with_hist([[99.7, 101.0, 99.6, 100.8], [100.9, 104.5, 100.5, 104.2]])
     out = settle_open(j, fetch=lambda feed, tf, shift: b)

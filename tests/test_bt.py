@@ -98,7 +98,9 @@ def test_overnight_nights_and_cost():
     from quantscreen.bt.costs import CFD_OVERNIGHT_ASSUMED, US100_PER_QQQ
     from quantscreen.data.costs import cost_row
     spread = (cost_row("US100")["round_trip"] or 0) / US100_PER_QQQ
-    expect = (spread + 100 * CFD_OVERNIGHT_ASSUMED["long"] / 100 / 365 * 3) / 5
+    pct = cost_row("US100")["overnight_long"]
+    pct = pct if pct is not None else CFD_OVERNIGHT_ASSUMED["long"]  # Trading 212's published fee when the table has it (22 Nov 2026)
+    expect = (spread + 100 * pct / 100 / 365 * 3) / 5
     assert t["gross_r"] - t["net_r_us100_cfd_est"] == pytest.approx(expect)
 
 
@@ -208,4 +210,5 @@ def test_oco_triggering_both_sides_counts_as_a_loss():
 def test_pre_decimal_costs_are_wider():
     from quantscreen.bt.costs import trade_cost
     assert trade_cost("shares", "AAPL", 100, 0, 1, pd.Timestamp("2000-06-01")) == pytest.approx(0.30)
-    assert trade_cost("shares", "AAPL", 100, 0, 1, pd.Timestamp("2010-06-01")) == pytest.approx(0.06)
+    from quantscreen.data.costs import round_trip
+    assert trade_cost("shares", "AAPL", 100, 0, 1, pd.Timestamp("2010-06-01")) == pytest.approx(round_trip("AAPL", 100))  # the cost table's stock row
