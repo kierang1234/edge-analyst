@@ -1,6 +1,42 @@
 {
- "built": "2026-11-22 16:55",
+ "built": "2026-11-22 18:23",
  "cards": [
+  {
+   "setup_id": "S55",
+   "strategy": "ICT optimal trade entry (1h)",
+   "variant": "base",
+   "market": "USO",
+   "group": "cfd_proxies",
+   "timeframe": "1h",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 139.64,
+   "stop": 136.35,
+   "t1": 142.93,
+   "t2": 146.22,
+   "risk": 3.29,
+   "atr": 1.5012,
+   "rr_cost_adjusted": 1.93,
+   "holding": "same day: sold before the US close",
+   "invalidation": "price trades through the stop (136.35); whatever is left is sold at the US close",
+   "signal_bar": "2026-11-20 20:00:00+00:00",
+   "event_risk": [],
+   "record": {
+    "id": "S55",
+    "name": "ICT optimal trade entry (1h)",
+    "group": "cfd_proxies",
+    "status": "watch",
+    "won_pct": 60.0,
+    "trades": 5,
+    "net_r": 0.1318,
+    "from": "2025-07-18",
+    "to": "2026-06-25",
+    "sample": "out-of-sample walk-forward",
+    "text": "S55 ICT optimal trade entry (1h) (cfd_proxies): won 60% of 5 out-of-sample trades, 2025-07-18 to 2026-06-25, +0.13R a trade after costs. Status: watch"
+   },
+   "why": "not proven (5 record trades (needs 100); strict interval (99.95%) includes zero or less): watch only"
+  },
   {
    "setup_id": "S1",
    "strategy": "Trend pullback",
@@ -3072,5 +3108,5 @@
   }
  ],
  "errors": 11,
- "book_built": "2026-11-22 16:49"
+ "book_built": "2026-11-22 18:17"
 }

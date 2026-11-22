@@ -1,6 +1,6 @@
 # Strategy book: measured record
 
-Built 2026-11-22 16:49 UTC from bars to 2026-11-20. How each strategy works: `docs/STRATEGIES.md`. Proof rule: walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries.
+Built 2026-11-22 18:17 UTC from bars to 2026-11-20. How each strategy works: `docs/STRATEGIES.md`. Proof rule: walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries.
 Every number is out-of-sample walk-forward (each year's or quarter's variant picked from earlier data only), after estimated costs (`data/costs.csv`, unconfirmed; CFD financing on index and commodity trades held overnight). Won % is the share of past record trades that made money: a historical rate, not a promise.
 
 | Strategy | Markets | Trades | Dates | Won | Net a trade | 95% interval | Strict interval | Random pctl | Today's variant | Status |
@@ -82,8 +82,40 @@ Every number is out-of-sample walk-forward (each year's or quarter's variant pic
 | S43 ICT optimal trade entry (15m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 | S44 ICT order block, New York killzone (15m) | cfd_proxies (8) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 | S44 ICT order block, New York killzone (15m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S45 ICT sweep + BOS + FVG (5m) | cfd_proxies (8) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S45 ICT sweep + BOS + FVG (5m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S46 ICT sweep + BOS + IFVG (5m) | cfd_proxies (8) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S46 ICT sweep + BOS + IFVG (5m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S47 ICT sweep + BOS + order block (5m) | cfd_proxies (8) | 20 | 2021-04-01 to 2021-06-29 | 15.0% | -0.540R | -0.901 to -0.122 | -1.096 to +0.217 | 9.0 | sits out | **against** |
+| S47 ICT sweep + BOS + order block (5m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S48 ICT optimal trade entry (5m) | cfd_proxies (8) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S48 ICT optimal trade entry (5m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S49 ICT Silver Bullet (5m) | cfd_proxies (8) | 7 | 2024-07-09 to 2024-09-26 | 0.0% | -0.582R | -0.844 to -0.321 | -1.120 to -0.180 | 11.0 | sits out | **against** |
+| S49 ICT Silver Bullet (5m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S50 ICT Judas swing (5m) | cfd_proxies (8) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S50 ICT Judas swing (5m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S51 ICT opening-range sweep (5m) | cfd_proxies (8) | 7 | 2024-04-02 to 2024-09-30 | 28.6% | -0.230R | -1.145 to +0.814 | -1.214 to +1.295 | 35.0 | sits out | **against** |
+| S51 ICT opening-range sweep (5m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S52 ICT order block, New York killzone (5m) | cfd_proxies (8) | 123 | 2020-10-06 to 2025-05-16 | 39.8% | -0.090R | -0.279 to +0.099 | -0.391 to +0.237 | 56.0 | sits out | **against** |
+| S52 ICT order block, New York killzone (5m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S53 Range mean reversion (5m) | cfd_proxies (8) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S53 Range mean reversion (5m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S54 Opening-drive momentum pullback (5m) | cfd_proxies (8) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S54 Opening-drive momentum pullback (5m) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S55 ICT optimal trade entry (1h) | cfd_proxies (8) | 5 | 2025-07-18 to 2026-06-25 | 60.0% | +0.132R | -0.631 to +0.920 | -1.139 to +1.446 | 67.0 | base | **watch** |
+| S55 ICT optimal trade entry (1h) | nasdaq_stocks (100) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S56 Range mean reversion (1h) | cfd_proxies (8) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S56 Range mean reversion (1h) | nasdaq_stocks (101) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S57 ICT sweep + BOS + FVG (4h) | cfd_proxies (0) | 0 | – to – | – | – | – | – | – | sits out | **no trades** |
+| S57 ICT sweep + BOS + FVG (4h) | nasdaq_stocks (0) | 0 | – to – | – | – | – | – | – | sits out | **no trades** |
+| S58 ICT sweep + BOS + IFVG (4h) | cfd_proxies (8) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S58 ICT sweep + BOS + IFVG (4h) | nasdaq_stocks (29) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S59 ICT sweep + BOS + order block (4h) | cfd_proxies (2) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S59 ICT sweep + BOS + order block (4h) | nasdaq_stocks (14) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S60 ICT optimal trade entry (4h) | cfd_proxies (6) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
+| S60 ICT optimal trade entry (4h) | nasdaq_stocks (16) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 
-All strategies combined (every record trade, 2010-01-04 to 2026-11-18): 161057 trades, won 42.2%, -0.001R a trade; without S1 on stocks (most of the trades): 43540 trades, -0.079R. a combination's average is the trade-weighted average of its parts: combining adds trades, not edge.
+All strategies combined (every record trade, 2010-01-04 to 2026-11-18): 161219 trades, won 42.2%, -0.001R a trade; without S1 on stocks (most of the trades): 43702 trades, -0.079R. a combination's average is the trade-weighted average of its parts: combining adds trades, not edge.
 
 Why each is not proven:
 
@@ -164,5 +196,37 @@ Why each is not proven:
 - S43 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
 - S44 cfd_proxies: no variant had a positive lower 95% bound on earlier data in any fold
 - S44 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S45 cfd_proxies: no variant had a positive lower 95% bound on earlier data in any fold
+- S45 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S46 cfd_proxies: no variant had a positive lower 95% bound on earlier data in any fold
+- S46 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S47 cfd_proxies: 20 record trades (needs 100); strict interval (99.95%) includes zero or less
+- S47 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S48 cfd_proxies: no variant had a positive lower 95% bound on earlier data in any fold
+- S48 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S49 cfd_proxies: 7 record trades (needs 100); strict interval (99.95%) includes zero or less
+- S49 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S50 cfd_proxies: no variant had a positive lower 95% bound on earlier data in any fold
+- S50 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S51 cfd_proxies: 7 record trades (needs 100); strict interval (99.95%) includes zero or less
+- S51 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S52 cfd_proxies: strict interval (99.95%) includes zero or less
+- S52 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S53 cfd_proxies: no variant had a positive lower 95% bound on earlier data in any fold
+- S53 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S54 cfd_proxies: no variant had a positive lower 95% bound on earlier data in any fold
+- S54 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S55 cfd_proxies: 5 record trades (needs 100); strict interval (99.95%) includes zero or less
+- S55 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S56 cfd_proxies: no variant had a positive lower 95% bound on earlier data in any fold
+- S56 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S57 cfd_proxies: no record trades
+- S57 nasdaq_stocks: no record trades
+- S58 cfd_proxies: no variant had a positive lower 95% bound on earlier data in any fold
+- S58 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S59 cfd_proxies: no variant had a positive lower 95% bound on earlier data in any fold
+- S59 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
+- S60 cfd_proxies: no variant had a positive lower 95% bound on earlier data in any fold
+- S60 nasdaq_stocks: no variant had a positive lower 95% bound on earlier data in any fold
 
 Caveats: stock groups are today's index members (survivorship bias flatters them); commodity prices are Yahoo continuous futures (roll gaps); the indices and commodities move together within a group, which the day-blocked interval allows for.

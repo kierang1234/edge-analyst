@@ -200,6 +200,9 @@ upcoming event risk.
   Costs are Trading 212's published spreads (`data/costs.csv`, read 22 Nov 2026; `stock_cfd` adds the nightly fee). Cells: 77.
   Results with those costs (bars to 2026-11-20): nothing proven. Best: S43 OTE on cfd_proxies, 215 walk-forward trades 2017-2026,
   +0.167R net, strict interval includes zero (watch). Every intraday stock strategy loses after the 0.27% stock spread.
+- S45-S60 (22 Nov 2026): the same models on 5m (Alpaca SIP from 2020), 1h and 4h (`walkforward.four_hour`: 04:00-08:00,
+  08:00-12:00, 12:00-16:00 New York from completed 1h bars). Nothing positive out-of-sample on 5m; 4h same-day gives a handful of
+  trades a decade; all stock versions lose. 109 cells.
 - `altdata/insider_live.py`: Form 4s from EDGAR's daily index for the covered stocks (QS_CONTACT_EMAIL, sec.gov only, ~4 req/s),
   same `insider` table (trans_sk 'L<n>'), so S21 can fire the next day; the nightly book job runs it before the signals.
 - Scheduled: `.github/workflows/book.yml` (copy `scripts/book-workflow.yml`): weekdays 23:15 UTC refresh + signals, Saturday 10:30
