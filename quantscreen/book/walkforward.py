@@ -20,6 +20,8 @@ BOOK_DIR = ROOT / "setups" / "book"
 OUT_DIR = ROOT / "backtests" / "book"
 FIRST_YEAR = 2010
 MIN_TRAIN = 30
+from .filters import NAMES as FILTER_NAMES  # noqa: E402
+
 TARGETS = {"wide": [{"r": 2, "size": 0.5}, {"r": 4, "size": 0.5}], "close_only": []}
 
 
@@ -117,15 +119,15 @@ def _init(end_iso: str):
         _W["alt"], _W["ins"] = None, {}
 
 
-def load_bars(symbol: str, tf: str, group_id: str, store=None, end=None) -> pd.DataFrame:
+def load_bars(symbol: str, tf: str, group_id: str, store=None, end=None, provider: str = "yahoo") -> pd.DataFrame:
     store = store or _W["store"]
     end = end or _W["end"]
-    df = store.load(symbol, tf)
+    df = store.load(symbol, tf, provider)
     if df.empty:
         return df
     df = df[df.index < end]
     df = df[df["High"] > df["Low"]]  # no-range bars (back-filled / close-only history) can't be simulated
-    if tf == "1h" and group_id != "futures_1h" and "Session" in df:
+    if tf in ("15m", "1h") and group_id != "futures_1h" and "Session" in df:
         df = df[df["Session"] == "regular"]
     return df
 
@@ -147,7 +149,7 @@ def simulate(job: tuple) -> list:
     g = spec["groups"][gid]
     tf = spec["base"]["timeframe"]
     intraday = tf != "1d"
-    df = load_bars(symbol, tf, gid)
+    df = load_bars(symbol, tf, gid, provider=g.get("provider", "yahoo"))
     if len(df) < 260:
         return []
     if spec["id"] in ("S10", "S11"):
@@ -169,7 +171,11 @@ def simulate(job: tuple) -> list:
         od["atr"] = float(a[od["i"]]) if not np.isnan(a[od["i"]]) else None
     orders = day_trade(spec, orders)
     idx = np.array([od["i"] for od in orders])
-    mk = masks(df, idx, g["filters"], _W["ctx"], intraday, symbol, _W["ins"])
+    std = [f for f in g["filters"] if f in FILTER_NAMES]
+    mk = masks(df, idx, std, _W["ctx"], intraday, symbol, _W["ins"])
+    for f in g["filters"]:
+        if f not in FILTER_NAMES:  # rule-made confluences (ICT): each order carries its own flag
+            mk[f] = np.array([bool((od.get("flags") or {}).get(f)) for od in orders])
     cost = g["cost"]
     rows = []
     for v in variants(g, spec["exits"]):

@@ -210,7 +210,14 @@ RULES = {"orb": orb, "vwap_pullback": vwap_pullback, "failed_breakout": failed_b
 
 
 def orders_for(df: pd.DataFrame, cfg: dict) -> list:
-    return RULES[cfg["entry"]["rule"]](df, cfg)
+    rule = cfg["entry"]["rule"]
+    if rule == "ict":  # strategy book S24-S29 (quantscreen/bt/ict.py)
+        from .ict import orders
+        return orders(df, cfg)
+    if rule in ("trend_trail", "squeeze_breakout", "momentum_pullback", "meanrev_daily", "meanrev_intraday"):  # S30-S34
+        from .archetypes import orders
+        return orders(df, cfg)
+    return RULES[rule](df, cfg)
 
 
 def eligible_bars(df: pd.DataFrame, cfg: dict) -> np.ndarray:

@@ -1,0 +1,56 @@
+{
+ "id": "S29",
+ "version": 1,
+ "name": "ICT sweep + BOS + order block (1h)",
+ "written": "2026-11-22, before any run (user's request: ICT models and the four supplied archetypes, tested like the rest)",
+ "how_it_works": "Liquidity sweep of a swing low / previous day's low (or high), a break of structure within 8 bars, then a limit at the order block retest; stop beyond the sweep; half at 1R, half at 2R; closed by the New York close. Confluences on the menu: StochRSI, volume, order flow, discount (equilibrium), 4H bias.",
+ "base": {
+  "file": "setups/intraday/ict_ob_1h.json",
+  "config_hash": "e6e96ebe7908",
+  "timeframe": "1h",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "order_flow",
+    "discount",
+    "htf_bias"
+   ]
+  },
+  "nasdaq_stocks": {
+   "markets": "nasdaq100_current",
+   "provider": "alpaca",
+   "cost": "shares",
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "order_flow",
+    "discount",
+    "htf_bias"
+   ]
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_rule": "every on/off combination of the group's filters (ICT: 5 confluences = 32 variants; others: 3 filters = 8), fixed before any run",
+ "status": "registered"
+}

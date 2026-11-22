@@ -1,0 +1,25 @@
+{
+ "id": "trend_trail_1d",
+ "timeframe": "1d",
+ "hypothesis": "Archetype 1, trend following: in an uptrend with higher lows, a controlled pullback to the 21-day EMA resumes; a 3-ATR trailing stop lets winners run.",
+ "direction": "both",
+ "entry": {
+  "rule": "trend_trail"
+ },
+ "stop": {
+  "rule": "swing_low_10",
+  "max_atr": 3
+ },
+ "targets": [],
+ "exit": {
+  "max_bars": 60,
+  "trail_atr": 3
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: ICT models and the four supplied archetypes, tested like the rest)"
+}

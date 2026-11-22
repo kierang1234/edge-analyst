@@ -1,19 +1,27 @@
 market,instrument,broker,unit,spread,slippage,estimate_total,overnight_long_pct_yr,overnight_short_pct_yr,commission,confirmed,source,notes
-US100,US Tech 100 CFD,Trading 212,points,,,2.0,,,0,false,estimate,"FILL IN: your Trading 212 spread at your usual time, slippage you see, and overnight fee (long and short, % a year). estimate_total is used until spread is filled."
-US500,US 500 CFD,Trading 212,points,,,0.6,,,0,false,estimate,FILL IN if you trade it
+US100,US Tech 100 CFD,Trading 212,points,1.12,,2.0,3.03,5.07,0,true,"trading212.com/trading-instruments/cfd avg spread, read 22 Nov 2026",USA Tech 100 CFD. Overnight: T212 lists 0.0083% long / 0.0139% short a night (stored as % a year). Slippage at the open not included unless filled.
+US500,US 500 CFD,Trading 212,points,0.42,,0.6,3.03,5.07,0,true,"trading212.com/trading-instruments/cfd avg spread, read 22 Nov 2026",USA 500 CFD. Overnight: T212 lists 0.0083% long / 0.0139% short a night (stored as % a year). Slippage at the open not included unless filled.
 US30,US Wall St 30 CFD,Trading 212,points,,,3.0,,,0,false,estimate,FILL IN if you trade it
 US2000,US Small Cap 2000 CFD,Trading 212,points,,,0.5,,,0,false,estimate,FILL IN if you trade it
-DE40,Germany 40 CFD,Trading 212,points,,,1.6,,,0,false,estimate,FILL IN if you trade it
-UK100,UK 100 CFD,Trading 212,points,,,1.2,,,0,false,estimate,FILL IN if you trade it
-JP225,Japan 225 CFD,Trading 212,points,,,10.0,,,0,false,estimate,FILL IN if you trade it
-GOLD,Gold CFD,Trading 212,points,,,0.4,,,0,false,estimate,FILL IN if you trade it
-SILVER,Silver CFD,Trading 212,points,,,0.035,,,0,false,estimate,FILL IN if you trade it
+DE40,Germany 40 CFD,Trading 212,points,2.5,,1.6,3.03,5.07,0,true,"trading212.com/trading-instruments/cfd avg spread, read 22 Nov 2026",Germany 40 CFD. Overnight: T212 lists 0.0083% long / 0.0139% short a night (stored as % a year). Slippage at the open not included unless filled.
+UK100,UK 100 CFD,Trading 212,points,1.3,,1.2,3.03,5.07,0,true,"trading212.com/trading-instruments/cfd avg spread, read 22 Nov 2026",UK 100 CFD. Overnight: T212 lists 0.0083% long / 0.0139% short a night (stored as % a year). Slippage at the open not included unless filled.
+JP225,Japan 225 CFD,Trading 212,points,18.8,,10.0,3.8,1.28,0,true,"trading212.com/trading-instruments/cfd avg spread, read 22 Nov 2026",Japan 225 CFD. Overnight: T212 lists 0.0104% long / 0.0035% short a night (stored as % a year). Slippage at the open not included unless filled.
+GOLD,Gold CFD,Trading 212,points,0.75,,0.4,15.0,4.05,0,true,"trading212.com/trading-instruments/cfd avg spread, read 22 Nov 2026",Gold (XAUUSD) CFD. Overnight: T212 lists 0.0411% long / 0.0111% short a night (stored as % a year). Slippage at the open not included unless filled.
+SILVER,Silver CFD,Trading 212,points,0.02671,,0.035,10.15,4.67,0,true,"trading212.com/trading-instruments/cfd avg spread, read 22 Nov 2026",Silver (XAGUSD) CFD. Overnight: T212 lists 0.0278% long / 0.0128% short a night (stored as % a year). Slippage at the open not included unless filled.
 OIL,Oil CFD,Trading 212,points,,,0.04,,,0,false,estimate,FILL IN if you trade it
 EURUSD,EUR/USD CFD,Trading 212,points,,,0.0001,,,0,false,estimate,FILL IN if you trade it
 GBPUSD,GBP/USD CFD,Trading 212,points,,,0.00015,,,0,false,estimate,FILL IN if you trade it
 USDJPY,USD/JPY CFD,Trading 212,points,,,0.015,,,0,false,estimate,FILL IN if you trade it
 BTCUSD,Bitcoin CFD,Trading 212,points,,,45.0,,,0,false,estimate,FILL IN if you trade it
 ETHUSD,Ethereum CFD,Trading 212,points,,,3.0,,,0,false,estimate,FILL IN if you trade it
-QQQ,Invesco QQQ (shares),any share broker,points,0.01,0.02,0.03,0,0,0,false,estimate,"Proxy for US Tech 100. Shares: no overnight fee. Typical 1-cent spread plus slippage."
+QQQ,Invesco QQQ (shares),any share broker,points,0.01,0.02,0.03,0,0,0,false,estimate,Proxy for US Tech 100. Shares: no overnight fee. Typical 1-cent spread plus slippage.
 SPY,SPDR S&P 500 ETF (shares),any share broker,points,0.01,0.02,0.03,0,0,0,false,estimate,Shares: no overnight fee
-STOCK,US stock (shares),any share broker,pct,0.02,0.04,0.06,0,0,0,false,estimate,Default for any other US stock: % of price round trip
+STOCK,US stock (shares),any share broker,pct,0.27,0.04,0.06,25.33,9.16,0,true,"trading212.com/trading-instruments/cfd avg spread, read 22 Nov 2026",US stock CFD: median avg spread of 15 large US stocks (KMI KDP AKAM OXY ECL PLD CAT NVDA TSLA AMD MU TTWO SNDK MSTR NBIS) as % of price; slippage 0.04% still an estimate. Overnight: T212 lists 0.0694% long / 0.0251% short a night (stored as % a year). Slippage at the open not included unless filled.
+BRENT,Oil Brent CFD,Trading 212,points,0.03,,0.03,5.07,5.07,0,true,"trading212.com/trading-instruments/cfd avg spread, read 22 Nov 2026",Oil Brent CFD. Overnight 0.0139% long / 0.0139% short a night.
+NATGAS,Natural gas CFD,Trading 212,points,0.002,,0.002,2.99,1.06,0,true,"trading212.com/trading-instruments/cfd avg spread, read 22 Nov 2026",Natural gas CFD. Overnight 0.0082% long / 0.0029% short a night.
+DIA,US Wall St 30 via DIA,Trading 212,pct,0.0064,0.01,0.0164,,,0,false,"T212 CFD avg spread (trading212.com/trading-instruments/cfd, 22 Nov 2026) as % of the underlying, applied to the ETF proxy","US30 estimate 3.0 pts on ~47,000; not read on T212's page; slippage 0.01% an estimate"
+IWM,US Small Cap 2000 via IWM,Trading 212,pct,0.02,0.01,0.03,,,0,false,"T212 CFD avg spread (trading212.com/trading-instruments/cfd, 22 Nov 2026) as % of the underlying, applied to the ETF proxy","US2000 estimate 0.5 pts on ~2,500; not read on T212's page; slippage 0.01% an estimate"
+GLD,Gold CFD via GLD,Trading 212,pct,0.018,0.01,0.027999999999999997,,,0,true,"T212 CFD avg spread (trading212.com/trading-instruments/cfd, 22 Nov 2026) as % of the underlying, applied to the ETF proxy","XAUUSD 0.75 on ~4,100; slippage 0.01% an estimate"
+SLV,Silver CFD via SLV,Trading 212,pct,0.053,0.01,0.063,,,0,true,"T212 CFD avg spread (trading212.com/trading-instruments/cfd, 22 Nov 2026) as % of the underlying, applied to the ETF proxy",XAGUSD 0.02671 on ~50; slippage 0.01% an estimate
+USO,Oil CFD via USO,Trading 212,pct,0.046,0.01,0.056,,,0,true,"T212 CFD avg spread (trading212.com/trading-instruments/cfd, 22 Nov 2026) as % of the underlying, applied to the ETF proxy",Brent 0.03 on ~65; slippage 0.01% an estimate
+UNG,Natural gas CFD via UNG,Trading 212,pct,0.044,0.01,0.054,,,0,true,"T212 CFD avg spread (trading212.com/trading-instruments/cfd, 22 Nov 2026) as % of the underlying, applied to the ETF proxy",NATGAS 0.002 on ~4.5; slippage 0.01% an estimate

@@ -88,12 +88,12 @@ def test_demotion_after_30_losing_live_results():
 
 def test_book_files_pin_their_base_rules_and_menus_stay_small():
     book = W.load_book()
-    assert [s["id"] for s in book] == [f"S{i}" for i in range(1, 12)] + [f"S{i}" for i in range(19, 24)]
+    assert [s["id"] for s in book] == [f"S{i}" for i in range(1, 12)] + [f"S{i}" for i in range(19, 35)]
     for s in book:
         W.base_cfg(s)  # raises if a base rule changed after registration
         for g in s["groups"].values():
-            assert len(W.variants(g, s["exits"])) <= 16
-    assert P.cells() == sum(len(s["groups"]) for s in book) == 34
+            assert len(W.variants(g, s["exits"])) <= (32 if s["id"] in ("S24", "S25", "S26", "S27", "S28", "S29") else 16)
+    assert P.cells() == sum(len(s["groups"]) for s in book) == 62
 
 
 def test_day_trade_versions_exit_on_the_fill_day():
@@ -127,3 +127,42 @@ def test_live_form4_parsing():
 </nonDerivativeTransaction></nonDerivativeTable></ownershipDocument></XML></SEC-DOCUMENT>"""
     rows = IL.parse_filing(doc, "PLD", "2026-11-19", "0001045609-26-000123")
     assert len(rows) == 1 and rows[0]["relationship"] == "Director" and rows[0]["value"] == 120500.0 and rows[0]["filing_date"] == "2026-11-19"
+
+
+def _intraday(days=60, seed=5):
+    rng = np.random.default_rng(seed)
+    idx = []
+    for d in pd.bdate_range("2024-03-04", periods=days):
+        idx += list(pd.date_range(d + pd.Timedelta(hours=14, minutes=30), periods=26, freq="15min", tz="UTC"))  # 09:30-15:45 New York (EST+5 in March: close enough)
+    idx = pd.DatetimeIndex(idx)
+    c = 100 + np.cumsum(rng.normal(0, 0.3, len(idx)))
+    o = np.r_[c[0], c[:-1]]
+    h = np.maximum(o, c) + rng.uniform(0, 0.3, len(idx))
+    l = np.minimum(o, c) - rng.uniform(0, 0.3, len(idx))
+    return pd.DataFrame({"Open": o, "High": h, "Low": l, "Close": c, "Volume": rng.uniform(1e5, 3e5, len(idx))}, index=idx)
+
+
+def test_ict_orders_use_only_bars_up_to_the_signal():
+    from quantscreen.bt.ict import orders
+    from quantscreen.bt.run import load_config
+    cfg = load_config("setups/intraday/ict_fvg_15m.json")
+    df = _intraday()
+    full = orders(df, cfg)
+    assert full, "the synthetic data should give some setups"
+    cut = full[len(full) // 2]["i"] + 1
+    part = orders(df.iloc[:cut + 1], cfg)
+    key = lambda o: (o["i"], o["side"], round(o["entry"], 9), round(o["stop"], 9), tuple(sorted(o["flags"].items())))
+    assert [key(o) for o in full if o["i"] < cut] == [key(o) for o in part if o["i"] < cut]
+    for o in full:  # a long's stop is under its entry, a short's above
+        assert o["side"] * (o["entry"] - o["stop"]) > 0
+
+
+def test_trailing_stop_uses_earlier_bars_only():
+    from quantscreen.bt.engine import run_orders
+    idx = pd.bdate_range("2024-01-01", periods=6, tz="UTC")
+    df = pd.DataFrame({"Open": [100, 100, 104, 108, 107, 100.0], "High": [101, 105, 109, 109, 108, 101.0],
+                       "Low": [99, 99.5, 103, 106.5, 104, 99.0], "Close": [100, 104, 108, 107, 105, 100.0], "Volume": 1e6}, index=idx)
+    od = {"i": 0, "side": 1, "type": "market", "stop": 95.0, "valid_until": 1, "exit_by": None, "max_bars": 10, "trail": 3.0}
+    t = run_orders(df, [od], [], "X", "t", ("shares",))[0]
+    # best high before bar 4 is 109 -> stop 106; bar 4's low 104 hits it, fill at min(106, open 107) = 106
+    assert t["exit_time"] == idx[4] and abs(t["gross_r"] - (106 - 100) / 5) < 1e-9

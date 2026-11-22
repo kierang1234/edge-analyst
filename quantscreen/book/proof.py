@@ -90,7 +90,7 @@ def _random_one(job: tuple) -> tuple:
     from ..bt.baselines import random_entries
     from .walkforward import _W, base_cfg, load_bars
     spec, gid, symbol, t, start, reps = job
-    df = load_bars(symbol, spec["base"]["timeframe"], gid)
+    df = load_bars(symbol, spec["base"]["timeframe"], gid, provider=spec["groups"][gid].get("provider", "yahoo"))
     df = df[df.index >= start - pd.Timedelta(days=90)]
     if len(df) < 60:
         return None

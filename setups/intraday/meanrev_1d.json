@@ -1,0 +1,33 @@
+{
+ "id": "meanrev_1d",
+ "timeframe": "1d",
+ "hypothesis": "Archetype 4, mean reversion: in a range (ADX under 20), a close below the lower Bollinger band with RSI(2) under 10 snaps back.",
+ "direction": "both",
+ "entry": {
+  "rule": "meanrev_daily"
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 1.5
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 1.5,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "max_bars": 5
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: ICT models and the four supplied archetypes, tested like the rest)"
+}

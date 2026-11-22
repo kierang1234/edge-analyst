@@ -83,10 +83,10 @@ def email_label(rules: str, symbol: str) -> dict:
 
 
 # ---------------------------------------------------------------- today's signals
-def _bars(symbol: str, tf: str, gid: str, store=None) -> pd.DataFrame:
+def _bars(symbol: str, tf: str, gid: str, store=None, provider: str = "yahoo") -> pd.DataFrame:
     from .walkforward import load_bars
     if store is not None:
-        df = load_bars(symbol, tf, gid, store=store, end=pd.Timestamp.now(tz="UTC") + pd.Timedelta(days=1))
+        df = load_bars(symbol, tf, gid, store=store, end=pd.Timestamp.now(tz="UTC") + pd.Timedelta(days=1), provider=provider)
         if len(df):
             return df
     from ..providers import YahooProvider
@@ -129,7 +129,11 @@ def card_for(spec: dict, cell: dict, symbol: str, df: pd.DataFrame, ctx, ins: di
     orders = [o for o in orders if o["i"] == last]
     if not orders:
         return None
-    mk = masks(df, np.array([last]), v["filters"], ctx, cfg["timeframe"] != "1d", symbol, ins)
+    from .filters import NAMES as FN
+    mk = masks(df, np.array([last]), [f for f in v["filters"] if f in FN], ctx, cfg["timeframe"] != "1d", symbol, ins)
+    for f in v["filters"]:
+        if f not in FN:
+            mk[f] = [bool((orders[0].get("flags") or {}).get(f))]
     if not all(mk[f][0] for f in v["filters"]):
         return None
     from .walkforward import base_targets, day_trade
@@ -211,7 +215,7 @@ def signals(save: bool = False, only_proven: bool = False, max_markets: int | No
         tf = spec["base"]["timeframe"]
         for s in markets(g)[:max_markets]:
             try:
-                df = _closed(_bars(s, tf, cell["group"], store), tf)
+                df = _closed(_bars(s, tf, cell["group"], store, g.get("provider", "yahoo")), tf)
                 c = card_for(spec, cell, s, df, ctx, ins)
                 if c:
                     cards.append(c)

@@ -96,11 +96,15 @@ def run_orders(df: pd.DataFrame, orders: list, targets: list, symbol: str = "", 
         remaining, gross, mfe, mae = 1.0, 0.0, 0.0, 0.0
         reason, exit_bar = None, end
         legs = []
+        trail = od.get("trail")  # optional trailing distance (price units): uses the best price of EARLIER bars only
+        best = sgn * fill
         for b in range(j, end + 1):
             first = o[b] if b > j else fill
             fav, adv = (h[b], l[b]) if sgn > 0 else (-l[b], -h[b])
             mfe = max(mfe, (fav - sgn * fill) / risk)
             mae = max(mae, (sgn * fill - adv) / risk)
+            if trail and b > j:
+                stop = sgn * max(sgn * stop, best - trail)
             if adv <= sgn * stop:  # stop first
                 px = min(sgn * stop, sgn * first) * sgn
                 gross += remaining * sgn * (px - fill) / risk
@@ -118,6 +122,7 @@ def run_orders(df: pd.DataFrame, orders: list, targets: list, symbol: str = "", 
             if remaining <= 1e-9:
                 reason, exit_bar = f"tp{len(tps)}", b
                 break
+            best = max(best, fav)
         if remaining > 1e-9:
             gross += remaining * sgn * (c[end] - fill) / risk
             legs.append(("time", end, c[end], remaining))

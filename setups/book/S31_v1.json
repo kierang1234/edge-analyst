@@ -1,0 +1,109 @@
+{
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: ICT models and the four supplied archetypes, tested like the rest)",
+ "exits": {
+  "base": null
+ },
+ "menu_rule": "every on/off combination of the group's filters (ICT: 5 confluences = 32 variants; others: 3 filters = 8), fixed before any run",
+ "status": "registered",
+ "id": "S31",
+ "name": "Squeeze breakout",
+ "how_it_works": "Archetype 2: a Bollinger squeeze (width in the lowest 20% of 120 days), then a close beyond the 20-day range on 1.5x volume; stop under the trigger day; half at 2R, the rest trailed 2 ATR; out after 30 days. Holds overnight.",
+ "base": {
+  "file": "setups/intraday/squeeze_breakout_1d.json",
+  "config_hash": "ae46c27752d1",
+  "timeframe": "1d",
+  "direction": "both"
+ },
+ "same_day": false,
+ "groups": {
+  "indices": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "^GDAXI",
+    "^FTSE"
+   ],
+   "cost": "us100_cfd_est",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US500, US100, US30, US2000, Germany 40, UK 100 CFDs (ETF / cash-index proxies)"
+  },
+  "etfs": {
+   "markets": [
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLI",
+    "XLY",
+    "XLP",
+    "XLU",
+    "XLB",
+    "XLRE",
+    "XLC",
+    "SMH",
+    "XBI",
+    "KRE",
+    "XHB",
+    "ITB",
+    "GDX",
+    "GDXJ",
+    "XOP",
+    "OIH",
+    "TAN",
+    "EFA",
+    "EEM",
+    "FXI",
+    "EWJ",
+    "EWZ",
+    "EWG",
+    "INDA",
+    "TLT",
+    "IEF",
+    "HYG",
+    "LQD",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG",
+    "DBA",
+    "ARKK",
+    "IBB",
+    "VNQ"
+   ],
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US-listed ETFs: sectors, international, bonds, gold, silver, oil, gas, agriculture (shares)"
+  },
+  "stocks": {
+   "markets": "us_broad",
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US stocks (today's S&P 500, MidCap 400, SmallCap 600 and Nasdaq-100 members; survivorship bias)"
+  },
+  "commodities": {
+   "markets": "commodities",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "gold, silver, platinum, palladium, copper, oil, Brent, natural gas, gasoline, heating oil, corn, wheat, soybeans, coffee, sugar, cocoa, cotton, cattle CFDs (Yahoo continuous futures)"
+  }
+ }
+}

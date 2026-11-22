@@ -1,0 +1,35 @@
+{
+ "id": "squeeze_breakout_1d",
+ "timeframe": "1d",
+ "hypothesis": "Archetype 2, breakout / volatility expansion: after a Bollinger squeeze, a close beyond the 20-day range on 1.5x volume expands.",
+ "direction": "both",
+ "entry": {
+  "rule": "squeeze_breakout"
+ },
+ "stop": {
+  "rule": "trigger_bar",
+  "max_atr": 2.5
+ },
+ "targets": [
+  {
+   "r": 2,
+   "size": 0.5
+  },
+  {
+   "r": 99,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "max_bars": 30,
+  "trail_atr": 2
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: ICT models and the four supplied archetypes, tested like the rest)",
+ "targets_note": "the second half has no fixed target (r 99 is never reached): the 2-ATR trailing stop or the 30-day limit closes it"
+}
