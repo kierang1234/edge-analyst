@@ -75,3 +75,13 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X602 | Break of structure + volume, half off at 1R, rest at reachable liquidity (15m) | us100 | 0 | | | | | | | no |
 | X602 | Break of structure + volume, half off at 1R, rest at reachable liquidity (15m) | cfd_proxies | 0 | | | | | | | no |
 | X602 | Break of structure + volume, half off at 1R, rest at reachable liquidity (15m) | nasdaq_stocks | 0 | | | | | | | no |
+
+## Round 7 (47 cells in the search so far; strict level 0.99894)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X700 | S43 unchanged (control) | cfd_proxies | 175 | 48.6 | +0.308 | +0.173 | +0.025 to +0.323 | -0.055 to +0.424 | 100.0 | no |
+| X701 | S43 with a shallower entry (62% retracement) | cfd_proxies | 257 | 51.8 | +0.233 | +0.134 | +0.016 to +0.254 | -0.048 to +0.311 | 100.0 | no |
+| X702 | S43 with a deeper entry (79% retracement) | cfd_proxies | 132 | 51.5 | +0.552 | +0.337 | +0.157 to +0.512 | +0.044 to +0.603 | 100.0 | YES |
+| X703 | S43 with more time (16 bars to break and to fill) | cfd_proxies | 331 | 47.7 | +0.235 | +0.138 | +0.024 to +0.248 | -0.051 to +0.315 | 100.0 | no |
+| X704 | S43 with half off at 1R and the rest held to the close | cfd_proxies | 178 | 38.2 | +0.198 | +0.055 | -0.105 to +0.226 | -0.183 to +0.341 | 100.0 | no |

@@ -1,0 +1,1670 @@
+{
+ "round": 7,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 47,
+ "strict_level": 0.99894,
+ "built": "2026-11-22 22:04",
+ "cells": [
+  {
+   "id": "X700",
+   "name": "S43 unchanged (control)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 175,
+    "from": "2017-01-05",
+    "to": "2023-12-27",
+    "net_r": 0.1732,
+    "gross_r": 0.3085,
+    "won_pct": 48.6,
+    "ci95": [
+     0.0246,
+     0.323
+    ],
+    "ci_strict": [
+     -0.0549,
+     0.4241
+    ],
+    "trades_per_month": 2.09
+   },
+   "random_pctl": 100.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "stoch_rsi+volume+order_flow",
+    "train_lower_bound": 0.125,
+    "trades": 0
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 25,
+     "from": "2017-02-02",
+     "to": "2023-10-04",
+     "net_r": 0.0036,
+     "gross_r": 0.1113,
+     "won_pct": 44.0,
+     "ci95": [
+      -0.3901,
+      0.4093
+     ],
+     "ci_strict": [
+      -0.3901,
+      0.4093
+     ],
+     "trades_per_month": 0.31
+    },
+    "GLD": {
+     "trades": 14,
+     "from": "2017-01-18",
+     "to": "2022-10-04",
+     "net_r": 0.1913,
+     "gross_r": 0.4549,
+     "won_pct": 57.1,
+     "ci95": [
+      -0.3295,
+      0.6661
+     ],
+     "ci_strict": [
+      -0.3295,
+      0.6661
+     ],
+     "trades_per_month": 0.2
+    },
+    "IWM": {
+     "trades": 31,
+     "from": "2017-01-26",
+     "to": "2023-12-27",
+     "net_r": 0.144,
+     "gross_r": 0.2886,
+     "won_pct": 38.7,
+     "ci95": [
+      -0.1558,
+      0.4618
+     ],
+     "ci_strict": [
+      -0.1558,
+      0.4618
+     ],
+     "trades_per_month": 0.37
+    },
+    "QQQ": {
+     "trades": 25,
+     "from": "2017-08-28",
+     "to": "2023-03-22",
+     "net_r": 0.5263,
+     "gross_r": 0.6066,
+     "won_pct": 64.0,
+     "ci95": [
+      0.1296,
+      0.9006
+     ],
+     "ci_strict": [
+      0.1296,
+      0.9006
+     ],
+     "trades_per_month": 0.37
+    },
+    "SLV": {
+     "trades": 15,
+     "from": "2017-07-19",
+     "to": "2023-06-14",
+     "net_r": -0.0684,
+     "gross_r": 0.1329,
+     "won_pct": 46.7,
+     "ci95": [
+      -0.607,
+      0.4702
+     ],
+     "ci_strict": [
+      -0.607,
+      0.4702
+     ],
+     "trades_per_month": 0.21
+    },
+    "SPY": {
+     "trades": 28,
+     "from": "2017-02-02",
+     "to": "2022-04-27",
+     "net_r": -0.1194,
+     "gross_r": -0.0283,
+     "won_pct": 35.7,
+     "ci95": [
+      -0.4788,
+      0.2554
+     ],
+     "ci_strict": [
+      -0.4788,
+      0.2554
+     ],
+     "trades_per_month": 0.45
+    },
+    "UNG": {
+     "trades": 17,
+     "from": "2017-01-05",
+     "to": "2022-11-18",
+     "net_r": 0.5996,
+     "gross_r": 0.7161,
+     "won_pct": 64.7,
+     "ci95": [
+      0.2162,
+      0.9554
+     ],
+     "ci_strict": [
+      0.2162,
+      0.9554
+     ],
+     "trades_per_month": 0.24
+    },
+    "USO": {
+     "trades": 20,
+     "from": "2017-02-01",
+     "to": "2023-09-20",
+     "net_r": 0.2049,
+     "gross_r": 0.3672,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.2031,
+      0.5886
+     ],
+     "ci_strict": [
+      -0.2031,
+      0.5886
+     ],
+     "trades_per_month": 0.25
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 1635,
+     "net_r": 0.0429,
+     "gross_r": 0.1925
+    },
+    "htf_bias": {
+     "trades": 829,
+     "net_r": 0.0759,
+     "gross_r": 0.2264
+    },
+    "htf_bias+killzone": {
+     "trades": 265,
+     "net_r": 0.1652,
+     "gross_r": 0.3087
+    },
+    "killzone": {
+     "trades": 560,
+     "net_r": 0.092,
+     "gross_r": 0.2333
+    },
+    "order_flow": {
+     "trades": 1509,
+     "net_r": 0.0434,
+     "gross_r": 0.1929
+    },
+    "order_flow+htf_bias": {
+     "trades": 760,
+     "net_r": 0.0783,
+     "gross_r": 0.2283
+    },
+    "order_flow+htf_bias+killzone": {
+     "trades": 247,
+     "net_r": 0.1755,
+     "gross_r": 0.3198
+    },
+    "order_flow+killzone": {
+     "trades": 526,
+     "net_r": 0.0826,
+     "gross_r": 0.2242
+    },
+    "stoch_rsi": {
+     "trades": 636,
+     "net_r": 0.0618,
+     "gross_r": 0.2123
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 332,
+     "net_r": 0.1011,
+     "gross_r": 0.2482
+    },
+    "stoch_rsi+htf_bias+killzone": {
+     "trades": 79,
+     "net_r": 0.1008,
+     "gross_r": 0.2511
+    },
+    "stoch_rsi+killzone": {
+     "trades": 154,
+     "net_r": 0.1118,
+     "gross_r": 0.2506
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 577,
+     "net_r": 0.0847,
+     "gross_r": 0.2354
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 302,
+     "net_r": 0.1148,
+     "gross_r": 0.2628
+    },
+    "stoch_rsi+order_flow+htf_bias+killzone": {
+     "trades": 76,
+     "net_r": 0.1377,
+     "gross_r": 0.2873
+    },
+    "stoch_rsi+order_flow+killzone": {
+     "trades": 144,
+     "net_r": 0.1417,
+     "gross_r": 0.2802
+    },
+    "stoch_rsi+volume": {
+     "trades": 199,
+     "net_r": 0.2301,
+     "gross_r": 0.3523
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 97,
+     "net_r": 0.3212,
+     "gross_r": 0.4475
+    },
+    "stoch_rsi+volume+htf_bias+killzone": {
+     "trades": 14,
+     "net_r": 0.2313,
+     "gross_r": 0.3521
+    },
+    "stoch_rsi+volume+killzone": {
+     "trades": 33,
+     "net_r": 0.052,
+     "gross_r": 0.1674
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 179,
+     "net_r": 0.27,
+     "gross_r": 0.3907
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 90,
+     "net_r": 0.3189,
+     "gross_r": 0.4444
+    },
+    "stoch_rsi+volume+order_flow+htf_bias+killzone": {
+     "trades": 14,
+     "net_r": 0.2313,
+     "gross_r": 0.3521
+    },
+    "stoch_rsi+volume+order_flow+killzone": {
+     "trades": 30,
+     "net_r": 0.0974,
+     "gross_r": 0.2094
+    },
+    "volume": {
+     "trades": 508,
+     "net_r": 0.1528,
+     "gross_r": 0.2768
+    },
+    "volume+htf_bias": {
+     "trades": 232,
+     "net_r": 0.2142,
+     "gross_r": 0.3447
+    },
+    "volume+htf_bias+killzone": {
+     "trades": 49,
+     "net_r": 0.3334,
+     "gross_r": 0.4598
+    },
+    "volume+killzone": {
+     "trades": 116,
+     "net_r": 0.1205,
+     "gross_r": 0.241
+    },
+    "volume+order_flow": {
+     "trades": 469,
+     "net_r": 0.1764,
+     "gross_r": 0.3004
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 217,
+     "net_r": 0.2256,
+     "gross_r": 0.3547
+    },
+    "volume+order_flow+htf_bias+killzone": {
+     "trades": 46,
+     "net_r": 0.3535,
+     "gross_r": 0.479
+    },
+    "volume+order_flow+killzone": {
+     "trades": 107,
+     "net_r": 0.1299,
+     "gross_r": 0.2496
+    }
+   }
+  },
+  {
+   "id": "X701",
+   "name": "S43 with a shallower entry (62% retracement)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 257,
+    "from": "2017-04-10",
+    "to": "2023-12-27",
+    "net_r": 0.1339,
+    "gross_r": 0.233,
+    "won_pct": 51.8,
+    "ci95": [
+     0.0163,
+     0.2537
+    ],
+    "ci_strict": [
+     -0.0484,
+     0.3109
+    ],
+    "trades_per_month": 3.19
+   },
+   "random_pctl": 100.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "volume+order_flow+htf_bias+killzone",
+    "train_lower_bound": 0.0884,
+    "trades": 0
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 26,
+     "from": "2017-11-27",
+     "to": "2023-10-04",
+     "net_r": 0.216,
+     "gross_r": 0.2959,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.1612,
+      0.5743
+     ],
+     "ci_strict": [
+      -0.1612,
+      0.5743
+     ],
+     "trades_per_month": 0.37
+    },
+    "GLD": {
+     "trades": 27,
+     "from": "2017-04-18",
+     "to": "2023-12-18",
+     "net_r": -0.0106,
+     "gross_r": 0.1759,
+     "won_pct": 44.4,
+     "ci95": [
+      -0.3251,
+      0.3102
+     ],
+     "ci_strict": [
+      -0.3251,
+      0.3102
+     ],
+     "trades_per_month": 0.34
+    },
+    "IWM": {
+     "trades": 34,
+     "from": "2017-05-03",
+     "to": "2023-12-27",
+     "net_r": -0.1011,
+     "gross_r": -0.0043,
+     "won_pct": 41.2,
+     "ci95": [
+      -0.3984,
+      0.2066
+     ],
+     "ci_strict": [
+      -0.3984,
+      0.2066
+     ],
+     "trades_per_month": 0.43
+    },
+    "QQQ": {
+     "trades": 42,
+     "from": "2017-04-10",
+     "to": "2023-12-05",
+     "net_r": 0.3639,
+     "gross_r": 0.4193,
+     "won_pct": 66.7,
+     "ci95": [
+      0.0851,
+      0.6274
+     ],
+     "ci_strict": [
+      0.0851,
+      0.6274
+     ],
+     "trades_per_month": 0.53
+    },
+    "SLV": {
+     "trades": 24,
+     "from": "2017-12-01",
+     "to": "2023-12-18",
+     "net_r": 0.2154,
+     "gross_r": 0.3834,
+     "won_pct": 58.3,
+     "ci95": [
+      -0.1668,
+      0.5894
+     ],
+     "ci_strict": [
+      -0.1668,
+      0.5894
+     ],
+     "trades_per_month": 0.33
+    },
+    "SPY": {
+     "trades": 39,
+     "from": "2017-05-01",
+     "to": "2022-09-06",
+     "net_r": 0.0597,
+     "gross_r": 0.1187,
+     "won_pct": 43.6,
+     "ci95": [
+      -0.2488,
+      0.3718
+     ],
+     "ci_strict": [
+      -0.2488,
+      0.3718
+     ],
+     "trades_per_month": 0.61
+    },
+    "UNG": {
+     "trades": 32,
+     "from": "2018-01-08",
+     "to": "2023-11-30",
+     "net_r": 0.2066,
+     "gross_r": 0.2861,
+     "won_pct": 56.2,
+     "ci95": [
+      -0.0824,
+      0.4892
+     ],
+     "ci_strict": [
+      -0.0824,
+      0.4892
+     ],
+     "trades_per_month": 0.45
+    },
+    "USO": {
+     "trades": 33,
+     "from": "2017-11-01",
+     "to": "2023-12-22",
+     "net_r": 0.0945,
+     "gross_r": 0.2118,
+     "won_pct": 51.5,
+     "ci95": [
+      -0.205,
+      0.4002
+     ],
+     "ci_strict": [
+      -0.205,
+      0.4002
+     ],
+     "trades_per_month": 0.45
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 2020,
+     "net_r": 0.0403,
+     "gross_r": 0.1594
+    },
+    "htf_bias": {
+     "trades": 1018,
+     "net_r": 0.0426,
+     "gross_r": 0.161
+    },
+    "htf_bias+killzone": {
+     "trades": 325,
+     "net_r": 0.1008,
+     "gross_r": 0.2105
+    },
+    "killzone": {
+     "trades": 691,
+     "net_r": 0.0959,
+     "gross_r": 0.2058
+    },
+    "order_flow": {
+     "trades": 1864,
+     "net_r": 0.0447,
+     "gross_r": 0.1637
+    },
+    "order_flow+htf_bias": {
+     "trades": 939,
+     "net_r": 0.0546,
+     "gross_r": 0.1725
+    },
+    "order_flow+htf_bias+killzone": {
+     "trades": 305,
+     "net_r": 0.1111,
+     "gross_r": 0.2215
+    },
+    "order_flow+killzone": {
+     "trades": 650,
+     "net_r": 0.0892,
+     "gross_r": 0.1989
+    },
+    "stoch_rsi": {
+     "trades": 772,
+     "net_r": 0.0172,
+     "gross_r": 0.1366
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 397,
+     "net_r": 0.0299,
+     "gross_r": 0.1475
+    },
+    "stoch_rsi+htf_bias+killzone": {
+     "trades": 93,
+     "net_r": 0.0537,
+     "gross_r": 0.1672
+    },
+    "stoch_rsi+killzone": {
+     "trades": 185,
+     "net_r": 0.0789,
+     "gross_r": 0.1849
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 704,
+     "net_r": 0.0397,
+     "gross_r": 0.1584
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 364,
+     "net_r": 0.0493,
+     "gross_r": 0.1666
+    },
+    "stoch_rsi+order_flow+htf_bias+killzone": {
+     "trades": 89,
+     "net_r": 0.0745,
+     "gross_r": 0.1884
+    },
+    "stoch_rsi+order_flow+killzone": {
+     "trades": 173,
+     "net_r": 0.0859,
+     "gross_r": 0.192
+    },
+    "stoch_rsi+volume": {
+     "trades": 247,
+     "net_r": 0.1306,
+     "gross_r": 0.2311
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 120,
+     "net_r": 0.1891,
+     "gross_r": 0.2969
+    },
+    "stoch_rsi+volume+htf_bias+killzone": {
+     "trades": 18,
+     "net_r": 0.1911,
+     "gross_r": 0.277
+    },
+    "stoch_rsi+volume+killzone": {
+     "trades": 44,
+     "net_r": 0.0258,
+     "gross_r": 0.1143
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 223,
+     "net_r": 0.1677,
+     "gross_r": 0.2656
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 111,
+     "net_r": 0.2064,
+     "gross_r": 0.3103
+    },
+    "stoch_rsi+volume+order_flow+htf_bias+killzone": {
+     "trades": 17,
+     "net_r": 0.1576,
+     "gross_r": 0.2471
+    },
+    "stoch_rsi+volume+order_flow+killzone": {
+     "trades": 40,
+     "net_r": 0.0437,
+     "gross_r": 0.1316
+    },
+    "volume": {
+     "trades": 650,
+     "net_r": 0.1204,
+     "gross_r": 0.2207
+    },
+    "volume+htf_bias": {
+     "trades": 298,
+     "net_r": 0.1865,
+     "gross_r": 0.2945
+    },
+    "volume+htf_bias+killzone": {
+     "trades": 62,
+     "net_r": 0.271,
+     "gross_r": 0.3665
+    },
+    "volume+killzone": {
+     "trades": 152,
+     "net_r": 0.1147,
+     "gross_r": 0.2076
+    },
+    "volume+order_flow": {
+     "trades": 594,
+     "net_r": 0.1402,
+     "gross_r": 0.2402
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 277,
+     "net_r": 0.1987,
+     "gross_r": 0.3052
+    },
+    "volume+order_flow+htf_bias+killzone": {
+     "trades": 59,
+     "net_r": 0.2924,
+     "gross_r": 0.3887
+    },
+    "volume+order_flow+killzone": {
+     "trades": 142,
+     "net_r": 0.1315,
+     "gross_r": 0.2239
+    }
+   }
+  },
+  {
+   "id": "X702",
+   "name": "S43 with a deeper entry (79% retracement)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 132,
+    "from": "2016-10-12",
+    "to": "2023-12-22",
+    "net_r": 0.3369,
+    "gross_r": 0.5525,
+    "won_pct": 51.5,
+    "ci95": [
+     0.1572,
+     0.5119
+    ],
+    "ci_strict": [
+     0.0439,
+     0.6028
+    ],
+    "trades_per_month": 1.53
+   },
+   "random_pctl": 100.0,
+   "finalist": true,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "volume+htf_bias+killzone",
+    "train_lower_bound": 0.3609,
+    "trades": 0
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 15,
+     "from": "2016-10-20",
+     "to": "2023-10-04",
+     "net_r": 0.6777,
+     "gross_r": 0.8667,
+     "won_pct": 66.7,
+     "ci95": [
+      0.1916,
+      1.1078
+     ],
+     "ci_strict": [
+      0.1916,
+      1.1078
+     ],
+     "trades_per_month": 0.18
+    },
+    "GLD": {
+     "trades": 18,
+     "from": "2016-10-12",
+     "to": "2021-11-12",
+     "net_r": 0.2064,
+     "gross_r": 0.5243,
+     "won_pct": 55.6,
+     "ci95": [
+      -0.2932,
+      0.686
+     ],
+     "ci_strict": [
+      -0.2932,
+      0.686
+     ],
+     "trades_per_month": 0.29
+    },
+    "IWM": {
+     "trades": 29,
+     "from": "2016-11-29",
+     "to": "2023-02-14",
+     "net_r": 0.3153,
+     "gross_r": 0.5046,
+     "won_pct": 51.7,
+     "ci95": [
+      -0.0709,
+      0.6846
+     ],
+     "ci_strict": [
+      -0.0709,
+      0.6846
+     ],
+     "trades_per_month": 0.39
+    },
+    "QQQ": {
+     "trades": 15,
+     "from": "2016-12-02",
+     "to": "2020-08-06",
+     "net_r": 0.5999,
+     "gross_r": 0.7667,
+     "won_pct": 60.0,
+     "ci95": [
+      0.0831,
+      1.0545
+     ],
+     "ci_strict": [
+      0.0831,
+      1.0545
+     ],
+     "trades_per_month": 0.34
+    },
+    "SLV": {
+     "trades": 10,
+     "from": "2016-12-16",
+     "to": "2022-12-16",
+     "net_r": 0.3071,
+     "gross_r": 0.6472,
+     "won_pct": 60.0,
+     "ci95": [
+      -0.3742,
+      0.9069
+     ],
+     "ci_strict": [
+      -0.3742,
+      0.9069
+     ],
+     "trades_per_month": 0.14
+    },
+    "SPY": {
+     "trades": 16,
+     "from": "2017-12-06",
+     "to": "2022-09-06",
+     "net_r": 0.0557,
+     "gross_r": 0.1875,
+     "won_pct": 25.0,
+     "ci95": [
+      -0.3564,
+      0.4782
+     ],
+     "ci_strict": [
+      -0.3564,
+      0.4782
+     ],
+     "trades_per_month": 0.28
+    },
+    "UNG": {
+     "trades": 12,
+     "from": "2016-12-19",
+     "to": "2021-08-18",
+     "net_r": -0.0204,
+     "gross_r": 0.1667,
+     "won_pct": 33.3,
+     "ci95": [
+      -0.5645,
+      0.5726
+     ],
+     "ci_strict": [
+      -0.5645,
+      0.5726
+     ],
+     "trades_per_month": 0.21
+    },
+    "USO": {
+     "trades": 17,
+     "from": "2017-02-01",
+     "to": "2023-12-22",
+     "net_r": 0.5136,
+     "gross_r": 0.758,
+     "won_pct": 58.8,
+     "ci95": [
+      0.0497,
+      0.9424
+     ],
+     "ci_strict": [
+      0.0497,
+      0.9424
+     ],
+     "trades_per_month": 0.21
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 1314,
+     "net_r": 0.1292,
+     "gross_r": 0.332
+    },
+    "htf_bias": {
+     "trades": 664,
+     "net_r": 0.1728,
+     "gross_r": 0.3762
+    },
+    "htf_bias+killzone": {
+     "trades": 209,
+     "net_r": 0.3475,
+     "gross_r": 0.5506
+    },
+    "killzone": {
+     "trades": 450,
+     "net_r": 0.2558,
+     "gross_r": 0.4528
+    },
+    "order_flow": {
+     "trades": 1207,
+     "net_r": 0.1318,
+     "gross_r": 0.3347
+    },
+    "order_flow+htf_bias": {
+     "trades": 604,
+     "net_r": 0.1802,
+     "gross_r": 0.383
+    },
+    "order_flow+htf_bias+killzone": {
+     "trades": 194,
+     "net_r": 0.3375,
+     "gross_r": 0.5417
+    },
+    "order_flow+killzone": {
+     "trades": 421,
+     "net_r": 0.2303,
+     "gross_r": 0.427
+    },
+    "stoch_rsi": {
+     "trades": 496,
+     "net_r": 0.1591,
+     "gross_r": 0.3655
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 259,
+     "net_r": 0.2301,
+     "gross_r": 0.4319
+    },
+    "stoch_rsi+htf_bias+killzone": {
+     "trades": 64,
+     "net_r": 0.4072,
+     "gross_r": 0.6145
+    },
+    "stoch_rsi+killzone": {
+     "trades": 122,
+     "net_r": 0.3575,
+     "gross_r": 0.5489
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 447,
+     "net_r": 0.19,
+     "gross_r": 0.3984
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 233,
+     "net_r": 0.2581,
+     "gross_r": 0.4619
+    },
+    "stoch_rsi+order_flow+htf_bias+killzone": {
+     "trades": 61,
+     "net_r": 0.4464,
+     "gross_r": 0.6529
+    },
+    "stoch_rsi+order_flow+killzone": {
+     "trades": 114,
+     "net_r": 0.3838,
+     "gross_r": 0.5743
+    },
+    "stoch_rsi+volume": {
+     "trades": 142,
+     "net_r": 0.2189,
+     "gross_r": 0.3914
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 67,
+     "net_r": 0.275,
+     "gross_r": 0.4592
+    },
+    "stoch_rsi+volume+htf_bias+killzone": {
+     "trades": 11,
+     "net_r": 0.5552,
+     "gross_r": 0.7273
+    },
+    "stoch_rsi+volume+killzone": {
+     "trades": 23,
+     "net_r": 0.4248,
+     "gross_r": 0.5864
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 126,
+     "net_r": 0.2732,
+     "gross_r": 0.4435
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 61,
+     "net_r": 0.3011,
+     "gross_r": 0.4842
+    },
+    "stoch_rsi+volume+order_flow+htf_bias+killzone": {
+     "trades": 11,
+     "net_r": 0.5552,
+     "gross_r": 0.7273
+    },
+    "stoch_rsi+volume+order_flow+killzone": {
+     "trades": 21,
+     "net_r": 0.4645,
+     "gross_r": 0.6185
+    },
+    "volume": {
+     "trades": 385,
+     "net_r": 0.2428,
+     "gross_r": 0.4111
+    },
+    "volume+htf_bias": {
+     "trades": 180,
+     "net_r": 0.3205,
+     "gross_r": 0.498
+    },
+    "volume+htf_bias+killzone": {
+     "trades": 38,
+     "net_r": 0.6448,
+     "gross_r": 0.8168
+    },
+    "volume+killzone": {
+     "trades": 93,
+     "net_r": 0.3989,
+     "gross_r": 0.5621
+    },
+    "volume+order_flow": {
+     "trades": 354,
+     "net_r": 0.2744,
+     "gross_r": 0.4419
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 167,
+     "net_r": 0.3422,
+     "gross_r": 0.5166
+    },
+    "volume+order_flow+htf_bias+killzone": {
+     "trades": 35,
+     "net_r": 0.6307,
+     "gross_r": 0.8011
+    },
+    "volume+order_flow+killzone": {
+     "trades": 85,
+     "net_r": 0.3772,
+     "gross_r": 0.5386
+    }
+   }
+  },
+  {
+   "id": "X703",
+   "name": "S43 with more time (16 bars to break and to fill)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 331,
+    "from": "2017-04-10",
+    "to": "2023-12-27",
+    "net_r": 0.1378,
+    "gross_r": 0.2354,
+    "won_pct": 47.7,
+    "ci95": [
+     0.0237,
+     0.2481
+    ],
+    "ci_strict": [
+     -0.0506,
+     0.3151
+    ],
+    "trades_per_month": 4.1
+   },
+   "random_pctl": 100.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "volume+order_flow",
+    "train_lower_bound": 0.0596,
+    "trades": 0
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 49,
+     "from": "2017-06-14",
+     "to": "2023-12-14",
+     "net_r": -0.0032,
+     "gross_r": 0.0748,
+     "won_pct": 42.9,
+     "ci95": [
+      -0.287,
+      0.2843
+     ],
+     "ci_strict": [
+      -0.287,
+      0.2843
+     ],
+     "trades_per_month": 0.63
+    },
+    "GLD": {
+     "trades": 30,
+     "from": "2017-04-18",
+     "to": "2023-12-07",
+     "net_r": -0.0504,
+     "gross_r": 0.1442,
+     "won_pct": 40.0,
+     "ci95": [
+      -0.3628,
+      0.2703
+     ],
+     "ci_strict": [
+      -0.3628,
+      0.2703
+     ],
+     "trades_per_month": 0.38
+    },
+    "IWM": {
+     "trades": 45,
+     "from": "2017-05-03",
+     "to": "2023-12-27",
+     "net_r": -0.0527,
+     "gross_r": 0.046,
+     "won_pct": 33.3,
+     "ci95": [
+      -0.3216,
+      0.225
+     ],
+     "ci_strict": [
+      -0.3216,
+      0.225
+     ],
+     "trades_per_month": 0.56
+    },
+    "QQQ": {
+     "trades": 43,
+     "from": "2017-04-10",
+     "to": "2023-12-27",
+     "net_r": 0.2825,
+     "gross_r": 0.3143,
+     "won_pct": 53.5,
+     "ci95": [
+      -0.0144,
+      0.5809
+     ],
+     "ci_strict": [
+      -0.0144,
+      0.5809
+     ],
+     "trades_per_month": 0.53
+    },
+    "SLV": {
+     "trades": 29,
+     "from": "2018-01-23",
+     "to": "2023-06-14",
+     "net_r": -0.0983,
+     "gross_r": 0.0948,
+     "won_pct": 44.8,
+     "ci95": [
+      -0.4434,
+      0.252
+     ],
+     "ci_strict": [
+      -0.4434,
+      0.252
+     ],
+     "trades_per_month": 0.45
+    },
+    "SPY": {
+     "trades": 46,
+     "from": "2017-05-01",
+     "to": "2023-09-20",
+     "net_r": 0.0092,
+     "gross_r": 0.0527,
+     "won_pct": 43.5,
+     "ci95": [
+      -0.2511,
+      0.2794
+     ],
+     "ci_strict": [
+      -0.2511,
+      0.2794
+     ],
+     "trades_per_month": 0.6
+    },
+    "UNG": {
+     "trades": 50,
+     "from": "2017-06-13",
+     "to": "2023-12-07",
+     "net_r": 0.4601,
+     "gross_r": 0.5381,
+     "won_pct": 62.0,
+     "ci95": [
+      0.213,
+      0.686
+     ],
+     "ci_strict": [
+      0.213,
+      0.686
+     ],
+     "trades_per_month": 0.64
+    },
+    "USO": {
+     "trades": 39,
+     "from": "2017-04-26",
+     "to": "2023-12-22",
+     "net_r": 0.434,
+     "gross_r": 0.5706,
+     "won_pct": 59.0,
+     "ci95": [
+      0.1713,
+      0.684
+     ],
+     "ci_strict": [
+      0.1713,
+      0.684
+     ],
+     "trades_per_month": 0.49
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 2060,
+     "net_r": 0.0263,
+     "gross_r": 0.1674
+    },
+    "htf_bias": {
+     "trades": 1059,
+     "net_r": 0.0539,
+     "gross_r": 0.1951
+    },
+    "htf_bias+killzone": {
+     "trades": 384,
+     "net_r": 0.0905,
+     "gross_r": 0.227
+    },
+    "killzone": {
+     "trades": 800,
+     "net_r": 0.0297,
+     "gross_r": 0.1648
+    },
+    "order_flow": {
+     "trades": 1872,
+     "net_r": 0.0286,
+     "gross_r": 0.1695
+    },
+    "order_flow+htf_bias": {
+     "trades": 951,
+     "net_r": 0.0468,
+     "gross_r": 0.1873
+    },
+    "order_flow+htf_bias+killzone": {
+     "trades": 362,
+     "net_r": 0.0878,
+     "gross_r": 0.2241
+    },
+    "order_flow+killzone": {
+     "trades": 755,
+     "net_r": 0.0193,
+     "gross_r": 0.1541
+    },
+    "stoch_rsi": {
+     "trades": 922,
+     "net_r": 0.0456,
+     "gross_r": 0.1822
+    },
+    "stoch_rsi+htf_bias": {
+     "trades": 494,
+     "net_r": 0.0701,
+     "gross_r": 0.2025
+    },
+    "stoch_rsi+htf_bias+killzone": {
+     "trades": 120,
+     "net_r": 0.0627,
+     "gross_r": 0.1974
+    },
+    "stoch_rsi+killzone": {
+     "trades": 236,
+     "net_r": 0.0731,
+     "gross_r": 0.2021
+    },
+    "stoch_rsi+order_flow": {
+     "trades": 811,
+     "net_r": 0.0664,
+     "gross_r": 0.2037
+    },
+    "stoch_rsi+order_flow+htf_bias": {
+     "trades": 433,
+     "net_r": 0.0692,
+     "gross_r": 0.2029
+    },
+    "stoch_rsi+order_flow+htf_bias+killzone": {
+     "trades": 116,
+     "net_r": 0.0781,
+     "gross_r": 0.213
+    },
+    "stoch_rsi+order_flow+killzone": {
+     "trades": 222,
+     "net_r": 0.0897,
+     "gross_r": 0.2191
+    },
+    "stoch_rsi+volume": {
+     "trades": 298,
+     "net_r": 0.1112,
+     "gross_r": 0.224
+    },
+    "stoch_rsi+volume+htf_bias": {
+     "trades": 158,
+     "net_r": 0.1602,
+     "gross_r": 0.2669
+    },
+    "stoch_rsi+volume+htf_bias+killzone": {
+     "trades": 33,
+     "net_r": 0.0288,
+     "gross_r": 0.1322
+    },
+    "stoch_rsi+volume+killzone": {
+     "trades": 66,
+     "net_r": -0.0794,
+     "gross_r": 0.0295
+    },
+    "stoch_rsi+volume+order_flow": {
+     "trades": 258,
+     "net_r": 0.1388,
+     "gross_r": 0.2481
+    },
+    "stoch_rsi+volume+order_flow+htf_bias": {
+     "trades": 139,
+     "net_r": 0.1623,
+     "gross_r": 0.2679
+    },
+    "stoch_rsi+volume+order_flow+htf_bias+killzone": {
+     "trades": 32,
+     "net_r": -0.0002,
+     "gross_r": 0.1054
+    },
+    "stoch_rsi+volume+order_flow+killzone": {
+     "trades": 62,
+     "net_r": -0.0805,
+     "gross_r": 0.0277
+    },
+    "volume": {
+     "trades": 660,
+     "net_r": 0.1187,
+     "gross_r": 0.237
+    },
+    "volume+htf_bias": {
+     "trades": 308,
+     "net_r": 0.1698,
+     "gross_r": 0.2921
+    },
+    "volume+htf_bias+killzone": {
+     "trades": 92,
+     "net_r": 0.1608,
+     "gross_r": 0.2777
+    },
+    "volume+killzone": {
+     "trades": 199,
+     "net_r": 0.0331,
+     "gross_r": 0.1469
+    },
+    "volume+order_flow": {
+     "trades": 591,
+     "net_r": 0.1407,
+     "gross_r": 0.2579
+    },
+    "volume+order_flow+htf_bias": {
+     "trades": 275,
+     "net_r": 0.1707,
+     "gross_r": 0.2911
+    },
+    "volume+order_flow+htf_bias+killzone": {
+     "trades": 87,
+     "net_r": 0.1436,
+     "gross_r": 0.2593
+    },
+    "volume+order_flow+killzone": {
+     "trades": 187,
+     "net_r": 0.0235,
+     "gross_r": 0.1362
+    }
+   }
+  },
+  {
+   "id": "X704",
+   "name": "S43 with half off at 1R and the rest held to the close",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 178,
+    "from": "2017-04-10",
+    "to": "2023-12-27",
+    "net_r": 0.0553,
+    "gross_r": 0.1976,
+    "won_pct": 38.2,
+    "ci95": [
+     -0.1046,
+     0.2262
+    ],
+    "ci_strict": [
+     -0.1831,
+     0.3411
+    ],
+    "trades_per_month": 2.21
+   },
+   "random_pctl": 100.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "stoch_rsi+volume+order_flow|half1_close",
+    "train_lower_bound": 0.0945,
+    "trades": 0
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 19,
+     "from": "2017-11-27",
+     "to": "2023-10-04",
+     "net_r": -0.1645,
+     "gross_r": -0.0594,
+     "won_pct": 42.1,
+     "ci95": [
+      -0.5921,
+      0.2817
+     ],
+     "ci_strict": [
+      -0.5921,
+      0.2817
+     ],
+     "trades_per_month": 0.27
+    },
+    "GLD": {
+     "trades": 24,
+     "from": "2017-04-18",
+     "to": "2022-01-18",
+     "net_r": 0.248,
+     "gross_r": 0.4765,
+     "won_pct": 37.5,
+     "ci95": [
+      -0.2365,
+      0.7834
+     ],
+     "ci_strict": [
+      -0.2365,
+      0.7834
+     ],
+     "trades_per_month": 0.42
+    },
+    "IWM": {
+     "trades": 27,
+     "from": "2017-05-03",
+     "to": "2023-12-27",
+     "net_r": 0.0712,
+     "gross_r": 0.225,
+     "won_pct": 25.9,
+     "ci95": [
+      -0.3318,
+      0.5233
+     ],
+     "ci_strict": [
+      -0.3318,
+      0.5233
+     ],
+     "trades_per_month": 0.34
+    },
+    "QQQ": {
+     "trades": 24,
+     "from": "2017-04-10",
+     "to": "2023-03-22",
+     "net_r": 0.4607,
+     "gross_r": 0.5372,
+     "won_pct": 54.2,
+     "ci95": [
+      0.0241,
+      0.8973
+     ],
+     "ci_strict": [
+      0.0241,
+      0.8973
+     ],
+     "trades_per_month": 0.34
+    },
+    "SLV": {
+     "trades": 16,
+     "from": "2017-07-19",
+     "to": "2023-06-14",
+     "net_r": -0.3898,
+     "gross_r": -0.1765,
+     "won_pct": 37.5,
+     "ci95": [
+      -0.8408,
+      0.0719
+     ],
+     "ci_strict": [
+      -0.8408,
+      0.0719
+     ],
+     "trades_per_month": 0.23
+    },
+    "SPY": {
+     "trades": 28,
+     "from": "2017-05-01",
+     "to": "2023-02-07",
+     "net_r": -0.3393,
+     "gross_r": -0.2546,
+     "won_pct": 25.0,
+     "ci95": [
+      -0.6436,
+      -0.014
+     ],
+     "ci_strict": [
+      -0.6436,
+      -0.014
+     ],
+     "trades_per_month": 0.4
+    },
+    "UNG": {
+     "trades": 17,
+     "from": "2017-06-29",
+     "to": "2022-03-09",
+     "net_r": -0.0849,
+     "gross_r": 0.0471,
+     "won_pct": 35.3,
+     "ci95": [
+      -0.4971,
+      0.36
+     ],
+     "ci_strict": [
+      -0.4971,
+      0.36
+     ],
+     "trades_per_month": 0.3
+    },
+    "USO": {
+     "trades": 23,
+     "from": "2017-10-20",
+     "to": "2023-09-20",
+     "net_r": 0.4878,
+     "gross_r": 0.6541,
+     "won_pct": 52.2,
+     "ci95": [
+      -0.01,
+      1.0091
+     ],
+     "ci_strict": [
+      -0.01,
+      1.0091
+     ],
+     "trades_per_month": 0.32
+    }
+   },
+   "all_history_dev": {
+    "base|half1_close": {
+     "trades": 1628,
+     "net_r": 0.0207,
+     "gross_r": 0.1704
+    },
+    "htf_bias+killzone|half1_close": {
+     "trades": 265,
+     "net_r": 0.1733,
+     "gross_r": 0.3169
+    },
+    "htf_bias|half1_close": {
+     "trades": 829,
+     "net_r": 0.0356,
+     "gross_r": 0.1861
+    },
+    "killzone|half1_close": {
+     "trades": 560,
+     "net_r": 0.1002,
+     "gross_r": 0.2416
+    },
+    "order_flow+htf_bias+killzone|half1_close": {
+     "trades": 247,
+     "net_r": 0.1877,
+     "gross_r": 0.332
+    },
+    "order_flow+htf_bias|half1_close": {
+     "trades": 760,
+     "net_r": 0.0444,
+     "gross_r": 0.1945
+    },
+    "order_flow+killzone|half1_close": {
+     "trades": 526,
+     "net_r": 0.0877,
+     "gross_r": 0.2293
+    },
+    "order_flow|half1_close": {
+     "trades": 1503,
+     "net_r": 0.022,
+     "gross_r": 0.1718
+    },
+    "stoch_rsi+htf_bias+killzone|half1_close": {
+     "trades": 79,
+     "net_r": 0.0648,
+     "gross_r": 0.215
+    },
+    "stoch_rsi+htf_bias|half1_close": {
+     "trades": 332,
+     "net_r": 0.0428,
+     "gross_r": 0.1899
+    },
+    "stoch_rsi+killzone|half1_close": {
+     "trades": 154,
+     "net_r": 0.0617,
+     "gross_r": 0.2004
+    },
+    "stoch_rsi+order_flow+htf_bias+killzone|half1_close": {
+     "trades": 76,
+     "net_r": 0.1002,
+     "gross_r": 0.2499
+    },
+    "stoch_rsi+order_flow+htf_bias|half1_close": {
+     "trades": 302,
+     "net_r": 0.0572,
+     "gross_r": 0.2052
+    },
+    "stoch_rsi+order_flow+killzone|half1_close": {
+     "trades": 144,
+     "net_r": 0.0874,
+     "gross_r": 0.2258
+    },
+    "stoch_rsi+order_flow|half1_close": {
+     "trades": 576,
+     "net_r": 0.0408,
+     "gross_r": 0.1917
+    },
+    "stoch_rsi+volume+htf_bias+killzone|half1_close": {
+     "trades": 14,
+     "net_r": 0.3722,
+     "gross_r": 0.4929
+    },
+    "stoch_rsi+volume+htf_bias|half1_close": {
+     "trades": 97,
+     "net_r": 0.2805,
+     "gross_r": 0.4069
+    },
+    "stoch_rsi+volume+killzone|half1_close": {
+     "trades": 33,
+     "net_r": 0.0711,
+     "gross_r": 0.1865
+    },
+    "stoch_rsi+volume+order_flow+htf_bias+killzone|half1_close": {
+     "trades": 14,
+     "net_r": 0.3722,
+     "gross_r": 0.4929
+    },
+    "stoch_rsi+volume+order_flow+htf_bias|half1_close": {
+     "trades": 90,
+     "net_r": 0.287,
+     "gross_r": 0.4126
+    },
+    "stoch_rsi+volume+order_flow+killzone|half1_close": {
+     "trades": 30,
+     "net_r": 0.1184,
+     "gross_r": 0.2305
+    },
+    "stoch_rsi+volume+order_flow|half1_close": {
+     "trades": 179,
+     "net_r": 0.2545,
+     "gross_r": 0.3753
+    },
+    "stoch_rsi+volume|half1_close": {
+     "trades": 199,
+     "net_r": 0.2082,
+     "gross_r": 0.3303
+    },
+    "stoch_rsi|half1_close": {
+     "trades": 635,
+     "net_r": 0.0192,
+     "gross_r": 0.17
+    },
+    "volume+htf_bias+killzone|half1_close": {
+     "trades": 49,
+     "net_r": 0.3944,
+     "gross_r": 0.5208
+    },
+    "volume+htf_bias|half1_close": {
+     "trades": 232,
+     "net_r": 0.2098,
+     "gross_r": 0.3403
+    },
+    "volume+killzone|half1_close": {
+     "trades": 116,
+     "net_r": 0.1457,
+     "gross_r": 0.2662
+    },
+    "volume+order_flow+htf_bias+killzone|half1_close": {
+     "trades": 46,
+     "net_r": 0.3999,
+     "gross_r": 0.5253
+    },
+    "volume+order_flow+htf_bias|half1_close": {
+     "trades": 217,
+     "net_r": 0.2219,
+     "gross_r": 0.3511
+    },
+    "volume+order_flow+killzone|half1_close": {
+     "trades": 107,
+     "net_r": 0.1509,
+     "gross_r": 0.2706
+    },
+    "volume+order_flow|half1_close": {
+     "trades": 468,
+     "net_r": 0.1851,
+     "gross_r": 0.3094
+    },
+    "volume|half1_close": {
+     "trades": 507,
+     "net_r": 0.1591,
+     "gross_r": 0.2833
+    }
+   }
+  }
+ ]
+}

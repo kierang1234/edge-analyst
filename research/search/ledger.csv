@@ -41,3 +41,8 @@ round,id,group,trades,net_r,finalist
 6,X602,us100,0,,False
 6,X602,cfd_proxies,0,,False
 6,X602,nasdaq_stocks,0,,False
+7,X700,cfd_proxies,175,0.1732,False
+7,X701,cfd_proxies,257,0.1339,False
+7,X702,cfd_proxies,132,0.3369,True
+7,X703,cfd_proxies,331,0.1378,False
+7,X704,cfd_proxies,178,0.0553,False
