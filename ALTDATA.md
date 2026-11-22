@@ -1,4 +1,4 @@
-# Alternative data (2026-11-21 22:55)
+# Alternative data (2026-11-22 02:49)
 
 Public information only. Nothing here is a trading signal: a pattern becomes one only after a pre-registered setup passes on it (`EVENTS.md`, `VALIDATION.md`). The stock list is today's Nasdaq-100 members (survivorship bias).
 
@@ -7,11 +7,11 @@ Public information only. Nothing here is a trading signal: a pattern becomes one
 | events | 2986 | 2002-02-13 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
 | insider | 553735 | 2006-01-03 to 2026-09-30 | SEC Form 4, open-market purchases (P) and sales (S) only. Public date = filing date. Mega-cap insiders rarely buy on the open market, so purchases are few. |
 | congress | 20286 | 2014-01-07 to 2026-11-19 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
-| contracts | 5577 | 2008-01-16 to 2026-12-28 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
+| contracts | 13710 | 2007-10-06 to 2026-11-24 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
 
 ## Fetches
 
-16406 fetches logged, 1691 failed.
+19886 fetches logged, 1691 failed.
 
 | Feed | Item | Error |
 |---|---|---|

@@ -259,6 +259,9 @@ upcoming event risk.
   recipient names (frozen in backtests/universe/us_large_recipients.csv; misses subsidiaries, can catch look-alikes). The scheduled
   refresh fetches only the last two years for those stocks; their history was fetched once on the Mac. USAspending drops
   connections under parallel load: fetch one request at a time.
+- Breakout and Pelosi on the pooled list (22 Nov 2026): `validation/forward_more_us_large.json`, tight_base_breakout and pelosi_follow
+  unchanged on `us_large_frozen`, from 23 Nov. Left out, with reasons in the file: orb_1h on stocks (already Rejected in Prompt 5),
+  weekly_momentum_rotation (counts weeks, so a wider list is no faster), noise_boundary_momentum on stocks (failed in development).
 - Phase 5: `python -m quantscreen.edge playbook` (rules `validation/playbook.json`): setup x regime; the card carries market_regime,
   playbook (expected R shrunk, P(T1), size_factor), drivers, best_elsewhere; position_size.units = size by edge (0 unless proven).
 - Phase 6: `python -m quantscreen.edge validate` (rules `validation/phase6.json`) used the factor holdout ONCE on 21 Nov 2026 for

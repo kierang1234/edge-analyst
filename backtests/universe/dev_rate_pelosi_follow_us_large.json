@@ -1,0 +1,15 @@
+{
+ "id": "pelosi_follow_us_large",
+ "universe": "us_large_frozen",
+ "symbols_with_dev_bars": 318,
+ "rate": {
+  "n": 8,
+  "days": 1282.0,
+  "per_day": 0.0062402496099844,
+  "from": "2015-01-13",
+  "to": "2018-07-18"
+ },
+ "since": "2015-01-01",
+ "written": "2026-11-22 01:42",
+ "note": "trade counts only, development data, no R computed"
+}

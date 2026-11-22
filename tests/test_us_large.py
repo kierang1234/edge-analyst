@@ -138,3 +138,15 @@ def test_recipient_matching_and_contracts_preregistration():
     assert h["universe"] == "us_large_frozen" and config_hash(load_config(ROOT / h["config"])) == h["config_hash"]
     m = rc.load()
     assert len(m) >= 300 and m["LMT"][1] == ("LOCKHEED MARTIN",)
+
+
+def test_more_us_large_preregistration_pins_both_setups():
+    from quantscreen.bt.forward import EXTRA_PREREGS, PREREG_MORE_US
+    from quantscreen.bt.registry import config_hash
+    from quantscreen.bt.run import load_config
+    pr = json.loads(PREREG_MORE_US.read_text())
+    assert PREREG_MORE_US in EXTRA_PREREGS and pr["evaluation_data"]["start_utc"].startswith("2026-11-23")
+    ids = {h["setup"]: h for h in pr["hypotheses"]}
+    assert set(ids) == {"tight_base_breakout", "pelosi_follow"}
+    for h in ids.values():
+        assert h["universe"] == "us_large_frozen" and config_hash(load_config(ROOT / h["config"])) == h["config_hash"]

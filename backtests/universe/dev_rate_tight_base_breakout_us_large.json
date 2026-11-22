@@ -1,0 +1,15 @@
+{
+ "id": "tight_base_breakout_us_large",
+ "universe": "us_large_frozen",
+ "symbols_with_dev_bars": 318,
+ "rate": {
+  "n": 3703,
+  "days": 1825.0,
+  "per_day": 2.029041095890411,
+  "from": "2013-07-19",
+  "to": "2018-07-18"
+ },
+ "since": null,
+ "written": "2026-11-22 01:26",
+ "note": "trade counts only, development data, no R computed"
+}
