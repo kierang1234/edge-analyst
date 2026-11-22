@@ -18,6 +18,54 @@
         "config_hash": "de42685ac948",
         "at": "2026-11-05 18:19:35",
         "forced_repeat": false
+      },
+      {
+        "setup": "daily_pullback_uptrend",
+        "config_hash": "b08d5bbdd470",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": true
+      },
+      {
+        "setup": "tight_base_breakout",
+        "config_hash": "de42685ac948",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": true
+      },
+      {
+        "setup": "insider_buy_follow",
+        "config_hash": "c4b99a0146e3",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": false
+      },
+      {
+        "setup": "insider_sell_follow",
+        "config_hash": "d1483ffee0ac",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": false
+      },
+      {
+        "setup": "congress_buy_follow",
+        "config_hash": "fea99e2330ac",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": false
+      },
+      {
+        "setup": "congress_sell_follow",
+        "config_hash": "3174ff6b38d4",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": false
+      },
+      {
+        "setup": "gov_contract_follow",
+        "config_hash": "69518cbfb882",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": false
+      },
+      {
+        "setup": "pelosi_follow",
+        "config_hash": "be39e2cd1d96",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": false
       }
     ]
   },
@@ -52,6 +100,30 @@
         "config_hash": "49b8374f327d",
         "at": "2026-11-05 18:19:36",
         "forced_repeat": false
+      },
+      {
+        "setup": "orb_1h",
+        "config_hash": "609d7bf210d5",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": true
+      },
+      {
+        "setup": "failed_breakout_1h",
+        "config_hash": "9fcdc35a511c",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": true
+      },
+      {
+        "setup": "stochrsi_vol_1h",
+        "config_hash": "706a93994c58",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": true
+      },
+      {
+        "setup": "vwap_pullback_1h",
+        "config_hash": "49b8374f327d",
+        "at": "2026-11-22 11:22:49",
+        "forced_repeat": true
       }
     ]
   },

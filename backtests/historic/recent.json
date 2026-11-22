@@ -1,0 +1,785 @@
+{
+ "prereg": "research/historic_recent.json",
+ "run_at": "2026-11-22 11:28",
+ "data_through": "2026-11-20",
+ "tests": 26,
+ "bonferroni_conf": 0.9980769230769231,
+ "rows": [
+  {
+   "cell": "recent_indices",
+   "setup": "daily_pullback_uptrend",
+   "timeframe": "1d",
+   "markets": 6,
+   "trades": 360,
+   "from": "2018-07-18",
+   "to": "2026-10-15",
+   "net_mean": 0.1076,
+   "gross_mean": 0.1295,
+   "ci95": [
+    -0.0456,
+    0.2682
+   ],
+   "ci_bonferroni": [
+    -0.1371,
+    0.3507
+   ],
+   "won_pct": 51.9,
+   "random_net_mean": 0.09231573128294009,
+   "pctl_vs_random": 61.0,
+   "by_market": {
+    "DIA": [
+     59,
+     0.2911
+    ],
+    "IWM": [
+     55,
+     0.0894
+    ],
+    "SPY": [
+     68,
+     0.022
+    ],
+    "^DJI": [
+     59,
+     0.242
+    ],
+    "^GSPC": [
+     69,
+     0.0029
+    ],
+    "^RUT": [
+     50,
+     0.0134
+    ]
+   },
+   "reading": "unclear"
+  },
+  {
+   "cell": "recent_indices",
+   "setup": "tight_base_breakout",
+   "timeframe": "1d",
+   "markets": 6,
+   "trades": 62,
+   "from": "2018-09-20",
+   "to": "2026-11-04",
+   "net_mean": 0.2139,
+   "gross_mean": 0.2335,
+   "ci95": [
+    -0.1459,
+    0.5349
+   ],
+   "ci_bonferroni": [
+    -0.3373,
+    0.7185
+   ],
+   "won_pct": 56.5,
+   "random_net_mean": 0.11586075290714178,
+   "pctl_vs_random": 76.5,
+   "by_market": {
+    "DIA": [
+     21,
+     0.0888
+    ],
+    "IWM": [
+     11,
+     0.2989
+    ],
+    "SPY": [
+     6,
+     0.0183
+    ],
+    "^DJI": [
+     9,
+     -0.097
+    ],
+    "^GSPC": [
+     9,
+     0.9164
+    ],
+    "^RUT": [
+     6,
+     0.1048
+    ]
+   },
+   "reading": "unclear"
+  },
+  {
+   "cell": "recent_hourly",
+   "setup": "orb_1h",
+   "timeframe": "1h",
+   "markets": 3,
+   "trades": 581,
+   "from": "2025-12-22",
+   "to": "2026-11-20",
+   "net_mean": -0.0886,
+   "gross_mean": -0.0262,
+   "ci95": [
+    -0.1657,
+    -0.0075
+   ],
+   "ci_bonferroni": [
+    -0.2128,
+    0.0376
+   ],
+   "won_pct": 44.4,
+   "random_net_mean": -0.07046133922295235,
+   "pctl_vs_random": 25.0,
+   "by_market": {
+    "DIA": [
+     192,
+     -0.1356
+    ],
+    "IWM": [
+     186,
+     -0.1258
+    ],
+    "SPY": [
+     203,
+     -0.0101
+    ]
+   },
+   "reading": "against"
+  },
+  {
+   "cell": "recent_hourly",
+   "setup": "failed_breakout_1h",
+   "timeframe": "1h",
+   "markets": 3,
+   "trades": 333,
+   "from": "2025-12-23",
+   "to": "2026-11-19",
+   "net_mean": -0.1338,
+   "gross_mean": -0.0294,
+   "ci95": [
+    -0.2317,
+    -0.0391
+   ],
+   "ci_bonferroni": [
+    -0.2869,
+    0.0166
+   ],
+   "won_pct": 41.4,
+   "random_net_mean": -0.10841126533314771,
+   "pctl_vs_random": 22.0,
+   "by_market": {
+    "DIA": [
+     114,
+     -0.2424
+    ],
+    "IWM": [
+     115,
+     -0.108
+    ],
+    "SPY": [
+     104,
+     -0.0432
+    ]
+   },
+   "reading": "against"
+  },
+  {
+   "cell": "recent_hourly",
+   "setup": "stochrsi_vol_1h",
+   "timeframe": "1h",
+   "markets": 3,
+   "trades": 12,
+   "from": "2026-02-03",
+   "to": "2026-11-05",
+   "net_mean": 0.0885,
+   "gross_mean": 0.1392,
+   "ci95": [
+    -0.4951,
+    0.6948
+   ],
+   "ci_bonferroni": [
+    -0.7505,
+    0.9849
+   ],
+   "won_pct": 50.0,
+   "random_net_mean": -0.06054554431500833,
+   "pctl_vs_random": 81.5,
+   "by_market": {
+    "DIA": [
+     2,
+     0.6375
+    ],
+    "IWM": [
+     6,
+     -0.3818
+    ],
+    "SPY": [
+     4,
+     0.5196
+    ]
+   },
+   "reading": "unclear"
+  },
+  {
+   "cell": "recent_hourly",
+   "setup": "vwap_pullback_1h",
+   "timeframe": "1h",
+   "markets": 3,
+   "trades": 85,
+   "from": "2025-12-22",
+   "to": "2026-10-27",
+   "net_mean": -0.2746,
+   "gross_mean": -0.0814,
+   "ci95": [
+    -0.455,
+    -0.086
+   ],
+   "ci_bonferroni": [
+    -0.5552,
+    0.0216
+   ],
+   "won_pct": 38.8,
+   "random_net_mean": -0.18579216844660237,
+   "pctl_vs_random": 16.0,
+   "by_market": {
+    "DIA": [
+     31,
+     -0.3184
+    ],
+    "IWM": [
+     29,
+     -0.3117
+    ],
+    "SPY": [
+     25,
+     -0.1774
+    ]
+   },
+   "reading": "against"
+  },
+  {
+   "cell": "recent_stocks_broad",
+   "setup": "daily_pullback_uptrend",
+   "timeframe": "1d",
+   "markets": 1398,
+   "trades": 57917,
+   "from": "2018-07-18",
+   "to": "2026-11-18",
+   "net_mean": 0.0486,
+   "gross_mean": 0.0607,
+   "ci95": [
+    0.0212,
+    0.0767
+   ],
+   "ci_bonferroni": [
+    0.005,
+    0.0933
+   ],
+   "won_pct": 49.2,
+   "random_net_mean": 0.06721647691199639,
+   "pctl_vs_random": 0.0,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "recent_stocks_broad",
+   "setup": "tight_base_breakout",
+   "timeframe": "1d",
+   "markets": 1398,
+   "trades": 13863,
+   "from": "2018-07-18",
+   "to": "2026-11-10",
+   "net_mean": 0.0382,
+   "gross_mean": 0.0498,
+   "ci95": [
+    -0.0082,
+    0.0897
+   ],
+   "ci_bonferroni": [
+    -0.0331,
+    0.1244
+   ],
+   "won_pct": 46.7,
+   "random_net_mean": 0.08840523757839583,
+   "pctl_vs_random": 0.0,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "recent_stocks_broad",
+   "setup": "insider_buy_follow",
+   "timeframe": "1d",
+   "markets": 1398,
+   "trades": 956,
+   "from": "2018-07-18",
+   "to": "2026-09-21",
+   "net_mean": 0.0846,
+   "gross_mean": 0.095,
+   "ci95": [
+    0.0047,
+    0.1608
+   ],
+   "ci_bonferroni": [
+    -0.0378,
+    0.2065
+   ],
+   "won_pct": 51.2,
+   "random_net_mean": 0.1122203517652693,
+   "pctl_vs_random": 16.7,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "recent_stocks_broad",
+   "setup": "insider_sell_follow",
+   "timeframe": "1d",
+   "markets": 1398,
+   "trades": 10121,
+   "from": "2018-07-18",
+   "to": "2026-09-30",
+   "net_mean": -0.1002,
+   "gross_mean": -0.0873,
+   "ci95": [
+    -0.1306,
+    -0.0692
+   ],
+   "ci_bonferroni": [
+    -0.1486,
+    -0.0513
+   ],
+   "won_pct": 41.4,
+   "random_net_mean": -0.1390771966023857,
+   "pctl_vs_random": 100.0,
+   "by_market": null,
+   "reading": "against"
+  },
+  {
+   "cell": "recent_stocks_broad",
+   "setup": "congress_buy_follow",
+   "timeframe": "1d",
+   "markets": 1398,
+   "trades": 579,
+   "from": "2018-08-09",
+   "to": "2026-10-20",
+   "net_mean": 0.0124,
+   "gross_mean": 0.0251,
+   "ci95": [
+    -0.1128,
+    0.146
+   ],
+   "ci_bonferroni": [
+    -0.1749,
+    0.2194
+   ],
+   "won_pct": 47.0,
+   "random_net_mean": 0.09620250859963458,
+   "pctl_vs_random": 0.0,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "recent_stocks_broad",
+   "setup": "congress_sell_follow",
+   "timeframe": "1d",
+   "markets": 1398,
+   "trades": 896,
+   "from": "2018-07-27",
+   "to": "2026-10-28",
+   "net_mean": -0.1148,
+   "gross_mean": -0.1014,
+   "ci95": [
+    -0.2448,
+    0.0302
+   ],
+   "ci_bonferroni": [
+    -0.3082,
+    0.1034
+   ],
+   "won_pct": 39.8,
+   "random_net_mean": -0.12318840283978466,
+   "pctl_vs_random": 60.0,
+   "by_market": null,
+   "reading": "against"
+  },
+  {
+   "cell": "recent_stocks_broad",
+   "setup": "gov_contract_follow",
+   "timeframe": "1d",
+   "markets": 1398,
+   "trades": 1310,
+   "from": "2018-07-18",
+   "to": "2026-10-30",
+   "net_mean": 0.1177,
+   "gross_mean": 0.1319,
+   "ci95": [
+    0.0518,
+    0.1846
+   ],
+   "ci_bonferroni": [
+    0.0089,
+    0.2236
+   ],
+   "won_pct": 49.2,
+   "random_net_mean": 0.09531597950933972,
+   "pctl_vs_random": 83.3,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "recent_stocks_broad",
+   "setup": "pelosi_follow",
+   "timeframe": "1d",
+   "markets": 1398,
+   "trades": 8,
+   "from": "2018-11-09",
+   "to": "2026-08-21",
+   "net_mean": -0.3324,
+   "gross_mean": -0.3247,
+   "ci95": [
+    -0.8989,
+    0.3405
+   ],
+   "ci_bonferroni": [
+    -1.0087,
+    0.7655
+   ],
+   "won_pct": 25.0,
+   "random_net_mean": 0.04032735894869436,
+   "pctl_vs_random": 13.3,
+   "by_market": null,
+   "reading": "against"
+  },
+  {
+   "cell": "recent_nasdaq_stocks",
+   "setup": "daily_pullback_uptrend",
+   "timeframe": "1d",
+   "markets": 99,
+   "trades": 4272,
+   "from": "2018-07-18",
+   "to": "2026-11-18",
+   "net_mean": 0.1302,
+   "gross_mean": 0.1427,
+   "ci95": [
+    0.0829,
+    0.1779
+   ],
+   "ci_bonferroni": [
+    0.0534,
+    0.2051
+   ],
+   "won_pct": 52.3,
+   "random_net_mean": 0.11662371722503961,
+   "pctl_vs_random": 95.0,
+   "by_market": null,
+   "reading": "repeat (seen 5 Nov)",
+   "counted": false
+  },
+  {
+   "cell": "recent_nasdaq_stocks",
+   "setup": "tight_base_breakout",
+   "timeframe": "1d",
+   "markets": 99,
+   "trades": 1051,
+   "from": "2018-07-18",
+   "to": "2026-11-06",
+   "net_mean": 0.0423,
+   "gross_mean": 0.0553,
+   "ci95": [
+    -0.0386,
+    0.1242
+   ],
+   "ci_bonferroni": [
+    -0.0804,
+    0.1735
+   ],
+   "won_pct": 46.6,
+   "random_net_mean": 0.14964964222594418,
+   "pctl_vs_random": 0.0,
+   "by_market": null,
+   "reading": "repeat (seen 5 Nov)",
+   "counted": false
+  },
+  {
+   "cell": "recent_nasdaq_stocks",
+   "setup": "insider_buy_follow",
+   "timeframe": "1d",
+   "markets": 99,
+   "trades": 237,
+   "from": "2018-07-27",
+   "to": "2026-08-27",
+   "net_mean": 0.1074,
+   "gross_mean": 0.1174,
+   "ci95": [
+    -0.0214,
+    0.2397
+   ],
+   "ci_bonferroni": [
+    -0.0925,
+    0.3061
+   ],
+   "won_pct": 54.0,
+   "random_net_mean": 0.09280254990679258,
+   "pctl_vs_random": 60.0,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "recent_nasdaq_stocks",
+   "setup": "insider_sell_follow",
+   "timeframe": "1d",
+   "markets": 99,
+   "trades": 4809,
+   "from": "2018-07-18",
+   "to": "2026-09-30",
+   "net_mean": -0.1454,
+   "gross_mean": -0.1346,
+   "ci95": [
+    -0.1823,
+    -0.1068
+   ],
+   "ci_bonferroni": [
+    -0.2047,
+    -0.0834
+   ],
+   "won_pct": 39.3,
+   "random_net_mean": -0.15295996825894012,
+   "pctl_vs_random": 80.0,
+   "by_market": null,
+   "reading": "against"
+  },
+  {
+   "cell": "recent_nasdaq_stocks",
+   "setup": "congress_buy_follow",
+   "timeframe": "1d",
+   "markets": 99,
+   "trades": 415,
+   "from": "2018-08-07",
+   "to": "2026-10-20",
+   "net_mean": 0.2239,
+   "gross_mean": 0.2355,
+   "ci95": [
+    0.0888,
+    0.361
+   ],
+   "ci_bonferroni": [
+    0.0097,
+    0.4338
+   ],
+   "won_pct": 53.7,
+   "random_net_mean": 0.16587511992655618,
+   "pctl_vs_random": 86.7,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "recent_nasdaq_stocks",
+   "setup": "congress_sell_follow",
+   "timeframe": "1d",
+   "markets": 99,
+   "trades": 525,
+   "from": "2018-08-02",
+   "to": "2026-10-29",
+   "net_mean": -0.299,
+   "gross_mean": -0.2872,
+   "ci95": [
+    -0.3974,
+    -0.1878
+   ],
+   "ci_bonferroni": [
+    -0.4482,
+    -0.1224
+   ],
+   "won_pct": 33.5,
+   "random_net_mean": -0.1876882908691963,
+   "pctl_vs_random": 0.0,
+   "by_market": null,
+   "reading": "against"
+  },
+  {
+   "cell": "recent_nasdaq_stocks",
+   "setup": "gov_contract_follow",
+   "timeframe": "1d",
+   "markets": 99,
+   "trades": 135,
+   "from": "2018-08-17",
+   "to": "2026-10-12",
+   "net_mean": 0.1322,
+   "gross_mean": 0.1465,
+   "ci95": [
+    -0.0641,
+    0.3303
+   ],
+   "ci_bonferroni": [
+    -0.1742,
+    0.4484
+   ],
+   "won_pct": 50.4,
+   "random_net_mean": 0.116499828857359,
+   "pctl_vs_random": 56.7,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "recent_nasdaq_stocks",
+   "setup": "pelosi_follow",
+   "timeframe": "1d",
+   "markets": 99,
+   "trades": 40,
+   "from": "2018-10-26",
+   "to": "2026-08-21",
+   "net_mean": 0.0575,
+   "gross_mean": 0.0675,
+   "ci95": [
+    -0.3346,
+    0.4807
+   ],
+   "ci_bonferroni": [
+    -0.5468,
+    0.7427
+   ],
+   "won_pct": 45.0,
+   "random_net_mean": 0.2122572728434044,
+   "pctl_vs_random": 26.7,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "commodities_daily",
+   "setup": "daily_pullback_uptrend",
+   "timeframe": "1d",
+   "markets": 18,
+   "trades": 1874,
+   "from": "1999-03-03",
+   "to": "2026-10-30",
+   "net_mean": 0.0595,
+   "gross_mean": 0.0753,
+   "ci95": [
+    0.0076,
+    0.1139
+   ],
+   "ci_bonferroni": [
+    -0.0234,
+    0.1428
+   ],
+   "won_pct": 48.1,
+   "random_net_mean": 0.07895767595331123,
+   "pctl_vs_random": 24.0,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "commodities_daily",
+   "setup": "tight_base_breakout",
+   "timeframe": "1d",
+   "markets": 18,
+   "trades": 712,
+   "from": "1998-02-04",
+   "to": "2026-09-15",
+   "net_mean": 0.1716,
+   "gross_mean": 0.1888,
+   "ci95": [
+    0.0701,
+    0.2741
+   ],
+   "ci_bonferroni": [
+    0.0152,
+    0.3298
+   ],
+   "won_pct": 47.1,
+   "random_net_mean": 0.11088753093685458,
+   "pctl_vs_random": 92.0,
+   "by_market": null,
+   "reading": "supports"
+  },
+  {
+   "cell": "commodities_hourly",
+   "setup": "orb_1h",
+   "timeframe": "1h",
+   "markets": 18,
+   "trades": 96,
+   "from": "2024-07-03",
+   "to": "2025-12-24",
+   "net_mean": -0.305,
+   "gross_mean": -0.2151,
+   "ci95": [
+    -0.4401,
+    -0.139
+   ],
+   "ci_bonferroni": [
+    -0.5004,
+    -0.0467
+   ],
+   "won_pct": 34.4,
+   "random_net_mean": -0.10662717457157496,
+   "pctl_vs_random": 1.0,
+   "by_market": null,
+   "reading": "against"
+  },
+  {
+   "cell": "commodities_hourly",
+   "setup": "failed_breakout_1h",
+   "timeframe": "1h",
+   "markets": 18,
+   "trades": 4335,
+   "from": "2024-07-03",
+   "to": "2026-11-20",
+   "net_mean": -0.0672,
+   "gross_mean": 0.0264,
+   "ci95": [
+    -0.0946,
+    -0.0407
+   ],
+   "ci_bonferroni": [
+    -0.1097,
+    -0.0256
+   ],
+   "won_pct": 44.9,
+   "random_net_mean": -0.12702751649903013,
+   "pctl_vs_random": 100.0,
+   "by_market": null,
+   "reading": "against"
+  },
+  {
+   "cell": "commodities_hourly",
+   "setup": "stochrsi_vol_1h",
+   "timeframe": "1h",
+   "markets": 18,
+   "trades": 317,
+   "from": "2024-07-15",
+   "to": "2026-11-19",
+   "net_mean": 0.0348,
+   "gross_mean": 0.0798,
+   "ci95": [
+    -0.0492,
+    0.1186
+   ],
+   "ci_bonferroni": [
+    -0.0943,
+    0.1742
+   ],
+   "won_pct": 51.1,
+   "random_net_mean": -0.04812677752188517,
+   "pctl_vs_random": 100.0,
+   "by_market": null,
+   "reading": "unclear"
+  },
+  {
+   "cell": "commodities_hourly",
+   "setup": "vwap_pullback_1h",
+   "timeframe": "1h",
+   "markets": 18,
+   "trades": 580,
+   "from": "2024-07-10",
+   "to": "2026-11-20",
+   "net_mean": -0.1055,
+   "gross_mean": 0.0041,
+   "ci95": [
+    -0.156,
+    -0.0552
+   ],
+   "ci_bonferroni": [
+    -0.1849,
+    -0.0252
+   ],
+   "won_pct": 37.6,
+   "random_net_mean": -0.12664389683706231,
+   "pctl_vs_random": 73.0,
+   "by_market": null,
+   "reading": "against"
+  }
+ ]
+}
