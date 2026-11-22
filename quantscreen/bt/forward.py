@@ -41,8 +41,9 @@ PREREG_PULLBACK_US = ROOT / "validation" / "forward_pullback_us_large.json"  # p
 PREREG_CONGRESS_US = ROOT / "validation" / "forward_congress_us_large.json"  # congress buys and sells on the same frozen list
 PREREG_INSIDER_US = ROOT / "validation" / "forward_insider_us_large.json"  # insider buys and sells on the same frozen list
 PREREG_CONTRACTS_US = ROOT / "validation" / "forward_contracts_us_large.json"  # government contracts on the same frozen list
+PREREG_MORE_US = ROOT / "validation" / "forward_more_us_large.json"  # tight-base breakout and Pelosi buys on the same frozen list
 RATE_DIR = ROOT / "backtests" / "universe"
-EXTRA_PREREGS = [PREREG_PULLBACK_WIDE, PREREG_PULLBACK_US, PREREG_CONGRESS_US, PREREG_INSIDER_US, PREREG_CONTRACTS_US, PREREG_EVENTS, PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2, PREREG_CONFLUENCE_V3, PREREG_CONFLUENCE_V4, PREREG_FUTURES, PREREG_FUTURES_5OF6]
+EXTRA_PREREGS = [PREREG_PULLBACK_WIDE, PREREG_PULLBACK_US, PREREG_CONGRESS_US, PREREG_INSIDER_US, PREREG_CONTRACTS_US, PREREG_MORE_US, PREREG_EVENTS, PREREG_CONFLUENCE, PREREG_CONFLUENCE_V2, PREREG_CONFLUENCE_V3, PREREG_CONFLUENCE_V4, PREREG_FUTURES, PREREG_FUTURES_5OF6]
 RUNS = ROOT / "backtests" / "runs"
 OUT_MD = ROOT / "FORWARD.md"
 # calendar days of bars loaded before the start, for indicator warm-up only (200-SMA, ATR, 26-week momentum)

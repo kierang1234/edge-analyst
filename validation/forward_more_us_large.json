@@ -1,0 +1,27 @@
+{
+ "written": "2026-11-22, before any data from its start date exists and before either rule was run on the non-Nasdaq stocks (user's request: the same pooled forward test for the remaining setups)",
+ "purpose": "tight_base_breakout and pelosi_follow, both unchanged (rules pinned by hash), forward-tested on the frozen large-US list of the pooled pullback test, so trades arrive faster than on the Nasdaq-100 alone. Pass means the rule makes money across this group; it says nothing about any single stock.",
+ "universe": {"name": "us_large_frozen", "file": "backtests/universe/us_large_frozen.csv",
+  "rule": "the same 346 stocks as validation/forward_pullback_us_large.json, frozen by liquidity before 22 Nov 2026; never rebuilt"},
+ "left_out": {
+  "orb_1h on stocks": "already judged: Rejected in Prompt 5 on today's Nasdaq-100 stocks (development -0.021R over 4427 trades, holdout -0.035R over 251; VALIDATION.md). Re-testing it on more stocks would be the same losing rule.",
+  "weekly_momentum_rotation": "its unit is portfolio weeks: one a week whatever the list size, so a wider list cannot reach the trigger sooner (and changing its list is a different hypothesis).",
+  "noise_boundary_momentum on stocks": "failed on stocks in development (Phase 4, research/RESULTS.md); its forward test stays on QQQ (validation/forward_noise_boundary.json).",
+  "email rule sets (v2 / v3 / v4c / v4g)": "hourly multi-timeframe checks; their forward tests stay on their registered markets."},
+ "evidence_so_far": "tight_base_breakout, today's Nasdaq-100 stocks: development +0.055R over 366 trades (95% interval -0.077R to +0.183R), holdout -0.147R over 25 (VALIDATION.md); Watch, not proven. pelosi_follow: 5 development trades, 2016-02 to 2018-02 (EVENTS.md): far too few to mean anything. Neither tested on the non-Nasdaq stocks.",
+ "evaluation_data": {"start_utc": "2026-11-23T00:00:00+00:00",
+  "signals": "breakout: signal bars on or after the start; earlier bars are warm-up only (50-SMA, ATR, base). Pelosi: filings whose public date (filing date + 1 day) is on or after the start; the trade date is never used.",
+  "trades_counted": "closed trades only. Never reads any holdout.",
+  "source": "bars: BarStore daily (yahoo); filings: data/altdata.db (House electronic periodic transaction reports)"},
+ "costs": "shares cost profile in data/costs.csv (estimates, confirmed=false)",
+ "criteria": {"file": "validation/criteria.json", "rule": "as validation/forward.json, plus config/objective.json: 100+ closed trades, day-blocked bootstrap 95% interval of net R above zero, drawdown limit"},
+ "revalidation_trigger": {"trades": 100, "rule": "each hypothesis judged once, at 100 closed trades. Progress only until then; the answer stays no trade."},
+ "hypotheses": [
+  {"id": "tight_base_breakout_us_large", "setup": "tight_base_breakout", "config": "setups/tight_base_breakout.json",
+   "config_hash": "de42685ac948", "group": "stocks", "unit": "trades", "universe": "us_large_frozen",
+   "caveat": "346 large, liquid US stocks (frozen 21 Nov 2026), pooled; shares costs; T212 availability unchecked"},
+  {"id": "pelosi_follow_us_large", "setup": "pelosi_follow", "config": "setups/events/pelosi_follow.json",
+   "config_hash": "be39e2cd1d96", "group": "stocks", "unit": "trades", "universe": "us_large_frozen",
+   "caveat": "one member's House filings; the setup's text says Nasdaq-100 but this test applies it unchanged to the 346 stocks; shares costs"}
+ ]
+}
