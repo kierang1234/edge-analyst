@@ -10,6 +10,8 @@ PROFILE_NOTES = {
                "Before 9 Apr 2001 (fractional prices): 0.30% of price round trip."),
     "us100_cfd_est": ("US Tech 100 CFD: the US100 spread estimate from data/costs.csv scaled to QQQ's price, plus "
                       "overnight funding of 7%/yr long, 2%/yr short. ASSUMPTION: replace with your Trading 212 figures."),
+    "stock_cfd": ("Trading 212 US stock CFD: the STOCK row's spread + slippage (T212's published average spreads, 22 Nov 2026) plus "
+                  "its overnight fee for each night held (0.0694% a night long, 0.0251% short)."),
 }
 US100_PER_QQQ = 40.6  # US100 price / QQQ price (Nov 2026); only used to scale the CFD spread
 
@@ -30,6 +32,10 @@ def trade_cost(profile: str, symbol: str, price: float, nights: int, side: int, 
         return base
     if profile == "shares":
         return round_trip(symbol, price)
+    if profile == "stock_cfd":
+        row = cost_row("STOCK")
+        pct = row["overnight_long"] if side > 0 else row["overnight_short"]
+        return round_trip("STOCK", price) + price * (pct or 0) / 100 / 365 * max(nights, 0)
     if profile == "us100_cfd_est":
         row = cost_row("US100")
         spread = (row["round_trip"] or 0.0) / US100_PER_QQQ if symbol == "QQQ" else round_trip(symbol, price)

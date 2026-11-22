@@ -1,0 +1,30 @@
+{
+ "id": "S37",
+ "version": 1,
+ "name": "CEO/CFO buy, VWAP reclaim",
+ "written": "2026-11-22, before any run (user's request: high-win-rate short-term setups with insider confluence and the A+ checklist)",
+ "how_it_works": "The session after a CEO / CFO open-market buy of $250k+ is filed: buy the first 15m close back above VWAP after the morning washout. Holds up to 3 sessions. Menu: the plain setup, or A+ only (every checkable checklist item passes).",
+ "base": {
+  "file": "setups/intraday/vwap_reclaim_filing_15m.json",
+  "config_hash": "62406eb1aa6a",
+  "timeframe": "15m",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "nasdaq_filings_15m": {
+   "markets": "nasdaq100_current",
+   "provider": "alpaca",
+   "cost": "stock_cfd",
+   "filters": [
+    "a_plus"
+   ],
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP 15m bars from 2016)"
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_rule": "the plain setup or A+ only: 2 variants, fixed before any run",
+ "status": "registered"
+}

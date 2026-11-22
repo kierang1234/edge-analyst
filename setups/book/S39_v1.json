@@ -1,0 +1,29 @@
+{
+ "id": "S39",
+ "version": 1,
+ "name": "Bull-trap short + cluster selling",
+ "written": "2026-11-22, before any run (user's request: high-win-rate short-term setups with insider confluence and the A+ checklist)",
+ "how_it_works": "Bull trap: a push above the 20-day high that closes back below on 1.5x volume, with 3+ insiders selling in the last 7 days; short on a break of that day's low. Holds 2-6 days. Menu: the plain setup, or A+ only (every checkable checklist item passes).",
+ "base": {
+  "file": "setups/intraday/bull_trap_short_1d.json",
+  "config_hash": "4f864469300d",
+  "timeframe": "1d",
+  "direction": "short"
+ },
+ "same_day": false,
+ "groups": {
+  "stocks_filings": {
+   "markets": "us_filings",
+   "cost": "stock_cfd",
+   "filters": [
+    "a_plus"
+   ],
+   "t212": "US stock CFDs with stored filings (346 large US stocks + Nasdaq-100), 1M+ shares a day"
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_rule": "the plain setup or A+ only: 2 variants, fixed before any run",
+ "status": "registered"
+}

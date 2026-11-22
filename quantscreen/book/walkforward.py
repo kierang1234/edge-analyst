@@ -22,6 +22,8 @@ FIRST_YEAR = 2010
 MIN_TRAIN = 30
 from .filters import NAMES as FILTER_NAMES  # noqa: E402
 
+INSIDER_RULES = ("spring", "rsi2_snapback", "vwap_reclaim_filing", "gap_down_demand", "bull_trap_short")
+
 TARGETS = {"wide": [{"r": 2, "size": 0.5}, {"r": 4, "size": 0.5}], "close_only": []}
 
 
@@ -114,9 +116,13 @@ def _init(end_iso: str):
     try:
         alt = AltStore()
         _W["alt"] = alt
-        _W["ins"] = insider_days(alt.load("insider"))
+        rows = alt.load("insider")
+        _W["ins"] = insider_days(rows)
+        _W["ins_rows"] = {k: g for k, g in rows.groupby("symbol")}
     except Exception:
-        _W["alt"], _W["ins"] = None, {}
+        _W["alt"], _W["ins"], _W["ins_rows"] = None, {}, {}
+    from ..bt.insider_setups import market_context
+    _W["mctx"] = market_context(s)
 
 
 def load_bars(symbol: str, tf: str, group_id: str, store=None, end=None, provider: str = "yahoo") -> pd.DataFrame:
@@ -155,7 +161,11 @@ def simulate(job: tuple) -> list:
     if spec["id"] in ("S10", "S11"):
         return _confluence(spec, gid, symbol, df)
     cfg = base_cfg(spec)
-    if cfg["entry"]["rule"] == "event":
+    if cfg["entry"]["rule"] in INSIDER_RULES:  # S35-S39: the rule needs the stock's own filings and the market context
+        from ..bt.insider_setups import Insiders
+        from ..bt.insider_setups import orders as insider_orders
+        orders = insider_orders(df, cfg, symbol, Insiders(_W["ins_rows"].get(symbol)), _W["mctx"])
+    elif cfg["entry"]["rule"] == "event":
         from ..bt.events import orders_from_events
         ev = _event_dates(cfg)
         dates = ev.loc[ev["symbol"] == symbol, "public_date"]

@@ -1,0 +1,37 @@
+{
+ "id": "vwap_reclaim_filing_15m",
+ "timeframe": "15m",
+ "hypothesis": "The session after a CEO / CFO open-market buy of $250k+ is filed: buy the first 15m close back above VWAP after the morning washout.",
+ "direction": "long",
+ "entry": {
+  "rule": "vwap_reclaim_filing",
+  "window": [
+   "10:00",
+   "15:30"
+  ]
+ },
+ "stop": {
+  "rule": "setup"
+ },
+ "targets": [
+  {
+   "r": 1.5,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "max_bars": 78,
+  "max_sessions": 3
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "stock_cfd"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: high-win-rate short-term setups with insider confluence and the A+ checklist)",
+ "checklist": "A+ items 1, 2, 4-11 scored per trade (flags); 3, the 10b5-1 check and 12 can't be tested on history"
+}

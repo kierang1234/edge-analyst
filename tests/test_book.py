@@ -88,12 +88,12 @@ def test_demotion_after_30_losing_live_results():
 
 def test_book_files_pin_their_base_rules_and_menus_stay_small():
     book = W.load_book()
-    assert [s["id"] for s in book] == [f"S{i}" for i in range(1, 12)] + [f"S{i}" for i in range(19, 35)]
+    assert [s["id"] for s in book] == [f"S{i}" for i in range(1, 12)] + [f"S{i}" for i in range(19, 40)]
     for s in book:
         W.base_cfg(s)  # raises if a base rule changed after registration
         for g in s["groups"].values():
             assert len(W.variants(g, s["exits"])) <= (32 if s["id"] in ("S24", "S25", "S26", "S27", "S28", "S29") else 16)
-    assert P.cells() == sum(len(s["groups"]) for s in book) == 62
+    assert P.cells() == sum(len(s["groups"]) for s in book) == 67
 
 
 def test_day_trade_versions_exit_on_the_fill_day():

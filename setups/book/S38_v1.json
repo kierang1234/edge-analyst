@@ -1,0 +1,29 @@
+{
+ "id": "S38",
+ "version": 1,
+ "name": "Gap-down into demand + cluster buy",
+ "written": "2026-11-22, before any run (user's request: high-win-rate short-term setups with insider confluence and the A+ checklist)",
+ "how_it_works": "Gap below yesterday's low into a rising 100/200-day average, closing in the top third, with 2+ insiders buying in the last 10 trading days. Holds up to 10 days. Menu: the plain setup, or A+ only (every checkable checklist item passes).",
+ "base": {
+  "file": "setups/intraday/gap_down_demand_1d.json",
+  "config_hash": "827b49231a50",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "stocks_filings": {
+   "markets": "us_filings",
+   "cost": "stock_cfd",
+   "filters": [
+    "a_plus"
+   ],
+   "t212": "US stock CFDs with stored filings (346 large US stocks + Nasdaq-100), 1M+ shares a day"
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_rule": "the plain setup or A+ only: 2 variants, fixed before any run",
+ "status": "registered"
+}

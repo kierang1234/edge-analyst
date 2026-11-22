@@ -1,0 +1,24 @@
+{
+ "id": "rsi2_snapback_1d",
+ "timeframe": "1d",
+ "hypothesis": "Oversold snapback: 3+ down closes with RSI(2) under 10 (or 2 ATR under the 10-day EMA), an insider open-market buy in 30 days; out at the first close above the 5-day EMA.",
+ "direction": "long",
+ "entry": {
+  "rule": "rsi2_snapback"
+ },
+ "stop": {
+  "rule": "setup"
+ },
+ "targets": [],
+ "exit": {
+  "max_bars": 5,
+  "exit_rule": "first close above the 5-day EMA"
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "stock_cfd"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: high-win-rate short-term setups with insider confluence and the A+ checklist)",
+ "checklist": "A+ items 1, 2, 4-11 scored per trade (flags); 3, the 10b5-1 check and 12 can't be tested on history"
+}

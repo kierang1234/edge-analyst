@@ -1,0 +1,29 @@
+{
+ "id": "S36",
+ "version": 1,
+ "name": "RSI-2 snapback + insider buying",
+ "written": "2026-11-22, before any run (user's request: high-win-rate short-term setups with insider confluence and the A+ checklist)",
+ "how_it_works": "Oversold snapback: 3+ down closes with RSI(2) under 10 (or 2 ATR under the 10-day EMA), an insider open-market buy in 30 days; out at the first close above the 5-day EMA. Holds 2-5 days. Menu: the plain setup, or A+ only (every checkable checklist item passes).",
+ "base": {
+  "file": "setups/intraday/rsi2_snapback_1d.json",
+  "config_hash": "ec687982cecc",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "stocks_filings": {
+   "markets": "us_filings",
+   "cost": "stock_cfd",
+   "filters": [
+    "a_plus"
+   ],
+   "t212": "US stock CFDs with stored filings (346 large US stocks + Nasdaq-100), 1M+ shares a day"
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_rule": "the plain setup or A+ only: 2 variants, fixed before any run",
+ "status": "registered"
+}

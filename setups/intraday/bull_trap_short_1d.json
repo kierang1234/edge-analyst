@@ -1,0 +1,32 @@
+{
+ "id": "bull_trap_short_1d",
+ "timeframe": "1d",
+ "hypothesis": "Bull trap: a push above the 20-day high that closes back below on 1.5x volume, with 3+ insiders selling in the last 7 days; short on a break of that day's low.",
+ "direction": "short",
+ "entry": {
+  "rule": "bull_trap_short"
+ },
+ "stop": {
+  "rule": "setup"
+ },
+ "targets": [
+  {
+   "r": 1.5,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "max_bars": 6
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "stock_cfd"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: high-win-rate short-term setups with insider confluence and the A+ checklist)",
+ "checklist": "A+ items 1, 2, 4-11 scored per trade (flags); 3, the 10b5-1 check and 12 can't be tested on history"
+}
