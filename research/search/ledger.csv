@@ -18,3 +18,11 @@ round,id,group,trades,net_r,finalist
 1,X106,stocks,18635,0.2135,False
 1,X107,etfs,143,-0.2695,False
 1,X107,stocks,24992,0.0879,False
+2,X201,cfd_proxies,0,,False
+2,X201,cfd_new,0,,False
+2,X201,nasdaq_stocks,0,,False
+2,X202,cfd_proxies,32,-0.1764,False
+2,X202,cfd_new,135,0.0089,False
+2,X202,nasdaq_stocks,0,,False
+2,X203,etfs,420,0.3675,False
+2,X203,asset_classes,130,0.4033,False

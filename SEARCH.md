@@ -27,3 +27,16 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X106 | Time-series momentum: above the 200-day average (Invest) | stocks | 18635 | 25.5 | +0.243 | +0.213 | +0.168 to +0.262 | +0.137 to +0.289 | 100.0 | YES |
 | X107 | 52-week-high breakout (Invest) | etfs | 143 | 27.3 | -0.207 | -0.270 | -0.465 to -0.053 | -0.549 to +0.049 | 0.0 | no |
 | X107 | 52-week-high breakout (Invest) | stocks | 24992 | 38.6 | +0.136 | +0.088 | +0.056 to +0.119 | +0.040 to +0.136 | 0.0 | no |
+
+## Round 2 (27 cells in the search so far; strict level 0.99815)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X201 | Turn-of-the-month day trade | cfd_proxies | 0 | | | | | | | no |
+| X201 | Turn-of-the-month day trade | cfd_new | 0 | | | | | | | no |
+| X201 | Turn-of-the-month day trade | nasdaq_stocks | 0 | | | | | | | no |
+| X202 | Day before a US market holiday, day trade | cfd_proxies | 32 | 50.0 | -0.154 | -0.176 | -0.530 to +0.178 | -0.682 to +0.198 | 3.0 | no |
+| X202 | Day before a US market holiday, day trade | cfd_new | 135 | 51.9 | +0.044 | +0.009 | -0.151 to +0.156 | -0.263 to +0.226 | 92.0 | no |
+| X202 | Day before a US market holiday, day trade | nasdaq_stocks | 0 | | | | | | | no |
+| X203 | Monthly trend: above the 10-month average and up on the year (Invest) | etfs | 420 | 36.9 | +0.411 | +0.367 | +0.073 to +0.703 | -0.079 to +0.942 | 96.0 | no |
+| X203 | Monthly trend: above the 10-month average and up on the year (Invest) | asset_classes | 130 | 35.4 | +0.448 | +0.403 | -0.019 to +0.853 | -0.254 to +1.068 | 80.0 | no |
