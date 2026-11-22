@@ -49,6 +49,23 @@ def fetch() -> dict:
     return {"current": len(cur), "revision": rev}
 
 
+SP400 = DIR / "sp400_current.csv"
+SP600 = DIR / "sp600_current.csv"
+COMMODITIES = ["GC=F", "SI=F", "PL=F", "PA=F", "HG=F", "CL=F", "BZ=F", "NG=F", "RB=F", "HO=F",
+               "ZC=F", "ZW=F", "ZS=F", "KC=F", "SB=F", "CC=F", "CT=F", "LE=F"]  # Yahoo continuous futures (front month, not back-adjusted)
+
+
+def fetch_broad() -> dict:
+    """Current S&P MidCap 400 and SmallCap 600 members (Wikipedia), for the broad historic study. Today's members only."""
+    out = {}
+    for page, f in (("List of S&P 400 companies", SP400), ("List of S&P 600 companies", SP600)):
+        w, rev = _wikitext(page)
+        cur = parse_sp500(w)
+        pd.DataFrame({"ticker": cur}).to_csv(f, index=False)
+        out[f.name] = {"members": len(cur), "revision": rev}
+    return out
+
+
 def dollar_volume(df: pd.DataFrame, before: pd.Timestamp, sessions: int = 20) -> float | None:
     d = df[df.index < before].tail(sessions)
     if len(d) < sessions:
@@ -79,6 +96,8 @@ if __name__ == "__main__":  # python -m quantscreen.data.sp500 fetch | freeze YY
     from .store import BarStore
     if sys.argv[1:2] == ["fetch"]:
         print(fetch())
+    elif sys.argv[1:2] == ["broad"]:
+        print(fetch_broad())
     elif sys.argv[1:2] == ["freeze"]:
         from ..bt.run import universe
         print(json.dumps(freeze(BarStore(), pd.Timestamp(sys.argv[2], tz="UTC"), universe("nasdaq100_current")), indent=1))

@@ -44,6 +44,14 @@ def universe(name: str) -> list:
         if not f.exists():
             raise ValueError("backtests/universe/us_large_frozen.csv is missing (python -m quantscreen.data.sp500 freeze)")
         return list(pd.read_csv(f)["ticker"])
+    if name in ("us_broad", "commodities"):  # historic study: S&P 1500 + Nasdaq-100 today's members; Yahoo continuous futures
+        from ..data import sp500 as sp
+        if name == "commodities":
+            return list(sp.COMMODITIES)
+        names = []
+        for f in (sp.SP500, sp.SP400, sp.SP600, ROOT / "backtests" / "universe" / "nasdaq100_current.csv"):
+            names += list(pd.read_csv(f)["ticker"]) if f.exists() else []
+        return list(dict.fromkeys(names))
     if name == "us_index_etfs":  # index forward tests (validation/forward_indices.json): S&P 500, Dow, Russell 2000 ETFs
         return ["SPY", "DIA", "IWM"]
     if name == "nasdaq100_stocks":

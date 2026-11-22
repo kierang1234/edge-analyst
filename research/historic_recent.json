@@ -4,9 +4,35 @@
  "holdout_use": "logged with quantscreen.bt.split.claim_holdout(force=True) for every setup and timeframe, so backtests/holdout.json records it. Done once; never re-run.",
  "setups": "every setup in research/historic_cross_market.json, unchanged, same hashes; none is picked or dropped after any result",
  "cells": [
-  {"id": "recent_indices", "kind": "daily", "markets": ["SPY", "DIA", "IWM", "^GSPC", "^DJI", "^RUT"], "period": "signals from 2018-07-18 to the last completed daily bar"},
-  {"id": "recent_hourly", "kind": "hourly", "markets": ["SPY", "DIA", "IWM"], "period": "signals from 2025-12-21 to the last completed hourly bar, regular session"},
-  {"id": "recent_stocks", "kind": "daily+events", "markets": "non-Nasdaq stocks of backtests/universe/us_large_frozen.csv", "period": "signals from 2018-07-18 to the last completed daily bar"}
+  {
+   "id": "recent_indices",
+   "kind": "daily",
+   "markets": [
+    "SPY",
+    "DIA",
+    "IWM",
+    "^GSPC",
+    "^DJI",
+    "^RUT"
+   ],
+   "period": "signals from 2018-07-18 to the last completed daily bar"
+  },
+  {
+   "id": "recent_hourly",
+   "kind": "hourly",
+   "markets": [
+    "SPY",
+    "DIA",
+    "IWM"
+   ],
+   "period": "signals from 2025-12-21 to the last completed hourly bar, regular session"
+  },
+  {
+   "id": "recent_stocks",
+   "kind": "daily+events",
+   "markets": "non-Nasdaq stocks of backtests/universe/us_large_frozen.csv",
+   "period": "signals from 2018-07-18 to the last completed daily bar"
+  }
  ],
  "data_rules": "completed bars only; earlier bars for indicator warm-up only; bars with no price range dropped (amendment 1 of the cross-market study); event setups use the public date only",
  "metric": "as research/historic_cross_market.json: net R after the shares cost profile (estimates), day-blocked bootstrap interval, percentile vs random entries",
@@ -16,5 +42,68 @@
   "against": "net mean at or below 0",
   "unclear": "anything else",
   "rule": "Evidence only. Nothing switches on trade calls automatically: a setup that supports here is shown to the user, who decides. The recent stock cell is today's members (survivorship bias) and the indices move together, so read the index cell as one market more than six."
+ },
+ "amendment_1": {
+  "at": "2026-11-22, after the user's go-ahead and before any run of this file (no holdout bar had been read)",
+  "why": "user's request: include Nasdaq stocks, as many US stocks as possible, and Trading 212 commodities",
+  "cells_now": [
+   {
+    "id": "recent_indices",
+    "kind": "daily",
+    "markets": [
+     "SPY",
+     "DIA",
+     "IWM",
+     "^GSPC",
+     "^DJI",
+     "^RUT"
+    ],
+    "period": "signals from 2018-07-18 to the last completed daily bar",
+    "tests": 2
+   },
+   {
+    "id": "recent_hourly",
+    "kind": "hourly",
+    "markets": [
+     "SPY",
+     "DIA",
+     "IWM"
+    ],
+    "period": "signals from 2025-12-21, regular session",
+    "tests": 4
+   },
+   {
+    "id": "recent_stocks_broad",
+    "kind": "daily+events",
+    "markets": "universe('us_broad') minus the current Nasdaq-100: today's S&P 500, MidCap 400 and SmallCap 600 members (Wikipedia, 22 Nov 2026), about 1,400 stocks; event setups only where filings are stored (the frozen large-US list)",
+    "period": "signals from 2018-07-18",
+    "tests": 8
+   },
+   {
+    "id": "recent_nasdaq_stocks",
+    "kind": "daily+events",
+    "markets": "current Nasdaq-100 members",
+    "period": "signals from 2018-07-18",
+    "tests": 6,
+    "note": "the two daily price setups were already run on Nasdaq-100 stocks in these years on 5 Nov 2026 (VALIDATION.md, then 30 stocks): they are reported as a repeat, not counted as tests and not evidence. The six event setups never read these years: counted."
+   },
+   {
+    "id": "commodities_daily",
+    "kind": "daily",
+    "markets": "universe('commodities'): gold, silver, platinum, palladium, copper, WTI and Brent crude, natural gas, gasoline, heating oil, corn, wheat, soybeans, coffee, sugar, cocoa, cotton, live cattle (Yahoo continuous futures)",
+    "period": "every daily bar from each market's first bar to the last completed bar: no setup here was run on these markets in any years",
+    "tests": 2
+   },
+   {
+    "id": "commodities_hourly",
+    "kind": "hourly",
+    "markets": "the same commodities",
+    "period": "all stored hourly bars (Yahoo keeps about 2 years), regular US equity session label",
+    "tests": 4
+   }
+  ],
+  "tests": 26,
+  "supports_now": "as before, at the Bonferroni level for 26 tests (99.81%)",
+  "caveats": "Yahoo continuous futures are not back-adjusted, so roll days can show false gaps; commodity costs use the default percentage stock cost (no CFD overnight fee), so held trades are flattered; small caps' real spreads are wider than the default cost; every stock list is today's members (survivorship bias)."
  }
 }

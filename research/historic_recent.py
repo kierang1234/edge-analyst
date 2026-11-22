@@ -26,7 +26,7 @@ from quantscreen.data.store import BarStore  # noqa: E402
 
 PREREG = ROOT / "research" / "historic_recent.json"
 OUT = ROOT / "backtests" / "historic" / "recent.json"
-TESTS = 14
+TESTS = 26  # amendment 1
 CONF = 1 - 0.05 / TESTS
 
 
@@ -72,6 +72,7 @@ def main():
     if OUT.exists():
         raise SystemExit(f"{OUT.name} exists: this read is done once")
     pr = json.loads(PREREG.read_text())
+    assert pr["amendment_1"]["tests"] == TESTS
     cm = json.loads(hc.PREREG.read_text())
     store, alt = BarStore(), AltStore()
     cfgs = {k: hc.cfg_for(k, h) for grp in cm["setups"].values() for k, h in grp.items()}
@@ -79,41 +80,66 @@ def main():
         claim_holdout(k, cm["setups"]["hourly" if cfg["timeframe"] == "1h" else "events" if k in cm["setups"]["events"] else "daily"][k],
                       cfg["timeframe"], force=True)
     log = lambda *a: print(*a, flush=True)  # noqa: E731
-    rows, c = [], {x["id"]: x for x in pr["cells"]}
+    rows = []
     s1d, s1h = holdout_start("1d", store), holdout_start("1h", store)
+    daily, hourly, events = cm["setups"]["daily"], cm["setups"]["hourly"], cm["setups"]["events"]
 
-    data = {s: hc.clean(load_full(s, "1d", store)) for s in c["recent_indices"]["markets"]}
-    data = {s: df[df.index >= s1d - hc.WARM] for s, df in data.items() if len(df) > 260}
-    for k in cm["setups"]["daily"]:
-        rows.append(summarise(cfgs[k], trades_for(cfgs[k], data, since=s1d), data, "recent_indices", s1d, 200))
-        log(rows[-1]["cell"], k, rows[-1]["trades"], rows[-1]["net_mean"], rows[-1]["reading"])
+    def daily_set(names, since=s1d):
+        out = {}
+        for s in names:
+            df = hc.clean(load_full(s, "1d", store))
+            if since is not None:
+                df = df[df.index >= since - hc.WARM]
+            if len(df) > 260:
+                out[s] = df
+        return out
 
-    data = {}
-    for s in c["recent_hourly"]["markets"]:
-        df = hc.clean(load_full(s, "1h", store))
-        df = df[(df["Session"] == "regular") & (df.index >= s1h - pd.Timedelta(days=30))]
-        if len(df) > 60:
-            data[s] = df
-    for k in cm["setups"]["hourly"]:
-        rows.append(summarise(cfgs[k], trades_for(cfgs[k], data, since=s1h), data, "recent_hourly", s1h, 200))
-        log(rows[-1]["cell"], k, rows[-1]["trades"], rows[-1]["net_mean"], rows[-1]["reading"])
+    def hourly_set(names, since=s1h):
+        out = {}
+        for s in names:
+            df = hc.clean(load_full(s, "1h", store))
+            df = df[df["Session"] == "regular"]
+            if since is not None:
+                df = df[df.index >= since - pd.Timedelta(days=30)]
+            if len(df) > 60:
+                out[s] = df
+        return out
 
+    def price(cell, data, setups, start, reps, repeat=False):
+        for k in setups:
+            r = summarise(cfgs[k], trades_for(cfgs[k], data, since=start), data, cell, start, reps)
+            if repeat:
+                r.update(reading="repeat (seen 5 Nov)", counted=False)
+            rows.append(r)
+            log(cell, k, r["trades"], r["net_mean"], r["reading"])
+
+    def event_cells(cell, data, reps):
+        for k in events:
+            ev = event_dates(cfgs[k], alt)
+            ev = ev[ev["public_date"] >= s1d.tz_convert(None).normalize()]
+            rows.append(summarise(cfgs[k], event_trades(cfgs[k], data, ev), data, cell, s1d, reps))
+            log(cell, k, rows[-1]["trades"], rows[-1]["net_mean"], rows[-1]["reading"])
+
+    idx = ["SPY", "DIA", "IWM", "^GSPC", "^DJI", "^RUT"]
+    price("recent_indices", daily_set(idx), daily, s1d, 200)
+    price("recent_hourly", hourly_set(["SPY", "DIA", "IWM"]), hourly, s1h, 200)
     ndq = set(universe("nasdaq100_current"))
-    data = {}
-    for s in [x for x in universe("us_large_frozen") if x not in ndq]:
-        df = hc.clean(load_full(s, "1d", store))
-        df = df[df.index >= s1d - hc.WARM]
-        if len(df) > 260:
-            data[s] = df
-    log("non-Nasdaq stocks with bars:", len(data))
-    for k in cm["setups"]["daily"]:
-        rows.append(summarise(cfgs[k], trades_for(cfgs[k], data, since=s1d), data, "recent_stocks", s1d, 50))
-        log(rows[-1]["cell"], k, rows[-1]["trades"], rows[-1]["net_mean"], rows[-1]["reading"])
-    for k in cm["setups"]["events"]:
-        ev = event_dates(cfgs[k], alt)
-        ev = ev[ev["public_date"] >= s1d.tz_convert(None).normalize()]
-        rows.append(summarise(cfgs[k], event_trades(cfgs[k], data, ev), data, "recent_stocks", s1d, 50))
-        log(rows[-1]["cell"], k, rows[-1]["trades"], rows[-1]["net_mean"], rows[-1]["reading"])
+    data = daily_set([x for x in universe("us_broad") if x not in ndq])
+    log("broad non-Nasdaq stocks with bars:", len(data))
+    price("recent_stocks_broad", data, daily, s1d, 20)
+    event_cells("recent_stocks_broad", data, 30)
+    data = daily_set(list(ndq))
+    log("Nasdaq-100 stocks with bars:", len(data))
+    price("recent_nasdaq_stocks", data, daily, s1d, 20, repeat=True)
+    event_cells("recent_nasdaq_stocks", data, 30)
+    com = universe("commodities")
+    data = daily_set(com, since=None)
+    log("commodities with daily bars:", len(data))
+    first = min(df.index[0] for df in data.values())
+    price("commodities_daily", data, daily, first, 100)
+    data = hourly_set(com, since=None)
+    log("commodities with hourly bars:", len(data))
+    price("commodities_hourly", data, hourly, min(df.index[0] for df in data.values()), 100)
 
     last = str(max(df.index.max() for df in data.values()).date())
     OUT.write_text(json.dumps({"prereg": str(PREREG.relative_to(ROOT)), "run_at": str(pd.Timestamp.now(tz="UTC"))[:16],
