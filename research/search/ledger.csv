@@ -46,3 +46,7 @@ round,id,group,trades,net_r,finalist
 7,X702,cfd_proxies,132,0.3369,True
 7,X703,cfd_proxies,331,0.1378,False
 7,X704,cfd_proxies,178,0.0553,False
+8,X801,cfd_proxies,0,,False
+8,X802,cfd_new,0,,False
+8,X803,cfd_proxies,113,-0.0453,False
+8,X804,cfd_proxies,0,,False

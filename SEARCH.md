@@ -85,3 +85,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X702 | S43 with a deeper entry (79% retracement) | cfd_proxies | 132 | 51.5 | +0.552 | +0.337 | +0.157 to +0.512 | +0.044 to +0.603 | 100.0 | YES |
 | X703 | S43 with more time (16 bars to break and to fill) | cfd_proxies | 331 | 47.7 | +0.235 | +0.138 | +0.024 to +0.248 | -0.051 to +0.315 | 100.0 | no |
 | X704 | S43 with half off at 1R and the rest held to the close | cfd_proxies | 178 | 38.2 | +0.198 | +0.055 | -0.105 to +0.226 | -0.183 to +0.341 | 100.0 | no |
+
+## Round 8 (51 cells in the search so far; strict level 0.99902)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X801 | Deep OTE entry (79%) on 5m candles | cfd_proxies | 0 | | | | | | | no |
+| X802 | Deep OTE entry (79%) on 11 new markets (replication) | cfd_new | 0 | | | | | | | no |
+| X803 | Deep FVG entry (79% into the gap) | cfd_proxies | 113 | 49.6 | +0.030 | -0.045 | -0.196 to +0.098 | -0.291 to +0.248 | 69.0 | no |
+| X804 | Deep OTE entry (79%) on 1h candles | cfd_proxies | 0 | | | | | | | no |
