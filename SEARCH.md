@@ -40,3 +40,10 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X202 | Day before a US market holiday, day trade | nasdaq_stocks | 0 | | | | | | | no |
 | X203 | Monthly trend: above the 10-month average and up on the year (Invest) | etfs | 420 | 36.9 | +0.411 | +0.367 | +0.073 to +0.703 | -0.079 to +0.942 | 96.0 | no |
 | X203 | Monthly trend: above the 10-month average and up on the year (Invest) | asset_classes | 130 | 35.4 | +0.448 | +0.403 | -0.019 to +0.853 | -0.254 to +1.068 | 80.0 | no |
+
+## Round 3 (29 cells in the search so far; strict level 0.99828)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X301 | Monthly trend on ETFs, history from the early 2000s (Invest) | etfs | 425 | 36.7 | +0.403 | +0.360 | +0.065 to +0.669 | -0.117 to +0.886 | 95.0 | no |
+| X301 | Monthly trend on ETFs, history from the early 2000s (Invest) | asset_classes | 143 | 37.1 | +0.564 | +0.521 | +0.126 to +0.978 | -0.096 to +1.204 | 89.0 | no |

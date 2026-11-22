@@ -26,3 +26,5 @@ round,id,group,trades,net_r,finalist
 2,X202,nasdaq_stocks,0,,False
 2,X203,etfs,420,0.3675,False
 2,X203,asset_classes,130,0.4033,False
+3,X301,etfs,425,0.3605,False
+3,X301,asset_classes,143,0.5207,False
