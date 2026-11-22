@@ -11,7 +11,16 @@ the mirror image (prices negated), so "trend up" for a short means the market is
 
 Invest rules (daily bars, shares, held for weeks or months; long only):
 - tsmom_200: a close crossing above the 200-day average; out at the first close back below it (at most 252 days); 4 ATR stop.
-- high52: a close at a 52-week high, above the 200-day average; 3 ATR stop, trailed 4 ATR, out after 126 days."""
+- high52: a close at a 52-week high, above the 200-day average; 3 ATR stop, trailed 4 ATR, out after 126 days.
+
+Round 2 (22 Nov 2026, before any run). Calendar day trades (15m bars, long only): a market order on the last bar of the session
+before, so it fills at the trade day's open; stop 1 daily ATR (earlier sessions); out by that day's close. Trade days come from the
+exchange calendar, which is known in advance (the next session dates in the data):
+- tom_day: the last trading day of a month or one of the first three.
+- preholiday_day: the last session before a weekday market holiday.
+Invest (daily, shares, long only):
+- monthly_trend: checked at each month's last close: above the 210-day (10-month) average and up over 252 days. Buy when it turns
+  true; sell at the close after the first month-end where it is false; 5 ATR stop."""
 from __future__ import annotations
 
 import numpy as np
@@ -21,7 +30,8 @@ from .archetypes import _both
 from .rules import _hm, atr, day_info, session_vwap
 
 INTRADAY = ("orb_trend", "pdh_break", "gap_go", "gap_fade", "vwap_trend")
-DAILY = ("tsmom_200", "high52")
+CALENDAR = ("tom_day", "preholiday_day")
+DAILY = ("tsmom_200", "high52", "monthly_trend")
 
 
 def _sessions(df: pd.DataFrame, d: dict) -> dict:
@@ -109,7 +119,55 @@ def _daily(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _calendar(df: pd.DataFrame, cfg: dict) -> list:
+    rule, k = cfg["entry"]["rule"], cfg["entry"].get("stop_datr", 1.0)
+    d = day_info(df)
+    S = _sessions(df, d)
+    dates = pd.DatetimeIndex(pd.to_datetime(d["date"][d["starts"]]))
+    n = len(dates)
+    out = []
+    for j in range(1, n - 1):
+        da = S["datr"][j]
+        if np.isnan(da):
+            continue
+        day, nxt = dates[j], dates[j + 1]
+        if rule == "tom_day":
+            rank = int(((dates[:j + 1].year == day.year) & (dates[:j + 1].month == day.month)).sum())
+            ok = rank <= 3 or nxt.month != day.month
+        else:  # preholiday_day: a weekday with no session between this one and the next
+            ok = np.busday_count(day.date(), nxt.date()) > 1
+        if ok:
+            i = int(d["ends"][j - 1])
+            out.append({"i": i, "side": 1, "type": "market", "stop_dist": float(k * da), "valid_until": i + 1,
+                        "exit_by": int(d["ends"][j]), "max_bars": None, "atr": float(da)})
+    return out
+
+
+def _monthly_trend(df: pd.DataFrame) -> list:
+    c = df["Close"]
+    a = atr(df)
+    cv = c.to_numpy(float)
+    idx = df.index.tz_convert(None) if df.index.tz is not None else df.index
+    me = np.r_[idx.month[1:] != idx.month[:-1], False]  # last bar of a month (the next bar is in a new month)
+    cond = (cv > c.rolling(210).mean().to_numpy()) & (cv > c.shift(252).to_numpy())
+    mes = np.nonzero(me)[0]
+    out, prev = [], False
+    for p, i in enumerate(mes):
+        now = bool(cond[i])
+        if now and not prev and not np.isnan(a[i]) and i < len(df) - 1:
+            later = [m for m in mes[p + 1:] if not cond[m]]
+            k = later[0] if later else min(i + 252, len(df) - 2)
+            out.append({"i": int(i), "side": 1, "type": "market", "stop_dist": 5 * float(a[i]), "valid_until": int(i) + 1,
+                        "exit_by": None, "max_bars": int(k - i + 1), "atr": float(a[i])})
+        prev = now
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] in CALENDAR:
+        return _calendar(df, cfg)
+    if cfg["entry"]["rule"] == "monthly_trend":
+        return _monthly_trend(df)
     if cfg["entry"]["rule"] in DAILY:
         return _daily(df, cfg)
     return _both(df, cfg, _intraday)

@@ -1,0 +1,72 @@
+{
+ "id": "X201",
+ "version": 1,
+ "name": "Turn-of-the-month day trade",
+ "written": "2026-11-22, before any run (strategy search round 2: calendar day trades and monthly ETF trend; user's go-ahead)",
+ "round": 2,
+ "how_it_works": "the last trading day of a month or one of the first three.",
+ "base": {
+  "file": "setups/search/search_tom_day.json",
+  "config_hash": "00e3c036bde8",
+  "timeframe": "15m",
+  "direction": "long"
+ },
+ "same_day": true,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "market_trend",
+    "vix_below_25"
+   ],
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, gas CFDs (ETF proxies)"
+  },
+  "cfd_new": {
+   "markets": [
+    "EWG",
+    "EWU",
+    "EWJ",
+    "BNO",
+    "CPER",
+    "PPLT",
+    "PALL",
+    "UGA",
+    "CORN",
+    "WEAT",
+    "SOYB"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "market_trend",
+    "vix_below_25"
+   ],
+   "t212": "Germany 40, UK 100, Japan 225, Brent, copper, platinum, palladium, gasoline, corn, wheat, soybeans CFDs (ETF proxies; most commodity spreads estimated)"
+  },
+  "nasdaq_stocks": {
+   "markets": "nasdaq100_current",
+   "provider": "alpaca",
+   "cost": "stock_cfd",
+   "filters": [
+    "market_trend",
+    "vix_below_25"
+   ],
+   "t212": "Nasdaq-100 stock CFDs"
+  }
+ },
+ "exits": {
+  "base": null,
+  "close_only": null
+ }
+}

@@ -63,3 +63,38 @@ def test_search_specs_are_pinned():
     import glob
     for f in glob.glob("setups/search/X*_v*.json"):
         base_cfg(json.load(open(f)))
+
+
+def test_calendar_days_and_monthly_trend():
+    from quantscreen.bt.wide import _calendar, _monthly_trend
+    idx = []
+    for d in pd.bdate_range("2024-01-02", "2024-04-30"):
+        if d.strftime("%Y-%m-%d") in ("2024-01-15", "2024-02-19", "2024-03-29"):  # market holidays
+            continue
+        idx += list(pd.date_range(d + pd.Timedelta(hours=14, minutes=30), periods=26, freq="15min", tz="UTC"))
+    idx = pd.DatetimeIndex(idx)
+    c = 100 + np.arange(len(idx)) * 0.01
+    df = pd.DataFrame({"Open": c, "High": c + 0.2, "Low": c - 0.2, "Close": c, "Volume": 1.0}, index=idx)
+    from quantscreen.bt.rules import day_info
+    d = day_info(df)
+    starts = pd.to_datetime(d["date"][d["starts"]])
+    def trade_days(rule):
+        out = []
+        for o in _calendar(df, {"entry": {"rule": rule}}):
+            j = int(np.searchsorted(d["ends"], o["i"])) + 1
+            out.append(starts[j].strftime("%Y-%m-%d"))
+            assert o["exit_by"] == d["ends"][j] and o["i"] == d["ends"][j - 1]
+        return out
+    pre = trade_days("preholiday_day")
+    assert {"2024-02-16", "2024-03-28"} <= set(pre) and "2024-01-12" not in pre  # January: under 14 sessions for the daily ATR
+    tom = trade_days("tom_day")
+    assert {"2024-02-29", "2024-03-01", "2024-03-04", "2024-03-05"} <= set(tom) and "2024-03-06" not in tom
+    n = 700
+    px = np.r_[np.linspace(100, 90, 300), np.linspace(90, 150, 250), np.linspace(150, 80, 150)]
+    di = pd.bdate_range("2015-01-01", periods=n, tz="UTC")
+    dd = pd.DataFrame({"Open": px, "High": px + 1, "Low": px - 1, "Close": px, "Volume": 1e6}, index=di)
+    od = _monthly_trend(dd)
+    assert od
+    me = np.r_[di.month[1:] != di.month[:-1], False]
+    for o in od:
+        assert me[o["i"]]  # signals only on a month's last bar

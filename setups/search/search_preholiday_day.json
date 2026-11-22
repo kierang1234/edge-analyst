@@ -1,0 +1,34 @@
+{
+ "id": "search_preholiday_day",
+ "timeframe": "15m",
+ "hypothesis": "Day before a US market holiday, day trade",
+ "direction": "long",
+ "entry": {
+  "rule": "preholiday_day",
+  "stop_datr": 1.0
+ },
+ "stop": {
+  "rule": "daily_atr",
+  "mult": 1.0
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (strategy search round 2: calendar day trades and monthly ETF trend; user's go-ahead)"
+}

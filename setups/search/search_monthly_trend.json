@@ -1,0 +1,24 @@
+{
+ "id": "search_monthly_trend",
+ "timeframe": "1d",
+ "hypothesis": "Monthly trend: above the 10-month average and up on the year (Invest)",
+ "direction": "long",
+ "entry": {
+  "rule": "monthly_trend"
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 5
+ },
+ "targets": [],
+ "exit": {
+  "max_bars": 400
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (strategy search round 2: calendar day trades and monthly ETF trend; user's go-ahead)"
+}

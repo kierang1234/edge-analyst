@@ -1,0 +1,95 @@
+{
+ "id": "X203",
+ "version": 1,
+ "name": "Monthly trend: above the 10-month average and up on the year (Invest)",
+ "written": "2026-11-22, before any run (strategy search round 2: calendar day trades and monthly ETF trend; user's go-ahead)",
+ "round": 2,
+ "how_it_works": "checked at each month's last close: above the 210-day (10-month) average and up over 252 days. Buy when it turns\n  true; sell at the close after the first month-end where it is false; 5 ATR stop.",
+ "base": {
+  "file": "setups/search/search_monthly_trend.json",
+  "config_hash": "2f68cd40352e",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "etfs": {
+   "markets": [
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLI",
+    "XLY",
+    "XLP",
+    "XLU",
+    "XLB",
+    "XLRE",
+    "XLC",
+    "SMH",
+    "XBI",
+    "KRE",
+    "XHB",
+    "ITB",
+    "GDX",
+    "GDXJ",
+    "XOP",
+    "OIH",
+    "TAN",
+    "EFA",
+    "EEM",
+    "FXI",
+    "EWJ",
+    "EWZ",
+    "EWG",
+    "INDA",
+    "TLT",
+    "IEF",
+    "HYG",
+    "LQD",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG",
+    "DBA",
+    "ARKK",
+    "IBB",
+    "VNQ"
+   ],
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US-listed ETFs: sectors, international, bonds, gold, silver, oil, gas, agriculture (shares)"
+  },
+  "asset_classes": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "IWM",
+    "EFA",
+    "EEM",
+    "TLT",
+    "IEF",
+    "HYG",
+    "GLD",
+    "SLV",
+    "VNQ",
+    "DBA",
+    "USO"
+   ],
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US stocks, tech, small caps, international, emerging, long and mid bonds, high yield, gold, silver, property, agriculture, oil ETFs (shares)"
+  }
+ },
+ "exits": {
+  "base": null
+ }
+}
