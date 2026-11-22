@@ -1,0 +1,37 @@
+{
+ "id": "meanrev_1h",
+ "timeframe": "1h",
+ "hypothesis": "Archetype 4 intraday: in a 15m range (ADX under 20), a close below the lower band with RSI(2) under 10 snaps back before the close.",
+ "direction": "both",
+ "entry": {
+  "rule": "meanrev_intraday",
+  "window": [
+   "10:00",
+   "15:00"
+  ]
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 1.0
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 1.5,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: every strategy on 5m, 15m, 1h, 4h and daily candles, same day)"
+}

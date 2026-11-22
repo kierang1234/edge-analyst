@@ -1,0 +1,42 @@
+{
+ "id": "ict_ob_4h",
+ "timeframe": "4h",
+ "hypothesis": "After a liquidity sweep (swing low / previous day's low) and a break of structure, a retest of the order block (high) continues the move, inside one New York session.",
+ "direction": "both",
+ "entry": {
+  "rule": "ict",
+  "zone": "ob",
+  "swing_n": 2,
+  "bos_within": 2,
+  "valid_bars": 2,
+  "window": [
+   "04:00",
+   "16:00"
+  ],
+  "stop_atr_buffer": 0.1
+ },
+ "stop": {
+  "rule": "sweep_extreme",
+  "atr_buffer": 0.1
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: every strategy on 5m, 15m, 1h, 4h and daily candles, same day)"
+}

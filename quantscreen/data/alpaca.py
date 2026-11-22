@@ -18,7 +18,7 @@ import pandas as pd
 from .base import BarProvider, check_bars, weekly_from_daily
 
 DATA_URL = "https://data.alpaca.markets/v2/stocks/{symbol}/bars"
-_TF = {"15m": "15Min", "1h": "1Hour", "1d": "1Day"}
+_TF = {"5m": "5Min", "15m": "15Min", "1h": "1Hour", "1d": "1Day"}
 ROOT = Path(__file__).resolve().parents[2]
 
 

@@ -26,7 +26,7 @@ import pandas as pd
 
 from .rules import _hm, atr, day_info, stoch_rsi_k
 
-BARS_PER_4H = {"15m": 16, "1h": 4}
+BARS_PER_4H = {"5m": 48, "15m": 16, "1h": 4, "4h": 1}
 
 
 def _pivots(x: np.ndarray, n: int, low: bool) -> np.ndarray:

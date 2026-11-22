@@ -1,0 +1,46 @@
+{
+ "id": "ict_silver_bullet_5m",
+ "timeframe": "5m",
+ "hypothesis": "Silver Bullet: a sweep of a swing low / previous day's low, a break of structure and a fair-value gap formed inside the 10:00-11:00 New York hour; the FVG retest continues the move.",
+ "direction": "both",
+ "entry": {
+  "rule": "ict",
+  "zone": "fvg",
+  "swing_n": 3,
+  "bos_within": 24,
+  "valid_bars": 24,
+  "window": [
+   "10:00",
+   "11:00"
+  ],
+  "stop_atr_buffer": 0.1,
+  "levels": [
+   "swing",
+   "pdl"
+  ]
+ },
+ "stop": {
+  "rule": "sweep_extreme",
+  "atr_buffer": 0.1
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: every strategy on 5m, 15m, 1h, 4h and daily candles, same day)"
+}

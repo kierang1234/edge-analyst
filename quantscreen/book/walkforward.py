@@ -129,14 +129,36 @@ def _init(end_iso: str):
 def load_bars(symbol: str, tf: str, group_id: str, store=None, end=None, provider: str = "yahoo") -> pd.DataFrame:
     store = store or _W["store"]
     end = end or _W["end"]
+    if tf == "4h":
+        return four_hour(store.load(symbol, "1h", provider), end)
     df = store.load(symbol, tf, provider)
     if df.empty:
         return df
     df = df[df.index < end]
     df = df[df["High"] > df["Low"]]  # no-range bars (back-filled / close-only history) can't be simulated
-    if tf in ("15m", "1h") and group_id != "futures_1h" and "Session" in df:
+    if tf in ("5m", "15m", "1h") and group_id != "futures_1h" and "Session" in df:
         df = df[df["Session"] == "regular"]
     return df
+
+
+def four_hour(h1: pd.DataFrame, end) -> pd.DataFrame:
+    """4H bars for same-day trading (added 22 Nov 2026): completed 1h bars from 04:00 to 16:00 New York (pre-market + regular),
+    grouped 04:00-08:00, 08:00-12:00, 12:00-16:00, so the last bar ends at the New York close. A bin with a missing hour is dropped."""
+    if h1.empty:
+        return h1
+    h1 = h1[(h1.index < end) & (h1["High"] > h1["Low"])]
+    et = h1.index.tz_convert("America/New_York")
+    m = et.hour * 60 + et.minute
+    keep = (m >= 240) & (m < 960) & (et.dayofweek < 5)
+    h1, et, m = h1[keep], et[keep], m[keep]
+    key = pd.Series(et.normalize() + pd.to_timedelta(240 + (m - 240) // 240 * 240, unit="m"), index=h1.index)
+    g = h1.groupby(key.to_numpy())
+    out = pd.DataFrame({"Open": g["Open"].first(), "High": g["High"].max(), "Low": g["Low"].min(), "Close": g["Close"].last(),
+                        "Volume": g["Volume"].sum(), "n": g["Open"].size()})
+    out = out[out["n"] >= 3].drop(columns="n")  # half-days and gaps
+    out.index = pd.DatetimeIndex(out.index).tz_convert("UTC")
+    out["Session"] = "regular"
+    return out
 
 
 def _event_dates(cfg: dict) -> pd.DataFrame:

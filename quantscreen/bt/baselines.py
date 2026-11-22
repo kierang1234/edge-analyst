@@ -17,7 +17,7 @@ def random_entries(data: dict, cfg: dict, trades: pd.DataFrame, reps: int = REPS
     if trades.empty:
         return {"reps": 0}
     rng = np.random.default_rng(seed)
-    intraday = cfg["timeframe"] in ("15m", "1h")
+    intraday = cfg["timeframe"] not in ("1d", "1w")
     sides = trades["side"].map({"long": 1, "short": -1}).to_numpy()
     ratios = trades["risk_atr"].dropna().to_numpy()
     if not len(ratios):

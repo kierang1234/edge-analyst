@@ -1,0 +1,46 @@
+{
+ "id": "ict_or_sweep_5m",
+ "timeframe": "5m",
+ "hypothesis": "Opening-range sweep: after 10:00, a run below the 09:30-10:00 range low (or above its high) that closes back inside, a break of structure, and an FVG retest.",
+ "direction": "both",
+ "entry": {
+  "rule": "ict",
+  "zone": "fvg",
+  "swing_n": 3,
+  "bos_within": 24,
+  "valid_bars": 24,
+  "window": [
+   "10:00",
+   "12:00"
+  ],
+  "stop_atr_buffer": 0.1,
+  "levels": [
+   "or"
+  ],
+  "or_minutes": 30
+ },
+ "stop": {
+  "rule": "sweep_extreme",
+  "atr_buffer": 0.1
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: every strategy on 5m, 15m, 1h, 4h and daily candles, same day)"
+}

@@ -89,12 +89,12 @@ def test_demotion_after_30_losing_live_results():
 
 def test_book_files_pin_their_base_rules_and_menus_stay_small():
     book = W.load_book()
-    assert [s["id"] for s in book] == [f"S{i}" for i in range(1, 12)] + [f"S{i}" for i in range(19, 45)]
+    assert [s["id"] for s in book] == [f"S{i}" for i in range(1, 12)] + [f"S{i}" for i in range(19, 61)]
     for s in book:
         W.base_cfg(s)  # raises if a base rule changed after registration
         for g in s["groups"].values():
-            assert len(W.variants(g, s["exits"])) <= (32 if s["id"] in ("S24", "S25", "S26", "S27", "S28", "S29", "S40", "S41", "S42", "S43", "S44") else 16)
-    assert P.cells() == sum(len(s["groups"]) for s in book) == 77
+            assert len(W.variants(g, s["exits"])) <= (32 if s["id"] in tuple(f"S{i}" for i in list(range(24, 30)) + list(range(40, 61))) else 16)
+    assert P.cells() == sum(len(s["groups"]) for s in book) == 109
 
 
 def test_day_trade_versions_exit_on_the_fill_day():
@@ -197,3 +197,15 @@ def test_new_ict_models_s40_s44_use_only_earlier_bars():
         for o in full:
             assert o["side"] * (o["entry"] - o["stop"]) > 0
             assert {"killzone", "draw_2r"} <= set(o["flags"])
+
+
+def test_four_hour_bars_end_at_the_new_york_close_and_use_only_their_own_hours():
+    from quantscreen.book.walkforward import four_hour
+    idx = pd.date_range("2024-03-12 08:00", "2024-03-12 23:00", freq="1h", tz="UTC")  # 04:00-19:00 New York (EDT)
+    h1 = pd.DataFrame({"Open": np.arange(len(idx)) + 100.0, "High": np.arange(len(idx)) + 101.0, "Low": np.arange(len(idx)) + 99.0,
+                       "Close": np.arange(len(idx)) + 100.5, "Volume": 1.0}, index=idx)
+    d = four_hour(h1, pd.Timestamp("2025-01-01", tz="UTC"))
+    et = d.index.tz_convert("America/New_York")
+    assert [t.hour for t in et] == [4, 8, 12]
+    assert d["Close"].iloc[-1] == h1["Close"].iloc[11]  # the 15:00-16:00 bar's close: nothing after the close is used
+    assert d["Volume"].tolist() == [4.0, 4.0, 4.0]

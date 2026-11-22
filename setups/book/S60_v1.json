@@ -1,0 +1,57 @@
+{
+ "id": "S60",
+ "version": 1,
+ "name": "ICT optimal trade entry (4h)",
+ "written": "2026-11-22, before any run (user's request: every strategy on 5m, 15m, 1h, 4h and daily candles, same day)",
+ "how_it_works": "The ict_ote_15m rule on 4h candles (swing_n 2, bos_within 2, valid_bars 2, window ['04:00', '16:00']); same day: closed by the New York close. 4h candles are 04:00-08:00, 08:00-12:00, 12:00-16:00 New York (pre-market + regular).",
+ "base": {
+  "file": "setups/intraday/ict_ote_4h.json",
+  "config_hash": "8268a08bbcd0",
+  "timeframe": "4h",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "order_flow",
+    "htf_bias",
+    "killzone"
+   ]
+  },
+  "nasdaq_stocks": {
+   "markets": "nasdaq100_current",
+   "provider": "alpaca",
+   "cost": "shares",
+   "t212": "Nasdaq-100 stock CFDs (Alpaca SIP bars from 2016, T212 stock CFD spread)",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "order_flow",
+    "htf_bias",
+    "killzone"
+   ]
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_rule": "every on/off combination of the group's filters (ICT: 5 confluences = 32 variants; others: 3 filters = 8), fixed before any run",
+ "status": "registered",
+ "min_stop": "0.25 ATR minimum stop distance from the start (the S24+ rule)"
+}

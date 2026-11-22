@@ -1,0 +1,32 @@
+{
+ "id": "momentum_pullback_5m",
+ "timeframe": "5m",
+ "hypothesis": "Archetype 3, momentum continuation: after an opening drive on high volume, the first orderly pullback that holds VWAP continues.",
+ "direction": "both",
+ "entry": {
+  "rule": "momentum_pullback",
+  "window": [
+   "10:00",
+   "12:00"
+  ]
+ },
+ "stop": {
+  "rule": "pullback_bar"
+ },
+ "targets": [
+  {
+   "r": 2,
+   "size": 1.0
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (user's request: every strategy on 5m, 15m, 1h, 4h and daily candles, same day)"
+}

@@ -22,7 +22,7 @@ import pandas as pd
 from ..data.rvol import rvol_time_of_day
 
 ET = "America/New_York"
-TF_MIN = {"15m": 15, "1h": 60}
+TF_MIN = {"5m": 5, "15m": 15, "1h": 60, "4h": 240}
 
 
 # ---------------------------------------------------------------- helpers
