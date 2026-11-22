@@ -1,0 +1,370 @@
+{
+ "round": 5,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 36,
+ "strict_level": 0.99861,
+ "built": "2026-11-22 21:23",
+ "cells": [
+  {
+   "id": "X501",
+   "name": "Break of structure + volume to liquidity (15m)",
+   "group": "us100",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 374,
+     "net_r": -0.0551,
+     "gross_r": -0.0249
+    },
+    "htf_bias": {
+     "trades": 156,
+     "net_r": -0.0785,
+     "gross_r": -0.0503
+    },
+    "htf_bias+killzone": {
+     "trades": 32,
+     "net_r": -0.115,
+     "gross_r": -0.0944
+    },
+    "htf_bias+killzone+strong_close": {
+     "trades": 22,
+     "net_r": 0.0437,
+     "gross_r": 0.0632
+    },
+    "htf_bias+strong_close": {
+     "trades": 108,
+     "net_r": -0.0344,
+     "gross_r": -0.0061
+    },
+    "killzone": {
+     "trades": 74,
+     "net_r": -0.109,
+     "gross_r": -0.0813
+    },
+    "killzone+strong_close": {
+     "trades": 52,
+     "net_r": -0.008,
+     "gross_r": 0.013
+    },
+    "strong_close": {
+     "trades": 274,
+     "net_r": -0.0344,
+     "gross_r": -0.007
+    }
+   }
+  },
+  {
+   "id": "X501",
+   "name": "Break of structure + volume to liquidity (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 2995,
+     "net_r": -0.0496,
+     "gross_r": 0.0032
+    },
+    "htf_bias": {
+     "trades": 1279,
+     "net_r": -0.0177,
+     "gross_r": 0.0346
+    },
+    "htf_bias+killzone": {
+     "trades": 228,
+     "net_r": -0.0846,
+     "gross_r": -0.0406
+    },
+    "htf_bias+killzone+strong_close": {
+     "trades": 147,
+     "net_r": -0.0909,
+     "gross_r": -0.0484
+    },
+    "htf_bias+strong_close": {
+     "trades": 849,
+     "net_r": -0.0118,
+     "gross_r": 0.0384
+    },
+    "killzone": {
+     "trades": 586,
+     "net_r": -0.0975,
+     "gross_r": -0.0493
+    },
+    "killzone+strong_close": {
+     "trades": 371,
+     "net_r": -0.1041,
+     "gross_r": -0.0587
+    },
+    "strong_close": {
+     "trades": 1978,
+     "net_r": -0.0586,
+     "gross_r": -0.008
+    }
+   }
+  },
+  {
+   "id": "X501",
+   "name": "Break of structure + volume to liquidity (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 25133,
+     "net_r": -0.3349,
+     "gross_r": 0.0221
+    },
+    "htf_bias": {
+     "trades": 11421,
+     "net_r": -0.3472,
+     "gross_r": 0.0243
+    },
+    "htf_bias+killzone": {
+     "trades": 2251,
+     "net_r": -0.3104,
+     "gross_r": 0.025
+    },
+    "htf_bias+killzone+strong_close": {
+     "trades": 1405,
+     "net_r": -0.295,
+     "gross_r": 0.0406
+    },
+    "htf_bias+strong_close": {
+     "trades": 8205,
+     "net_r": -0.3421,
+     "gross_r": 0.0198
+    },
+    "killzone": {
+     "trades": 5514,
+     "net_r": -0.2921,
+     "gross_r": 0.0205
+    },
+    "killzone+strong_close": {
+     "trades": 3518,
+     "net_r": -0.2714,
+     "gross_r": 0.0348
+    },
+    "strong_close": {
+     "trades": 18291,
+     "net_r": -0.326,
+     "gross_r": 0.0223
+    }
+   }
+  },
+  {
+   "id": "X502",
+   "name": "Break of structure + volume to liquidity (5m)",
+   "group": "us100",
+   "timeframe": "5m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 593,
+     "net_r": -0.0011,
+     "gross_r": 0.0205
+    },
+    "htf_bias": {
+     "trades": 314,
+     "net_r": -0.0243,
+     "gross_r": -0.0012
+    },
+    "htf_bias+killzone": {
+     "trades": 58,
+     "net_r": 0.032,
+     "gross_r": 0.0455
+    },
+    "htf_bias+killzone+strong_close": {
+     "trades": 42,
+     "net_r": -0.1235,
+     "gross_r": -0.1094
+    },
+    "htf_bias+strong_close": {
+     "trades": 260,
+     "net_r": -0.0468,
+     "gross_r": -0.0269
+    },
+    "killzone": {
+     "trades": 144,
+     "net_r": -0.0038,
+     "gross_r": 0.0103
+    },
+    "killzone+strong_close": {
+     "trades": 113,
+     "net_r": -0.0321,
+     "gross_r": -0.0179
+    },
+    "strong_close": {
+     "trades": 475,
+     "net_r": -0.0326,
+     "gross_r": -0.0134
+    }
+   }
+  },
+  {
+   "id": "X502",
+   "name": "Break of structure + volume to liquidity (5m)",
+   "group": "cfd_proxies",
+   "timeframe": "5m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 4895,
+     "net_r": -0.0571,
+     "gross_r": 0.0195
+    },
+    "htf_bias": {
+     "trades": 2568,
+     "net_r": -0.0583,
+     "gross_r": 0.0211
+    },
+    "htf_bias+killzone": {
+     "trades": 541,
+     "net_r": -0.0613,
+     "gross_r": -0.0045
+    },
+    "htf_bias+killzone+strong_close": {
+     "trades": 375,
+     "net_r": -0.0648,
+     "gross_r": -0.0121
+    },
+    "htf_bias+strong_close": {
+     "trades": 1936,
+     "net_r": -0.0407,
+     "gross_r": 0.036
+    },
+    "killzone": {
+     "trades": 1255,
+     "net_r": -0.0059,
+     "gross_r": 0.0479
+    },
+    "killzone+strong_close": {
+     "trades": 890,
+     "net_r": -0.0023,
+     "gross_r": 0.0475
+    },
+    "strong_close": {
+     "trades": 3715,
+     "net_r": -0.0462,
+     "gross_r": 0.0283
+    }
+   }
+  },
+  {
+   "id": "X502",
+   "name": "Break of structure + volume to liquidity (5m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "5m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 46309,
+     "net_r": -0.5283,
+     "gross_r": 0.0299
+    },
+    "htf_bias": {
+     "trades": 24594,
+     "net_r": -0.5488,
+     "gross_r": 0.022
+    },
+    "htf_bias+killzone": {
+     "trades": 5037,
+     "net_r": -0.3712,
+     "gross_r": 0.0029
+    },
+    "htf_bias+killzone+strong_close": {
+     "trades": 3646,
+     "net_r": -0.3692,
+     "gross_r": -0.0082
+    },
+    "htf_bias+strong_close": {
+     "trades": 18853,
+     "net_r": -0.5379,
+     "gross_r": 0.0199
+    },
+    "killzone": {
+     "trades": 11204,
+     "net_r": -0.3372,
+     "gross_r": 0.0246
+    },
+    "killzone+strong_close": {
+     "trades": 8218,
+     "net_r": -0.3163,
+     "gross_r": 0.0321
+    },
+    "strong_close": {
+     "trades": 36259,
+     "net_r": -0.5108,
+     "gross_r": 0.032
+    }
+   }
+  }
+ ]
+}
