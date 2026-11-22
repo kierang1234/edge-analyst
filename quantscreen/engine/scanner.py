@@ -51,7 +51,8 @@ def scan(symbols: list | None = None, workers: int = 6) -> dict:
 
     def one(sym):
         try:
-            return analyze(sym, "trade")
+            from ..book.live import tag
+            return tag(analyze(sym, "trade"))
         except Exception as e:
             return {"ticker": sym, "action": "ERROR", "error": f"{type(e).__name__}: {e}"[:120]}
     with ThreadPoolExecutor(workers) as ex:

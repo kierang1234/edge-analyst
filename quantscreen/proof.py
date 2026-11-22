@@ -5,7 +5,7 @@ never as a trade. In-sample results, untested scores and heuristics can describe
 """
 PROVEN_ONLY = True
 RULE = ("Trade calls come only from setups with proven positive R after costs (100+ out-of-sample trades, 95% interval above zero, "
-        "drawdown within the limit)")
+        "drawdown within the limit; for the numbered strategy book, a walk-forward record to 20 Nov 2026 counts, the user's call of 22 Nov 2026)")
 
 
 def held_reason(what: str = "this setup") -> str:

@@ -9,7 +9,7 @@ const pctx = (x) => (isNum(x) ? `${Math.round(x * 100)}%` : "–");
 
 function hideOtherViews() {
   if (typeof stopScanLive === "function") stopScanLive();
-  for (const id of ["#empty", "#dash", "#tdash", "#scanView", "#journalView", "#setupsView", "#libraryView", "#altView"]) { const e = $(id); if (e) e.hidden = true; }
+  for (const id of ["#empty", "#dash", "#tdash", "#scanView", "#journalView", "#setupsView", "#libraryView", "#altView", "#edgeView", "#bookView"]) { const e = $(id); if (e) e.hidden = true; }
 }
 
 async function showEdge() {

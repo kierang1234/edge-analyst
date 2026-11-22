@@ -41,6 +41,7 @@
       <button type="button" class="btn" id="setupsBtn" title="Validated setups only: no trade unless one passed">Setups</button>
       <button type="button" class="btn" id="journalBtn" title="Every plan and how it turned out">Journal</button>
       <button type="button" class="btn" id="filingsBtn" title="Economic calendar, insider and congress trades, government contracts (public filings, not signals)">Filings</button>
+      <button type="button" class="btn" id="bookBtn" title="The numbered strategies (S1-S18): how each works, its data and its out-of-sample record">Strategies</button>
       <button type="button" class="btn" id="edgeBtn" title="Does the engine make money? The latest out-of-sample backtest and the live scorecard">Edge</button>
       <button type="button" class="btn" id="libraryBtn" title="Every past US100 (QQQ) trade the tested setups took, with charts and confluences">Library</button>
       <label class="btn icon" title="Upload a chart screenshot" aria-label="Upload a chart screenshot">
@@ -283,6 +284,9 @@
       </form>
       <div class="scan-progress" id="scanProgress" hidden><div class="bar"><i id="scanBar"></i></div><span class="small muted" id="scanStatus"></span></div>
     </div>
+    <div class="card" id="bookScan"><div class="card-h"><h2>Strategy book signals</h2><span class="small muted" id="bookScanAge"></span></div>
+      <p class="small muted">Today's signals from the numbered strategies, each with its out-of-sample win rate. LONG / SHORT only for a proven strategy; the rest are WATCH.</p>
+      <div id="bookScanBody"><p class="small muted">Loading...</p></div></div>
     <div class="card" id="engineScan"><div class="card-h"><h2>Ranked by measured edge</h2><button type="button" class="btn small-btn" id="engineScanBtn">Run engine scan</button></div>
       <p class="small muted">The decision engine on 20 markets: only setups that pass every hard rule with a proven out-of-sample edge, ranked by expectancy × conviction, top 5.</p>
       <div id="engineScanBody"></div></div>
@@ -291,6 +295,12 @@
     <div id="scanList" class="scan-list"></div>
     </details>
     <p class="muted small" id="scanFoot"></p>
+  </section>
+
+  <section id="bookView" class="dash" hidden>
+    <div class="card"><div class="card-h"><h2>Strategy book</h2><button type="button" class="btn small-btn ghost" id="bookClose">Close</button></div>
+      <p class="small muted">The strict, numbered strategies Edge Analyst follows: how each works, the data it uses, and its record on years it was not tuned on.</p></div>
+    <div id="bookBody"></div>
   </section>
 
   <section id="edgeView" class="dash" hidden>
@@ -554,6 +564,7 @@
 <script src="/static/risk.js"></script>
 <script src="/static/edge.js"></script>
 <script src="/static/factorlab.js"></script>
+<script src="/static/book.js"></script>
 <script src="/static/report.js"></script>
 <script src="/static/app.js"></script>
 </body>

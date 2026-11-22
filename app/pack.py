@@ -217,6 +217,8 @@ def decision_card(symbol: str, mode: str, as_of=None, fundamentals: dict | None 
         card = jsonable(analyze(symbol, mode, as_of, fundamentals=fundamentals))
         from quantscreen.edge.tracker import card_id as _cid
         card["card_id"] = _cid(card)  # the journal links your trade to this card
+        from quantscreen.book.live import tag as _tag
+        _tag(card)  # which numbered strategy this is and its historical win rate
         if as_of is None:  # Phase 4: every live card is logged (in the background; never slows the page)
             import threading
             from quantscreen.edge.tracker import log_card

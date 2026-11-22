@@ -6,6 +6,14 @@ const ACTION_TONE = { LONG: "bull", BUY: "bull", ADD: "bull", SHORT: "bear", EXI
 const dnum = (x, ref) => (x === null || x === undefined || !Number.isFinite(+x) ? "–" :
   (+x).toLocaleString(undefined, { maximumFractionDigits: Math.abs(ref ?? x) < 5 ? 5 : Math.abs(ref ?? x) < 50 ? 4 : 2 }));
 
+// Strategy book (22 Nov 2026): every card names its numbered strategy and how often it worked out-of-sample
+function strategyLine(st) {
+  if (!st) return "";
+  if (!st.trades) return `<b>Strategy ${esc(st.id)} ${esc(st.name)}</b>: historical accuracy untested.`;
+  return `<b>Strategy ${esc(st.id)} ${esc(st.name)}</b>: won <b>${num(st.won_pct, 0)}%</b> of ${st.trades} past out-of-sample trades ` +
+    `(${esc(st.from || "")} to ${esc(st.to || "")}), ${st.net_r > 0 ? "+" : ""}${num(st.net_r, 2)}R a trade after costs. A past rate, not a promise.`;
+}
+
 function edgeLine(e) {
   if (!e || !e.backtest_trades) return `<b>Measured edge: untested.</b> No out-of-sample backtest of this setup yet, so it's paper only.`;
   const live = e.live_trades ? ` Live: ${e.live_trades} trades, ${e.live_avg_R >= 0 ? "+" : ""}${e.live_avg_R}R.` : "";
@@ -96,6 +104,7 @@ function renderDecision(sel, c) {
     ${reasons ? `<div class="sub-h">Why not a trade${c.action === "AVOID" ? "" : " yet"}</div><ul class="bullets small">${reasons}</ul>` : ""}
     ${levels}
     <div class="dc-meta small">${rr}${c.time_stop ? `<span>Time stop: ${esc(c.time_stop)}</span>` : ""}${size ? `<span>Size: ${size}</span>` : ""}</div>
+    ${c.strategy ? `<p class="small">${strategyLine(c.strategy)}</p>` : ""}
     <p class="small">${edgeLine(c.edge)}</p>
     ${playbookLine(c)}
     ${(c.confluences || c.against) ? `<div class="grid2 dc-why"><div><div class="sub-h">For the ${esc(c.side || c.lean || "")} side</div><ul class="bullets small">${list(c.confluences, "up", "✓")}</ul></div>
@@ -151,6 +160,7 @@ function compactCard(c, paper) {
       <span class="small ${c.data?.stale ? "age-bad" : "age-ok"}">${esc(c.data?.badge || "")}</span></div>
     ${c.entry ? `<div class="small mono">Entry ${esc(c.entry.type)} ${dnum(c.entry.zone?.[0], c.price)}–${dnum(c.entry.zone?.[1], c.price)} (until ${esc(c.entry.valid_until || "")}) · stop ${dnum(c.stop?.price, c.price)} · T1 ${dnum(t.price, c.price)} (${t.R}R) · T2 ${dnum((c.targets || [])[1]?.price, c.price)}</div>` : ""}
     <div class="small">${esc(paper ? (c.wait_reasons || [])[0] || c.plain_english : c.plain_english)}</div>
+    ${c.strategy ? `<div class="small">${strategyLine(c.strategy)}</div>` : ""}
     <button type="button" class="btn small-btn ghost" data-open-trade="${esc(c.ticker)}">Open</button></div>`;
 }
 

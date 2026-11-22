@@ -1,0 +1,307 @@
+"""Walk-forward test of the strategy book (docs/STRATEGIES.md; proof bar chosen by the user, 22 Nov 2026).
+
+For every strategy x market group: simulate each fixed variant (filters on/off x exits) over all history with the existing engine
+(bt.rules / bt.events orders, bt.engine.run_orders: completed bars, next-bar fills, stop first, costs in R). Then, fold by fold
+(daily: calendar years from 2010; hourly: quarters from the first quarter 6+ months into the data), pick the variant using only
+trades that CLOSED before the fold starts, and score the fold with that variant only. The stitched folds are the record."""
+from __future__ import annotations
+
+import json
+import os
+from concurrent.futures import ProcessPoolExecutor
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+BOOK_DIR = ROOT / "setups" / "book"
+OUT_DIR = ROOT / "backtests" / "book"
+FIRST_YEAR = 2010
+MIN_TRAIN = 30
+TARGETS = {"wide": [{"r": 2, "size": 0.5}, {"r": 4, "size": 0.5}]}
+
+
+# ---------------------------------------------------------------- the book
+def load_book() -> list:
+    """Latest version of every strategy file, in S-number order."""
+    best = {}
+    for f in BOOK_DIR.glob("S*_v*.json"):
+        s = json.loads(f.read_text())
+        if s["id"] not in best or s["version"] > best[s["id"]]["version"]:
+            best[s["id"]] = {**s, "_file": str(f.relative_to(ROOT))}
+    return [best[k] for k in sorted(best, key=lambda x: int(x[1:]))]
+
+
+def variants(group: dict, exits: dict) -> list:
+    fs = group["filters"]
+    out = []
+    for k in range(len(fs) + 1):
+        for combo in combinations(fs, k):
+            for ex in exits:
+                out.append({"id": ("+".join(combo) or "base") + ("" if ex == "base" else f"|{ex}"), "filters": list(combo), "exit": ex})
+    return out
+
+
+def markets(group: dict) -> list:
+    from ..bt.run import universe
+    m = group["markets"]
+    if isinstance(m, list):
+        return m
+    if m == "us_filings":
+        return list(dict.fromkeys(universe("us_large_frozen") + universe("nasdaq100_current")))
+    return universe(m)
+
+
+def base_cfg(spec: dict) -> dict | None:
+    from ..bt.registry import config_hash
+    from ..bt.run import load_config
+    if not spec["base"]["file"].endswith(".json"):
+        return None
+    cfg = load_config(ROOT / spec["base"]["file"])
+    if config_hash(cfg) != spec["base"]["config_hash"]:
+        raise SystemExit(f"{spec['base']['file']} changed after {spec['id']} was registered: register a new version")
+    return cfg
+
+
+def folds(intraday: bool, start: pd.Timestamp, end: pd.Timestamp) -> list:
+    if not intraday:
+        return [(pd.Timestamp(f"{y}-01-01", tz="UTC"), min(pd.Timestamp(f"{y + 1}-01-01", tz="UTC"), end)) for y in range(FIRST_YEAR, end.year + 1)
+                if pd.Timestamp(f"{y}-01-01", tz="UTC") < end]
+    q = (start + pd.Timedelta(days=182)).to_period("Q").start_time.tz_localize("UTC")
+    if q < start + pd.Timedelta(days=182):
+        q = (q + pd.offsets.QuarterBegin(startingMonth=1)).normalize()
+    out = []
+    while q < end:
+        nxt = q + pd.offsets.QuarterBegin(startingMonth=1)
+        out.append((q, min(nxt, end)))
+        q = nxt
+    return out
+
+
+# ---------------------------------------------------------------- per-market simulation (runs in worker processes)
+_W: dict = {}
+
+
+def _init(end_iso: str):
+    from ..altdata.store import AltStore
+    from ..data.store import BarStore
+    from .filters import Context, insider_days
+    s = BarStore()
+    _W.update(store=s, end=pd.Timestamp(end_iso), ctx=Context(s.load("SPY", "1d"), s.load("^VIX", "1d")))
+    try:
+        alt = AltStore()
+        _W["alt"] = alt
+        _W["ins"] = insider_days(alt.load("insider"))
+    except Exception:
+        _W["alt"], _W["ins"] = None, {}
+
+
+def load_bars(symbol: str, tf: str, group_id: str, store=None, end=None) -> pd.DataFrame:
+    store = store or _W["store"]
+    end = end or _W["end"]
+    df = store.load(symbol, tf)
+    if df.empty:
+        return df
+    df = df[df.index < end]
+    df = df[df["High"] > df["Low"]]  # no-range bars (back-filled / close-only history) can't be simulated
+    if tf == "1h" and group_id != "futures_1h" and "Session" in df:
+        df = df[df["Session"] == "regular"]
+    return df
+
+
+def _event_dates(cfg: dict) -> pd.DataFrame:
+    from ..bt.events import event_dates
+    key = cfg["id"]
+    if key not in _W:
+        _W[key] = event_dates(cfg, _W["alt"]) if _W.get("alt") is not None else pd.DataFrame(columns=["symbol", "public_date"])
+    return _W[key]
+
+
+def simulate(job: tuple) -> list:
+    """(spec, group_id, symbol) -> trade rows for every variant."""
+    spec, gid, symbol = job
+    from ..bt.engine import run_orders
+    from ..bt.rules import atr, orders_for
+    from .filters import masks
+    g = spec["groups"][gid]
+    tf = spec["base"]["timeframe"]
+    intraday = tf != "1d"
+    df = load_bars(symbol, tf, gid)
+    if len(df) < 260:
+        return []
+    if spec["id"] in ("S10", "S11"):
+        return _confluence(spec, gid, symbol, df)
+    cfg = base_cfg(spec)
+    if cfg["entry"]["rule"] == "event":
+        from ..bt.events import orders_from_events
+        ev = _event_dates(cfg)
+        dates = ev.loc[ev["symbol"] == symbol, "public_date"]
+        if not len(dates):
+            return []
+        orders = orders_from_events(df, dates, cfg)
+    else:
+        orders = orders_for(df, cfg)
+    if not orders:
+        return []
+    a = atr(df)
+    for od in orders:
+        od["atr"] = float(a[od["i"]]) if not np.isnan(a[od["i"]]) else None
+    idx = np.array([od["i"] for od in orders])
+    mk = masks(df, idx, g["filters"], _W["ctx"], intraday, symbol, _W["ins"])
+    cost = g["cost"]
+    rows = []
+    for v in variants(g, spec["exits"]):
+        keep = np.ones(len(orders), bool)
+        for f in v["filters"]:
+            keep &= mk[f]
+        sel = [dict(od) for od, k in zip(orders, keep) if k]
+        if not sel:
+            continue
+        tg = cfg["targets"] if v["exit"] == "base" else TARGETS[v["exit"]]
+        for t in run_orders(df, sel, tg, symbol, spec["id"], (cost,)):
+            if "end_of_data" in str(t["exit_reason"]):
+                continue
+            rows.append({"variant": v["id"], "symbol": symbol, "side": t["side"], "signal_time": t["signal_time"], "fill_time": t["fill_time"],
+                         "exit_time": t["exit_time"], "fill": t["fill"], "stop": t["stop"], "risk": t["risk"], "risk_atr": t["risk_atr"],
+                         "exit_reason": t["exit_reason"], "gross_r": t["gross_r"], "net_r": t[f"net_r_{cost}"], "nights": t["nights"]})
+    return rows
+
+
+def _confluence(spec: dict, gid: str, symbol: str, df: pd.DataFrame) -> list:
+    """S10 / S11: the email check replayed bar by bar (the in-sample study's replay, run to the end of the data)."""
+    import json as _j
+    from ..bt.forward_confluence import _bars, settle_legs, signals_at
+    from .filters import masks
+    ver = 2 if spec["id"] == "S10" else 3
+    rules = _j.loads((ROOT / "validation" / f"forward_confluence_v{ver}.json").read_text())["rules"]
+    rules = {"fill_window_bars": rules["fill_window_bars"], "max_hold_bars": 14}
+    df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
+    bars, seen, raw = _bars(df), set(), []
+    h = {"version": 3} if ver == 3 else {"version": 2}
+    i = 200
+    while i < len(df) - 1:
+        step = i + 1
+        for res, key, hold in signals_at(bars, i, h):
+            if key in seen or not res.get("ok"):
+                continue
+            seen.add(key)
+            plan = res["plan"]
+            kind = "market" if plan["entry"] == bars[i]["c"] else "limit"
+            got = settle_legs(symbol, plan, kind, bars[i + 1]["t"], df.iloc[i + 1:], {**rules, "max_hold_bars": hold})
+            if got is None:
+                i = len(df)
+                break
+            if not got["filled"]:
+                continue
+            ex = pd.Timestamp(got["exit_utc"], unit="s", tz="UTC")
+            raw.append({"i": i, "side": plan["side"], "entry": plan["entry"], "stop": plan["stop"], "net_r": got["net_r"], "exit_time": ex})
+            step = int(df.index.searchsorted(ex)) + 1
+            break
+        i = step if i < len(df) else i
+    if not raw:
+        return []
+    g = spec["groups"][gid]
+    idx = np.array([r["i"] for r in raw])
+    mk = masks(df, idx, g["filters"], _W["ctx"], True, symbol, {})
+    rows = []
+    for v in variants(g, spec["exits"]):
+        keep = np.ones(len(raw), bool)
+        for f in v["filters"]:
+            keep &= mk[f]
+        for r, k in zip(raw, keep):
+            if k:
+                rows.append({"variant": v["id"], "symbol": symbol, "side": r["side"], "signal_time": df.index[r["i"]], "fill_time": df.index[r["i"] + 1],
+                             "exit_time": r["exit_time"], "fill": r["entry"], "stop": r["stop"], "risk": abs(r["entry"] - r["stop"]), "risk_atr": None,
+                             "exit_reason": "settled", "gross_r": None, "net_r": r["net_r"], "nights": 0})
+    return rows
+
+
+# ---------------------------------------------------------------- picking and stitching
+def lower_bound(t: pd.DataFrame) -> float:
+    """Lower 95% bound of the mean net R, clustered by signal day (trades on one day move together)."""
+    d = pd.to_datetime(t["signal_time"], utc=True).dt.strftime("%Y-%m-%d")
+    g = t.groupby(d)["net_r"].agg(["sum", "count"])
+    n = g["count"].sum()
+    m = g["sum"].sum() / n
+    se = np.sqrt(((g["sum"] - m * g["count"]) ** 2).sum()) / n
+    return float(m - 1.96 * se)
+
+
+def walk(trades: pd.DataFrame, fold_list: list, min_train: int = MIN_TRAIN) -> tuple:
+    """-> (record trades, picks). A fold's pick uses only trades that closed before the fold starts."""
+    rec, picks = [], []
+    if trades.empty:
+        return pd.DataFrame(), [{"from": str(a.date()), "to": str(b.date()), "variant": None, "why": "no trades"} for a, b in fold_list]
+    st = pd.to_datetime(trades["signal_time"], utc=True)
+    ex = pd.to_datetime(trades["exit_time"], utc=True)
+    for a, b in fold_list:
+        train = trades[ex < a]
+        best, score = None, 0.0
+        for v, g in train.groupby("variant"):
+            if len(g) >= min_train:
+                lb = lower_bound(g)
+                if lb > score:
+                    best, score = v, lb
+        if best is None:
+            picks.append({"from": str(a.date()), "to": str(b.date()), "variant": None, "why": "no variant positive on earlier data: sits out"})
+            continue
+        test = trades[(trades["variant"] == best) & (st >= a) & (st < b)]
+        picks.append({"from": str(a.date()), "to": str(b.date()), "variant": best, "train_lower_bound": round(score, 4), "trades": int(len(test))})
+        rec.append(test)
+    return (pd.concat(rec) if rec else pd.DataFrame(columns=trades.columns)), picks
+
+
+def current_pick(trades: pd.DataFrame, now: pd.Timestamp, min_train: int = MIN_TRAIN) -> dict:
+    """The variant the live strategy uses today: picked from every trade closed before now."""
+    _, p = walk(trades, [(now, now + pd.Timedelta(days=1))], min_train)
+    return p[0]
+
+
+def equity(record: pd.DataFrame) -> list:
+    """[(month, trades, cumulative net R)] of the record, for the Strategy book page."""
+    if record is None or not len(record):
+        return []
+    m = pd.to_datetime(record["signal_time"], utc=True).dt.strftime("%Y-%m")
+    g = record.groupby(m)["net_r"].agg(["count", "sum"])
+    cum = g["sum"].cumsum()
+    return [[k, int(c), round(float(v), 2)] for k, c, v in zip(g.index, g["count"], cum)]
+
+
+def run(end: pd.Timestamp, only: list | None = None, workers: int | None = None, log=print) -> dict:
+    """Simulate, walk forward and judge every strategy x group. Writes backtests/book/."""
+    from .proof import judge, random_pctl, with_random
+    book = [s for s in load_book() if not only or s["id"] in only]
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUT_DIR / "trades").mkdir(exist_ok=True)
+    cells = []
+    workers = workers or max(1, min(6, (os.cpu_count() or 2) - 1))
+    with ProcessPoolExecutor(workers, initializer=_init, initargs=(end.isoformat(),)) as ex:
+        for spec in book:
+            for gid, g in spec["groups"].items():
+                names = markets(g)
+                jobs = [(spec, gid, s) for s in names]
+                rows = [r for out in ex.map(simulate, jobs, chunksize=4) for r in out]
+                t = pd.DataFrame(rows)
+                intraday = spec["base"]["timeframe"] != "1d"
+                first = pd.to_datetime(t["signal_time"], utc=True).min() if len(t) else end
+                fl = folds(intraday, first, end)
+                record, picks = walk(t, fl)
+                cell = {"strategy": spec["id"], "name": spec["name"], "version": spec["version"], "group": gid, "timeframe": spec["base"]["timeframe"],
+                        "markets": len(names), "markets_traded": int(t["symbol"].nunique()) if len(t) else 0,
+                        "variants": len(variants(g, spec["exits"])), "folds": len(fl), "picks": picks,
+                        "current_pick": current_pick(t, end) if len(t) else None, "t212": g.get("t212")}
+                cell["random_pctl"] = random_pctl(spec, gid, record, ex) if len(record) and spec["id"] not in ("S10", "S11") else None
+                cell.update(judge(record, fl))
+                cell = with_random(cell)
+                if not len(record) and len(t) and all(p["variant"] is None for p in picks):
+                    cell.update(status="sits out", why_not=["no variant had a positive lower 95% bound on earlier data in any fold"])
+                cell["all_history"] = {v: {"trades": int(len(g)), "net_r": round(float(g["net_r"].mean()), 4)}
+                                       for v, g in t.groupby("variant")} if len(t) else {}
+                cell["equity_monthly"] = equity(record)
+                if len(record):
+                    record.sort_values("signal_time").to_csv(OUT_DIR / "trades" / f"{spec['id']}_{gid}.csv.gz", index=False)
+                cells.append(cell)
+                log(f"{spec['id']} {gid}: {cell['record'].get('trades', 0)} record trades, net {cell['record'].get('net_r')}, {cell['status']}")
+    return {"end": str(end), "cells": cells}

@@ -1,0 +1,98 @@
+"use strict";
+// Strategy book (22 Nov 2026): the numbered strategies, how each works, its data and its out-of-sample walk-forward record
+// (/api/book, from backtests/book/book.json), plus today's signals on the Scan page (/api/book/signals). Every number comes from
+// those files. Relies on $, esc, num, isNum (app.js) and hideOtherViews (edge.js).
+
+const STATUS_TONE = { proven: "up", watch: "neutral", against: "down", "sits out": "muted", "no trades": "muted" };
+const pctTxt = (x) => (isNum(x) ? `${num(x, 0)}%` : "–");
+const rTxt = (x, d = 3) => (isNum(x) ? `${x > 0 ? "+" : ""}${num(x, d)}R` : "–");
+
+function sparkline(eq) {
+  if (!eq || eq.length < 2) return "";
+  const ys = eq.map((p) => p[2]), lo = Math.min(0, ...ys), hi = Math.max(0, ...ys), w = 220, h = 40;
+  const x = (i) => (i / (eq.length - 1)) * w, y = (v) => h - ((v - lo) / (hi - lo || 1)) * h;
+  const pts = ys.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  return `<svg class="book-spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Cumulative net R of the out-of-sample record">
+    <line x1="0" x2="${w}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" stroke-opacity=".25"/>
+    <polyline fill="none" stroke="currentColor" stroke-width="1.5" points="${pts}"/></svg>`;
+}
+
+function cellRow(c) {
+  const r = c.record || {};
+  const pick = (c.current_pick || {}).variant || "sits out";
+  const ci = r.ci95 ? `${rTxt(r.ci95[0])} to ${rTxt(r.ci95[1])}` : "–";
+  return `<tr><td>${esc(c.group)} <span class="muted">(${c.markets_traded}/${c.markets})</span></td><td class="mono">${r.trades || 0}</td>
+    <td class="small">${esc(r.from || "–")} to ${esc(r.to || "–")}</td><td class="mono">${pctTxt(r.won_pct)}</td><td class="mono">${rTxt(r.net_r)}</td>
+    <td class="mono small">${ci}</td><td class="mono">${isNum(c.random_pctl) ? num(c.random_pctl, 0) : "–"}</td><td class="small">${esc(pick)}</td>
+    <td><span class="dc-action ${STATUS_TONE[c.status] || "neutral"}">${esc(c.status)}</span></td>
+    <td>${sparkline(c.equity_monthly)}</td>
+    <td>${r.trades ? `<a class="small" href="/api/book/export/${encodeURIComponent(c.strategy)}/${encodeURIComponent(c.group)}">CSV</a>` : ""}</td></tr>
+    ${c.why_not && c.why_not.length && c.status !== "proven" ? `<tr><td colspan="11" class="small muted">Why not proven: ${esc(c.why_not.join("; "))}</td></tr>` : ""}`;
+}
+
+function renderBook(d) {
+  const cells = d.cells || [];
+  const strat = (d.strategies || []).map((s) => {
+    const mine = cells.filter((c) => c.strategy === s.id);
+    const groups = Object.entries(s.groups).map(([g, v]) => `<li><b>${esc(g)}</b>: ${esc(v.t212 || (Array.isArray(v.markets) ? v.markets.join(", ") : v.markets))}; filters on the menu: ${esc((v.filters || []).join(", "))}</li>`).join("");
+    return `<div class="card book-strat"><div class="card-h"><h2>${esc(s.id)} ${esc(s.name)}</h2><span class="small muted">${esc(s.timeframe)} · v${s.version} · <code>${esc(s.file)}</code></span></div>
+      <p class="small">${esc(s.how_it_works)}</p>
+      <ul class="bullets small">${groups}</ul>
+      ${mine.length ? `<div class="table-wrap"><table class="small"><thead><tr><th>Markets</th><th>Trades</th><th>Dates</th><th>Won</th><th>Net a trade</th><th>95% interval</th><th>Random pctl</th><th>Today's variant</th><th>Status</th><th>Record</th><th></th></tr></thead>
+        <tbody>${mine.map(cellRow).join("")}</tbody></table></div>` : `<p class="small muted">Not run yet.</p>`}</div>`;
+  }).join("");
+  const eng = (d.engine || []).map((e) => `<li><b>${esc(e.id)} ${esc(e.name)}</b>: ${e.trades ? `won ${pctTxt(e.won_pct)} of ${e.trades} out-of-sample replay trades (${esc(e.from || "")} to ${esc(e.to || "")}), ${rTxt(e.net_r, 2)} a trade; status ${esc(e.status || "–")}` : "untested"}</li>`).join("");
+  $("#bookBody").innerHTML = `
+    <div class="card"><p class="small">Bars to <b>${esc(d.data_end)}</b>, built ${esc(d.built)} UTC. Proof rule: ${esc(d.proof_rule)}.
+      Every figure is out-of-sample: each year's (daily) or quarter's (hourly) variant is picked from earlier data only, then scored on that period.
+      Costs are estimates; won % is a past rate, not a promise for the next trade. Download any record as CSV to step through it in FX Replay or TradingView.</p></div>
+    ${strat}
+    <div class="card"><div class="card-h"><h2>S12–S18 Decision engine setups</h2></div>
+      <p class="small muted">The engine's intraday setups, judged by its own out-of-sample replay (Edge Report).</p><ul class="bullets small">${eng}</ul></div>`;
+}
+
+async function showBook() {
+  hideOtherViews();
+  $("#bookView").hidden = false;
+  $("#bookBody").innerHTML = `<p class="muted small">Loading the strategy book...</p>`;
+  try {
+    const r = await fetch("/api/book");
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
+    renderBook(d);
+  } catch (e) { $("#bookBody").innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
+  $("#bookView").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function signalCard(c) {
+  const rec = c.record || {};
+  const acc = rec.trades ? `won <b>${pctTxt(rec.won_pct)}</b> of ${rec.trades} past out-of-sample trades (${esc(rec.from)} to ${esc(rec.to)}), ${rTxt(rec.net_r, 2)} a trade` : "historical accuracy untested";
+  const ev = (c.event_risk || []).slice(0, 3).map((e) => esc(e.name || e.kind || "")).join(", ");
+  return `<div class="card dc-compact"><div class="dc-head"><span class="dc-action ${c.action === "WATCH" ? "neutral" : c.action === "LONG" ? "up" : "down"}">${esc(c.action)}</span>
+    <div class="dc-title"><b>${esc(c.market)}</b> · <b>${esc(c.setup_id)} ${esc(c.strategy)}</b> (${esc(c.side)}, ${esc(c.timeframe)})</div></div>
+    <div class="small mono">Entry ≈ ${num(c.entry, 2)} (${esc(c.entry_trigger)}) · stop ${num(c.stop, 2)} · T1 ${num(c.t1, 2)} · T2 ${num(c.t2, 2)} · R:R after costs ${num(c.rr_cost_adjusted, 2)}</div>
+    <div class="small">Strategy ${esc(c.setup_id)}: ${acc}. Variant: ${esc(c.variant)}.</div>
+    <div class="small muted">Invalidated if ${esc(c.invalidation)}. Event risk: ${ev || "none listed"}. ${esc(c.why)}</div></div>`;
+}
+
+async function loadBookSignals() {
+  const body = $("#bookScanBody");
+  if (!body) return;
+  try {
+    const r = await fetch("/api/book/signals");
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || `Signals unavailable (${r.status})`);
+    $("#bookScanAge").textContent = d.built ? `built ${d.built} UTC${d.stale ? " · stale" : ""}` : "";
+    const cards = d.cards || [];
+    const proven = cards.filter((c) => c.action !== "WATCH");
+    body.innerHTML = (proven.length ? "" : `<p class="small"><b>No trade</b> from a proven strategy right now.${cards.length ? " Watch-only signals:" : ""}</p>`) +
+      cards.slice(0, 12).map(signalCard).join("");
+  } catch (e) { body.innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("#bookBtn")?.addEventListener("click", showBook);
+  $("#bookClose")?.addEventListener("click", () => { $("#bookView").hidden = true; });
+  loadBookSignals();
+  setInterval(loadBookSignals, 10 * 60 * 1000);
+});

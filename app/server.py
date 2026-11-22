@@ -779,7 +779,8 @@ async def position(request: Request):
         raise HTTPException(400, f"Position not understood: {e}")
     p = load_params()
     card = decide(snap, p, load_edge())
-    return jsonable({"position": manage(snap, pos, p, card), "decision": card})
+    from quantscreen.book.live import tag as _tag
+    return jsonable({"position": manage(snap, pos, p, card), "decision": _tag(card)})
 
 
 @app.get("/api/enginescan")
@@ -791,6 +792,45 @@ def enginescan(tickers: str = "", risk: Optional[str] = None):
     if risk:
         out = {**out, "top": [_risked(c, risk, None, None, "EUR", None) for c in out["top"]]}
     return jsonable(out)
+
+
+@app.get("/api/book")
+def strategy_book():
+    """The strategy book (backtests/book/book.json, committed): python -m quantscreen.book run."""
+    import json as _json
+    from pathlib import Path as _P
+    f = _P(__file__).resolve().parents[1] / "backtests" / "book" / "book.json"
+    if not f.exists():
+        raise HTTPException(404, "No strategy book yet: run python -m quantscreen.book run on the Mac.")
+    out = _json.loads(f.read_text())
+    from quantscreen.book.live import ENGINE_IDS, engine_label
+    out["engine"] = [engine_label(k) for k in ENGINE_IDS]  # S12-S18: the decision engine's setups, out-of-sample replay
+    return jsonable(out)
+
+
+@app.get("/api/book/signals")
+def strategy_book_signals():
+    """Today's strategy-book signals (backtests/book/signals.json, written by the nightly job): LONG/SHORT only for proven strategies."""
+    from quantscreen.book.live import cached_signals
+    return jsonable(cached_signals())
+
+
+@app.get("/api/book/export/{sid}/{group}")
+def strategy_book_export(sid: str, group: str):
+    """One strategy's out-of-sample record trades as CSV, to step through in FX Replay or TradingView."""
+    import re as _re
+    from pathlib import Path as _P
+    from fastapi.responses import Response
+    if not _re.fullmatch(r"S\d{1,2}", sid) or not _re.fullmatch(r"[a-z0-9_]{1,30}", group):
+        raise HTTPException(400, "bad strategy or group")
+    f = _P(__file__).resolve().parents[1] / "backtests" / "book" / "trades" / f"{sid}_{group}.csv.gz"
+    if not f.exists():
+        raise HTTPException(404, "no record trades for that strategy and group")
+    import pandas as _pd
+    t = _pd.read_csv(f)
+    cols = [c for c in ("symbol", "side", "signal_time", "fill_time", "fill", "stop", "risk", "exit_time", "exit_reason", "net_r", "variant") if c in t]
+    return Response(t[cols].to_csv(index=False), media_type="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="{sid}_{group}_trades.csv"'})
 
 
 @app.get("/api/factorlab")

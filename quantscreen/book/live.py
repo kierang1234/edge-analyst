@@ -1,0 +1,227 @@
+"""Strategy labels for every trade card, and today's strategy-book signals.
+
+label(): "which strategy is this, and how often did it work?" for any card: book strategies (S1-S11) quote their walk-forward
+record; the engine's 7 setups are numbered S12-S18 and quote their out-of-sample replay (config/edge.json). Every rate comes from a
+results file, with trades and dates; nothing is estimated here."""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+BOOK = ROOT / "backtests" / "book" / "book.json"
+SIGNALS = ROOT / "backtests" / "book" / "signals.json"
+EDGE = ROOT / "config" / "edge.json"
+ENGINE_IDS = {"opening_range_breakout": "S12", "trend_pullback": "S13", "level_break_retest": "S14", "sweep_reclaim": "S15",
+              "vwap_reclaim": "S16", "squeeze_breakout": "S17", "range_reversion": "S18"}
+EMAIL_IDS = {"v2": "S10", "v3": "S11"}
+_CACHE: dict = {}
+
+
+def _book() -> dict:
+    m = BOOK.stat().st_mtime if BOOK.exists() else 0
+    if _CACHE.get("book_m") != m:
+        _CACHE.update(book_m=m, book=json.loads(BOOK.read_text()) if BOOK.exists() else {"cells": [], "strategies": []})
+    return _CACHE["book"]
+
+
+def group_for(sid: str, symbol: str = "") -> str | None:
+    cells = [c for c in _book()["cells"] if c["strategy"] == sid]
+    if not cells:
+        return None
+    if len(cells) == 1:
+        return cells[0]["group"]
+    s = symbol.upper()
+    for c in cells:
+        g = c["group"]
+        if ("commod" in g and s.endswith("=F")) or ("indices" in g and s in ("SPY", "QQQ", "DIA", "IWM", "^GDAXI", "^FTSE", "US100", "US500", "US30", "US2000", "DE40", "UK100")):
+            return g
+    return next((c["group"] for c in cells if c["group"] == "stocks"), cells[0]["group"])
+
+
+def label(sid: str, symbol: str = "", group: str | None = None) -> dict:
+    """{'id', 'name', 'status', 'won_pct', 'trades', 'net_r', 'from', 'to', 'sample', 'text'} for strategy sid on symbol's group."""
+    if sid in ENGINE_IDS.values():
+        return engine_label(next(k for k, v in ENGINE_IDS.items() if v == sid))
+    group = group or group_for(sid, symbol)
+    c = next((c for c in _book()["cells"] if c["strategy"] == sid and c["group"] == group), None)
+    spec = next((s for s in _book().get("strategies", []) if s["id"] == sid), {})
+    name = (c or spec).get("name", sid)
+    if not c or not (c.get("record") or {}).get("trades"):
+        why = (c or {}).get("status", "not tested yet")
+        return {"id": sid, "name": name, "group": group, "status": why, "won_pct": None, "trades": 0,
+                "text": f"{sid} {name}: no out-of-sample record ({why}); historical accuracy untested"}
+    r = c["record"]
+    return {"id": sid, "name": name, "group": group, "status": c["status"], "won_pct": r["won_pct"], "trades": r["trades"], "net_r": r["net_r"],
+            "from": r["from"], "to": r["to"], "sample": "out-of-sample walk-forward",
+            "text": f"{sid} {name} ({group}): won {r['won_pct']:.0f}% of {r['trades']} out-of-sample trades, {r['from']} to {r['to']}, "
+                    f"{r['net_r']:+.2f}R a trade after costs. Status: {c['status']}"}
+
+
+def engine_label(setup: str) -> dict:
+    base = setup.replace("_reentry", "")
+    sid = ENGINE_IDS.get(base, "S?")
+    e = (json.loads(EDGE.read_text()).get("setups", {}) if EDGE.exists() else {}).get(setup) or {}
+    from ..engine.setups import NAMES
+    name = NAMES.get(base, setup) + (" (re-entry)" if setup.endswith("_reentry") else "")
+    if not e.get("oos_trades"):
+        return {"id": sid, "name": name, "status": "untested", "won_pct": None, "trades": 0, "text": f"{sid} {name}: historical accuracy untested"}
+    return {"id": sid, "name": name, "status": e.get("status"), "won_pct": round(e["oos_win_rate"] * 100, 1), "trades": e["oos_trades"],
+            "net_r": e["oos_avg_r"], "from": e.get("oos_from"), "to": e.get("oos_to"), "sample": "out-of-sample engine replay",
+            "text": f"{sid} {name}: won {e['oos_win_rate'] * 100:.0f}% of {e['oos_trades']} out-of-sample replay trades, {e.get('oos_from')} to "
+                    f"{e.get('oos_to')}, {e['oos_avg_r']:+.2f}R a trade after costs. Status: {e.get('status')}"}
+
+
+def email_label(rules: str, symbol: str) -> dict:
+    sid = EMAIL_IDS.get(str(rules).lower().replace("rules ", ""), "S11")
+    return label(sid, symbol, "futures_1h")
+
+
+# ---------------------------------------------------------------- today's signals
+def _bars(symbol: str, tf: str, gid: str, store=None) -> pd.DataFrame:
+    from .walkforward import load_bars
+    if store is not None:
+        df = load_bars(symbol, tf, gid, store=store, end=pd.Timestamp.now(tz="UTC") + pd.Timedelta(days=1))
+        if len(df):
+            return df
+    from ..providers import YahooProvider
+    df = YahooProvider(symbol).prices("2y" if tf == "1d" else "60d", tf)
+    df.index = df.index.tz_convert("UTC")
+    return df[df["High"] > df["Low"]]
+
+
+def _closed(df: pd.DataFrame, tf: str) -> pd.DataFrame:
+    from ..data.fresh import closed_daily, closed_intraday
+    try:
+        return closed_daily(df) if tf == "1d" else closed_intraday(df, tf)
+    except Exception:
+        return df
+
+
+def card_for(spec: dict, cell: dict, symbol: str, df: pd.DataFrame, ctx, ins: dict) -> dict | None:
+    """A card if the strategy's current variant fires on the last completed bar of df."""
+    from ..bt.rules import atr, orders_for
+    from .filters import masks
+    from .walkforward import TARGETS, base_cfg
+    pick = (cell.get("current_pick") or {}).get("variant")
+    if not pick or len(df) < 260:
+        return None
+    v = next((x for x in _variants(spec, cell["group"]) if x["id"] == pick), None)
+    cfg = base_cfg(spec)
+    if cfg is None or v is None:
+        return None
+    nxt = df.iloc[[-1]].copy()
+    nxt.index = nxt.index + (df.index[-1] - df.index[-2])
+    ext = pd.concat([df, nxt])  # a placeholder next bar so a signal on the last completed bar is emitted (its fill is the next open)
+    if cfg["entry"]["rule"] == "event":
+        from ..bt.events import event_dates, orders_from_events
+        from ..altdata.store import AltStore
+        ev = event_dates(cfg, AltStore())
+        orders = orders_from_events(ext, ev.loc[ev["symbol"] == symbol, "public_date"], cfg)
+    else:
+        orders = orders_for(ext, cfg)
+    last = len(df) - 1
+    orders = [o for o in orders if o["i"] == last]
+    if not orders:
+        return None
+    mk = masks(df, np.array([last]), v["filters"], ctx, cfg["timeframe"] != "1d", symbol, ins)
+    if not all(mk[f][0] for f in v["filters"]):
+        return None
+    o = orders[0]
+    a = atr(df)[last]
+    px = float(df["Close"].iloc[-1])
+    side = o.get("side", 1)
+    stop = float(o["stop"]) if o.get("stop") is not None else px - side * float(o["stop_dist"])
+    if o.get("max_dist") and abs(px - stop) > o["max_dist"]:
+        stop = px - side * o["max_dist"]
+    risk = abs(px - stop)
+    if risk <= 0:
+        return None
+    tg = cfg["targets"] if v["exit"] == "base" else TARGETS[v["exit"]]
+    t1, t2 = px + side * tg[0]["r"] * risk, px + side * tg[-1]["r"] * risk
+    from ..data.costs import round_trip
+    cost = round_trip("STOCK" if cell["group"] == "stocks" else symbol, px)
+    rr = (abs(t2 - px) - cost) / (risk + cost)
+    lab = label(spec["id"], symbol, cell["group"])
+    proven = cell["status"] == "proven"
+    from ..altdata.calendar import event_risk
+    try:
+        er = event_risk(symbol, pd.Timestamp.now(tz="UTC"), pd.Timestamp.now(tz="UTC") + pd.Timedelta(days=cfg["exit"].get("max_bars", 1) * 1.5))
+    except Exception:
+        er = None
+    return {"setup_id": spec["id"], "strategy": spec["name"], "variant": pick, "market": symbol, "group": cell["group"], "timeframe": cfg["timeframe"],
+            "action": ("LONG" if side > 0 else "SHORT") if proven else "WATCH", "side": "long" if side > 0 else "short",
+            "entry_trigger": "market order at the next bar's open after the signal bar" + (" (event made public)" if cfg["entry"]["rule"] == "event" else ""),
+            "entry": round(px, 4), "stop": round(stop, 4), "t1": round(t1, 4), "t2": round(t2, 4), "risk": round(risk, 4),
+            "atr": None if np.isnan(a) else round(float(a), 4), "rr_cost_adjusted": round(rr, 2),
+            "invalidation": f"price trades through the stop ({stop:.2f}) before or after the fill; time exit after {cfg['exit'].get('max_bars', 'the session')} bars",
+            "signal_bar": str(df.index[-1]), "event_risk": er, "record": lab,
+            "why": "proven: trade call allowed" if proven else f"not proven ({'; '.join(cell.get('why_not') or [cell['status']])}): watch only"}
+
+
+def _variants(spec, gid):
+    from .walkforward import load_book, variants
+    s = next(x for x in load_book() if x["id"] == spec["id"])
+    return variants(s["groups"][gid], s["exits"])
+
+
+def signals(save: bool = False, only_proven: bool = False, max_markets: int | None = None, store=None) -> dict:
+    """Run every strategy's current variant on the last completed bar of each of its markets."""
+    from ..altdata.store import AltStore
+    from .filters import Context, insider_days
+    from .walkforward import load_book, markets
+    if store is None:
+        try:
+            from ..data.store import BarStore
+            store = BarStore()
+        except Exception:
+            store = None
+    b = _book()
+    spy, vix = _bars("SPY", "1d", "indices", store), _bars("^VIX", "1d", "indices", store)
+    ctx = Context(spy, vix)
+    try:
+        ins = insider_days(AltStore().load("insider"))
+    except Exception:
+        ins = {}
+    specs = {s["id"]: s for s in load_book()}
+    cards, errors = [], 0
+    for cell in b["cells"]:
+        spec = specs.get(cell["strategy"])
+        if spec is None or spec["id"] in ("S10", "S11") or (only_proven and cell["status"] != "proven"):
+            continue
+        g = spec["groups"][cell["group"]]
+        tf = spec["base"]["timeframe"]
+        for s in markets(g)[:max_markets]:
+            try:
+                df = _closed(_bars(s, tf, cell["group"], store), tf)
+                c = card_for(spec, cell, s, df, ctx, ins)
+                if c:
+                    cards.append(c)
+            except Exception:
+                errors += 1
+    cards.sort(key=lambda c: (c["action"] == "WATCH", -(c["record"].get("net_r") or -9)))
+    out = {"built": str(pd.Timestamp.now(tz="UTC"))[:16], "cards": cards, "errors": errors, "book_built": b.get("built")}
+    if save:
+        SIGNALS.write_text(json.dumps(out, indent=1, default=str))
+    return out
+
+
+def cached_signals(max_age_s: int = 6 * 3600) -> dict:
+    """The saved signals (the nightly job writes them); refreshed here only for proven hourly strategies."""
+    out = json.loads(SIGNALS.read_text()) if SIGNALS.exists() else {"cards": [], "built": None}
+    out["stale"] = out.get("built") is None or (time.time() - pd.Timestamp(out["built"], tz="UTC").timestamp()) > 36 * 3600
+    return out
+
+
+def tag(card: dict) -> dict:
+    """Add card['strategy'] (number, name, historical win rate with trades and dates) to an engine Decision Card."""
+    try:
+        sid = card.get("setup_id")
+        card["strategy"] = engine_label(sid) if sid in ENGINE_IDS or str(sid).replace("_reentry", "") in ENGINE_IDS else None
+    except Exception:
+        card["strategy"] = None
+    return card

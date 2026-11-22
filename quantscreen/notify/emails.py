@@ -356,11 +356,20 @@ def measured(symbol: str, res: dict, study: dict | None = None) -> dict | None:
 
 def success_badge(c: dict) -> str:
     """The measured past success rate for this kind of setup (its rule set and market group), with sample size, or 'untested'."""
+    try:  # the strategy book's out-of-sample record comes first (user's request, 22 Nov 2026: name the strategy and its accuracy)
+        from ..book.live import email_label
+        lab = email_label(c["check"].get("rules", "v3"), c["symbol"])
+        if lab.get("trades"):
+            return (f"Strategy {lab['id']} {lab['name']}: won {lab['won_pct']:.0f}% of {lab['trades']} past out-of-sample trades "
+                    f"({lab['from']} to {lab['to']}, {lab['net_r']:+.2f}R a trade)")
+        prefix = f"Strategy {lab['id']} {lab['name']}. "
+    except Exception:
+        prefix = ""
     m = measured(c["symbol"], c["check"])
     st = (m or {}).get("stats") or {}
     if not st.get("n"):
-        return "Past success rate: untested"
-    return f"Past success rate: {st['won_pct']:.0f}% of {st['n']} trades (past data, in-sample)"
+        return prefix + "Past success rate: untested"
+    return prefix + f"Past success rate: {st['won_pct']:.0f}% of {st['n']} trades (past data, in-sample)"
 
 
 # Evidence only (user's call, 13 Nov 2026): a card is sent as a trade only if its rule set, on its market group, made money on average
@@ -1027,6 +1036,35 @@ def _names(rows: list, n: int = 8) -> str:
     return ", ".join(names[:n]) + (f" and {len(names) - n} more" if len(names) > n else "")
 
 
+def book_section(max_watch: int = 5) -> tuple:
+    """Strategy-book signals (backtests/book/signals.json, built nightly): proven strategies as trade cards, the rest as WATCH ONLY.
+    Every card names its strategy and its out-of-sample win rate with trades and dates. -> (html, proven cards)."""
+    try:
+        from ..book.live import cached_signals
+        d = cached_signals()
+    except Exception:
+        return "", []
+    cards = d.get("cards") or []
+    calls = [c for c in cards if c.get("action") in ("LONG", "SHORT")]
+    show = calls + [c for c in cards if c.get("action") == "WATCH"][:max_watch]
+    if not show:
+        return "", []
+    rows = []
+    for c in show:
+        r = c.get("record") or {}
+        acc = (f"won {r['won_pct']:.0f}% of {r['trades']} past out-of-sample trades ({r['from']} to {r['to']}), {r['net_r']:+.2f}R a trade"
+               if r.get("trades") else "historical accuracy untested")
+        ev = ", ".join((e.get("name") or e.get("kind") or "") for e in (c.get("event_risk") or [])[:3]) or "none listed"
+        rows.append(f"""<div style="border:1px solid #d1d5db;border-radius:8px;padding:10px;margin:8px 0">
+<b>{E(c['action'])}</b> {E(c['market'])} · <b>Strategy {E(c['setup_id'])} {E(c['strategy'])}</b> ({E(c['side'])}, {E(c['timeframe'])})<br>
+Entry about {c['entry']:.2f} ({E(c['entry_trigger'])}) · stop {c['stop']:.2f} · T1 {c['t1']:.2f} · T2 {c['t2']:.2f} · R:R after costs {c['rr_cost_adjusted']:.2f}<br>
+Strategy {E(c['setup_id'])}: {E(acc)}. Invalidated if {E(c['invalidation'])}. Event risk: {E(ev)}.<br><span style="color:#6b7280">{E(c['why'])}</span></div>""")
+    head = (f"<h3>Strategy book ({len(calls)} trade call{'s' if len(calls) != 1 else ''} from proven strategies"
+            f"{'' if calls else '; watch only'})</h3><p style='color:#6b7280'>Signals built {E(str(d.get('built')))} UTC"
+            f"{' (stale)' if d.get('stale') else ''}. A win rate is a past out-of-sample rate, not a promise.</p>")
+    return head + "".join(rows), calls
+
+
 def build_setups(cards: list, failed: list, session: str, fetch=None, live=None, now: float | None = None) -> dict:
     """fetch(card) -> 1H bars; run_setups passes fetch_1h. Without it (tests) each card's own series is used.
     live(card) -> (ok, why, plan): the price check just before sending (run_setups passes live_check)."""
@@ -1107,6 +1145,12 @@ def build_setups(cards: list, failed: list, session: str, fetch=None, live=None,
                                      f"no trade; closest to watch: {closest()}" if watch else "no trade, nothing passed v2 or v3")
     if not cards:
         subject, note = f"Edge {session}: no data, markets could not be checked", E(f"None of the {len(failed)} markets could be loaded, so nothing was checked. This is a data failure, not a no-trade result.")
+    book_html, book_calls = book_section()
+    if book_html:
+        parts.append(book_html)
+        if book_calls and not top:
+            c0 = book_calls[0]
+            subject = f"Edge {session}: {c0['market']} {c0['action']} [{c0['setup_id']} {c0['strategy']}]" + (f" + {len(book_calls) - 1} more" if len(book_calls) > 1 else "")
     sent = [c for c in picks if c["check"].get("plan")]
     return {"subject": subject, "html": _page(f"Trades that passed: {session}", note, "".join(parts), E(journal_record() + " " + track.record_line())),
             "images": images, "sent": [track.row(c, now) for c in sent]}
