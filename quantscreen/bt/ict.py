@@ -86,8 +86,8 @@ def _long_orders(o, h, l, c, v, rv, d, a, k, cfg, ema_f, ema_s) -> list:
         entry = None
         if zone == "fvg":
             for j in range(b, s + 1, -1):
-                if l[j] > h[j - 2]:
-                    entry = (l[j] + h[j - 2]) / 2
+                if l[j] > h[j - 2]:  # fvg_level (search round 8): how deep into the gap; 0.5 = its middle (default), 1 = its far edge
+                    entry = l[j] - e.get("fvg_level", 0.5) * (l[j] - h[j - 2])
                     break
         elif zone == "ifvg":
             for j in range(b - 1, max(s - 6, 2) - 1, -1):

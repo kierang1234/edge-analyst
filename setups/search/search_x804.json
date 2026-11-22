@@ -1,0 +1,47 @@
+{
+ "id": "search_x804",
+ "timeframe": "1h",
+ "hypothesis": "Deep OTE entry (79%) on 1h candles",
+ "direction": "both",
+ "entry": {
+  "rule": "ict",
+  "zone": "ote",
+  "swing_n": 2,
+  "bos_within": 8,
+  "valid_bars": 8,
+  "window": [
+   "09:30",
+   "15:00"
+  ],
+  "stop_atr_buffer": 0.1,
+  "levels": [
+   "swing",
+   "pdl"
+  ],
+  "ote_level": 0.79
+ },
+ "stop": {
+  "rule": "sweep_extreme",
+  "atr_buffer": 0.1
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (strategy search round 8: more trades from round 7's deep-entry finding, and a test of it on new markets; user's request to continue)"
+}

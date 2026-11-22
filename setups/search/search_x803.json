@@ -1,0 +1,43 @@
+{
+ "id": "search_x803",
+ "timeframe": "15m",
+ "hypothesis": "Deep FVG entry (79% into the gap)",
+ "direction": "both",
+ "entry": {
+  "rule": "ict",
+  "zone": "fvg",
+  "swing_n": 2,
+  "bos_within": 8,
+  "valid_bars": 8,
+  "window": [
+   "09:30",
+   "15:00"
+  ],
+  "stop_atr_buffer": 0.1,
+  "fvg_level": 0.79
+ },
+ "stop": {
+  "rule": "sweep_extreme",
+  "atr_buffer": 0.1
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-22, before any run (strategy search round 8: more trades from round 7's deep-entry finding, and a test of it on new markets; user's request to continue)"
+}

@@ -1,0 +1,42 @@
+{
+ "id": "X804",
+ "version": 1,
+ "name": "Deep OTE entry (79%) on 1h candles",
+ "written": "2026-11-22, before any run (strategy search round 8: more trades from round 7's deep-entry finding, and a test of it on new markets; user's request to continue)",
+ "round": 8,
+ "how_it_works": "Deep OTE entry (79%) on 1h candles: sweep of a swing low / previous day's low (or high), a break of structure, then a limit deep in the zone; stop beyond the sweep; half at 1R, half at 2R; out by the New York close.",
+ "base": {
+  "file": "setups/search/search_x804.json",
+  "config_hash": "ba755c39541e",
+  "timeframe": "1h",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "order_flow",
+    "htf_bias",
+    "killzone"
+   ]
+  }
+ },
+ "exits": {
+  "base": null
+ }
+}

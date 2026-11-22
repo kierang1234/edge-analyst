@@ -1,0 +1,45 @@
+{
+ "id": "X802",
+ "version": 1,
+ "name": "Deep OTE entry (79%) on 11 new markets (replication)",
+ "written": "2026-11-22, before any run (strategy search round 8: more trades from round 7's deep-entry finding, and a test of it on new markets; user's request to continue)",
+ "round": 8,
+ "how_it_works": "Deep OTE entry (79%) on 11 new markets (replication): sweep of a swing low / previous day's low (or high), a break of structure, then a limit deep in the zone; stop beyond the sweep; half at 1R, half at 2R; out by the New York close.",
+ "base": {
+  "file": "setups/search/search_x702.json",
+  "config_hash": "4a27f7e3cb04",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "cfd_new": {
+   "markets": [
+    "EWG",
+    "EWU",
+    "EWJ",
+    "BNO",
+    "CPER",
+    "PPLT",
+    "PALL",
+    "UGA",
+    "CORN",
+    "WEAT",
+    "SOYB"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "order_flow",
+    "htf_bias",
+    "killzone"
+   ],
+   "t212": "Germany 40, UK 100, Japan 225, Brent, copper, platinum, palladium, gasoline, corn, wheat, soybeans CFDs (ETF proxies; most commodity spreads estimated)"
+  }
+ },
+ "exits": {
+  "base": null
+ }
+}
