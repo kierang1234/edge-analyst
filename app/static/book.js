@@ -100,12 +100,23 @@ function forwardCard(f) {
     `<tr><td><b>${esc(c.strategy)}</b> <span class="muted small">${esc(c.group)}</span></td><td class="small">${esc(c.variant)}</td>
       <td class="mono">${c.trades} / ${c.trigger}</td><td class="small">${esc(c.estimated_judging_date || "–")}</td>
       <td class="small">${c.verdict ? (c.verdict.pass ? "<b>PASS</b>" : "<b>FAIL</b>") + ` (${c.verdict.trades} trades, ${rTxt(c.verdict.net_r, 2)} a trade)` : "in progress"}</td></tr>`).join("");
+  const logs = f.cells.filter((c) => c.paper && c.paper.trades).map((c) => {
+    const p = c.paper;
+    const lines = p.log.slice().reverse().map((x) => `<tr><td>${esc(x.day)}</td><td><b>${esc(x.market)}</b> ${esc(x.side)}</td><td class="mono">${num(x.entry, 2)}</td>
+      <td class="mono">${num(x.stop, 2)}</td><td class="small">${esc(x.exit_reason)}</td><td class="mono">${rTxt(x.net_r, 2)}</td><td class="small muted">${x.signals_that_day}</td></tr>`).join("");
+    return `<details class="small"><summary><b>${esc(c.strategy)}</b>: ${p.trades} paper trade${p.trades === 1 ? "" : "s"}, ${p.won} won, total ${rTxt(p.total_r, 2)}${p.trades < 30 ? " · too few to judge" : ""}</summary>
+      <div class="table-wrap"><table class="small"><thead><tr><th>Day</th><th>Trade</th><th>Entry</th><th>Stop</th><th>Exit</th><th>Result</th><th>Signals that day</th></tr></thead><tbody>${lines}</tbody></table></div></details>`;
+  }).join("");
   return `<div class="card" id="forwardCard"><div class="card-h"><h2>Forward test: the strategies with a positive record</h2>
       <span class="small muted">from ${esc(f.forward_start)} · updated ${esc(f.built || "–")} UTC</span></div>
     <p class="small">Each strategy is frozen as it is today (rule and settings) and scored on new bars only. It is judged once, at ${f.trigger} trades;
       until then this shows progress, not a win rate (too few trades mean nothing). Improvements are tested on old data first and join as new rows.</p>
     <div class="table-wrap"><table class="small"><thead><tr><th>Strategy</th><th>Frozen settings</th><th>Trades</th><th>Judged about</th><th>Result</th></tr></thead>
-    <tbody>${rows}</tbody></table></div></div>`;
+    <tbody>${rows}</tbody></table></div>
+    <h3 class="small">Daily paper trades</h3>
+    <p class="small muted">Each night, for each strategy that fired that day, its best setup (the most reward after costs) is taken as an imaginary
+      trade and settled on the bars that follow. No signal, no trade. Under 30 trades a total means little.</p>
+    ${logs || `<p class="small muted">No paper trades yet: the first ones come from signals on or after ${esc(f.forward_start)}.</p>`}</div>`;
 }
 
 async function loadForward(where) {

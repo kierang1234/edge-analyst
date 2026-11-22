@@ -171,3 +171,13 @@ def test_forward_book_cells_are_pinned_and_frozen():
         for spec, gid in sp:
             base_cfg(spec)  # the rule is unchanged since registration
             assert c["variant"] in [v["id"] for v in variants(spec["groups"][gid], spec["exits"])]
+
+
+def test_daily_picks_take_one_trade_per_day_with_the_lowest_cost():
+    from quantscreen.book.forward import daily_picks
+    t = pd.DataFrame({"signal_time": ["2026-11-23 15:00", "2026-11-23 16:00", "2026-11-24 15:00"], "symbol": ["QQQ", "SPY", "GLD"],
+                      "side": ["long", "short", "long"], "fill": [1.0, 2.0, 3.0], "stop": [0.9, 2.1, 2.9], "exit_time": ["a", "b", "c"],
+                      "exit_reason": ["tp2", "stop", "session_close"], "gross_r": [1.5, -1.0, 0.2], "net_r": [1.4, -1.2, 0.1]})
+    p = daily_picks(t)
+    assert [x["day"] for x in p] == ["2026-11-23", "2026-11-24"]
+    assert p[0]["market"] == "QQQ" and p[0]["signals_that_day"] == 2  # QQQ costs 0.1R, SPY 0.2R

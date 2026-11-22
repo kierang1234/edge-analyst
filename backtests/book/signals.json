@@ -1,5 +1,5 @@
 {
- "built": "2026-11-22 22:11",
+ "built": "2026-11-22 22:29",
  "cards": [
   {
    "setup_id": "S55",
@@ -5527,7 +5527,7 @@
  "forward": {
   "id": "forward_book_v1",
   "forward_start": "2026-11-23",
-  "built": "2026-11-22 22:11",
+  "built": "2026-11-22 22:29",
   "trigger": 100,
   "cells": [
    {
@@ -5537,7 +5537,14 @@
     "trades": 0,
     "trigger": 100,
     "last_signal": null,
-    "estimated_judging_date": "2031-08-06"
+    "estimated_judging_date": "2031-08-06",
+    "paper": {
+     "trades": 0,
+     "total_r": 0.0,
+     "won": 0,
+     "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
+     "log": []
+    }
    },
    {
     "strategy": "S25",
@@ -5546,7 +5553,14 @@
     "trades": 0,
     "trigger": 100,
     "last_signal": null,
-    "estimated_judging_date": "2042-04-22"
+    "estimated_judging_date": "2042-04-22",
+    "paper": {
+     "trades": 0,
+     "total_r": 0.0,
+     "won": 0,
+     "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
+     "log": []
+    }
    },
    {
     "strategy": "S26",
@@ -5555,7 +5569,14 @@
     "trades": 0,
     "trigger": 100,
     "last_signal": null,
-    "estimated_judging_date": "2034-07-12"
+    "estimated_judging_date": "2034-07-12",
+    "paper": {
+     "trades": 0,
+     "total_r": 0.0,
+     "won": 0,
+     "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
+     "log": []
+    }
    },
    {
     "strategy": "S4",
@@ -5564,7 +5585,14 @@
     "trades": 0,
     "trigger": 100,
     "last_signal": null,
-    "estimated_judging_date": "2027-09-18"
+    "estimated_judging_date": "2027-09-18",
+    "paper": {
+     "trades": 0,
+     "total_r": 0.0,
+     "won": 0,
+     "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
+     "log": []
+    }
    },
    {
     "strategy": "S2",
@@ -5573,7 +5601,14 @@
     "trades": 0,
     "trigger": 100,
     "last_signal": null,
-    "estimated_judging_date": "2030-04-27"
+    "estimated_judging_date": "2030-04-27",
+    "paper": {
+     "trades": 0,
+     "total_r": 0.0,
+     "won": 0,
+     "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
+     "log": []
+    }
    },
    {
     "strategy": "S3",
@@ -5582,7 +5617,14 @@
     "trades": 0,
     "trigger": 100,
     "last_signal": null,
-    "estimated_judging_date": "2028-06-03"
+    "estimated_judging_date": "2028-06-03",
+    "paper": {
+     "trades": 0,
+     "total_r": 0.0,
+     "won": 0,
+     "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
+     "log": []
+    }
    },
    {
     "strategy": "S1",
@@ -5591,7 +5633,14 @@
     "trades": 0,
     "trigger": 100,
     "last_signal": null,
-    "estimated_judging_date": "2026-11-28"
+    "estimated_judging_date": "2026-11-28",
+    "paper": {
+     "trades": 0,
+     "total_r": 0.0,
+     "won": 0,
+     "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
+     "log": []
+    }
    },
    {
     "strategy": "ETF-TREND",
@@ -5600,7 +5649,14 @@
     "trades": 0,
     "trigger": 100,
     "last_signal": null,
-    "estimated_judging_date": "2027-08-28"
+    "estimated_judging_date": "2027-08-28",
+    "paper": {
+     "trades": 0,
+     "total_r": 0.0,
+     "won": 0,
+     "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
+     "log": []
+    }
    },
    {
     "strategy": "X702",
@@ -5609,7 +5665,14 @@
     "trades": 0,
     "trigger": 100,
     "last_signal": null,
-    "estimated_judging_date": "2032-05-01"
+    "estimated_judging_date": "2032-05-01",
+    "paper": {
+     "trades": 0,
+     "total_r": 0.0,
+     "won": 0,
+     "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
+     "log": []
+    }
    }
   ]
  }

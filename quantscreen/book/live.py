@@ -247,15 +247,14 @@ def signals(save: bool = False, only_proven: bool = False, max_markets: int | No
 
 
 def _forward(store) -> dict | None:
-    """The forward test of the positive strategies (validation/forward_book.json): rebuilt once a week (Saturdays, or when the
-    saved one is 7+ days old), otherwise carried over from the saved signals file."""
+    """The forward test of the positive strategies (validation/forward_book.json) and its daily paper-trade log: rebuilt every night
+    by the signals job; the saved one is carried over only when there is no bar store."""
     try:
         old = json.loads(SIGNALS.read_text()).get("forward") if SIGNALS.exists() else None
     except Exception:
         old = None
     now = pd.Timestamp.now(tz="UTC")
-    fresh = old and not old.get("error") and (now - pd.Timestamp(old["built"], tz="UTC")).days < 7
-    if store is None or (fresh and now.dayofweek != 5):
+    if store is None:  # every night since 22 Nov 2026 (the user's daily paper-trade log); was weekly
         return old
     try:
         from .forward import run

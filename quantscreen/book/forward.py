@@ -53,6 +53,23 @@ def cell_trades(cell: dict, start: pd.Timestamp, now: pd.Timestamp, ex) -> pd.Da
     return t[(t["variant"] == cell["variant"]) & (st >= start) & (pd.to_datetime(t["exit_time"], utc=True) < now)].sort_values("signal_time")
 
 
+def daily_picks(t: pd.DataFrame, keep: int = 250) -> list:
+    """The paper-trade log (user's request, 22 Nov 2026): on each signal day, the one trade with the best reward after costs, i.e.
+    the smallest cost in R (cost / risk: the same targets, so the best cost-adjusted reward-to-risk). Days without a signal have no
+    trade. Every number is the simulator's, on bars that arrived after the start."""
+    if t.empty:
+        return []
+    ts = pd.to_datetime(t["signal_time"], utc=True)
+    daily_bar = (ts.dt.hour == 0) & (ts.dt.minute == 0)  # daily bars are stamped at UTC midnight: their own date, not New York's
+    t = t.assign(day=np.where(daily_bar, ts.dt.strftime("%Y-%m-%d"), ts.dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d")),
+                 cost_r=(t["gross_r"] - t["net_r"]).astype(float))
+    best = t.sort_values(["day", "cost_r"]).groupby("day", as_index=False).first()
+    out = [{"day": r.day, "market": r.symbol, "side": r.side, "entry": round(float(r.fill), 4), "stop": round(float(r.stop), 4),
+            "exit": str(r.exit_time)[:16], "exit_reason": str(r.exit_reason), "net_r": round(float(r.net_r), 3), "signals_that_day": int((t["day"] == r.day).sum())}
+           for r in best.itertuples()]
+    return out[-keep:]
+
+
 def judge(t: pd.DataFrame, per_month: float) -> dict:
     from ..edge.objective import drawdown_p95, load_objective
     from .proof import day_ci
@@ -83,6 +100,11 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print) -> dict:
             row = {"strategy": cell["strategy"], "group": cell["group"], "variant": cell["variant"], "trades": n, "trigger": TRIGGER,
                    "last_signal": str(t["signal_time"].max())[:10] if n else None,
                    "estimated_judging_date": str((start + pd.Timedelta(days=30.4 * TRIGGER / per_m)).date()) if per_m else None}
+            picks = daily_picks(t)
+            r = np.array([p["net_r"] for p in picks], float)
+            row["paper"] = {"trades": len(picks), "total_r": round(float(r.sum()), 2) if len(r) else 0.0,
+                            "won": int((r > 0).sum()), "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
+                            "log": picks[-60:]}
             if n >= TRIGGER:
                 row["verdict"] = judge(t, per_m)
             out["cells"].append(row)

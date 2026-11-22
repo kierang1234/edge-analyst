@@ -226,6 +226,8 @@ upcoming event risk.
   proxies via Yahoo 15m; S4, S2, S3, S1 on stocks; the ETF trend), each frozen at today's variant, from 2026-11-23, judged once at
   100 trades. `book/forward.py`, run weekly inside `book signals --save` (key `forward` in signals.json), `/api/book/forward`, card
   on the Strategies page. Progress only before the trigger. Refinements: strategy search on development data first, then a new cell.
+  Since 22 Nov 2026 it runs every night and keeps a daily paper-trade log per cell (`forward.daily_picks`: one trade per signal day,
+  the lowest cost in R; no signal, no trade), shown with totals marked "too few to judge" under 30 trades. X702 added (amendment 1).
 - Monthly ETF email (`notify/etf_monthly.py`, user's request): the hourly `notify due` job sends it once per new month-end (month-ends
   under 10 days old only; sent keys in table sent_monthly, else data/etf_email_state.json). Manual: `python -m quantscreen.notify
   etf-trend --preview FILE` or `--force`. Normally lands the first weekday morning after the month-end (signals are built 23:15 UTC).
