@@ -1,0 +1,31 @@
+{
+ "written": "2026-11-22, before this study was run on any of these markets or periods (user's request: test everything on historic data now, especially the indices)",
+ "purpose": "Every pre-registered setup, unchanged (pinned by hash), on historical data no pre-registered setup has been run on: index history from before QQQ existed, other US indices and index ETFs, and the non-Nasdaq stocks of the frozen large-US list. The Prompt 5 holdout windows are never read (daily bars from 2018-07-18, hourly from 2025-12-21).",
+ "setups": {
+  "daily": {"daily_pullback_uptrend": "b08d5bbdd470", "tight_base_breakout": "de42685ac948"},
+  "hourly": {"orb_1h": "609d7bf210d5", "failed_breakout_1h": "9fcdc35a511c", "stochrsi_vol_1h": "706a93994c58", "vwap_pullback_1h": "49b8374f327d"},
+  "events": {"insider_buy_follow": "c4b99a0146e3", "insider_sell_follow": "d1483ffee0ac", "congress_buy_follow": "fea99e2330ac",
+             "congress_sell_follow": "3174ff6b38d4", "gov_contract_follow": "69518cbfb882", "pelosi_follow": "be39e2cd1d96"}
+ },
+ "not_run": {"15m setups": "Yahoo keeps 60 days of 15m bars; the development part is a few weeks", "weekly_momentum_rotation": "a stock-portfolio rule, not an index rule",
+             "edge_breakout_score": "its own scoring runner, built on QQQ"},
+ "cells": [
+  {"id": "pre_qqq_indices", "kind": "daily", "markets": ["^GSPC", "^IXIC", "^NDX", "^RUT", "^DJI", "SPY", "DIA"],
+   "period": "from 1950-01-03 (first bar with volume) to 1999-03-09, the day before QQQ's first bar: older than any data a setup here was designed or tested on",
+   "note": "the strongest test here: unseen by date. The indices move together, so their trades are not independent: read the pooled number with that in mind."},
+  {"id": "same_years_indices", "kind": "daily", "markets": ["SPY", "DIA", "IWM", "^GSPC", "^DJI", "^RUT"],
+   "period": "1999-03-10 to 2018-07-17: the development years, on markets other than the Nasdaq-100",
+   "note": "the same years the rules were designed in, and these indices move with the Nasdaq: weak evidence, mostly a check that results don't depend on QQQ alone"},
+  {"id": "hourly_index_etfs", "kind": "hourly", "markets": ["SPY", "DIA", "IWM"], "period": "development part of the hourly history (to 2025-12-20), regular session",
+   "note": "about two years; same years as the QQQ hourly design data"},
+  {"id": "non_nasdaq_stocks", "kind": "daily+events", "markets": "the stocks of backtests/universe/us_large_frozen.csv that are not in backtests/universe/nasdaq100_current.csv",
+   "period": "development years (to 2018-07-17)", "note": "today's members only (survivorship bias flatters the result); same years as the design"}
+ ],
+ "metric": "net R a trade after the shares cost profile in data/costs.csv (estimates, confirmed=false; pre-decimal years carry the wider pre-2001 cost), day-blocked bootstrap 95% interval, and the percentile of the net mean against random entries (same markets, same number of trades, same holds).",
+ "reading": {
+  "supports": "100+ trades, the 95% interval's lower end above 0 and the net mean above the 90th percentile of random entries",
+  "against": "the net mean at or below 0",
+  "unclear": "anything else",
+  "rule": "This study is evidence only. It cannot approve a setup or switch on trade calls (engine/decision.proven and VALIDATION.md are unchanged); a setup it supports still needs its forward test. It is run once; the setups are not changed after seeing it."
+ }
+}
