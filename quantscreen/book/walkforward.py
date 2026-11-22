@@ -22,6 +22,7 @@ FIRST_YEAR = 2010
 MIN_TRAIN = 30
 from .filters import NAMES as FILTER_NAMES  # noqa: E402
 
+MIN_STOP_FROM = 24  # S24 on: wick / bar stops get a 0.25 ATR minimum distance (found after the first run: S31 had -307R trades)
 INSIDER_RULES = ("spring", "rsi2_snapback", "vwap_reclaim_filing", "gap_down_demand", "bull_trap_short")
 
 TARGETS = {"wide": [{"r": 2, "size": 0.5}, {"r": 4, "size": 0.5}], "close_only": []}
@@ -179,6 +180,8 @@ def simulate(job: tuple) -> list:
     a = atr(df)
     for od in orders:
         od["atr"] = float(a[od["i"]]) if not np.isnan(a[od["i"]]) else None
+        if MIN_STOP_FROM <= int(spec["id"][1:]) and od["atr"]:  # amendment (22 Nov 2026): stops at least 0.25 ATR from the entry
+            od["min_dist"] = 0.25 * od["atr"]
     orders = day_trade(spec, orders)
     idx = np.array([od["i"] for od in orders])
     std = [f for f in g["filters"] if f in FILTER_NAMES]

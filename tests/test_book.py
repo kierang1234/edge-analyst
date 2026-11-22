@@ -1,6 +1,7 @@
 """Strategy book: walk-forward picks use only earlier closed trades, filters read only data public before the signal, proof and
 demotion thresholds, and the registered files pin their base rules. No network."""
 import numpy as np
+import pytest
 import pandas as pd
 
 from quantscreen.book import filters as F
@@ -166,3 +167,13 @@ def test_trailing_stop_uses_earlier_bars_only():
     t = run_orders(df, [od], [], "X", "t", ("shares",))[0]
     # best high before bar 4 is 109 -> stop 106; bar 4's low 104 hits it, fill at min(106, open 107) = 106
     assert t["exit_time"] == idx[4] and abs(t["gross_r"] - (106 - 100) / 5) < 1e-9
+
+
+def test_min_stop_distance_keeps_r_meaningful():
+    from quantscreen.bt.engine import run_orders
+    idx = pd.bdate_range("2024-01-01", periods=4, tz="UTC")
+    df = pd.DataFrame({"Open": [100, 100.01, 100, 100.0], "High": [101, 101, 101, 101.0], "Low": [99, 98, 99, 99.0],
+                       "Close": [100, 100, 100, 100.0], "Volume": 1e6}, index=idx)
+    od = {"i": 0, "side": 1, "type": "market", "stop": 100.0, "valid_until": 1, "exit_by": None, "max_bars": 2, "min_dist": 0.5}
+    t = run_orders(df, [od], [], "X", "t", ("shares",))[0]
+    assert abs(t["risk"] - 0.5) < 1e-9 and t["stop"] == pytest.approx(99.51)

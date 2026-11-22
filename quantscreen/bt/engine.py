@@ -18,6 +18,13 @@ import pandas as pd
 from .costs import trade_cost
 
 
+def _min_stop(order, ref, sgn):
+    st = order["stop"]
+    if order.get("min_dist"):
+        st = min(st, ref - order["min_dist"]) if sgn > 0 else max(st, ref + order["min_dist"])
+    return st
+
+
 def _fill(order, o, h, l, n):
     """-> (fill bar, side, fill price, entry reference, stop) or None."""
     i, last = order["i"], min(order["valid_until"], n - 1)
@@ -31,15 +38,17 @@ def _fill(order, o, h, l, n):
                 stop = fill - sgn * order["stop_dist"]
             if order.get("max_dist"):
                 stop = max(stop, fill - order["max_dist"]) if sgn > 0 else min(stop, fill + order["max_dist"])
+            if order.get("min_dist"):  # S24-S39: a stop never closer than this to the fill (a stop a few cents away makes R meaningless)
+                stop = min(stop, fill - order["min_dist"]) if sgn > 0 else max(stop, fill + order["min_dist"])
             return (j, sgn, fill, fill, stop) if sgn * (fill - stop) > 0 else None
         if t == "stop":
             sgn, e = order["side"], order["entry"]
             if (h[j] >= e) if sgn > 0 else (l[j] <= e):
-                return j, sgn, (max(e, o[j]) if sgn > 0 else min(e, o[j])), e, order["stop"]
+                return j, sgn, (max(e, o[j]) if sgn > 0 else min(e, o[j])), e, _min_stop(order, e, sgn)
         if t == "limit":
             sgn, e = order["side"], order["entry"]
             if (l[j] <= e) if sgn > 0 else (h[j] >= e):
-                return j, sgn, (min(e, o[j]) if sgn > 0 else max(e, o[j])), e, order["stop"]
+                return j, sgn, (min(e, o[j]) if sgn > 0 else max(e, o[j])), e, _min_stop(order, e, sgn)
         if t == "oco":
             up, dn = h[j] >= order["entry_long"], l[j] <= order["entry_short"]
             if up and dn:  # both triggered in one bar: assume the worst (filled, then stopped on the other side)

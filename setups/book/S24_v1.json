@@ -52,5 +52,10 @@
   "base": null
  },
  "menu_rule": "every on/off combination of the group's filters (ICT: 5 confluences = 32 variants; others: 3 filters = 8), fixed before any run",
- "status": "registered"
+ "status": "registered",
+ "amendment_1": {
+  "at": "2026-11-22, after the first daily run",
+  "change": "every stop is at least 0.25 ATR (of the signal bar's timeframe) from the entry",
+  "why": "a wick or trigger-bar stop could sit a few cents from the fill: costs and gaps divided by that tiny risk gave trades of -300R (S31 on ETFs). No rule, filter or target changed."
+ }
 }
