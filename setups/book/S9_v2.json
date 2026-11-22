@@ -1,0 +1,107 @@
+{
+ "id": "S9",
+ "version": 2,
+ "name": "StochRSI + volume",
+ "written": "2026-11-22, before any run on these ETFs (user's request: test every ETF too); v1 groups unchanged",
+ "how_it_works": "Trades a Stochastic RSI turn from an extreme on above-normal volume (rules in the setup file), intraday only.",
+ "base": {
+  "file": "setups/stochrsi_vol_1h.json",
+  "config_hash": "706a93994c58",
+  "timeframe": "1h",
+  "direction": "both"
+ },
+ "groups": {
+  "indices_1h": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM"
+   ],
+   "cost": "us100_cfd_est",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US500, US100, US30, US2000 CFDs (ETF proxies, regular session)"
+  },
+  "commodities_1h": {
+   "markets": "commodities",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "commodity CFDs (Yahoo continuous futures, US equity session hours)"
+  },
+  "etfs_1h": {
+   "markets": [
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLI",
+    "XLY",
+    "XLP",
+    "XLU",
+    "XLB",
+    "XLRE",
+    "XLC",
+    "SMH",
+    "XBI",
+    "KRE",
+    "XHB",
+    "ITB",
+    "GDX",
+    "GDXJ",
+    "XOP",
+    "OIH",
+    "TAN",
+    "EFA",
+    "EEM",
+    "FXI",
+    "EWJ",
+    "EWZ",
+    "EWG",
+    "INDA",
+    "TLT",
+    "IEF",
+    "HYG",
+    "LQD",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG",
+    "DBA",
+    "ARKK",
+    "IBB",
+    "VNQ"
+   ],
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US-listed ETFs: sectors, international, bonds, gold, silver, oil, gas, agriculture (shares)"
+  }
+ },
+ "exits": {
+  "base": null,
+  "wide": [
+   {
+    "r": 2,
+    "size": 0.5
+   },
+   {
+    "r": 4,
+    "size": 0.5
+   }
+  ]
+ },
+ "menu_rule": "every on/off combination of the group's filters x the exits: at most 16 variants, fixed before any run",
+ "status": "registered",
+ "changes": "v2 adds the ETF group; every v1 group is unchanged"
+}

@@ -181,7 +181,7 @@ upcoming event risk.
   decision engine's 7 setups (`book.live.ENGINE_IDS`), judged by `config/edge.json`.
 - `python -m quantscreen.book run [--end] [--only S1]` (`book/walkforward.py`): simulate every variant, pick per fold (daily: years
   from 2010; hourly: quarters from 6 months in) from trades CLOSED before the fold, score the fold, stitch. `book/proof.py`: proven =
-  100+ record trades, day-blocked interval above 0 at Bonferroni for 19 cells, drawdown limit, >90th pct of random entries; demoted
+  100+ record trades, day-blocked interval above 0 at Bonferroni over every strategy x group cell (25 with v2), drawdown limit, >90th pct of random entries; demoted
   after 30 live results below 0. Writes `backtests/book/book.json`, `trades/`, `STRATEGIES.md`. `signals --save` writes
   `backtests/book/signals.json`; `refresh` updates the book markets' bars; `export S2` writes replay CSVs.
 - This replaces "forward trades only" for book strategies (`proof.RULE`); forward tests keep running. Filters use only data public

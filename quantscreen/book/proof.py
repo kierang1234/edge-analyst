@@ -8,8 +8,13 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-CELLS = 19  # strategy x market-group cells in the v1 book (S1/S2 x3, S3-S5 x1, S6-S9 x2, S10/S11 x1)
-CONF = 1 - 0.05 / CELLS
+def cells() -> int:
+    """Strategy x market-group cells in the current book: the Bonferroni count (19 in v1, 25 with the v2 ETF groups)."""
+    from .walkforward import load_book
+    return sum(len(s["groups"]) for s in load_book())
+
+
+CONF = 1 - 0.05 / cells()
 MIN_TRADES = 100
 MIN_LIVE = 30
 
