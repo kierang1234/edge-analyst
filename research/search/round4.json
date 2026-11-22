@@ -1,0 +1,85 @@
+{
+ "round": 4,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 30,
+ "strict_level": 0.99833,
+ "built": "2026-11-22 20:24",
+ "cells": [
+  {
+   "id": "X401",
+   "name": "Monthly trend on 140 more ETFs (Invest)",
+   "group": "etfs_wide",
+   "timeframe": "1d",
+   "record": {
+    "trades": 1396,
+    "from": "2010-01-29",
+    "to": "2023-11-30",
+    "net_r": 0.4778,
+    "gross_r": 0.5882,
+    "won_pct": 36.1,
+    "ci95": [
+     0.0982,
+     0.8918
+    ],
+    "ci_strict": [
+     -0.0951,
+     1.1819
+    ],
+    "trades_per_month": 8.4
+   },
+   "random_pctl": 100.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "base",
+    "train_lower_bound": 0.4689,
+    "trades": 0
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 2045,
+     "net_r": 0.814,
+     "gross_r": 0.9131
+    },
+    "market_trend": {
+     "trades": 1775,
+     "net_r": 0.7318,
+     "gross_r": 0.8287
+    },
+    "market_trend+rvol_1_5": {
+     "trades": 352,
+     "net_r": 0.5502,
+     "gross_r": 0.6267
+    },
+    "market_trend+vix_below_25": {
+     "trades": 1593,
+     "net_r": 0.7278,
+     "gross_r": 0.8283
+    },
+    "market_trend+vix_below_25+rvol_1_5": {
+     "trades": 300,
+     "net_r": 0.5756,
+     "gross_r": 0.6496
+    },
+    "rvol_1_5": {
+     "trades": 403,
+     "net_r": 0.6533,
+     "gross_r": 0.7457
+    },
+    "vix_below_25": {
+     "trades": 1737,
+     "net_r": 0.7031,
+     "gross_r": 0.8026
+    },
+    "vix_below_25+rvol_1_5": {
+     "trades": 326,
+     "net_r": 0.5687,
+     "gross_r": 0.6449
+    }
+   }
+  }
+ ]
+}
