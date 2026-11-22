@@ -101,6 +101,10 @@ def run_orders(df: pd.DataFrame, orders: list, targets: list, symbol: str = "", 
         if end < j:
             continue
         tps = [(ref + sgn * t["r"] * risk, t["size"], t["r"]) for t in targets]
+        if od.get("target_px") is not None:  # one price target set by the rule (e.g. a liquidity level); replaces the R targets
+            if sgn * (od["target_px"] - ref) <= 0:
+                continue
+            tps = [(float(od["target_px"]), 1.0, (od["target_px"] - ref) * sgn / risk)]
         hit = [False] * len(tps)
         remaining, gross, mfe, mae = 1.0, 0.0, 0.0, 0.0
         reason, exit_bar = None, end

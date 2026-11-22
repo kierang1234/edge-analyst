@@ -139,3 +139,21 @@ def test_etf_email_sends_once_per_fresh_month_end(tmp_path, monkeypatch):
     assert not M.maybe_send(log=lambda *_: None) and len(sent) == 1  # once per month-end
     et["month_end"] = (pd.Timestamp.now().normalize() - pd.Timedelta(days=25)).strftime("%Y-%m-%d")
     assert not M.maybe_send(log=lambda *_: None)  # a stale month-end is never mailed
+
+
+def test_bos_liquidity_uses_earlier_bars_and_targets_liquidity():
+    from quantscreen.bt.bos_liq import orders
+    from quantscreen.bt.engine import run_orders
+    df = _intraday(days=120, seed=5)
+    cfg = {"timeframe": "15m", "entry": {"rule": "bos_liquidity"}}
+    full = orders(df, cfg)
+    assert full
+    cut = max(full[len(full) // 2]["i"] + 1, 320)
+    part = orders(df.iloc[:cut + 1], cfg)
+    key = lambda x: (x["i"], x["side"], round(x["stop"], 9), round(x["target_px"], 9), tuple(sorted(x["flags"].items())))
+    assert [key(x) for x in full if x["i"] < cut] == [key(x) for x in part if x["i"] < cut]
+    c = df["Close"].to_numpy()
+    for od in full:  # target on the far side, at least 1R from the signal close; stop on the near side
+        assert od["side"] * (od["target_px"] - c[od["i"]]) >= od["side"] * (c[od["i"]] - od["stop"]) - 1e-9
+    for t in run_orders(df, full, [], "X", "t", ("shares",)):
+        assert t["exit_reason"] in ("stop", "tp1", "session_close")

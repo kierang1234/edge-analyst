@@ -1,0 +1,64 @@
+{
+ "id": "X502",
+ "version": 1,
+ "name": "Break of structure + volume to liquidity (5m)",
+ "written": "2026-11-22, before any run (strategy search round 5: the user's rule from their US100 chart: break of structure on volume, target the next liquidity)",
+ "round": 5,
+ "how_it_works": "Long (shorts are the mirror image: prices negated): 1. Structure: the last CONFIRMED swing high (a pivot with 2 lower highs each side, known only 2 bars after it). 2. Break of structure: a bar closes above it (the bar before closed at or below it), between 09:30 and 15:00 New York. 3. Volume: that bar closes up (close > open) on 1.5x or more the usual volume for that time of day (previous 20 sessions). 4. Target: the nearest liquidity above the break bar's close that is at least 1R away: the previous session's high, or a    confirmed swing high from the last 5 sessions. No such level: no trade. 5. Entry at the next bar's open; stop 0.1 ATR beyond the last confirmed swing low (at most 4 ATR away); whole position out at    the target, the stop, or the New York close. Menu flags: htf_bias (4H EMA 21 > EMA 50 in the trade's direction), killzone (the break by 11:00), strong_close (the break bar closes in the top quarter of its range).",
+ "base": {
+  "file": "setups/search/search_bos_liquidity_5m.json",
+  "config_hash": "dcfc92681a12",
+  "timeframe": "5m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "us100": {
+   "markets": [
+    "QQQ"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "htf_bias",
+    "killzone",
+    "strong_close"
+   ],
+   "t212": "US Tech 100 CFD (QQQ proxy): the user's market, its own group registered before the run"
+  },
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "htf_bias",
+    "killzone",
+    "strong_close"
+   ],
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, gas CFDs (ETF proxies)"
+  },
+  "nasdaq_stocks": {
+   "markets": "nasdaq100_current",
+   "provider": "alpaca",
+   "cost": "stock_cfd",
+   "filters": [
+    "htf_bias",
+    "killzone",
+    "strong_close"
+   ],
+   "t212": "Nasdaq-100 stock CFDs"
+  }
+ },
+ "exits": {
+  "base": null
+ }
+}

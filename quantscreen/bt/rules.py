@@ -211,6 +211,9 @@ RULES = {"orb": orb, "vwap_pullback": vwap_pullback, "failed_breakout": failed_b
 
 def orders_for(df: pd.DataFrame, cfg: dict) -> list:
     rule = cfg["entry"]["rule"]
+    if rule == "bos_liquidity":  # strategy search round 5: the user's break-of-structure + volume -> liquidity rule
+        from .bos_liq import orders
+        return orders(df, cfg)
     if rule == "ict":  # strategy book S24-S29 (quantscreen/bt/ict.py)
         from .ict import orders
         return orders(df, cfg)
