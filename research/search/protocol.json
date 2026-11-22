@@ -15,6 +15,7 @@
   "at": "2026-11-22, after round 1",
   "change": "for daily rules the random-entry baseline draws each random trade's time exit from the rule's own holding lengths (bars from signal to exit) instead of the config's maximum",
   "why": "round 1's Invest rules exit on their own signal (a close back below the 200-day average, or a trail) after weeks, but the random trades were held the full 252 / 126 days, so in rising markets they earned more just by being held longer: an unfair yardstick. No rule, market or cost changed.",
-  "survivorship": "the stocks group is today's index members: long-only rules on it are flattered. A stock-group finalist must also pass on point-in-time Nasdaq-100 members (bt/pit.py) before the locked years."
+  "survivorship": "the stocks group is today's index members: long-only rules on it are flattered. A stock-group finalist must also pass on point-in-time Nasdaq-100 members (bt/pit.py) before the locked years.",
+  "pit_pass": "written before the check: the finalist's current pick (fixed) on every stock that was a Nasdaq-100 member on its signal day (2010 to dev_end), Yahoo daily bars, shares cost: mean net R > 0 and the day-blocked 95% interval above 0. Members with no Yahoo history (delisted) are listed as missing; the check is still biased toward survivors by those."
  }
 }

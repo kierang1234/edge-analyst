@@ -4,7 +4,7 @@
  "dev_end": "2024-01-01",
  "cells_in_search": 19,
  "strict_level": 0.99737,
- "built": "2026-11-22 19:59",
+ "built": "2026-11-22 20:04",
  "cells": [
   {
    "id": "X101",
@@ -1667,7 +1667,7 @@
     ],
     "trades_per_month": 9.73
    },
-   "random_pctl": 0.0,
+   "random_pctl": 96.0,
    "finalist": false,
    "current_pick": {
     "from": "2024-01-01",
@@ -1742,8 +1742,8 @@
     ],
     "trades_per_month": 110.97
    },
-   "random_pctl": 0.0,
-   "finalist": false,
+   "random_pctl": 100.0,
+   "finalist": true,
    "current_pick": {
     "from": "2024-01-01",
     "to": "2024-01-02",
@@ -1945,5 +1945,9 @@
     }
    }
   }
+ ],
+ "rechecked": [
+  "X106",
+  "X107"
  ]
 }
