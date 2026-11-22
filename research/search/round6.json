@@ -1,0 +1,610 @@
+{
+ "round": 6,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 42,
+ "strict_level": 0.99881,
+ "built": "2026-11-22 21:27",
+ "cells": [
+  {
+   "id": "X601",
+   "name": "Break of structure + volume, break-and-retest entry, reachable liquidity (15m)",
+   "group": "us100",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 304,
+     "net_r": -0.1165,
+     "gross_r": -0.0813
+    },
+    "first_bos": {
+     "trades": 286,
+     "net_r": -0.1206,
+     "gross_r": -0.0858
+    },
+    "first_bos+smt": {
+     "trades": 81,
+     "net_r": -0.101,
+     "gross_r": -0.0632
+    },
+    "htf_bias": {
+     "trades": 131,
+     "net_r": -0.1039,
+     "gross_r": -0.0678
+    },
+    "htf_bias+first_bos": {
+     "trades": 124,
+     "net_r": -0.1203,
+     "gross_r": -0.0853
+    },
+    "htf_bias+first_bos+smt": {
+     "trades": 38,
+     "net_r": 0.0027,
+     "gross_r": 0.0409
+    },
+    "htf_bias+smt": {
+     "trades": 41,
+     "net_r": 0.0906,
+     "gross_r": 0.1274
+    },
+    "htf_bias+vwap_side": {
+     "trades": 122,
+     "net_r": -0.0936,
+     "gross_r": -0.0572
+    },
+    "htf_bias+vwap_side+first_bos": {
+     "trades": 115,
+     "net_r": -0.1083,
+     "gross_r": -0.073
+    },
+    "htf_bias+vwap_side+first_bos+smt": {
+     "trades": 34,
+     "net_r": 0.0149,
+     "gross_r": 0.0518
+    },
+    "htf_bias+vwap_side+smt": {
+     "trades": 37,
+     "net_r": 0.1113,
+     "gross_r": 0.1468
+    },
+    "smt": {
+     "trades": 88,
+     "net_r": -0.0572,
+     "gross_r": -0.0201
+    },
+    "vwap_side": {
+     "trades": 288,
+     "net_r": -0.0985,
+     "gross_r": -0.0634
+    },
+    "vwap_side+first_bos": {
+     "trades": 270,
+     "net_r": -0.1007,
+     "gross_r": -0.066
+    },
+    "vwap_side+first_bos+smt": {
+     "trades": 76,
+     "net_r": -0.079,
+     "gross_r": -0.0429
+    },
+    "vwap_side+smt": {
+     "trades": 82,
+     "net_r": -0.0416,
+     "gross_r": -0.0059
+    }
+   }
+  },
+  {
+   "id": "X601",
+   "name": "Break of structure + volume, break-and-retest entry, reachable liquidity (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 2368,
+     "net_r": -0.0477,
+     "gross_r": 0.0146
+    },
+    "first_bos": {
+     "trades": 2226,
+     "net_r": -0.0483,
+     "gross_r": 0.0144
+    },
+    "first_bos+smt": {
+     "trades": 734,
+     "net_r": 0.0009,
+     "gross_r": 0.0699
+    },
+    "htf_bias": {
+     "trades": 1024,
+     "net_r": -0.0351,
+     "gross_r": 0.0284
+    },
+    "htf_bias+first_bos": {
+     "trades": 964,
+     "net_r": -0.0354,
+     "gross_r": 0.0286
+    },
+    "htf_bias+first_bos+smt": {
+     "trades": 314,
+     "net_r": 0.0436,
+     "gross_r": 0.1145
+    },
+    "htf_bias+smt": {
+     "trades": 340,
+     "net_r": 0.0388,
+     "gross_r": 0.1089
+    },
+    "htf_bias+vwap_side": {
+     "trades": 956,
+     "net_r": -0.0177,
+     "gross_r": 0.0451
+    },
+    "htf_bias+vwap_side+first_bos": {
+     "trades": 897,
+     "net_r": -0.017,
+     "gross_r": 0.0465
+    },
+    "htf_bias+vwap_side+first_bos+smt": {
+     "trades": 291,
+     "net_r": 0.0728,
+     "gross_r": 0.1437
+    },
+    "htf_bias+vwap_side+smt": {
+     "trades": 315,
+     "net_r": 0.0732,
+     "gross_r": 0.1425
+    },
+    "smt": {
+     "trades": 798,
+     "net_r": 0.0,
+     "gross_r": 0.069
+    },
+    "vwap_side": {
+     "trades": 2232,
+     "net_r": -0.0418,
+     "gross_r": 0.0194
+    },
+    "vwap_side+first_bos": {
+     "trades": 2098,
+     "net_r": -0.0416,
+     "gross_r": 0.0201
+    },
+    "vwap_side+first_bos+smt": {
+     "trades": 691,
+     "net_r": 0.0102,
+     "gross_r": 0.0779
+    },
+    "vwap_side+smt": {
+     "trades": 747,
+     "net_r": 0.0147,
+     "gross_r": 0.0823
+    }
+   }
+  },
+  {
+   "id": "X601",
+   "name": "Break of structure + volume, break-and-retest entry, reachable liquidity (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 20234,
+     "net_r": -0.3821,
+     "gross_r": 0.0428
+    },
+    "first_bos": {
+     "trades": 18928,
+     "net_r": -0.383,
+     "gross_r": 0.043
+    },
+    "first_bos+smt": {
+     "trades": 7901,
+     "net_r": -0.395,
+     "gross_r": 0.0334
+    },
+    "htf_bias": {
+     "trades": 9564,
+     "net_r": -0.3981,
+     "gross_r": 0.0448
+    },
+    "htf_bias+first_bos": {
+     "trades": 8940,
+     "net_r": -0.3986,
+     "gross_r": 0.0449
+    },
+    "htf_bias+first_bos+smt": {
+     "trades": 3691,
+     "net_r": -0.3946,
+     "gross_r": 0.043
+    },
+    "htf_bias+smt": {
+     "trades": 4042,
+     "net_r": -0.3908,
+     "gross_r": 0.0427
+    },
+    "htf_bias+vwap_side": {
+     "trades": 8712,
+     "net_r": -0.3856,
+     "gross_r": 0.0518
+    },
+    "htf_bias+vwap_side+first_bos": {
+     "trades": 8142,
+     "net_r": -0.3846,
+     "gross_r": 0.0528
+    },
+    "htf_bias+vwap_side+first_bos+smt": {
+     "trades": 3366,
+     "net_r": -0.3776,
+     "gross_r": 0.0481
+    },
+    "htf_bias+vwap_side+smt": {
+     "trades": 3673,
+     "net_r": -0.3747,
+     "gross_r": 0.0484
+    },
+    "smt": {
+     "trades": 8674,
+     "net_r": -0.3906,
+     "gross_r": 0.0336
+    },
+    "vwap_side": {
+     "trades": 18666,
+     "net_r": -0.3708,
+     "gross_r": 0.0478
+    },
+    "vwap_side+first_bos": {
+     "trades": 17421,
+     "net_r": -0.3703,
+     "gross_r": 0.0491
+    },
+    "vwap_side+first_bos+smt": {
+     "trades": 7215,
+     "net_r": -0.3778,
+     "gross_r": 0.0405
+    },
+    "vwap_side+smt": {
+     "trades": 7923,
+     "net_r": -0.3742,
+     "gross_r": 0.0406
+    }
+   }
+  },
+  {
+   "id": "X602",
+   "name": "Break of structure + volume, half off at 1R, rest at reachable liquidity (15m)",
+   "group": "us100",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 356,
+     "net_r": -0.0467,
+     "gross_r": -0.0194
+    },
+    "first_bos": {
+     "trades": 337,
+     "net_r": -0.0496,
+     "gross_r": -0.0225
+    },
+    "first_bos+smt": {
+     "trades": 87,
+     "net_r": -0.0523,
+     "gross_r": -0.0225
+    },
+    "htf_bias": {
+     "trades": 150,
+     "net_r": -0.0585,
+     "gross_r": -0.0317
+    },
+    "htf_bias+first_bos": {
+     "trades": 147,
+     "net_r": -0.0654,
+     "gross_r": -0.0389
+    },
+    "htf_bias+first_bos+smt": {
+     "trades": 37,
+     "net_r": 0.0923,
+     "gross_r": 0.1204
+    },
+    "htf_bias+smt": {
+     "trades": 40,
+     "net_r": 0.102,
+     "gross_r": 0.1294
+    },
+    "htf_bias+vwap_side": {
+     "trades": 140,
+     "net_r": -0.0471,
+     "gross_r": -0.0203
+    },
+    "htf_bias+vwap_side+first_bos": {
+     "trades": 136,
+     "net_r": -0.0516,
+     "gross_r": -0.0251
+    },
+    "htf_bias+vwap_side+first_bos+smt": {
+     "trades": 33,
+     "net_r": 0.1322,
+     "gross_r": 0.1585
+    },
+    "htf_bias+vwap_side+smt": {
+     "trades": 37,
+     "net_r": 0.1305,
+     "gross_r": 0.157
+    },
+    "smt": {
+     "trades": 95,
+     "net_r": -0.0513,
+     "gross_r": -0.0218
+    },
+    "vwap_side": {
+     "trades": 339,
+     "net_r": -0.0356,
+     "gross_r": -0.0086
+    },
+    "vwap_side+first_bos": {
+     "trades": 320,
+     "net_r": -0.0398,
+     "gross_r": -0.013
+    },
+    "vwap_side+first_bos+smt": {
+     "trades": 82,
+     "net_r": -0.0258,
+     "gross_r": 0.0025
+    },
+    "vwap_side+smt": {
+     "trades": 90,
+     "net_r": -0.0347,
+     "gross_r": -0.0061
+    }
+   }
+  },
+  {
+   "id": "X602",
+   "name": "Break of structure + volume, half off at 1R, rest at reachable liquidity (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 2814,
+     "net_r": -0.0392,
+     "gross_r": 0.011
+    },
+    "first_bos": {
+     "trades": 2679,
+     "net_r": -0.0392,
+     "gross_r": 0.011
+    },
+    "first_bos+smt": {
+     "trades": 845,
+     "net_r": -0.0366,
+     "gross_r": 0.0182
+    },
+    "htf_bias": {
+     "trades": 1213,
+     "net_r": -0.0147,
+     "gross_r": 0.0361
+    },
+    "htf_bias+first_bos": {
+     "trades": 1165,
+     "net_r": -0.0164,
+     "gross_r": 0.034
+    },
+    "htf_bias+first_bos+smt": {
+     "trades": 359,
+     "net_r": 0.0084,
+     "gross_r": 0.0637
+    },
+    "htf_bias+smt": {
+     "trades": 391,
+     "net_r": 0.004,
+     "gross_r": 0.0593
+    },
+    "htf_bias+vwap_side": {
+     "trades": 1128,
+     "net_r": 0.004,
+     "gross_r": 0.0537
+    },
+    "htf_bias+vwap_side+first_bos": {
+     "trades": 1081,
+     "net_r": 0.002,
+     "gross_r": 0.0516
+    },
+    "htf_bias+vwap_side+first_bos+smt": {
+     "trades": 333,
+     "net_r": 0.0302,
+     "gross_r": 0.0849
+    },
+    "htf_bias+vwap_side+smt": {
+     "trades": 364,
+     "net_r": 0.0295,
+     "gross_r": 0.0837
+    },
+    "smt": {
+     "trades": 921,
+     "net_r": -0.0376,
+     "gross_r": 0.0178
+    },
+    "vwap_side": {
+     "trades": 2653,
+     "net_r": -0.0313,
+     "gross_r": 0.0178
+    },
+    "vwap_side+first_bos": {
+     "trades": 2523,
+     "net_r": -0.0333,
+     "gross_r": 0.016
+    },
+    "vwap_side+first_bos+smt": {
+     "trades": 795,
+     "net_r": -0.0252,
+     "gross_r": 0.0281
+    },
+    "vwap_side+smt": {
+     "trades": 864,
+     "net_r": -0.0221,
+     "gross_r": 0.0315
+    }
+   }
+  },
+  {
+   "id": "X602",
+   "name": "Break of structure + volume, half off at 1R, rest at reachable liquidity (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 23541,
+     "net_r": -0.3271,
+     "gross_r": 0.0219
+    },
+    "first_bos": {
+     "trades": 22268,
+     "net_r": -0.3262,
+     "gross_r": 0.0232
+    },
+    "first_bos+smt": {
+     "trades": 9212,
+     "net_r": -0.3399,
+     "gross_r": 0.0136
+    },
+    "htf_bias": {
+     "trades": 10810,
+     "net_r": -0.3375,
+     "gross_r": 0.0259
+    },
+    "htf_bias+first_bos": {
+     "trades": 10213,
+     "net_r": -0.3367,
+     "gross_r": 0.0268
+    },
+    "htf_bias+first_bos+smt": {
+     "trades": 4162,
+     "net_r": -0.334,
+     "gross_r": 0.0275
+    },
+    "htf_bias+smt": {
+     "trades": 4542,
+     "net_r": -0.337,
+     "gross_r": 0.0229
+    },
+    "htf_bias+vwap_side": {
+     "trades": 9741,
+     "net_r": -0.3248,
+     "gross_r": 0.0327
+    },
+    "htf_bias+vwap_side+first_bos": {
+     "trades": 9217,
+     "net_r": -0.3237,
+     "gross_r": 0.0337
+    },
+    "htf_bias+vwap_side+first_bos+smt": {
+     "trades": 3754,
+     "net_r": -0.3195,
+     "gross_r": 0.0322
+    },
+    "htf_bias+vwap_side+smt": {
+     "trades": 4077,
+     "net_r": -0.3233,
+     "gross_r": 0.0275
+    },
+    "smt": {
+     "trades": 10085,
+     "net_r": -0.339,
+     "gross_r": 0.0121
+    },
+    "vwap_side": {
+     "trades": 21523,
+     "net_r": -0.3159,
+     "gross_r": 0.0263
+    },
+    "vwap_side+first_bos": {
+     "trades": 20319,
+     "net_r": -0.3145,
+     "gross_r": 0.028
+    },
+    "vwap_side+first_bos+smt": {
+     "trades": 8314,
+     "net_r": -0.3255,
+     "gross_r": 0.0185
+    },
+    "vwap_side+smt": {
+     "trades": 9107,
+     "net_r": -0.325,
+     "gross_r": 0.0171
+    }
+   }
+  }
+ ]
+}

@@ -64,3 +64,14 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X502 | Break of structure + volume to liquidity (5m) | us100 | 0 | | | | | | | no |
 | X502 | Break of structure + volume to liquidity (5m) | cfd_proxies | 0 | | | | | | | no |
 | X502 | Break of structure + volume to liquidity (5m) | nasdaq_stocks | 0 | | | | | | | no |
+
+## Round 6 (42 cells in the search so far; strict level 0.99881)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X601 | Break of structure + volume, break-and-retest entry, reachable liquidity (15m) | us100 | 0 | | | | | | | no |
+| X601 | Break of structure + volume, break-and-retest entry, reachable liquidity (15m) | cfd_proxies | 0 | | | | | | | no |
+| X601 | Break of structure + volume, break-and-retest entry, reachable liquidity (15m) | nasdaq_stocks | 0 | | | | | | | no |
+| X602 | Break of structure + volume, half off at 1R, rest at reachable liquidity (15m) | us100 | 0 | | | | | | | no |
+| X602 | Break of structure + volume, half off at 1R, rest at reachable liquidity (15m) | cfd_proxies | 0 | | | | | | | no |
+| X602 | Break of structure + volume, half off at 1R, rest at reachable liquidity (15m) | nasdaq_stocks | 0 | | | | | | | no |
