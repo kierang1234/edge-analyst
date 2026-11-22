@@ -1,0 +1,67 @@
+{
+ "id": "S2",
+ "version": 1,
+ "name": "Tight-base breakout",
+ "written": "2026-11-22, before any walk-forward run (user's request: numbered strategies built from the system's own setups)",
+ "how_it_works": "Buys a close above a tight 15-day range (10% or less high to low) on 1.5x normal volume, above the 50-day average. Stop under the range (at most 2.5 ATR), half at 2R, half at 4R, out after 20 days.",
+ "base": {
+  "file": "setups/tight_base_breakout.json",
+  "config_hash": "de42685ac948",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "groups": {
+  "indices": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "^GDAXI",
+    "^FTSE"
+   ],
+   "cost": "us100_cfd_est",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "US500, US100, US30, US2000, Germany 40, UK 100 CFDs (ETF / cash-index proxies)"
+  },
+  "stocks": {
+   "markets": "us_broad",
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "rel_strength",
+    "insider_net_buy"
+   ],
+   "t212": "US stocks (today's S&P 500, MidCap 400, SmallCap 600 and Nasdaq-100 members; survivorship bias)"
+  },
+  "commodities": {
+   "markets": "commodities",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "market_trend",
+    "vix_below_25",
+    "rvol_1_5"
+   ],
+   "t212": "gold, silver, platinum, palladium, copper, oil, Brent, natural gas, gasoline, heating oil, corn, wheat, soybeans, coffee, sugar, cocoa, cotton, cattle CFDs (Yahoo continuous futures)"
+  }
+ },
+ "exits": {
+  "base": null,
+  "wide": [
+   {
+    "r": 2,
+    "size": 0.5
+   },
+   {
+    "r": 4,
+    "size": 0.5
+   }
+  ]
+ },
+ "menu_rule": "every on/off combination of the group's filters x the exits: at most 16 variants, fixed before any run",
+ "status": "registered"
+}

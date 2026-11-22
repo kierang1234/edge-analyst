@@ -1,0 +1,40 @@
+{
+ "id": "S5",
+ "version": 1,
+ "name": "Congress buy follow",
+ "written": "2026-11-22, before any walk-forward run (user's request: numbered strategies built from the system's own setups)",
+ "how_it_works": "Buys a stock the day after a House member's purchase is filed (periodic transaction report filing date; members can file 45 days late).",
+ "base": {
+  "file": "setups/events/congress_buy_follow.json",
+  "config_hash": "fea99e2330ac",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "groups": {
+  "stocks_filings": {
+   "markets": "us_filings",
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "rel_strength",
+    "vix_below_25"
+   ],
+   "t212": "US stocks with stored filings (346 large US stocks + Nasdaq-100)"
+  }
+ },
+ "exits": {
+  "base": null,
+  "wide": [
+   {
+    "r": 2,
+    "size": 0.5
+   },
+   {
+    "r": 4,
+    "size": 0.5
+   }
+  ]
+ },
+ "menu_rule": "every on/off combination of the group's filters x the exits: at most 16 variants, fixed before any run",
+ "status": "registered"
+}

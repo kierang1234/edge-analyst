@@ -1,0 +1,39 @@
+{
+ "id": "S11",
+ "version": 1,
+ "name": "Email check v3",
+ "written": "2026-11-22, before any walk-forward run (user's request: numbered strategies built from the system's own setups)",
+ "how_it_works": "The email's check v3: liquidity sweep, 4H bias against the sweep, 1H break of structure, IFVG / FVG / order block, target reachable before the 21:00 UK close-out. Full setups only.",
+ "base": {
+  "file": "quantscreen/notify/confluence_v3.py",
+  "timeframe": "1h",
+  "direction": "both",
+  "replay": "research/email_v2_study.py replay logic (forward_confluence.signals_at / settle_legs)"
+ },
+ "groups": {
+  "futures_1h": {
+   "markets": [
+    "NQ=F",
+    "ES=F",
+    "YM=F",
+    "RTY=F",
+    "GC=F",
+    "SI=F",
+    "CL=F",
+    "BZ=F",
+    "NG=F"
+   ],
+   "cost": "net_r",
+   "filters": [
+    "market_trend",
+    "vix_below_25"
+   ],
+   "t212": "US100, US500, US30, US2000, gold, silver, oil, Brent, natural gas CFDs (futures)"
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_rule": "every on/off combination of the group's filters x the exits: at most 16 variants, fixed before any run",
+ "status": "registered"
+}
