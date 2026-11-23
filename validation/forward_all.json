@@ -1,0 +1,1514 @@
+{
+ "id": "forward_all_v1",
+ "written": "2026-11-23 09:40 UTC, before any forward data (user's request: try every strategy, drop the bad ones, keep the best)",
+ "forward_start": "2026-11-24",
+ "counts": "closed trades whose signal bar opens on or after forward_start, simulated with the book's engine on Yahoo bars as they arrive (completed bars, next-bar fills, stop first, Trading 212 costs). Earlier bars are indicator warm-up only.",
+ "rules": {
+  "testing": "under 30 closed trades: too few to judge, keeps running",
+  "dropped": "checked after every closed trade from the 30th on: if the average net R of all its forward trades so far is below 0, it is dropped (and stays dropped)",
+  "still_in": "30 to 99 trades and never dropped",
+  "kept": "at 100 trades it is judged once (forward.judge: 95% day-blocked interval above 0, drawdown limit); pass = KEPT, fail = DROPPED",
+  "refine": "a refined version is a new hypothesis: built and tested on development data first (strategy search protocol), then added here as a new cell from its own start date. A cell is never edited."
+ },
+ "not_included": "the strategy-search rules (X*) other than X702 and the ETF trend (all failed in development; X702 and the ETF trend are in validation/forward_book.json and are scored with the same rules)",
+ "cells": [
+  {
+   "strategy": "S1",
+   "name": "Trend pullback",
+   "group": "commodities",
+   "timeframe": "1d",
+   "variant": "market_trend+rvol_1_5|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S1_v2.json",
+   "book_status": "against",
+   "development": {
+    "trades": 458,
+    "net_r": 0.018
+   }
+  },
+  {
+   "strategy": "S1",
+   "name": "Trend pullback",
+   "group": "etfs",
+   "timeframe": "1d",
+   "variant": "market_trend+rvol_1_5|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S1_v2.json",
+   "book_status": "against",
+   "development": {
+    "trades": 1054,
+    "net_r": 0.0195
+   }
+  },
+  {
+   "strategy": "S1",
+   "name": "Trend pullback",
+   "group": "indices",
+   "timeframe": "1d",
+   "variant": "market_trend+rvol_1_5|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S1_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 205,
+    "net_r": 0.0212
+   }
+  },
+  {
+   "strategy": "S1",
+   "name": "Trend pullback",
+   "group": "stocks",
+   "timeframe": "1d",
+   "variant": "base|wide",
+   "variant_chosen": "the walk-forward's current pick",
+   "spec_file": "setups/book/S1_v2.json",
+   "book_status": "watch",
+   "development": {
+    "trades": 230912,
+    "net_r": 0.0558
+   }
+  },
+  {
+   "strategy": "S2",
+   "name": "Tight-base breakout",
+   "group": "commodities",
+   "timeframe": "1d",
+   "variant": "market_trend",
+   "variant_chosen": "the walk-forward's current pick",
+   "spec_file": "setups/book/S2_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 567,
+    "net_r": 0.1141
+   }
+  },
+  {
+   "strategy": "S2",
+   "name": "Tight-base breakout",
+   "group": "etfs",
+   "timeframe": "1d",
+   "variant": "vix_below_25+rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S2_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1588,
+    "net_r": 0.0397
+   }
+  },
+  {
+   "strategy": "S2",
+   "name": "Tight-base breakout",
+   "group": "indices",
+   "timeframe": "1d",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S2_v2.json",
+   "book_status": "against",
+   "development": {
+    "trades": 359,
+    "net_r": 0.1265
+   }
+  },
+  {
+   "strategy": "S2",
+   "name": "Tight-base breakout",
+   "group": "stocks",
+   "timeframe": "1d",
+   "variant": "rel_strength+insider_net_buy",
+   "variant_chosen": "the walk-forward's current pick",
+   "spec_file": "setups/book/S2_v2.json",
+   "book_status": "watch",
+   "development": {
+    "trades": 1127,
+    "net_r": 0.1022
+   }
+  },
+  {
+   "strategy": "S3",
+   "name": "Insider buy follow",
+   "group": "stocks_filings",
+   "timeframe": "1d",
+   "variant": "market_trend|wide",
+   "variant_chosen": "the walk-forward's current pick",
+   "spec_file": "setups/book/S3_v1.json",
+   "book_status": "watch",
+   "development": {
+    "trades": 1894,
+    "net_r": 0.1093
+   }
+  },
+  {
+   "strategy": "S4",
+   "name": "Government contract follow",
+   "group": "stocks_filings",
+   "timeframe": "1d",
+   "variant": "base|wide",
+   "variant_chosen": "the walk-forward's current pick",
+   "spec_file": "setups/book/S4_v1.json",
+   "book_status": "watch",
+   "development": {
+    "trades": 3040,
+    "net_r": 0.0987
+   }
+  },
+  {
+   "strategy": "S5",
+   "name": "Congress buy follow",
+   "group": "stocks_filings",
+   "timeframe": "1d",
+   "variant": "base|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S5_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1466,
+    "net_r": 0.0705
+   }
+  },
+  {
+   "strategy": "S6",
+   "name": "Opening-range breakout",
+   "group": "commodities_1h",
+   "timeframe": "1h",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S6_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 96,
+    "net_r": -0.6796
+   }
+  },
+  {
+   "strategy": "S6",
+   "name": "Opening-range breakout",
+   "group": "etfs_1h",
+   "timeframe": "1h",
+   "variant": "rvol_1_5|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S6_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 2952,
+    "net_r": -0.3665
+   }
+  },
+  {
+   "strategy": "S6",
+   "name": "Opening-range breakout",
+   "group": "indices_1h",
+   "timeframe": "1h",
+   "variant": "market_trend|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S6_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 2302,
+    "net_r": 0.0035
+   }
+  },
+  {
+   "strategy": "S7",
+   "name": "VWAP pullback",
+   "group": "commodities_1h",
+   "timeframe": "1h",
+   "variant": "rvol_1_5|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S7_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 86,
+    "net_r": -0.2776
+   }
+  },
+  {
+   "strategy": "S7",
+   "name": "VWAP pullback",
+   "group": "etfs_1h",
+   "timeframe": "1h",
+   "variant": "rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S7_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 722,
+    "net_r": -0.838
+   }
+  },
+  {
+   "strategy": "S7",
+   "name": "VWAP pullback",
+   "group": "indices_1h",
+   "timeframe": "1h",
+   "variant": "market_trend+vix_below_25",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S7_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 352,
+    "net_r": -0.1209
+   }
+  },
+  {
+   "strategy": "S8",
+   "name": "Failed breakout",
+   "group": "commodities_1h",
+   "timeframe": "1h",
+   "variant": "rvol_1_5|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S8_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 740,
+    "net_r": -0.2311
+   }
+  },
+  {
+   "strategy": "S8",
+   "name": "Failed breakout",
+   "group": "etfs_1h",
+   "timeframe": "1h",
+   "variant": "rvol_1_5|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S8_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 2057,
+    "net_r": -0.5394
+   }
+  },
+  {
+   "strategy": "S8",
+   "name": "Failed breakout",
+   "group": "indices_1h",
+   "timeframe": "1h",
+   "variant": "market_trend+rvol_1_5|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S8_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 219,
+    "net_r": -0.0294
+   }
+  },
+  {
+   "strategy": "S9",
+   "name": "StochRSI + volume",
+   "group": "commodities_1h",
+   "timeframe": "1h",
+   "variant": "rvol_1_5|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S9_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 307,
+    "net_r": -0.1431
+   }
+  },
+  {
+   "strategy": "S9",
+   "name": "StochRSI + volume",
+   "group": "etfs_1h",
+   "timeframe": "1h",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S9_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1137,
+    "net_r": -0.415
+   }
+  },
+  {
+   "strategy": "S9",
+   "name": "StochRSI + volume",
+   "group": "indices_1h",
+   "timeframe": "1h",
+   "variant": "base|wide",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S9_v2.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 87,
+    "net_r": 0.046
+   }
+  },
+  {
+   "strategy": "S10",
+   "name": "Email check v2",
+   "group": "futures_1h",
+   "timeframe": "1h",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S10_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 420,
+    "net_r": -0.2905
+   }
+  },
+  {
+   "strategy": "S11",
+   "name": "Email check v3",
+   "group": "futures_1h",
+   "timeframe": "1h",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S11_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 215,
+    "net_r": -0.6771
+   }
+  },
+  {
+   "strategy": "S19",
+   "name": "Day-trade trend pullback",
+   "group": "etfs",
+   "timeframe": "1d",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S19_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 10019,
+    "net_r": -0.25
+   }
+  },
+  {
+   "strategy": "S19",
+   "name": "Day-trade trend pullback",
+   "group": "indices_us",
+   "timeframe": "1d",
+   "variant": "vix_below_25|close_only",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S19_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1504,
+    "net_r": -0.057
+   }
+  },
+  {
+   "strategy": "S19",
+   "name": "Day-trade trend pullback",
+   "group": "stocks",
+   "timeframe": "1d",
+   "variant": "rel_strength|close_only",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S19_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 371309,
+    "net_r": -0.1203
+   }
+  },
+  {
+   "strategy": "S20",
+   "name": "Day-trade tight-base breakout",
+   "group": "etfs",
+   "timeframe": "1d",
+   "variant": "vix_below_25+rvol_1_5|close_only",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S20_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 2141,
+    "net_r": -0.2561
+   }
+  },
+  {
+   "strategy": "S20",
+   "name": "Day-trade tight-base breakout",
+   "group": "indices_us",
+   "timeframe": "1d",
+   "variant": "market_trend",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S20_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 176,
+    "net_r": -0.0372
+   }
+  },
+  {
+   "strategy": "S20",
+   "name": "Day-trade tight-base breakout",
+   "group": "stocks",
+   "timeframe": "1d",
+   "variant": "base|close_only",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S20_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 92643,
+    "net_r": -0.107
+   }
+  },
+  {
+   "strategy": "S21",
+   "name": "Day-trade insider buy",
+   "group": "stocks_filings",
+   "timeframe": "1d",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S21_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 3127,
+    "net_r": -0.0523
+   }
+  },
+  {
+   "strategy": "S22",
+   "name": "Day-trade government contract",
+   "group": "stocks_filings",
+   "timeframe": "1d",
+   "variant": "base|close_only",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S22_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 7830,
+    "net_r": -0.1805
+   }
+  },
+  {
+   "strategy": "S23",
+   "name": "Day-trade congress buy",
+   "group": "stocks_filings",
+   "timeframe": "1d",
+   "variant": "vix_below_25|close_only",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S23_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1382,
+    "net_r": -0.1018
+   }
+  },
+  {
+   "strategy": "S24",
+   "name": "ICT sweep + BOS + FVG (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "variant": "volume+order_flow+discount+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S24_v1.json",
+   "book_status": "against",
+   "development": {
+    "trades": 92,
+    "net_r": 0.1011
+   }
+  },
+  {
+   "strategy": "S24",
+   "name": "ICT sweep + BOS + FVG (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "variant": "volume+order_flow",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S24_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 5099,
+    "net_r": -0.4242
+   }
+  },
+  {
+   "strategy": "S25",
+   "name": "ICT sweep + BOS + IFVG (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "variant": "stoch_rsi+volume+order_flow+discount+htf_bias",
+   "variant_chosen": "the walk-forward's current pick",
+   "spec_file": "setups/book/S25_v1.json",
+   "book_status": "watch",
+   "development": {
+    "trades": 45,
+    "net_r": 0.5037
+   }
+  },
+  {
+   "strategy": "S25",
+   "name": "ICT sweep + BOS + IFVG (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "variant": "volume+order_flow",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S25_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 6319,
+    "net_r": -0.4538
+   }
+  },
+  {
+   "strategy": "S26",
+   "name": "ICT sweep + BOS + order block (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "variant": "stoch_rsi+volume+order_flow+discount",
+   "variant_chosen": "the walk-forward's current pick",
+   "spec_file": "setups/book/S26_v1.json",
+   "book_status": "watch",
+   "development": {
+    "trades": 130,
+    "net_r": 0.2132
+   }
+  },
+  {
+   "strategy": "S26",
+   "name": "ICT sweep + BOS + order block (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "variant": "volume+order_flow",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S26_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 10139,
+    "net_r": -0.4103
+   }
+  },
+  {
+   "strategy": "S27",
+   "name": "ICT sweep + BOS + FVG (1h)",
+   "group": "cfd_proxies",
+   "timeframe": "1h",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S27_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 58,
+    "net_r": 0.0678
+   }
+  },
+  {
+   "strategy": "S27",
+   "name": "ICT sweep + BOS + FVG (1h)",
+   "group": "nasdaq_stocks",
+   "timeframe": "1h",
+   "variant": "volume+order_flow+discount",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S27_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 35,
+    "net_r": -0.0708
+   }
+  },
+  {
+   "strategy": "S28",
+   "name": "ICT sweep + BOS + IFVG (1h)",
+   "group": "cfd_proxies",
+   "timeframe": "1h",
+   "variant": "stoch_rsi+order_flow",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S28_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 35,
+    "net_r": 0.079
+   }
+  },
+  {
+   "strategy": "S28",
+   "name": "ICT sweep + BOS + IFVG (1h)",
+   "group": "nasdaq_stocks",
+   "timeframe": "1h",
+   "variant": "volume+discount+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S28_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 38,
+    "net_r": -0.004
+   }
+  },
+  {
+   "strategy": "S29",
+   "name": "ICT sweep + BOS + order block (1h)",
+   "group": "cfd_proxies",
+   "timeframe": "1h",
+   "variant": "volume+order_flow",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S29_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 32,
+    "net_r": 0.014
+   }
+  },
+  {
+   "strategy": "S29",
+   "name": "ICT sweep + BOS + order block (1h)",
+   "group": "nasdaq_stocks",
+   "timeframe": "1h",
+   "variant": "volume+order_flow+discount",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S29_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 42,
+    "net_r": -0.0908
+   }
+  },
+  {
+   "strategy": "S30",
+   "name": "Trend following, trailing stop",
+   "group": "commodities",
+   "timeframe": "1d",
+   "variant": "market_trend",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S30_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 2050,
+    "net_r": -0.0602
+   }
+  },
+  {
+   "strategy": "S30",
+   "name": "Trend following, trailing stop",
+   "group": "etfs",
+   "timeframe": "1d",
+   "variant": "market_trend+rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S30_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1076,
+    "net_r": -0.0271
+   }
+  },
+  {
+   "strategy": "S30",
+   "name": "Trend following, trailing stop",
+   "group": "indices",
+   "timeframe": "1d",
+   "variant": "rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S30_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 213,
+    "net_r": -0.0349
+   }
+  },
+  {
+   "strategy": "S30",
+   "name": "Trend following, trailing stop",
+   "group": "stocks",
+   "timeframe": "1d",
+   "variant": "rvol_1_5",
+   "variant_chosen": "the walk-forward's current pick",
+   "spec_file": "setups/book/S30_v1.json",
+   "book_status": "against",
+   "development": {
+    "trades": 83496,
+    "net_r": 0.0274
+   }
+  },
+  {
+   "strategy": "S31",
+   "name": "Squeeze breakout",
+   "group": "commodities",
+   "timeframe": "1d",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S31_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 546,
+    "net_r": -0.0673
+   }
+  },
+  {
+   "strategy": "S31",
+   "name": "Squeeze breakout",
+   "group": "etfs",
+   "timeframe": "1d",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S31_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1667,
+    "net_r": -0.2796
+   }
+  },
+  {
+   "strategy": "S31",
+   "name": "Squeeze breakout",
+   "group": "indices",
+   "timeframe": "1d",
+   "variant": "rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S31_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 206,
+    "net_r": -0.1429
+   }
+  },
+  {
+   "strategy": "S31",
+   "name": "Squeeze breakout",
+   "group": "stocks",
+   "timeframe": "1d",
+   "variant": "rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S31_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 63970,
+    "net_r": -0.1057
+   }
+  },
+  {
+   "strategy": "S32",
+   "name": "Opening-drive momentum pullback (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "variant": "rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S32_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 219,
+    "net_r": -0.0398
+   }
+  },
+  {
+   "strategy": "S32",
+   "name": "Opening-drive momentum pullback (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "variant": "rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S32_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 4616,
+    "net_r": -0.6354
+   }
+  },
+  {
+   "strategy": "S33",
+   "name": "Range mean reversion (daily)",
+   "group": "commodities",
+   "timeframe": "1d",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S33_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 2077,
+    "net_r": -0.1724
+   }
+  },
+  {
+   "strategy": "S33",
+   "name": "Range mean reversion (daily)",
+   "group": "etfs",
+   "timeframe": "1d",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S33_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 5135,
+    "net_r": -0.1824
+   }
+  },
+  {
+   "strategy": "S33",
+   "name": "Range mean reversion (daily)",
+   "group": "indices",
+   "timeframe": "1d",
+   "variant": "market_trend+rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S33_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 197,
+    "net_r": -0.1325
+   }
+  },
+  {
+   "strategy": "S33",
+   "name": "Range mean reversion (daily)",
+   "group": "stocks",
+   "timeframe": "1d",
+   "variant": "market_trend+rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S33_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 59628,
+    "net_r": -0.0776
+   }
+  },
+  {
+   "strategy": "S34",
+   "name": "Range mean reversion (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S34_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 4495,
+    "net_r": -0.1849
+   }
+  },
+  {
+   "strategy": "S34",
+   "name": "Range mean reversion (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "variant": "rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S34_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 13225,
+    "net_r": -0.8177
+   }
+  },
+  {
+   "strategy": "S35",
+   "name": "Spring + insider buying",
+   "group": "stocks_filings",
+   "timeframe": "1d",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S35_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1212,
+    "net_r": -0.2631
+   }
+  },
+  {
+   "strategy": "S36",
+   "name": "RSI-2 snapback + insider buying",
+   "group": "stocks_filings",
+   "timeframe": "1d",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S36_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 4027,
+    "net_r": -0.0889
+   }
+  },
+  {
+   "strategy": "S37",
+   "name": "CEO/CFO buy, VWAP reclaim",
+   "group": "nasdaq_filings_15m",
+   "timeframe": "15m",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S37_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 30,
+    "net_r": -0.2451
+   }
+  },
+  {
+   "strategy": "S38",
+   "name": "Gap-down into demand + cluster buy",
+   "group": "stocks_filings",
+   "timeframe": "1d",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S38_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 39,
+    "net_r": -0.5187
+   }
+  },
+  {
+   "strategy": "S39",
+   "name": "Bull-trap short + cluster selling",
+   "group": "stocks_filings",
+   "timeframe": "1d",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S39_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 293,
+    "net_r": -0.1454
+   }
+  },
+  {
+   "strategy": "S40",
+   "name": "ICT Silver Bullet (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "variant": "stoch_rsi+order_flow+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S40_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 34,
+    "net_r": 0.0472
+   }
+  },
+  {
+   "strategy": "S40",
+   "name": "ICT Silver Bullet (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "variant": "volume+draw_2r",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S40_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 54,
+    "net_r": -0.1945
+   }
+  },
+  {
+   "strategy": "S41",
+   "name": "ICT Judas swing, previous day's low/high (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "variant": "order_flow+discount",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S41_v1.json",
+   "book_status": "against",
+   "development": {
+    "trades": 36,
+    "net_r": 0.174
+   }
+  },
+  {
+   "strategy": "S41",
+   "name": "ICT Judas swing, previous day's low/high (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "variant": "volume+order_flow+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S41_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 185,
+    "net_r": -0.1583
+   }
+  },
+  {
+   "strategy": "S42",
+   "name": "ICT opening-range sweep (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "variant": "discount+draw_2r",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S42_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 30,
+    "net_r": 0.1575
+   }
+  },
+  {
+   "strategy": "S42",
+   "name": "ICT opening-range sweep (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "variant": "volume+order_flow+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S42_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 241,
+    "net_r": -0.2586
+   }
+  },
+  {
+   "strategy": "S43",
+   "name": "ICT optimal trade entry (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "variant": "stoch_rsi+volume+order_flow+htf_bias",
+   "variant_chosen": "the walk-forward's current pick",
+   "spec_file": "setups/book/S43_v1.json",
+   "book_status": "watch",
+   "development": {
+    "trades": 117,
+    "net_r": 0.3072
+   }
+  },
+  {
+   "strategy": "S43",
+   "name": "ICT optimal trade entry (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "variant": "stoch_rsi+volume+htf_bias+killzone",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S43_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 189,
+    "net_r": -0.3892
+   }
+  },
+  {
+   "strategy": "S44",
+   "name": "ICT order block, New York killzone (15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "variant": "discount+draw_2r",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S44_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 30,
+    "net_r": 0.2378
+   }
+  },
+  {
+   "strategy": "S44",
+   "name": "ICT order block, New York killzone (15m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "15m",
+   "variant": "stoch_rsi+volume+draw_2r",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S44_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 33,
+    "net_r": -0.2222
+   }
+  },
+  {
+   "strategy": "S45",
+   "name": "ICT sweep + BOS + FVG (5m)",
+   "group": "cfd_proxies",
+   "timeframe": "5m",
+   "variant": "stoch_rsi+volume+discount+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S45_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 250,
+    "net_r": 0.0029
+   }
+  },
+  {
+   "strategy": "S45",
+   "name": "ICT sweep + BOS + FVG (5m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "5m",
+   "variant": "stoch_rsi+volume+order_flow+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S45_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 8446,
+    "net_r": -0.6148
+   }
+  },
+  {
+   "strategy": "S46",
+   "name": "ICT sweep + BOS + IFVG (5m)",
+   "group": "cfd_proxies",
+   "timeframe": "5m",
+   "variant": "stoch_rsi+volume+order_flow+discount+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S46_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 381,
+    "net_r": 0.0387
+   }
+  },
+  {
+   "strategy": "S46",
+   "name": "ICT sweep + BOS + IFVG (5m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "5m",
+   "variant": "stoch_rsi+volume+order_flow+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S46_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 7352,
+    "net_r": -0.7146
+   }
+  },
+  {
+   "strategy": "S47",
+   "name": "ICT sweep + BOS + order block (5m)",
+   "group": "cfd_proxies",
+   "timeframe": "5m",
+   "variant": "volume+order_flow+discount+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S47_v1.json",
+   "book_status": "against",
+   "development": {
+    "trades": 467,
+    "net_r": 0.0764
+   }
+  },
+  {
+   "strategy": "S47",
+   "name": "ICT sweep + BOS + order block (5m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "5m",
+   "variant": "stoch_rsi+volume+order_flow+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S47_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 9884,
+    "net_r": -0.6018
+   }
+  },
+  {
+   "strategy": "S48",
+   "name": "ICT optimal trade entry (5m)",
+   "group": "cfd_proxies",
+   "timeframe": "5m",
+   "variant": "stoch_rsi+volume+order_flow+killzone",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S48_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 177,
+    "net_r": 0.1283
+   }
+  },
+  {
+   "strategy": "S48",
+   "name": "ICT optimal trade entry (5m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "5m",
+   "variant": "stoch_rsi+volume+order_flow+htf_bias+killzone",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S48_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 685,
+    "net_r": -0.7136
+   }
+  },
+  {
+   "strategy": "S49",
+   "name": "ICT Silver Bullet (5m)",
+   "group": "cfd_proxies",
+   "timeframe": "5m",
+   "variant": "stoch_rsi+volume+draw_2r",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S49_v1.json",
+   "book_status": "against",
+   "development": {
+    "trades": 48,
+    "net_r": 0.0801
+   }
+  },
+  {
+   "strategy": "S49",
+   "name": "ICT Silver Bullet (5m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "5m",
+   "variant": "stoch_rsi+volume",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S49_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1225,
+    "net_r": -0.3351
+   }
+  },
+  {
+   "strategy": "S50",
+   "name": "ICT Judas swing (5m)",
+   "group": "cfd_proxies",
+   "timeframe": "5m",
+   "variant": "order_flow+discount+htf_bias+draw_2r",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S50_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 56,
+    "net_r": 0.2093
+   }
+  },
+  {
+   "strategy": "S50",
+   "name": "ICT Judas swing (5m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "5m",
+   "variant": "volume+order_flow",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S50_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 2254,
+    "net_r": -0.3453
+   }
+  },
+  {
+   "strategy": "S51",
+   "name": "ICT opening-range sweep (5m)",
+   "group": "cfd_proxies",
+   "timeframe": "5m",
+   "variant": "volume+order_flow+discount+htf_bias+draw_2r",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S51_v1.json",
+   "book_status": "against",
+   "development": {
+    "trades": 36,
+    "net_r": 0.2123
+   }
+  },
+  {
+   "strategy": "S51",
+   "name": "ICT opening-range sweep (5m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "5m",
+   "variant": "volume+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S51_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1823,
+    "net_r": -0.4685
+   }
+  },
+  {
+   "strategy": "S52",
+   "name": "ICT order block, New York killzone (5m)",
+   "group": "cfd_proxies",
+   "timeframe": "5m",
+   "variant": "stoch_rsi+volume+order_flow+discount",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S52_v1.json",
+   "book_status": "against",
+   "development": {
+    "trades": 34,
+    "net_r": 0.3042
+   }
+  },
+  {
+   "strategy": "S52",
+   "name": "ICT order block, New York killzone (5m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "5m",
+   "variant": "stoch_rsi+volume",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S52_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1682,
+    "net_r": -0.3377
+   }
+  },
+  {
+   "strategy": "S53",
+   "name": "Range mean reversion (5m)",
+   "group": "cfd_proxies",
+   "timeframe": "5m",
+   "variant": "market_trend+vix_below_25+rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S53_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 2769,
+    "net_r": -0.2508
+   }
+  },
+  {
+   "strategy": "S53",
+   "name": "Range mean reversion (5m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "5m",
+   "variant": "rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S53_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 40472,
+    "net_r": -1.5472
+   }
+  },
+  {
+   "strategy": "S54",
+   "name": "Opening-drive momentum pullback (5m)",
+   "group": "cfd_proxies",
+   "timeframe": "5m",
+   "variant": "rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S54_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 409,
+    "net_r": -0.1246
+   }
+  },
+  {
+   "strategy": "S54",
+   "name": "Opening-drive momentum pullback (5m)",
+   "group": "nasdaq_stocks",
+   "timeframe": "5m",
+   "variant": "rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S54_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 6191,
+    "net_r": -0.831
+   }
+  },
+  {
+   "strategy": "S55",
+   "name": "ICT optimal trade entry (1h)",
+   "group": "cfd_proxies",
+   "timeframe": "1h",
+   "variant": "base",
+   "variant_chosen": "the walk-forward's current pick",
+   "spec_file": "setups/book/S55_v1.json",
+   "book_status": "watch",
+   "development": {
+    "trades": 73,
+    "net_r": 0.2167
+   }
+  },
+  {
+   "strategy": "S55",
+   "name": "ICT optimal trade entry (1h)",
+   "group": "nasdaq_stocks",
+   "timeframe": "1h",
+   "variant": "volume+order_flow+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S55_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 94,
+    "net_r": -0.0579
+   }
+  },
+  {
+   "strategy": "S56",
+   "name": "Range mean reversion (1h)",
+   "group": "cfd_proxies",
+   "timeframe": "1h",
+   "variant": "market_trend",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S56_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1693,
+    "net_r": -0.0874
+   }
+  },
+  {
+   "strategy": "S56",
+   "name": "Range mean reversion (1h)",
+   "group": "nasdaq_stocks",
+   "timeframe": "1h",
+   "variant": "rvol_1_5",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S56_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 5755,
+    "net_r": -0.4323
+   }
+  },
+  {
+   "strategy": "S58",
+   "name": "ICT sweep + BOS + IFVG (4h)",
+   "group": "cfd_proxies",
+   "timeframe": "4h",
+   "variant": "volume+discount",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S58_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1,
+    "net_r": 0.7919
+   }
+  },
+  {
+   "strategy": "S58",
+   "name": "ICT sweep + BOS + IFVG (4h)",
+   "group": "nasdaq_stocks",
+   "timeframe": "4h",
+   "variant": "base",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S58_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 38,
+    "net_r": 0.0527
+   }
+  },
+  {
+   "strategy": "S59",
+   "name": "ICT sweep + BOS + order block (4h)",
+   "group": "cfd_proxies",
+   "timeframe": "4h",
+   "variant": "discount",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S59_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 1,
+    "net_r": 0.5943
+   }
+  },
+  {
+   "strategy": "S59",
+   "name": "ICT sweep + BOS + order block (4h)",
+   "group": "nasdaq_stocks",
+   "timeframe": "4h",
+   "variant": "volume+discount",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S59_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 2,
+    "net_r": 0.3088
+   }
+  },
+  {
+   "strategy": "S60",
+   "name": "ICT optimal trade entry (4h)",
+   "group": "cfd_proxies",
+   "timeframe": "4h",
+   "variant": "htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S60_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 7,
+    "net_r": 0.5011
+   }
+  },
+  {
+   "strategy": "S60",
+   "name": "ICT optimal trade entry (4h)",
+   "group": "nasdaq_stocks",
+   "timeframe": "4h",
+   "variant": "order_flow+htf_bias",
+   "variant_chosen": "sits out in the walk-forward: the variant with the best development net R (30+ trades), fixed now",
+   "spec_file": "setups/book/S60_v1.json",
+   "book_status": "sits out",
+   "development": {
+    "trades": 8,
+    "net_r": 0.1827
+   }
+  }
+ ]
+}
