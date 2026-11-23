@@ -241,6 +241,7 @@ def signals(save: bool = False, only_proven: bool = False, max_markets: int | No
     except Exception as e:
         out["etf_trend"] = {"error": f"{type(e).__name__}: {str(e)[:80]}"}
     out["forward"] = _forward(store)
+    out["scoreboard"] = _scoreboard(store, out["forward"])
     if save:
         SIGNALS.write_text(json.dumps(out, indent=1, default=str))
     return out
@@ -259,6 +260,23 @@ def _forward(store) -> dict | None:
     try:
         from .forward import run
         return run(now=now)
+    except Exception as e:
+        return {"error": f"{type(e).__name__}: {str(e)[:80]}", "built": str(now)[:16]}
+
+
+def _scoreboard(store, fwd_book: dict | None) -> dict | None:
+    """Every book strategy virtually traded from 24 Nov 2026 (validation/forward_all.json) and kept or dropped by its fixed rules."""
+    try:
+        old = json.loads(SIGNALS.read_text()).get("scoreboard") if SIGNALS.exists() else None
+    except Exception:
+        old = None
+    if store is None:
+        return old
+    now = pd.Timestamp.now(tz="UTC")
+    try:
+        from .forward import ALL, run
+        from .scoreboard import build
+        return build(run(now=now, prereg=ALL, paper_log=False), fwd_book)
     except Exception as e:
         return {"error": f"{type(e).__name__}: {str(e)[:80]}", "built": str(now)[:16]}
 

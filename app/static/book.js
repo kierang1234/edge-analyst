@@ -119,6 +119,34 @@ function forwardCard(f) {
     ${logs || `<p class="small muted">No paper trades yet: the first ones come from signals on or after ${esc(f.forward_start)}.</p>`}</div>`;
 }
 
+function scoreboardCard(d) {
+  if (!d || !d.rows) return "";
+  const cls = { KEPT: "up", "STILL IN": "neutral", TESTING: "neutral", DROPPED: "down", ERROR: "down" };
+  const row = (r) => `<tr><td><span class="dc-action ${cls[r.status] || "neutral"}" style="font-size:11px;padding:1px 6px">${esc(r.status)}</span></td>
+    <td><b>${esc(r.strategy)}</b> ${esc(r.name || "")}</td><td class="small">${esc(r.group)}${r.timeframe ? ` · ${esc(r.timeframe)}` : ""}</td>
+    <td class="mono">${r.trades || 0} / 100</td>
+    <td class="mono">${r.trades ? rTxt(r.total_r, 2) : "–"}${r.trades && r.trades < 30 ? ' <span class="muted">(too few)</span>' : ""}</td>
+    <td class="small">${r.dropped_at ? `trade ${r.dropped_at.trade}, ${esc(r.dropped_at.date)}: ${esc(r.dropped_at.why)}` : r.error ? esc(r.error) : ""}</td></tr>`;
+  const live = d.rows.filter((r) => r.status !== "DROPPED"), gone = d.rows.filter((r) => r.status === "DROPPED");
+  const c = d.counts || {};
+  return `<div class="card" id="scoreboardCard"><div class="card-h"><h2>Scoreboard: every strategy, virtually traded</h2>
+      <span class="small muted">from ${esc((d.start || {}).forward_all || "")} · updated ${esc(d.built || "–")} UTC</span></div>
+    <p class="small"><b>${c.KEPT || 0} kept · ${c["STILL IN"] || 0} still in · ${c.TESTING || 0} testing · ${c.DROPPED || 0} dropped.</b> ${esc(d.rules)}</p>
+    <p class="small muted">${esc(d.note)} The live scanner stops showing a strategy once it is dropped.</p>
+    <div class="table-wrap"><table class="small"><thead><tr><th>Status</th><th>Strategy</th><th>Markets</th><th>Trades</th><th>Total R so far</th><th></th></tr></thead>
+    <tbody>${live.map(row).join("")}</tbody></table></div>
+    ${gone.length ? `<details class="small"><summary>Dropped (${gone.length})</summary><div class="table-wrap"><table class="small"><tbody>${gone.map(row).join("")}</tbody></table></div></details>` : ""}</div>`;
+}
+
+async function loadScoreboard(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/book/scoreboard");
+    el.innerHTML = r.ok ? scoreboardCard(await r.json()) : "";
+  } catch (e) { el.innerHTML = ""; }
+}
+
 async function loadForward(where) {
   const el = $(where);
   if (!el) return;
@@ -147,7 +175,8 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="scoreboardBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    loadScoreboard("#scoreboardBook");
     loadEtfTrend("#etfTrendBook", false);
     loadForward("#forwardBook");
   } catch (e) { $("#bookBody").innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }

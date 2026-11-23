@@ -1,0 +1,54 @@
+"""Scoreboard rules (validation/forward_all.json, fixed 23 Nov 2026 before any forward data)."""
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from quantscreen.book.scoreboard import build, dropped_ids, score
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def trades(rs):
+    return pd.DataFrame({"net_r": rs, "exit_time": pd.date_range("2026-11-24 15:00", periods=len(rs), freq="D", tz="UTC")})
+
+
+def test_testing_under_30_whatever_the_result():
+    assert score(trades([-1.0] * 29))["status"] == "TESTING"
+    assert score(None)["status"] == "TESTING"
+
+
+def test_dropped_at_the_first_check_below_zero_and_stays_dropped():
+    s = score(trades([-1.0] * 30 + [5.0] * 20))  # the late winners don't bring it back
+    assert s["status"] == "DROPPED" and s["dropped_at"]["trade"] == 30
+
+
+def test_still_in_when_never_below_zero_from_30_on():
+    assert score(trades([1.0, -0.5] * 20))["status"] == "STILL IN"
+
+
+def test_judged_once_at_100():
+    t = trades([1.0, -0.5] * 50)
+    assert score(t, {"pass": True})["status"] == "KEPT"
+    assert score(t, {"pass": False, "net_r": 0.25})["status"] == "DROPPED"
+
+
+def test_order_is_by_exit_time_not_input_order():
+    t = trades([-1.0] * 30 + [2.0] * 30)
+    t["exit_time"] = t["exit_time"].iloc[::-1].to_numpy()  # the winners closed first
+    assert score(t)["status"] == "STILL IN"
+
+
+def test_build_and_dropped_ids():
+    fa = {"built": "x", "forward_start": "2026-11-24", "cells": [{"strategy": "S43", "group": "cfd_proxies", "score": score(trades([-1.0] * 30))},
+                                                             {"strategy": "S1", "group": "stocks", "score": score(trades([1.0] * 5))}]}
+    fb = {"forward_start": "2026-11-23", "cells": [{"strategy": "S43", "group": "cfd_proxies"}, {"strategy": "X702", "group": "cfd_proxies"}]}
+    sb = build(fa, fb)
+    assert [r["strategy"] for r in sb["rows"]] == ["S1", "X702", "S43"]  # testing first, dropped last; S43 not twice
+    assert dropped_ids(sb, "cfd_proxies") == {"S43"} and dropped_ids(sb, "stocks") == set()
+
+
+def test_preregistration_covers_the_book_and_is_frozen():
+    pre = json.loads((ROOT / "validation" / "forward_all.json").read_text())
+    assert pre["forward_start"] == "2026-11-24" and len(pre["cells"]) >= 100
+    assert all(c["variant"] and (ROOT / c["spec_file"]).exists() for c in pre["cells"])

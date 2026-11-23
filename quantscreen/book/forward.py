@@ -15,6 +15,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 PREREG = ROOT / "validation" / "forward_book.json"
+ALL = ROOT / "validation" / "forward_all.json"  # every book strategy (user's request, 23 Nov 2026), scored by scoreboard.py
 TRIGGER = 100
 WARM = {"1d": 500, "15m": 60, "1h": 120, "5m": 30, "4h": 120}  # calendar days of bars before the start, for indicators
 
@@ -82,9 +83,10 @@ def judge(t: pd.DataFrame, per_month: float) -> dict:
             "drawdown_12m_p95_r": dd, "pass": bool(ok)}
 
 
-def run(now: pd.Timestamp | None = None, workers: int = 2, log=print) -> dict:
+def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Path = PREREG, paper_log: bool = True) -> dict:
     from . import walkforward as W
-    pre = json.loads(PREREG.read_text())
+    from .scoreboard import score
+    pre = json.loads(Path(prereg).read_text())
     start = pd.Timestamp(pre["forward_start"], tz="UTC")
     now = now or pd.Timestamp.now(tz="UTC")
     out = {"id": pre["id"], "forward_start": pre["forward_start"], "built": str(now)[:16], "trigger": TRIGGER, "cells": []}
@@ -95,7 +97,7 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print) -> dict:
             except Exception as e:
                 out["cells"].append({"strategy": cell["strategy"], "group": cell["group"], "error": f"{type(e).__name__}: {str(e)[:80]}"})
                 continue
-            per_m = cell["record_before"].get("trades_per_month") or 0
+            per_m = (cell.get("record_before") or {}).get("trades_per_month") or 0
             n = int(len(t))
             row = {"strategy": cell["strategy"], "group": cell["group"], "variant": cell["variant"], "trades": n, "trigger": TRIGGER,
                    "last_signal": str(t["signal_time"].max())[:10] if n else None,
@@ -104,7 +106,11 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print) -> dict:
             r = np.array([p["net_r"] for p in picks], float)
             row["paper"] = {"trades": len(picks), "total_r": round(float(r.sum()), 2) if len(r) else 0.0,
                             "won": int((r > 0).sum()), "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
-                            "log": picks[-60:]}
+                            "log": picks[-60:] if paper_log else []}
+            row["score"] = score(t, judge(t, per_m) if n >= TRIGGER else None)
+            for k in ("name", "timeframe", "book_status"):
+                if k in cell:
+                    row[k] = cell[k]
             if n >= TRIGGER:
                 row["verdict"] = judge(t, per_m)
             out["cells"].append(row)

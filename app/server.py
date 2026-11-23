@@ -834,6 +834,16 @@ def strategy_book_etf_trend():
     return jsonable({**et, "built": d.get("built"), "stale": d.get("stale")})
 
 
+@app.get("/api/book/scoreboard")
+def strategy_book_scoreboard():
+    """Every strategy virtually traded from 24 Nov 2026 and kept or dropped by fixed rules (validation/forward_all.json)."""
+    from quantscreen.book.live import cached_signals
+    f = cached_signals().get("scoreboard")
+    if not f or f.get("error"):
+        raise HTTPException(404, (f or {}).get("error") or "No scoreboard yet: the nightly job builds it.")
+    return jsonable(f)
+
+
 @app.get("/api/book/forward")
 def strategy_book_forward():
     """Forward test of the strategies with a positive record (validation/forward_book.json): progress, judged once at 100 trades."""

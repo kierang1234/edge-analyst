@@ -22,10 +22,17 @@ _CACHE: dict = {}
 
 
 def strategies() -> list:
+    """The scanner's strategies, minus any the scoreboard has DROPPED on these markets (its fixed rules: 23 Nov 2026)."""
     pre = json.loads((ROOT / "validation" / "forward_book.json").read_text())
+    try:
+        from .live import cached_signals
+        from .scoreboard import dropped_ids
+        gone = dropped_ids(cached_signals().get("scoreboard"), "cfd_proxies")
+    except Exception:
+        gone = set()
     out = []
     for c in pre["cells"]:
-        if c["strategy"] in IDS:
+        if c["strategy"] in IDS and c["strategy"] not in gone:
             spec = json.loads((ROOT / c["spec_file"]).read_text())
             out.append({"id": c["strategy"], "name": spec["name"], "variant": c["variant"], "spec": spec,
                         "record": c["record_before"]})

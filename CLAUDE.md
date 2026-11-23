@@ -237,6 +237,12 @@ upcoming event risk.
   is picked for winning), then settles open `paper` plans: limit fill within the fill window, half off at T1 (1R) and the rest at T2 (2R)
   or the stop (stop first), flat by 16:00 New York (`exit_by_utc`, `scale_half`; other plans settle unchanged), cost from the strategy's
   cost profile. Under 30 per strategy is too few to judge; they're progress, not the forward test's verdict.
+- Scoreboard (23 Nov 2026, user's request: try every strategy, drop the bad, keep the best): `validation/forward_all.json` (107 book
+  cells, variants frozen before any forward data: the current pick, else the best development variant; from 2026-11-24) run nightly by
+  `book signals --save` (`forward.run(prereg=ALL)`), scored by `book/scoreboard.py` with fixed rules: under 30 trades TESTING; from the
+  30th on, average below 0R = DROPPED (sticky); at 100 judged once (KEPT / DROPPED). `signals.json` key `scoreboard`,
+  `/api/book/scoreboard`, card on the Strategies page; the live scanner skips strategies DROPPED on cfd_proxies. Never edit a cell or
+  its rules: a refined strategy goes through the search protocol, then joins as a new cell with its own start.
 - Monthly ETF email (`notify/etf_monthly.py`, user's request): the hourly `notify due` job sends it once per new month-end (month-ends
   under 10 days old only; sent keys in table sent_monthly, else data/etf_email_state.json). Manual: `python -m quantscreen.notify
   etf-trend --preview FILE` or `--force`. Normally lands the first weekday morning after the month-end (signals are built 23:15 UTC).
