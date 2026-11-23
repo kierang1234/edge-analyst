@@ -834,6 +834,19 @@ def strategy_book_etf_trend():
     return jsonable({**et, "built": d.get("built"), "stale": d.get("stale")})
 
 
+@app.get("/api/book/paper")
+def strategy_paper_trades():
+    """The live scanner's virtual trades from the online journal (system plans only; the user's own trades are never included)."""
+    from quantscreen import journal as J
+    from quantscreen.book.live_scan import paper_summary
+    if not J.enabled():
+        raise HTTPException(404, "The journal is off on this server.")
+    try:
+        return jsonable(paper_summary(J.Journal()))
+    except Exception as e:
+        raise HTTPException(503, f"Journal unavailable: {type(e).__name__}")
+
+
 @app.get("/api/book/lab")
 def strategy_lab():
     """The strategy lab's notes (docs/STRATEGY_LAB.md, written nightly by the Mac's lab job): the newest entries first."""

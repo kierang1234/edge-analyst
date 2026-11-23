@@ -14,15 +14,17 @@ EVERY RUN (the daily update):
      DROPPED per strategy, trades so far. Note its "built" time; if it is older than 30 hours, say the nightly job hasn't updated it.
    - Forward test + daily paper log: signals.json key "forward".
    - Virtual trades: journal plans with source 'paper' (`from quantscreen.journal import Journal; Journal().plans("source='paper'")`).
-     Before reading, settle them: `.venv/bin/python -c "from quantscreen.book.live_scan import paper; paper()"`.
-     Figures via quantscreen.journal.stats.report; under 30 trades write "too few to judge".
+     GitHub Actions settles them every hour. This Mac's network may block the database (port 5432): then read the same summary from
+     the website instead: `curl -s -m 120 https://edge-analyst.onrender.com/api/book/paper` (retry once after a minute if the site is
+     waking up). Under 30 trades write "too few to judge".
 2. Append a dated entry to docs/STRATEGY_LAB.md (create it with a one-paragraph header if missing): the day's virtual trades
    (market, strategy, side, result in R), scoreboard counts, any strategy that changed status today (e.g. DROPPED, with its trade
    count), what the lab is working on, and any data problem. Keep it short and plain. Forward numbers under 100 trades are progress,
    not evidence: label them so.
 
 REFINEMENT ROUND (only on the run after Friday's close, i.e. when today is Saturday, or if docs/STRATEGY_LAB.md shows no round in the
-last 7 days):
+last 7 days). It uses development data only, so a missing journal or virtual-trade summary never blocks it; only stale or missing
+bar data does:
 3. Pick at most 3 ideas. Base them on development data and mechanisms (the strongest not-dropped strategies on the user's markets:
    US100, US500, gold, oil, Germany 40 and the other CFD proxies; same-day trades preferred), never on which forward trades won.
    Forward results under 100 trades must not be used to pick or tune anything.

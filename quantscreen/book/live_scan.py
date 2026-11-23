@@ -231,3 +231,23 @@ def paper(now: pd.Timestamp | None = None, journal=None, log=print) -> dict:
     r = settle_open(journal, source=SOURCE)
     log(f"paper trades: {logged} logged, {r['settled']} settled, {r['still_open']} open")
     return {"logged": logged, **r}
+
+
+def paper_summary(journal) -> dict:
+    """The scanner's virtual trades (journal source 'paper': system plans only, never the user's own trades), per strategy and overall,
+    for the website and the Mac's strategy lab (whose network may block the database). Under 30 trades: too few to judge."""
+    from ..journal.stats import summarise
+    plans = journal.plans("source=?", (SOURCE,), limit=5000)
+    keep = ("created_utc", "setup_id", "market", "direction", "entry", "stop", "tp1", "tp2", "status", "triggered", "exit_reason",
+            "exit_utc", "realised_r", "gross_r")
+    rows = [{k: p.get(k) for k in keep} for p in plans]
+    done = sorted([p for p in plans if p.get("status") == "settled" and p.get("triggered") == 1 and p.get("realised_r") is not None],
+                  key=lambda p: p.get("exit_utc") or 0)
+    by = {}
+    for p in done:
+        by.setdefault(p["setup_id"], []).append(p["realised_r"])
+    return {"logged": len(plans), "open": sum(p.get("status") == "open" for p in plans),
+            "not_filled": sum(p.get("exit_reason") == "not_triggered" for p in plans),
+            "overall": summarise([p["realised_r"] for p in done]), "by_strategy": {k: summarise(v) for k, v in by.items()},
+            "trades": rows[:200], "note": "Virtual trades from the live scanner, settled from later Yahoo bars with Trading 212 cost estimates. "
+                                         "Under 30 trades a figure is too few to judge; under 100 it is progress, not evidence."}

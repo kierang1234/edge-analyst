@@ -74,3 +74,14 @@ def test_paper_logs_nothing_at_the_weekend(tmp_path, monkeypatch):
     j = Journal(tmp_path / "j.db")
     monkeypatch.setattr(live_scan, "scan", lambda now=None, ttl=0: {"setups": [dict(SETUP)]})
     assert live_scan.paper(pd.Timestamp("2026-11-22 16:05", tz="UTC"), journal=j, log=lambda *_: None)["logged"] == 0
+
+
+def test_paper_summary_counts_only_paper_plans(tmp_path):
+    j = Journal(tmp_path / "j.db")
+    f = live_scan.plan_fields(dict(SETUP))
+    pid = j.insert_plan(**f)
+    j.update_plan(pid, status="settled", triggered=1, realised_r=1.4, gross_r=1.5, exit_reason="tp2", exit_utc=1)
+    j.insert_plan(**dict(f, card_id="live:other", status="settled", triggered=0, exit_reason="not_triggered"))
+    j.insert_plan(**dict(f, source="manual", card_id=None))  # the user's own trade: never in the summary
+    s = live_scan.paper_summary(j)
+    assert s["logged"] == 2 and s["not_filled"] == 1 and s["overall"]["n"] == 1 and s["by_strategy"]["live.S43"]["total_r"] == 1.4

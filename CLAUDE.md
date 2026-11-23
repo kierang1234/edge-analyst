@@ -248,7 +248,8 @@ upcoming event risk.
   `scripts/strategy_lab_prompt.md`. Daily: settle virtual trades, append to docs/STRATEGY_LAB.md. Refinement round (max 3 ideas, search
   protocol) on Saturday's run or if none in 7 days. Needs the Mac on and the `claude` CLI logged in, not the app. Log
   data/strategy_lab.log; once a day (data/strategy_lab.last); `--force` / `--dry-run`. The app task edge-strategy-lab is paused. Each run
-  redeploys the site so the Strategies page card "Strategy lab: nightly notes" (`/api/book/lab`) shows the notes.
+  redeploys the site so the Strategies page card "Strategy lab: nightly notes" (`/api/book/lab`) shows the notes. The Mac's network
+  blocks the Neon journal (port 5432), so the lab reads virtual trades from `/api/book/paper` (`live_scan.paper_summary`, source paper only).
 - Monthly ETF email (`notify/etf_monthly.py`, user's request): the hourly `notify due` job sends it once per new month-end (month-ends
   under 10 days old only; sent keys in table sent_monthly, else data/etf_email_state.json). Manual: `python -m quantscreen.notify
   etf-trend --preview FILE` or `--force`. Normally lands the first weekday morning after the month-end (signals are built 23:15 UTC).
