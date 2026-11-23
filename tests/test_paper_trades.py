@@ -1,0 +1,76 @@
+"""Automatic virtual trades from the live scanner (23 Nov 2026): half off at T1, the rest at T2 or the stop, flat by the close."""
+import pandas as pd
+import pytest
+
+from quantscreen.book import live_scan
+from quantscreen.journal.db import Journal
+from quantscreen.journal.settle import settle_plan
+from tests.test_journal import T0, bars, plan, with_hist
+
+CLOSE = int((T0 + pd.Timedelta(minutes=60)).timestamp())  # flat by: only the first 4 bars after the plan count
+
+
+def limit_plan(**kw):  # long limit at 100, stop 98, T1 102 (1R), T2 104 (2R), cost 0.2 points = 0.1R
+    return plan(entry_type="limit", entry=100.0, stop=98.0, tp1=102.0, tp2=104.0, scale_half=1, max_hold_bars=40, **kw)
+
+
+def test_half_at_t1_then_t2():
+    b = with_hist([[100.5, 100.6, 99.9, 100.2], [100.2, 102.3, 100.1, 102.0], [102.0, 104.2, 101.5, 104.0]])
+    r = settle_plan(limit_plan(), b)
+    assert r["exit_reason"] == "tp2" and r["fill_price"] == 100
+    assert r["gross_r"] == pytest.approx(1.5) and r["realised_r"] == pytest.approx(1.4)
+
+
+def test_half_at_t1_then_stop_on_the_rest():
+    b = with_hist([[100.5, 100.6, 99.9, 100.2], [100.2, 102.3, 100.1, 102.0], [101.0, 101.2, 97.5, 98.0]])
+    r = settle_plan(limit_plan(), b)
+    assert r["exit_reason"] == "tp1+stop" and r["gross_r"] == pytest.approx(0.0)
+
+
+def test_stop_first_on_a_bar_touching_both():
+    b = with_hist([[100.5, 100.6, 99.9, 100.2], [100.0, 102.5, 97.9, 101.0]])
+    assert settle_plan(limit_plan(), b)["exit_reason"] == "stop"
+
+
+def test_flat_by_the_close_and_running_before_it():
+    rows = [[100.5, 100.6, 99.9, 100.2], [100.2, 101.0, 99.5, 100.8], [100.8, 101.2, 100.0, 101.0], [101.0, 101.5, 100.5, 101.0]]
+    early = pd.Timestamp(CLOSE - 600, unit="s", tz="UTC")
+    assert settle_plan(limit_plan(exit_by_utc=CLOSE), with_hist(rows), now=early) is None  # bars stop before the close: still running
+    later = with_hist(rows + [[101.0, 103.0, 100.9, 102.9]])  # a bar after the close exists but doesn't count
+    r = settle_plan(limit_plan(exit_by_utc=CLOSE), later)
+    assert r["exit_reason"] == "time" and r["exit_price"] == 101.0 and r["gross_r"] == pytest.approx(0.5)
+
+
+def test_no_fill_before_the_close_is_not_triggered():
+    rows = [[101.0, 101.5, 100.5, 101.0]] * 4 + [[99.0, 99.5, 98.5, 99.0]]  # the touch comes after the close
+    r = settle_plan(limit_plan(exit_by_utc=CLOSE, trigger_window_bars=10), with_hist(rows))
+    assert r["exit_reason"] == "not_triggered"
+
+
+def test_old_plans_settle_as_before():
+    b = with_hist([[99.5, 99.9, 99.1, 99.6], [99.7, 101.0, 99.6, 100.8], [100.9, 104.5, 100.5, 104.2]])
+    assert settle_plan(plan(), b)["gross_r"] == 2.0  # no scale_half / exit_by_utc: one target, unchanged
+
+
+SETUP = {"strategy": "S43", "name": "OTE", "market": "QQQ", "cfd": "US100", "side": "SHORT", "signal_bar": "2026-11-23 15:00",
+         "entry": 500.0, "stop": 502.0, "t1": 498.0, "t2": 496.0, "valid_until": "x", "status": "waiting for the limit",
+         "variant": "v", "record": {}, "key": "S43:QQQ:2026-11-23T15:00:00+00:00:-1", "signal_utc": int(T0.timestamp()),
+         "fill_window_bars": 6, "exit_by_utc": CLOSE, "cost_profile": "us100_cfd_est"}
+
+
+def test_paper_logs_each_setup_once(tmp_path, monkeypatch):
+    j = Journal(tmp_path / "j.db")
+    monkeypatch.setattr(live_scan, "scan", lambda now=None, ttl=0: {"setups": [dict(SETUP)]})
+    monkeypatch.setattr("quantscreen.journal.settle._bars", lambda *a: bars([[500, 500.5, 499.5, 500]]))
+    now = pd.Timestamp("2026-11-23 16:05", tz="UTC")  # a Monday, New York session
+    assert live_scan.paper(now, journal=j, log=lambda *_: None)["logged"] == 1
+    assert live_scan.paper(now, journal=j, log=lambda *_: None)["logged"] == 0
+    p = j.plans()[0]
+    assert p["source"] == "paper" and p["setup_id"] == "live.S43" and p["direction"] == "short" and p["entry_type"] == "limit"
+    assert p["tp2"] == 496.0 and p["scale_half"] == 1 and p["exit_by_utc"] == CLOSE and p["cost_points"] > 0 and p["taken"] == 0
+
+
+def test_paper_logs_nothing_at_the_weekend(tmp_path, monkeypatch):
+    j = Journal(tmp_path / "j.db")
+    monkeypatch.setattr(live_scan, "scan", lambda now=None, ttl=0: {"setups": [dict(SETUP)]})
+    assert live_scan.paper(pd.Timestamp("2026-11-22 16:05", tz="UTC"), journal=j, log=lambda *_: None)["logged"] == 0

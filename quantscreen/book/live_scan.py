@@ -52,6 +52,12 @@ def _ratio(sym: str, etf_close: float) -> float | None:
         return None
 
 
+def _ny_close(ts: pd.Timestamp) -> int:
+    """16:00 New York on the bar's day, in UTC seconds (on a half day Yahoo has no bars after 13:00, so the last one counts)."""
+    d = ts.tz_convert("America/New_York")
+    return int(pd.Timestamp(d.date().isoformat() + " 16:00", tz="America/New_York").timestamp())
+
+
 def setups_for(sym: str, df: pd.DataFrame, strat: dict, now: pd.Timestamp) -> list:
     from ..bt.rules import atr, orders_for
     from ..book.walkforward import base_cfg
@@ -89,7 +95,10 @@ def setups_for(sym: str, df: pd.DataFrame, strat: dict, now: pd.Timestamp) -> li
                     "t1": round(t1, 4), "t2": round(t2, 4), "valid_until": str(df.index[min(od["valid_until"], len(df) - 1)].tz_convert("Europe/London"))[:16]
                     if od["valid_until"] < len(df) else f"{od['valid_until'] - (len(df) - 1)} more 15m bars (and by 20:00 UK)",
                     "status": status, "last_close": round(float(df["Close"].iloc[-1]), 4), "variant": strat["variant"],
-                    "record": strat["record"], "key": f"{strat['id']}:{sym}:{df.index[i].isoformat()}:{sgn}"})
+                    "record": strat["record"], "key": f"{strat['id']}:{sym}:{df.index[i].isoformat()}:{sgn}",
+                    # for the journal: the signal bar's close, how many bars the limit may fill on, flat by the New York close
+                    "signal_utc": int(df.index[i].timestamp()) + 900, "fill_window_bars": int(max(1, od["valid_until"] - i)),
+                    "exit_by_utc": _ny_close(df.index[i]), "cost_profile": (strat["spec"]["groups"].get("cfd_proxies") or {}).get("cost")})
     return out
 
 
@@ -163,3 +172,55 @@ def alert(now: pd.Timestamp | None = None, log=print) -> int:
         mark("live:" + s["key"])
     log(f"live setups: sent {len(new)}")
     return len(new)
+
+
+SOURCE = "paper"  # journal source for these automatic virtual trades
+
+
+def plan_fields(s: dict) -> dict:
+    """One live setup as a journal plan: a limit at the entry, valid for its fill window, half off at T1 (1R) and the rest at T2 (2R)
+    or the stop, flat by the New York close; cost from the same profile the backtest and forward test use."""
+    from ..bt.costs import trade_cost
+    from ..data.costs import cost_row
+    sgn = 1 if s["side"] == "LONG" else -1
+    risk = abs(s["entry"] - s["stop"])
+    try:
+        cost = float(trade_cost(s["cost_profile"] or "shares", s["market"], s["entry"], 0, sgn, pd.Timestamp(s["signal_utc"], unit="s", tz="UTC")))
+    except Exception:
+        cost = 0.0
+    try:
+        confirmed = int(bool(cost_row(s["market"])["confirmed"]))
+    except Exception:
+        confirmed = 0
+    snap = {k: s[k] for k in ("strategy", "name", "cfd", "variant", "signal_bar", "valid_until", "status", "cfd_levels", "record") if k in s}
+    return dict(created_utc=s["signal_utc"], source=SOURCE, setup_id=f"live.{s['strategy']}", market=s["market"], price_feed=s["market"],
+                price_shift=0.0, timeframe="15m", horizon="day", settle_tf="15m", direction="long" if sgn > 0 else "short", entry_type="limit",
+                entry=s["entry"], stop=s["stop"], tp1=s["t1"], tp2=s["t2"], cost_points=round(cost, 6), cost_confirmed=confirmed,
+                planned_r=round(1.5 - cost / risk, 3) if risk else None, trigger_window_bars=s["fill_window_bars"], max_hold_bars=40,
+                verdict="TRIAL", snapshot=snap, taken=0, off_system=0, card_id="live:" + s["key"], exit_by_utc=s["exit_by_utc"], scale_half=1,
+                planned_entry=s["entry"], planned_stop=s["stop"], planned_tp1=s["t1"],
+                notes=f"Virtual paper trade, logged automatically by the live scanner ({s['strategy']} {s['name']}, TRIAL, not proven). "
+                      f"{s['market']} is the ETF the test uses for the {s['cfd']} CFD.")
+
+
+def paper(now: pd.Timestamp | None = None, journal=None, log=print) -> dict:
+    """Called by the hourly email job (user's request, 23 Nov 2026): every setup the scanner finds today goes into the journal once as a
+    virtual trade, whatever its status (so none is picked for having won), then the open ones are settled from later bars."""
+    from ..journal.settle import settle_open
+    if journal is None:
+        from .. import journal as J
+        if not J.autolog():
+            return {"logged": 0, "settled": 0, "skipped": "journal off"}
+        journal = J.Journal()
+    now = now or pd.Timestamp.now(tz="UTC")
+    logged = 0
+    if now.dayofweek < 5 and 13 <= now.hour <= 21:
+        for s in scan(now=now, ttl=600)["setups"]:
+            f = plan_fields(s)
+            if journal.plans("card_id=?", (f["card_id"],), limit=1):
+                continue
+            journal.insert_plan(**f)
+            logged += 1
+    r = settle_open(journal, source=SOURCE)
+    log(f"paper trades: {logged} logged, {r['settled']} settled, {r['still_open']} open")
+    return {"logged": logged, **r}

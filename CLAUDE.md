@@ -232,6 +232,11 @@ upcoming event risk.
   proxies from Yahoo 15m closed bars; `/api/live_setups` (cached 5 min) and the "Live setups" card on the Scan page; the hourly
   `notify due` job e-mails new setups still waiting for their limit (weekdays 13-20 UTC, once per setup, keys in sent_monthly).
   CFD levels are scaled by today's underlying/ETF ratio (approximate). Paper only: TRIAL.
+- Virtual trades (23 Nov 2026, user's request): `live_scan.paper()` (hourly `notify due`, weekdays 13-21 UTC) logs EVERY setup the live
+  scanner finds that day into the journal once (source `paper`, setup_id `live.<id>`, card_id `live:<key>`, whatever its status, so none
+  is picked for winning), then settles open `paper` plans: limit fill within the fill window, half off at T1 (1R) and the rest at T2 (2R)
+  or the stop (stop first), flat by 16:00 New York (`exit_by_utc`, `scale_half`; other plans settle unchanged), cost from the strategy's
+  cost profile. Under 30 per strategy is too few to judge; they're progress, not the forward test's verdict.
 - Monthly ETF email (`notify/etf_monthly.py`, user's request): the hourly `notify due` job sends it once per new month-end (month-ends
   under 10 days old only; sent keys in table sent_monthly, else data/etf_email_state.json). Manual: `python -m quantscreen.notify
   etf-trend --preview FILE` or `--force`. Normally lands the first weekday morning after the month-end (signals are built 23:15 UTC).

@@ -177,6 +177,11 @@ def due(only: str | None = None) -> int:
             live_alert()
         except Exception as e:
             print(f"live setups failed: {type(e).__name__}")
+        try:  # ...and each one into the journal as a virtual trade, settled from later bars (user's request, 23 Nov 2026)
+            from ..book.live_scan import paper
+            paper()
+        except Exception as e:
+            print(f"paper trades failed: {type(e).__name__}")
         try:  # the monthly ETF trend email (Invest, TRIAL): once per new month-end, whatever the market hours
             from .etf_monthly import maybe_send
             maybe_send()

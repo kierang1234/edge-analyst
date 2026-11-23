@@ -248,7 +248,9 @@ class Journal:
 
     # columns added after the first release (Phase 7: link to the Decision Card, planned levels, mistake tags)
     EXTRA_COLUMNS = [("confluences", "TEXT"), ("card_id", "TEXT"), ("idea", "TEXT"), ("mistakes", "TEXT"),
-                     ("planned_entry", "DOUBLE PRECISION"), ("planned_stop", "DOUBLE PRECISION"), ("planned_tp1", "DOUBLE PRECISION")]
+                     ("planned_entry", "DOUBLE PRECISION"), ("planned_stop", "DOUBLE PRECISION"), ("planned_tp1", "DOUBLE PRECISION"),
+                     # live paper setups (22-23 Nov 2026): flat by this time (the New York close); half off at tp1, the rest at tp2
+                     ("exit_by_utc", "BIGINT"), ("scale_half", "BIGINT")]
 
     def _add_missing_columns(self, c) -> None:
         """Databases created before a column existed get it added (SQLite has no ADD COLUMN IF NOT EXISTS)."""

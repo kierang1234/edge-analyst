@@ -54,10 +54,15 @@ def settle_plan(plan: dict, bars: pd.DataFrame, now: pd.Timestamp | None = None)
     o, h, l, c = (after[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))
     fav, adv, op = (h, l, o) if sgn > 0 else (-l, -h, -o)  # in "long" terms
     e, s_, t1 = sgn * entry, sgn * stop, sgn * tp1
+    # optional (live paper setups): flat by exit_by_utc, i.e. only bars opening before it count, closed at the last one's close
+    cap = plan.get("exit_by_utc")
+    n = len(after) if not cap else int((after.index < pd.Timestamp(int(cap), unit="s", tz="UTC")).sum())
+    now = now or pd.Timestamp.now(tz="UTC")
+    capped = bool(cap) and (n < len(after) or now.timestamp() >= int(cap))  # no more bars can count
     # --- fill
     win = plan["trigger_window_bars"]
     k, fill = None, None
-    for i in range(min(win, len(after))):
+    for i in range(min(win, n)):
         if plan["entry_type"] == "market":
             k, fill = i, op[i]
         elif plan["entry_type"] == "stop" and fav[i] >= e:
@@ -67,30 +72,39 @@ def settle_plan(plan: dict, bars: pd.DataFrame, now: pd.Timestamp | None = None)
         if k is not None:
             break
     if k is None:
-        if len(after) >= win:
+        if n >= win or capped:
             return {"status": "settled", "triggered": 0, "exit_reason": "not_triggered", "settled_utc": int(time.time())}
         return None
     # --- manage the trade
     hold = plan["max_hold_bars"]
+    end = min(k + hold, n)
+    scale = bool(plan.get("scale_half")) and plan.get("tp2") is not None
+    t2 = sgn * plan["tp2"] if scale else None
     mfe = mae = 0.0
     exit_px, reason, j = None, None, None
-    for i in range(k, min(k + hold, len(after))):
+    half = None  # scale-out: the price the first half closed at (tp1)
+    for i in range(k, end):
         mfe = max(mfe, (fav[i] - fill) / risk)
         mae = max(mae, (fill - adv[i]) / risk)
         ref = op[i] if i > k else fill  # the first price this bar could exit at
         if adv[i] <= s_:  # stop first, even if the target was also touched in this bar
             exit_px = min(s_, ref)  # a gap through the stop fills at the worse price
-            reason, j = "stop", i
+            reason, j = ("tp1+stop" if half is not None else "stop"), i
             break
-        if fav[i] >= t1:
-            exit_px, reason, j = max(t1, ref), "tp1", i  # the target is a limit: a gap past it fills at the better price
+        if half is None and fav[i] >= t1:
+            if not scale:
+                exit_px, reason, j = max(t1, ref), "tp1", i  # the target is a limit: a gap past it fills at the better price
+                break
+            half = max(t1, ref)
+        if half is not None and fav[i] >= t2:
+            exit_px, reason, j = max(t2, ref), "tp2", i
             break
     if reason is None:
-        if len(after) - k < hold:
+        if end - k < hold and not capped:
             return None  # still running
-        j = k + hold - 1
-        exit_px, reason = sgn * c[j], "time"
-    gross = (exit_px - fill) / risk
+        j = end - 1
+        exit_px, reason = sgn * c[j], ("tp1+time" if half is not None else "time")
+    gross = (exit_px - fill) / risk if half is None else 0.5 * (half - fill) / risk + 0.5 * (exit_px - fill) / risk
     return {"status": "settled", "triggered": 1, "trigger_utc": int(after.index[k].timestamp()), "fill_price": float(sgn * fill),
             "exit_utc": int(after.index[j].timestamp()), "exit_price": float(sgn * exit_px), "exit_reason": reason,
             "gross_r": round(float(gross), 4), "realised_r": round(float(gross - (plan.get("cost_points") or 0) / risk), 4),
@@ -115,9 +129,9 @@ def _bars(feed: str, settle_tf: str, shift: float) -> pd.DataFrame:
     return df + shift
 
 
-def settle_open(j: Journal, fetch=_bars) -> dict:
-    """Settle every open plan it can. fetch(feed, settle_tf, shift) -> bars (swappable for tests)."""
-    open_ = j.plans("status='open'", limit=5000)
+def settle_open(j: Journal, fetch=_bars, source: str | None = None) -> dict:
+    """Settle every open plan it can (only one source's, if given). fetch(feed, settle_tf, shift) -> bars (swappable for tests)."""
+    open_ = j.plans("status='open' AND source=?", (source,), limit=5000) if source else j.plans("status='open'", limit=5000)
     cache: dict = {}
     done = still = failed = 0
     for p in open_:
