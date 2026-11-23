@@ -70,10 +70,20 @@ def test_paper_logs_each_setup_once(tmp_path, monkeypatch):
     assert p["tp2"] == 496.0 and p["scale_half"] == 1 and p["exit_by_utc"] == CLOSE and p["cost_points"] > 0 and p["taken"] == 0
 
 
-def test_paper_logs_nothing_at_the_weekend(tmp_path, monkeypatch):
+def test_paper_also_checks_the_previous_weekday(tmp_path, monkeypatch):
     j = Journal(tmp_path / "j.db")
-    monkeypatch.setattr(live_scan, "scan", lambda now=None, ttl=0: {"setups": [dict(SETUP)]})
-    assert live_scan.paper(pd.Timestamp("2026-11-22 16:05", tz="UTC"), journal=j, log=lambda *_: None)["logged"] == 0
+    asked = []
+
+    def fake(now=None, ttl=0):
+        asked.append(now)
+        return {"setups": [dict(SETUP, key=f"k{now.date()}")]}
+    monkeypatch.setattr(live_scan, "scan", fake)
+    monkeypatch.setattr("quantscreen.journal.settle._bars", lambda *a: bars([[500, 500.5, 499.5, 500]]))
+    r = live_scan.paper(pd.Timestamp("2026-11-23 07:28", tz="UTC"), journal=j, log=lambda *_: None)  # Monday morning
+    assert r["logged"] == 2 and str(asked[1]) == "2026-11-20 21:00:00+00:00"  # Friday's late setups too
+    asked.clear()
+    assert live_scan.paper(pd.Timestamp("2026-11-22 16:05", tz="UTC"), journal=j, log=lambda *_: None)["logged"] == 0  # Sunday: Friday's, already logged
+    assert len(asked) == 1
 
 
 def test_paper_summary_counts_only_paper_plans(tmp_path):

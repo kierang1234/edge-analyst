@@ -111,7 +111,8 @@ def setups_for(sym: str, df: pd.DataFrame, strat: dict, now: pd.Timestamp) -> li
 
 def scan(now: pd.Timestamp | None = None, ttl: int = 300) -> dict:
     now = now or pd.Timestamp.now(tz="UTC")
-    if _CACHE.get("at") and time.time() - _CACHE["at"] < ttl:
+    day = str(now.tz_convert("America/New_York").date())
+    if _CACHE.get("at") and _CACHE.get("day") == day and time.time() - _CACHE["at"] < ttl:
         return _CACHE["out"]
     strats = strategies()
     rows, errors, last = [], [], {}
@@ -139,7 +140,7 @@ def scan(now: pd.Timestamp | None = None, ttl: int = 300) -> dict:
     out = {"built": str(now.tz_convert("Europe/London"))[:16], "label": "TRIAL (paper only)", "setups": rows, "last_bar": last, "errors": errors,
            "note": "Paper setups from strategies that are not proven: log them or use a demo account. Levels are the ETF's; CFD levels are "
                    "scaled by today's ratio and approximate. Yahoo's 15m bars can lag a few minutes."}
-    _CACHE.update(at=time.time(), out=out)
+    _CACHE.update(at=time.time(), out=out, day=day)
     return out
 
 
@@ -211,8 +212,8 @@ def plan_fields(s: dict) -> dict:
 
 
 def paper(now: pd.Timestamp | None = None, journal=None, log=print) -> dict:
-    """Called by the hourly email job (user's request, 23 Nov 2026): every setup the scanner finds today goes into the journal once as a
-    virtual trade, whatever its status (so none is picked for having won), then the open ones are settled from later bars."""
+    """Called by the hourly email job (user's request, 23 Nov 2026): every setup the scanner finds today or on the previous weekday goes
+    into the journal once as a virtual trade, whatever its status (so none is picked for having won), then the open ones are settled."""
     from ..journal.settle import settle_open
     if journal is None:
         from .. import journal as J
@@ -221,8 +222,10 @@ def paper(now: pd.Timestamp | None = None, journal=None, log=print) -> dict:
         journal = J.Journal()
     now = now or pd.Timestamp.now(tz="UTC")
     logged = 0
-    if now.dayofweek < 5 and 13 <= now.hour <= 21:
-        for s in scan(now=now, ttl=600)["setups"]:
+    # today's session and the previous weekday's: GitHub's hourly schedule skips runs, so a run missed near the close is caught next time
+    prev = (now.normalize() - pd.offsets.BDay(1)) + pd.Timedelta(hours=21)
+    for when in ([now] if now.dayofweek < 5 else []) + [prev]:
+        for s in scan(now=when, ttl=0)["setups"]:
             f = plan_fields(s)
             if journal.plans("card_id=?", (f["card_id"],), limit=1):
                 continue
