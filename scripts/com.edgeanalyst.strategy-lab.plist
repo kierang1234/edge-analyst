@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.edgeanalyst.strategy-lab</string>
+  <key>ProgramArguments</key><array><string>/bin/zsh</string><string>/Users/kierangavin/Library/Application Support/Claude/scratch-workspaces/7581ae3b-d0f8-4ba7-bd7f-6fc7f89f7b80/5c879c51-6944-4981-9b0a-9dce20cb7b0e/scratch-2026-10-26-d8ff59/scripts/strategy_lab.sh</string></array>
+  <key>StartCalendarInterval</key><array>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>6</integer><key>Hour</key><integer>0</integer><key>Minute</key><integer>30</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/Users/kierangavin/Library/Application Support/Claude/scratch-workspaces/7581ae3b-d0f8-4ba7-bd7f-6fc7f89f7b80/5c879c51-6944-4981-9b0a-9dce20cb7b0e/scratch-2026-10-26-d8ff59/data/strategy_lab.launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/kierangavin/Library/Application Support/Claude/scratch-workspaces/7581ae3b-d0f8-4ba7-bd7f-6fc7f89f7b80/5c879c51-6944-4981-9b0a-9dce20cb7b0e/scratch-2026-10-26-d8ff59/data/strategy_lab.launchd.log</string>
+</dict></plist>
