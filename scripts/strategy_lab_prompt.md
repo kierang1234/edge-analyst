@@ -17,6 +17,17 @@ EVERY RUN (the daily update):
      GitHub Actions settles them every hour. This Mac's network may block the database (port 5432): then read the same summary from
      the website instead: `curl -s -m 120 https://edge-analyst.onrender.com/api/book/paper` (retry once after a minute if the site is
      waking up). Under 30 trades write "too few to judge".
+1b. Check the plumbing (the virtual trades must be complete and right before anyone reads them):
+   - The previous session's scanner setups: `.venv/bin/python -c "from quantscreen.book.live_scan import scan; import json,pandas as pd;
+     d=(pd.Timestamp.now(tz='UTC').normalize()-pd.offsets.BDay(1 if pd.Timestamp.now(tz='America/New_York').hour<16 else 0))+pd.Timedelta(hours=21);
+     print(json.dumps(scan(now=d, ttl=0)['setups'], indent=1, default=str))"`.
+   - Every one must appear once in the virtual-trade summary (setup_id live.<strategy>, same market, side, entry and stop). Settled ones
+     must make sense against their levels: limit fill, half at T1 and the rest at T2 or the stop (stop first on a bar touching both),
+     flat by the New York close, cost subtracted.
+   - The hourly GitHub job: `gh run list --workflow emails.yml -L 16`; for that session's runs, `gh run view <id> --log | grep -iE
+     "paper trades|live setups|failed"`. Note skipped hours and errors.
+   - If something is wrong, find the cause in quantscreen/book/live_scan.py or quantscreen/journal/settle.py, fix it with a test (never
+     change a strategy, setup file, pre-registration or cost), and say what was fixed in the entry.
 2. Append a dated entry to docs/STRATEGY_LAB.md (create it with a one-paragraph header if missing): the day's virtual trades
    (market, strategy, side, result in R), scoreboard counts, any strategy that changed status today (e.g. DROPPED, with its trade
    count), what the lab is working on, and any data problem. Keep it short and plain. Forward numbers under 100 trades are progress,
