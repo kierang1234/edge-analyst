@@ -836,7 +836,7 @@ def strategy_book_etf_trend():
 
 @app.get("/api/book/scoreboard")
 def strategy_book_scoreboard():
-    """Every strategy virtually traded from 24 Nov 2026 and kept or dropped by fixed rules (validation/forward_all.json)."""
+    """Every strategy virtually traded from 23 Nov 2026 and kept or dropped by fixed rules (validation/forward_all.json)."""
     from quantscreen.book.live import cached_signals
     f = cached_signals().get("scoreboard")
     if not f or f.get("error"):

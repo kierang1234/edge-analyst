@@ -50,5 +50,5 @@ def test_build_and_dropped_ids():
 
 def test_preregistration_covers_the_book_and_is_frozen():
     pre = json.loads((ROOT / "validation" / "forward_all.json").read_text())
-    assert pre["forward_start"] == "2026-11-24" and len(pre["cells"]) >= 100
+    assert pre["forward_start"] == "2026-11-23" and len(pre["cells"]) >= 100
     assert all(c["variant"] and (ROOT / c["spec_file"]).exists() for c in pre["cells"])

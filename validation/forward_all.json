@@ -1,7 +1,7 @@
 {
  "id": "forward_all_v1",
  "written": "2026-11-23 09:40 UTC, before any forward data (user's request: try every strategy, drop the bad ones, keep the best)",
- "forward_start": "2026-11-24",
+ "forward_start": "2026-11-23",
  "counts": "closed trades whose signal bar opens on or after forward_start, simulated with the book's engine on Yahoo bars as they arrive (completed bars, next-bar fills, stop first, Trading 212 costs). Earlier bars are indicator warm-up only.",
  "rules": {
   "testing": "under 30 closed trades: too few to judge, keeps running",
@@ -1509,6 +1509,15 @@
     "trades": 8,
     "net_r": 0.1827
    }
+  }
+ ],
+ "amendments": [
+  {
+   "n": 1,
+   "when": "2026-11-23 09:47 UTC",
+   "who": "the user's call",
+   "change": "forward_start 2026-11-24 -> 2026-11-23 (start today)",
+   "why_allowed": "no cell, variant or rule changed; every variant was chosen from book.json (bars to 2026-11-20) and no forward trade had been counted or looked at. Today's bars before this time (futures, European indices) were never used to choose anything."
   }
  ]
 }

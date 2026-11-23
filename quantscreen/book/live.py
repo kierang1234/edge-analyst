@@ -265,7 +265,7 @@ def _forward(store) -> dict | None:
 
 
 def _scoreboard(store, fwd_book: dict | None) -> dict | None:
-    """Every book strategy virtually traded from 24 Nov 2026 (validation/forward_all.json) and kept or dropped by its fixed rules."""
+    """Every book strategy virtually traded from 23 Nov 2026 (validation/forward_all.json) and kept or dropped by its fixed rules."""
     try:
         old = json.loads(SIGNALS.read_text()).get("scoreboard") if SIGNALS.exists() else None
     except Exception:

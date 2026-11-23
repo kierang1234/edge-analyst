@@ -238,7 +238,7 @@ upcoming event risk.
   or the stop (stop first), flat by 16:00 New York (`exit_by_utc`, `scale_half`; other plans settle unchanged), cost from the strategy's
   cost profile. Under 30 per strategy is too few to judge; they're progress, not the forward test's verdict.
 - Scoreboard (23 Nov 2026, user's request: try every strategy, drop the bad, keep the best): `validation/forward_all.json` (107 book
-  cells, variants frozen before any forward data: the current pick, else the best development variant; from 2026-11-24) run nightly by
+  cells, variants frozen before any forward data: the current pick, else the best development variant; from 2026-11-23, amendment 1: start moved a day earlier on the user's call) run nightly by
   `book signals --save` (`forward.run(prereg=ALL)`), scored by `book/scoreboard.py` with fixed rules: under 30 trades TESTING; from the
   30th on, average below 0R = DROPPED (sticky); at 100 judged once (KEPT / DROPPED). `signals.json` key `scoreboard`,
   `/api/book/scoreboard`, card on the Strategies page; the live scanner skips strategies DROPPED on cfd_proxies. Never edit a cell or
