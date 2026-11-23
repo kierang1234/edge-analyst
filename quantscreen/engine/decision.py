@@ -263,6 +263,8 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
     card["time_stop"] = ts["text"]
     if snap["live"] and not snap.get("market_open", True):
         wait.append(f"market closed ({snap['data'].get('badge')})")
+    elif snap["data"].get("status") == "waiting":
+        wait.append(f"{snap['data'].get('badge')}: the levels below use the previous session's prices")
     elif snap["data"].get("stale"):
         wait.append(f"data stale ({snap['data'].get('badge')})")
     for tf in ("15m", "1h"):

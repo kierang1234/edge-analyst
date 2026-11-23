@@ -159,7 +159,9 @@ def build_snapshot(symbol: str, mode: str = "trade", as_of: pd.Timestamp | str |
     trigger = "15m" if mode == "trade" else "1d"
     open_now = market_open(as_of, spec["session"], spec["kind"])
     if live:
-        fresh = freshness(newest, feed if mode == "trade" else spec["cash"], "15m", as_of, open_now) if mode == "trade" else \
+        c15 = closed.get("15m")
+        last_closed = c15.index[-1] + pd.Timedelta(minutes=15) if c15 is not None and len(c15) else None
+        fresh = freshness(newest, feed if mode == "trade" else spec["cash"], "15m", as_of, open_now, last_closed_end=last_closed) if mode == "trade" else \
             {"source": spec["cash"], "status": "live", "stale": False, "badge": "Daily bars (closed sessions)"}
     else:
         fresh = {"source": f"replay of {feed}", "status": "replay", "stale": False, "badge": f"Replay as of {as_of:%Y-%m-%d %H:%M} UTC"}

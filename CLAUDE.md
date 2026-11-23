@@ -135,7 +135,7 @@ upcoming event risk.
 ## Upgrade phases (docs/AUDIT.md is the Phase 0 audit, 19 Nov 2026)
 - Phase 1 (data you can trust), 19 Nov 2026: `quantscreen/data/fresh.py` (closed candles: `closed_intraday`, `closed_daily`
   (today's bar until 17:00 ET), `closed_period` (running week/month); `freshness()` = source, age, expected feed delay, status
-  live / delayed / stale / closed; stale = older than one trigger bar (15m) + 5 min, or market closed). `daytrade.trade_pack` and
+  live / delayed / stale / closed; stale = older than one trigger bar (15m) + 5 min, or market closed; waiting = the feed is live but the last CLOSED 15m bar ended over 20 min ago, e.g. the first bar of a session still forming after a gap: calls pause, 23 Nov 2026). `daytrade.trade_pack` and
   `bias.multi_timeframe` score closed bars only; chart series flag the forming bar (`"forming": true`), `scan._frame` drops it.
   Stale data turns LONG/SHORT into WAIT (dashboard, scan cards, live.js). `data/sessions.py`: `us_phase`, `market_open`, `clock`
   (UTC stored, Dublin and New York shown). `quantscreen/context.py`: QQQ/SPY trend, VIX bucket, 10y and DXY direction, sector ETF

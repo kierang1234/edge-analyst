@@ -85,3 +85,19 @@ def test_forming_bar_is_flagged_on_charts_and_never_reaches_the_scan():
     assert s[-1].get("forming") and not any(b.get("forming") for b in s[:-1])
     f = _frame(s)
     assert len(f) == 39 and f["Close"].max() == 1.0          # the scan never sees it
+
+
+def test_freshness_waits_for_the_first_closed_bar_of_the_session():
+    """23 Nov 2026: NVDA gapped +26% at the open; the 5m feed was live but the newest CLOSED 15m bar was Friday's, so the card
+    showed Friday's close as Live. A live feed whose last closed trigger bar is older than the limit is 'waiting'."""
+    now = T("2026-11-23 14:34")
+    w = fresh.freshness(T("2026-11-23 14:30"), "NVDA", "15m", now, last_closed_end=T("2026-11-20 21:00"))
+    assert w["status"] == "waiting" and w["stale"] and "first closed 15m bar" in w["badge"] and "65.6 h" in w["badge"]
+    assert w["last_closed_utc"].startswith("2026-11-20T21:00")
+    ok = fresh.freshness(T("2026-11-23 14:57"), "NVDA", "15m", T("2026-11-23 15:00"), last_closed_end=T("2026-11-23 14:45"))
+    assert ok["status"] == "live" and not ok["stale"]
+    # a closed market still reads closed, and a dead feed still reads stale
+    assert fresh.freshness(T("2026-11-23 14:30"), "NVDA", "15m", now, market_open=False, last_closed_end=T("2026-11-20 21:00"))["status"] == "closed"
+    assert fresh.freshness(T("2026-11-23 13:00"), "NVDA", "15m", now, last_closed_end=T("2026-11-20 21:00"))["status"] == "stale"
+    # without the new argument nothing changes for old callers
+    assert fresh.freshness(T("2026-11-23 14:30"), "NVDA", "15m", now)["status"] == "live"

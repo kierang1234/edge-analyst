@@ -189,7 +189,8 @@ def trade_pack(query: str, broker_price: float | None = None, offset: float | No
     else:
         price, age, src = float(i5["Close"].iloc[-1]), feed_age, (fut or cash)
     last_open = (c5 if src == cash else i5).index[-1] if len((c5 if src == cash else i5)) else None
-    fresh = freshness(last_open, src, "15m", now_utc, market_open(now_utc, session, spec["kind"]))
+    fresh = freshness(last_open, src, "15m", now_utc, market_open(now_utc, session, spec["kind"]),
+                      last_closed_end=i15c.index[-1] + pd.Timedelta(minutes=15) if len(i15c) else None)
 
     # ---- trading-day structure ----
     days = pd.Series(_trading_day(i15.index, day_session), index=i15.index)

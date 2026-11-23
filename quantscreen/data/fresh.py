@@ -53,9 +53,14 @@ def closed_period(df: pd.DataFrame, now: pd.Timestamp | None = None) -> pd.DataF
 
 
 def freshness(last_bar_open: pd.Timestamp | None, source: str, trigger_tf: str = "15m",
-              now: pd.Timestamp | None = None, market_open: bool = True, fetched: pd.Timestamp | None = None) -> dict:
+              now: pd.Timestamp | None = None, market_open: bool = True, fetched: pd.Timestamp | None = None,
+              last_closed_end: pd.Timestamp | None = None) -> dict:
     """How old the newest data is and what that means for a call. last_bar_open: the newest bar of the finest
-    timeframe fetched (5m), forming or not; its age is measured from its open time."""
+    timeframe fetched (5m), forming or not; its age is measured from its open time. last_closed_end: when the newest
+    CLOSED trigger-timeframe bar (the one signals use) ended. A live feed whose last closed trigger bar is older than the
+    limit (the first bar of a session still forming, e.g. 09:30-09:45 New York after a weekend gap) is "waiting": the
+    calls would be built on the previous session's prices, so they pause (found 23 Nov 2026: NVDA +26% at the open
+    while the card showed Friday's close as Live)."""
     now = now if now is not None else pd.Timestamp.now(tz="UTC")
     delay = expected_delay(source)
     limit = TF_MIN[trigger_tf] + 5
@@ -67,11 +72,16 @@ def freshness(last_bar_open: pd.Timestamp | None, source: str, trigger_tf: str =
         status, badge = "closed", f"Market closed: last data {age / 60:.1f} h old" if age >= 90 else f"Market closed: last data {age:.0f} min old"
     elif age > limit:
         status, badge = "stale", f"Stale: {age:.0f} min old, calls paused"
+    elif last_closed_end is not None and (now - last_closed_end.tz_convert("UTC")).total_seconds() / 60 > limit:
+        gap = (now - last_closed_end.tz_convert("UTC")).total_seconds() / 60
+        when = f"{gap / 60:.1f} h" if gap >= 90 else f"{gap:.0f} min"
+        status, badge = "waiting", f"Waiting for the first closed {trigger_tf} bar: the last one ended {when} ago, calls paused"
     elif age > 6:
         status, badge = "delayed", f"Delayed {age:.0f} min" + (" (exchange delay)" if delay else "")
     else:
         status, badge = "live", "Live"
     return {"source": source, "status": status, "age_min": round(age, 1), "expected_delay_min": delay,
-            "stale_after_min": limit, "trigger_tf": trigger_tf, "stale": status in ("stale", "closed"),
+            "stale_after_min": limit, "trigger_tf": trigger_tf, "stale": status in ("stale", "closed", "waiting"),
             "last_bar_utc": last_bar_open.tz_convert("UTC").isoformat(timespec="minutes"),
-            "fetched_utc": (fetched or now).isoformat(timespec="seconds"), "badge": badge}
+            "fetched_utc": (fetched or now).isoformat(timespec="seconds"), "badge": badge,
+            **({"last_closed_utc": last_closed_end.tz_convert("UTC").isoformat(timespec="minutes")} if last_closed_end is not None else {})}
