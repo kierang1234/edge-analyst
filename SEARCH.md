@@ -28,6 +28,13 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X107 | 52-week-high breakout (Invest) | etfs | 143 | 27.3 | -0.207 | -0.270 | -0.465 to -0.053 | -0.549 to +0.049 | 0.0 | no |
 | X107 | 52-week-high breakout (Invest) | stocks | 24992 | 38.6 | +0.136 | +0.088 | +0.056 to +0.119 | +0.040 to +0.136 | 0.0 | no |
 
+## Round 10 (57 cells in the search so far; strict level 0.99912)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X1001 | Deep entry (79%), only setups with a stop at least 1 ATR from the entry | cfd_proxies | 18 | 27.8 | -0.147 | -0.287 | -0.769 to +0.428 | -0.942 to +0.751 | 22.0 | no |
+| X1001 | Deep entry (79%), only setups with a stop at least 1 ATR from the entry | cfd_new | 0 | | | | | | | no |
+
 ## Round 2 (27 cells in the search so far; strict level 0.99815)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

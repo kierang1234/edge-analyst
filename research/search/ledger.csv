@@ -54,3 +54,5 @@ round,id,group,trades,net_r,finalist
 9,X902,us100_us500,2,1.2013,False
 9,X903,us100_us500,43,0.0489,False
 9,X904,us100_us500,0,,False
+10,X1001,cfd_proxies,18,-0.2872,False
+10,X1001,cfd_new,0,,False
