@@ -37,7 +37,8 @@ last 7 days):
 6. Record the round in docs/STRATEGY_LAB.md: ideas, trades, dates, in/out-of-sample labels, results, what joined the forward test.
 
 FINISH: run `.venv/bin/python -m pytest tests -q` if any code changed; commit each working stage (end commit messages with
-"Co-Authored-By: Claude <noreply@anthropic.com>"); push to main. Deploy only if site code changed (`.venv/bin/python -m app.deploy`).
+"Co-Authored-By: Claude <noreply@anthropic.com>"); push to main. Then always redeploy the website so the Strategies page's "Strategy lab" card shows tonight's notes:
+`.venv/bin/python -m app.deploy` (it reads the hook from .env.local; never print it). If the deploy fails, note it in the log and stop.
 End with the day's STRATEGY_LAB.md entry as your final message.
 
 LIMITS: no real-money orders; no changing costs to flatter results; no emails or messages to anyone; nothing is "proven" unless it

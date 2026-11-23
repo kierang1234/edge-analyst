@@ -138,6 +138,40 @@ function scoreboardCard(d) {
     ${gone.length ? `<details class="small"><summary>Dropped (${gone.length})</summary><div class="table-wrap"><table class="small"><tbody>${gone.map(row).join("")}</tbody></table></div></details>` : ""}</div>`;
 }
 
+function labMd(t) {  // the lab's plain Markdown: headings, bullets, bold, code; everything escaped first
+  const inline = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  let html = "", list = false;
+  for (const line of String(t || "").split("\n")) {
+    const li = /^\s*[-*] (.*)/.exec(line);
+    if (li) { if (!list) { html += "<ul>"; list = true; } html += `<li>${inline(li[1])}</li>`; continue; }
+    if (list) { html += "</ul>"; list = false; }
+    const h = /^(#{1,4}) (.*)/.exec(line);
+    if (h) html += `<h3 class="small">${inline(h[2])}</h3>`;
+    else if (line.trim().startsWith("|")) html += `<div class="mono small">${inline(line)}</div>`;
+    else if (line.trim()) html += `<p class="small">${inline(line)}</p>`;
+  }
+  return html + (list ? "</ul>" : "");
+}
+
+function labCard(d) {
+  const when = d.updated ? new Date(d.updated * 1000).toLocaleString() : "";
+  const body = !d.exists || !d.entries.length
+    ? `<p class="small muted">No lab notes yet. The lab runs on your Mac every night after the US close (00:30, Tuesday to Saturday) and its first notes appear here the next morning.</p>`
+    : `${labMd(d.entries[0])}${d.entries.length > 1 ? `<details class="small"><summary>Earlier entries (${d.entries.length - 1})</summary>${d.entries.slice(1).map((e) => `<div style="border-top:1px solid var(--border,#ddd);margin-top:8px">${labMd(e)}</div>`).join("")}</details>` : ""}`;
+  return `<div class="card" id="labCard"><div class="card-h"><h2>Strategy lab: nightly notes</h2><span class="small muted">${when ? `updated ${esc(when)}` : ""}</span></div>
+    <p class="small muted">Written each night by the lab on your Mac: the day's virtual trades, the scoreboard, and (Saturdays) the strategies it tried.
+      Forward numbers under 100 trades are progress, not evidence. Paper only.</p>${body}</div>`;
+}
+
+async function loadLab(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/book/lab");
+    el.innerHTML = r.ok ? labCard(await r.json()) : "";
+  } catch (e) { el.innerHTML = ""; }
+}
+
 async function loadScoreboard(where) {
   const el = $(where);
   if (!el) return;
@@ -175,8 +209,9 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="scoreboardBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="scoreboardBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
     loadScoreboard("#scoreboardBook");
+    loadLab("#labBook");
     loadEtfTrend("#etfTrendBook", false);
     loadForward("#forwardBook");
   } catch (e) { $("#bookBody").innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }

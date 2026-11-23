@@ -52,3 +52,13 @@ def test_preregistration_covers_the_book_and_is_frozen():
     pre = json.loads((ROOT / "validation" / "forward_all.json").read_text())
     assert pre["forward_start"] == "2026-11-23" and len(pre["cells"]) >= 100
     assert all(c["variant"] and (ROOT / c["spec_file"]).exists() for c in pre["cells"])
+
+
+def test_lab_endpoint_reads_entries_newest_first(tmp_path, monkeypatch):
+    from app import server
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "STRATEGY_LAB.md").write_text("# Strategy lab\nintro\n\n## 2026-11-24\n- one\n\n## 2026-11-25\n- two\n")
+    monkeypatch.setattr(server, "__file__", str(tmp_path / "app" / "server.py"))
+    d = server.strategy_lab()
+    assert d["exists"] and d["entries"][0].startswith("## 2026-11-25") and len(d["entries"]) == 2 and "intro" in d["header"]

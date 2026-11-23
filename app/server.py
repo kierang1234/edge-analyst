@@ -834,6 +834,20 @@ def strategy_book_etf_trend():
     return jsonable({**et, "built": d.get("built"), "stale": d.get("stale")})
 
 
+@app.get("/api/book/lab")
+def strategy_lab():
+    """The strategy lab's notes (docs/STRATEGY_LAB.md, written nightly by the Mac's lab job): the newest entries first."""
+    import re
+    f = Path(__file__).resolve().parents[1] / "docs" / "STRATEGY_LAB.md"
+    if not f.exists():
+        return {"exists": False, "entries": [], "updated": None}
+    text = f.read_text()
+    parts = re.split(r"(?m)^(?=## )", text)
+    head, entries = (parts[0], parts[1:]) if parts and not parts[0].startswith("## ") else ("", parts)
+    return {"exists": True, "header": head.strip()[:2000], "entries": [e.strip()[:20000] for e in reversed(entries)][:30],
+            "updated": int(f.stat().st_mtime)}
+
+
 @app.get("/api/book/scoreboard")
 def strategy_book_scoreboard():
     """Every strategy virtually traded from 23 Nov 2026 and kept or dropped by fixed rules (validation/forward_all.json)."""
