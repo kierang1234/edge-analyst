@@ -1,0 +1,67 @@
+{
+ "id": "X1001",
+ "version": 1,
+ "name": "Deep entry (79%), only setups with a stop at least 1 ATR from the entry",
+ "written": "2026-11-23, before any run (strategy search round 10, the nightly strategy lab; development data only, bars before 2024-01-01)",
+ "round": 10,
+ "how_it_works": "X702's rule unchanged (sweep + break of structure, limit at the 79% retracement, stop 0.1 ATR beyond the sweep, half at 1R and half at 2R, flat by the New York close, same confluence menu), except a setup is skipped when its stop is less than 1 ATR (15m, at the break bar) from the entry. Known at the signal bar. Mechanism: Trading 212's spread is fixed in price, so on small stops it eats a large share of R; rounds 8-9 found the deep entry positive before costs on 5m and on 11 new markets but negative after costs. Skipping (not widening, which round 9 tested) small-stop setups should keep the gross edge where costs are a small share of R. cfd_new (the 11 replication markets from round 8) is a second group, registered now.",
+ "base": {
+  "file": "setups/search/search_x1001.json",
+  "config_hash": "0fc036ed5cb2",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "order_flow",
+    "htf_bias",
+    "killzone"
+   ]
+  },
+  "cfd_new": {
+   "markets": [
+    "EWG",
+    "EWU",
+    "EWJ",
+    "BNO",
+    "CPER",
+    "PPLT",
+    "PALL",
+    "UGA",
+    "CORN",
+    "WEAT",
+    "SOYB"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "order_flow",
+    "htf_bias",
+    "killzone"
+   ],
+   "t212": "Germany 40, UK 100, Japan 225, Brent, copper, platinum, palladium, gasoline, corn, wheat, soybeans CFDs (ETF proxies; most commodity spreads estimated)"
+  }
+ },
+ "exits": {
+  "base": null
+ }
+}

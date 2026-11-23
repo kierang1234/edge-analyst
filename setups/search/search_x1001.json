@@ -1,0 +1,48 @@
+{
+ "id": "search_x1001",
+ "timeframe": "15m",
+ "hypothesis": "S43 with a 79% entry, skipping setups whose stop is under 1 ATR from the entry",
+ "direction": "both",
+ "entry": {
+  "rule": "ict",
+  "zone": "ote",
+  "swing_n": 2,
+  "bos_within": 8,
+  "valid_bars": 8,
+  "window": [
+   "09:30",
+   "15:00"
+  ],
+  "stop_atr_buffer": 0.1,
+  "levels": [
+   "swing",
+   "pdl"
+  ],
+  "ote_level": 0.79,
+  "min_risk_atr": 1.0
+ },
+ "stop": {
+  "rule": "sweep_extreme",
+  "atr_buffer": 0.1
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-23, before any run (strategy search round 10, strategy lab: costs are fixed in price, so small stops make them a big share of R; rounds 8-9 found the deep entry positive before costs but negative after)"
+}

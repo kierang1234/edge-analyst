@@ -106,6 +106,9 @@ def _long_orders(o, h, l, c, v, rv, d, a, k, cfg, ema_f, ema_s) -> list:
             i = b + 1
             continue
         stop = low_s - e.get("stop_atr_buffer", 0.1) * a[b]
+        if e.get("min_risk_atr") and entry - stop < e["min_risk_atr"] * a[b]:  # search round 10: skip small-stop setups (default off)
+            i = b + 1
+            continue
         rng_hi = h[s:b + 1].max()
         flags = {"stoch_rsi": bool(np.nanmin(k[s:b + 1]) < 20) if not np.all(np.isnan(k[s:b + 1])) else False,
                  "volume": bool(np.nan_to_num(np.nanmax(rv[[s, b]]), nan=0) >= 1.5),

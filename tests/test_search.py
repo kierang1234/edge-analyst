@@ -198,3 +198,19 @@ def test_live_scan_alerts_once_per_setup(monkeypatch, tmp_path):
     assert L.alert(now=mon, log=lambda *_: None) == 1 and "X702 LONG US100" in sent[0]["subject"]
     assert L.alert(now=mon, log=lambda *_: None) == 0  # once per setup
     assert L.alert(now=pd.Timestamp("2026-11-22 15:05", tz="UTC"), log=lambda *_: None) == 0  # weekend
+
+
+def test_min_risk_atr_only_removes_small_stop_setups():
+    """Search round 10: min_risk_atr skips setups whose stop is under k ATR from the entry; the rest are unchanged."""
+    from quantscreen.bt.ict import orders
+    from quantscreen.bt.run import load_config
+    df = _intraday(days=120, seed=11)
+    base = load_config("setups/search/search_x702.json")
+    new = load_config("setups/search/search_x1001.json")
+    a, b = orders(df, base), orders(df, new)
+    assert len(b) <= len(a)
+    keyed = {(o["i"], o["side"]): o for o in a}
+    for o in b:
+        assert abs(o["entry"] - o["stop"]) >= 1.0 * o["atr"] - 1e-9
+        assert keyed[(o["i"], o["side"])]["entry"] == o["entry"]
+    assert all(abs(o["entry"] - o["stop"]) < o["atr"] for o in a if (o["i"], o["side"]) not in {(x["i"], x["side"]) for x in b})
