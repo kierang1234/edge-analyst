@@ -245,8 +245,8 @@ upcoming event risk.
   its rules: a refined strategy goes through the search protocol, then joins as a new cell with its own start.
 - Strategy lab (23 Nov 2026, user's request): Mac launchd job `com.edgeanalyst.strategy-lab` (plist in scripts/, installed in
   ~/Library/LaunchAgents) runs `scripts/strategy_lab.sh` Tue-Sat 00:30 local: Claude Code headless (`claude -p`, auto mode) with
-  `scripts/strategy_lab_prompt.md`. Daily: settle virtual trades, append to docs/STRATEGY_LAB.md. Refinement round (max 3 ideas, search
-  protocol) on Saturday's run or if none in 7 days. Needs the Mac on and the `claude` CLI logged in, not the app. Log
+  `scripts/strategy_lab_prompt.md`. Daily: settle virtual trades, append to docs/STRATEGY_LAB.md. Refinement round every run (user's call, 23 Nov
+  2026; max 3 ideas, search protocol). Needs the Mac on and the `claude` CLI logged in, not the app. Log
   data/strategy_lab.log; once a day (data/strategy_lab.last); `--force` / `--dry-run`. The app task edge-strategy-lab is paused. Each run
   redeploys the site so the Strategies page card "Strategy lab: nightly notes" (`/api/book/lab`) shows the notes. The Mac's network
   blocks the Neon journal (port 5432), so the lab reads virtual trades from `/api/book/paper` (`live_scan.paper_summary`, source paper only).

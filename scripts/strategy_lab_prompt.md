@@ -22,10 +22,10 @@ EVERY RUN (the daily update):
    count), what the lab is working on, and any data problem. Keep it short and plain. Forward numbers under 100 trades are progress,
    not evidence: label them so.
 
-REFINEMENT ROUND (only on the run after Friday's close, i.e. when today is Saturday, or if no search round was built in the last 7 days:
-check the "built" dates in research/search/round*.json, not just docs/STRATEGY_LAB.md). It uses development data only, so a missing journal or virtual-trade summary never blocks it; only stale or missing
-bar data does:
-3. Pick at most 3 ideas. Base them on development data and mechanisms (the strongest not-dropped strategies on the user's markets:
+REFINEMENT ROUND (EVERY run: the user wants a round every day, 23 Nov 2026. It uses development data only, so a missing journal or
+virtual-trade summary never blocks it; only stale or missing bar data does. Every idea still counts in the ledger and raises the
+strict bar, so prefer fewer, better ideas, and never repeat a family the ledger shows has failed several times):
+3. Pick at most 3 ideas (1-2 is usually better). Base them on development data and mechanisms (the strongest not-dropped strategies on the user's markets:
    US100, US500, gold, oil, Germany 40 and the other CFD proxies; same-day trades preferred), never on which forward trades won.
    Forward results under 100 trades must not be used to pick or tune anything.
 4. Run them through the strategy search protocol (research/search/protocol.json, research/search/run.py): write the new
