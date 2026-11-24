@@ -18,6 +18,9 @@ before, so it fills at the trade day's open; stop 1 daily ATR (earlier sessions)
 exchange calendar, which is known in advance (the next session dates in the data):
 - tom_day: the last trading day of a month or one of the first three.
 - preholiday_day: the last session before a weekday market holiday.
+Round 11 (24 Nov 2026, strategy lab, before any run): down_day_reversal: a session that closed 1+ daily ATR (earlier sessions)
+below the session before, and above its 200-session average of closes: buy at the next session's open (market order on the last
+bar), 1 daily ATR stop, out by that close.
 Invest (daily, shares, long only):
 - monthly_trend: checked at each month's last close: above the 210-day (10-month) average and up over 252 days. Buy when it turns
   true; sell at the close after the first month-end where it is false; 5 ATR stop."""
@@ -30,7 +33,7 @@ from .archetypes import _both
 from .rules import _hm, atr, day_info, session_vwap
 
 INTRADAY = ("orb_trend", "pdh_break", "gap_go", "gap_fade", "vwap_trend")
-CALENDAR = ("tom_day", "preholiday_day")
+CALENDAR = ("tom_day", "preholiday_day", "down_day_reversal")
 DAILY = ("tsmom_200", "high52", "monthly_trend")
 
 
@@ -46,7 +49,8 @@ def _sessions(df: pd.DataFrame, d: dict) -> dict:
     tr = np.nanmax(np.c_[sh - sl, np.abs(sh - prev_c), np.abs(sl - prev_c)], axis=1)
     datr = pd.Series(tr).rolling(14, min_periods=14).mean().shift(1).to_numpy()  # completed sessions only
     sma20 = pd.Series(sc).rolling(20, min_periods=20).mean().shift(1).to_numpy()
-    return {"open": so, "pdh": np.r_[np.nan, sh[:-1]], "pdl": np.r_[np.nan, sl[:-1]], "pdc": prev_c, "datr": datr, "sma20": sma20}
+    sma200c = pd.Series(sc).rolling(200, min_periods=200).mean().to_numpy()  # through each session's own close (used only after it)
+    return {"open": so, "close": sc, "sma200c": sma200c, "pdh": np.r_[np.nan, sh[:-1]], "pdl": np.r_[np.nan, sl[:-1]], "pdc": prev_c, "datr": datr, "sma20": sma20}
 
 
 def _intraday(df: pd.DataFrame, cfg: dict) -> list:
@@ -134,6 +138,15 @@ def _calendar(df: pd.DataFrame, cfg: dict) -> list:
         if rule == "tom_day":
             rank = int(((dates[:j + 1].year == day.year) & (dates[:j + 1].month == day.month)).sum())
             ok = rank <= 3 or nxt.month != day.month
+        elif rule == "down_day_reversal":  # round 11: session j-1 closed 1+ daily ATR below session j-2, above its 200-session average
+            if j < 2:
+                continue
+            ok = bool((S["close"][j - 1] - S["close"][j - 2]) <= -cfg["entry"].get("down_datr", 1.0) * da and S["close"][j - 1] > S["sma200c"][j - 1])
+            if ok:  # decided on session j-1's last bar, filled at session j's open, out by its close
+                i = int(d["ends"][j - 1])
+                out.append({"i": i, "side": 1, "type": "market", "stop_dist": float(k * da), "valid_until": i + 1,
+                            "exit_by": int(d["ends"][j]), "max_bars": None, "atr": float(da)})
+            continue
         else:  # preholiday_day: a weekday with no session between this one and the next
             ok = np.busday_count(day.date(), nxt.date()) > 1
         if ok:

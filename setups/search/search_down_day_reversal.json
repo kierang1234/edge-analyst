@@ -1,0 +1,35 @@
+{
+ "id": "search_down_day_reversal",
+ "timeframe": "15m",
+ "hypothesis": "Down-day reversal day trade: after a session that closed 1+ daily ATR lower, in a 200-session uptrend, buy the next open",
+ "direction": "long",
+ "entry": {
+  "rule": "down_day_reversal",
+  "down_datr": 1.0,
+  "stop_datr": 1.0
+ },
+ "stop": {
+  "rule": "daily_atr",
+  "mult": 1.0
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "nasdaq100",
+ "costs": [
+  "shares",
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-11-24, before any run (strategy search round 11, the nightly strategy lab; development data only)"
+}

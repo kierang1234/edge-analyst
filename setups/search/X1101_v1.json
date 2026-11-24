@@ -1,0 +1,28 @@
+{
+ "id": "X1101",
+ "version": 1,
+ "name": "Down-day reversal day trade (CFD proxies)",
+ "written": "2026-11-24, before any run (strategy search round 11, the nightly strategy lab; development data only, bars before 2024-01-01)",
+ "round": 11,
+ "how_it_works": "At the last 15m bar of a session that closed at least 1 daily ATR (ATR(14) of the sessions up to it) below the previous session's close, while that close is above the 200-session average of closes: a market order filled at the next session's open, long only, stop 1 daily ATR, half at 1R and half at 2R, flat by that session's close. Everything is known at the signal bar. Mechanism: short-term reversal in index and commodity ETFs after large down days (liquidity providers paid to absorb selling), strongest in uptrends. A family not in the ledger (the calendar day trades of round 2 share only the order mechanics). The stop is a whole daily ATR, so the Trading 212 spread is a small share of R. One group only (the user's markets), to keep the strict bar low.",
+ "base": {
+  "file": "setups/search/search_down_day_reversal.json",
+  "config_hash": "91ebd58ef926",
+  "timeframe": "15m",
+  "direction": "long"
+ },
+ "same_day": true,
+ "groups": {
+  "cfd_proxies": {
+   "markets": ["SPY", "QQQ", "DIA", "IWM", "GLD", "SLV", "USO", "UNG"],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "filters": ["market_trend", "vix_below_25"],
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)"
+  }
+ },
+ "exits": {
+  "base": null,
+  "close_only": null
+ }
+}

@@ -214,3 +214,24 @@ def test_min_risk_atr_only_removes_small_stop_setups():
         assert abs(o["entry"] - o["stop"]) >= 1.0 * o["atr"] - 1e-9
         assert keyed[(o["i"], o["side"])]["entry"] == o["entry"]
     assert all(abs(o["entry"] - o["stop"]) < o["atr"] for o in a if (o["i"], o["side"]) not in {(x["i"], x["side"]) for x in b})
+
+
+def test_down_day_reversal_uses_completed_sessions_only():
+    """Round 11: decided on the last bar of a session that closed 1+ daily ATR lower, above its 200-session average; filled at the next
+    open, out by that close; truncating the data after a signal never changes earlier orders."""
+    from quantscreen.bt.rules import day_info
+    from quantscreen.bt.wide import _calendar, _sessions
+    df = _intraday(days=320, seed=11)
+    cfg = {"entry": {"rule": "down_day_reversal", "down_datr": 0.3, "stop_datr": 1.0}}
+    d = day_info(df)
+    S = _sessions(df, d)
+    full = _calendar(df, cfg)
+    assert full
+    for o in full:
+        j = int(np.searchsorted(d["ends"], o["i"])) + 1
+        assert o["i"] == d["ends"][j - 1] and o["exit_by"] == d["ends"][j] and o["type"] == "market"
+        assert S["close"][j - 1] - S["close"][j - 2] <= -0.3 * S["datr"][j]
+        assert S["close"][j - 1] > S["sma200c"][j - 1]
+    cut = full[len(full) // 2]["i"] + 1
+    part = _calendar(df.iloc[:cut + 200], cfg)
+    assert [_key(o) for o in full if o["i"] < cut] == [_key(o) for o in part if o["i"] < cut]
