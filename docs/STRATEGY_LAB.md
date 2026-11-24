@@ -47,3 +47,42 @@ answer is "no trade".
 - **What the lab is working on:** waiting for forward trades. The deep-entry (OTE) family has now had 15 search cells, so the
   next round should try a different idea rather than refine it again. Nothing is proven. For every strategy the answer is still
   "no trade".
+
+## 2026-11-24 (Tue), run 01:30-07:20 UTC, covering the session of Mon 23 Nov
+
+- **Data problem: this Mac's network kept dropping.** `git pull` first failed (DNS for github.com timed out), then worked.
+  GitHub was unreachable for a while, and the website (`/api/book/paper`) never answered in four tries (up to 17 minutes). The
+  journal isn't reachable from here either, so **the virtual trades' R results were not read**. The plumbing check below uses the
+  scanner rebuild and the hourly job logs.
+- **Virtual trades (23 Nov):** the scanner found 4 setups, all SHORT, and **all 4 expired without a fill** (price never came back to
+  the limit), so there was no trade and 0R:
+  - SLV (silver), S43, signal 17:30 UTC, limit 39.43, stop 39.62. Expired 19:30.
+  - SLV (silver), S25, signal 17:30 UTC, limit 39.345, stop 39.62. Expired 19:30.
+  - USO (oil), S43, signal 20:00 UTC, limit 134.33, stop 135.00. Expired 20:15.
+  - USO (oil), S25, signal 20:00 UTC, limit 134.59, stop 135.00. Expired 20:15.
+  Filled virtual trades so far: 0. Too few to judge.
+- **Plumbing check:** the hourly job logged each setup once: the 2 SLV setups at 17:57 and the 2 USO setups at 20:51 UTC. It had
+  settled 2 by 20:51 and 0 were open after 21:50. Every US-session hour ran (13-21 UTC), with no errors in the logs. The levels and
+  settlement couldn't be compared line by line because the website and journal were unreachable. Two problems found:
+  - Two plans settled while four had no fill, so the logs don't account for the other two. Next run: confirm on
+    `/api/book/paper` that all four show as no fill.
+  - The run prompt's date formula for "the previous session" picks a future time (24 Nov 21:00 UTC) when the lab runs after
+    00:00 UTC but before New York midnight. The scanner then returns nothing. This run used 23 Nov 21:00 UTC by hand.
+  No code was changed.
+- **Scoreboard** (built 2026-11-24 00:36, fresh): 109 cells. KEPT 0, STILL IN 0, TESTING 109, DROPPED 0. 33 forward trades
+  across 12 cells: the most are S6 etfs_1h (6 trades) and S24 / S26 nasdaq_stocks (5 each). Every cell is under 30 trades:
+  progress, not evidence. No status changes.
+- **Forward test** (`forward_book`, built 2026-11-24 00:35): all 9 cells at 0 of 100 trades.
+- **Refinement round (search round 11)**, using development data only (bars before 2024-01-01). No forward result was used.
+  - Idea (1): **X1101, down-day reversal day trade**, a family not tried before. It triggers after a session that closed at
+    least 1 daily ATR below the previous close, with that close above its 200-session average. It buys the next open, with a stop
+    1 daily ATR away, half off at 1R and half at 2R, and is flat by the close. One group: the 8 CFD proxies. The rule and its
+    look-ahead test were committed before the run (5da092d).
+  - Results (in-sample development, 2016-2023, Trading 212 costs): **0 walk-forward trades**, because no variant was ever
+    positive on earlier data. Over all development years the base rule made **607 trades at +0.008R gross and -0.011R net**.
+    The best filter (VIX below 25, close-only exit) made 505 trades at +0.004R net. So there is no edge even before costs.
+  - Verdict: **no finalist**, so the locked years were not touched. Nothing joined the forward test. The search now has 58 cells;
+    strict bar 99.914%.
+- **What the lab is working on:** waiting for forward trades. The deep-entry (OTE) family and the open-to-close day trades
+  (round 2 calendar days, round 11 reversal days) have both failed several times. The next round needs a different mechanism.
+  Nothing is proven. For every strategy the answer is still "no trade".
