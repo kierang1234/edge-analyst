@@ -16,10 +16,11 @@ EVERY RUN (the daily update):
    - Virtual trades: journal plans with source 'paper' (`from quantscreen.journal import Journal; Journal().plans("source='paper'")`).
      GitHub Actions settles them every hour. This Mac's network may block the database (port 5432): then read the same summary from
      the website instead: `curl -s -m 120 https://edge-analyst.onrender.com/api/book/paper` (retry once after a minute if the site is
-     waking up). Under 30 trades write "too few to judge".
+     waking up; if it still doesn't answer, say so and move on: never wait more than 5 minutes in all for any one website or GitHub call). Under 30 trades write "too few to judge".
 1b. Check the plumbing (the virtual trades must be complete and right before anyone reads them):
    - The previous session's scanner setups: `.venv/bin/python -c "from quantscreen.book.live_scan import scan; import json,pandas as pd;
-     d=(pd.Timestamp.now(tz='UTC').normalize()-pd.offsets.BDay(1 if pd.Timestamp.now(tz='America/New_York').hour<16 else 0))+pd.Timedelta(hours=21);
+     n=pd.Timestamp.now(tz='America/New_York'); day=n.normalize().tz_localize(None) if (n.dayofweek<5 and n.hour>=16) else n.normalize().tz_localize(None)-pd.offsets.BDay(1);
+     d=pd.Timestamp(day.date(), tz='UTC')+pd.Timedelta(hours=21);
      print(json.dumps(scan(now=d, ttl=0)['setups'], indent=1, default=str))"`.
    - Every one must appear once in the virtual-trade summary (setup_id live.<strategy>, same market, side, entry and stop). Settled ones
      must make sense against their levels: limit fill, half at T1 and the rest at T2 or the stop (stop first on a bar touching both),
