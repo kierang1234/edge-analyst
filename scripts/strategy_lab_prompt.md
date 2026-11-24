@@ -40,6 +40,11 @@ strict bar, so prefer fewer, better ideas, and never repeat a family the ledger 
 3. Pick at most 3 ideas (1-2 is usually better). Base them on development data and mechanisms (the strongest not-dropped strategies on the user's markets:
    US100, US500, gold, oil, Germany 40 and the other CFD proxies; same-day trades preferred), never on which forward trades won.
    Forward results under 100 trades must not be used to pick or tune anything.
+   QUEUED BY THE USER (do the first one not yet in research/search/ledger.csv before picking your own; one per run):
+   a. (24 Nov 2026) "Market entry, FVG equilibrium target": S43 and S25 on the 8 CFD proxies with their frozen signals, but enter at
+      the OPEN of the bar after the signal bar (no limit), stop unchanged, target the equilibrium (50% level) of the fair value gap the
+      setup is built on, flat by the New York close; also the same entry with the strategies' own 1R/2R targets. The user trades the
+      callouts this way. It was prompted by one winning trade (SLV short, 23 Nov), so treat it as an idea about the entry, never as evidence.
 4. Run them through the strategy search protocol (research/search/protocol.json, research/search/run.py): write the new
    setups/search/X*.json and configs and commit them BEFORE running; development data only (before 2024-01-01); every cell is logged in
    research/search/ledger.csv so the strict bar (1 - 0.05/N) rises with each try. Finalist: 100+ walk-forward trades, strict interval

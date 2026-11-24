@@ -239,8 +239,9 @@ async function loadLiveSetups() {
     if (!r.ok) throw new Error(d.detail || `Live setups unavailable (${r.status})`);
     const rows = (d.setups || []).map((s) => {
       const c = s.cfd_levels;
-      return `<div class="card dc-compact"><div class="dc-head"><span class="dc-action neutral">${esc(s.side)}</span>
+      return `<div class="card dc-compact"><div class="dc-head"><span class="dc-action neutral">${esc(s.order || s.side)}</span>
         <div class="dc-title"><b>${esc(s.cfd)}</b> · <b>${esc(s.strategy)}</b> ${esc(s.name)} · TRIAL, paper</div></div>
+        ${s.how ? `<div class="small"><b>${esc(s.how)}</b></div>` : ""}
         ${c ? `<div class="small mono">CFD (approx.): limit ${num(c.entry, 2)} · stop ${num(c.stop, 2)} · T1 ${num(c.t1, 2)} · T2 ${num(c.t2, 2)}</div>` : ""}
         <div class="small mono">${esc(s.market)}: limit ${num(s.entry, 2)} · stop ${num(s.stop, 2)} · T1 ${num(s.t1, 2)} · T2 ${num(s.t2, 2)}</div>
         <div class="small">Signal ${esc(s.signal_bar)} UK · valid until ${esc(String(s.valid_until))} · <b>${esc(s.status)}</b></div></div>`;

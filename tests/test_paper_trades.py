@@ -95,3 +95,18 @@ def test_paper_summary_counts_only_paper_plans(tmp_path):
     j.insert_plan(**dict(f, source="manual", card_id=None))  # the user's own trade: never in the summary
     s = live_scan.paper_summary(j)
     assert s["logged"] == 2 and s["not_filled"] == 1 and s["overall"]["n"] == 1 and s["by_strategy"]["live.S43"]["total_r"] == 1.4
+
+
+def test_live_setup_says_limit_not_sell_now():
+    """24 Nov 2026: a SHORT headline was read as 'sell now'. The callout names the limit and says no fill means no trade."""
+    from quantscreen.book import live_scan as L
+    s = {"side": "SHORT", "cfd": "Silver", "market": "SLV", "entry": 39.4334, "valid_until": "2026-11-23 19:30",
+         "cfd_levels": {"entry": 43.61, "stop": 43.82, "t1": 43.4, "t2": 43.19}}
+    w = L.order_words(s)
+    assert w["order"] == "SELL LIMIT"
+    assert "Not a sell now" in w["how"] and "43.61" in w["how"] and "rises" in w["how"] and "no trade" in w["how"]
+    assert L.order_words({**s, "side": "LONG"})["order"] == "BUY LIMIT"
+    full = {**s, **w, "strategy": "S43", "name": "OTE", "stop": 39.62, "t1": 39.24, "t2": 39.05, "signal_bar": "2026-11-23 17:30",
+            "status": "waiting for the limit", "last_close": 39.3, "record": {}}
+    m = L.email([full])
+    assert "SELL LIMIT Silver" in m["subject"] and "Not a sell now" in m["html"]

@@ -136,12 +136,25 @@ def scan(now: pd.Timestamp | None = None, ttl: int = 300) -> dict:
             r = _ratio(sym, float(df["Close"].iloc[-1]))
             for f in found:
                 f["cfd_levels"] = {k: round(f[k] * r, 2) for k in ("entry", "stop", "t1", "t2")} if r else None
+        for f in found:
+            f.update(order_words(f))
         rows += found
     out = {"built": str(now.tz_convert("Europe/London"))[:16], "label": "TRIAL (paper only)", "setups": rows, "last_bar": last, "errors": errors,
            "note": "Paper setups from strategies that are not proven: log them or use a demo account. Levels are the ETF's; CFD levels are "
                    "scaled by today's ratio and approximate. Yahoo's 15m bars can lag a few minutes."}
     _CACHE.update(at=time.time(), out=out, day=day)
     return out
+
+
+def order_words(s: dict) -> dict:
+    """The order in plain words (24 Nov 2026: a "SHORT" headline was read as "sell now"; the strategies only enter on a limit).
+    order: SELL LIMIT / BUY LIMIT. how: when to enter, and that no fill means no trade."""
+    short = s["side"] == "SHORT"
+    c = s.get("cfd_levels") or {}
+    px = f"{c['entry']:,.2f} on the {s['cfd']} CFD ({s['market']} {s['entry']:.2f})" if c else f"{s['entry']:.2f} ({s['market']})"
+    how = (f"Not a sell now. Place a {'sell' if short else 'buy'} limit at {px}: you're in only if price {'rises' if short else 'falls'} to it "
+           f"before {s['valid_until']} UK. If it never gets there, there is no trade: cancel it. The test only counts limit fills.")
+    return {"order": f"{'SELL' if short else 'BUY'} LIMIT", "how": how}
 
 
 def email(new: list) -> dict:
@@ -153,12 +166,13 @@ def email(new: list) -> dict:
         rec = s.get("record") or {}
         cfd = (f"<b>{E(s['cfd'])} CFD (approx.)</b>: limit {c['entry']:,.2f} · stop {c['stop']:,.2f} · T1 {c['t1']:,.2f} · T2 {c['t2']:,.2f}<br>") if c else ""
         rows.append(f"""<div style="border:1px solid #d1d5db;border-radius:8px;padding:10px;margin:8px 0">
-<b>{E(s['side'])} {E(s['cfd'])}</b> · <b>{E(s['strategy'])}</b> {E(s['name'])} · <span style="background:#fef3c7;padding:1px 5px;border-radius:4px">TRIAL, paper</span><br>
+<b>{E(s.get('order') or s['side'])} {E(s['cfd'])}</b> · <b>{E(s['strategy'])}</b> {E(s['name'])} · <span style="background:#fef3c7;padding:1px 5px;border-radius:4px">TRIAL, paper</span><br>
+<b>{E(s.get('how') or '')}</b><br>
 {cfd}{E(s['market'])} (the ETF the test uses): limit {s['entry']:.2f} · stop {s['stop']:.2f} · T1 (1R, half) {s['t1']:.2f} · T2 (2R, rest) {s['t2']:.2f}<br>
 Signal bar {E(s['signal_bar'])} UK · valid until {E(str(s['valid_until']))} · status: {E(s['status'])} · last close {s['last_close']:.2f}<br>
 <span style="color:#6b7280">Record before the forward test: {rec.get('trades', '–')} trades, {rec.get('net_r', 0):+.2f}R a trade after costs ({E(str(rec.get('from', '')))} to {E(str(rec.get('to', '')))}), not proven.
 Cancel if not filled in time; close by 21:00 UK.</span></div>""")
-    return {"subject": f"Paper setup{'s' if len(new) > 1 else ''} (TRIAL): " + ", ".join(f"{s['strategy']} {s['side']} {s['cfd']}" for s in new),
+    return {"subject": f"Paper setup{'s' if len(new) > 1 else ''} (TRIAL): " + ", ".join(f"{s['strategy']} {s.get('order') or s['side']} {s['cfd']}" for s in new),
             "html": "<h2>Live setups from the positive-record day-trade strategies</h2><p>Paper only: these strategies are not proven. "
                     "Place them on a demo account or log them in the Journal.</p>" + "".join(rows), "images": []}
 
