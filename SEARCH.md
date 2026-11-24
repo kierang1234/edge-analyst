@@ -35,6 +35,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X1001 | Deep entry (79%), only setups with a stop at least 1 ATR from the entry | cfd_proxies | 18 | 27.8 | -0.147 | -0.287 | -0.769 to +0.428 | -0.942 to +0.751 | 22.0 | no |
 | X1001 | Deep entry (79%), only setups with a stop at least 1 ATR from the entry | cfd_new | 0 | | | | | | | no |
 
+## Round 11 (58 cells in the search so far; strict level 0.99914)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X1101 | Down-day reversal day trade (CFD proxies) | cfd_proxies | 0 | | | | | | | no |
+
 ## Round 2 (27 cells in the search so far; strict level 0.99815)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

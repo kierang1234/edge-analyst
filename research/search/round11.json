@@ -1,0 +1,70 @@
+{
+ "round": 11,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 58,
+ "strict_level": 0.99914,
+ "built": "2026-11-24 07:12",
+ "cells": [
+  {
+   "id": "X1101",
+   "name": "Down-day reversal day trade (CFD proxies)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 607,
+     "net_r": -0.0108,
+     "gross_r": 0.0081
+    },
+    "base|close_only": {
+     "trades": 607,
+     "net_r": -0.0099,
+     "gross_r": 0.009
+    },
+    "market_trend": {
+     "trades": 549,
+     "net_r": -0.0142,
+     "gross_r": 0.005
+    },
+    "market_trend+vix_below_25": {
+     "trades": 483,
+     "net_r": -0.0058,
+     "gross_r": 0.014
+    },
+    "market_trend+vix_below_25|close_only": {
+     "trades": 483,
+     "net_r": -0.004,
+     "gross_r": 0.0158
+    },
+    "market_trend|close_only": {
+     "trades": 549,
+     "net_r": -0.0139,
+     "gross_r": 0.0053
+    },
+    "vix_below_25": {
+     "trades": 505,
+     "net_r": 0.0019,
+     "gross_r": 0.0216
+    },
+    "vix_below_25|close_only": {
+     "trades": 505,
+     "net_r": 0.0044,
+     "gross_r": 0.0241
+    }
+   }
+  }
+ ]
+}
