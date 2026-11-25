@@ -62,3 +62,16 @@ def test_lab_endpoint_reads_entries_newest_first(tmp_path, monkeypatch):
     monkeypatch.setattr(server, "__file__", str(tmp_path / "app" / "server.py"))
     d = server.strategy_lab()
     assert d["exists"] and d["entries"][0].startswith("## 2026-11-25") and len(d["entries"]) == 2 and "intro" in d["header"]
+
+
+def test_judge_with_one_signal_day_fails_without_crashing():
+    """100+ trades all signalled on one day (a wide stock list on a busy day): the day-blocked interval is undefined, so the
+    fixed rule (interval above 0) fails; it used to crash the whole scoreboard with round(None) (25 Nov 2026)."""
+    import pandas as pd
+    from quantscreen.book.forward import judge
+    from quantscreen.book.scoreboard import score
+    t = pd.DataFrame({"net_r": [0.5] * 120, "signal_time": ["2026-11-24 14:30+00:00"] * 120,
+                      "exit_time": ["2026-11-24 21:00+00:00"] * 120})
+    v = judge(t, per_month=50)
+    assert v["ci95"] == [None, None] and v["pass"] is False
+    assert score(t, v)["status"] == "DROPPED"

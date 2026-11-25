@@ -75,11 +75,12 @@ def judge(t: pd.DataFrame, per_month: float) -> dict:
     from ..edge.objective import drawdown_p95, load_objective
     from .proof import day_ci
     obj = load_objective()
+    # Under 2 signal days the day-blocked interval is undefined (None): it is not above 0, so the judgement fails (the fixed rule).
     r = t["net_r"].to_numpy(float)
     lo, hi = day_ci(r, pd.to_datetime(t["signal_time"], utc=True).dt.floor("D").to_numpy(), 0.95)
     dd = drawdown_p95(r, per_month, obj["risk_pct"])
     ok = len(r) >= obj["constraints"]["min_oos_trades"] and lo is not None and lo > 0 and (dd is None or dd * obj["risk_pct"] <= obj["constraints"]["max_drawdown_pct"])
-    return {"trades": int(len(r)), "net_r": round(float(r.mean()), 4), "won_pct": round(float((r > 0).mean() * 100), 1), "ci95": [round(lo, 4), round(hi, 4)],
+    return {"trades": int(len(r)), "net_r": round(float(r.mean()), 4), "won_pct": round(float((r > 0).mean() * 100), 1), "ci95": [None if lo is None else round(lo, 4), None if hi is None else round(hi, 4)],
             "drawdown_12m_p95_r": dd, "pass": bool(ok)}
 
 
