@@ -134,3 +134,19 @@ def test_forward_trades_go_into_the_journal_once(tmp_path):
     s = L.paper_summary(j)
     assert s["by_strategy"]["fwd.S43.cfd_proxies"]["n"] == 1
     assert L.forward_fields({**sb["virtual_trades"][0], "exit_time": None}) is None  # still open: not copied
+
+
+def test_trade_list_skips_rows_without_a_result():
+    import numpy as np
+    import pandas as pd
+    from quantscreen.book import forward as F
+    from quantscreen.book import live_scan as L
+    t = pd.DataFrame([{"symbol": "X", "side": 1, "signal_time": pd.Timestamp("2026-11-24", tz="UTC"), "fill_time": None,
+                       "exit_time": pd.Timestamp("2026-11-25", tz="UTC"), "fill": 10.0, "stop": None, "exit_reason": "time",
+                       "gross_r": None, "net_r": 0.2},
+                      {"symbol": "Y", "side": -1, "signal_time": pd.Timestamp("2026-11-24", tz="UTC"), "fill_time": None,
+                       "exit_time": pd.Timestamp("2026-11-25", tz="UTC"), "fill": None, "stop": 5.0, "exit_reason": "x",
+                       "gross_r": np.nan, "net_r": np.nan}])
+    rows = F.trade_list(t)
+    assert len(rows) == 1 and rows[0]["stop"] is None and rows[0]["gross_r"] is None
+    assert L.forward_fields({**rows[0], "strategy": "S1", "group": "stocks"}) is None  # no stop: no R, not copied

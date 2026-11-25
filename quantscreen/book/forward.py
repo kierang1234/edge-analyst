@@ -76,16 +76,25 @@ TRADE_KEYS = ("symbol", "side", "signal_time", "fill_time", "exit_time", "fill",
 
 def trade_list(t: pd.DataFrame) -> list:
     """The simulator's closed trades as plain rows (times as ISO text, prices and R rounded)."""
+    def num(x):
+        try:
+            v = float(x)
+        except (TypeError, ValueError):
+            return None
+        return None if np.isnan(v) else round(v, 4)
+
     out = []
     for r in (t.to_dict("records") if len(t) else []):
         row = {k: r.get(k) for k in TRADE_KEYS}
         for k in ("signal_time", "fill_time", "exit_time"):
-            row[k] = pd.Timestamp(row[k]).tz_convert("UTC").isoformat() if row[k] is not None and str(row[k]) != "NaT" else None
-        for k in ("fill", "stop"):
-            row[k] = round(float(row[k]), 4)
-        for k in ("gross_r", "net_r"):
-            row[k] = round(float(row[k]), 4)
-        row["side"] = int(row["side"]) if not isinstance(row["side"], str) else (1 if row["side"].lower() in ("long", "buy", "1") else -1)
+            v = row[k]
+            row[k] = pd.Timestamp(v).tz_convert("UTC").isoformat() if v is not None and str(v) not in ("NaT", "nan", "None") else None
+        for k in ("fill", "stop", "gross_r", "net_r"):
+            row[k] = num(row[k])
+        if None in (row["fill"], row["net_r"], row["signal_time"]):
+            continue  # nothing to copy (a trade with no fill or result); a missing stop is kept and skipped by the journal import
+        s_ = row["side"]
+        row["side"] = (1 if str(s_).lower() in ("long", "buy", "1") else -1) if isinstance(s_, str) else int(s_)
         row["exit_reason"] = str(row["exit_reason"])
         out.append(row)
     return out
@@ -136,7 +145,10 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Pa
             if n >= TRIGGER:
                 row["verdict"] = judge(t, per_m)
             if trade_rows:  # every closed forward trade, for the journal's virtual trades (user's request, 25 Nov 2026)
-                row["trades"] = trade_list(t)
+                try:
+                    row["trades"] = trade_list(t)
+                except Exception as e:  # never let the export break the scoreboard
+                    row["trades"], row["trades_error"] = [], f"{type(e).__name__}: {str(e)[:80]}"
             out["cells"].append(row)
             log(f"forward {cell['strategy']} {cell['group']}: {n} of {TRIGGER} trades")
     return out

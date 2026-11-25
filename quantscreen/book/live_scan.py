@@ -256,6 +256,8 @@ def forward_fields(t: dict) -> dict | None:
     copied. tp1 is a 1R placeholder (the plans table needs one; the strategy's own targets are in its rule file)."""
     from ..journal.settle import session_name
     try:
+        if t.get("stop") is None or t.get("fill") is None:
+            return None
         sgn, fill, stop = int(t["side"]), float(t["fill"]), float(t["stop"])
         risk = abs(fill - stop)
         if not risk or not t.get("exit_time"):

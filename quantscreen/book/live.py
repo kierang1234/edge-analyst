@@ -261,7 +261,9 @@ def _forward(store) -> dict | None:
         from .forward import run
         return run(now=now)
     except Exception as e:
-        return {"error": f"{type(e).__name__}: {str(e)[:80]}", "built": str(now)[:16]}
+        import traceback
+        where = " < ".join(f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(e.__traceback__)[-3:][::-1])
+        return {"error": f"{type(e).__name__}: {str(e)[:80]} at {where}", "built": str(now)[:16]}
 
 
 def _scoreboard(store, fwd_book: dict | None) -> dict | None:
@@ -283,7 +285,9 @@ def _scoreboard(store, fwd_book: dict | None) -> dict | None:
         sb["virtual_trades"] = vt  # copied into the journal by the hourly job (live_scan.import_forward)
         return sb
     except Exception as e:
-        return {"error": f"{type(e).__name__}: {str(e)[:80]}", "built": str(now)[:16]}
+        import traceback
+        where = " < ".join(f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(e.__traceback__)[-3:][::-1])
+        return {"error": f"{type(e).__name__}: {str(e)[:80]} at {where}", "built": str(now)[:16]}
 
 
 def cached_signals(max_age_s: int = 6 * 3600) -> dict:
