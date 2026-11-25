@@ -237,6 +237,10 @@ upcoming event risk.
   is picked for winning), then settles open `paper` plans: limit fill within the fill window, half off at T1 (1R) and the rest at T2 (2R)
   or the stop (stop first), flat by 16:00 New York (`exit_by_utc`, `scale_half`; other plans settle unchanged), cost from the strategy's
   cost profile. Under 30 per strategy is too few to judge; they're progress, not the forward test's verdict.
+  Since 25 Nov 2026 (user's request: as many filled virtual trades as possible) the nightly book job also publishes every closed
+  forward trade of every forward_all cell (`scoreboard.virtual_trades` in signals.json, `forward.run(trade_rows=True)`), and the hourly
+  job copies each into the journal once (`live_scan.import_forward`; source `paper`, setup_id `fwd.<strategy>.<group>`, card_id
+  `fwd:...`, already settled with the simulator's own fill, exit and cost). The Mac's bar store isn't refreshed: use the Actions run.
 - Scoreboard (23 Nov 2026, user's request: try every strategy, drop the bad, keep the best): `validation/forward_all.json` (107 book
   cells, variants frozen before any forward data: the current pick, else the best development variant; from 2026-11-23, amendment 1: start moved a day earlier on the user's call) run nightly by
   `book signals --save` (`forward.run(prereg=ALL)`), scored by `book/scoreboard.py` with fixed rules: under 30 trades TESTING; from the
