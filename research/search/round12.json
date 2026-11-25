@@ -1,0 +1,70 @@
+{
+ "round": 12,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 60,
+ "strict_level": 0.99917,
+ "built": "2026-11-25 07:00",
+ "cells": [
+  {
+   "id": "X1201",
+   "name": "S43 at market: next-bar open entry, 1R/2R or FVG-equilibrium target (CFD proxies)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 538,
+     "net_r": 0.007,
+     "gross_r": 0.05
+    },
+    "base|fvg_eq": {
+     "trades": 171,
+     "net_r": -0.0249,
+     "gross_r": 0.0201
+    }
+   }
+  },
+  {
+   "id": "X1202",
+   "name": "S25 at market: next-bar open entry, 1R/2R or FVG-equilibrium target (CFD proxies)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 215,
+     "net_r": 0.0714,
+     "gross_r": 0.1081
+    },
+    "base|fvg_eq": {
+     "trades": 47,
+     "net_r": 0.0136,
+     "gross_r": 0.0573
+    }
+   }
+  }
+ ]
+}

@@ -41,6 +41,13 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X1101 | Down-day reversal day trade (CFD proxies) | cfd_proxies | 0 | | | | | | | no |
 
+## Round 12 (60 cells in the search so far; strict level 0.99917)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X1201 | S43 at market: next-bar open entry, 1R/2R or FVG-equilibrium target (CFD proxies) | cfd_proxies | 0 | | | | | | | no |
+| X1202 | S25 at market: next-bar open entry, 1R/2R or FVG-equilibrium target (CFD proxies) | cfd_proxies | 0 | | | | | | | no |
+
 ## Round 2 (27 cells in the search so far; strict level 0.99815)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
