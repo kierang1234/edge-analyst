@@ -75,3 +75,17 @@ def test_judge_with_one_signal_day_fails_without_crashing():
     v = judge(t, per_month=50)
     assert v["ci95"] == [None, None] and v["pass"] is False
     assert score(t, v)["status"] == "DROPPED"
+
+
+def test_judgement_waits_for_20_signal_days_except_cells_judged_before():
+    """forward_all amendment 2 (25 Nov 2026): 100 trades AND 20 signal days; S19 keeps its old-rule verdict."""
+    import json
+    from quantscreen.book.forward import ALL, judge_due
+    pre = json.loads(ALL.read_text())
+    assert pre["judge_min_signal_days"] == 20 and pre["amendments"][-1]["n"] == 2
+    cell = {"strategy": "S24", "group": "cfd_proxies"}
+    assert not judge_due(pre, cell, 99, 40)
+    assert not judge_due(pre, cell, 141, 1)
+    assert judge_due(pre, cell, 100, 20)
+    assert judge_due(pre, {"strategy": "S19", "group": "stocks"}, 141, 1)  # judged under the old rule: stays judged
+    assert judge_due({}, cell, 100, 1)  # other pre-registrations (forward_book) keep the plain 100-trade rule

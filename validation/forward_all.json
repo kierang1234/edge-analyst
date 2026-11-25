@@ -7,7 +7,7 @@
   "testing": "under 30 closed trades: too few to judge, keeps running",
   "dropped": "checked after every closed trade from the 30th on: if the average net R of all its forward trades so far is below 0, it is dropped (and stays dropped)",
   "still_in": "30 to 99 trades and never dropped",
-  "kept": "at 100 trades it is judged once (forward.judge: 95% day-blocked interval above 0, drawdown limit); pass = KEPT, fail = DROPPED",
+  "kept": "at 100 trades it is judged once (forward.judge: 95% day-blocked interval above 0, drawdown limit); pass = KEPT, fail = DROPPED Amendment 2 (25 Nov 2026): the judgement waits until the cell has 100 closed trades AND signals on at least 20 different days; until then it keeps running (STILL IN unless dropped by the 30-trade rule).",
   "refine": "a refined version is a new hypothesis: built and tested on development data first (strategy search protocol), then added here as a new cell from its own start date. A cell is never edited."
  },
  "not_included": "the strategy-search rules (X*) other than X702 and the ETF trend (all failed in development; X702 and the ETF trend are in validation/forward_book.json and are scored with the same rules)",
@@ -1518,6 +1518,22 @@
    "who": "the user's call",
    "change": "forward_start 2026-11-24 -> 2026-11-23 (start today)",
    "why_allowed": "no cell, variant or rule changed; every variant was chosen from book.json (bars to 2026-11-20) and no forward trade had been counted or looked at. Today's bars before this time (futures, European indices) were never used to choose anything."
+  },
+  {
+   "n": 2,
+   "when": "2026-11-25 11:00 UTC",
+   "who": "the user's call",
+   "change": "the one judgement at 100 trades also needs signals on at least 20 different days (judge_min_signal_days); before that a cell keeps running",
+   "why_allowed": "a defect, not a result: S19 on stocks reached 141 trades from one signal day (23 Nov), where the day-blocked interval is undefined, so 100 trades said nothing. The change applies only to cells not yet judged. S19 keeps the verdict it got under the old rule (DROPPED, listed in judged_under_old_rule) even though its average was positive, so the change can't rescue a result we've seen; a version of it can join later as a new cell. No cell, variant, start date, cost or other rule changed."
+  }
+ ],
+ "judge_min_signal_days": 20,
+ "judged_under_old_rule": [
+  {
+   "strategy": "S19",
+   "group": "stocks",
+   "verdict": "DROPPED",
+   "date": "2026-11-25"
   }
  ]
 }

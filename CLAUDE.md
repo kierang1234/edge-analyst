@@ -244,7 +244,7 @@ upcoming event risk.
 - Scoreboard (23 Nov 2026, user's request: try every strategy, drop the bad, keep the best): `validation/forward_all.json` (107 book
   cells, variants frozen before any forward data: the current pick, else the best development variant; from 2026-11-23, amendment 1: start moved a day earlier on the user's call) run nightly by
   `book signals --save` (`forward.run(prereg=ALL)`), scored by `book/scoreboard.py` with fixed rules: under 30 trades TESTING; from the
-  30th on, average below 0R = DROPPED (sticky); at 100 judged once (KEPT / DROPPED). `signals.json` key `scoreboard`,
+  30th on, average below 0R = DROPPED (sticky); at 100 trades AND 20 signal days judged once (KEPT / DROPPED; amendment 2, 25 Nov 2026, user's call: S19 stocks had 141 trades from one day; it keeps its old-rule DROPPED). `signals.json` key `scoreboard`,
   `/api/book/scoreboard`, card on the Strategies page; the live scanner skips strategies DROPPED on cfd_proxies. Never edit a cell or
   its rules: a refined strategy goes through the search protocol, then joins as a new cell with its own start.
 - Strategy lab (23 Nov 2026, user's request): Mac launchd job `com.edgeanalyst.strategy-lab` (plist in scripts/, installed in

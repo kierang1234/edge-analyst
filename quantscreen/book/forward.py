@@ -100,6 +100,16 @@ def trade_list(t: pd.DataFrame) -> list:
     return out
 
 
+def judge_due(pre: dict, cell: dict, n: int, days: int) -> bool:
+    """When a cell gets its one judgement: at TRIGGER trades; with judge_min_signal_days in the pre-registration (forward_all amendment 2,
+    25 Nov 2026) also on that many different signal days, except cells already judged under the old rule (judged_under_old_rule)."""
+    if n < TRIGGER:
+        return False
+    need = pre.get("judge_min_signal_days")
+    old = any(j["strategy"] == cell["strategy"] and j["group"] == cell["group"] for j in pre.get("judged_under_old_rule", []))
+    return old or not need or days >= int(need)
+
+
 def judge(t: pd.DataFrame, per_month: float) -> dict:
     from ..edge.objective import drawdown_p95, load_objective
     from .proof import day_ci
@@ -138,11 +148,16 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Pa
             row["paper"] = {"trades": len(picks), "total_r": round(float(r.sum()), 2) if len(r) else 0.0,
                             "won": int((r > 0).sum()), "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
                             "log": picks[-60:] if paper_log else []}
-            row["score"] = score(t, judge(t, per_m) if n >= TRIGGER else None)
+            days = int(pd.to_datetime(t["signal_time"], utc=True).dt.floor("D").nunique()) if n else 0
+            judged = judge_due(pre, cell, n, days)
+            row["signal_days"] = days
+            if n >= TRIGGER and not judged:
+                row["waiting"] = f"judged at {TRIGGER} trades and {pre.get('judge_min_signal_days')} signal days: {days} days so far"
+            row["score"] = score(t, judge(t, per_m) if judged else None)
             for k in ("name", "timeframe", "book_status"):
                 if k in cell:
                     row[k] = cell[k]
-            if n >= TRIGGER:
+            if judged:
                 row["verdict"] = judge(t, per_m)
             if trade_rows:  # every closed forward trade, for the journal's virtual trades (user's request, 25 Nov 2026)
                 try:
