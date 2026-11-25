@@ -86,3 +86,46 @@ answer is "no trade".
 - **What the lab is working on:** waiting for forward trades. The deep-entry (OTE) family and the open-to-close day trades
   (round 2 calendar days, round 11 reversal days) have both failed several times. The next round needs a different mechanism.
   Nothing is proven. For every strategy the answer is still "no trade".
+
+## 2026-11-25 (Wed), covering the session of Tue 24 Nov
+
+- **Virtual trades (24 Nov): none.** The live scanner found 0 setups (rebuilt tonight at 24 Nov 21:00 UTC: 0 setups, last bars
+  20:45 UTC on all 8 markets, no errors). The hourly job agrees: "live setups: none new (0 today)" and "0 logged, 0 settled, 0 open"
+  in every US-session run (13:11 to 21:55 UTC, no errors in that part of the log). GitHub ran some hours late (14:56, 18:56) but
+  skipped no US hour.
+- **Yesterday's open question is answered:** the website (`/api/book/paper`) answered tonight. It lists 6 virtual trades, all
+  "not triggered": the 4 from 23 Nov (SLV S43 and S25, USO S43 and S25) with the right levels, plus 2 DIA shorts from 20 Nov.
+  **Filled virtual trades so far: 0.** Too few to judge.
+- **Bug fixed: the nightly scoreboard crashed** (signals.json `scoreboard` = `TypeError: round(None)`, built 2026-11-25 00:34).
+  The cause: a cell reached 100 forward trades with signals on fewer than 2 days, probably a wide stock list on one busy day. Its
+  day-blocked interval can't be computed (`None`), and `forward.judge` tried to round it. The fix (`quantscreen/book/forward.py`,
+  with a test) only stops the crash. The coded rule stays the same: an interval that can't be computed is not "above 0", so that
+  cell fails its one judgement and is DROPPED. **For the user:** this means a cell can be judged on 100 trades from 1-2 days. That
+  follows the rule exactly as registered, but it says little. It shows up on tomorrow night's board. No rule was changed.
+- **Scoreboard:** not readable tonight because of the crash above. It rebuilds at the next nightly job (weekdays 23:15 UTC).
+  Last good board (built 2026-11-24 00:36): 109 cells, all TESTING, 33 trades. Progress, not evidence.
+- **Forward test** (`forward_book`, built 2026-11-25 00:33): S43, S25 and S26 on the CFD proxies are each at 0 of 100 trades.
+- **Other error in the hourly log:** the decision-card tracker can't settle two NVDA invest cards from 20 Nov
+  (`IndexError: list index out of range`). It isn't part of the virtual trades. I couldn't diagnose it because the journal isn't
+  reachable from this Mac. Left for a run that can reach it.
+- **Refinement round (search round 12): the user's queued idea (a)**, "market entry, FVG equilibrium target". Development data
+  only (bars before 2024-01-01). No forward result was used. Registered and committed before the run (39f85f6).
+  - **X1201** (S43) and **X1202** (S25), 8 CFD proxies. They use the same signals as the frozen forward cells, with the frozen
+    confluences required. Entry is at the open of the bar after the signal bar, the stop is unchanged, and the position is flat by
+    the New York close. There are two exits, picked per fold: the strategy's own half at 1R and half at 2R, or the whole position at
+    the 50% level of the nearest unfilled opposite FVG ahead of the price.
+  - **How I read the idea:** the gap the setup itself is built on (S25's IFVG, or the 50% of S43's leg) is *behind* a market
+    entry, so it can't be a profit target. I registered the nearest gap ahead instead and wrote that down in the setup files.
+  - **Results** (in-sample development, 2016-2023, T212 spread estimates, whole history, not walk-forward):
+    - X1201 (S43 at market): 1R/2R exit **538 trades, +0.007R net** (+0.05R gross). FVG target 171 trades, -0.025R net.
+    - X1202 (S25 at market): 1R/2R exit **215 trades, +0.071R net** (+0.11R gross). FVG target 47 trades, +0.014R net.
+    - For comparison, the **same signals with their normal limit entry** on the same data: S43 **90 trades, +0.32R net**; S25
+      **35 trades, +0.48R net** (also in-sample).
+    - The walk-forward never found a variant with a positive lower bound on earlier data, so both cells sat out (0 record trades).
+  - **Verdict: no finalist.** The locked years were not touched and nothing joined the forward test. The search now has 60 cells;
+    strict bar 99.917%.
+  - **What it suggests (in-sample only):** taking the callouts at market keeps almost none of the edge after costs. Whatever edge
+    S43 and S25 show on development data comes from waiting for the retrace to the limit. One winning SLV trade doesn't change that.
+- **What the lab is working on:** waiting for forward trades. The user's queue is now empty. The OTE family, the open-to-close day
+  trades, and now market entries have each failed. The next round needs a different mechanism. Nothing is proven. For every
+  strategy the answer is still **"no trade"**.
