@@ -1,0 +1,44 @@
+{
+ "id": "X1201",
+ "version": 1,
+ "name": "S43 at market: next-bar open entry, 1R/2R or FVG-equilibrium target (CFD proxies)",
+ "written": "2026-11-25, before any run (strategy search round 12, the nightly strategy lab; development data only, bars before 2024-01-01)",
+ "round": 12,
+ "how_it_works": "S43's rule file unchanged (pinned by hash) with its frozen forward-test confluences required on every setup (stoch_rsi+volume+order_flow+htf_bias; the same signals as validation/forward_book.json), but no limit: fill at the OPEN of the bar after the signal (break) bar; stop unchanged (beyond the sweep, 0.25 ATR minimum from the fill), so R is measured from the fill. Two exits, picked per fold by the walk-forward from earlier trades only: 'base' = the strategy's own half at 1R, half at 2R; 'fvg_eq' = the whole position at the 50% level of the nearest unfilled opposing fair-value gap ahead of the break close (a bearish gap above for longs, formed in this or the previous session up to the signal bar, not traded back to its middle since); a setup with no such gap, or whose fill opens past it, is no trade. Everything flat by the New York close. Interpretation note: the gap the setup itself is built on (S25's IFVG, the 50% of S43's leg) lies BEHIND a market entry, so it cannot be a profit target; the nearest gap ahead is the reading registered here. The user's idea (queued 24 Nov 2026): take the scanner's callouts at market instead of waiting for the limit. Prompted by one winning trade (SLV short, 23 Nov), so it is an idea about the entry, not evidence; forward trades were not used to build or tune it.",
+ "base": {
+  "file": "setups/intraday/ict_ote_15m.json",
+  "config_hash": "e6c082d47231",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "require_flags": [
+  "stoch_rsi",
+  "volume",
+  "order_flow",
+  "htf_bias"
+ ],
+ "market_entry": true,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)",
+   "filters": []
+  }
+ },
+ "exits": {
+  "base": null,
+  "fvg_eq": null
+ }
+}

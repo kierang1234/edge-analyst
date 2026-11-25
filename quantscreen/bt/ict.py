@@ -117,11 +117,22 @@ def _long_orders(o, h, l, c, v, rv, d, a, k, cfg, ema_f, ema_s) -> list:
                  "htf_bias": bool(ema_f[b] > ema_s[b]),
                  "killzone": bool(d["mins"][b] <= _hm("11:00")),
                  "draw_2r": bool(not np.isnan(pdh[b]) and pdh[b] >= entry + 2 * (entry - stop))}
+        # fvg_eq_ahead (search round 12, the user's idea; used only by the search runner's `fvg_eq` exit, nothing else reads it):
+        # the 50% level of the nearest bearish fair-value gap ABOVE the break close (h[j] < l[j-2], formed in this or the previous
+        # session up to the break bar, never traded back to its middle since). Bars up to the break only: known at the signal bar.
+        eq_ahead = None
+        j0 = max(2, d["first"][d["first"][b] - 1] if d["first"][b] > 0 else d["first"][b])  # start of the previous session
+        for j in range(b, j0 - 1, -1):
+            if h[j] < l[j - 2] and h[j] > c[b]:
+                mid = (h[j] + l[j - 2]) / 2
+                if j == b or h[j + 1:b + 1].max() < mid:
+                    eq_ahead = mid if eq_ahead is None else min(eq_ahead, mid)
         last_entry_bar = min(b + valid, last)
         while last_entry_bar > b and d["mins"][last_entry_bar] > w1:
             last_entry_bar -= 1
         out.append({"i": b, "side": 1, "type": "limit", "entry": float(entry), "stop": float(stop), "valid_until": int(max(last_entry_bar, b + 1)),
-                    "exit_by": int(last), "max_bars": None, "atr": float(a[b]), "flags": flags})
+                    "exit_by": int(last), "max_bars": None, "atr": float(a[b]), "flags": flags,
+                    "fvg_eq_ahead": None if eq_ahead is None else float(eq_ahead)})
         i = b + 1
     return out
 
@@ -146,6 +157,7 @@ def orders(df: pd.DataFrame, cfg: dict) -> list:
         k = stoch_rsi_k(cs)
         for od in _long_orders(o, h, l, c, df["Volume"].to_numpy(float), rv, d, a, k, cfg, ema_f, ema_s):
             if sgn < 0:
-                od.update(side=-1, entry=-od["entry"], stop=-od["stop"])
+                od.update(side=-1, entry=-od["entry"], stop=-od["stop"],
+                          fvg_eq_ahead=None if od["fvg_eq_ahead"] is None else -od["fvg_eq_ahead"])
             out.append(od)
     return sorted(out, key=lambda x: x["i"])

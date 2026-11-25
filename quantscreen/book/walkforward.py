@@ -26,7 +26,8 @@ MIN_STOP_FROM = 24  # S24 on: wick / bar stops get a 0.25 ATR minimum distance (
 INSIDER_RULES = ("spring", "rsi2_snapback", "vwap_reclaim_filing", "gap_down_demand", "bull_trap_short")
 
 TARGETS = {"wide": [{"r": 2, "size": 0.5}, {"r": 4, "size": 0.5}], "close_only": [],
-           "half1_close": [{"r": 1, "size": 0.5}]}  # search round 7: half at 1R, the rest held to the stop or the New York close
+           "half1_close": [{"r": 1, "size": 0.5}],
+           "fvg_eq": []}  # search round 12: the whole position at the order's fvg_eq_ahead price (ICT rules), else no trade  # search round 7: half at 1R, the rest held to the stop or the New York close
 
 
 # ---------------------------------------------------------------- the book
@@ -209,6 +210,12 @@ def simulate(job: tuple) -> list:
         if MIN_STOP_FROM <= int(spec["id"][1:]) and od["atr"]:  # amendment (22 Nov 2026): stops at least 0.25 ATR from the entry
             od["min_dist"] = 0.25 * od["atr"]
     orders = day_trade(spec, orders)
+    if spec.get("require_flags"):  # search round 12: a strategy's frozen confluences, required on every order (no menu)
+        orders = [od for od in orders if all((od.get("flags") or {}).get(f) for f in spec["require_flags"])]
+    if spec.get("market_entry"):  # search round 12: no limit; fill at the open of the bar after the signal bar, stop unchanged
+        orders = [{**{k: v for k, v in od.items() if k != "entry"}, "type": "market", "valid_until": od["i"] + 1} for od in orders]
+    if not orders:
+        return []
     idx = np.array([od["i"] for od in orders])
     std = [f for f in g["filters"] if f in FILTER_NAMES]
     mk = masks(df, idx, std, _W["ctx"], intraday, symbol, _W["ins"])
@@ -226,6 +233,8 @@ def simulate(job: tuple) -> list:
         sel = [dict(od) for od, k in zip(orders, keep) if k]
         if not sel:
             continue
+        if v["exit"] == "fvg_eq":
+            sel = [{**od, "target_px": od["fvg_eq_ahead"]} for od in sel if od.get("fvg_eq_ahead") is not None]
         tg = base_targets(spec, cfg) if v["exit"] == "base" else TARGETS[v["exit"]]
         for t in run_orders(df, sel, tg, symbol, spec["id"], (cost,)):
             if "end_of_data" in str(t["exit_reason"]) and not spec.get("keep_open"):

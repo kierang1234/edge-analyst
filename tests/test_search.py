@@ -235,3 +235,34 @@ def test_down_day_reversal_uses_completed_sessions_only():
     cut = full[len(full) // 2]["i"] + 1
     part = _calendar(df.iloc[:cut + 200], cfg)
     assert [_key(o) for o in full if o["i"] < cut] == [_key(o) for o in part if o["i"] < cut]
+
+
+def test_round12_market_entry_and_fvg_target_use_only_bars_up_to_the_signal():
+    """Round 12 (X1201/X1202): the FVG-equilibrium level ahead is built from bars up to the signal bar only (truncating later bars never
+    changes it), lies ahead of the break close, and market entries fill at the next bar's open with the stop unchanged."""
+    from quantscreen.bt.engine import run_orders
+    from quantscreen.bt.ict import orders
+    from quantscreen.bt.run import load_config
+    df = _intraday(days=160, seed=13)
+    cfg = load_config("setups/intraday/ict_ifvg_15m.json")
+    full = orders(df, cfg)
+    assert full
+    c = df["Close"].to_numpy()
+    with_gap = [o for o in full if o["fvg_eq_ahead"] is not None]
+    assert with_gap
+    for o in with_gap:
+        assert o["side"] * (o["fvg_eq_ahead"] - c[o["i"]]) > 0
+    cut = full[len(full) // 2]["i"] + 1
+    part = {(o["i"], o["side"]): o["fvg_eq_ahead"] for o in orders(df.iloc[:cut + 1], cfg)}
+    assert all(part[(o["i"], o["side"])] == o["fvg_eq_ahead"] for o in full if o["i"] < cut)
+    o = {**{k: v for k, v in full[0].items() if k != "entry"}, "type": "market", "valid_until": full[0]["i"] + 1}
+    t = run_orders(df, [o], [{"r": 1, "size": 0.5}, {"r": 2, "size": 0.5}], "QQQ", "X", ("us100_cfd_est",))
+    if t:
+        assert t[0]["fill"] == df["Open"].iloc[o["i"] + 1] and t[0]["stop"] == o["stop"]
+
+
+def test_round12_specs_require_frozen_flags_and_market_entry():
+    for f, var in (("X1201_v1.json", "stoch_rsi+volume+order_flow+htf_bias"), ("X1202_v1.json", "stoch_rsi+volume+order_flow+discount+htf_bias")):
+        s = json.load(open(f"setups/search/{f}"))
+        assert s["market_entry"] and "+".join(s["require_flags"]) == var and s["groups"]["cfd_proxies"]["filters"] == []
+        assert set(s["exits"]) == {"base", "fvg_eq"}
