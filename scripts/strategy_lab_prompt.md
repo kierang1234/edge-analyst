@@ -45,6 +45,16 @@ strict bar, so prefer fewer, better ideas, and never repeat a family the ledger 
       the OPEN of the bar after the signal bar (no limit), stop unchanged, target the equilibrium (50% level) of the fair value gap the
       setup is built on, flat by the New York close; also the same entry with the strategies' own 1R/2R targets. The user trades the
       callouts this way. It was prompted by one winning trade (SLV short, 23 Nov), so treat it as an idea about the entry, never as evidence.
+   b. (25 Nov 2026) "ICT on stocks at a lower cost": the user wants the ICT models that worked (S43, S25, S26, X702, frozen settings)
+      made tradeable. REPLICATION.md shows them positive BEFORE costs on Nasdaq-100 stocks (S43 970 trades +0.216R gross, break-even
+      0.071% round trip; S25 +0.110R; S26 +0.157R) and negative after Trading 212's 0.27% stock spread; on new commodities and
+      indices they have no gross edge. Pre-register ONE study (research/search, before any run): the four frozen strategies on
+      point-in-time Nasdaq-100 members only (data/n100_history.py; survivorship check), development years only (before 2024-01-01),
+      reporting gross R, the day-blocked interval, the break-even round-trip cost, and net R at the cost of each venue the user names
+      (costs only from the venue's published pricing, written into the study file before the run, never fitted). Pooled per strategy,
+      never single stocks. A finalist gets the protocol's one locked look. This answers "is there a venue where it pays", nothing more.
+   FOCUS (user's call, 25 Nov 2026): until the queue is empty, ideas are ICT-model refinements and ways to trade them (markets, venues,
+   execution), never new families. Don't re-test markets REPLICATION.md already failed.
 4. Run them through the strategy search protocol (research/search/protocol.json, research/search/run.py): write the new
    setups/search/X*.json and configs and commit them BEFORE running; development data only (before 2024-01-01); every cell is logged in
    research/search/ledger.csv so the strict bar (1 - 0.05/N) rises with each try. Finalist: 100+ walk-forward trades, strict interval
