@@ -276,7 +276,12 @@ def _scoreboard(store, fwd_book: dict | None) -> dict | None:
     try:
         from .forward import ALL, run
         from .scoreboard import build
-        return build(run(now=now, prereg=ALL, paper_log=False), fwd_book)
+        res = run(now=now, prereg=ALL, paper_log=False, trade_rows=True)
+        vt = [{**t, "strategy": c["strategy"], "group": c["group"], "name": c.get("name"), "timeframe": c.get("timeframe")}
+              for c in res["cells"] for t in c.pop("trades", [])]
+        sb = build(res, fwd_book)
+        sb["virtual_trades"] = vt  # copied into the journal by the hourly job (live_scan.import_forward)
+        return sb
     except Exception as e:
         return {"error": f"{type(e).__name__}: {str(e)[:80]}", "built": str(now)[:16]}
 

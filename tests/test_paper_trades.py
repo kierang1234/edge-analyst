@@ -110,3 +110,27 @@ def test_live_setup_says_limit_not_sell_now():
             "status": "waiting for the limit", "last_close": 39.3, "record": {}}
     m = L.email([full])
     assert "SELL LIMIT Silver" in m["subject"] and "Not a sell now" in m["html"]
+
+
+def test_forward_trades_go_into_the_journal_once(tmp_path):
+    """25 Nov 2026: every book strategy's closed forward trades (the nightly simulator) are copied into the journal as virtual trades,
+    once each, with the simulator's own result; the summary groups them per strategy and market group."""
+    import pandas as pd
+    from quantscreen.book import forward as F
+    from quantscreen.book import live_scan as L
+    from quantscreen.journal import Journal
+    t = pd.DataFrame([{"variant": "base", "symbol": "GLD", "side": -1, "signal_time": pd.Timestamp("2026-11-24 15:00", tz="UTC"),
+                       "fill_time": pd.Timestamp("2026-11-24 15:15", tz="UTC"), "exit_time": pd.Timestamp("2026-11-24 17:00", tz="UTC"),
+                       "fill": 300.0, "stop": 302.0, "risk": 2.0, "exit_reason": "tp2", "gross_r": 1.5, "net_r": 1.45}])
+    rows = F.trade_list(t)
+    assert rows[0]["side"] == -1 and rows[0]["exit_time"].startswith("2026-11-24T17:00")
+    sb = {"virtual_trades": [{**rows[0], "strategy": "S43", "group": "cfd_proxies", "name": "OTE", "timeframe": "15m"}]}
+    j = Journal(tmp_path / "j.db")
+    assert L.import_forward(j, sb, log=lambda *_: None) == 1
+    assert L.import_forward(j, sb, log=lambda *_: None) == 0  # once only
+    p = j.plans("source='paper'")[0]
+    assert p["setup_id"] == "fwd.S43.cfd_proxies" and p["direction"] == "short" and p["status"] == "settled"
+    assert p["realised_r"] == 1.45 and p["gross_r"] == 1.5 and p["tp1"] == 298.0
+    s = L.paper_summary(j)
+    assert s["by_strategy"]["fwd.S43.cfd_proxies"]["n"] == 1
+    assert L.forward_fields({**sb["virtual_trades"][0], "exit_time": None}) is None  # still open: not copied

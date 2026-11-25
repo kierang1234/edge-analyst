@@ -71,6 +71,26 @@ def daily_picks(t: pd.DataFrame, keep: int = 250) -> list:
     return out[-keep:]
 
 
+TRADE_KEYS = ("symbol", "side", "signal_time", "fill_time", "exit_time", "fill", "stop", "exit_reason", "gross_r", "net_r")
+
+
+def trade_list(t: pd.DataFrame) -> list:
+    """The simulator's closed trades as plain rows (times as ISO text, prices and R rounded)."""
+    out = []
+    for r in (t.to_dict("records") if len(t) else []):
+        row = {k: r.get(k) for k in TRADE_KEYS}
+        for k in ("signal_time", "fill_time", "exit_time"):
+            row[k] = pd.Timestamp(row[k]).tz_convert("UTC").isoformat() if row[k] is not None and str(row[k]) != "NaT" else None
+        for k in ("fill", "stop"):
+            row[k] = round(float(row[k]), 4)
+        for k in ("gross_r", "net_r"):
+            row[k] = round(float(row[k]), 4)
+        row["side"] = int(row["side"]) if not isinstance(row["side"], str) else (1 if row["side"].lower() in ("long", "buy", "1") else -1)
+        row["exit_reason"] = str(row["exit_reason"])
+        out.append(row)
+    return out
+
+
 def judge(t: pd.DataFrame, per_month: float) -> dict:
     from ..edge.objective import drawdown_p95, load_objective
     from .proof import day_ci
@@ -84,7 +104,8 @@ def judge(t: pd.DataFrame, per_month: float) -> dict:
             "drawdown_12m_p95_r": dd, "pass": bool(ok)}
 
 
-def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Path = PREREG, paper_log: bool = True) -> dict:
+def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Path = PREREG, paper_log: bool = True,
+        trade_rows: bool = False) -> dict:
     from . import walkforward as W
     from .scoreboard import score
     pre = json.loads(Path(prereg).read_text())
@@ -114,6 +135,8 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Pa
                     row[k] = cell[k]
             if n >= TRIGGER:
                 row["verdict"] = judge(t, per_m)
+            if trade_rows:  # every closed forward trade, for the journal's virtual trades (user's request, 25 Nov 2026)
+                row["trades"] = trade_list(t)
             out["cells"].append(row)
             log(f"forward {cell['strategy']} {cell['group']}: {n} of {TRIGGER} trades")
     return out

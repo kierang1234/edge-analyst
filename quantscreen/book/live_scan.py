@@ -250,11 +250,63 @@ def paper(now: pd.Timestamp | None = None, journal=None, log=print) -> dict:
     return {"logged": logged, **r}
 
 
+def forward_fields(t: dict) -> dict | None:
+    """One closed forward-test trade (the nightly simulator, validation/forward_all.json: every book strategy with its frozen variant)
+    as a settled journal plan. The simulator already applied the strategy's own entry, stop, exits and costs; only its result is
+    copied. tp1 is a 1R placeholder (the plans table needs one; the strategy's own targets are in its rule file)."""
+    from ..journal.settle import session_name
+    try:
+        sgn, fill, stop = int(t["side"]), float(t["fill"]), float(t["stop"])
+        risk = abs(fill - stop)
+        if not risk or not t.get("exit_time"):
+            return None
+        sig = pd.Timestamp(t["signal_time"])
+        filled = pd.Timestamp(t.get("fill_time") or t["signal_time"])
+        out = pd.Timestamp(t["exit_time"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    gross, net = float(t["gross_r"]), float(t["net_r"])
+    key = f"fwd:{t['strategy']}:{t['group']}:{t['symbol']}:{sig.isoformat()}:{sgn}"
+    return dict(created_utc=int(sig.timestamp()), source=SOURCE, setup_id=f"fwd.{t['strategy']}.{t['group']}"[:60], market=str(t["symbol"])[:20],
+                price_feed=str(t["symbol"]), price_shift=0.0, timeframe=t.get("timeframe") or "", horizon="forward",
+                settle_tf="1d" if t.get("timeframe") in ("1d", "1w") else "15m", direction="long" if sgn > 0 else "short",
+                entry_type="simulated", entry=fill, stop=stop, tp1=fill + sgn * risk, tp2=None, cost_points=round((gross - net) * risk, 6),
+                trigger_window_bars=1, max_hold_bars=1, verdict="TRIAL", card_id=key[:120], taken=0, off_system=0,
+                snapshot={"strategy": t["strategy"], "name": t.get("name"), "group": t["group"], "exit_reason": t.get("exit_reason")},
+                status="settled", triggered=1, trigger_utc=int(filled.timestamp()), fill_price=fill, exit_utc=int(out.timestamp()),
+                exit_price=None, exit_reason=str(t.get("exit_reason"))[:40], gross_r=round(gross, 4), realised_r=round(net, 4),
+                session=session_name(filled), settled_utc=int(time.time()),
+                notes=f"Virtual trade from the nightly forward test ({t['strategy']} {t.get('name') or ''}, {t['group']}, frozen variant): "
+                      "the simulator's fill, exit and cost. TRIAL, not proven.")
+
+
+def import_forward(journal=None, sb: dict | None = None, log=print) -> int:
+    """Copy every closed forward trade of every book strategy (signals.json scoreboard.virtual_trades, built nightly) into the
+    journal once (user's request, 25 Nov 2026: as many filled virtual trades as possible, to narrow the strategies down)."""
+    if journal is None:
+        from .. import journal as J
+        if not J.autolog():
+            return 0
+        journal = J.Journal()
+    if sb is None:
+        from .live import cached_signals
+        sb = cached_signals().get("scoreboard") or {}
+    new = 0
+    for t in sb.get("virtual_trades") or []:
+        f = forward_fields(t)
+        if f is None or journal.plans("card_id=?", (f["card_id"],), limit=1):
+            continue
+        journal.insert_plan(**f)
+        new += 1
+    log(f"forward virtual trades: {new} new, {len(sb.get('virtual_trades') or [])} in the nightly file")
+    return new
+
+
 def paper_summary(journal) -> dict:
     """The scanner's virtual trades (journal source 'paper': system plans only, never the user's own trades), per strategy and overall,
     for the website and the Mac's strategy lab (whose network may block the database). Under 30 trades: too few to judge."""
     from ..journal.stats import summarise
-    plans = journal.plans("source=?", (SOURCE,), limit=5000)
+    plans = journal.plans("source=?", (SOURCE,), limit=20000)
     keep = ("created_utc", "setup_id", "market", "direction", "entry", "stop", "tp1", "tp2", "status", "triggered", "exit_reason",
             "exit_utc", "realised_r", "gross_r")
     rows = [{k: p.get(k) for k in keep} for p in plans]
