@@ -205,3 +205,15 @@ def test_trailing_stop_is_set_at_the_close_not_inside_the_bar():
     # bar 1 reaches +1.5R (high 104) and closes; the trail (1 ATR) is 103 from bar 2 on; bar 2 dips to 102.9: out at 103
     x = _path([(101.0, 101.5, 100.8, 101.4), (101.4, 104.0, 101.3, 103.8), (103.8, 103.9, 102.9, 103.0)], t1=110, t2=120)
     assert sim(x, manage="trail1") == pytest.approx((103.0 - 101.0) / 2.0)
+
+
+def test_one_target_card_settles(monkeypatch):
+    """Invest cards carry a single target (the tracker crashed on two NVDA invest cards from 20 Nov 2026): it settles at that
+    target, the same as T1 = T2."""
+    no_cost(monkeypatch)
+    after = bars([(101.0, 101.2, 100.9, 101.0), (101.0, 104.5, 100.9, 104.2)])
+    one = card(etype="market", entry=101.0, stop=99.0)
+    one["targets"] = one["targets"][:1]
+    r = simulate(one, after, "QQQ", P, fills=PERFECT)
+    two = simulate(card(etype="market", entry=101.0, stop=99.0, t2=104.0), after, "QQQ", P, fills=PERFECT)
+    assert r["filled"] and r["gross_r"] == pytest.approx(1.5) and r == two

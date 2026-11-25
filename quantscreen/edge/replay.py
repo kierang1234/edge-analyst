@@ -55,7 +55,8 @@ def simulate(card: dict, after: pd.DataFrame, symbol: str, p: dict, fills: dict 
     slip = float(fills.get("stop_slippage_atr", 0.0)) * float((card.get("volatility") or {}).get("atr") or 0.0)
     side = 1 if card["side"] == "long" else -1
     e, stop = card["entry"]["price"], card["stop"]["price"]
-    t1, t2 = card["targets"][0]["price"], card["targets"][1]["price"]
+    t1 = card["targets"][0]["price"]
+    t2 = card["targets"][1]["price"] if len(card["targets"]) > 1 else t1  # invest cards have one target (NVDA, 20 Nov 2026)
     risk = abs(e - stop)
     ts = pd.Timestamp(card["time_stop_utc"])
     valid = p["setups"]["entry_valid_bars"]
