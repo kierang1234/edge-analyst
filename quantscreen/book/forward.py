@@ -110,6 +110,22 @@ def judge_due(pre: dict, cell: dict, n: int, days: int) -> bool:
     return old or not need or days >= int(need)
 
 
+def the_verdict(pre: dict, cell: dict, t: pd.DataFrame, per_month: float) -> dict:
+    """The ONE judgement (judged once): a cell listed in judged_under_old_rule keeps its recorded verdict; any other cell is judged on
+    its closed trades (in exit order) up to the first trade at which judge_due held, never re-judged as later trades arrive
+    (fixed 26 Nov 2026: S19 stocks was being re-judged every night and turned KEPT)."""
+    for j in pre.get("judged_under_old_rule", []):
+        if j["strategy"] == cell["strategy"] and j["group"] == cell["group"]:
+            return {"pass": j["verdict"] == "KEPT", "recorded": j["verdict"], "date": j.get("date"),
+                    "note": "verdict recorded under the old rule (forward_all amendment 2); not re-judged"}
+    s = t.assign(_x=pd.to_datetime(t["exit_time"], utc=True)).sort_values("_x", kind="stable")
+    d = pd.to_datetime(s["signal_time"], utc=True).dt.floor("D")
+    for k in range(TRIGGER, len(s) + 1):
+        if judge_due(pre, cell, k, int(d.iloc[:k].nunique())):
+            return judge(s.iloc[:k].drop(columns="_x"), per_month)
+    return judge(s.drop(columns="_x"), per_month)
+
+
 def judge(t: pd.DataFrame, per_month: float) -> dict:
     from ..edge.objective import drawdown_p95, load_objective
     from .proof import day_ci
@@ -153,12 +169,13 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Pa
             row["signal_days"] = days
             if n >= TRIGGER and not judged:
                 row["waiting"] = f"judged at {TRIGGER} trades and {pre.get('judge_min_signal_days')} signal days: {days} days so far"
-            row["score"] = score(t, judge(t, per_m) if judged else None)
+            verdict = the_verdict(pre, cell, t, per_m) if judged else None
+            row["score"] = score(t, verdict)
             for k in ("name", "timeframe", "book_status"):
                 if k in cell:
                     row[k] = cell[k]
             if judged:
-                row["verdict"] = judge(t, per_m)
+                row["verdict"] = verdict
             if trade_rows:  # every closed forward trade, for the journal's virtual trades (user's request, 25 Nov 2026)
                 try:
                     row["trades"] = trade_list(t)

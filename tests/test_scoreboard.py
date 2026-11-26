@@ -89,3 +89,25 @@ def test_judgement_waits_for_20_signal_days_except_cells_judged_before():
     assert judge_due(pre, cell, 100, 20)
     assert judge_due(pre, {"strategy": "S19", "group": "stocks"}, 141, 1)  # judged under the old rule: stays judged
     assert judge_due({}, cell, 100, 1)  # other pre-registrations (forward_book) keep the plain 100-trade rule
+
+
+def test_old_rule_cell_keeps_its_recorded_verdict_and_others_are_judged_once():
+    """26 Nov 2026: S19 stocks was re-judged nightly on its growing trade list and turned KEPT; amendment 2 says it stays DROPPED.
+    Any other cell is judged once, on the trades up to the point the judgement became due."""
+    import json
+    import numpy as np
+    import pandas as pd
+    from quantscreen.book.forward import ALL, the_verdict
+    from quantscreen.book.scoreboard import score
+    pre = json.loads(ALL.read_text())
+    days = pd.date_range("2026-11-23", periods=2, tz="UTC")
+    t = pd.DataFrame({"signal_time": np.repeat(days, 120), "exit_time": pd.date_range("2026-11-24", periods=240, freq="h", tz="UTC"),
+                      "net_r": np.r_[np.full(120, 0.3), np.full(120, 0.5)]})
+    v = the_verdict(pre, {"strategy": "S19", "group": "stocks"}, t, 50)
+    assert v["pass"] is False and score(t, v)["status"] == "DROPPED"
+    # plain 100-trade rule: the first 100 trades lose, later ones win; the verdict uses the first 100 only
+    sd = pd.date_range("2026-11-23", periods=200, freq="D", tz="UTC")
+    t2 = pd.DataFrame({"signal_time": sd, "exit_time": sd + pd.Timedelta(hours=6),
+                       "net_r": np.r_[np.tile([-1.0, 0.5], 50), np.full(100, 2.0)]})
+    v2 = the_verdict({}, {"strategy": "S24", "group": "cfd_proxies"}, t2, 50)
+    assert v2["trades"] == 100 and v2["pass"] is False

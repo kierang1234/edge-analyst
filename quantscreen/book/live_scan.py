@@ -267,16 +267,19 @@ def forward_fields(t: dict) -> dict | None:
         out = pd.Timestamp(t["exit_time"])
     except (KeyError, TypeError, ValueError):
         return None
-    gross, net = float(t["gross_r"]), float(t["net_r"])
+    if t.get("net_r") is None:
+        return None
+    net = float(t["net_r"])
+    gross = None if t.get("gross_r") is None else float(t["gross_r"])  # S10/S11 export no gross R (26 Nov 2026): keep the net result
     key = f"fwd:{t['strategy']}:{t['group']}:{t['symbol']}:{sig.isoformat()}:{sgn}"
     return dict(created_utc=int(sig.timestamp()), source=SOURCE, setup_id=f"fwd.{t['strategy']}.{t['group']}"[:60], market=str(t["symbol"])[:20],
                 price_feed=str(t["symbol"]), price_shift=0.0, timeframe=t.get("timeframe") or "", horizon="forward",
                 settle_tf="1d" if t.get("timeframe") in ("1d", "1w") else "15m", direction="long" if sgn > 0 else "short",
-                entry_type="simulated", entry=fill, stop=stop, tp1=fill + sgn * risk, tp2=None, cost_points=round((gross - net) * risk, 6),
+                entry_type="simulated", entry=fill, stop=stop, tp1=fill + sgn * risk, tp2=None, cost_points=None if gross is None else round((gross - net) * risk, 6),
                 trigger_window_bars=1, max_hold_bars=1, verdict="TRIAL", card_id=key[:120], taken=0, off_system=0,
                 snapshot={"strategy": t["strategy"], "name": t.get("name"), "group": t["group"], "exit_reason": t.get("exit_reason")},
                 status="settled", triggered=1, trigger_utc=int(filled.timestamp()), fill_price=fill, exit_utc=int(out.timestamp()),
-                exit_price=None, exit_reason=str(t.get("exit_reason"))[:40], gross_r=round(gross, 4), realised_r=round(net, 4),
+                exit_price=None, exit_reason=str(t.get("exit_reason"))[:40], gross_r=None if gross is None else round(gross, 4), realised_r=round(net, 4),
                 session=session_name(filled), settled_utc=int(time.time()),
                 notes=f"Virtual trade from the nightly forward test ({t['strategy']} {t.get('name') or ''}, {t['group']}, frozen variant): "
                       "the simulator's fill, exit and cost. TRIAL, not proven.")
@@ -295,7 +298,11 @@ def import_forward(journal=None, sb: dict | None = None, log=print) -> int:
         sb = cached_signals().get("scoreboard") or {}
     new = 0
     for t in sb.get("virtual_trades") or []:
-        f = forward_fields(t)
+        try:
+            f = forward_fields(t)
+        except Exception as e:  # one bad row never stops the rest (26 Nov 2026)
+            log(f"forward virtual trade skipped: {type(e).__name__}")
+            continue
         if f is None or journal.plans("card_id=?", (f["card_id"],), limit=1):
             continue
         journal.insert_plan(**f)

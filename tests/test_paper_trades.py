@@ -150,3 +150,20 @@ def test_trade_list_skips_rows_without_a_result():
     rows = F.trade_list(t)
     assert len(rows) == 1 and rows[0]["stop"] is None and rows[0]["gross_r"] is None
     assert L.forward_fields({**rows[0], "strategy": "S1", "group": "stocks"}) is None  # no stop: no R, not copied
+
+
+def test_import_forward_keeps_rows_without_gross_r(tmp_path):
+    """26 Nov 2026: S10/S11 forward trades have gross_r None; float(None) raised and stopped every import."""
+    from quantscreen.book.live_scan import import_forward
+    from quantscreen.journal import Journal
+    base = {"side": 1, "signal_time": "2026-11-24T15:00:00+00:00", "fill_time": "2026-11-24T16:00:00+00:00",
+            "exit_time": "2026-11-24T23:00:00+00:00", "fill": 86.47, "stop": 85.4639, "exit_reason": "settled",
+            "group": "futures_1h", "timeframe": "1h"}
+    rows = [{**base, "symbol": "BZ=F", "strategy": "S10", "gross_r": None, "net_r": 1.6619},
+            {**base, "symbol": "CL=F", "strategy": "S1", "gross_r": 0.5, "net_r": 0.45},
+            {**base, "symbol": "GC=F", "strategy": "S1", "gross_r": 0.5, "net_r": None}]
+    j = Journal(tmp_path / "j.db")
+    assert import_forward(j, {"virtual_trades": rows}, log=lambda *a: None) == 2
+    p = {x["market"]: x for x in j.plans("source='paper'")}
+    assert p["BZ=F"]["gross_r"] is None and p["BZ=F"]["realised_r"] == 1.6619 and p["CL=F"]["gross_r"] == 0.5
+    assert import_forward(j, {"virtual_trades": rows}, log=lambda *a: None) == 0
