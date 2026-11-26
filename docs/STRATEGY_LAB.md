@@ -129,3 +129,36 @@ answer is "no trade".
 - **What the lab is working on:** waiting for forward trades. The user's queue is now empty. The OTE family, the open-to-close day
   trades, and now market entries have each failed. The next round needs a different mechanism. Nothing is proven. For every
   strategy the answer is still **"no trade"**.
+
+## 2026-11-26 (Thu), covering the session of Wed 25 Nov
+
+- **Live-scanner virtual trades (25 Nov): none.** The scanner found 0 setups (rebuilt tonight at 25 Nov 21:00 UTC: 0 setups, last
+  bars 20:45 UTC on all 8 markets, no errors). The 21:55 UTC hourly run agrees: "paper trades: 0 logged, 0 settled, 0 open". This
+  Mac's network was failing tonight, so I couldn't read the other hourly logs or the website's `/api/book/paper` (it timed out twice).
+  The earlier hourly runs all show success on GitHub. **Filled live-scanner virtual trades so far: 0.** Too few to judge.
+- **Bug 1 fixed: forward virtual trades never reached the journal.** Every hourly run logged "forward virtual trades failed:
+  TypeError". The cause: 3 of the 332 nightly forward trades (S10 and S11 on futures_1h) have no gross R, and that one error
+  stopped the whole import. The fix (`live_scan.forward_fields` / `import_forward`, with a test) keeps those trades with their net
+  R, and a bad row can no longer stop the rest. A local dry run imports all 332. From the next hourly run they appear as
+  `fwd.*` virtual trades.
+- **Bug 2 fixed: the scoreboard showed S19 stocks as KEPT.** Amendment 2 says S19 stocks keeps its old-rule DROPPED. The code
+  re-judged it every night on its growing trade list (now 223 trades from 2 signal days), and it passed. More generally, a judged
+  cell was being re-judged nightly when it should be judged once. The fix (`forward.the_verdict`, with a test) gives S19 stocks
+  its recorded DROPPED and judges any other cell once, on the trades up to the point the judgement became due. No rule, cell or
+  cost changed. **The board on the site still shows S19 as KEPT until tonight's nightly job (23:15 UTC) rebuilds it.**
+- **Scoreboard** (built 2026-11-26 00:38, fresh): 109 cells. Read as printed: KEPT 1 (S19 stocks, wrong, see above), STILL IN 0,
+  TESTING 108, DROPPED 0. Correct: KEPT 0, TESTING 108, DROPPED 1 (S19 stocks). Forward trades: 332 across 26 cells, 223 of
+  them S19 stocks. No other cell has more than 19 (S8 etfs_1h). Everything is under 30 trades: too few to judge.
+- **Forward test** (`forward_book`, built 2026-11-26 00:37): S1 stocks 1 trade; every other cell 0 of 100.
+- **Refinement round 13: the user's queued idea (b), "ICT on stocks at a lower cost".** Registered before any fetch or run:
+  `research/search/study_ict_pit_venues.json` (af4d375) and its script `ict_pit_venues.py`.
+  - The study: S43, S25, S26 and X702, frozen, on point-in-time Nasdaq-100 members, 2016-2023. It reports gross R, intervals, the
+    break-even cost, and net R at each venue's cost.
+  - **Not run tonight.** Only 81 of the 175 stocks that were members in 2016-2023 have 15m bars on this Mac, and Alpaca reset the
+    connection on the first download. A survivorship check run on today's survivors would answer nothing. No ledger cells were
+    used (still 60; strict bar 99.917%). It runs when the bars are in (`research/search/ict_pit_venues.py`).
+  - **For the user:** you haven't named any venues yet. The plan only has Trading 212 CFD (0.27% spread) and Trading 212 Invest
+    (0.31% round trip), both far above the 0.071% break-even that REPLICATION.md found for S43. Name the brokers you'd use. Their
+    published prices get written into the plan as an amendment before their net R is computed.
+- **What the lab is working on:** the round-13 study (waiting for data), and the first filled forward virtual trades in the
+  journal. Nothing is proven. For every strategy the answer is still **"no trade"**.
