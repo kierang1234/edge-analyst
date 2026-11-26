@@ -1,21 +1,20 @@
-# Alternative data (2026-11-23 08:57)
+# Alternative data (2026-11-26 09:34)
 
 Public information only. Nothing here is a trading signal: a pattern becomes one only after a pre-registered setup passes on it (`EVENTS.md`, `VALIDATION.md`). The stock list is today's Nasdaq-100 members (survivorship bias).
 
 | Feed | Rows | Public dates | Notes |
 |---|---|---|---|
-| events | 2987 | 2002-02-14 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
+| events | 2988 | 2002-02-28 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
 | insider | 70374 | 2006-01-03 to 2026-09-30 | SEC Form 4, open-market purchases (P) and sales (S) only. Public date = filing date. Mega-cap insiders rarely buy on the open market, so purchases are few. |
-| congress | 5074 | 2014-01-07 to 2026-11-19 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
-| contracts | 2458 | 2007-10-06 to 2026-12-28 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
+| congress | 5246 | 2014-01-07 to 2026-11-24 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
+| contracts | 14464 | 2007-10-06 to 2026-12-28 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
 
 ## Fetches
 
-12505 fetches logged, 3908 failed.
+16659 fetches logged, 3909 failed.
 
 | Feed | Item | Error |
 |---|---|---|
-| contracts | RKLB 2012 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
 | contracts | RKLB 2013 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
 | contracts | RKLB 2014 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
 | contracts | RKLB 2015 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
@@ -30,6 +29,7 @@ Public information only. Nothing here is a trading signal: a pattern becomes one
 | contracts | RKLB 2024 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
 | contracts | RKLB 2025 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
 | contracts | RKLB 2026 | ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
+| contracts | ROP 2009 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
 
 ## Insider open-market purchases by stock
 
@@ -37,4 +37,4 @@ AMZN 103, NFLX 95, RSG 86, INTC 85, TSLA 62, PANW 53, ADI 40, TMUS 36, AVGO 33, 
 
 ## Congress: most active filers in the universe stocks
 
-Josh Gottheimer 754, Kathy Manning 174, Cleo Fields 174, Gilbert Cisneros 169, Thomas MacArthur 146, Lisa McClain 122, Marjorie Taylor Greene 110, Rob Bresnahan 106, Jared Moskowitz 100, Thomas Suozzi 91
+Josh Gottheimer 754, Kathy Manning 174, Cleo Fields 174, Gilbert Cisneros 169, Harriet Hageman 150, Thomas MacArthur 146, Lisa McClain 122, Marjorie Taylor Greene 110, Rob Bresnahan 106, Jared Moskowitz 100
