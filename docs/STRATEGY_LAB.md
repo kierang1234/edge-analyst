@@ -162,3 +162,6 @@ answer is "no trade".
     published prices get written into the plan as an amendment before their net R is computed.
 - **What the lab is working on:** the round-13 study (waiting for data), and the first filled forward virtual trades in the
   journal. Nothing is proven. For every strategy the answer is still **"no trade"**.
+- **Deploy:** `app.deploy` gave no answer within 5 minutes (this Mac's network was failing tonight), so it was stopped. The notes
+  are pushed to main; the site shows them after the next deploy (the nightly book job deploys at about 23:15 UTC), or press
+  Manual Deploy on Render.
