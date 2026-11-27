@@ -1,5 +1,5 @@
 {
- "built": "2026-11-27 00:40",
+ "built": "2026-11-27 22:59",
  "cards": [
   {
    "setup_id": "S4",
@@ -93,15 +93,423 @@
     "name": "Government contract follow",
     "group": "stocks_filings",
     "status": "watch",
-    "won_pct": 45.8,
-    "trades": 2057,
-    "net_r": 0.0804,
+    "won_pct": 46.3,
+    "trades": 2273,
+    "net_r": 0.0914,
     "from": "2014-01-06",
-    "to": "2026-10-30",
+    "to": "2026-11-03",
     "sample": "out-of-sample walk-forward",
-    "text": "S4 Government contract follow (stocks_filings): won 46% of 2057 out-of-sample trades, 2014-01-06 to 2026-10-30, +0.08R a trade after costs. Status: watch"
+    "text": "S4 Government contract follow (stocks_filings): won 46% of 2273 out-of-sample trades, 2014-01-06 to 2026-11-03, +0.09R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 11.9% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 12.0% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S2",
+   "strategy": "Tight-base breakout",
+   "variant": "rel_strength",
+   "market": "DIS",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 125.6,
+   "stop": 117.0089,
+   "t1": 142.7821,
+   "t2": 159.9643,
+   "risk": 8.5911,
+   "atr": 3.4364,
+   "rr_cost_adjusted": 3.78,
+   "instrument": "Trading 212 Invest: buy the shares (not a CFD: the nightly CFD fee turns these multi-day results negative)",
+   "holding": "holds overnight (up to 20 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
+   "invalidation": "price trades through the stop (117.01) before or after the fill; time exit after 20 bars",
+   "signal_bar": "2026-11-25 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-15T13:30:00+00:00",
+     "when_et": "Tue 15 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "PPI",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-23T13:30:00+00:00",
+     "when_et": "Wed 23 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-23T13:30:00+00:00",
+     "when_et": "Wed 23 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    }
+   ],
+   "record": {
+    "id": "S2",
+    "name": "Tight-base breakout",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 47.6,
+    "trades": 25570,
+    "net_r": 0.0319,
+    "from": "2010-01-04",
+    "to": "2026-11-10",
+    "sample": "out-of-sample walk-forward",
+    "text": "S2 Tight-base breakout (stocks): won 48% of 25570 out-of-sample trades, 2010-01-04 to 2026-11-10, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 34.9% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S2",
+   "strategy": "Tight-base breakout",
+   "variant": "rel_strength",
+   "market": "WTW",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 352.56,
+   "stop": 329.6064,
+   "t1": 398.4672,
+   "t2": 444.3743,
+   "risk": 22.9536,
+   "atr": 9.1814,
+   "rr_cost_adjusted": 3.77,
+   "instrument": "Trading 212 Invest: buy the shares (not a CFD: the nightly CFD fee turns these multi-day results negative)",
+   "holding": "holds overnight (up to 20 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
+   "invalidation": "price trades through the stop (329.61) before or after the fill; time exit after 20 bars",
+   "signal_bar": "2026-11-25 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-15T13:30:00+00:00",
+     "when_et": "Tue 15 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "PPI",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-23T13:30:00+00:00",
+     "when_et": "Wed 23 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-23T13:30:00+00:00",
+     "when_et": "Wed 23 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    }
+   ],
+   "record": {
+    "id": "S2",
+    "name": "Tight-base breakout",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 47.6,
+    "trades": 25570,
+    "net_r": 0.0319,
+    "from": "2010-01-04",
+    "to": "2026-11-10",
+    "sample": "out-of-sample walk-forward",
+    "text": "S2 Tight-base breakout (stocks): won 48% of 25570 out-of-sample trades, 2010-01-04 to 2026-11-10, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 34.9% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S2",
+   "strategy": "Tight-base breakout",
+   "variant": "rel_strength",
+   "market": "AWI",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 184.83,
+   "stop": 170.5621,
+   "t1": 213.3657,
+   "t2": 241.9014,
+   "risk": 14.2679,
+   "atr": 5.7071,
+   "rr_cost_adjusted": 3.81,
+   "instrument": "Trading 212 Invest: buy the shares (not a CFD: the nightly CFD fee turns these multi-day results negative)",
+   "holding": "holds overnight (up to 20 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
+   "invalidation": "price trades through the stop (170.56) before or after the fill; time exit after 20 bars",
+   "signal_bar": "2026-11-25 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-15T13:30:00+00:00",
+     "when_et": "Tue 15 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "PPI",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-23T13:30:00+00:00",
+     "when_et": "Wed 23 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-23T13:30:00+00:00",
+     "when_et": "Wed 23 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    }
+   ],
+   "record": {
+    "id": "S2",
+    "name": "Tight-base breakout",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 47.6,
+    "trades": 25570,
+    "net_r": 0.0319,
+    "from": "2010-01-04",
+    "to": "2026-11-10",
+    "sample": "out-of-sample walk-forward",
+    "text": "S2 Tight-base breakout (stocks): won 48% of 25570 out-of-sample trades, 2010-01-04 to 2026-11-10, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 34.9% over the 10.0% limit): watch only"
+  },
+  {
+   "setup_id": "S2",
+   "strategy": "Tight-base breakout",
+   "variant": "rel_strength",
+   "market": "NTST",
+   "group": "stocks",
+   "timeframe": "1d",
+   "action": "WATCH",
+   "side": "long",
+   "entry_trigger": "market order at the next bar's open after the signal bar",
+   "entry": 19.49,
+   "stop": 18.3311,
+   "t1": 21.8079,
+   "t2": 24.1257,
+   "risk": 1.1589,
+   "atr": 0.4636,
+   "rr_cost_adjusted": 3.75,
+   "instrument": "Trading 212 Invest: buy the shares (not a CFD: the nightly CFD fee turns these multi-day results negative)",
+   "holding": "holds overnight (up to 20 bars; as a CFD the nightly fee applies, the stock records assume real shares)",
+   "invalidation": "price trades through the stop (18.33) before or after the fill; time exit after 20 bars",
+   "signal_bar": "2026-11-25 00:00:00+00:00",
+   "event_risk": [
+    {
+     "when_utc": "2026-12-01T15:00:00+00:00",
+     "when_et": "Tue 01 Dec 10:00 ET",
+     "kind": "economic",
+     "event": "JOLTS",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-02T13:30:00+00:00",
+     "when_et": "Wed 02 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-04T13:30:00+00:00",
+     "when_et": "Fri 04 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "Jobs report (NFP)",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-09T19:00:00+00:00",
+     "when_et": "Wed 09 Dec 14:00 ET",
+     "kind": "fomc",
+     "event": "FOMC decision + projections",
+     "symbol": "",
+     "source": "federalreserve.gov"
+    },
+    {
+     "when_utc": "2026-12-10T13:30:00+00:00",
+     "when_et": "Thu 10 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "CPI",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-15T13:30:00+00:00",
+     "when_et": "Tue 15 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "PPI",
+     "symbol": "",
+     "source": "bls.gov"
+    },
+    {
+     "when_utc": "2026-12-23T13:30:00+00:00",
+     "when_et": "Wed 23 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "GDP",
+     "symbol": "",
+     "source": "bea.gov"
+    },
+    {
+     "when_utc": "2026-12-23T13:30:00+00:00",
+     "when_et": "Wed 23 Dec 08:30 ET",
+     "kind": "economic",
+     "event": "PCE / personal income",
+     "symbol": "",
+     "source": "bea.gov"
+    }
+   ],
+   "record": {
+    "id": "S2",
+    "name": "Tight-base breakout",
+    "group": "stocks",
+    "status": "watch",
+    "won_pct": 47.6,
+    "trades": 25570,
+    "net_r": 0.0319,
+    "from": "2010-01-04",
+    "to": "2026-11-10",
+    "sample": "out-of-sample walk-forward",
+    "text": "S2 Tight-base breakout (stocks): won 48% of 25570 out-of-sample trades, 2010-01-04 to 2026-11-10, +0.03R a trade after costs. Status: watch"
+   },
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 34.9% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -180,14 +588,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -266,14 +674,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -352,14 +760,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -438,14 +846,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -524,14 +932,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -610,14 +1018,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -696,14 +1104,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -782,14 +1190,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -868,14 +1276,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -954,14 +1362,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1040,14 +1448,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1126,14 +1534,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1212,14 +1620,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1298,14 +1706,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1384,14 +1792,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1470,14 +1878,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1556,14 +1964,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1642,14 +2050,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1728,14 +2136,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1814,14 +2222,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1900,14 +2308,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -1986,14 +2394,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -2072,14 +2480,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -2158,14 +2566,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -2244,14 +2652,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -2330,14 +2738,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -2416,14 +2824,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -2502,14 +2910,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -2588,14 +2996,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -2674,14 +3082,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -2760,14 +3168,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -2846,14 +3254,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -2932,14 +3340,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3018,14 +3426,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3104,14 +3512,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3190,14 +3598,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3276,14 +3684,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3362,14 +3770,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3448,14 +3856,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3534,14 +3942,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3620,14 +4028,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3706,14 +4114,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3792,14 +4200,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3878,14 +4286,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -3964,14 +4372,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4050,14 +4458,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4136,14 +4544,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4222,14 +4630,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4308,14 +4716,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4394,14 +4802,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4480,14 +4888,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4566,14 +4974,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4652,14 +5060,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4738,14 +5146,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4824,14 +5232,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4910,14 +5318,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -4996,14 +5404,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -5082,14 +5490,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -5168,14 +5576,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -5254,14 +5662,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -5340,14 +5748,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -5426,14 +5834,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -5512,14 +5920,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -5598,14 +6006,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -5684,14 +6092,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -5770,14 +6178,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -5856,14 +6264,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -5942,14 +6350,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6028,14 +6436,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6114,14 +6522,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6200,14 +6608,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6286,14 +6694,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6372,14 +6780,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6458,14 +6866,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6544,14 +6952,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6630,14 +7038,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6716,14 +7124,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6802,14 +7210,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6888,14 +7296,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -6974,14 +7382,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -7060,14 +7468,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -7146,14 +7554,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -7232,14 +7640,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -7318,14 +7726,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -7404,14 +7812,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -7490,14 +7898,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -7576,14 +7984,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -7662,14 +8070,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -7748,14 +8156,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -7834,14 +8242,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -7920,14 +8328,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8006,14 +8414,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8092,14 +8500,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8178,14 +8586,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8264,14 +8672,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8350,14 +8758,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8436,14 +8844,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8522,14 +8930,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8608,14 +9016,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8694,14 +9102,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8780,14 +9188,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8866,14 +9274,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -8952,14 +9360,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9038,14 +9446,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9124,14 +9532,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9210,14 +9618,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9296,14 +9704,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9382,14 +9790,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9468,14 +9876,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9554,14 +9962,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9640,14 +10048,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9726,14 +10134,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9812,14 +10220,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9898,14 +10306,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -9984,14 +10392,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -10070,14 +10478,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -10156,14 +10564,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -10242,14 +10650,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -10328,14 +10736,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -10414,14 +10822,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -10500,14 +10908,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -10586,14 +10994,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -10672,14 +11080,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -10758,14 +11166,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -10844,14 +11252,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -10930,14 +11338,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11016,14 +11424,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11102,14 +11510,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11188,14 +11596,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11274,14 +11682,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11360,14 +11768,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11446,14 +11854,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11532,14 +11940,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11618,14 +12026,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11704,14 +12112,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11790,14 +12198,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11876,14 +12284,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -11962,14 +12370,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -12048,14 +12456,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -12134,14 +12542,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -12220,14 +12628,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -12306,14 +12714,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -12392,14 +12800,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -12478,14 +12886,14 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   },
   {
    "setup_id": "S1",
@@ -12564,18 +12972,18 @@
     "group": "stocks",
     "status": "watch",
     "won_pct": 46.3,
-    "trades": 117517,
-    "net_r": 0.0278,
+    "trades": 117504,
+    "net_r": 0.0276,
     "from": "2010-01-04",
-    "to": "2026-11-18",
+    "to": "2026-11-23",
     "sample": "out-of-sample walk-forward",
-    "text": "S1 Trend pullback (stocks): won 46% of 117517 out-of-sample trades, 2010-01-04 to 2026-11-18, +0.03R a trade after costs. Status: watch"
+    "text": "S1 Trend pullback (stocks): won 46% of 117504 out-of-sample trades, 2010-01-04 to 2026-11-23, +0.03R a trade after costs. Status: watch"
    },
-   "why": "not proven (strict interval (99.93%) includes zero or less; 12-month drawdown (95th pct) 62.1% over the 10.0% limit): watch only"
+   "why": "not proven (strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit): watch only"
   }
  ],
  "errors": 5,
- "book_built": "2026-11-22 18:17",
+ "book_built": "2026-11-27 22:54",
  "etf_trend": {
   "id": "ETF-TREND",
   "name": "Monthly ETF trend (Invest)",
@@ -14960,7 +15368,7 @@
  "forward": {
   "id": "forward_book_v1",
   "forward_start": "2026-11-23",
-  "built": "2026-11-27 00:40",
+  "built": "2026-11-27 22:59",
   "trigger": 100,
   "cells": [
    {
@@ -15195,7 +15603,7 @@
   ]
  },
  "scoreboard": {
-  "built": "2026-11-27 00:41",
+  "built": "2026-11-27 23:00",
   "start": {
    "forward_all": "2026-11-23",
    "forward_book": "2026-11-23"
@@ -15215,13 +15623,30 @@
     "variant": "rvol_1_5|wide",
     "source": "forward_all",
     "error": null,
-    "signal_days": 3,
+    "signal_days": 4,
+    "waiting": null,
+    "status": "TESTING",
+    "trades": 18,
+    "total_r": 2.87,
+    "avg_r_so_far": 0.16,
+    "won": 12,
+    "dropped_at": null
+   },
+   {
+    "strategy": "S6",
+    "name": "Opening-range breakout",
+    "group": "commodities_1h",
+    "timeframe": "1h",
+    "variant": "base",
+    "source": "forward_all",
+    "error": null,
+    "signal_days": 1,
     "waiting": null,
     "status": "TESTING",
     "trades": 17,
-    "total_r": 3.12,
-    "avg_r_so_far": 0.183,
-    "won": 12,
+    "total_r": -5.95,
+    "avg_r_so_far": -0.35,
+    "won": 4,
     "dropped_at": null
    },
    {
@@ -15232,13 +15657,13 @@
     "variant": "rvol_1_5|wide",
     "source": "forward_all",
     "error": null,
-    "signal_days": 3,
+    "signal_days": 4,
     "waiting": null,
     "status": "TESTING",
-    "trades": 11,
-    "total_r": 0.52,
-    "avg_r_so_far": 0.047,
-    "won": 6,
+    "trades": 15,
+    "total_r": -0.75,
+    "avg_r_so_far": -0.05,
+    "won": 7,
     "dropped_at": null
    },
    {
@@ -15249,12 +15674,12 @@
     "variant": "volume+order_flow",
     "source": "forward_all",
     "error": null,
-    "signal_days": 3,
+    "signal_days": 4,
     "waiting": null,
     "status": "TESTING",
-    "trades": 8,
-    "total_r": -0.43,
-    "avg_r_so_far": -0.053,
+    "trades": 10,
+    "total_r": -1.33,
+    "avg_r_so_far": -0.133,
     "won": 4,
     "dropped_at": null
    },
@@ -15273,6 +15698,23 @@
     "total_r": 2.59,
     "avg_r_so_far": 0.37,
     "won": 6,
+    "dropped_at": null
+   },
+   {
+    "strategy": "S34",
+    "name": "Range mean reversion (15m)",
+    "group": "nasdaq_stocks",
+    "timeframe": "15m",
+    "variant": "rvol_1_5",
+    "source": "forward_all",
+    "error": null,
+    "signal_days": 4,
+    "waiting": null,
+    "status": "TESTING",
+    "trades": 7,
+    "total_r": -6.19,
+    "avg_r_so_far": -0.885,
+    "won": 1,
     "dropped_at": null
    },
    {
@@ -15304,26 +15746,26 @@
     "waiting": null,
     "status": "TESTING",
     "trades": 6,
-    "total_r": -3.02,
-    "avg_r_so_far": -0.503,
+    "total_r": -3.03,
+    "avg_r_so_far": -0.505,
     "won": 1,
     "dropped_at": null
    },
    {
-    "strategy": "S34",
-    "name": "Range mean reversion (15m)",
+    "strategy": "S25",
+    "name": "ICT sweep + BOS + IFVG (15m)",
     "group": "nasdaq_stocks",
     "timeframe": "15m",
-    "variant": "rvol_1_5",
+    "variant": "volume+order_flow",
     "source": "forward_all",
     "error": null,
-    "signal_days": 3,
+    "signal_days": 4,
     "waiting": null,
     "status": "TESTING",
     "trades": 6,
-    "total_r": -6.52,
-    "avg_r_so_far": -1.086,
-    "won": 0,
+    "total_r": -0.88,
+    "avg_r_so_far": -0.147,
+    "won": 2,
     "dropped_at": null
    },
    {
@@ -15344,20 +15786,20 @@
     "dropped_at": null
    },
    {
-    "strategy": "S25",
-    "name": "ICT sweep + BOS + IFVG (15m)",
+    "strategy": "S56",
+    "name": "Range mean reversion (1h)",
     "group": "nasdaq_stocks",
-    "timeframe": "15m",
-    "variant": "volume+order_flow",
+    "timeframe": "1h",
+    "variant": "rvol_1_5",
     "source": "forward_all",
     "error": null,
     "signal_days": 3,
     "waiting": null,
     "status": "TESTING",
     "trades": 5,
-    "total_r": -0.16,
-    "avg_r_so_far": -0.032,
-    "won": 2,
+    "total_r": -1.31,
+    "avg_r_so_far": -0.263,
+    "won": 3,
     "dropped_at": null
    },
    {
@@ -15395,23 +15837,6 @@
     "dropped_at": null
    },
    {
-    "strategy": "S56",
-    "name": "Range mean reversion (1h)",
-    "group": "nasdaq_stocks",
-    "timeframe": "1h",
-    "variant": "rvol_1_5",
-    "source": "forward_all",
-    "error": null,
-    "signal_days": 2,
-    "waiting": null,
-    "status": "TESTING",
-    "trades": 4,
-    "total_r": -0.4,
-    "avg_r_so_far": -0.099,
-    "won": 3,
-    "dropped_at": null
-   },
-   {
     "strategy": "S32",
     "name": "Opening-drive momentum pullback (15m)",
     "group": "nasdaq_stocks",
@@ -15441,7 +15866,7 @@
     "status": "TESTING",
     "trades": 3,
     "total_r": 0.47,
-    "avg_r_so_far": 0.158,
+    "avg_r_so_far": 0.157,
     "won": 3,
     "dropped_at": null
    },
@@ -15565,6 +15990,40 @@
     "dropped_at": null
    },
    {
+    "strategy": "S31",
+    "name": "Squeeze breakout",
+    "group": "commodities",
+    "timeframe": "1d",
+    "variant": "base",
+    "source": "forward_all",
+    "error": null,
+    "signal_days": 1,
+    "waiting": null,
+    "status": "TESTING",
+    "trades": 1,
+    "total_r": -1.48,
+    "avg_r_so_far": -1.479,
+    "won": 0,
+    "dropped_at": null
+   },
+   {
+    "strategy": "S40",
+    "name": "ICT Silver Bullet (15m)",
+    "group": "cfd_proxies",
+    "timeframe": "15m",
+    "variant": "stoch_rsi+order_flow+htf_bias",
+    "source": "forward_all",
+    "error": null,
+    "signal_days": 1,
+    "waiting": null,
+    "status": "TESTING",
+    "trades": 1,
+    "total_r": 1.03,
+    "avg_r_so_far": 1.028,
+    "won": 1,
+    "dropped_at": null
+   },
+   {
     "strategy": "S41",
     "name": "ICT Judas swing, previous day's low/high (15m)",
     "group": "nasdaq_stocks",
@@ -15610,8 +16069,8 @@
     "waiting": null,
     "status": "TESTING",
     "trades": 1,
-    "total_r": 0.04,
-    "avg_r_so_far": 0.042,
+    "total_r": 0.05,
+    "avg_r_so_far": 0.045,
     "won": 1,
     "dropped_at": null
    },
@@ -16035,22 +16494,6 @@
    {
     "strategy": "S31",
     "name": "Squeeze breakout",
-    "group": "commodities",
-    "timeframe": "1d",
-    "variant": "base",
-    "source": "forward_all",
-    "error": null,
-    "signal_days": 0,
-    "waiting": null,
-    "status": "TESTING",
-    "trades": 0,
-    "total_r": 0.0,
-    "avg_r_so_far": null,
-    "dropped_at": null
-   },
-   {
-    "strategy": "S31",
-    "name": "Squeeze breakout",
     "group": "etfs",
     "timeframe": "1d",
     "variant": "base",
@@ -16246,22 +16689,6 @@
     "group": "stocks_filings",
     "timeframe": "1d",
     "variant": "base|wide",
-    "source": "forward_all",
-    "error": null,
-    "signal_days": 0,
-    "waiting": null,
-    "status": "TESTING",
-    "trades": 0,
-    "total_r": 0.0,
-    "avg_r_so_far": null,
-    "dropped_at": null
-   },
-   {
-    "strategy": "S40",
-    "name": "ICT Silver Bullet (15m)",
-    "group": "cfd_proxies",
-    "timeframe": "15m",
-    "variant": "stoch_rsi+order_flow+htf_bias",
     "source": "forward_all",
     "error": null,
     "signal_days": 0,
@@ -16835,22 +17262,6 @@
    {
     "strategy": "S6",
     "name": "Opening-range breakout",
-    "group": "commodities_1h",
-    "timeframe": "1h",
-    "variant": "base",
-    "source": "forward_all",
-    "error": null,
-    "signal_days": 0,
-    "waiting": null,
-    "status": "TESTING",
-    "trades": 0,
-    "total_r": 0.0,
-    "avg_r_so_far": null,
-    "dropped_at": null
-   },
-   {
-    "strategy": "S6",
-    "name": "Opening-range breakout",
     "group": "indices_1h",
     "timeframe": "1h",
     "variant": "market_trend|wide",
@@ -17001,6 +17412,278 @@
     "group": "stocks",
     "name": "Trend pullback",
     "timeframe": "1d"
+   },
+   {
+    "symbol": "GC=F",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 3650.6001,
+    "stop": 3672.5,
+    "exit_reason": "stop",
+    "gross_r": -1.0,
+    "net_r": -1.5168,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "SB=F",
+    "side": 1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 18.87,
+    "stop": 18.71,
+    "exit_reason": "session_close",
+    "gross_r": -0.625,
+    "net_r": -0.9906,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "KC=F",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 275.85,
+    "stop": 279.45,
+    "exit_reason": "session_close",
+    "gross_r": -0.3472,
+    "net_r": -0.5848,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "ZS=F",
+    "side": 1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 1270.75,
+    "stop": 1254.5,
+    "exit_reason": "session_close",
+    "gross_r": -0.2615,
+    "net_r": -0.504,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "ZW=F",
+    "side": 1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T16:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 591.5,
+    "stop": 564.25,
+    "exit_reason": "tp1+session_close",
+    "gross_r": 0.0263,
+    "net_r": -0.1024,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "ZC=F",
+    "side": 1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T16:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 464.25,
+    "stop": 441.25,
+    "exit_reason": "tp1+session_close",
+    "gross_r": -0.0857,
+    "net_r": -0.2502,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "HO=F",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 3.695,
+    "stop": 3.7332,
+    "exit_reason": "session_close",
+    "gross_r": 0.6571,
+    "net_r": 0.3572,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "CC=F",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T16:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 5478.0,
+    "stop": 5562.0,
+    "exit_reason": "session_close",
+    "gross_r": -0.1548,
+    "net_r": -0.3569,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "RB=F",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 2.452,
+    "stop": 2.467,
+    "exit_reason": "tp1+session_close",
+    "gross_r": 1.2367,
+    "net_r": 0.7299,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "BZ=F",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 90.7,
+    "stop": 91.34,
+    "exit_reason": "tp1+session_close",
+    "gross_r": 0.9687,
+    "net_r": 0.5294,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "CL=F",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 83.57,
+    "stop": 84.18,
+    "exit_reason": "tp1+session_close",
+    "gross_r": 1.1148,
+    "net_r": 0.6901,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "HG=F",
+    "side": 1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 5.613,
+    "stop": 5.567,
+    "exit_reason": "session_close",
+    "gross_r": -0.2609,
+    "net_r": -0.6391,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "PA=F",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 887.0,
+    "stop": 900.0,
+    "exit_reason": "session_close",
+    "gross_r": -0.3462,
+    "net_r": -0.5577,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "PL=F",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 1305.1,
+    "stop": 1316.4,
+    "exit_reason": "session_close",
+    "gross_r": -0.4956,
+    "net_r": -0.8536,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "SI=F",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 43.65,
+    "stop": 44.26,
+    "exit_reason": "session_close",
+    "gross_r": -0.4262,
+    "net_r": -0.6481,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "NG=F",
+    "side": 1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 3.532,
+    "stop": 3.485,
+    "exit_reason": "session_close",
+    "gross_r": -0.4894,
+    "net_r": -0.7223,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "LE=F",
+    "side": 1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T16:30:00+00:00",
+    "exit_time": "2026-11-27T16:30:00+00:00",
+    "fill": 228.175,
+    "stop": 223.575,
+    "exit_reason": "tp2",
+    "gross_r": 0.0,
+    "net_r": -0.5338,
+    "strategy": "S6",
+    "group": "commodities_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
    },
    {
     "symbol": "XLF",
@@ -17155,8 +17838,8 @@
     "fill": 318.29,
     "stop": 313.96,
     "exit_reason": "tp1+session_close",
-    "gross_r": 2.0554,
-    "net_r": 2.0348,
+    "gross_r": 2.0612,
+    "net_r": 2.0406,
     "strategy": "S6",
     "group": "etfs_1h",
     "name": "Opening-range breakout",
@@ -17173,6 +17856,70 @@
     "exit_reason": "tp1+session_close",
     "gross_r": 1.9556,
     "net_r": 1.9308,
+    "strategy": "S6",
+    "group": "etfs_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "FXI",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 31.96,
+    "stop": 32.11,
+    "exit_reason": "session_close",
+    "gross_r": -0.108,
+    "net_r": -0.7685,
+    "strategy": "S6",
+    "group": "etfs_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "EWZ",
+    "side": -1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 33.23,
+    "stop": 34.01,
+    "exit_reason": "session_close",
+    "gross_r": 0.2628,
+    "net_r": 0.1308,
+    "strategy": "S6",
+    "group": "etfs_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "INDA",
+    "side": 1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 52.655,
+    "stop": 52.18,
+    "exit_reason": "session_close",
+    "gross_r": 0.1684,
+    "net_r": -0.1752,
+    "strategy": "S6",
+    "group": "etfs_1h",
+    "name": "Opening-range breakout",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "DBA",
+    "side": 1,
+    "signal_time": "2026-11-27T14:30:00+00:00",
+    "fill_time": "2026-11-27T15:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 26.815,
+    "stop": 26.45,
+    "exit_reason": "session_close",
+    "gross_r": -0.2326,
+    "net_r": -0.4603,
     "strategy": "S6",
     "group": "etfs_1h",
     "name": "Opening-range breakout",
@@ -17216,11 +17963,11 @@
     "signal_time": "2026-11-25T18:00:00+00:00",
     "fill_time": "2026-11-25T19:00:00+00:00",
     "exit_time": "2026-11-25T20:00:00+00:00",
-    "fill": 3564.8999,
+    "fill": 3565.0,
     "stop": 3467.923,
     "exit_reason": "session_close",
-    "gross_r": 0.3898,
-    "net_r": 0.2758,
+    "gross_r": 0.3873,
+    "net_r": 0.2735,
     "strategy": "S8",
     "group": "commodities_1h",
     "name": "Failed breakout",
@@ -17316,7 +18063,7 @@
     "stop": 132.1017,
     "exit_reason": "session_close",
     "gross_r": 0.8941,
-    "net_r": 0.8519,
+    "net_r": 0.852,
     "strategy": "S8",
     "group": "etfs_1h",
     "name": "Failed breakout",
@@ -17475,8 +18222,8 @@
     "fill": 325.42,
     "stop": 315.5458,
     "exit_reason": "session_close",
-    "gross_r": 0.2036,
-    "net_r": 0.1943,
+    "gross_r": 0.2086,
+    "net_r": 0.1994,
     "strategy": "S8",
     "group": "etfs_1h",
     "name": "Failed breakout",
@@ -17531,16 +18278,32 @@
     "timeframe": "1h"
    },
    {
+    "symbol": "INDA",
+    "side": 1,
+    "signal_time": "2026-11-27T15:30:00+00:00",
+    "fill_time": "2026-11-27T16:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 52.71,
+    "stop": 52.1595,
+    "exit_reason": "session_close",
+    "gross_r": 0.0454,
+    "net_r": -0.2514,
+    "strategy": "S8",
+    "group": "etfs_1h",
+    "name": "Failed breakout",
+    "timeframe": "1h"
+   },
+   {
     "symbol": "SI=F",
     "side": -1,
     "signal_time": "2026-11-24T15:00:00+00:00",
     "fill_time": "2026-11-24T16:00:00+00:00",
     "exit_time": "2026-11-24T20:00:00+00:00",
-    "fill": 40.785,
-    "stop": 42.195,
+    "fill": 40.79,
+    "stop": 42.2,
     "exit_reason": "session_close",
-    "gross_r": 0.1312,
-    "net_r": 0.0415,
+    "gross_r": 0.1348,
+    "net_r": 0.0451,
     "strategy": "S9",
     "group": "commodities_1h",
     "name": "StochRSI + volume",
@@ -17568,11 +18331,11 @@
     "signal_time": "2026-11-23T14:30:00+00:00",
     "fill_time": "2026-11-23T15:30:00+00:00",
     "exit_time": "2026-11-23T20:30:00+00:00",
-    "fill": 466.69,
-    "stop": 445.2443,
+    "fill": 466.72,
+    "stop": 445.2743,
     "exit_reason": "session_close",
-    "gross_r": -0.3045,
-    "net_r": -0.372,
+    "gross_r": -0.3059,
+    "net_r": -0.3734,
     "strategy": "S9",
     "group": "etfs_1h",
     "name": "StochRSI + volume",
@@ -21619,8 +22382,8 @@
     "fill": 176.08,
     "stop": 176.9367,
     "exit_reason": "session_close",
-    "gross_r": 0.0584,
-    "net_r": -0.5788,
+    "gross_r": 0.0467,
+    "net_r": -0.5905,
     "strategy": "S24",
     "group": "nasdaq_stocks",
     "name": "ICT sweep + BOS + FVG (15m)",
@@ -21699,8 +22462,8 @@
     "fill": 175.97,
     "stop": 176.9367,
     "exit_reason": "session_close",
-    "gross_r": -0.0621,
-    "net_r": -0.6264,
+    "gross_r": -0.0724,
+    "net_r": -0.6367,
     "strategy": "S25",
     "group": "nasdaq_stocks",
     "name": "ICT sweep + BOS + IFVG (15m)",
@@ -21739,6 +22502,22 @@
     "timeframe": "15m"
    },
    {
+    "symbol": "CMCSA",
+    "side": -1,
+    "signal_time": "2026-11-27T17:15:00+00:00",
+    "fill_time": "2026-11-27T17:45:00+00:00",
+    "exit_time": "2026-11-27T17:45:00+00:00",
+    "fill": 26.04,
+    "stop": 26.2022,
+    "exit_reason": "session_close",
+    "gross_r": -0.2158,
+    "net_r": -0.7134,
+    "strategy": "S25",
+    "group": "nasdaq_stocks",
+    "name": "ICT sweep + BOS + IFVG (15m)",
+    "timeframe": "15m"
+   },
+   {
     "symbol": "ROST",
     "side": -1,
     "signal_time": "2026-11-23T16:30:00+00:00",
@@ -21761,9 +22540,9 @@
     "fill_time": "2026-11-23T19:00:00+00:00",
     "exit_time": "2026-11-23T20:45:00+00:00",
     "fill": 89.38,
-    "stop": 92.6606,
+    "stop": 92.6607,
     "exit_reason": "session_close",
-    "gross_r": 0.6097,
+    "gross_r": 0.6096,
     "net_r": 0.5252,
     "strategy": "S26",
     "group": "nasdaq_stocks",
@@ -21795,8 +22574,8 @@
     "fill": 175.32,
     "stop": 176.9367,
     "exit_reason": "session_close",
-    "gross_r": -0.4392,
-    "net_r": -0.7754,
+    "gross_r": -0.4454,
+    "net_r": -0.7815,
     "strategy": "S26",
     "group": "nasdaq_stocks",
     "name": "ICT sweep + BOS + order block (15m)",
@@ -21825,9 +22604,9 @@
     "fill_time": "2026-11-25T17:15:00+00:00",
     "exit_time": "2026-11-25T20:45:00+00:00",
     "fill": 106.91,
-    "stop": 105.5468,
+    "stop": 105.5461,
     "exit_reason": "tp1+session_close",
-    "gross_r": 0.7934,
+    "gross_r": 0.7933,
     "net_r": 0.5503,
     "strategy": "S26",
     "group": "nasdaq_stocks",
@@ -21861,6 +22640,38 @@
     "exit_reason": "tp1+session_close",
     "gross_r": 1.225,
     "net_r": 0.8974,
+    "strategy": "S26",
+    "group": "nasdaq_stocks",
+    "name": "ICT sweep + BOS + order block (15m)",
+    "timeframe": "15m"
+   },
+   {
+    "symbol": "COST",
+    "side": 1,
+    "signal_time": "2026-11-27T15:30:00+00:00",
+    "fill_time": "2026-11-27T15:45:00+00:00",
+    "exit_time": "2026-11-27T17:45:00+00:00",
+    "fill": 1096.7825,
+    "stop": 1085.6669,
+    "exit_reason": "session_close",
+    "gross_r": 0.1482,
+    "net_r": -0.1577,
+    "strategy": "S26",
+    "group": "nasdaq_stocks",
+    "name": "ICT sweep + BOS + order block (15m)",
+    "timeframe": "15m"
+   },
+   {
+    "symbol": "CMCSA",
+    "side": -1,
+    "signal_time": "2026-11-27T17:15:00+00:00",
+    "fill_time": "2026-11-27T17:45:00+00:00",
+    "exit_time": "2026-11-27T17:45:00+00:00",
+    "fill": 26.025,
+    "stop": 26.2022,
+    "exit_reason": "session_close",
+    "gross_r": -0.2822,
+    "net_r": -0.7374,
     "strategy": "S26",
     "group": "nasdaq_stocks",
     "name": "ICT sweep + BOS + order block (15m)",
@@ -21928,6 +22739,22 @@
     "strategy": "S30",
     "group": "stocks",
     "name": "Trend following, trailing stop",
+    "timeframe": "1d"
+   },
+   {
+    "symbol": "HG=F",
+    "side": -1,
+    "signal_time": "2026-11-25T00:00:00+00:00",
+    "fill_time": "2026-11-26T00:00:00+00:00",
+    "exit_time": "2026-11-26T00:00:00+00:00",
+    "fill": 5.4805,
+    "stop": 5.5159,
+    "exit_reason": "stop",
+    "gross_r": -1.0,
+    "net_r": -1.4794,
+    "strategy": "S31",
+    "group": "commodities",
+    "name": "Squeeze breakout",
     "timeframe": "1d"
    },
    {
@@ -22080,11 +22907,11 @@
     "signal_time": "2026-11-24T15:00:00+00:00",
     "fill_time": "2026-11-24T15:15:00+00:00",
     "exit_time": "2026-11-24T17:00:00+00:00",
-    "fill": 220.89,
-    "stop": 223.1311,
+    "fill": 220.85,
+    "stop": 223.0911,
     "exit_reason": "stop",
     "gross_r": 0.0,
-    "net_r": -0.3056,
+    "net_r": -0.3055,
     "strategy": "S34",
     "group": "nasdaq_stocks",
     "name": "Range mean reversion (15m)",
@@ -22097,10 +22924,10 @@
     "fill_time": "2026-11-25T17:15:00+00:00",
     "exit_time": "2026-11-25T18:00:00+00:00",
     "fill": 106.73,
-    "stop": 107.5241,
+    "stop": 107.5227,
     "exit_reason": "stop",
     "gross_r": -1.0,
-    "net_r": -1.4166,
+    "net_r": -1.4174,
     "strategy": "S34",
     "group": "nasdaq_stocks",
     "name": "Range mean reversion (15m)",
@@ -22136,6 +22963,38 @@
     "strategy": "S34",
     "group": "nasdaq_stocks",
     "name": "Range mean reversion (15m)",
+    "timeframe": "15m"
+   },
+   {
+    "symbol": "CCEP",
+    "side": 1,
+    "signal_time": "2026-11-27T16:15:00+00:00",
+    "fill_time": "2026-11-27T16:30:00+00:00",
+    "exit_time": "2026-11-27T16:45:00+00:00",
+    "fill": 117.56,
+    "stop": 117.1661,
+    "exit_reason": "tp2",
+    "gross_r": 1.25,
+    "net_r": 0.3249,
+    "strategy": "S34",
+    "group": "nasdaq_stocks",
+    "name": "Range mean reversion (15m)",
+    "timeframe": "15m"
+   },
+   {
+    "symbol": "USO",
+    "side": -1,
+    "signal_time": "2026-11-27T16:00:00+00:00",
+    "fill_time": "2026-11-27T16:15:00+00:00",
+    "exit_time": "2026-11-27T17:45:00+00:00",
+    "fill": 138.9175,
+    "stop": 140.1116,
+    "exit_reason": "tp1+session_close",
+    "gross_r": 1.0935,
+    "net_r": 1.0284,
+    "strategy": "S40",
+    "group": "cfd_proxies",
+    "name": "ICT Silver Bullet (15m)",
     "timeframe": "15m"
    },
    {
@@ -22225,15 +23084,59 @@
     "fill_time": "2026-11-25T18:30:00+00:00",
     "exit_time": "2026-11-25T20:30:00+00:00",
     "fill": 108.115,
-    "stop": 109.0643,
+    "stop": 109.0661,
     "exit_reason": "session_close",
-    "gross_r": 0.4266,
-    "net_r": 0.0736,
+    "gross_r": 0.4258,
+    "net_r": 0.0734,
+    "strategy": "S56",
+    "group": "nasdaq_stocks",
+    "name": "Range mean reversion (1h)",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "FTNT",
+    "side": -1,
+    "signal_time": "2026-11-27T16:30:00+00:00",
+    "fill_time": "2026-11-27T17:30:00+00:00",
+    "exit_time": "2026-11-27T17:30:00+00:00",
+    "fill": 138.31,
+    "stop": 140.2255,
+    "exit_reason": "session_close",
+    "gross_r": -0.6943,
+    "net_r": -0.9182,
     "strategy": "S56",
     "group": "nasdaq_stocks",
     "name": "Range mean reversion (1h)",
     "timeframe": "1h"
    }
   ]
+ },
+ "wide": {
+  "id": "forward_wide_v1",
+  "built": "2026-11-27 23:06",
+  "forward_start": "2026-11-30",
+  "n_tests": 2178,
+  "bar": "1 - 0.05/2178",
+  "counts": {
+   "KEPT": 0,
+   "STILL IN": 0,
+   "TESTING": 2178,
+   "DROPPED": 0
+  },
+  "variants_with_trades": 0,
+  "trades": 0,
+  "kept": [],
+  "still_in": [],
+  "best_so_far": [],
+  "errors": [],
+  "rules": {
+   "testing": "under 30 closed trades",
+   "dropped": "from the 30th closed trade on, average net R below 0 at any check (sticky)",
+   "still_in": "30+ trades, never dropped, not yet judged",
+   "kept": "judged once at 100 closed trades AND 20 different signal days: the day-blocked interval of the average net R must be above 0 at the multiple-testing level 1 - 0.05/n_tests (two-sided; normal quantile on a day-block bootstrap standard error), and the 12-month drawdown limit holds; pass = KEPT, fail = DROPPED",
+   "why_strict": "with this many variants some will look good by luck; the bar rises with the number tested so a KEPT result is unlikely to be a fluke",
+   "after": "a KEPT variant is a candidate only: it is reported (scoreboard, lab notes) and needs the user's say-so before it is labelled or emailed as a trade"
+  },
+  "note": "Virtual trades only. Before 30 trades a figure is too few to judge; before the 100-trade judgement it is progress, not evidence. A KEPT variant is a candidate for the user to review, not a trade call."
  }
 }
