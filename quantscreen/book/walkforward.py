@@ -345,13 +345,46 @@ def equity(record: pd.DataFrame) -> list:
     return [[k, int(c), round(float(v), 2)] for k, c, v in zip(g.index, g["count"], cum)]
 
 
+def variant_stats(t: pd.DataFrame) -> dict:
+    """Every variant's whole-history result (user's request, 27 Nov 2026: log everything): trades, dates, markets, won %, gross and
+    net R, the day-blocked 95% interval and total R. In-sample: the whole history, every variant, not walk-forward."""
+    from .proof import day_ci
+    out = {}
+    for v, g in t.groupby("variant"):
+        r = g["net_r"].to_numpy(float)
+        st = pd.to_datetime(g["signal_time"], utc=True)
+        lo, hi = day_ci(r, st.dt.floor("D").to_numpy(), 0.95, reps=1000)
+        out[v] = {"trades": int(len(g)), "from": str(st.min())[:10], "to": str(st.max())[:10], "markets": int(g["symbol"].nunique()),
+                  "won_pct": round(float((r > 0).mean() * 100), 1), "gross_r": round(float(g["gross_r"].mean()), 4),
+                  "net_r": round(float(r.mean()), 4), "total_r": round(float(r.sum()), 1),
+                  "ci95": [None if lo is None else round(lo, 4), None if hi is None else round(hi, 4)]}
+    return out
+
+
+def market_rows(spec: dict, gid: str, t: pd.DataFrame) -> pd.DataFrame:
+    """Every variant on every single market: trades, won %, gross and net R (in-sample, whole history)."""
+    if not len(t):
+        return pd.DataFrame()
+    g = t.assign(win=(t["net_r"] > 0).astype(float)).groupby(["variant", "symbol"])
+    m = g.agg(trades=("net_r", "size"), won_pct=("win", "mean"), gross_r=("gross_r", "mean"), net_r=("net_r", "mean"),
+              total_r=("net_r", "sum"), first=("signal_time", "min"), last=("signal_time", "max")).reset_index()
+    m["won_pct"] = (m["won_pct"] * 100).round(1)
+    for k in ("gross_r", "net_r"):
+        m[k] = m[k].round(4)
+    m["total_r"] = m["total_r"].round(2)
+    m["first"], m["last"] = (pd.to_datetime(m[k], utc=True).dt.strftime("%Y-%m-%d") for k in ("first", "last"))
+    m.insert(0, "group", gid)
+    m.insert(0, "strategy", spec["id"])
+    return m
+
+
 def run(end: pd.Timestamp, only: list | None = None, workers: int | None = None, log=print, groups: list | None = None) -> dict:
     """Simulate, walk forward and judge every strategy x group. Writes backtests/book/."""
     from .proof import judge, random_pctl, with_random
     book = [s for s in load_book() if not only or s["id"] in only]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "trades").mkdir(exist_ok=True)
-    cells = []
+    cells, per_market = [], []
     workers = workers or max(1, min(6, (os.cpu_count() or 2) - 1))
     with ProcessPoolExecutor(workers, initializer=_init, initargs=(end.isoformat(),)) as ex:
         for spec in book:
@@ -377,11 +410,18 @@ def run(end: pd.Timestamp, only: list | None = None, workers: int | None = None,
                     cell.update(status="sits out", why_not=["no variant had a positive lower 95% bound on earlier data in any fold"])
                 cell["all_history"] = {v: {"trades": int(len(g)), "net_r": round(float(g["net_r"].mean()), 4)}
                                        for v, g in t.groupby("variant")} if len(t) else {}
+                cell["variant_log"] = variant_stats(t) if len(t) else {}
+                per_market.append(market_rows(spec, gid, t))
                 cell["equity_monthly"] = equity(record)
                 if len(record):
                     record.sort_values("signal_time").to_csv(OUT_DIR / "trades" / f"{spec['id']}_{gid}.csv.gz", index=False)
                 cells.append(cell)
                 log(f"{spec['id']} {gid}: {cell['record'].get('trades', 0)} record trades, net {cell['record'].get('net_r')}, {cell['status']}")
+    pm = pd.concat([x for x in per_market if len(x)], ignore_index=True) if any(len(x) for x in per_market) else pd.DataFrame()
+    if len(pm) and not only and not groups:  # the full log only from a full run (the weekly job commits site_trades/)
+        (OUT_DIR / "site_trades").mkdir(exist_ok=True)
+        pm.sort_values(["strategy", "group", "variant", "symbol"]).to_csv(OUT_DIR / "site_trades" / "ledger_markets.csv.gz", index=False)
+        log(f"ledger: {len(pm)} variant x market rows")
     return {"end": str(end), "cells": cells}
 
 

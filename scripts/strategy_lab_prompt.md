@@ -13,6 +13,11 @@ EVERY RUN (the daily update):
    - Scoreboard: backtests/book/signals.json key "scoreboard" (rules in validation/forward_all.json): KEPT / STILL IN / TESTING /
      DROPPED per strategy, trades so far. Note its "built" time; if it is older than 30 hours, say the nightly job hasn't updated it.
    - Forward test + daily paper log: signals.json key "forward".
+   - Wide forward test (from 30 Nov 2026, user's request): signals.json key "wide" (every menu variant of every book cell, 2178 tests,
+     strict bar 1-0.05/2178). Report its counts, any variant that reached 30 trades, and any KEPT (a candidate for the user, not a trade).
+   - Backtest log: book.json cells[].variant_log (every variant's whole-history result, in-sample) and
+     backtests/book/site_trades/ledger_markets.csv.gz (every variant on every market). Use it to choose ideas on mechanisms, never to
+     pick a single market or variant that happened to win.
    - Virtual trades: journal plans with source 'paper' (`from quantscreen.journal import Journal; Journal().plans("source='paper'")`).
      GitHub Actions settles them every hour. This Mac's network may block the database (port 5432): then read the same summary from
      the website instead: `curl -s -m 120 https://edge-analyst.onrender.com/api/book/paper` (retry once after a minute if the site is

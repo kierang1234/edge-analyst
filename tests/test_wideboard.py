@@ -43,3 +43,22 @@ def test_judged_only_at_100_trades_and_20_days_and_once():
 def test_before_the_start_everything_is_testing(tmp_path):
     rows = W.run(now=pd.Timestamp("2026-11-28", tz="UTC"), log=lambda *_: None)
     assert rows["counts"]["TESTING"] == rows["n_tests"] and rows["trades"] == 0
+
+
+def test_backtest_log_has_every_variant_and_market():
+    import pandas as pd
+    from quantscreen.book.walkforward import market_rows, variant_stats
+    t = pd.DataFrame({"variant": ["base", "base", "x", "x"], "symbol": ["A", "B", "A", "A"],
+                      "signal_time": pd.to_datetime(["2020-01-02", "2020-01-03", "2020-01-02", "2020-02-03"], utc=True),
+                      "gross_r": [1.0, -1.0, 2.0, 0.5], "net_r": [0.9, -1.1, 1.9, 0.4]})
+    v = variant_stats(t)
+    assert set(v) == {"base", "x"} and v["x"]["trades"] == 2 and v["x"]["won_pct"] == 100.0 and v["base"]["markets"] == 2
+    m = market_rows({"id": "S1"}, "stocks", t)
+    assert len(m) == 3 and set(m.columns) >= {"strategy", "group", "variant", "symbol", "trades", "won_pct", "gross_r", "net_r", "first", "last"}
+
+
+def test_log_endpoint_reads_book_json():
+    from fastapi.testclient import TestClient
+    from app.server import app
+    r = TestClient(app).get("/api/book/log?limit=5")
+    assert r.status_code == 200 and "variants_logged" in r.json() and "in-sample" in r.json()["note"]

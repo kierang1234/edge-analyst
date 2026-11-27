@@ -871,6 +871,23 @@ def strategy_book_scoreboard():
     return jsonable(f)
 
 
+@app.get("/api/book/log")
+def strategy_book_log(min_trades: int = 100, limit: int = 50):
+    """Every strategy x market group x variant's whole-history backtest (book.json variant_log), best net R first. In-sample: with
+    this many variants the top of the list is flattered by luck; the forward tests decide."""
+    import json as _json
+    f = Path(__file__).resolve().parents[1] / "backtests" / "book" / "book.json"
+    b = _json.loads(f.read_text())
+    rows = [{"strategy": c["strategy"], "name": c["name"], "group": c["group"], "timeframe": c["timeframe"], "variant": v, **st}
+            for c in b["cells"] for v, st in (c.get("variant_log") or {}).items()]
+    good = sorted([r for r in rows if r["trades"] >= min_trades], key=lambda r: -r["net_r"])
+    return {"built": b.get("built"), "data_end": b.get("data_end"), "variants_logged": len(rows), "with_min_trades": len(good),
+            "positive_after_costs": sum(r["net_r"] > 0 for r in good),
+            "interval_above_0": sum((r["ci95"][0] or -1) > 0 for r in good), "top": good[:max(1, min(limit, 500))],
+            "note": "Whole history, every variant, in-sample (not walk-forward). With thousands of variants about 1 in 40 shows an interval "
+                    "above 0 by luck alone; only the forward tests can confirm one. Per-market rows: backtests/book/site_trades/ledger_markets.csv.gz."}
+
+
 @app.get("/api/book/wide")
 def strategy_book_wide():
     """Every menu variant of every book strategy virtually traded from 30 Nov 2026 (validation/forward_wide.json), compact summary."""

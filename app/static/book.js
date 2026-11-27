@@ -194,6 +194,25 @@ function wideCard(d) {
     ${best.length ? `<table class="small"><tr><th>Strategy</th><th></th><th>Markets</th><th>Variant</th><th>Status</th><th>Trades</th><th>Days</th><th>Avg so far</th></tr>${best.map(row).join("")}</table>` : `<p class="small">No trades yet.</p>`}</div>`;
 }
 
+async function loadLog(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/book/log?limit=20");
+    if (!r.ok) { el.innerHTML = ""; return; }
+    const d = await r.json();
+    if (!d.variants_logged) { el.innerHTML = ""; return; }
+    const row = (x) => `<tr><td>${esc(x.strategy)}</td><td>${esc(x.name)}</td><td>${esc(x.group)}</td><td class="mono small">${esc(x.variant)}</td>
+      <td>${x.trades}</td><td>${esc(x.from)} to ${esc(x.to)}</td><td>${num(x.won_pct, 1)}%</td><td>${num(x.gross_r, 2)}R</td><td>${num(x.net_r, 2)}R</td>
+      <td>${x.ci95[0] == null ? "" : num(x.ci95[0], 2) + " to " + num(x.ci95[1], 2)}</td></tr>`;
+    el.innerHTML = `<div class="card"><div class="card-h"><h2>Backtest log: every strategy, variant and market</h2><span class="small muted">data to ${esc(d.data_end || "")}</span></div>
+      <p class="small">${d.variants_logged} variants backtested over their whole history; ${d.with_min_trades} with 100+ trades, ${d.positive_after_costs} positive after
+        costs, ${d.interval_above_0} with the 95% interval above 0. Top 20 by net R:</p>
+      <table class="small"><tr><th>Strategy</th><th></th><th>Markets</th><th>Variant</th><th>Trades</th><th>Dates</th><th>Won</th><th>Gross</th><th>Net</th><th>95% interval</th></tr>
+      ${(d.top || []).map(row).join("")}</table><p class="small muted">${esc(d.note)}</p></div>`;
+  } catch (e) { el.innerHTML = ""; }
+}
+
 async function loadWide(where) {
   const el = $(where);
   if (!el) return;
@@ -231,9 +250,10 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="scoreboardBook"></div><div id="wideBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
     loadScoreboard("#scoreboardBook");
     loadWide("#wideBook");
+    loadLog("#logBook");
     loadLab("#labBook");
     loadEtfTrend("#etfTrendBook", false);
     loadForward("#forwardBook");

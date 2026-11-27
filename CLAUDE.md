@@ -247,6 +247,14 @@ upcoming event risk.
   30th on, average below 0R = DROPPED (sticky); at 100 trades AND 20 signal days judged once (KEPT / DROPPED; amendment 2, 25 Nov 2026, user's call: S19 stocks had 141 trades from one day; it keeps its old-rule DROPPED). `signals.json` key `scoreboard`,
   `/api/book/scoreboard`, card on the Strategies page; the live scanner skips strategies DROPPED on cfd_proxies. Never edit a cell or
   its rules: a refined strategy goes through the search protocol, then joins as a new cell with its own start.
+- Wide forward test and backtest log (27 Nov 2026, user's request: try everything, log everything, until one wins consistently):
+  `validation/forward_wide.json` (every menu variant of the 107 forward_all cells, 2178 tests, from 2026-11-30, written before any of its
+  data) run nightly by `book signals --save` (`book/wideboard.py`, signals.json key `wide`, compact summary only, never copied into the
+  journal): under 30 TESTING; average below 0 from 30 = DROPPED (sticky); judged once at 100 trades AND 20 signal days with the day-blocked
+  interval above 0 at 1 - 0.05/2178 (normal quantile on a bootstrap SE) plus the drawdown limit = KEPT. A KEPT variant is a candidate for
+  the user, never a trade call by itself. `/api/book/wide`, Strategies-page card. The weekly walk-forward also logs every variant's
+  whole-history result (`book.json` cells[].variant_log) and every variant on every market (`backtests/book/site_trades/ledger_markets.csv.gz`;
+  site_trades because the workflow commits only that folder); `/api/book/log`, Strategies-page card. In-sample: never pick from it.
 - Strategy lab (23 Nov 2026, user's request): Mac launchd job `com.edgeanalyst.strategy-lab` (plist in scripts/, installed in
   ~/Library/LaunchAgents) runs `scripts/strategy_lab.sh` Tue-Sat 00:30 local: Claude Code headless (`claude -p`, auto mode) with
   `scripts/strategy_lab_prompt.md`. Daily: settle virtual trades, append to docs/STRATEGY_LAB.md. Refinement round every run (user's call, 23 Nov
