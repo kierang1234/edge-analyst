@@ -45,13 +45,18 @@ def cell_trades(cell: dict, start: pd.Timestamp, now: pd.Timestamp, ex) -> pd.Da
         if spec["base"]["timeframe"] != "1d":
             g["provider"] = "yahoo"  # the forward feed (prereg: the GitHub job has no Alpaca keys)
         tf = spec["base"]["timeframe"]
-        sim = dict(spec, groups={gid: g}, only_variant=cell["variant"], bars_from=str((start - pd.Timedelta(days=WARM.get(tf, 500))).date()))
+        sim = dict(spec, groups={gid: g}, bars_from=str((start - pd.Timedelta(days=WARM.get(tf, 500))).date()))
+        if cell.get("variant"):  # one frozen variant; without one (the wide test) every variant on the menu
+            sim["only_variant"] = cell["variant"]
         rows += [r for out in ex.map(_job, [(sim, gid, s) for s in W.markets(g)], chunksize=8) for r in out]
     t = pd.DataFrame(rows)
     if t.empty:
         return t
     st = pd.to_datetime(t["signal_time"], utc=True)
-    return t[(t["variant"] == cell["variant"]) & (st >= start) & (pd.to_datetime(t["exit_time"], utc=True) < now)].sort_values("signal_time")
+    keep = (st >= start) & (pd.to_datetime(t["exit_time"], utc=True) < now)
+    if cell.get("variant"):
+        keep &= t["variant"] == cell["variant"]
+    return t[keep].sort_values("signal_time")
 
 
 def daily_picks(t: pd.DataFrame, keep: int = 250) -> list:

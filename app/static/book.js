@@ -181,6 +181,28 @@ async function loadScoreboard(where) {
   } catch (e) { el.innerHTML = ""; }
 }
 
+function wideCard(d) {
+  const c = d.counts || {};
+  const row = (r) => `<tr><td>${esc(r.strategy)}</td><td>${esc(r.name || "")}</td><td>${esc(r.group)}</td><td class="mono small">${esc(r.variant)}</td>
+    <td>${esc(r.status)}</td><td>${r.trades}</td><td>${r.signal_days ?? ""}</td><td>${r.avg_r_so_far == null ? "" : num(r.avg_r_so_far, 2) + "R"}</td></tr>`;
+  const best = (d.best_so_far || []).slice(0, 15);
+  return `<div class="card"><div class="card-h"><h2>Wide test: every variant of every strategy</h2><span class="small muted">built ${esc(d.built || "")} · from ${esc(d.forward_start || "")}</span></div>
+    <p class="small">${d.n_tests} strategy variants on every market group, virtually traded with fixed rules. KEPT ${c.KEPT || 0} · STILL IN ${c["STILL IN"] || 0} ·
+      TESTING ${c.TESTING || 0} · DROPPED ${c.DROPPED || 0}. ${d.variants_with_trades || 0} variants have traded (${d.trades || 0} trades).</p>
+    <p class="small muted">Kept only at 100 trades and 20 signal days with the interval above 0 at ${esc(d.bar || "")}: with this many variants, some look good by luck.
+      ${esc(d.note || "")}</p>
+    ${best.length ? `<table class="small"><tr><th>Strategy</th><th></th><th>Markets</th><th>Variant</th><th>Status</th><th>Trades</th><th>Days</th><th>Avg so far</th></tr>${best.map(row).join("")}</table>` : `<p class="small">No trades yet.</p>`}</div>`;
+}
+
+async function loadWide(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/book/wide");
+    el.innerHTML = r.ok ? wideCard(await r.json()) : "";
+  } catch (e) { el.innerHTML = ""; }
+}
+
 async function loadForward(where) {
   const el = $(where);
   if (!el) return;
@@ -209,8 +231,9 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="scoreboardBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="scoreboardBook"></div><div id="wideBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
     loadScoreboard("#scoreboardBook");
+    loadWide("#wideBook");
     loadLab("#labBook");
     loadEtfTrend("#etfTrendBook", false);
     loadForward("#forwardBook");

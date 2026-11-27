@@ -871,6 +871,16 @@ def strategy_book_scoreboard():
     return jsonable(f)
 
 
+@app.get("/api/book/wide")
+def strategy_book_wide():
+    """Every menu variant of every book strategy virtually traded from 30 Nov 2026 (validation/forward_wide.json), compact summary."""
+    from quantscreen.book.live import cached_signals
+    f = cached_signals().get("wide")
+    if not f or f.get("error"):
+        raise HTTPException(404, (f or {}).get("error") or "No wide test yet: the nightly job builds it.")
+    return jsonable(f)
+
+
 @app.get("/api/book/forward")
 def strategy_book_forward():
     """Forward test of the strategies with a positive record (validation/forward_book.json): progress, judged once at 100 trades."""

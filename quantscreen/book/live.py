@@ -242,6 +242,7 @@ def signals(save: bool = False, only_proven: bool = False, max_markets: int | No
         out["etf_trend"] = {"error": f"{type(e).__name__}: {str(e)[:80]}"}
     out["forward"] = _forward(store)
     out["scoreboard"] = _scoreboard(store, out["forward"])
+    out["wide"] = _wide(store)  # every menu variant (validation/forward_wide.json, from 2026-11-30)
     if save:
         SIGNALS.write_text(json.dumps(out, indent=1, default=str))
     return out
@@ -260,6 +261,24 @@ def _forward(store) -> dict | None:
     try:
         from .forward import run
         return run(now=now)
+    except Exception as e:
+        import traceback
+        where = " < ".join(f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(e.__traceback__)[-3:][::-1])
+        return {"error": f"{type(e).__name__}: {str(e)[:80]} at {where}", "built": str(now)[:16]}
+
+
+def _wide(store) -> dict | None:
+    """The wide forward test (every menu variant, validation/forward_wide.json), compact summary only."""
+    try:
+        old = json.loads(SIGNALS.read_text()).get("wide") if SIGNALS.exists() else None
+    except Exception:
+        old = None
+    if store is None:
+        return old
+    now = pd.Timestamp.now(tz="UTC")
+    try:
+        from .wideboard import run as wide_run
+        return wide_run(now=now)
     except Exception as e:
         import traceback
         where = " < ".join(f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(e.__traceback__)[-3:][::-1])
