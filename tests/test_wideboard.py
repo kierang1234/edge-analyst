@@ -62,3 +62,12 @@ def test_log_endpoint_reads_book_json():
     from app.server import app
     r = TestClient(app).get("/api/book/log?limit=5")
     assert r.status_code == 200 and "variants_logged" in r.json() and "in-sample" in r.json()["note"]
+
+
+def test_backtest_log_handles_missing_gross_r():
+    import pandas as pd
+    from quantscreen.book.walkforward import market_rows, variant_stats
+    t = pd.DataFrame({"variant": ["base", "base"], "symbol": ["A", "A"], "signal_time": pd.to_datetime(["2020-01-02", "2020-01-03"], utc=True),
+                      "gross_r": [None, 0.5], "net_r": [0.4, None]}).astype({"gross_r": object, "net_r": object})
+    assert variant_stats(t)["base"]["trades"] == 1
+    assert len(market_rows({"id": "S10"}, "futures_1h", t)) == 1

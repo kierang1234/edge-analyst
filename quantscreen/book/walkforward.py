@@ -350,12 +350,17 @@ def variant_stats(t: pd.DataFrame) -> dict:
     net R, the day-blocked 95% interval and total R. In-sample: the whole history, every variant, not walk-forward."""
     from .proof import day_ci
     out = {}
+    t = t.assign(gross_r=pd.to_numeric(t["gross_r"], errors="coerce"), net_r=pd.to_numeric(t["net_r"], errors="coerce"))
     for v, g in t.groupby("variant"):
+        g = g[g["net_r"].notna()]
+        if not len(g):
+            continue
         r = g["net_r"].to_numpy(float)
         st = pd.to_datetime(g["signal_time"], utc=True)
         lo, hi = day_ci(r, st.dt.floor("D").to_numpy(), 0.95, reps=1000)
         out[v] = {"trades": int(len(g)), "from": str(st.min())[:10], "to": str(st.max())[:10], "markets": int(g["symbol"].nunique()),
-                  "won_pct": round(float((r > 0).mean() * 100), 1), "gross_r": round(float(g["gross_r"].mean()), 4),
+                  "won_pct": round(float((r > 0).mean() * 100), 1),
+                  "gross_r": None if g["gross_r"].isna().all() else round(float(g["gross_r"].mean()), 4),
                   "net_r": round(float(r.mean()), 4), "total_r": round(float(r.sum()), 1),
                   "ci95": [None if lo is None else round(lo, 4), None if hi is None else round(hi, 4)]}
     return out
@@ -365,6 +370,7 @@ def market_rows(spec: dict, gid: str, t: pd.DataFrame) -> pd.DataFrame:
     """Every variant on every single market: trades, won %, gross and net R (in-sample, whole history)."""
     if not len(t):
         return pd.DataFrame()
+    t = t.assign(gross_r=pd.to_numeric(t["gross_r"], errors="coerce"), net_r=pd.to_numeric(t["net_r"], errors="coerce"))
     g = t.assign(win=(t["net_r"] > 0).astype(float)).groupby(["variant", "symbol"])
     m = g.agg(trades=("net_r", "size"), won_pct=("win", "mean"), gross_r=("gross_r", "mean"), net_r=("net_r", "mean"),
               total_r=("net_r", "sum"), first=("signal_time", "min"), last=("signal_time", "max")).reset_index()
@@ -410,8 +416,12 @@ def run(end: pd.Timestamp, only: list | None = None, workers: int | None = None,
                     cell.update(status="sits out", why_not=["no variant had a positive lower 95% bound on earlier data in any fold"])
                 cell["all_history"] = {v: {"trades": int(len(g)), "net_r": round(float(g["net_r"].mean()), 4)}
                                        for v, g in t.groupby("variant")} if len(t) else {}
-                cell["variant_log"] = variant_stats(t) if len(t) else {}
-                per_market.append(market_rows(spec, gid, t))
+                try:  # the log must never stop the walk-forward (27 Nov 2026: a non-numeric gross R did)
+                    cell["variant_log"] = variant_stats(t) if len(t) else {}
+                    per_market.append(market_rows(spec, gid, t))
+                except Exception as e:
+                    cell["variant_log"] = {}
+                    log(f"  log {spec['id']} {gid}: {type(e).__name__}: {str(e)[:80]}")
                 cell["equity_monthly"] = equity(record)
                 if len(record):
                     record.sort_values("signal_time").to_csv(OUT_DIR / "trades" / f"{spec['id']}_{gid}.csv.gz", index=False)
