@@ -165,3 +165,35 @@ answer is "no trade".
 - **Deploy:** started for 25cfc54 and the script exited cleanly, but "live" was never confirmed within 5 minutes (this Mac's network
   was failing tonight). If the Strategy lab card doesn't show these notes, the nightly book job's deploy (about 23:15 UTC) or Manual
   Deploy on Render will bring them in.
+
+## 2026-11-27 (Fri), covering Thu 26 Nov (US Thanksgiving: markets closed)
+
+- **Live-scanner virtual trades (26 Nov): none, as expected.** Markets were closed. When I rebuilt the scanner for 26 Nov 21:00 UTC
+  it found 0 setups and no errors, and its last bars were from 25 Nov 20:45 UTC on all 8 markets. All of the session's hourly runs
+  succeeded and logged "paper trades: 0 logged, 0 settled, 0 open". **Filled live-scanner virtual trades: still too few to judge.**
+- **Last night's fix works:** the forward virtual trades now reach the journal. The hourly runs no longer show the TypeError. They
+  log "forward virtual trades: 0 new, 332 in the nightly file", which means all 332 were imported in an earlier run. I read the
+  website's `/api/book/paper` once, at about 00:55 UTC: 338 logged, 0 open, 6 not filled, 332 settled. Two later reads timed out
+  (this Mac's network was failing again), so I couldn't check the 4 `live.*` rows that the summary lists as settled. That check
+  moves to the next run.
+  - The summary's pooled figure mixes 26 different cells and is mostly S19 stocks (223 trades, DROPPED under amendment 2). It isn't
+    evidence for any one strategy. Every other cell has fewer than 30 trades: too few to judge.
+- **Other error in the hourly log:** at 21:52 UTC the decision-card tracker logged "track QQQ: database is locked". It isn't part of
+  the virtual trades. I couldn't diagnose it from here.
+- **Scoreboard** (built 2026-11-26 00:38, 24 h old, inside the 30 h limit): 109 cells. As printed: KEPT 1, TESTING 108. Corrected
+  for the fix: KEPT 0, TESTING 108, DROPPED 1 (S19 stocks, 223 trades). The nightly book job for 26 Nov started at 00:01 UTC on
+  27 Nov and was still running at 00:48, so the corrected board (S19 stocks shown as DROPPED) will appear when it finishes. No
+  other cell has reached 30 trades (S8 etfs_1h has the most: 19). No status changed today.
+- **Forward test** (`forward_book`, built 2026-11-26 00:37): S1 stocks has 1 trade. Every other cell has 0 of 100.
+- **Refinement round 13 (the user's queued idea b, ICT on point-in-time Nasdaq-100 stocks at lower venue costs): still not run.**
+  The point-in-time members' 15m history is still incomplete on this Mac: last night, 81 of 175 stocks had bars. Tonight's test
+  download from Alpaca hung. Running the study on survivors only would answer nothing, so I used no ledger cells (still 60; strict
+  bar 99.917%).
+  - **To unblock it:** the bars need fetching from a stable connection. The GitHub Actions book job could do it.
+  - **Still needed from the user:** the venues to price. Their published costs go into the plan as an amendment before any net R is
+    computed.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+- **Push and deploy: not done.** This Mac's network failed again tonight. `git pull` timed out ("operation too slow"), and the push
+  was rejected because `main` on GitHub has newer commits, probably from the nightly book job. This entry is committed locally only.
+  The next lab run (it starts with `git pull --rebase`) will push it. I didn't redeploy, because the site would only show the old
+  notes.
