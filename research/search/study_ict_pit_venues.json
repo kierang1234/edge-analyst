@@ -3,23 +3,60 @@
  "written": "2026-11-26 01:30 UTC, before any data was fetched or any trade simulated for it (strategy lab, the user's queued idea (b) of 25 Nov 2026)",
  "question": "Do the four frozen ICT models have an edge BEFORE costs on point-in-time Nasdaq-100 members in the development years, and what round-trip cost would they have to beat? Is there a venue where they pay? Nothing more.",
  "cells": {
-  "X1301": {"strategy": "S43", "variant": "stoch_rsi+volume+order_flow+htf_bias", "source": "setups/book (config hash checked by walkforward.base_cfg)"},
-  "X1302": {"strategy": "S25", "variant": "stoch_rsi+volume+order_flow+discount+htf_bias", "source": "setups/book"},
-  "X1303": {"strategy": "S26", "variant": "stoch_rsi+volume+order_flow+discount", "source": "setups/book"},
-  "X1304": {"strategy": "X702", "variant": "volume+htf_bias+killzone", "source": "setups/search/X702_v1.json"}
+  "X1301": {
+   "strategy": "S43",
+   "variant": "stoch_rsi+volume+order_flow+htf_bias",
+   "source": "setups/book (config hash checked by walkforward.base_cfg)"
+  },
+  "X1302": {
+   "strategy": "S25",
+   "variant": "stoch_rsi+volume+order_flow+discount+htf_bias",
+   "source": "setups/book"
+  },
+  "X1303": {
+   "strategy": "S26",
+   "variant": "stoch_rsi+volume+order_flow+discount",
+   "source": "setups/book"
+  },
+  "X1304": {
+   "strategy": "X702",
+   "variant": "volume+htf_bias+killzone",
+   "source": "setups/search/X702_v1.json"
+  }
  },
  "variants": "frozen as in validation/forward_book.json: no picking, no walk-forward choice, no tuning. The whole development period is the record.",
  "markets": "every stock that was a Nasdaq-100 member on the trade's signal day (quantscreen/data/n100_history.py, saved history; aliases FB->META, PCLN->BKNG). A trade counts only if its symbol was a member on that day. Pooled per strategy, never single stocks.",
  "data": "Alpaca SIP 15m regular-session bars, 2016-01-01 to 2023-12-31 (development only, before protocol dev_end 2024-01-01; the locked years are never read). Members with no Alpaca history (delisted) are listed as missing, with the share of member-days they cover: the result is still biased toward survivors by them.",
  "engine": "the book's engine unchanged (walkforward.simulate): completed bars, next-bar fills, stop first, flat by the New York close, stop >= 0.25 ATR.",
- "report": ["trades, dates, win %", "gross R (before any cost)", "day-blocked 95% interval of gross R and at the strict level 1 - 0.05/N (N = ledger cells including these 4)",
-            "break-even round-trip cost (% of price) = mean gross R / mean(price / risk)", "net R at each venue's cost below", "random-entry percentile (search protocol)"],
+ "report": [
+  "trades, dates, win %",
+  "gross R (before any cost)",
+  "day-blocked 95% interval of gross R and at the strict level 1 - 0.05/N (N = ledger cells including these 4)",
+  "break-even round-trip cost (% of price) = mean gross R / mean(price / risk)",
+  "net R at each venue's cost below",
+  "random-entry percentile (search protocol)"
+ ],
  "venues": {
-  "t212_stock_cfd": {"cost": "the book's stock_cfd profile from data/costs.csv row STOCK (Trading 212's published average spread 0.27%, read 22 Nov 2026; slippage 0.04% an estimate); same-day, so no nightly fee", "status": "published (spread), estimate (slippage)"},
-  "t212_invest_shares": {"cost": "the search protocol's shares profile (0.31% round trip, T212 Invest FX fee + spread)", "status": "as in protocol.json"},
+  "t212_stock_cfd": {
+   "cost": "the book's stock_cfd profile from data/costs.csv row STOCK (Trading 212's published average spread 0.27%, read 22 Nov 2026; slippage 0.04% an estimate); same-day, so no nightly fee",
+   "status": "published (spread), estimate (slippage)"
+  },
+  "t212_invest_shares": {
+   "cost": "the search protocol's shares profile (0.31% round trip, T212 Invest FX fee + spread)",
+   "status": "as in protocol.json"
+  },
   "user_named": "none named yet. The user is to name other venues; their published pricing is then written here as a dated amendment BEFORE their net R is computed (gross R and break-even do not depend on it). Note: the break-even cost of S43 on current members (all years) is already public in REPLICATION.md, so any venue is chosen knowing roughly what it must beat."
  },
  "finalist": "search protocol: at a venue listed above (before the run), 100+ trades, net R day-blocked interval above 0 at the strict level, better than 90% of random entries. A finalist gets the protocol's one locked look (research/search/holdout.py). Gross R alone never makes a finalist.",
  "ledger": "4 cells (X1301-X1304, group nasdaq_pit) appended to research/search/ledger.csv whatever the result",
- "not": "no new markets REPLICATION.md failed; no change to any book setup, forward cell or cost"
+ "not": "no new markets REPLICATION.md failed; no change to any book setup, forward cell or cost",
+ "amendments": [
+  {
+   "when": "2026-11-27",
+   "who": "the user's call",
+   "change": "closed without running: the user will trade with Trading 212 only",
+   "why": "Trading 212's costs (CFD stock spread 0.27%, Invest about 0.31% round trip and long only) are far above the 0.071% round-trip break-even REPLICATION.md measured for S43 on stocks, so the study can't produce a tradeable result for this user. No bars were evaluated and no ledger cells were used."
+  }
+ ],
+ "status": "closed, not run"
 }

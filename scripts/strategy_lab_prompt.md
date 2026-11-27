@@ -53,6 +53,9 @@ strict bar, so prefer fewer, better ideas, and never repeat a family the ledger 
       reporting gross R, the day-blocked interval, the break-even round-trip cost, and net R at the cost of each venue the user names
       (costs only from the venue's published pricing, written into the study file before the run, never fitted). Pooled per strategy,
       never single stocks. A finalist gets the protocol's one locked look. This answers "is there a venue where it pays", nothing more.
+      ANSWERED 27 Nov 2026: the user will use Trading 212 only. Its costs (CFD 0.27%, Invest about 0.31% round trip, long only) are far
+      above S43's 0.071% break-even on stocks, so no venue in scope can make the stock version pay: close round 13 without running it
+      (no ledger cells), note why in the study file, and don't re-open it unless the user names another venue.
    FOCUS (user's call, 25 Nov 2026): until the queue is empty, ideas are ICT-model refinements and ways to trade them (markets, venues,
    execution), never new families. Don't re-test markets REPLICATION.md already failed.
 4. Run them through the strategy search protocol (research/search/protocol.json, research/search/run.py): write the new
