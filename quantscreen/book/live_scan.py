@@ -394,7 +394,7 @@ def paper(now: pd.Timestamp | None = None, journal=None, log=print) -> dict:
     # today's session and the previous weekday's: GitHub's hourly schedule skips runs, so a run missed near the close is caught next time
     prev = (now.normalize() - pd.offsets.BDay(1)) + pd.Timedelta(hours=21)
     for when in ([now] if now.dayofweek < 5 else []) + [prev]:
-        for s in scan(now=when, ttl=0)["setups"]:
+        for s in scan(now=when, ttl=900 if when is now else 0)["setups"]:  # today's: reuse the alert's scan from this run
             f = plan_fields(s)
             if journal.plans("card_id=?", (f["card_id"],), limit=1):
                 continue
