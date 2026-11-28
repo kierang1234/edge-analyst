@@ -157,5 +157,16 @@
  "trigger": "judge each cell once at 100 forward trades (config/objective.json min_oos_trades)",
  "pass": "config/objective.json on the forward trades: 100+ trades, day-blocked 95% interval of net R above 0, 12-month drawdown (95th pct) within 10% at 0.5% risk",
  "before_the_trigger": "progress only (trades so far, estimated judging date): never quoted as a win rate or expectancy; labels stay TRIAL",
- "costs": "as in each cell's record: ICT cells T212 CFD spreads (us100_cfd_est), stock cells shares (0.31% round trip), ETF trend shares"
+ "costs": "as in each cell's record: ICT cells T212 CFD spreads (us100_cfd_est), stock cells shares (0.31% round trip), ETF trend shares",
+ "freeze_closed_trades": true,
+ "amendments": [
+  {
+   "n": 1,
+   "when": "2026-11-28 UTC",
+   "who": "the user's call",
+   "change": "closed forward trades are frozen once counted (freeze_closed_trades; book.forward.freeze, store backtests/book/site_trades/frozen_<id>.csv.gz): a re-run keeps each recorded trade's fill, exit and R, keeps it if it no longer appears, and doesn't count a new trade that overlaps a frozen one's holding time on the same market, variant and side",
+   "why_allowed": "a defect, not a result: the nightly rebuild re-reads Yahoo's bars, and Yahoo revises the last session after the close, so 5 trades counted on 26 Nov (S7/S8 DBA, S8/S9 XLB, S19 SPGI) vanished or moved on 27-28 Nov. Freezing counts what was visible from completed bars at the time, as a live trader would have seen it. It was decided before looking at whether those trades won or lost, and no cell, variant, start date, cost, trigger or judging rule changed.",
+   "seed": "Its trades were never exported, so freezing starts with the next nightly run (2 trades so far)."
+  }
+ ]
 }

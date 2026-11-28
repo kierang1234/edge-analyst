@@ -82,7 +82,7 @@ def test_judgement_waits_for_20_signal_days_except_cells_judged_before():
     import json
     from quantscreen.book.forward import ALL, judge_due
     pre = json.loads(ALL.read_text())
-    assert pre["judge_min_signal_days"] == 20 and pre["amendments"][-1]["n"] == 2
+    assert pre["judge_min_signal_days"] == 20 and [a["n"] for a in pre["amendments"]] == [1, 2, 3] and pre["freeze_closed_trades"]
     cell = {"strategy": "S24", "group": "cfd_proxies"}
     assert not judge_due(pre, cell, 99, 40)
     assert not judge_due(pre, cell, 141, 1)
@@ -111,3 +111,38 @@ def test_old_rule_cell_keeps_its_recorded_verdict_and_others_are_judged_once():
                        "net_r": np.r_[np.tile([-1.0, 0.5], 50), np.full(100, 2.0)]})
     v2 = the_verdict({}, {"strategy": "S24", "group": "cfd_proxies"}, t2, 50)
     assert v2["trades"] == 100 and v2["pass"] is False
+
+
+def _t(**k):
+    import pandas as pd
+    base = {"variant": "v", "symbol": "XLB", "side": -1, "signal_time": "2026-11-25T15:30:00Z", "fill_time": "2026-11-25T16:30:00Z",
+            "exit_time": "2026-11-25T20:30:00Z", "fill": 90.0, "stop": 91.0, "exit_reason": "stop", "gross_r": -1.0, "net_r": -1.1}
+    return pd.DataFrame([{**base, **k}])
+
+
+def test_freeze_keeps_counted_trades(tmp_path):
+    import pandas as pd
+    from quantscreen.book.forward import freeze, write_frozen
+    p, cell = tmp_path / "f.csv.gz", {"strategy": "S8", "group": "etfs_1h"}
+    store = {}
+    a = freeze(_t(), cell, p, pd.Timestamp("2026-11-26", tz="UTC"), store)
+    write_frozen(store)
+    assert len(a) == 1
+    # the next night Yahoo revised the bars: the trade is gone, a moved copy overlaps it, and a later trade is new
+    night2 = pd.concat([_t(signal_time="2026-11-25T16:30:00Z", fill_time="2026-11-25T17:30:00Z", net_r=0.5),
+                        _t(signal_time="2026-11-27T15:30:00Z", fill_time="2026-11-27T16:30:00Z", exit_time="2026-11-27T19:00:00Z", net_r=2.0)])
+    store = {}
+    b = freeze(night2, cell, p, pd.Timestamp("2026-11-28", tz="UTC"), store)
+    write_frozen(store)
+    assert list(b["net_r"]) == [-1.1, 2.0]  # the first count stands, the overlapping copy isn't counted, the new one is
+    # a changed exit for a frozen trade doesn't change it; another cell's trades are untouched
+    c = freeze(_t(net_r=3.0), cell, p, pd.Timestamp("2026-11-29", tz="UTC"), {})
+    assert sorted(c["net_r"]) == [-1.1, 2.0]
+    assert len(freeze(_t(), {"strategy": "S9", "group": "etfs_1h"}, p, pd.Timestamp("2026-11-29", tz="UTC"), {})) == 1
+
+
+def test_freeze_off_without_the_amendment():
+    from quantscreen.book.forward import freeze, frozen_path
+    assert frozen_path({"id": "x"}) is None
+    t = _t()
+    assert freeze(t, {"strategy": "S8", "group": "g"}, None, None) is t

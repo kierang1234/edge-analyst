@@ -1525,6 +1525,14 @@
    "who": "the user's call",
    "change": "the one judgement at 100 trades also needs signals on at least 20 different days (judge_min_signal_days); before that a cell keeps running",
    "why_allowed": "a defect, not a result: S19 on stocks reached 141 trades from one signal day (23 Nov), where the day-blocked interval is undefined, so 100 trades said nothing. The change applies only to cells not yet judged. S19 keeps the verdict it got under the old rule (DROPPED, listed in judged_under_old_rule) even though its average was positive, so the change can't rescue a result we've seen; a version of it can join later as a new cell. No cell, variant, start date, cost or other rule changed."
+  },
+  {
+   "n": 3,
+   "when": "2026-11-28 UTC",
+   "who": "the user's call",
+   "change": "closed forward trades are frozen once counted (freeze_closed_trades; book.forward.freeze, store backtests/book/site_trades/frozen_<id>.csv.gz): a re-run keeps each recorded trade's fill, exit and R, keeps it if it no longer appears, and doesn't count a new trade that overlaps a frozen one's holding time on the same market, variant and side",
+   "why_allowed": "a defect, not a result: the nightly rebuild re-reads Yahoo's bars, and Yahoo revises the last session after the close, so 5 trades counted on 26 Nov (S7/S8 DBA, S8/S9 XLB, S19 SPGI) vanished or moved on 27-28 Nov. Freezing counts what was visible from completed bars at the time, as a live trader would have seen it. It was decided before looking at whether those trades won or lost, and no cell, variant, start date, cost, trigger or judging rule changed.",
+   "seed": "Seeded once from every nightly signals.json in git since 25 Nov (scoreboard.virtual_trades), oldest first, so the 5 vanished trades come back as first counted."
   }
  ],
  "judge_min_signal_days": 20,
@@ -1535,5 +1543,6 @@
    "verdict": "DROPPED",
    "date": "2026-11-25"
   }
- ]
+ ],
+ "freeze_closed_trades": true
 }

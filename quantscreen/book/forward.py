@@ -59,6 +59,71 @@ def cell_trades(cell: dict, start: pd.Timestamp, now: pd.Timestamp, ex) -> pd.Da
     return t[keep].sort_values("signal_time")
 
 
+FROZEN_DIR = ROOT / "backtests" / "book" / "site_trades"  # committed by the nightly job (it commits only site_trades/ and two json files)
+FREEZE_KEY = ["strategy", "group", "variant", "symbol", "side", "signal_time"]
+FREEZE_COLS = FREEZE_KEY + ["fill_time", "exit_time", "fill", "stop", "exit_reason", "gross_r", "net_r", "frozen_at"]
+
+
+def frozen_path(pre: dict) -> Path | None:
+    """Where a pre-registration's frozen closed trades live, or None if it doesn't freeze (amendment, 28 Nov 2026)."""
+    return FROZEN_DIR / f"frozen_{pre['id']}.csv.gz" if pre.get("freeze_closed_trades") else None
+
+
+def freeze(t: pd.DataFrame, cell: dict, path: Path | None, now: pd.Timestamp, store: dict | None = None) -> pd.DataFrame:
+    """A closed forward trade, once counted, stays as it was counted (user's call, 28 Nov 2026): Yahoo revises the last session's
+    bars after the close, so a re-run can drop or move a trade that was there the night before. Tonight's closed trades are merged
+    with the frozen ones for this cell: a frozen trade keeps its recorded fill, exit and R; a frozen trade missing tonight is kept; a
+    new trade overlapping a frozen trade's holding time on the same market, variant and side is the same trade seen on revised bars
+    and is not counted again. `store` (path -> DataFrame) collects the updated table; write it with write_frozen."""
+    if path is None:
+        return t
+    if store is not None and path in store:
+        old_all = store[path]
+    else:
+        old_all = pd.read_csv(path, dtype={"variant": str}) if path.exists() else pd.DataFrame(columns=FREEZE_COLS)
+    mine = (old_all["strategy"] == cell["strategy"]) & (old_all["group"] == cell["group"]) if len(old_all) else pd.Series([], dtype=bool)
+    old = old_all[mine] if len(old_all) else old_all
+    new = t.copy() if len(t) else pd.DataFrame(columns=FREEZE_COLS)
+    new["strategy"], new["group"] = cell["strategy"], cell["group"]
+    new["variant"] = new["variant"].fillna("").astype(str) if "variant" in new else ""
+    for k in ("signal_time", "fill_time", "exit_time"):
+        new[k] = pd.to_datetime(new[k], utc=True).dt.strftime("%Y-%m-%dT%H:%M:%SZ") if len(new) else new.get(k)
+    if len(old):
+        old = old.assign(variant=old["variant"].fillna("").astype(str))
+        k_old = set(map(tuple, old[FREEZE_KEY].astype(str).to_numpy()))
+        seen = new[FREEZE_KEY].astype(str).apply(tuple, axis=1).isin(k_old) if len(new) else pd.Series([], dtype=bool)
+        cand = new[~seen] if len(new) else new
+        if len(cand):  # drop new trades that overlap a frozen one (same trade, revised bars)
+            o = old.assign(_f=pd.to_datetime(old["fill_time"], utc=True), _x=pd.to_datetime(old["exit_time"], utc=True))
+            def clash(r):
+                m = o[(o["variant"] == r["variant"]) & (o["symbol"].astype(str) == str(r["symbol"])) & (o["side"].astype(str) == str(r["side"]))]
+                if not len(m):
+                    return False
+                f, x = pd.Timestamp(r["fill_time"]), pd.Timestamp(r["exit_time"])
+                return bool(((m["_f"] <= x) & (m["_x"] >= f)).any())
+            cand = cand[~cand.apply(clash, axis=1)]
+    else:
+        cand = new
+    cand = cand.assign(frozen_at=str(now)[:16]) if len(cand) else cand
+    add = cand[[c for c in FREEZE_COLS if c in cand]] if len(cand) else cand
+    merged = pd.concat([x for x in (old, add) if len(x)], ignore_index=True) if len(old) or len(add) else pd.DataFrame(columns=FREEZE_COLS)
+    if store is not None:
+        rest = old_all[~mine] if len(old_all) else old_all
+        parts = [x for x in (rest, merged) if len(x)]
+        store[path] = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=FREEZE_COLS)
+    out = merged.copy()
+    for k in ("gross_r", "net_r", "fill", "stop"):
+        if k in out:
+            out[k] = pd.to_numeric(out[k], errors="coerce")
+    return out.sort_values("signal_time").reset_index(drop=True)
+
+
+def write_frozen(store: dict) -> None:
+    for path, df in store.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        df[[c for c in FREEZE_COLS if c in df]].sort_values(["strategy", "group", "variant", "symbol", "signal_time"]).to_csv(path, index=False)
+
+
 def daily_picks(t: pd.DataFrame, keep: int = 250) -> list:
     """The paper-trade log (user's request, 22 Nov 2026): on each signal day, the one trade with the best reward after costs, i.e.
     the smallest cost in R (cost / risk: the same targets, so the best cost-adjusted reward-to-risk). Days without a signal have no
@@ -152,10 +217,11 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Pa
     start = pd.Timestamp(pre["forward_start"], tz="UTC")
     now = now or pd.Timestamp.now(tz="UTC")
     out = {"id": pre["id"], "forward_start": pre["forward_start"], "built": str(now)[:16], "trigger": TRIGGER, "cells": []}
+    fpath, fstore = frozen_path(pre), {}
     with ProcessPoolExecutor(workers, initializer=W._init, initargs=(now.isoformat(),)) as ex:
         for cell in pre["cells"]:
             try:
-                t = cell_trades(cell, start, now, ex)
+                t = freeze(cell_trades(cell, start, now, ex), cell, fpath, now, fstore)
             except Exception as e:
                 out["cells"].append({"strategy": cell["strategy"], "group": cell["group"], "error": f"{type(e).__name__}: {str(e)[:80]}"})
                 continue
@@ -188,4 +254,7 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Pa
                     row["trades"], row["trades_error"] = [], f"{type(e).__name__}: {str(e)[:80]}"
             out["cells"].append(row)
             log(f"forward {cell['strategy']} {cell['group']}: {n} of {TRIGGER} trades")
+    write_frozen(fstore)
+    if fpath is not None:
+        out["frozen"] = "closed trades are frozen once counted (amendment, 28 Nov 2026)"
     return out

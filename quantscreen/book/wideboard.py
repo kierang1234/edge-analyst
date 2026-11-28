@@ -78,21 +78,23 @@ def variant_rows(cell: dict, t: pd.DataFrame, n_tests: int) -> list:
 
 def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Path = WIDE, top: int = 30) -> dict:
     from . import walkforward as W
-    from .forward import cell_trades
+    from .forward import cell_trades, freeze, frozen_path, write_frozen
     pre = json.loads(Path(prereg).read_text())
     start = pd.Timestamp(pre["forward_start"], tz="UTC")
     now = now or pd.Timestamp.now(tz="UTC")
     n_tests = int(pre["n_tests"])
     rows, errors = [], []
     if now >= start:
+        fpath, fstore = frozen_path(pre), {}
         with ProcessPoolExecutor(workers, initializer=W._init, initargs=(now.isoformat(),)) as ex:
             for cell in pre["cells"]:
                 try:
-                    t = cell_trades({**cell, "variant": None}, start, now, ex)
+                    t = freeze(cell_trades({**cell, "variant": None}, start, now, ex), cell, fpath, now, fstore)
                 except Exception as e:
                     errors.append(f"{cell['strategy']} {cell['group']}: {type(e).__name__}: {str(e)[:60]}")
-                    t = pd.DataFrame()
+                    t = freeze(pd.DataFrame(), cell, fpath, now, fstore)  # a failed night keeps the frozen trades, adds none
                 rows += variant_rows(cell, t, n_tests)
+        write_frozen(fstore)
     else:
         rows = [r for c in pre["cells"] for r in variant_rows(c, pd.DataFrame(), n_tests)]
     counts = {k: sum(r["status"] == k for r in rows) for k in ORDER}

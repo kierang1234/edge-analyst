@@ -255,6 +255,10 @@ upcoming event risk.
   the user, never a trade call by itself. `/api/book/wide`, Strategies-page card. The weekly walk-forward also logs every variant's
   whole-history result (`book.json` cells[].variant_log) and every variant on every market (`backtests/book/site_trades/ledger_markets.csv.gz`;
   site_trades because the workflow commits only that folder); `/api/book/log`, Strategies-page card. In-sample: never pick from it.
+- Frozen forward trades (28 Nov 2026, user's call; amendment 3 forward_all, 1 forward_wide, 1 forward_book): a closed forward trade
+  stays as first counted (`forward.freeze`, `backtests/book/site_trades/frozen_<id>.csv.gz`, committed nightly): Yahoo revises the last
+  session after the close, so re-runs used to drop or move trades. A new trade overlapping a frozen one (market, variant, side) isn't
+  counted. forward_all was seeded from every nightly signals.json in git (481 trades). Never edit or prune a frozen file.
 - Thin stores (27 Nov 2026): the GitHub runner has no Alpaca intraday bars and only ~30-49 filings stocks, so a weekly run there
   re-tests S3, S5, S21, S23, S35-S39 and S24-S60 on a sliver. `report.carry_thin` keeps a cell's earlier result (marked `carried`)
   when a re-run has under 80% of its earlier trades; their full re-test needs the Mac's stores. Never quote a thin re-run.
