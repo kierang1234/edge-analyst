@@ -290,6 +290,12 @@ upcoming event risk.
   UTC walk-forward + signals; commits to main and deploys. Universes: `us_broad` (S&P 500/400/600 + Nasdaq-100 today's members,
   `data/sp500.py fetch_broad`), `commodities` (18 Yahoo futures), `us_filings` (us_large_frozen + Nasdaq-100).
 
+## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
+- github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every
+  commit's email rewritten to the GitHub no-reply address (force-push; backup bundle kept off-repo). Commit only with
+  `349540809+kierang1234@users.noreply.github.com` (set in this checkout's git config). Never commit keys, .env files, the
+  journal, the user's own trades or personal details: anything pushed is public.
+
 ## Running it
 - Local: `.venv/bin/python -m app --port 8000`, then http://localhost:8000.
 - Deploy: pushing `main` redeploys https://edge-analyst.onrender.com (Render, `render.yaml`).
@@ -308,8 +314,7 @@ upcoming event risk.
   06-21 (`notify due --only setups`) and 14:15/15:15 UTC (`--only movers`), TZ Europe/London; `due` decides if a session slot is due.
   Secrets QS_EMAIL_FROM, QS_EMAIL_TO, QS_EMAIL_APP_PASSWORD, DATABASE_URL are in the repo's Actions secrets (never print them).
   Manual run: `gh workflow run emails.yml -f mode=preview|due|setups` (preview attaches the HTML to the run). Ubuntu 24.04, Python 3.11.
-  The gh token on the Mac lacks the `workflow` scope: edit the workflow file on github.com, or have the user run
-  `gh auth refresh -h github.com -s workflow`. In the cloud there is no data/altdata.db: events come from the committed snapshot and
+  The gh token on the Mac has the `workflow` scope (28 Nov 2026). In the cloud there is no data/altdata.db: events come from the committed snapshot and
   filings show as unavailable. The sent-card record is table `sent_cards` in the online journal. The Mac's launchd email job was
   removed on 16 Nov 2026 (`python -m quantscreen.notify setup` would reinstall it: don't, or every email arrives twice).
 - `python -m quantscreen.notify setup` asks for the Gmail details, saves them to `.env.local` (`QS_EMAIL_FROM`, `QS_EMAIL_TO`, `QS_EMAIL_APP_PASSWORD`;
