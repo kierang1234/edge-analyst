@@ -167,3 +167,35 @@ def test_import_forward_keeps_rows_without_gross_r(tmp_path):
     p = {x["market"]: x for x in j.plans("source='paper'")}
     assert p["BZ=F"]["gross_r"] is None and p["BZ=F"]["realised_r"] == 1.6619 and p["CL=F"]["gross_r"] == 0.5
     assert import_forward(j, {"virtual_trades": rows}, log=lambda *a: None) == 0
+
+
+def test_scanner_covers_every_15m_strategy_twice():
+    from quantscreen.book import live_scan as L
+    st = L.strategies()
+    ids = {s["id"] for s in st}
+    assert {"S43", "S25", "S26", "X702", "S34", "S40"} <= ids and len(L.MARKETS) == 18
+    assert all(s["spec"]["base"]["timeframe"] == "15m" for s in st)
+    s43 = [s for s in st if s["id"] == "S43"]
+    assert {s["variant"] for s in s43} == {"stoch_rsi+volume+order_flow+htf_bias", "base"} and sum(s["every_signal"] for s in s43) == 1
+
+
+def test_market_entry_setup(monkeypatch):
+    import numpy as np
+    import pandas as pd
+    from quantscreen.book import live_scan as L
+    idx = pd.date_range("2026-11-27 14:30", periods=40, freq="15min", tz="UTC")
+    px = np.linspace(100, 101, 40)
+    df = pd.DataFrame({"Open": px, "High": px + 0.2, "Low": px - 0.2, "Close": px, "Volume": 1e5}, index=idx)
+    monkeypatch.setattr("quantscreen.bt.rules.orders_for", lambda d, c: [{"i": 39, "side": -1, "type": "market", "stop_dist": 0.5, "valid_until": 40}])
+    monkeypatch.setattr("quantscreen.book.walkforward.base_cfg", lambda spec: {})
+    strat = {"id": "S34", "name": "Range mean reversion (15m)", "variant": "base", "spec": {"groups": {"cfd_proxies": {"cost": "us100_cfd_est"}}},
+             "record": None, "every_signal": True}
+    out = L.setups_for("SPY", df, strat, pd.Timestamp("2026-11-27 17:30", tz="UTC"))
+    assert len(out) == 1
+    s = out[0]
+    assert s["entry_type"] == "market" and s["status"] == "enter at market now" and s["stop"] == round(s["entry"] + 0.5, 4)
+    w = L.order_words(s)
+    assert w["order"] == "SELL AT MARKET"
+    p = L.plan_fields(s)
+    assert p["entry_type"] == "market" and p["trigger_window_bars"] == 1 and p["setup_id"] == "live.S34.base"
+    assert "untested" in L.record_words(s)

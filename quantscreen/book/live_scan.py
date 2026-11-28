@@ -1,5 +1,6 @@
-"""Live scanner for the same-day strategies with a positive record (user's request, 22 Nov 2026): X702, S43, S25, S26 with the
-settings frozen in validation/forward_book.json, on the 8 CFD proxy ETFs, from Yahoo 15m bars (completed bars only, regular
+"""Live scanner for the same-day strategies (user's request, 22 Nov 2026; widened 28 Nov 2026 to every 15m strategy still in the
+scoreboard, each with its frozen variant and with every signal, on 18 ETF proxies): X702, S43, S25, S26 with the
+settings frozen in validation/forward_book.json, the rest as frozen in validation/forward_all.json, from Yahoo 15m bars (completed bars only, regular
 session). PAPER setups: none of these is proven; the label is TRIAL and the alert says so.
 
 A setup is live when its signal bar is today's and its limit is still valid (not yet expired). Its status is checked on the bars
@@ -17,25 +18,45 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 MARKETS = {"QQQ": ("US100", "^NDX"), "SPY": ("US500", "^GSPC"), "DIA": ("US30", "^DJI"), "IWM": ("US2000", "^RUT"),
            "GLD": ("Gold", "GC=F"), "SLV": ("Silver", "SI=F"), "USO": ("Oil (WTI)", "CL=F"), "UNG": ("Natural gas", "NG=F")}
-IDS = ("X702", "S43", "S25", "S26")
+# 28 Nov 2026 (user's request: callouts and as many virtual trades as possible): more markets, priced on the same ETF proxies the
+# replication used. The ICT models failed there (REPLICATION.md), so their setups are TRIAL like the rest. No CFD level for EWG/EWU:
+# their index closes mid New York session, so a ratio would be stale.
+MORE_MARKETS = {"EWG": ("Germany 40", None), "EWU": ("UK 100", None), "BNO": ("Oil (Brent)", "BZ=F"), "CPER": ("Copper", "HG=F"),
+                "PPLT": ("Platinum", "PL=F"), "PALL": ("Palladium", "PA=F"), "UGA": ("Gasoline", "RB=F"), "CORN": ("Corn", "ZC=F"),
+                "WEAT": ("Wheat", "ZW=F"), "SOYB": ("Soybeans", "ZS=F")}
+MARKETS = {**MARKETS, **MORE_MARKETS}
+IDS = ("X702", "S43", "S25", "S26")  # the forward_book four (their frozen variants)
+EVERY_SIGNAL = "base"  # each strategy also scanned with no filters: every signal its rule gives, a separate TRIAL variant
 _CACHE: dict = {}
 
 
 def strategies() -> list:
-    """The scanner's strategies, minus any the scoreboard has DROPPED on these markets (its fixed rules: 23 Nov 2026)."""
-    pre = json.loads((ROOT / "validation" / "forward_book.json").read_text())
+    """Every same-day 15m strategy still in the scoreboard on the CFD proxies (forward_all.json; the forward_book four with their
+    frozen settings), each once with its frozen variant and once with every signal (EVERY_SIGNAL), minus any the scoreboard has
+    DROPPED there (its fixed rules: 23 Nov 2026). Widened 28 Nov 2026 at the user's request."""
     try:
         from .live import cached_signals
         from .scoreboard import dropped_ids
         gone = dropped_ids(cached_signals().get("scoreboard"), "cfd_proxies")
     except Exception:
         gone = set()
+    cells = {}
+    for c in json.loads((ROOT / "validation" / "forward_book.json").read_text())["cells"]:
+        if c["strategy"] in IDS:
+            cells[c["strategy"]] = (c["spec_file"], c["variant"], c.get("record_before"))
+    for c in json.loads((ROOT / "validation" / "forward_all.json").read_text())["cells"]:
+        if c["group"] == "cfd_proxies" and c.get("timeframe") == "15m" and c["strategy"] not in cells:
+            cells[c["strategy"]] = (c["spec_file"], c["variant"], c.get("development"))
     out = []
-    for c in pre["cells"]:
-        if c["strategy"] in IDS and c["strategy"] not in gone:
-            spec = json.loads((ROOT / c["spec_file"]).read_text())
-            out.append({"id": c["strategy"], "name": spec["name"], "variant": c["variant"], "spec": spec,
-                        "record": c["record_before"]})
+    for sid, (f, variant, rec) in cells.items():
+        if sid in gone:
+            continue
+        spec = json.loads((ROOT / f).read_text())
+        if spec["base"]["timeframe"] != "15m":
+            continue
+        for v in dict.fromkeys([variant, EVERY_SIGNAL]):
+            out.append({"id": sid, "name": spec["name"], "variant": v, "spec": spec, "record": rec if v == variant else None,
+                        "every_signal": v == EVERY_SIGNAL and v != variant})
     return out
 
 
@@ -53,6 +74,8 @@ def bars(sym: str) -> pd.DataFrame:
 def _ratio(sym: str, etf_close: float) -> float | None:
     from ..providers import YahooProvider
     try:
+        if not MARKETS[sym][1]:
+            return None
         u = YahooProvider(MARKETS[sym][1]).prices("5d", "15m")["Close"].dropna()
         return float(u.iloc[-1]) / etf_close if len(u) else None
     except Exception:
@@ -81,31 +104,43 @@ def setups_for(sym: str, df: pd.DataFrame, strat: dict, now: pd.Timestamp) -> li
             continue
         if not all((od.get("flags") or {}).get(f) for f in need):
             continue
-        sgn, entry = od["side"], od["entry"]
+        sgn = od["side"]
+        market = od.get("type") == "market" or "entry" not in od  # S32/S34 enter at the next bar's open (28 Nov 2026)
         min_dist = 0.25 * float(a[i]) if not np.isnan(a[i]) else 0.0  # the book's minimum stop distance (S24 on)
-        stop = min(od["stop"], entry - min_dist) if sgn > 0 else max(od["stop"], entry + min_dist)
+        if market:
+            entry = float(df["Open"].iloc[i + 1]) if i + 1 < len(df) else float(df["Close"].iloc[i])  # estimate until that bar opens
+            dist = max(float(od.get("stop_dist") or 0.0), min_dist)
+            stop = entry - sgn * dist
+        else:
+            entry = od["entry"]
+            stop = min(od["stop"], entry - min_dist) if sgn > 0 else max(od["stop"], entry + min_dist)
         risk = abs(entry - stop)
+        if not risk:
+            continue
         t1, t2 = entry + sgn * risk, entry + sgn * 2 * risk
         after = df.iloc[i + 1:]
-        status, last_ok = "waiting for the limit", i + 1 + (od["valid_until"] - i)
-        touched = (after["Low"] <= entry) if sgn > 0 else (after["High"] >= entry)
-        if touched.any():
+        status = "enter at market now" if market else "waiting for the limit"
+        touched = pd.Series(True, index=after.index[:1]) if market and len(after) else \
+            (after["Low"] <= entry) if sgn > 0 else (after["High"] >= entry)
+        if len(touched) and touched.any():
             j = int(np.argmax(touched.to_numpy()))
             rest = after.iloc[j:]
             hit_stop = ((rest["Low"] <= stop) if sgn > 0 else (rest["High"] >= stop)).any()
             hit_t2 = ((rest["High"] >= t2) if sgn > 0 else (rest["Low"] <= t2)).any()
             status = "filled · stopped out" if hit_stop else "filled · target 2 hit" if hit_t2 else "filled · open"
-        elif len(df) - 1 >= od["valid_until"]:
+        elif not market and len(df) - 1 >= od["valid_until"]:
             status = "expired (no fill)"
         out.append({"strategy": strat["id"], "name": strat["name"], "market": sym, "cfd": MARKETS[sym][0], "side": "LONG" if sgn > 0 else "SHORT",
                     "signal_bar": str(df.index[i].tz_convert("Europe/London"))[:16], "entry": round(entry, 4), "stop": round(stop, 4),
                     "t1": round(t1, 4), "t2": round(t2, 4), "valid_until": str(df.index[min(od["valid_until"], len(df) - 1)].tz_convert("Europe/London"))[:16]
                     if od["valid_until"] < len(df) else f"{od['valid_until'] - (len(df) - 1)} more 15m bars (and by 20:00 UK)",
                     "status": status, "last_close": round(float(df["Close"].iloc[-1]), 4), "variant": strat["variant"],
-                    "record": strat["record"], "key": f"{strat['id']}:{sym}:{df.index[i].isoformat()}:{sgn}",
+                    "record": strat["record"], "every_signal": bool(strat.get("every_signal")),
+                    "key": f"{strat['id']}{':base' if strat.get('every_signal') else ''}:{sym}:{df.index[i].isoformat()}:{sgn}",
                     # for the journal: the signal bar's close, how many bars the limit may fill on, flat by the New York close
                     "signal_utc": int(df.index[i].timestamp()) + 900, "fill_window_bars": int(max(1, od["valid_until"] - i)),
-                    "exit_by_utc": _ny_close(df.index[i]), "cost_profile": (strat["spec"]["groups"].get("cfd_proxies") or {}).get("cost")})
+                    "exit_by_utc": _ny_close(df.index[i]), "cost_profile": (strat["spec"]["groups"].get("cfd_proxies") or {}).get("cost"),
+                    "entry_type": "market" if market else "limit"})
     return out
 
 
@@ -116,11 +151,18 @@ def scan(now: pd.Timestamp | None = None, ttl: int = 300) -> dict:
         return _CACHE["out"]
     strats = strategies()
     rows, errors, last = [], [], {}
-    for sym in MARKETS:
+    from concurrent.futures import ThreadPoolExecutor
+
+    def get(sym):
         try:
-            df = bars(sym)
+            return sym, bars(sym), None
         except Exception as e:
-            errors.append(f"{sym}: {type(e).__name__}")
+            return sym, None, f"{sym}: {type(e).__name__}"
+    with ThreadPoolExecutor(6) as pool:
+        fetched = list(pool.map(get, MARKETS))
+    for sym, df, err in fetched:
+        if err:
+            errors.append(err)
             continue
         if len(df) < 300:
             errors.append(f"{sym}: not enough bars")
@@ -137,13 +179,38 @@ def scan(now: pd.Timestamp | None = None, ttl: int = 300) -> dict:
             for f in found:
                 f["cfd_levels"] = {k: round(f[k] * r, 2) for k in ("entry", "stop", "t1", "t2")} if r else None
         for f in found:
-            f.update(order_words(f))
+            f.update(order_words(f), record_text=record_words(f))
         rows += found
     out = {"built": str(now.tz_convert("Europe/London"))[:16], "label": "TRIAL (paper only)", "setups": rows, "last_bar": last, "errors": errors,
+           "strategies": sorted({st["id"] for st in strats}, key=lambda x: (x[0], int(x[1:]))), "markets": {k: v[0] for k, v in MARKETS.items()},
            "note": "Paper setups from strategies that are not proven: log them or use a demo account. Levels are the ETF's; CFD levels are "
                    "scaled by today's ratio and approximate. Yahoo's 15m bars can lag a few minutes."}
     _CACHE.update(at=time.time(), out=out, day=day)
     return out
+
+
+_BG: dict = {"running": False}
+
+
+def scan_background(ttl: int = 300) -> dict:
+    """For the website: the last scan at once, refreshed in a thread when older than ttl (18 markets x ~25 strategy variants is
+    too slow for one request on Render)."""
+    import threading
+    out = _CACHE.get("out")
+    fresh = out is not None and time.time() - _CACHE.get("at", 0) < ttl
+    if not fresh and not _BG["running"]:
+        _BG["running"] = True
+
+        def work():
+            try:
+                scan(ttl=0)
+            finally:
+                _BG["running"] = False
+        threading.Thread(target=work, daemon=True, name="live-scan").start()
+    if out is None:
+        return {"setups": [], "building": True, "label": "TRIAL (paper only)",
+                "note": "Checking every market now: this takes about a minute. Refresh the page shortly."}
+    return {**out, "refreshing": not fresh}
 
 
 def order_words(s: dict) -> dict:
@@ -151,10 +218,27 @@ def order_words(s: dict) -> dict:
     order: SELL LIMIT / BUY LIMIT. how: when to enter, and that no fill means no trade."""
     short = s["side"] == "SHORT"
     c = s.get("cfd_levels") or {}
+    if s.get("entry_type") == "market":
+        px = f"about {c['entry']:,.2f} on the {s['cfd']} CFD ({s['market']} {s['entry']:.2f})" if c else f"about {s['entry']:.2f} ({s['market']})"
+        how = (f"{'Sell' if short else 'Buy'} at market now, {px}: this rule enters at the open of the 15m bar after its signal, so it is "
+               f"stale once that bar is over. Stop and targets are measured from the entry; flat by 21:00 UK.")
+        return {"order": f"{'SELL' if short else 'BUY'} AT MARKET", "how": how}
     px = f"{c['entry']:,.2f} on the {s['cfd']} CFD ({s['market']} {s['entry']:.2f})" if c else f"{s['entry']:.2f} ({s['market']})"
     how = (f"Not a sell now. Place a {'sell' if short else 'buy'} limit at {px}: you're in only if price {'rises' if short else 'falls'} to it "
            f"before {s['valid_until']} UK. If it never gets there, there is no trade: cancel it. The test only counts limit fills.")
     return {"order": f"{'SELL' if short else 'BUY'} LIMIT", "how": how}
+
+
+def record_words(s: dict) -> str:
+    """What the setup's history says, from the pre-registration's record (in-sample development, before the forward test)."""
+    rec = s.get("record") or {}
+    if s.get("every_signal"):
+        return f"Every signal of {s['strategy']}'s rule, no filters (variant base): untested as a variant of its own, not proven."
+    if not rec.get("trades"):
+        return f"{s['strategy']} ({s.get('variant')}): no development record: untested, not proven."
+    span = f" ({rec['from']} to {rec['to']})" if rec.get("from") else ""
+    return (f"Record before the forward test ({s.get('variant')}): {rec['trades']} trades{span}, {rec.get('net_r', 0):+.2f}R a trade after "
+            f"estimated costs, in-sample, not proven.")
 
 
 def email(new: list) -> dict:
@@ -170,10 +254,10 @@ def email(new: list) -> dict:
 <b>{E(s.get('how') or '')}</b><br>
 {cfd}{E(s['market'])} (the ETF the test uses): limit {s['entry']:.2f} · stop {s['stop']:.2f} · T1 (1R, half) {s['t1']:.2f} · T2 (2R, rest) {s['t2']:.2f}<br>
 Signal bar {E(s['signal_bar'])} UK · valid until {E(str(s['valid_until']))} · status: {E(s['status'])} · last close {s['last_close']:.2f}<br>
-<span style="color:#6b7280">Record before the forward test: {rec.get('trades', '–')} trades, {rec.get('net_r', 0):+.2f}R a trade after costs ({E(str(rec.get('from', '')))} to {E(str(rec.get('to', '')))}), not proven.
+<span style="color:#6b7280">{E(record_words(s))}
 Cancel if not filled in time; close by 21:00 UK.</span></div>""")
     return {"subject": f"Paper setup{'s' if len(new) > 1 else ''} (TRIAL): " + ", ".join(f"{s['strategy']} {s.get('order') or s['side']} {s['cfd']}" for s in new),
-            "html": "<h2>Live setups from the positive-record day-trade strategies</h2><p>Paper only: these strategies are not proven. "
+            "html": "<h2>Live setups from the day-trade strategies under test</h2><p>Paper only: none of these strategies is proven. "
                     "Place them on a demo account or log them in the Journal.</p>" + "".join(rows), "images": []}
 
 
@@ -185,7 +269,7 @@ def alert(now: pd.Timestamp | None = None, log=print) -> int:
     if now.dayofweek >= 5 or not (13 <= now.hour <= 20):
         return 0
     out = scan(now=now, ttl=0)
-    new = [s for s in out["setups"] if s["status"] == "waiting for the limit" and not was_sent("live:" + s["key"])]
+    new = [s for s in out["setups"] if s["status"] in ("waiting for the limit", "enter at market now") and not was_sent("live:" + s["key"])]
     if not new:
         log(f"live setups: none new ({len(out['setups'])} today)")
         return 0
@@ -215,10 +299,11 @@ def plan_fields(s: dict) -> dict:
     except Exception:
         confirmed = 0
     snap = {k: s[k] for k in ("strategy", "name", "cfd", "variant", "signal_bar", "valid_until", "status", "cfd_levels", "record") if k in s}
-    return dict(created_utc=s["signal_utc"], source=SOURCE, setup_id=f"live.{s['strategy']}", market=s["market"], price_feed=s["market"],
-                price_shift=0.0, timeframe="15m", horizon="day", settle_tf="15m", direction="long" if sgn > 0 else "short", entry_type="limit",
+    return dict(created_utc=s["signal_utc"], source=SOURCE, setup_id=f"live.{s['strategy']}{'.base' if s.get('every_signal') else ''}", market=s["market"], price_feed=s["market"],
+                price_shift=0.0, timeframe="15m", horizon="day", settle_tf="15m", direction="long" if sgn > 0 else "short", entry_type=s.get("entry_type", "limit"),
                 entry=s["entry"], stop=s["stop"], tp1=s["t1"], tp2=s["t2"], cost_points=round(cost, 6), cost_confirmed=confirmed,
-                planned_r=round(1.5 - cost / risk, 3) if risk else None, trigger_window_bars=s["fill_window_bars"], max_hold_bars=40,
+                planned_r=round(1.5 - cost / risk, 3) if risk else None,
+                trigger_window_bars=1 if s.get("entry_type") == "market" else s["fill_window_bars"], max_hold_bars=40,
                 verdict="TRIAL", snapshot=snap, taken=0, off_system=0, card_id="live:" + s["key"], exit_by_utc=s["exit_by_utc"], scale_half=1,
                 planned_entry=s["entry"], planned_stop=s["stop"], planned_tp1=s["t1"],
                 notes=f"Virtual paper trade, logged automatically by the live scanner ({s['strategy']} {s['name']}, TRIAL, not proven). "

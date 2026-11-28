@@ -287,11 +287,13 @@ async function loadLiveSetups() {
         ${s.how ? `<div class="small"><b>${esc(s.how)}</b></div>` : ""}
         ${c ? `<div class="small mono">CFD (approx.): limit ${num(c.entry, 2)} · stop ${num(c.stop, 2)} · T1 ${num(c.t1, 2)} · T2 ${num(c.t2, 2)}</div>` : ""}
         <div class="small mono">${esc(s.market)}: limit ${num(s.entry, 2)} · stop ${num(s.stop, 2)} · T1 ${num(s.t1, 2)} · T2 ${num(s.t2, 2)}</div>
-        <div class="small">Signal ${esc(s.signal_bar)} UK · valid until ${esc(String(s.valid_until))} · <b>${esc(s.status)}</b></div></div>`;
+        <div class="small">Signal ${esc(s.signal_bar)} UK · valid until ${esc(String(s.valid_until))} · <b>${esc(s.status)}</b></div>
+        <div class="small muted">${esc(s.record_text || "")}</div></div>`;
     }).join("");
-    el.innerHTML = `<div class="card"><div class="card-h"><h2>Live setups (positive-record day trades)</h2><span class="small muted">checked ${esc(d.built || "")} UK</span></div>
-      <p class="small muted">X702, S43, S25 and S26 on US100, US500, US30, US2000, gold, silver, oil and gas, with their frozen settings. ${esc(d.note || "")}</p>
-      ${rows || `<p class="small"><b>No setup today yet.</b> These fire about once a day across all 8 markets; most days have one or none.</p>`}</div>`;
+    const strats = (d.strategies || []).join(", "), mkts = Object.values(d.markets || {}).join(", ");
+    el.innerHTML = `<div class="card"><div class="card-h"><h2>Live setups (every day-trade strategy under test)</h2><span class="small muted">${d.building ? "checking now" : `checked ${esc(d.built || "")} UK`}</span></div>
+      <p class="small muted">${strats ? `${esc(strats)}, each with its frozen settings and with every signal (no filters), on ${esc(mkts)}.` : ""} ${esc(d.note || "")}</p>
+      ${rows || `<p class="small"><b>${d.building ? "Checking every market: refresh in a minute." : "No setup today yet."}</b></p>`}</div>`;
   } catch (e) { el.innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
 }
 

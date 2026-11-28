@@ -910,9 +910,10 @@ def strategy_book_forward():
 
 @app.get("/api/live_setups")
 def live_setups():
-    """Today's live paper setups from the positive-record day-trade strategies (X702, S43, S25, S26), cached 5 minutes."""
-    from quantscreen.book.live_scan import scan
-    return jsonable(scan())
+    """Today's live paper setups from every same-day 15m strategy under test on 18 markets (TRIAL), refreshed in the background
+    every 5 minutes."""
+    from quantscreen.book.live_scan import scan_background
+    return jsonable(scan_background())
 
 
 @app.get("/api/book/export/{sid}/{group}")
