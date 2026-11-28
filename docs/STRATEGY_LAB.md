@@ -197,3 +197,46 @@ answer is "no trade".
   was rejected because `main` on GitHub has newer commits, probably from the nightly book job. This entry is committed locally only.
   The next lab run (it starts with `git pull --rebase`) will push it. I didn't redeploy, because the site would only show the old
   notes.
+
+## 2026-11-28 (Sat), covering Fri 27 Nov (US half day, closed 13:00 New York)
+
+- **Live-scanner virtual trades (27 Nov): none.** I rebuilt the scanner for 27 Nov 21:00 UTC. It found 0 setups and no errors,
+  with bars to 17:45 UTC on all 8 markets. All 16 hourly runs succeeded and logged "live setups: none new" and "paper trades: 0
+  logged, 0 settled, 0 open". The live-scanner rows in `/api/book/paper` are still the same 4 from 23 Nov (SLV and USO, S43 and
+  S25), all not triggered. **Filled live-scanner virtual trades so far: 0.** Too few to judge.
+- **Forward virtual trades in the journal:** 339 logged, 333 settled, 6 not filled, 0 open. Most of the pooled figure is S19
+  stocks (DROPPED), and every other cell has under 30 trades, so it isn't evidence for any strategy. The nightly file built at
+  00:36 UTC today has 474 trades, against 328 in the file the hourly job last read. The new ones go into the journal at the next
+  hourly run on Monday.
+- **Plumbing issue found (not fixed; for the user): past forward trades can disappear from the nightly file.** The file is rebuilt
+  from the bars every night. Five trades that were in the 26 Nov file are missing from the 27 and 28 Nov files: S8 and S9 XLB
+  shorts, S8 DBA short and S7 DBA long (all from 25 Nov, 1h), and an S19 SPGI long from 24 Nov. In the 28 Nov file, the SPGI trade
+  has a signal on 25 Nov instead. Each of the five was on the last session in the file at the time it was built. The likely cause
+  is that Yahoo revised that day's bars afterwards, but I couldn't confirm that from here, because the Actions bar store isn't on
+  this Mac. The journal imports each trade once and keeps it. So the journal holds these 5 trades, while the scoreboard recounts
+  without them. Making past forward trades stay fixed would change how the registered scoreboard counts trades, so I left it for
+  the user to decide.
+- **Other log notes:** at 19:58 UTC the decision-card tracker logged "track QQQ: database is locked" again (the same as 26 Nov; not
+  part of the virtual trades). At 13:13 UTC Yahoo reported "NBIS: 1h range must be within the last 730 days". That one is harmless.
+- **Scoreboard** (built 2026-11-28 00:36, fresh): 109 cells. KEPT 0, STILL IN 0, TESTING 108, DROPPED 1. The dropped cell is S19
+  stocks with 330 trades, as amendment 2 says, and the board now shows that correctly. Next largest: S8 etfs_1h 18, S6
+  commodities_1h 17, S6 etfs_1h 15. Nothing else has reached 30. No status changed today. Progress, not evidence.
+- **Forward test** (`forward_book`, built 2026-11-28 00:35): S1 stocks has 2 of 100 trades. Every other cell, including S43, S25,
+  S26 and X702 on the CFD proxies, has 0.
+- **Wide forward test** (built 2026-11-28 00:43): it starts 2026-11-30. 2178 tests, all TESTING, 0 trades, none KEPT.
+- **Refinement round 14** (the user's queue is empty; ICT refinements only, per the user's 25 Nov focus). Development data only,
+  bars before 2024-01-01. No forward result was used.
+  - Idea: **X1401, S43 with a wider stop floor.** It uses S43's limit entry, its 1R/2R targets, its 32-variant confluence menu and
+    flat by the New York close, all unchanged. The only change: the stop is at least 1.0 ATR from the entry instead of 0.25 ATR.
+    The reason: Trading 212's spread is a fixed price amount, so a wider R makes it a smaller share of each trade.
+  - Registered and committed before the run (c90f9ca). The code adds `walkforward.stop_floor`, with a test; no other cell's
+    behaviour changed.
+  - **Result** (8 CFD proxies, walk-forward record, in-sample development, T212 spread estimates): **187 trades, 2017-10 to
+    2023-12, won 47.6%, +0.066R net** (+0.162R gross). 95% interval -0.090 to +0.218; strict interval at 99.918% -0.192 to +0.306.
+    Better than 100% of random entries.
+  - **Verdict: not a finalist**, because the interval includes zero. The locked years were not touched and nothing joined the
+    forward test. The ledger now has 61 cells; strict bar 1 - 0.05/61.
+  - **What it suggests (in-sample only):** the wider floor keeps the gross edge positive, but the net edge is too small and too
+    noisy to separate from zero.
+- **What the lab is working on:** waiting for forward trades (the wide test starts Monday) and the stale-trade question above.
+  Nothing is proven. For every strategy the answer is still **"no trade"**.
