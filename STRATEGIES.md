@@ -1,20 +1,20 @@
 # Strategy book: measured record
 
-Built 2026-11-27 22:54 UTC from bars to 2026-11-26. How each strategy works: `docs/STRATEGIES.md`. Proof rule: walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries.
+Built 2026-11-28 05:57 UTC from bars to 2026-11-27. How each strategy works: `docs/STRATEGIES.md`. Proof rule: walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries.
 Every number is out-of-sample walk-forward (each year's or quarter's variant picked from earlier data only), after estimated costs (`data/costs.csv`, unconfirmed; CFD financing on index and commodity trades held overnight). Won % is the share of past record trades that made money: a historical rate, not a promise.
 
 | Strategy | Markets | Trades | Dates | Won | Net a trade | 95% interval | Strict interval | Random pctl | Today's variant | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| S1 Trend pullback | commodities (18) | 58 | 2012-01-04 to 2012-12-21 | 34.5% | -0.350R | -0.612 to -0.059 | -0.797 to +0.162 | 3.0 | sits out | **against** |
-| S1 Trend pullback | etfs (40) | 165 | 2010-01-04 to 2010-12-30 | 41.2% | -0.122R | -0.351 to +0.120 | -0.480 to +0.289 | 11.0 | sits out | **against** |
+| S1 Trend pullback | commodities (18) | 58 | 2012-01-04 to 2012-12-21 | 34.5% | -0.350R | -0.612 to -0.059 | -0.797 to +0.162 | 0.0 | sits out | **against** |
+| S1 Trend pullback | etfs (40) | 165 | 2010-01-04 to 2010-12-30 | 41.2% | -0.122R | -0.351 to +0.120 | -0.480 to +0.289 | 8.0 | sits out | **against** |
 | S1 Trend pullback | indices (6) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
-| S1 Trend pullback | stocks (1494) | 117504 | 2010-01-04 to 2026-11-23 | 46.3% | +0.028R | +0.003 to +0.049 | -0.012 to +0.064 | 0.0 | base|wide | **watch** |
+| S1 Trend pullback | stocks (1494) | 117513 | 2010-01-04 to 2026-11-23 | 46.3% | +0.028R | +0.003 to +0.049 | -0.012 to +0.064 | 0.0 | base|wide | **watch** |
 | S2 Tight-base breakout | commodities (18) | 0 | – to – | – | – | – | – | – | market_trend | **sits out** |
 | S2 Tight-base breakout | etfs (40) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 | S2 Tight-base breakout | indices (6) | 19 | 2010-04-23 to 2026-11-04 | 26.3% | -0.477R | -0.855 to +0.013 | -1.030 to +0.470 | 2.0 | sits out | **against** |
-| S2 Tight-base breakout | stocks (1458) | 25570 | 2010-01-04 to 2026-11-10 | 47.6% | +0.032R | -0.000 to +0.066 | -0.026 to +0.090 | 0.0 | rel_strength | **watch** |
+| S2 Tight-base breakout | stocks (1458) | 25574 | 2010-01-04 to 2026-11-10 | 47.6% | +0.032R | -0.000 to +0.066 | -0.026 to +0.090 | 0.0 | rel_strength | **watch** |
 | S3 Insider buy follow | stocks_filings (311) | 1102 | 2014-01-07 to 2026-11-16 | 49.7% | +0.056R | -0.017 to +0.127 | -0.055 to +0.172 | 50.0 | market_trend|wide | **watch** |
-| S4 Government contract follow | stocks_filings (86) | 2273 | 2014-01-06 to 2026-11-03 | 46.3% | +0.091R | +0.033 to +0.152 | -0.017 to +0.197 | 86.7 | base|wide | **watch** |
+| S4 Government contract follow | stocks_filings (86) | 2273 | 2014-01-06 to 2026-11-03 | 46.3% | +0.091R | +0.033 to +0.152 | -0.017 to +0.197 | 96.7 | base|wide | **watch** |
 | S5 Congress buy follow | stocks_filings (271) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 | S6 Opening-range breakout | commodities_1h (18) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 | S6 Opening-range breakout | etfs_1h (40) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
@@ -54,7 +54,7 @@ Every number is out-of-sample walk-forward (each year's or quarter's variant pic
 | S30 Trend following, trailing stop | commodities (18) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 | S30 Trend following, trailing stop | etfs (40) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 | S30 Trend following, trailing stop | indices (6) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
-| S30 Trend following, trailing stop | stocks (1496) | 39205 | 2010-01-04 to 2026-11-24 | 29.1% | -0.095R | -0.126 to -0.064 | -0.156 to -0.038 | 0.0 | rvol_1_5 | **against** |
+| S30 Trend following, trailing stop | stocks (1496) | 39212 | 2010-01-04 to 2026-11-24 | 29.1% | -0.095R | -0.126 to -0.064 | -0.156 to -0.038 | 0.0 | rvol_1_5 | **against** |
 | S31 Squeeze breakout | commodities (18) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 | S31 Squeeze breakout | etfs (40) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 | S31 Squeeze breakout | indices (6) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
@@ -115,18 +115,18 @@ Every number is out-of-sample walk-forward (each year's or quarter's variant pic
 | S60 ICT optimal trade entry (4h) | cfd_proxies (6) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 | S60 ICT optimal trade entry (4h) | nasdaq_stocks (16) | 0 | – to – | – | – | – | – | – | sits out | **sits out** |
 
-All strategies combined (every record trade, 2010-01-04 to 2026-11-18): 161219 trades, won 42.2%, -0.001R a trade; without S1 on stocks (most of the trades): 43702 trades, -0.079R. a combination's average is the trade-weighted average of its parts: combining adds trades, not edge.
+All strategies combined (every record trade, 2010-01-04 to 2026-11-24): 185089 trades, won 42.9%, +0.003R a trade; without S1 on stocks (most of the trades): 67576 trades, -0.039R. a combination's average is the trade-weighted average of its parts: combining adds trades, not edge.
 
 Why each is not proven:
 
 - S1 commodities: 58 record trades (needs 100); strict interval (99.95%) includes zero or less
 - S1 etfs: strict interval (99.95%) includes zero or less
 - S1 indices: no variant had a positive lower 95% bound on earlier data in any fold
-- S1 stocks: strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 60.3% over the 10.0% limit
+- S1 stocks: strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 59.5% over the 10.0% limit
 - S2 commodities: no variant had a positive lower 95% bound on earlier data in any fold
 - S2 etfs: no variant had a positive lower 95% bound on earlier data in any fold
 - S2 indices: 19 record trades (needs 100); strict interval (99.95%) includes zero or less
-- S2 stocks: strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 34.9% over the 10.0% limit
+- S2 stocks: strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 34.7% over the 10.0% limit
 - S3 stocks_filings: strict interval (99.93%) includes zero or less
 - S4 stocks_filings: strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 12.0% over the 10.0% limit
 - S5 stocks_filings: no variant had a positive lower 95% bound on earlier data in any fold
@@ -168,7 +168,7 @@ Why each is not proven:
 - S30 commodities: no variant had a positive lower 95% bound on earlier data in any fold
 - S30 etfs: no variant had a positive lower 95% bound on earlier data in any fold
 - S30 indices: no variant had a positive lower 95% bound on earlier data in any fold
-- S30 stocks: strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 209.0% over the 10.0% limit
+- S30 stocks: strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 211.4% over the 10.0% limit
 - S31 commodities: no variant had a positive lower 95% bound on earlier data in any fold
 - S31 etfs: no variant had a positive lower 95% bound on earlier data in any fold
 - S31 indices: no variant had a positive lower 95% bound on earlier data in any fold
