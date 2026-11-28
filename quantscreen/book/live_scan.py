@@ -151,15 +151,14 @@ def scan(now: pd.Timestamp | None = None, ttl: int = 300) -> dict:
         return _CACHE["out"]
     strats = strategies()
     rows, errors, last = [], [], {}
-    from concurrent.futures import ThreadPoolExecutor
 
     def get(sym):
         try:
             return sym, bars(sym), None
         except Exception as e:
             return sym, None, f"{sym}: {type(e).__name__}"
-    with ThreadPoolExecutor(6) as pool:
-        fetched = list(pool.map(get, MARKETS))
+    # one at a time (28 Nov 2026: six threads of Yahoo downloads hung on Render; it runs in the background there anyway)
+    fetched = [get(sym) for sym in MARKETS]
     for sym, df, err in fetched:
         if err:
             errors.append(err)
