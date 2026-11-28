@@ -150,6 +150,9 @@ def progress(n: int, trigger: int, per_day: float | None, as_of: pd.Timestamp) -
             "days_left": round(days, 1), "eta": str((as_of + pd.Timedelta(days=days)).date())}
 
 
+RATE_CACHE = Path(__file__).resolve().parents[2] / "backtests" / "forward_rates"
+
+
 def latest_dev_trades(setup_id: str, cfg_hash: str, runs: Path | None = None) -> pd.DataFrame:
     """The newest development run of this config (result.json config_hash; the rotation run has none)."""
     runs = runs or RUNS
@@ -234,10 +237,19 @@ def evaluate(h: dict, store, start: pd.Timestamp, prereg: dict, runs: Path | Non
     if h.get("universe") and rf.exists():  # the rate measured on the hypothesis's own universe (counts only)
         rate = json.loads(rf.read_text())["rate"]
     else:
-        dev = latest_dev_trades(cfg["id"], h["config_hash"], runs)
-        if not rot:
-            dev = dev[[_in_group(s, h["group"]) for s in dev["symbol"]]]
-        rate = dev_rate(dev["week" if rot else "signal_time"], holdout_start(tf))
+        cache = RATE_CACHE / f"{h['id']}.json"  # committed: the GitHub runner has no development trades.csv (gitignored)
+        try:
+            dev = latest_dev_trades(cfg["id"], h["config_hash"], runs)
+            if not rot:
+                dev = dev[[_in_group(s, h["group"]) for s in dev["symbol"]]]
+            rate = dev_rate(dev["week" if rot else "signal_time"], holdout_start(tf))
+            if runs is None:
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                cache.write_text(json.dumps({"config_hash": h["config_hash"], "rate": rate}, default=str, indent=1))
+        except FileNotFoundError:
+            if not cache.exists() or json.loads(cache.read_text()).get("config_hash") != h["config_hash"]:
+                raise
+            rate = json.loads(cache.read_text())["rate"]
     as_of = start if pd.isna(last_bar) or last_bar < start else last_bar.normalize()
     return {"id": h["id"], "setup": cfg["id"], "start": str(start.date()), "group": h["group"], "timeframe": tf, "unit": h["unit"],
             "config_hash": got, "caveat": h.get("caveat"), "universe": h.get("universe"),
