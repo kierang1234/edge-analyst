@@ -71,3 +71,31 @@ def test_backtest_log_handles_missing_gross_r():
                       "gross_r": [None, 0.5], "net_r": [0.4, None]}).astype({"gross_r": object, "net_r": object})
     assert variant_stats(t)["base"]["trades"] == 1
     assert len(market_rows({"id": "S10"}, "futures_1h", t)) == 1
+
+
+def test_thin_rerun_keeps_the_earlier_cell():
+    from quantscreen.book.report import carry_thin
+    old = [{"strategy": "S43", "group": "cfd_proxies", "status": "watch", "all_history": {"a": {"trades": 1000}}},
+           {"strategy": "S1", "group": "stocks", "status": "watch", "all_history": {"a": {"trades": 1000}}}]
+    new = [{"strategy": "S43", "group": "cfd_proxies", "status": "sits out", "all_history": {"a": {"trades": 60}}},
+           {"strategy": "S1", "group": "stocks", "status": "against", "all_history": {"a": {"trades": 990}}}]
+    cells, carried = carry_thin(old, new)
+    assert carried == {("S43", "cfd_proxies")}
+    assert cells[0]["status"] == "watch" and "carried" in cells[0]
+    assert cells[1]["status"] == "against"
+
+
+def test_site_trades_keeps_the_ledger_and_carried_files(tmp_path, monkeypatch):
+    import json
+    from quantscreen.book import report
+    monkeypatch.setattr(report, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(report, "SITE_TRADES", tmp_path / "site_trades")
+    monkeypatch.setattr(report, "BOOK", tmp_path / "book.json")
+    (tmp_path / "site_trades").mkdir()
+    (tmp_path / "trades").mkdir()
+    for n in ("ledger_markets.csv.gz", "S43_cfd_proxies.csv.gz", "S9_old.csv.gz"):
+        (tmp_path / "site_trades" / n).write_bytes(b"x")
+    report.BOOK.write_text(json.dumps({"cells": [{"strategy": "S43", "group": "cfd_proxies", "carried": {}}]}))
+    report.site_trades()
+    left = sorted(p.name for p in (tmp_path / "site_trades").iterdir())
+    assert left == ["S43_cfd_proxies.csv.gz", "ledger_markets.csv.gz"]

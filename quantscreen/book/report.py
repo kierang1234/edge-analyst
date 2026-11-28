@@ -11,11 +11,43 @@ BOOK = OUT_DIR / "book.json"
 MD = ROOT / "STRATEGIES.md"
 
 
+THIN = 0.8  # a re-run with under 80% of the earlier history's trades means this bar store lacks that history
+
+
+def _history(c: dict) -> int:
+    return sum(int(v.get("trades") or 0) for v in (c.get("all_history") or {}).values())
+
+
+def carry_thin(old_cells: list, new_cells: list) -> tuple[list, set]:
+    """Bars only grow, so a cell whose re-run has far fewer trades than before was run on a store missing that history (the GitHub
+    runner has no Alpaca intraday bars: 27 Nov 2026 it wiped S24-S60). Keep the earlier cell, marked carried, instead."""
+    prev = {(c["strategy"], c["group"]): c for c in old_cells}
+    out, carried = [], set()
+    for c in new_cells:
+        k = (c["strategy"], c["group"])
+        o = prev.get(k)
+        if o and _history(o) > 0 and _history(c) < THIN * _history(o):
+            o = dict(o)
+            o.setdefault("carried", {"reason": f"the latest run had {_history(c)} trades against {_history(o)} before: its bar store "
+                                               "lacks this history, so the earlier result is kept", "since": o.get("built_with")})
+            out.append(o)
+            carried.add(k)
+        else:
+            out.append(c)
+    return out, carried
+
+
 def save(res: dict, merge: bool = False) -> dict:
-    """Write book.json: every strategy's text from setups/book plus its cells. merge: keep cells not re-run."""
-    old = json.loads(BOOK.read_text()) if merge and BOOK.exists() else {"cells": []}
-    redo = {(c["strategy"], c["group"]) for c in res["cells"]}
-    cells = [c for c in old.get("cells", []) if (c["strategy"], c["group"]) not in redo] + res["cells"]
+    """Write book.json: every strategy's text from setups/book plus its cells. merge: keep cells not re-run. A cell re-run on thinner
+    data than before keeps its earlier result (carry_thin)."""
+    old = json.loads(BOOK.read_text()) if BOOK.exists() else {"cells": []}
+    for c in old.get("cells", []):
+        c.setdefault("built_with", old.get("data_end"))
+    new, carried = carry_thin(old.get("cells", []), res["cells"])
+    for c in new:
+        c.setdefault("built_with", str((pd.Timestamp(res["end"]) - pd.Timedelta(days=1)).date()))
+    redo = {(c["strategy"], c["group"]) for c in new}
+    cells = ([c for c in old.get("cells", []) if (c["strategy"], c["group"]) not in redo] if merge else []) + new
     specs = [{"id": s["id"], "version": s["version"], "name": s["name"], "how_it_works": s["how_it_works"], "timeframe": s["base"]["timeframe"],
               "base_file": s["base"]["file"], "file": s["_file"],
               "groups": {g: {"markets": v["markets"] if isinstance(v["markets"], list) else v["markets"], "filters": v["filters"],
@@ -58,9 +90,14 @@ SITE_CAP = 5000
 def site_trades() -> None:
     """The website's copies (committed): the latest SITE_CAP record trades per cell. The full lists (backtests/book/trades/) stay local."""
     SITE_TRADES.mkdir(exist_ok=True)
-    for f in SITE_TRADES.glob("*.csv.gz"):
-        f.unlink()
+    b = json.loads(BOOK.read_text()) if BOOK.exists() else {"cells": []}
+    keep = {f"{c['strategy']}_{c['group']}.csv.gz" for c in b.get("cells", []) if "carried" in c}
+    for f in SITE_TRADES.glob("S*_*.csv.gz"):  # never ledger_markets.csv.gz (the backtest log), never a carried cell's trades
+        if f.name not in keep:
+            f.unlink()
     for f in (OUT_DIR / "trades").glob("S*_*.csv.gz"):
+        if f.name in keep:
+            continue
         t = pd.read_csv(f)
         t.sort_values("signal_time").tail(SITE_CAP).to_csv(SITE_TRADES / f.name, index=False)
 
