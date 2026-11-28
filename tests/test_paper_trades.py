@@ -199,3 +199,13 @@ def test_market_entry_setup(monkeypatch):
     p = L.plan_fields(s)
     assert p["entry_type"] == "market" and p["trigger_window_bars"] == 1 and p["setup_id"] == "live.S34.base"
     assert "untested" in L.record_words(s)
+
+
+def test_site_reads_the_saved_scan_and_never_scans_when_online(monkeypatch):
+    from quantscreen.book import live_scan as L
+    monkeypatch.setattr("quantscreen.journal.db.database_url", lambda: "postgres://x")
+    monkeypatch.setattr(L, "scan_background", lambda: (_ for _ in ()).throw(AssertionError("scanned on the server")))
+    monkeypatch.setattr(L, "load_scan", lambda: None)
+    assert "No saved scan yet" in L.for_site()["note"]
+    monkeypatch.setattr(L, "load_scan", lambda: {"setups": [1], "saved_age_min": 3})
+    assert L.for_site()["setups"] == [1]

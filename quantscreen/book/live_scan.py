@@ -188,6 +188,70 @@ def scan(now: pd.Timestamp | None = None, ttl: int = 300) -> dict:
     return out
 
 
+def _db():
+    try:
+        from ..journal.db import _PgConn, database_url
+        url = database_url()
+    except Exception:
+        return None
+    if not url:
+        return None
+    c = _PgConn(url)
+    c.execute("CREATE TABLE IF NOT EXISTS live_scan (id TEXT PRIMARY KEY, built_utc BIGINT, body TEXT)")
+    return c
+
+
+def save_scan(out: dict, log=print) -> bool:
+    """The hourly GitHub job saves its scan to the online journal so the website shows it without scanning itself (28 Nov 2026:
+    18 markets x ~25 strategy variants is too heavy for Render's small server)."""
+    try:
+        c = _db()
+        if c is None:
+            return False
+        with c:
+            c.execute("INSERT INTO live_scan (id, built_utc, body) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET built_utc = EXCLUDED.built_utc, "
+                      "body = EXCLUDED.body", ("latest", int(time.time()), json.dumps(out, default=str)))
+        return True
+    except Exception as e:
+        log(f"live scan not saved: {type(e).__name__}")
+        return False
+
+
+def load_scan() -> dict | None:
+    try:
+        c = _db()
+        if c is None:
+            return None
+        with c:
+            rows = c.execute("SELECT built_utc, body FROM live_scan WHERE id = ?", ("latest",)).fetchall()
+        if not rows:
+            return None
+        built, body = rows[0][0], rows[0][1]
+        out = json.loads(body)
+        out["saved_age_min"] = round((time.time() - int(built)) / 60)
+        out["source"] = "the hourly scan (GitHub Actions, weekdays 13-21 UTC)"
+        return out
+    except Exception:
+        return None
+
+
+def for_site() -> dict:
+    """The website's live setups: the hourly job's saved scan when there is an online journal (never a scan on the server), else a
+    background scan (the Mac without an online journal)."""
+    try:
+        from ..journal.db import database_url
+        online = bool(database_url())
+    except Exception:
+        online = False
+    if not online:
+        return scan_background()
+    saved = load_scan()
+    if saved is not None:
+        return saved
+    return {"setups": [], "label": "TRIAL (paper only)", "built": None,
+            "note": "No saved scan yet: the hourly scan (GitHub Actions, weekdays 13:05-20:05 UTC) saves its first one on the next weekday."}
+
+
 _BG: dict = {"running": False}
 
 
@@ -274,6 +338,7 @@ def alert(now: pd.Timestamp | None = None, log=print) -> int:
     if now.dayofweek >= 5 or not (13 <= now.hour <= 20):
         return 0
     out = scan(now=now, ttl=0)
+    save_scan(out, log)
     new = [s for s in out["setups"] if s["status"] in ("waiting for the limit", "enter at market now") and not was_sent("live:" + s["key"])]
     if not new:
         log(f"live setups: none new ({len(out['setups'])} today)")

@@ -291,7 +291,7 @@ async function loadLiveSetups() {
         <div class="small muted">${esc(s.record_text || "")}</div></div>`;
     }).join("");
     const strats = (d.strategies || []).join(", "), mkts = Object.values(d.markets || {}).join(", ");
-    el.innerHTML = `<div class="card"><div class="card-h"><h2>Live setups (every day-trade strategy under test)</h2><span class="small muted">${d.building ? "checking now" : `checked ${esc(d.built || "")} UK`}</span></div>
+    el.innerHTML = `<div class="card"><div class="card-h"><h2>Live setups (every day-trade strategy under test)</h2><span class="small muted">${d.building ? "checking now" : `checked ${esc(d.built || "")} UK${d.saved_age_min != null ? ` (${d.saved_age_min} min ago, by the hourly scan)` : ""}`}</span></div>
       <p class="small muted">${strats ? `${esc(strats)}, each with its frozen settings and with every signal (no filters), on ${esc(mkts)}.` : ""} ${esc(d.note || "")}</p>
       ${rows || `<p class="small"><b>${d.building ? "Checking every market: refresh in a minute." : "No setup today yet."}</b></p>`}</div>`;
   } catch (e) { el.innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }

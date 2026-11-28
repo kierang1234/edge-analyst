@@ -236,7 +236,8 @@ upcoming event risk.
   not DROPPED (S24-S26, S32, S34, S40-S44, X702), each with its frozen variant AND variant `base` (every signal; setup_id
   `live.<id>.base`, labelled untested), on 18 ETF proxies (`MORE_MARKETS`: EWG EWU BNO CPER PPLT PALL UGA CORN WEAT SOYB, where the
   ICT replication failed; no CFD level for EWG/EWU). S32/S34 enter at the next bar's open (`entry_type` market, 'SELL/BUY AT MARKET').
-  About 30 setups a day on 23-27 Nov. The site uses `scan_background` (last result at once, refreshed in a thread).
+  About 30 setups a day on 23-27 Nov. The hourly job saves each scan to the online journal (table live_scan, `save_scan`); the site
+  only reads it (`for_site`): Render never scans (its small CPU stalled the site, 28 Nov 2026).
 - Virtual trades (23 Nov 2026, user's request): `live_scan.paper()` (hourly `notify due`, weekdays 13-21 UTC) logs EVERY setup the live
   scanner finds that day into the journal once (source `paper`, setup_id `live.<id>`, card_id `live:<key>`, whatever its status, so none
   is picked for winning), then settles open `paper` plans: limit fill within the fill window, half off at T1 (1R) and the rest at T2 (2R)
