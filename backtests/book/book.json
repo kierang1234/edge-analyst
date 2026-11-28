@@ -1,5 +1,5 @@
 {
- "built": "2026-11-28 05:57",
+ "built": "2026-11-28 12:33",
  "data_end": "2026-11-27",
  "proof_rule": "walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries",
  "strategies": [
@@ -10570,11 +10570,11 @@
    "all_history": {
     "base": {
      "trades": 111,
-     "net_r": -0.5929
+     "net_r": -0.5931
     },
     "base|wide": {
      "trades": 111,
-     "net_r": -0.6028
+     "net_r": -0.603
     },
     "market_trend": {
      "trades": 96,
@@ -10608,12 +10608,12 @@
      "to": "2026-11-27",
      "markets": 18,
      "won_pct": 24.3,
-     "gross_r": -0.1465,
-     "net_r": -0.5929,
+     "gross_r": -0.1467,
+     "net_r": -0.5931,
      "total_r": -65.8,
      "ci95": [
       -0.7994,
-      -0.3701
+      -0.3702
      ]
     },
     "base|wide": {
@@ -10622,12 +10622,12 @@
      "to": "2026-11-27",
      "markets": 18,
      "won_pct": 20.7,
-     "gross_r": -0.1564,
-     "net_r": -0.6028,
+     "gross_r": -0.1566,
+     "net_r": -0.603,
      "total_r": -66.9,
      "ci95": [
       -0.8187,
-      -0.3697
+      -0.3701
      ]
     },
     "market_trend": {
@@ -11276,7 +11276,7 @@
      "won_pct": 47.7,
      "gross_r": 0.0266,
      "net_r": 0.0041,
-     "total_r": 10.1,
+     "total_r": 10.2,
      "ci95": [
       -0.0506,
       0.059
@@ -11405,7 +11405,7 @@
      "total_r": -1.2,
      "ci95": [
       -0.1303,
-      0.113
+      0.1131
      ]
     },
     "rvol_1_5|wide": {
@@ -12686,7 +12686,7 @@
     },
     "base|wide": {
      "trades": 4150,
-     "net_r": -0.4635
+     "net_r": -0.4636
     },
     "market_trend": {
      "trades": 3740,
@@ -12754,7 +12754,7 @@
      "won_pct": 30.6,
      "gross_r": 0.0245,
      "net_r": -0.4898,
-     "total_r": -2042.6,
+     "total_r": -2042.4,
      "ci95": [
       -0.522,
       -0.4568
@@ -12767,10 +12767,10 @@
      "markets": 18,
      "won_pct": 29.0,
      "gross_r": 0.0511,
-     "net_r": -0.4635,
+     "net_r": -0.4636,
      "total_r": -1923.7,
      "ci95": [
-      -0.4989,
+      -0.499,
       -0.4266
      ]
     },
