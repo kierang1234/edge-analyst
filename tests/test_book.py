@@ -216,3 +216,11 @@ def test_cards_say_shares_for_overnight_stocks_and_cfds_for_indices():
     assert "Invest" in instrument("stocks", False) and "shares" in instrument("stocks_filings", False)
     assert "CFD" in instrument("cfd_proxies", True) and "same day" in instrument("cfd_proxies", True)
     assert "spread" in instrument("nasdaq_stocks", True)
+
+
+def test_stop_floor_default_and_spec_override():
+    from quantscreen.book.walkforward import stop_floor
+    assert stop_floor({"id": "S10"}, 2.0) is None  # before S24: no floor
+    assert stop_floor({"id": "S43"}, 2.0) == 0.5  # 0.25 ATR
+    assert stop_floor({"id": "X1401", "min_stop_atr": 1.0}, 2.0) == 2.0
+    assert stop_floor({"id": "X1401", "min_stop_atr": 1.0}, None) is None

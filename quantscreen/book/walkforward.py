@@ -171,6 +171,13 @@ def _event_dates(cfg: dict) -> pd.DataFrame:
     return _W[key]
 
 
+def stop_floor(spec: dict, atr_value):
+    """Minimum stop distance in price: 0.25 ATR from S24 on (amendment, 22 Nov 2026); a spec's own `min_stop_atr` (search round 14) replaces it."""
+    if not atr_value or int(spec["id"][1:]) < MIN_STOP_FROM:
+        return None
+    return float(spec.get("min_stop_atr", 0.25)) * float(atr_value)
+
+
 def simulate(job: tuple) -> list:
     """(spec, group_id, symbol) -> trade rows for every variant."""
     spec, gid, symbol = job
@@ -207,8 +214,9 @@ def simulate(job: tuple) -> list:
     a = atr(df)
     for od in orders:
         od["atr"] = float(a[od["i"]]) if not np.isnan(a[od["i"]]) else None
-        if MIN_STOP_FROM <= int(spec["id"][1:]) and od["atr"]:  # amendment (22 Nov 2026): stops at least 0.25 ATR from the entry
-            od["min_dist"] = 0.25 * od["atr"]
+        d = stop_floor(spec, od["atr"])
+        if d:
+            od["min_dist"] = d
     orders = day_trade(spec, orders)
     if spec.get("require_flags"):  # search round 12: a strategy's frozen confluences, required on every order (no menu)
         orders = [od for od in orders if all((od.get("flags") or {}).get(f) for f in spec["require_flags"])]

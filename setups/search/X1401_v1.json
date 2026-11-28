@@ -1,0 +1,43 @@
+{
+ "id": "X1401",
+ "version": 1,
+ "name": "S43 with a wider stop floor (1 ATR minimum), limit entry unchanged (CFD proxies)",
+ "written": "2026-11-28, before any run (strategy search round 14, the nightly strategy lab; development data only, bars before 2024-01-01)",
+ "round": 14,
+ "how_it_works": "S43's rule file unchanged (pinned by hash), its limit entry at the 70.5% OTE level, 1R/2R targets, flat by the New York close and its 5-confluence menu (32 variants, picked per fold by the walk-forward) all unchanged. One change: the stop is at least 1.0 ATR from the entry instead of 0.25 ATR (a stop beyond the sweep that is already farther stays where it is). Mechanism: Trading 212's spread is a fixed price amount, so its cost in R is spread / stop distance; S43's sweep stops are often tight, and REPLICATION.md / round 12 show its gross edge is small next to that cost. A wider floor lowers the cost per R (targets move out with R). Costs unchanged (data/costs.csv). Chosen from the mechanism and the in-sample cost arithmetic, not from any forward trade. ICT refinement (user's focus, 25 Nov 2026); markets are the 8 CFD proxies S43 was built on, none that REPLICATION.md failed.",
+ "base": {
+  "file": "setups/intraday/ict_ote_15m.json",
+  "config_hash": "e6c082d47231",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "min_stop_atr": 1.0,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "order_flow",
+    "htf_bias",
+    "killzone"
+   ]
+  }
+ },
+ "exits": {
+  "base": null
+ }
+}
