@@ -202,15 +202,21 @@ def scan_background(ttl: int = 300) -> dict:
         _BG["running"] = True
 
         def work():
+            t0 = time.time()
             try:
                 scan(ttl=0)
+                _BG.update(error=None, took_s=round(time.time() - t0))
+            except Exception as e:
+                import traceback
+                where = " < ".join(f"{Path(f.filename).name}:{f.lineno}" for f in traceback.extract_tb(e.__traceback__)[-3:][::-1])
+                _BG.update(error=f"{type(e).__name__}: {str(e)[:100]} at {where}")
             finally:
                 _BG["running"] = False
         threading.Thread(target=work, daemon=True, name="live-scan").start()
     if out is None:
-        return {"setups": [], "building": True, "label": "TRIAL (paper only)",
+        return {"setups": [], "building": True, "label": "TRIAL (paper only)", "error": _BG.get("error"),
                 "note": "Checking every market now: this takes about a minute. Refresh the page shortly."}
-    return {**out, "refreshing": not fresh}
+    return {**out, "refreshing": not fresh, "scan_s": _BG.get("took_s"), "error": _BG.get("error")}
 
 
 def order_words(s: dict) -> dict:
