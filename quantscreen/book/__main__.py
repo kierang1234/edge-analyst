@@ -17,6 +17,7 @@ def main(argv=None) -> int:
     r.add_argument("--workers", type=int, default=None)
     r.add_argument("--groups", nargs="*", help="only these market groups (e.g. indices commodities)")
     sub.add_parser("report", help="rewrite STRATEGIES.md from backtests/book/book.json")
+    sub.add_parser("live", help="the 15-minute job: live callouts, the saved scan for the site, and virtual trades")
     sg = sub.add_parser("signals", help="today's book signals")
     sg.add_argument("--save", action="store_true", help="write backtests/book/signals.json (the website and emails read it)")
     sub.add_parser("refresh", help="update the bars of every book market (polite, one request at a time)")
@@ -31,6 +32,9 @@ def main(argv=None) -> int:
         res = run(end, a.only, a.workers, groups=a.groups)
         report.save(res, merge=bool(a.only or a.groups))
         print(report.write_md())
+    elif a.cmd == "live":
+        from .live_scan import every_15
+        print(every_15())
     elif a.cmd == "report":
         print(report.write_md())
     elif a.cmd == "signals":

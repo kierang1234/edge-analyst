@@ -238,6 +238,12 @@ upcoming event risk.
   ICT replication failed; no CFD level for EWG/EWU). S32/S34 enter at the next bar's open (`entry_type` market, 'SELL/BUY AT MARKET').
   About 30 setups a day on 23-27 Nov. The hourly job saves each scan to the online journal (table live_scan, `save_scan`); the site
   only reads it (`for_site`): Render never scans (its small CPU stalled the site, 28 Nov 2026).
+  Every 15 minutes since 28 Nov 2026 (user's request): `.github/workflows/scan.yml` (copy scripts/scan-workflow.yml) runs
+  `python -m quantscreen.book live` (`every_15`: alert, save_scan, paper; the previous weekday's catch-up once an hour) at :02/:17/:32/:47
+  13-20 UTC and 21:02/21:17. The hourly emails job no longer runs alert/paper (it still imports forward trades).
+  Bias (user's call, `validation/forward_live_bias.json`, from 30 Nov): every setup carries the daily and hourly bias (`bias_at`:
+  `bias.score_frame` on completed daily bars before the signal's day and 1h bars built from regular-session 15m bars ending by the
+  signal's close); an every-signal setup with both agreeing is logged again as `live.<id>.bias`. Emails list with-bias setups first.
 - Virtual trades (23 Nov 2026, user's request): `live_scan.paper()` (hourly `notify due`, weekdays 13-21 UTC) logs EVERY setup the live
   scanner finds that day into the journal once (source `paper`, setup_id `live.<id>`, card_id `live:<key>`, whatever its status, so none
   is picked for winning), then settles open `paper` plans: limit fill within the fill window, half off at T1 (1R) and the rest at T2 (2R)

@@ -88,6 +88,41 @@ def _ny_close(ts: pd.Timestamp) -> int:
     return int(pd.Timestamp(d.date().isoformat() + " 16:00", tz="America/New_York").timestamp())
 
 
+def daily_bars(sym: str) -> pd.DataFrame:
+    from ..providers import YahooProvider
+    d = YahooProvider(sym).prices("1y", "1d")[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
+    d.index = pd.DatetimeIndex(d.index)
+    return d
+
+
+def bias_at(df15: pd.DataFrame, daily: pd.DataFrame | None, signal_open: pd.Timestamp) -> dict:
+    """Daily and hourly bias at a setup's signal bar (validation/forward_live_bias.json, 28 Nov 2026), completed candles only: daily
+    bars dated before the signal's New York day, 1h bars (4 regular-session 15m bars on the half hour) ending by the signal bar's close."""
+    from ..bias import score_frame
+    out = {}
+    day = signal_open.tz_convert("America/New_York").date()
+    if daily is not None and len(daily):
+        idx = daily.index.tz_convert("America/New_York") if daily.index.tz is not None else daily.index
+        dd = daily[[t.date() < day for t in idx]]
+        r = score_frame(dd, "1d")
+        out["daily"] = {"bias": r.get("bias"), "score": r.get("score"), "as_of": r.get("as_of")} if "error" not in r else None
+    upto = df15[df15.index <= signal_open]
+    g = upto.resample("60min", origin="start_day", offset="30min")
+    h = pd.DataFrame({"Open": g["Open"].first(), "High": g["High"].max(), "Low": g["Low"].min(), "Close": g["Close"].last(),
+                      "Volume": g["Volume"].sum(), "n": g["Close"].count()})
+    h = h[h["n"] == 4].drop(columns="n")
+    r = score_frame(h, "1h")
+    out["hourly"] = {"bias": r.get("bias"), "score": r.get("score"), "as_of": r.get("as_of")} if "error" not in r else None
+    return out
+
+
+def bias_agrees(b: dict, side: str) -> bool:
+    sc = [x.get("score") for x in (b.get("daily"), b.get("hourly")) if x]
+    if len(sc) < 2 or any(v is None for v in sc):
+        return False
+    return all(v >= 2 for v in sc) if side == "LONG" else all(v <= -2 for v in sc)
+
+
 def setups_for(sym: str, df: pd.DataFrame, strat: dict, now: pd.Timestamp) -> list:
     from ..bt.rules import atr, orders_for
     from ..book.walkforward import base_cfg
@@ -174,11 +209,22 @@ def scan(now: pd.Timestamp | None = None, ttl: int = 300) -> dict:
             except Exception as e:
                 errors.append(f"{sym} {st['id']}: {type(e).__name__}")
         if found:
+            try:
+                dly = daily_bars(sym)
+            except Exception:
+                dly = None
+                errors.append(f"{sym}: no daily bars for the bias")
+            for f in list(found):
+                f["bias"] = bias_at(df, dly, pd.Timestamp(f["signal_utc"] - 900, unit="s", tz="UTC"))
+                f["with_bias"] = bias_agrees(f["bias"], f["side"])
+                if f["with_bias"] and f.get("every_signal"):  # forward_live_bias.json: the same setup, logged again as its own hypothesis
+                    found.append({**f, "every_signal": False, "bias_variant": True, "variant": "daily+hourly bias", "record": None,
+                                  "key": f["key"].replace(":base:", ":bias:", 1)})
             r = _ratio(sym, float(df["Close"].iloc[-1]))
             for f in found:
                 f["cfd_levels"] = {k: round(f[k] * r, 2) for k in ("entry", "stop", "t1", "t2")} if r else None
         for f in found:
-            f.update(order_words(f), record_text=record_words(f))
+            f.update(order_words(f), record_text=record_words(f), bias_text=bias_words(f))
         rows += found
     out = {"built": str(now.tz_convert("Europe/London"))[:16], "label": "TRIAL (paper only)", "setups": rows, "last_bar": last, "errors": errors,
            "strategies": sorted({st["id"] for st in strats}, key=lambda x: (x[0], int(x[1:]))), "markets": {k: v[0] for k, v in MARKETS.items()},
@@ -199,6 +245,22 @@ def _db():
     c = _PgConn(url)
     c.execute("CREATE TABLE IF NOT EXISTS live_scan (id TEXT PRIMARY KEY, built_utc BIGINT, body TEXT)")
     return c
+
+
+def every_15(now: pd.Timestamp | None = None, log=print) -> dict:
+    """The 15-minute job (.github/workflows/scan.yml, user's request 28 Nov 2026): callouts, the saved scan for the site, and every
+    setup into the journal as a virtual trade. The previous weekday's catch-up scan runs once an hour (minute < 15)."""
+    now = now or pd.Timestamp.now(tz="UTC")
+    out = {"alerts": 0}
+    try:
+        out["alerts"] = alert(now=now, log=log)
+    except Exception as e:
+        log(f"live setups failed: {type(e).__name__}: {str(e)[:80]}")
+    try:
+        out["paper"] = paper(now=now, log=log, catch_up=now.minute < 15)
+    except Exception as e:
+        log(f"paper trades failed: {type(e).__name__}: {str(e)[:80]}")
+    return out
 
 
 def save_scan(out: dict, log=print) -> bool:
@@ -301,6 +363,9 @@ def order_words(s: dict) -> dict:
 def record_words(s: dict) -> str:
     """What the setup's history says, from the pre-registration's record (in-sample development, before the forward test)."""
     rec = s.get("record") or {}
+    if s.get("bias_variant"):
+        return (f"Every signal of {s['strategy']}'s rule with the daily and hourly bias both agreeing (registered 28 Nov 2026, "
+                f"validation/forward_live_bias.json): untested, not proven.")
     if s.get("every_signal"):
         return f"Every signal of {s['strategy']}'s rule, no filters (variant base): untested as a variant of its own, not proven."
     if not rec.get("trades"):
@@ -308,6 +373,15 @@ def record_words(s: dict) -> str:
     span = f" ({rec['from']} to {rec['to']})" if rec.get("from") else ""
     return (f"Record before the forward test ({s.get('variant')}): {rec['trades']} trades{span}, {rec.get('net_r', 0):+.2f}R a trade after "
             f"estimated costs, in-sample, not proven.")
+
+
+def bias_words(s: dict) -> str:
+    b = s.get("bias") or {}
+    def one(k, name):
+        x = b.get(k)
+        return f"{name} {x['bias']} ({x['score']:+.1f})" if x and x.get("bias") else f"{name} unknown"
+    agree = "agrees with" if s.get("with_bias") else "does not agree with"
+    return f"Bias from completed candles: {one('daily', 'daily')}, {one('hourly', 'hourly')}; the trade {agree} both." if b else ""
 
 
 def email(new: list) -> dict:
@@ -322,6 +396,7 @@ def email(new: list) -> dict:
 <b>{E(s.get('order') or s['side'])} {E(s['cfd'])}</b> · <b>{E(s['strategy'])}</b> {E(s['name'])} · <span style="background:#fef3c7;padding:1px 5px;border-radius:4px">TRIAL, paper</span><br>
 <b>{E(s.get('how') or '')}</b><br>
 {cfd}{E(s['market'])} (the ETF the test uses): limit {s['entry']:.2f} · stop {s['stop']:.2f} · T1 (1R, half) {s['t1']:.2f} · T2 (2R, rest) {s['t2']:.2f}<br>
+{E(bias_words(s))}<br>
 Signal bar {E(s['signal_bar'])} UK · valid until {E(str(s['valid_until']))} · status: {E(s['status'])} · last close {s['last_close']:.2f}<br>
 <span style="color:#6b7280">{E(record_words(s))}
 Cancel if not filled in time; close by 21:00 UK.</span></div>""")
@@ -339,7 +414,9 @@ def alert(now: pd.Timestamp | None = None, log=print) -> int:
         return 0
     out = scan(now=now, ttl=0)
     save_scan(out, log)
-    new = [s for s in out["setups"] if s["status"] in ("waiting for the limit", "enter at market now") and not was_sent("live:" + s["key"])]
+    new = [s for s in out["setups"] if s["status"] in ("waiting for the limit", "enter at market now") and not s.get("bias_variant")
+           and not was_sent("live:" + s["key"])]  # the bias copy is the same order: its card shows the bias instead
+    new.sort(key=lambda s: not s.get("with_bias"))  # daily and hourly bias agreeing first
     if not new:
         log(f"live setups: none new ({len(out['setups'])} today)")
         return 0
@@ -368,8 +445,9 @@ def plan_fields(s: dict) -> dict:
         confirmed = int(bool(cost_row(s["market"])["confirmed"]))
     except Exception:
         confirmed = 0
-    snap = {k: s[k] for k in ("strategy", "name", "cfd", "variant", "signal_bar", "valid_until", "status", "cfd_levels", "record") if k in s}
-    return dict(created_utc=s["signal_utc"], source=SOURCE, setup_id=f"live.{s['strategy']}{'.base' if s.get('every_signal') else ''}", market=s["market"], price_feed=s["market"],
+    snap = {k: s[k] for k in ("strategy", "name", "cfd", "variant", "signal_bar", "valid_until", "status", "cfd_levels", "record", "bias",
+                              "with_bias") if k in s}
+    return dict(created_utc=s["signal_utc"], source=SOURCE, setup_id=f"live.{s['strategy']}{'.base' if s.get('every_signal') else '.bias' if s.get('bias_variant') else ''}", market=s["market"], price_feed=s["market"],
                 price_shift=0.0, timeframe="15m", horizon="day", settle_tf="15m", direction="long" if sgn > 0 else "short", entry_type=s.get("entry_type", "limit"),
                 entry=s["entry"], stop=s["stop"], tp1=s["t1"], tp2=s["t2"], cost_points=round(cost, 6), cost_confirmed=confirmed,
                 planned_r=round(1.5 - cost / risk, 3) if risk else None,
@@ -380,7 +458,7 @@ def plan_fields(s: dict) -> dict:
                       f"{s['market']} is the ETF the test uses for the {s['cfd']} CFD.")
 
 
-def paper(now: pd.Timestamp | None = None, journal=None, log=print) -> dict:
+def paper(now: pd.Timestamp | None = None, journal=None, log=print, catch_up: bool = True) -> dict:
     """Called by the hourly email job (user's request, 23 Nov 2026): every setup the scanner finds today or on the previous weekday goes
     into the journal once as a virtual trade, whatever its status (so none is picked for having won), then the open ones are settled."""
     from ..journal.settle import settle_open
@@ -393,7 +471,7 @@ def paper(now: pd.Timestamp | None = None, journal=None, log=print) -> dict:
     logged = 0
     # today's session and the previous weekday's: GitHub's hourly schedule skips runs, so a run missed near the close is caught next time
     prev = (now.normalize() - pd.offsets.BDay(1)) + pd.Timedelta(hours=21)
-    for when in ([now] if now.dayofweek < 5 else []) + [prev]:
+    for when in ([now] if now.dayofweek < 5 else []) + ([prev] if catch_up else []):
         for s in scan(now=when, ttl=900 if when is now else 0)["setups"]:  # today's: reuse the alert's scan from this run
             f = plan_fields(s)
             if journal.plans("card_id=?", (f["card_id"],), limit=1):

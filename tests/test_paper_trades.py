@@ -209,3 +209,36 @@ def test_site_reads_the_saved_scan_and_never_scans_when_online(monkeypatch):
     assert "No saved scan yet" in L.for_site()["note"]
     monkeypatch.setattr(L, "load_scan", lambda: {"setups": [1], "saved_age_min": 3})
     assert L.for_site()["setups"] == [1]
+
+
+def test_bias_uses_completed_daily_and_hourly_candles_only():
+    import numpy as np
+    import pandas as pd
+    from quantscreen.book import live_scan as L
+    days = pd.date_range("2026-06-01", "2026-11-25", freq="B")
+    daily = pd.DataFrame({"Open": np.arange(len(days)) + 100.0, "High": np.arange(len(days)) + 101.0, "Low": np.arange(len(days)) + 99.0,
+                          "Close": np.arange(len(days)) + 100.5, "Volume": 1e6}, index=days)  # a steady uptrend
+    idx = pd.date_range("2026-11-20 14:30", periods=400, freq="15min", tz="UTC")
+    px = 200 - np.arange(400) * 0.05  # a steady intraday downtrend
+    df15 = pd.DataFrame({"Open": px, "High": px + 0.1, "Low": px - 0.1, "Close": px, "Volume": 1e5}, index=idx)
+    sig = idx[300]
+    b = L.bias_at(df15, daily, sig)
+    assert b["daily"]["score"] >= 2 and b["hourly"]["score"] <= -2
+    assert pd.Timestamp(b["daily"]["as_of"]).date() < sig.tz_convert("America/New_York").date()  # today's daily bar is not used
+    assert pd.Timestamp(b["hourly"]["as_of"], tz="UTC") + pd.Timedelta(hours=1) <= sig + pd.Timedelta(minutes=15)
+    # later bars never change the reading at that signal
+    later = df15.copy()
+    later.loc[later.index > sig, ["Open", "High", "Low", "Close"]] = 999.0
+    assert L.bias_at(later, daily, sig) == b
+    assert not L.bias_agrees(b, "LONG") and not L.bias_agrees(b, "SHORT")
+    assert L.bias_agrees({"daily": {"score": 3}, "hourly": {"score": 2}}, "LONG")
+    assert L.bias_agrees({"daily": {"score": -4}, "hourly": {"score": -2.5}}, "SHORT")
+    assert not L.bias_agrees({"daily": None, "hourly": {"score": 5}}, "LONG")
+
+
+def test_bias_copy_gets_its_own_setup_id_and_no_second_email():
+    from quantscreen.book import live_scan as L
+    s = {"strategy": "S43", "name": "ICT optimal trade entry (15m)", "cfd": "US100", "side": "LONG", "market": "QQQ", "entry": 100.0, "stop": 99.0, "t1": 101.0, "t2": 102.0, "signal_utc": 1795633200,
+         "fill_window_bars": 8, "exit_by_utc": 1795640400, "cost_profile": "us100_cfd_est", "key": "S43:bias:QQQ:t:1", "bias_variant": True}
+    assert L.plan_fields(s)["setup_id"] == "live.S43.bias"
+    assert "daily and hourly bias" in L.record_words(s)

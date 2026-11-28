@@ -172,16 +172,8 @@ def due(only: str | None = None) -> int:
                 print(f"{now:%Y-%m-%d %H:%M} alert sent: {', '.join(c['ticker'] for c in hot)}")
         except Exception as e:
             print(f"tracker failed: {type(e).__name__}")
-        try:  # live paper setups from the positive-record day-trade strategies (X702, S43, S25, S26), New York session only
-            from ..book.live_scan import alert as live_alert
-            live_alert()
-        except Exception as e:
-            print(f"live setups failed: {type(e).__name__}")
-        try:  # ...and each one into the journal as a virtual trade, settled from later bars (user's request, 23 Nov 2026)
-            from ..book.live_scan import paper
-            paper()
-        except Exception as e:
-            print(f"paper trades failed: {type(e).__name__}")
+        # live setups and their virtual trades moved to the 15-minute job (.github/workflows/scan.yml, 28 Nov 2026):
+        # `python -m quantscreen.book live`; running them here too could log a setup twice
         try:  # ...and every book strategy's closed forward trades from the nightly file (user's request, 25 Nov 2026)
             from ..book.live_scan import import_forward
             import_forward()

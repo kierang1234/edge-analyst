@@ -1,0 +1,15 @@
+{
+ "id": "forward_live_bias_v1",
+ "written": "2026-11-28 (before any of its data; the user's call: bias from daily and hourly candles)",
+ "forward_start": "2026-11-30",
+ "hypothesis": "Live-scanner setups taken only when the daily AND the hourly bias agree with the trade's side do better than the same strategies' every-signal setups.",
+ "bias": {
+  "how": "quantscreen.bias.score_frame (the dashboard's score: price vs EMA 21, EMA 8 vs 21, EMA 21 vs 50, EMA 21 slope, MACD histogram, RSI regime, swing structure), -7..+7. Agrees with a long when the label is Bullish or Strong Bullish (score >= 2); with a short when Bearish or Strong Bearish (score <= -2).",
+  "daily": "completed daily bars of the ETF the setup uses, dated before the signal bar's New York day (today's bar is still forming)",
+  "hourly": "completed 1-hour bars built from the regular-session 15m bars (buckets on the half hour, 4 bars each), ending at or before the signal bar's close"
+ },
+ "cells": "every strategy the live scanner runs (book.live_scan.strategies: the frozen variant and every signal), on its 18 markets; a setup with both biases agreeing is logged again as setup_id live.<strategy>.bias (from the every-signal scan) and live.<strategy>.<frozen>.bias is not used",
+ "trades": "journal source paper, settled like every live setup (limit or market fill, half at 1R, rest at 2R or the stop, stop first, flat by 16:00 New York, Trading 212 cost estimates)",
+ "rules": "the scoreboard's: under 30 trades TESTING; from 30, average below 0R = DROPPED (sticky); judged once at 100 trades and 20 signal days with the day-blocked 95% interval above 0. Compared with the same strategy's .base trades over the same days.",
+ "not_changed": "no frozen variant, cell or rule of forward_all, forward_book or forward_wide changes; the scanner's other setups are logged exactly as before"
+}
