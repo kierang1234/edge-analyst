@@ -67,6 +67,11 @@ def _db():
     return c
 
 
+def _rows(cur, cols: tuple) -> list:
+    """Tuples from either backend (the online journal's wrapper returns dict rows, SQLite returns tuples)."""
+    return [tuple(r[c] for c in cols) if isinstance(r, dict) else tuple(r) for r in cur.fetchall()]
+
+
 # ---------------------------------------------------------------- fetch
 
 def _get(url: str) -> bytes:
@@ -216,7 +221,7 @@ def run(dry_run: bool = False, log=print) -> dict:
             chunk = ids[k:k + 200]
             q = ",".join("?" * len(chunk))
             with db:
-                seen |= {r[0] for r in db.execute(f"SELECT id FROM news_items WHERE id IN ({q})", tuple(chunk)).fetchall()}
+                seen |= {r[0] for r in _rows(db.execute(f"SELECT id FROM news_items WHERE id IN ({q})", tuple(chunk)), ("id",))}
     for it in items:
         if it["id"] in seen:
             continue
@@ -245,7 +250,8 @@ def run(dry_run: bool = False, log=print) -> dict:
 
 def update_reactions(db, now: int, log=print) -> int:
     with db:
-        rows = db.execute("SELECT id, first_seen_utc, tickers, markets, reaction FROM news_items WHERE first_seen_utc > ?", (now - 86400,)).fetchall()
+        rows = _rows(db.execute("SELECT id, first_seen_utc, tickers, markets, reaction FROM news_items WHERE first_seen_utc > ?", (now - 86400,)),
+                     ("id", "first_seen_utc", "tickers", "markets", "reaction"))
     series, n = {}, 0
     for rid, fs, tick, mk, rx in rows:
         r = json.loads(rx or "{}")
@@ -300,11 +306,11 @@ def send_alerts(db, alerts: list, log=print) -> int:
 def latest(limit: int = 60, market: str | None = None) -> list:
     db = _db()
     with db:
-        rows = db.execute("SELECT first_seen_utc, published_utc, source, title, url, tickers, markets, category, impact, sentiment, reaction "
-                          "FROM news_items ORDER BY first_seen_utc DESC LIMIT ?", (limit * 3,)).fetchall()
+        cols = ("first_seen_utc", "published_utc", "source", "title", "url", "tickers", "markets", "category", "impact", "sentiment", "reaction")
+        rows = _rows(db.execute(f"SELECT {', '.join(cols)} FROM news_items ORDER BY first_seen_utc DESC LIMIT ?", (limit * 3,)), cols)
     out = []
     for r in rows:
-        d = dict(zip(("first_seen_utc", "published_utc", "source", "title", "url", "tickers", "markets", "category", "impact", "sentiment", "reaction"), r))
+        d = dict(zip(cols, r))
         d["reaction"] = json.loads(d["reaction"] or "{}")
         if market and market not in (d["markets"] or "").split(",") and d["source"] not in ("Federal Reserve", "BLS"):
             continue

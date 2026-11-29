@@ -37,3 +37,25 @@ def test_reaction_from_first_seen_price():
     s = pd.Series([100.0 + k * 0.1 for k in range(30)], index=idx)
     p0, r = N.reaction(int(pd.Timestamp("2026-11-25 15:12", tz="UTC").timestamp()), "X", s)
     assert p0 == 100.2 and r["5m"] > 0 and r["1h"] > r["15m"] > 0
+
+
+def test_rows_from_dict_or_tuple_backends():
+    class Cur:
+        def __init__(self, rows):
+            self.r = rows
+
+        def fetchall(self):
+            return self.r
+    assert N._rows(Cur([{"id": "a", "x": 1}]), ("id", "x")) == [("a", 1)]
+    assert N._rows(Cur([("a", 1)]), ("id", "x")) == [("a", 1)]
+
+
+def test_store_and_read_back_on_sqlite(tmp_path, monkeypatch):
+    monkeypatch.setattr(N, "SQLITE", tmp_path / "news.db")
+    import quantscreen.journal.db as J
+    monkeypatch.setattr(J, "database_url", lambda: None)
+    db = N._db()
+    with db:
+        db.execute("INSERT INTO news_items (id, first_seen_utc, source, title, url, tickers, markets, category, impact, sentiment, reaction, alerted) "
+                   "VALUES ('x', 1, 'BLS', 't', 'u', '', 'US100', 'macro', 'high', 'neutral', '{}', 0)")
+    assert N.latest(5, "US100")[0]["category"] == "macro"
