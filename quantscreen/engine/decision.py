@@ -306,6 +306,7 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
                     flip_condition=_flip_structural(lv, prep, px, side), edge=None)
         card["confluences"], card["against"] = _why(groups, side, snap, card) if side else ([], [])
         card["lean"] = "long" if side > 0 else "short" if side < 0 else None
+        card["edge_text"], card["conviction_score"] = "no setup on this bar: nothing to measure", None
         card["plain_english"] = (f"No trade: {why_none}. The factor groups lean "
                                  f"{'bullish' if total > 0.15 else 'bearish' if total < -0.15 else 'neither way'} ({total:+.2f}); wait for a setup.")
         return card
