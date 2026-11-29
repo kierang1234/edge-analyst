@@ -25,3 +25,5 @@ data/sent_cards.jsonl
 backtests/book/trades/
 backtests/book/exports/
 research/results/_dev/
+research/results/*/trades/*
+!research/results/*/trades/*_record.csv.gz

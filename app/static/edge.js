@@ -72,7 +72,7 @@ function renderEdge(d) {
   const histLabels = Array.from({ length: (s.r_hist || []).length }, (_, i) => `${(-2 + i * 0.25).toFixed(2)}`);
   const score = d.scorecard;
   const ex = d.exits;
-  $("#edgeBody").innerHTML = `
+  $("#edgeBody").innerHTML = `${researchCard(d.research)}
     <div class="card"><div class="card-h"><h2>Verdict</h2><span class="small muted">run ${esc(run.run_id || "")} · engine v${esc(run.engine_version ?? "?")} · ${esc(run.universe || "")}</span></div>
       <ul class="bullets">${(s.summary || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <p class="small muted">${esc(run.out_of_sample || "")} ${esc(run.survivorship || "")}</p></div>
@@ -157,3 +157,25 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#edgeBtn")?.addEventListener("click", showEdge);
   $("#edgeClose")?.addEventListener("click", closeEdge);
 });
+
+function researchCard(r) {
+  // research/results/<date>/REPORT.md as served from backtests/research/leaderboard.json: every strategy tested, walk-forward, after costs
+  if (!r || !r.rows) return "";
+  const passed = r.rows.filter((x) => x.status === "PASS");
+  const tag = (s) => `<b class="${s === "PASS" ? "up" : s === "PROMISING" ? "" : "down"}">${esc(s)}</b>`;
+  const ci = (c) => (c && isNum(c[0]) ? `${num(c[0], 3)} to ${num(c[1], 3)}` : "–");
+  const row = (x) => `<tr title="${esc((x.why_not || []).join("; "))}"><td>${esc(x.id)} ${esc(x.name || "")}</td><td>${esc(x.group)}</td><td class="small">${esc(x.hold || "")}</td>` +
+    `<td class="num">${x.trades ?? 0}</td><td class="num">${isNum(x.win_pct) ? x.win_pct + "%" : "–"}</td><td class="num">${fmtR(x.avg_r)}</td><td class="num">${fmtR(x.avg_r_stress)}</td>` +
+    `<td class="num">${ci(x.ci95)}</td><td class="num">${x.pf ?? "–"}</td><td class="num">${isNum(x.mc_dd_12m_p95_pct) ? x.mc_dd_12m_p95_pct + "%" : "–"}</td>` +
+    `<td class="num">${x.max_losing_run ?? "–"}</td><td class="num">${x.dsr ?? "–"}</td><td>${tag(x.status)}</td></tr>`;
+  const shown = r.rows.filter((x) => x.trades > 0);
+  const empty = r.rows.filter((x) => !x.trades);
+  return `<div class="card"><div class="card-h"><h2>Strategies that passed</h2><span class="small muted">research ${esc(r.built || "")} · ${r.trials} counted trials · ${esc(r.validation || "")}</span></div>
+    <p class="small">${passed.length ? passed.map((x) => `<b>${esc(x.id)}</b> ${esc(x.group)}`).join(", ") : "<b>None.</b> No strategy meets the bar (100+ walk-forward trades, 95% interval above zero, deflated Sharpe 0.95+, PF 1.2+, drawdown, 1.5x costs, beats random / flipped / buy-and-hold). The answer stays <b>no trade</b>; PROMISING strategies trade virtually only."}</p>
+    <ul class="bullets small">${(r.summary || []).map((s) => `<li>${esc(s.replace(/\*\*/g, ""))}</li>`).join("")}</ul>
+    <div class="sub-h">Leaderboard (walk-forward, after Trading 212 costs; hover a row for why it isn't PASS)</div>
+    <div class="table-wrap"><table class="jtable"><thead><tr><th>Strategy</th><th>Markets</th><th>Hold</th><th class="num">Trades</th><th class="num">Won</th><th class="num">Avg</th><th class="num">At 1.5x costs</th><th class="num">95% interval</th><th class="num">PF</th><th class="num">MC DD 12m</th><th class="num">Losing run</th><th class="num">Defl. Sharpe</th><th>Status</th></tr></thead>
+    <tbody>${shown.map(row).join("")}</tbody></table></div>
+    <p class="small muted">No walk-forward trades (every variant lost on its training years, so the strategy sat out): ${empty.map((x) => `${esc(x.id)} ${esc(x.group)}`).join(", ") || "none"}.
+    Not testable today: ${(r.untestable || []).map((u) => esc(u[0])).join("; ")}. Full report: ${esc(r.folder || "")}/REPORT.md.</p></div>`;
+}

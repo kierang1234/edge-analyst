@@ -28,8 +28,18 @@ def stocks() -> list:
     return list(NASDAQ100_LIQUID)
 
 
+def us_large() -> list:
+    from pathlib import Path
+    f = Path(__file__).resolve().parents[2] / "backtests" / "universe" / "us_large_frozen.csv"
+    return list(pd.read_csv(f)["ticker"])
+
+
 def members(group: str) -> list:
-    return stocks() if group == "stocks" else GROUPS[group]
+    if group == "stocks":
+        return stocks()
+    if group == "us_large":
+        return us_large()
+    return GROUPS[group]
 
 
 _S = None

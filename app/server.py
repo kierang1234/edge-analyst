@@ -959,6 +959,8 @@ def edge_report():
     out["exits"] = _json.loads(fx.read_text()) if fx.exists() else None
     fv = f.parent / "validation_v2.json"  # Phase 6 final validation (python -m quantscreen.edge validate)
     out["validation"] = _json.loads(fv.read_text()) if fv.exists() else None
+    fr = f.parents[1] / "research" / "leaderboard.json"  # edge-brief research harness (python -m research.run_all / research.report)
+    out["research"] = _json.loads(fr.read_text()) if fr.exists() else None
     try:
         from quantscreen.edge.tracker import scorecard
         out["scorecard"] = scorecard()
