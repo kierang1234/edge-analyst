@@ -145,3 +145,16 @@ def test_order_block_is_the_last_opposite_candle_and_dies_on_a_close_through():
             assert (c[z.dead] < z.bot) if z.side > 0 else (c[z.dead] > z.top)
     bbs = S.breaker_blocks(zs, ev, c)
     assert all(b.side == -next(z for z in zs if z.src == b.src).side for b in bbs)
+
+
+def test_checklist_u17_steps_and_plan_on_synthetic_candles():
+    from quantscreen.engine.smc.checklist import check
+    idx = pd.date_range("2026-03-10 13:30", periods=60, freq="5min", tz="UTC")  # 09:30 ET on (US summer time)
+    c = np.r_[np.full(3, 100.0), np.linspace(100.2, 103, 57)]
+    df = pd.DataFrame({"Open": c - 0.05, "High": c + 0.2, "Low": c - 0.2, "Close": c, "Volume": 1.0}, index=idx)
+    pre = pd.DataFrame({"Open": 100.0, "High": 100.3, "Low": 99.7, "Close": 100.0, "Volume": 1.0},
+                       index=pd.date_range("2026-03-09 13:30", periods=80, freq="5min", tz="UTC"))
+    r = check("US100", "U17", frames={"5m": pd.concat([pre, df]), "1d": None, "partner": None})
+    keys = {s["key"]: s["ok"] for s in r["steps"]}
+    assert keys["range"] and keys["breakout"] and r["plan"]["side"] == "long" and r["plan"]["rr_t2"] == 2.0
+    assert r["verdict"].startswith("No trade")  # a replay outside the live session never says "take it"

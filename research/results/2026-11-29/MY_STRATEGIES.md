@@ -10,7 +10,7 @@ Rules: `docs/strategy-rulebook.md` (yours, unchanged). Pre-registration: `resear
 - **Exits:** a fixed 2R target beat your T1-half-then-breakeven exit on 14 of 14 strategies. **Stops:** a 3× ATR stop beat the sweep-wick stop on 15 of 16 (tight stops pay the spread on every trade).
 - **Building blocks** (ablation of the core sweep → BOS model): nothing clearly adds edge. hurts: entry: OB near edge, entry: OB midpoint, entry: FVG near edge, entry: FVG midpoint (CE), entry: EQ of the leg, + discount/premium entry, + daily bias, + 4h/1h bias agree, sweep source: PDH/PDL only, sweep source: 1h/4h swings only.
 - **Stop doing:** U12, U10, U14, U1, U2, U13, U11, U8, U16, U19 (losing more than 0.1R a trade over 100+ trades).
-- **Focus on:** U17 15m opening range breakout and U12 Fib golden zone + FVG (most trades with the strongest lower bound) — as paper trades only, until the forward record says otherwise.
+- **Focus on:** U17 15m opening range breakout — the only one(s) not losing after costs; its edge is about zero, so as paper trades only, until the forward record says otherwise. Phase 3 below adds H1 (U17 + SMT confirmation).
 
 ## Leaderboard: U1-U19 as written
 
@@ -129,3 +129,15 @@ The exit and stop columns are whole-sample (in-sample) comparisons: they show se
 - U5: loses after costs (-1.348R); 30 trades (< 100); 95% interval includes zero; profit factor 0.202 < 1.2; not positive at 1.5x costs; 12-month drawdown p95 12.6% > 10%; deflated Sharpe 0.0 < 0.95
 - U18: loses after costs (-1.605R); 2 trades (< 100); 95% interval includes zero; profit factor 0.0 < 1.2; not positive at 1.5x costs; 12-month drawdown p95 None% > 10%; deflated Sharpe 0.0 < 0.95
 - U7: no trades
+
+## Phase 3: improvements and hybrids (walk-forward, registry amendment 3)
+
+| Strategy | Walk-forward trades | Won | Avg R | At 1.5x costs | 95% interval | PF | Losing run | Today's pick | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| H1 U17 + SMT confirmation | 164 | 43.3% | 0.0071 | -0.0245 | -0.2015 to 0.2128 | 1.015 | 11 | sits out | **PROMISING** |
+| H2 U19 + entry windows + daily bias | 0 | –% | – | – | None to None | – | – | sits out | **FAIL** |
+| H3 U10 on 15m, FVG entry | 0 | –% | – | – | None to None | – | – | sits out | **FAIL** |
+| H4 U12 with the trend | 0 | –% | – | – | None to None | – | – | sits out | **FAIL** |
+| U17v2 U17 v2 (exit x stop menu) | 0 | –% | – | – | None to None | – | – | sits out | **FAIL** |
+
+Whole-sample variant tables (in-sample, for sensitivity): `backtests/research/my_strategies.json` → phase3.

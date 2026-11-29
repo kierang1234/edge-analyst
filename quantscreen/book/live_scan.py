@@ -548,11 +548,12 @@ def import_forward(journal=None, sb: dict | None = None, log=print) -> int:
 def import_research(journal=None, log=print) -> int:
     """The research forward test's closed virtual trades (backtests/research/forward.json, written nightly) into the journal once."""
     import json as _json
-    f = Path(__file__).resolve().parents[2] / "backtests" / "research" / "forward.json"
-    if not f.exists():
-        return 0
-    rows = _json.loads(f.read_text()).get("virtual_trades") or []
-    return import_forward(journal, {"virtual_trades": rows}, log=log)
+    rows = []
+    for name in ("forward.json", "my_forward.json"):  # research strategies; the user's rulebook (U17, H1)
+        f = Path(__file__).resolve().parents[2] / "backtests" / "research" / name
+        if f.exists():
+            rows += _json.loads(f.read_text()).get("virtual_trades") or []
+    return import_forward(journal, {"virtual_trades": rows}, log=log) if rows else 0
 
 
 def paper_summary(journal) -> dict:

@@ -779,3 +779,74 @@ NAMES = {"U1": "Sweep + BOS (BOS close)", "U2": "Sweep + BOS + OB retest", "U3":
          "U9": "NY PM session model", "U10": "SMT divergence", "U11": "BPR return", "U12": "Fib golden zone + FVG", "U13": "Breaker continuation",
          "U14": "Liquidity run continuation", "U15": "Power of 3", "U16": "HTF draw -> LTF reversal", "U17": "15m opening range breakout",
          "U18": "AMD + RSI + SMT", "U19": "Asia/London sweep"}
+
+
+# ------------------------------------------------------------------ Phase 3 hybrids (registry amendment 3)
+
+def h1(cx, v):
+    """U17 + SMT confirmation: the other index has also closed outside its own opening range, same direction, by the same 5m bar."""
+    pc = cx.get("partner")
+    if pc is None:
+        return []
+    ors = {}
+    for s0, s1 in zip(pc.day_start, pc.day_end):
+        if pc.tod[s0] != 570 or s0 + 3 > s1:
+            continue
+        hi, lo = pc.h[s0:s0 + 3].max(), pc.l[s0:s0 + 3].min()
+        brk = {}
+        for k in range(s0 + 3, s1 + 1):
+            if 1 not in brk and pc.c[k] > hi:
+                brk[1] = pc.idx[k]
+            if -1 not in brk and pc.c[k] < lo:
+                brk[-1] = pc.idx[k]
+        ors[pd.Timestamp(pc.date[s0])] = brk
+    ctx = cx["5m"]
+    out = []
+    for od in u17(cx, v):
+        side, i = od["side"], od["i"]
+        b = ors.get(pd.Timestamp(ctx.date[i]), {}).get(side)
+        if b is not None and b <= ctx.idx[i]:
+            od["meta"] = {**od["meta"], "smt_confirm": True}
+            out.append(od)
+    return out
+
+
+def h2(cx, v):
+    return u19(cx, {**v, "filters": tuple(set(v.get("filters", ())) | {"windows", "bias"})})
+
+
+def h3(cx, v):
+    """U10 on 15m: SMT on 15m swings, BOS on the lagging market, limit at the 15m FVG the move left."""
+    ctx, pc = cx.get("15m"), cx.get("partner15")
+    if ctx is None or pc is None:
+        return []
+    out = []
+    for e in ctx.ev:
+        i, side = e.i, e.side
+        k = ("sl", "sl_prev") if side > 0 else ("sh", "sh_prev")
+        a_last, a_prev, a_i = ctx.sw[k[0]][i], ctx.sw[k[1]][i], ctx.sw[k[0] + "_i"][i]
+        j = int(np.searchsorted(pc.idx.values, ctx.idx.values[i], side="right") - 1)
+        if j < 0 or a_i < i - 12 or not S.smt(a_prev, a_last, pc.sw[k[1]][j], pc.sw[k[0]][j], side):
+            continue
+        if not ((a_last > a_prev) if side > 0 else (a_last < a_prev)):
+            continue
+        z = move_fvg(ctx, e)
+        if z is None or not passes(cx, v, ctx, i, side):
+            continue
+        s0 = ctx.day_start[ctx.day_of[i]]
+        px = z.top if side > 0 else z.bot
+        stop = a_last - side * 0.1 * ctx.a[i]
+        od = {"i": i, "side": side, "type": "limit", "entry": px, "valid_until": i + 20, "cancel_close": z.bot if side > 0 else z.top,
+              "meta": {"smt": True, "zone": "15m FVG", "zone_top": z.top, "zone_bot": z.bot}}
+        od = finish(ctx, s0, od, {**v, "cancel_t1": False}, px, stop)
+        if od:
+            out.append(od)
+    return out
+
+
+def h4(cx, v):
+    return u12(cx, {**v, "filters": tuple(set(v.get("filters", ())) | {"bias", "htf"})})
+
+
+HYBRIDS = {"H1": h1, "H2": h2, "H3": h3, "H4": h4}
+NAMES.update({"H1": "U17 + SMT confirmation", "H2": "U19 + entry windows + daily bias", "H3": "U10 on 15m, FVG entry", "H4": "U12 with the trend"})

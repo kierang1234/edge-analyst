@@ -1,5 +1,5 @@
 {
- "built": "2026-11-29 13:52",
+ "built": "2026-11-29 13:57",
  "trials": 346,
  "summary": [
   "**0 of 19 pass, 1 are PROMISING, 18 fail** as written (Trading 212 costs, retail fill delay, stop slippage; 346 counted runs). Until a strategy passes and then proves itself in the virtual record, the answer for real money is **no trade**.",
@@ -8,7 +8,7 @@
   "**Exits:** a fixed 2R target beat your T1-half-then-breakeven exit on 14 of 14 strategies. **Stops:** a 3\u00d7 ATR stop beat the sweep-wick stop on 15 of 16 (tight stops pay the spread on every trade).",
   "**Building blocks** (ablation of the core sweep \u2192 BOS model): nothing clearly adds edge. hurts: entry: OB near edge, entry: OB midpoint, entry: FVG near edge, entry: FVG midpoint (CE), entry: EQ of the leg, + discount/premium entry, + daily bias, + 4h/1h bias agree, sweep source: PDH/PDL only, sweep source: 1h/4h swings only.",
   "**Stop doing:** U12, U10, U14, U1, U2, U13, U11, U8, U16, U19 (losing more than 0.1R a trade over 100+ trades).",
-  "**Focus on:** U17 15m opening range breakout and U12 Fib golden zone + FVG (most trades with the strongest lower bound) \u2014 as paper trades only, until the forward record says otherwise."
+  "**Focus on:** U17 15m opening range breakout \u2014 the only one(s) not losing after costs; its edge is about zero, so as paper trades only, until the forward record says otherwise. Phase 3 below adds H1 (U17 + SMT confirmation)."
  ],
  "board": [
   {
@@ -1966,5 +1966,716 @@
   "U17": "exit_r3",
   "U18": "as_written",
   "U19": "exit_r3"
+ },
+ "phase3": {
+  "trials": 370,
+  "results": [
+   {
+    "id": "H1",
+    "name": "U17 + SMT confirmation",
+    "status": "PROMISING",
+    "why_not": [
+     "95% interval includes zero",
+     "profit factor 1.015 < 1.2",
+     "not positive at 1.5x costs",
+     "12-month drawdown p95 20.0% > 10%",
+     "deflated Sharpe None < 0.95"
+    ],
+    "record": {
+     "trades": 164,
+     "from": "2025-07-01",
+     "to": "2025-12-31",
+     "win_pct": 43.3,
+     "avg_r": 0.0071,
+     "avg_r_gross": 0.0702,
+     "avg_r_stress": -0.0245,
+     "avg_r_perfect_fill": null,
+     "ci95": [
+      -0.2015,
+      0.2128
+     ],
+     "profit_factor": 1.015,
+     "max_dd_r": 13.46,
+     "max_losing_run": 11,
+     "trades_per_month": 27.28,
+     "mc_dd_12m_p95_pct": 20.0,
+     "sharpe_per_trade": 0.0065,
+     "hold_hours_median": 4.6,
+     "hold_hours_max": 5.8,
+     "overnight_pct": 0.0,
+     "max_nights": 0,
+     "dsr": null
+    },
+    "picks": [
+     {
+      "from": "2018-01-01",
+      "to": "2018-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2018-07-01",
+      "to": "2019-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2019-01-01",
+      "to": "2019-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2019-07-01",
+      "to": "2020-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2020-01-01",
+      "to": "2020-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2020-07-01",
+      "to": "2021-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2021-01-01",
+      "to": "2021-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2021-07-01",
+      "to": "2022-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2022-01-01",
+      "to": "2022-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2022-07-01",
+      "to": "2023-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2023-01-01",
+      "to": "2023-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2023-07-01",
+      "to": "2024-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2024-01-01",
+      "to": "2024-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2024-07-01",
+      "to": "2025-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2025-01-01",
+      "to": "2025-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2025-07-01",
+      "to": "2026-01-01",
+      "variant": "r2_opposite",
+      "train_lb": 0.0027
+     },
+     {
+      "from": "2026-01-01",
+      "to": "2026-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2026-07-01",
+      "to": "2026-11-21",
+      "variant": null,
+      "train_lb": null
+     }
+    ],
+    "current_pick": null,
+    "variants_whole_sample": {
+     "r2_atr3": {
+      "trades": 2199,
+      "win_pct": 49.5,
+      "avg_r": 0.0436
+     },
+     "r2_opposite": {
+      "trades": 2196,
+      "win_pct": 47.8,
+      "avg_r": 0.0448
+     }
+    }
+   },
+   {
+    "id": "H2",
+    "name": "U19 + entry windows + daily bias",
+    "status": "FAIL",
+    "why_not": [
+     "no trades"
+    ],
+    "record": {
+     "trades": 0
+    },
+    "picks": [
+     {
+      "from": "2025-01-01",
+      "to": "2025-04-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2025-04-01",
+      "to": "2025-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2025-07-01",
+      "to": "2025-10-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2025-10-01",
+      "to": "2026-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2026-01-01",
+      "to": "2026-04-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2026-04-01",
+      "to": "2026-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2026-07-01",
+      "to": "2026-10-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2026-10-01",
+      "to": "2026-11-14",
+      "variant": null,
+      "train_lb": null
+     }
+    ],
+    "current_pick": null,
+    "variants_whole_sample": {
+     "r2_atr3": {
+      "trades": 32,
+      "win_pct": 46.9,
+      "avg_r": 0.2613
+     },
+     "r2_rule": {
+      "trades": 29,
+      "win_pct": 44.8,
+      "avg_r": 0.1023
+     }
+    }
+   },
+   {
+    "id": "H3",
+    "name": "U10 on 15m, FVG entry",
+    "status": "FAIL",
+    "why_not": [
+     "no trades"
+    ],
+    "record": {
+     "trades": 0
+    },
+    "picks": [
+     {
+      "from": "2018-01-01",
+      "to": "2018-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2018-07-01",
+      "to": "2019-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2019-01-01",
+      "to": "2019-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2019-07-01",
+      "to": "2020-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2020-01-01",
+      "to": "2020-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2020-07-01",
+      "to": "2021-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2021-01-01",
+      "to": "2021-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2021-07-01",
+      "to": "2022-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2022-01-01",
+      "to": "2022-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2022-07-01",
+      "to": "2023-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2023-01-01",
+      "to": "2023-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2023-07-01",
+      "to": "2024-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2024-01-01",
+      "to": "2024-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2024-07-01",
+      "to": "2025-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2025-01-01",
+      "to": "2025-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2025-07-01",
+      "to": "2026-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2026-01-01",
+      "to": "2026-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2026-07-01",
+      "to": "2026-11-20",
+      "variant": null,
+      "train_lb": null
+     }
+    ],
+    "current_pick": null,
+    "variants_whole_sample": {
+     "r2_atr3": {
+      "trades": 227,
+      "win_pct": 44.5,
+      "avg_r": -0.0551
+     },
+     "r2_rule": {
+      "trades": 226,
+      "win_pct": 40.3,
+      "avg_r": -0.1242
+     }
+    }
+   },
+   {
+    "id": "H4",
+    "name": "U12 with the trend",
+    "status": "FAIL",
+    "why_not": [
+     "no trades"
+    ],
+    "record": {
+     "trades": 0
+    },
+    "picks": [
+     {
+      "from": "2018-01-01",
+      "to": "2018-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2018-07-01",
+      "to": "2019-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2019-01-01",
+      "to": "2019-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2019-07-01",
+      "to": "2020-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2020-01-01",
+      "to": "2020-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2020-07-01",
+      "to": "2021-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2021-01-01",
+      "to": "2021-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2021-07-01",
+      "to": "2022-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2022-01-01",
+      "to": "2022-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2022-07-01",
+      "to": "2023-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2023-01-01",
+      "to": "2023-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2023-07-01",
+      "to": "2024-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2024-01-01",
+      "to": "2024-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2024-07-01",
+      "to": "2025-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2025-01-01",
+      "to": "2025-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2025-07-01",
+      "to": "2026-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2026-01-01",
+      "to": "2026-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2026-07-01",
+      "to": "2026-11-19",
+      "variant": null,
+      "train_lb": null
+     }
+    ],
+    "current_pick": null,
+    "variants_whole_sample": {
+     "r2_atr3": {
+      "trades": 555,
+      "win_pct": 45.6,
+      "avg_r": -0.1023
+     },
+     "r2_rule": {
+      "trades": 565,
+      "win_pct": 43.7,
+      "avg_r": -0.1206
+     }
+    }
+   },
+   {
+    "id": "U17v2",
+    "name": "U17 v2 (exit x stop menu)",
+    "status": "FAIL",
+    "why_not": [
+     "no trades"
+    ],
+    "record": {
+     "trades": 0
+    },
+    "picks": [
+     {
+      "from": "2018-01-01",
+      "to": "2018-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2018-07-01",
+      "to": "2019-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2019-01-01",
+      "to": "2019-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2019-07-01",
+      "to": "2020-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2020-01-01",
+      "to": "2020-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2020-07-01",
+      "to": "2021-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2021-01-01",
+      "to": "2021-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2021-07-01",
+      "to": "2022-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2022-01-01",
+      "to": "2022-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2022-07-01",
+      "to": "2023-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2023-01-01",
+      "to": "2023-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2023-07-01",
+      "to": "2024-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2024-01-01",
+      "to": "2024-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2024-07-01",
+      "to": "2025-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2025-01-01",
+      "to": "2025-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2025-07-01",
+      "to": "2026-01-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2026-01-01",
+      "to": "2026-07-01",
+      "variant": null,
+      "train_lb": null
+     },
+     {
+      "from": "2026-07-01",
+      "to": "2026-11-21",
+      "variant": null,
+      "train_lb": null
+     }
+    ],
+    "current_pick": null,
+    "variants_whole_sample": {
+     "mine_atr2": {
+      "trades": 1293,
+      "win_pct": 43.4,
+      "avg_r": -0.0436
+     },
+     "mine_atr3": {
+      "trades": 846,
+      "win_pct": 47.9,
+      "avg_r": -0.0167
+     },
+     "mine_mid": {
+      "trades": 1674,
+      "win_pct": 35.7,
+      "avg_r": -0.152
+     },
+     "mine_opposite": {
+      "trades": 1105,
+      "win_pct": 43.5,
+      "avg_r": -0.0869
+     },
+     "r2_atr2": {
+      "trades": 3438,
+      "win_pct": 42.2,
+      "avg_r": -0.0211
+     },
+     "r2_atr3": {
+      "trades": 3453,
+      "win_pct": 47.5,
+      "avg_r": 0.0187
+     },
+     "r2_mid": {
+      "trades": 3379,
+      "win_pct": 37.6,
+      "avg_r": -0.1433
+     },
+     "r2_opposite": {
+      "trades": 3446,
+      "win_pct": 45.6,
+      "avg_r": 0.0056
+     },
+     "r3_atr2": {
+      "trades": 3438,
+      "win_pct": 40.1,
+      "avg_r": -0.007
+     },
+     "r3_atr3": {
+      "trades": 3453,
+      "win_pct": 47.0,
+      "avg_r": 0.0286
+     },
+     "r3_mid": {
+      "trades": 3379,
+      "win_pct": 34.3,
+      "avg_r": -0.1195
+     },
+     "r3_opposite": {
+      "trades": 3446,
+      "win_pct": 44.4,
+      "avg_r": 0.0212
+     },
+     "trail_atr2": {
+      "trades": 3438,
+      "win_pct": 36.1,
+      "avg_r": -0.0221
+     },
+     "trail_atr3": {
+      "trades": 3453,
+      "win_pct": 37.3,
+      "avg_r": -0.0077
+     },
+     "trail_mid": {
+      "trades": 3379,
+      "win_pct": 31.7,
+      "avg_r": -0.0797
+     },
+     "trail_opposite": {
+      "trades": 3446,
+      "win_pct": 36.4,
+      "avg_r": -0.0205
+     }
+    }
+   }
+  ]
  }
 }

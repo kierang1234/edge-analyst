@@ -250,7 +250,8 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    if (typeof loadRulebook === "function") loadRulebook("#rulebookBook");
     loadResearch("#researchBook");
     loadScoreboard("#scoreboardBook");
     loadWide("#wideBook");

@@ -1,0 +1,14 @@
+{
+ "id": "forward_rulebook_v1",
+ "written": "2026-11-29, before any forward data (the first signal counted is on 2026-11-30)",
+ "start": "2026-11-30",
+ "why": "research/results/2026-11-29/MY_STRATEGIES.md: of the user's rulebook, only U17 (as written) and H1 (U17 + SMT confirmation) are PROMISING; nothing passes",
+ "cells": [
+  {"id": "U17", "rule": "docs/strategy-rulebook.md U17 as written: 09:30-09:45 ET range, first 5m close outside it, stop at the opposite side, 2R target, time stop 15:45 ET", "markets": ["QQQ", "SPY"], "variant": {"exit": "r2"}},
+  {"id": "H1", "rule": "U17 + SMT confirmation (registry amendment 3): the other index has also closed outside its own range the same way by the same bar", "markets": ["QQQ", "SPY"], "variant": {"exit": "r2"}}
+ ],
+ "data": "Yahoo 5m QQQ / SPY regular-session completed bars, fetched nightly (Alpaca SIP in the backtest; same rules and simulator)",
+ "fills_costs": "research/harness/sim.py: next-bar fill plus 1 bar retail delay, stop first, 0.05 ATR stop slippage, Trading 212 CFD costs (US100 / US500)",
+ "status": "TESTING under 30 closed trades; AVOID when the last 30 average below the backtest's 5th percentile; VALIDATED (flagged, never automatic) at 30+ in line and above 0; judged once at 100",
+ "shadow": "FAIL strategies are not yet shadow-logged live (their levels need the Mac's bar store): TODO"
+}

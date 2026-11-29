@@ -121,7 +121,7 @@ def write(out: Path) -> str:
     wide_better = sum(1 for _, a, b in stop_wide if a is not None and a > b)
     adds = [a for a in abl if a.get("verdict") == "adds edge"]
     hurts = [a for a in abl if a.get("verdict") == "hurts"]
-    focus = sorted([b for b in board if (b.get("trades") or 0) >= 100], key=lambda b: (b["ci95"][0] if b.get("ci95") and b["ci95"][0] is not None else -9), reverse=True)[:2]
+    focus = sorted([b for b in board if (b.get("trades") or 0) >= 100 and b["status"] in ("PASS", "PROMISING")], key=lambda b: (b["ci95"][0] if b.get("ci95") and b["ci95"][0] is not None else -9), reverse=True)[:2]
     S = [f"**{len(passed)} of 19 pass, {len(prom)} are PROMISING, {len(fail)} fail** as written (Trading 212 costs, retail fill delay, stop slippage; "
          f"{trials} counted runs). Until a strategy passes and then proves itself in the virtual record, the answer for real money is **no trade**."]
     if prom or passed:
@@ -139,7 +139,8 @@ def write(out: Path) -> str:
              + " (losing more than 0.1R a trade over 100+ trades).")
     if focus:
         S.append("**Focus on:** " + " and ".join(f"{b['id']} {b['name']}" for b in focus) +
-                 " (most trades with the strongest lower bound) — as paper trades only, until the forward record says otherwise.")
+                 " — the only one(s) not losing after costs; its edge is about zero, so as paper trades only, until the forward record says otherwise. "
+                 "Phase 3 below adds H1 (U17 + SMT confirmation).")
     L = [f"# My strategies: the rulebook tested ({out.name})", "",
          "Rules: `docs/strategy-rulebook.md` (yours, unchanged). Pre-registration: `research/registry.md` amendment 2 (readings of vague rules flagged there). "
          "Markets: US100 = QQQ, US500 = SPY, GOLD = GLD (Alpaca SIP regular-session bars, 5m from 2020, 1m for the 1m tests). "

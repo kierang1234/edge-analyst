@@ -898,6 +898,31 @@ def strategy_book_wide():
     return jsonable(f)
 
 
+@app.get("/api/rulebook")
+def rulebook_results():
+    """The user's rulebook tested (backtests/research/my_strategies.json) and its virtual trades (my_forward.json)."""
+    import json as _json
+    from pathlib import Path as _P
+    d = _P(__file__).resolve().parents[1] / "backtests" / "research"
+    out = {}
+    for k, name in (("backtest", "my_strategies.json"), ("forward", "my_forward.json")):
+        f = d / name
+        out[k] = _json.loads(f.read_text()) if f.exists() else None
+    if out["forward"]:
+        out["forward"].pop("virtual_trades", None)
+    return jsonable(out)
+
+
+@app.get("/api/rulebook/checklist")
+def rulebook_checklist(market: str = "US100", strategy: str = "U19"):
+    """Checklist mode: the strategy's rules in order on live completed candles (Yahoo futures, delayed), ✓ / ✗ each, plan and story."""
+    from quantscreen.engine.smc.checklist import check
+    try:
+        return jsonable(check(market, strategy))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @app.get("/api/research/forward")
 def research_forward():
     """The research forward test (backtests/research/forward.json, nightly): virtual trades of the PROMISING strategies vs their backtest."""

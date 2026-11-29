@@ -420,4 +420,16 @@ upcoming event risk.
   `/api/research/forward`, Strategies-page card "Research strategies: live vs backtest". Never re-pick a frozen variant.
 - Risk defaults follow the user's rulebook Part A (29 Nov 2026): 0.5% (max 1%), 2 trades a day, -2R daily, -5R weekly (`engine/risk.py`).
 - Data: `docs/DATA_SOURCES.md`. Alpaca SIP 1m exists from 2016 for the ETF proxies (free). Ask before paying for any feed.
-- User's rulebook (U1-U19, Part A/B/C) is to be saved as `docs/strategy-rulebook.md`: not received yet (29 Nov 2026).
+- User's rulebook: `docs/strategy-rulebook.md` (source of truth for U1-U19; never edit a rule: new versions as U<n> v2 in the registry).
+  Building blocks exactly per Part B: `quantscreen/engine/smc/blocks.py` (tests `tests/test_smc_blocks.py`, examples
+  `research/smc_examples/`, differences from notify/smc.py and bt/ict.py in `docs/SMC_DIFFERENCES.md`).
+  U1-U19 + hybrids H1-H4: `research/rulebook/` (ctx, core, run, report, phase3, forward); registry amendments 2-3.
+  `python -m research.rulebook.run` -> `report` -> `phase3` writes `research/results/2026-11-29/MY_STRATEGIES.md` and
+  `backtests/research/my_strategies.json` (run report BEFORE phase3: phase3 appends). Result: none pass; only U17 (+0.006R, 3446 trades) and
+  H1 (+0.007R walk-forward) are PROMISING; fixed 2R beat T1-half+BE on 14/14; no building block adds edge. Asia/London levels come from Yahoo 1h
+  futures (mid-2024 on): short sample. 1m bars: `scripts/fetch_1m.py` (Alpaca SIP, 2016 on). FX untested (no intraday data).
+  Virtual: `research/forward_rulebook.json` (U17, H1 from 30 Nov), `python -m research.rulebook.forward` nightly in book.yml (Yahoo 5m),
+  journal setup `rb.*`. Checklist mode: `quantscreen/engine/smc/checklist.py`, `/api/rulebook/checklist` (U1-U4, U17, U19; live session only,
+  otherwise "No trade" + replay), `/api/rulebook`, "My strategies" card on the Strategies page (`app/static/rulebook.js`).
+  TODO: chart "Show building blocks" overlay, screenshot checklist, annotated chart snapshots per virtual trade, 5-minute live scan of U17/H1,
+  shadow-logging FAIL Us live.

@@ -260,10 +260,18 @@ def _out(market, strategy, steps, plan, story, df, levels) -> dict:
     req_fail = [s for s in steps if s["required"] and s["ok"] is False]
     req_missing = [s for s in steps if s["required"] and s["ok"] is None]
     verdict = "No trade" if req_fail or req_missing or not plan else "All required rules met (paper / your call)"
-    ages = (pd.Timestamp.now(tz="UTC") - (df.index[-1] + pd.Timedelta(minutes=5))).total_seconds() / 60 if len(df) else None
+    now = pd.Timestamp.now(tz="UTC")
+    ages = (now - (df.index[-1] + pd.Timedelta(minutes=5))).total_seconds() / 60 if len(df) else None
+    ny = now.tz_convert("America/New_York")
+    live = ny.weekday() < 5 and 570 <= ny.hour * 60 + ny.minute <= 930 and ages is not None and ages <= 20
+    replay = None
+    if not live:
+        replay = (f"Replay of the session ending {df.index[-1].tz_convert('America/New_York'):%a %d %b %H:%M ET}: the NY session isn't open "
+                  f"for new entries now (09:30-15:30 ET) or the data is {ages:.0f} min old.") if len(df) else "No data."
+        verdict = "No trade (" + ("market closed" if ages is None or ages > 20 or ny.weekday() >= 5 else "outside the entry hours") + ")"
     return {"market": market, "strategy": strategy, "supported": True, "verdict": verdict, "steps": steps, "plan": plan,
             "story": f"{strategy}: " + " → ".join(story) if story else "", "levels": levels,
             "failed": [s["rule"] for s in req_fail], "data": {"source": f"Yahoo {FUT[market]} 5m, completed candles", "delayed": True,
                                                             "last_bar_et": _et(df.index[-1]) if len(df) else None,
                                                             "age_min": None if ages is None else round(ages, 1)},
-            "note": "Decision support only. Rules from docs/strategy-rulebook.md; measured results on the My strategies page."}
+            "replay": replay, "note": "Decision support only. Rules from docs/strategy-rulebook.md; measured results on the My strategies page."}

@@ -76,6 +76,7 @@ jobs:
         run: |
           python -m research.forward refresh
           python -m research.forward run
+          python -m research.rulebook.forward
       - name: Commit and redeploy
         run: |
           git config user.name "edge-bot"

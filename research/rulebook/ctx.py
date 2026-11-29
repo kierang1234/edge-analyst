@@ -81,9 +81,11 @@ def futures_sessions(symbol: str) -> pd.DataFrame:
 
 
 class Ctx:
-    def __init__(self, symbol: str, tf: str = "5m"):
+    def __init__(self, symbol: str, tf: str = "5m", df: pd.DataFrame | None = None):
+        """df given = a light context (live / forward use): bars and day structure only, no stored higher timeframes or levels."""
         self.symbol, self.tf = symbol, tf
-        df = bars(symbol, tf)
+        light = df is not None
+        df = _decorate(df) if light else bars(symbol, tf)
         self.df = df
         self.idx = df.index
         self.o, self.h, self.l, self.c = (df[k].to_numpy(float) for k in ("Open", "High", "Low", "Close"))
@@ -121,6 +123,9 @@ class Ctx:
             k = np.flatnonzero(self.tod[s0:s1 + 1] <= exit_tod)
             self.exit_at[s0] = s0 + int(k[-1]) if len(k) else s1
         self.day_of = np.repeat(np.arange(len(self.day_start)), self.day_end - self.day_start + 1)
+        if light:
+            self.htf, self.days, self.bias, self.trend15 = {}, {}, np.zeros(self.n), np.zeros(self.n)
+            return
         self._htf()
         self._levels()
         self._bias()
