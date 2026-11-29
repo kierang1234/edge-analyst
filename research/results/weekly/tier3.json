@@ -1,0 +1,322 @@
+{
+ "trials": 451,
+ "rows": [
+  {
+   "id": "E34",
+   "group": "indices",
+   "trades": 493,
+   "win_pct": 65.3,
+   "avg_r": 0.1079,
+   "avg_r_stress": 0.0959,
+   "ci_low": 0.0355,
+   "ci_high": 0.1815,
+   "pf": 1.531,
+   "max_dd_r": 10.29,
+   "mc_dd_12m_p95_pct": 2.5,
+   "max_losing_run": 9,
+   "trades_per_month": 2.18,
+   "hold_hours_median": 144.0,
+   "overnight_pct": 99.0,
+   "dsr": 0.3021,
+   "from": "2008-01-02",
+   "to": "2026-11-17",
+   "status": "PROMISING",
+   "why_not": "deflated Sharpe 0.302 < 0.95 after 451 trials",
+   "tier": 3,
+   "name": "Ensemble confluence (E20/E22/E24/E48)",
+   "hold": "Multi-day (up to 5 days)"
+  },
+  {
+   "id": "E35_E20_p0.5",
+   "group": "indices",
+   "trades": 465,
+   "win_pct": 68.0,
+   "avg_r": 0.0743,
+   "avg_r_stress": 0.0645,
+   "ci_low": 0.0068,
+   "ci_high": 0.136,
+   "pf": 1.407,
+   "max_dd_r": 7.95,
+   "mc_dd_12m_p95_pct": 2.6,
+   "max_losing_run": 5,
+   "trades_per_month": 2.62,
+   "hold_hours_median": 96.0,
+   "overnight_pct": 98.9,
+   "dsr": 0.2181,
+   "from": "2012-02-10",
+   "to": "2026-11-17",
+   "status": "PROMISING",
+   "why_not": "deflated Sharpe 0.218 < 0.95 after 451 trials",
+   "tier": 3,
+   "name": "Meta-labelled E20 (P >= 0.5)",
+   "hold": "Multi-day (up to 5 days)",
+   "parent_scored": 495,
+   "parent_avg_r_scored": 0.0805
+  },
+  {
+   "id": "E35_E20_p0.55",
+   "group": "indices",
+   "trades": 432,
+   "win_pct": 67.4,
+   "avg_r": 0.0698,
+   "avg_r_stress": 0.0599,
+   "ci_low": 0.0012,
+   "ci_high": 0.1375,
+   "pf": 1.369,
+   "max_dd_r": 7.86,
+   "mc_dd_12m_p95_pct": 2.7,
+   "max_losing_run": 5,
+   "trades_per_month": 2.44,
+   "hold_hours_median": 96.0,
+   "overnight_pct": 98.8,
+   "dsr": 0.1684,
+   "from": "2012-02-10",
+   "to": "2026-11-17",
+   "status": "PROMISING",
+   "why_not": "deflated Sharpe 0.168 < 0.95 after 451 trials",
+   "tier": 3,
+   "name": "Meta-labelled E20 (P >= 0.55)",
+   "hold": "Multi-day (up to 5 days)",
+   "parent_scored": 495,
+   "parent_avg_r_scored": 0.0805
+  },
+  {
+   "id": "E35_E20_p0.6",
+   "group": "indices",
+   "trades": 370,
+   "win_pct": 67.6,
+   "avg_r": 0.0738,
+   "avg_r_stress": 0.0638,
+   "ci_low": -0.0048,
+   "ci_high": 0.1473,
+   "pf": 1.394,
+   "max_dd_r": 8.44,
+   "mc_dd_12m_p95_pct": 2.4,
+   "max_losing_run": 5,
+   "trades_per_month": 2.09,
+   "hold_hours_median": 96.0,
+   "overnight_pct": 98.6,
+   "dsr": 0.1757,
+   "from": "2012-02-10",
+   "to": "2026-11-17",
+   "status": "PROMISING",
+   "why_not": "95% interval includes zero; deflated Sharpe 0.176 < 0.95 after 451 trials",
+   "tier": 3,
+   "name": "Meta-labelled E20 (P >= 0.6)",
+   "hold": "Multi-day (up to 5 days)",
+   "parent_scored": 495,
+   "parent_avg_r_scored": 0.0805
+  },
+  {
+   "id": "E35_E22_p0.5",
+   "group": "indices",
+   "trades": 316,
+   "win_pct": 57.3,
+   "avg_r": 0.0741,
+   "avg_r_stress": 0.0596,
+   "ci_low": -0.0627,
+   "ci_high": 0.2001,
+   "pf": 1.23,
+   "max_dd_r": 14.69,
+   "mc_dd_12m_p95_pct": 3.5,
+   "max_losing_run": 9,
+   "trades_per_month": 1.68,
+   "hold_hours_median": 144.0,
+   "overnight_pct": 96.5,
+   "dsr": 0.0363,
+   "from": "2011-03-15",
+   "to": "2026-11-17",
+   "status": "PROMISING",
+   "why_not": "95% interval includes zero; deflated Sharpe 0.036 < 0.95 after 451 trials",
+   "tier": 3,
+   "name": "Meta-labelled E22 (P >= 0.5)",
+   "hold": "Multi-day (up to 5 days)",
+   "parent_scored": 493,
+   "parent_avg_r_scored": 0.0936
+  },
+  {
+   "id": "E35_E22_p0.55",
+   "group": "indices",
+   "trades": 227,
+   "win_pct": 59.5,
+   "avg_r": 0.0722,
+   "avg_r_stress": 0.0579,
+   "ci_low": -0.0881,
+   "ci_high": 0.2224,
+   "pf": 1.215,
+   "max_dd_r": 13.77,
+   "mc_dd_12m_p95_pct": 3.0,
+   "max_losing_run": 9,
+   "trades_per_month": 1.21,
+   "hold_hours_median": 144.0,
+   "overnight_pct": 96.5,
+   "dsr": 0.0225,
+   "from": "2011-03-15",
+   "to": "2026-11-17",
+   "status": "PROMISING",
+   "why_not": "95% interval includes zero; deflated Sharpe 0.022 < 0.95 after 451 trials",
+   "tier": 3,
+   "name": "Meta-labelled E22 (P >= 0.55)",
+   "hold": "Multi-day (up to 5 days)",
+   "parent_scored": 493,
+   "parent_avg_r_scored": 0.0936
+  },
+  {
+   "id": "E35_E22_p0.6",
+   "group": "indices",
+   "trades": 114,
+   "win_pct": 59.6,
+   "avg_r": 0.1275,
+   "avg_r_stress": 0.1143,
+   "ci_low": -0.1108,
+   "ci_high": 0.3631,
+   "pf": 1.387,
+   "max_dd_r": 10.94,
+   "mc_dd_12m_p95_pct": 2.2,
+   "max_losing_run": 9,
+   "trades_per_month": 0.62,
+   "hold_hours_median": 144.0,
+   "overnight_pct": 96.5,
+   "dsr": 0.0397,
+   "from": "2011-08-30",
+   "to": "2026-11-17",
+   "status": "PROMISING",
+   "why_not": "95% interval includes zero; deflated Sharpe 0.04 < 0.95 after 451 trials",
+   "tier": 3,
+   "name": "Meta-labelled E22 (P >= 0.6)",
+   "hold": "Multi-day (up to 5 days)",
+   "parent_scored": 493,
+   "parent_avg_r_scored": 0.0936
+  }
+ ],
+ "meta": {
+  "E35_e20_dip_buy": {
+   "scored_trades": 495,
+   "brier": 0.2287,
+   "brier_base_rate": 0.2188,
+   "calibration": [
+    {
+     "band": "0.00-0.50",
+     "trades": 30,
+     "predicted": 0.419,
+     "won": 0.633,
+     "avg_r": 0.1757
+    },
+    {
+     "band": "0.50-0.55",
+     "trades": 33,
+     "predicted": 0.533,
+     "won": 0.758,
+     "avg_r": 0.1335
+    },
+    {
+     "band": "0.55-0.60",
+     "trades": 62,
+     "predicted": 0.579,
+     "won": 0.661,
+     "avg_r": 0.046
+    },
+    {
+     "band": "0.60-0.65",
+     "trades": 112,
+     "predicted": 0.629,
+     "won": 0.688,
+     "avg_r": 0.0793
+    },
+    {
+     "band": "0.65-1.00",
+     "trades": 258,
+     "predicted": 0.721,
+     "won": 0.671,
+     "avg_r": 0.0714
+    }
+   ],
+   "grades": {
+    "A": {
+     "trades": 112,
+     "won_pct": 68.8,
+     "avg_r": 0.0793
+    },
+    "A+": {
+     "trades": 258,
+     "won_pct": 67.1,
+     "avg_r": 0.0714
+    },
+    "B": {
+     "trades": 62,
+     "won_pct": 66.1,
+     "avg_r": 0.046
+    },
+    "C": {
+     "trades": 63,
+     "won_pct": 69.8,
+     "avg_r": 0.1536
+    }
+   }
+  },
+  "E35_e22_weekly_pullback": {
+   "scored_trades": 493,
+   "brier": 0.2575,
+   "brier_base_rate": 0.2462,
+   "calibration": [
+    {
+     "band": "0.00-0.50",
+     "trades": 177,
+     "predicted": 0.418,
+     "won": 0.542,
+     "avg_r": 0.1283
+    },
+    {
+     "band": "0.50-0.55",
+     "trades": 89,
+     "predicted": 0.526,
+     "won": 0.517,
+     "avg_r": 0.0792
+    },
+    {
+     "band": "0.55-0.60",
+     "trades": 113,
+     "predicted": 0.576,
+     "won": 0.593,
+     "avg_r": 0.0163
+    },
+    {
+     "band": "0.60-0.65",
+     "trades": 52,
+     "predicted": 0.623,
+     "won": 0.635,
+     "avg_r": 0.1824
+    },
+    {
+     "band": "0.65-1.00",
+     "trades": 62,
+     "predicted": 0.718,
+     "won": 0.565,
+     "avg_r": 0.0815
+    }
+   ],
+   "grades": {
+    "A": {
+     "trades": 52,
+     "won_pct": 63.5,
+     "avg_r": 0.1824
+    },
+    "A+": {
+     "trades": 62,
+     "won_pct": 56.5,
+     "avg_r": 0.0815
+    },
+    "B": {
+     "trades": 113,
+     "won_pct": 59.3,
+     "avg_r": 0.0163
+    },
+    "C": {
+     "trades": 266,
+     "won_pct": 53.4,
+     "avg_r": 0.1119
+    }
+   }
+  }
+ }
+}

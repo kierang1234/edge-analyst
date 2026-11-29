@@ -155,4 +155,4 @@ def write(out: Path) -> str:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "research" / "results" / "2026-11-29"))
-    print(write(Path(ap.parse_args().out)))
+    print(write(Path(ap.parse_args().out).resolve()))

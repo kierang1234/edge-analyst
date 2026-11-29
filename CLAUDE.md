@@ -444,3 +444,7 @@ upcoming event risk.
 - Rulebook extension (amendment 4, `python -m research.rulebook.extend` -> RULEBOOK_EXTENDED.md, my_strategies.json["extended"]): every U as
   written + H1-H4 on QQQ/SPY 2016-19 and DIA/IWM 2016-26. 20 of 23 now have 30+ trades; all U fail (U17 -0.039R over 10,857); only H1 (+0.005R/3405)
   and H2 (+0.064R/71) stay PROMISING. U7, U15, U18 stay under 30: their full rule set rarely qualifies (2R minimum / every confluence at once).
+- Weekly re-run (29 Nov 2026, user's request): Mac launchd `com.edgeanalyst.weekly-research` (plist in scripts/, installed in ~/Library/LaunchAgents),
+  Saturdays 11:00 local, `scripts/weekly_research.sh`: `research.refresh_bars` (Alpaca 1m/5m/15m/1h + Yahoo dailies and futures 1h), run_all, tier3,
+  report, rulebook run/report/phase3 into `research/results/weekly/`, commit, push, deploy. Same frozen rules; the one-look replication and
+  extension are not re-run. Needs the Mac on (the GitHub runner has no Alpaca store or keys). Log data/weekly_research.log; `--dry-run`.

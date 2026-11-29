@@ -183,12 +183,16 @@ def write(out: Path) -> str:
     L += ["", "## Why each is not PASS", ""] + [f"- {b['id']}: {'; '.join(b['why_not'])}" for b in board if b["status"] != "PASS"]
     (out / "MY_STRATEGIES.md").write_text("\n".join(L) + "\n")
     SITE.parent.mkdir(parents=True, exist_ok=True)
+    keep = {}
+    if SITE.exists():  # the one-look extension (amendment 4) is not re-run weekly: keep it
+        prev = json.loads(SITE.read_text())
+        keep = {k: prev[k] for k in ("extended",) if k in prev}
     SITE.write_text(json.dumps({"built": str(pd.Timestamp.now(tz="UTC"))[:16], "trials": trials, "summary": S, "board": board, "ablation": abl,
-                                "exits": exits, "by_market": per_market, "best_exit": best_exit}, indent=1, default=str))
+                                "exits": exits, "by_market": per_market, "best_exit": best_exit, **keep}, indent=1, default=str))
     return f"wrote {out / 'MY_STRATEGIES.md'} and {SITE}"
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "research" / "results" / "2026-11-29"))
-    print(write(Path(ap.parse_args().out)))
+    print(write(Path(ap.parse_args().out).resolve()))

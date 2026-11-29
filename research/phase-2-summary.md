@@ -1,4 +1,4 @@
-# Phase 2 summary (strategy research, 2026-11-29)
+# Phase 2 summary (strategy research, weekly)
 
 Tested: 43 strategy × market cells, 451 counted trials (every grid variant × group, every filter test, Tier 3).
 
@@ -10,7 +10,7 @@ Tested: 43 strategy × market cells, 451 counted trials (every grid variant × g
 - **Grades:** meta-labelling found no skill (Brier 0.2287 vs 0.2188 for the base rate, lower is better), and A+ did not beat C out of sample; its filtered subsets (E35) are PROMISING only because their parents are, and add nothing. The engine's own A+/C grades also failed calibration (Edge Report). Recommendation: remove the grades from the cards (needs your OK: it changes the live engine's display).
 - **Filters:** trend, VIX level, VIX term structure, event days and RVOL were applied to every PROMISING record; none raised avg R with an interval clear of zero. Insider, congress and contract data stay 'context only (untested)'.
 
-Full leaderboard and caveats: `research/results/2026-11-29/REPORT.md`.
+Full leaderboard and caveats: `research/results/weekly/REPORT.md`.
 
 ## Recommended next
 

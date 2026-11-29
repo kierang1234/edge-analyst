@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.edgeanalyst.weekly-research</string>
+  <key>ProgramArguments</key><array><string>/bin/zsh</string><string>/Users/kierangavin/Library/Application Support/Claude/scratch-workspaces/7581ae3b-d0f8-4ba7-bd7f-6fc7f89f7b80/5c879c51-6944-4981-9b0a-9dce20cb7b0e/scratch-2026-10-26-d8ff59/scripts/weekly_research.sh</string></array>
+  <key>StartCalendarInterval</key><dict><key>Weekday</key><integer>6</integer><key>Hour</key><integer>11</integer><key>Minute</key><integer>0</integer></dict>
+  <key>StandardOutPath</key><string>/Users/kierangavin/Library/Application Support/Claude/scratch-workspaces/7581ae3b-d0f8-4ba7-bd7f-6fc7f89f7b80/5c879c51-6944-4981-9b0a-9dce20cb7b0e/scratch-2026-10-26-d8ff59/data/weekly_research.launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/kierangavin/Library/Application Support/Claude/scratch-workspaces/7581ae3b-d0f8-4ba7-bd7f-6fc7f89f7b80/5c879c51-6944-4981-9b0a-9dce20cb7b0e/scratch-2026-10-26-d8ff59/data/weekly_research.launchd.log</string>
+</dict></plist>
