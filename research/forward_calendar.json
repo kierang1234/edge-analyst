@@ -1,0 +1,14 @@
+{
+ "id": "forward_calendar_v1",
+ "written": "2026-11-29, before any forward data (first signals counted from 2026-11-30)",
+ "start": "2026-11-30",
+ "why": "research/results/2026-11-29/REPLICATION.md: E24 turn of the month and the monthly index trend replicated on unseen data (US 1962-92, 15 international indices); they now trade virtually on the user's Trading 212 index CFDs",
+ "markets": {"^GSPC": "US500", "^NDX": "US100", "^DJI": "US30", "^RUT": "US2000", "^GDAXI": "DE40", "^FTSE": "UK100", "^N225": "JP225", "^STOXX50E": "EU50"},
+ "cells": {
+  "E24": "turn of the month, frozen variant second_last_day3: long at the open of the 2nd-last trading day, out at the close of trading day 3 of the new month, 3 ATR stop (each market's own trading days)",
+  "TREND": "monthly trend: in at the next open after a month-end close above its 210-day average and above its level 252 days earlier; out at the open after the first month-end that fails; 5 ATR stop. Long hold: CFD financing charged every night (the replication's as-shares figure is shown beside it)"
+ },
+ "costs": "research/harness/costs.py: the index CFD's T212 spread as a % of price, financing at the US500 rates (estimate outside the US)",
+ "status": "TESTING under 30 closed trades; judged once at 100 (TREND makes few trades: expect years)",
+ "note": "E24 on US indices also runs in forward_research_v1 on the ETF proxies; this cell uses the cash indices the CFDs track"
+}
