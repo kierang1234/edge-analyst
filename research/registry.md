@@ -540,3 +540,21 @@ ablation.
 
 All of these count as trials, on top of the 346 Phase 2 runs. Status rules: the user's PASS / PROMISING / FAIL, on the walk-forward
 record.
+
+## Amendment 4 (29 Nov 2026): more backtest trades for every rulebook strategy, written before these runs
+
+**User's request:** more than 30 backtest trades for each strategy. Nothing is re-picked: each U runs **as written** (the Phase 2
+`as_written` rules), and H1-H4 run with their registered first variant (2R exit, the rule's own stop). One look at each dataset.
+
+**New data**, unseen by every U and H:
+- QQQ (US100) and SPY (US500), 2016-01-01 to 2019-12-31, from Alpaca SIP 5m and 1m;
+- DIA (US30) and IWM (US2000), 2016-01-01 to 2026-11-20. Their Asia/London levels for U19 / H2 / U16 come from Yahoo 1h YM=F / RTY=F,
+  which starts in 2024 (short sample).
+
+**Markets per strategy:**
+- **U6, U7:** US500 only in the rulebook, so only the SPY years are new.
+- **U10, U18, H1:** need the US100/US500 pair, so QQQ/SPY 2016-2019 only.
+- **Everything else:** all four markets.
+
+**Output:** a strategy still under 30 trades after this gets the reason it fires so rarely, measured from the pipeline (how many
+setups pass each rule). The rules are not loosened. A looser rule would be a new version (U<n> v2), which is the user's call.
