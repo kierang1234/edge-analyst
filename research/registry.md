@@ -1,0 +1,294 @@
+# Research registry (edge brief, 29 Nov 2026)
+
+Written and committed **before any run**. Each strategy below is a plug-in in `research/strategies/eNN_*.py`
+(`signals()`, `stops_targets()`, `exits()`), run by `python -m research.run_all` under `research/validation_v3.json`.
+
+**IDs.** `E<n>` uses the brief's number `S<n>`, renamed because S19-S60 already exist in the strategy book
+(`setups/book/`). So E19 is the brief's S19, and so on.
+
+**Variant counting.** Every grid cell × market group counts as one trial for the Deflated Sharpe Ratio. So does every
+filter test. Changing a grid after a run makes it a new entry with a new id (`E<n>b`), never an edit.
+
+**Markets.**
+
+| Group | Markets | Data | Standing in for |
+|---|---|---|---|
+| `indices` | QQQ, SPY, DIA, IWM | Alpaca SIP 15m/1h from 2016, Yahoo daily from 1993-2000 | US100, US500, US30, US2000 CFDs |
+| `commod_etf` (intraday) | GLD, SLV, USO, UNG | Alpaca SIP 15m/1h from 2016 | gold, silver, oil, gas CFDs |
+| `commod_fut` (daily) | GC=F, CL=F | Yahoo continuous, from 2000 | gold, oil CFDs; roll gaps |
+| `fx` (daily) | EURUSD=X | from 2003 | EURUSD CFD; costs estimated |
+| `stocks` | Nasdaq-100 today's liquid members, `NASDAQ100_LIQUID` (30) | daily | survivorship bias: biased upward |
+
+**Everywhere.** These apply to every strategy unless its entry says otherwise:
+
+- signals use completed bars only;
+- intraday entries are market orders at the open of the bar after the next (retail delay);
+- daily entries fill at the next open;
+- stops pay 0.05 ATR of slippage;
+- intraday trades are flat by the close of the 15:30 ET bar (15:45 ET), the user's time stop;
+- multi-day trades have a hard maximum hold;
+- every multi-day strategy also has a same-day variant.
+
+## Tier 1
+
+### E19 Noise-boundary momentum
+Brief S19. Zarattini, Aziz & Barbon (2024). 15m, `indices` and `commod_etf`.
+
+- **Band.** σ(t) is the mean over the last L sessions of |close at time-of-day t ÷ day open − 1|. Upper band = max(open, prev
+  close) × (1 + σ); lower band = min(open, prev close) × (1 − σ).
+- **Entry.** At each check bar from 10:00 ET: a close above the upper band and above VWAP goes long; a close below the lower band
+  and below VWAP goes short.
+- **Stop.** A trailing stop at the band or VWAP, whichever is nearer, checked at each check bar.
+- **Exit.** Flat at 15:45 ET.
+- **Grid** (8): L {14, 20} × checks every {30, 60} minutes × daily-trend filter {off, on}. The trend filter (E21's rule) allows longs
+  only above the 200-day SMA and shorts only below it.
+- **Hypothesis.** Breakouts of the noise band continue to the close often enough to pay costs.
+
+### E20 Index dip-buy in an uptrend
+Brief S20. Connors-style. 1d, `indices` and `commod_fut`.
+
+- **Filter.** Long only, and only while the close is above SMA200.
+- **Trigger** (one of):
+  - RSI(2) < 10;
+  - RSI(2) < 5;
+  - 3 down closes in a row.
+- **Entry.** The next open.
+- **Stop.** {2.5, 3.5} × ATR(14).
+- **Exit** (one of):
+  - a close above SMA5, max 5 days;
+  - a close above the previous day's high, max 5 days;
+  - same-day (sell at that day's close).
+- **Grid** (18): trigger 3 × stop 2 × exit 3.
+- **Hypothesis.** Short-term oversold dips in an uptrend revert. Expected to have a high win rate.
+
+### E21 Daily trend / time-series momentum
+Brief S21. 1d, `indices`, `commod_fut` and `fx`. Each rule sets the direction: long when it holds, short when its mirror holds.
+The rules are:
+
+- close vs SMA200;
+- close vs SMA100;
+- 252-day return vs 0;
+- 126-day return vs 0.
+
+The idea is tested three ways:
+
+- **E21a, ≤5-day trade** (8): on the first trading day of each week, enter at the open in the rule's direction with a 2 ATR stop
+  and exit after 5 days. A same-day version (open→close every day in the rule's direction) is part of the same grid: rule 4 × hold
+  {weekly 5-day, daily same-day}.
+- **E21b, long hold** (4): enter at the open after the rule turns on, exit at the open after it turns off, with a 5 ATR stop. It
+  must also clear the stricter long-hold bar (validation_v3 `long_hold_extra`).
+- **E21c, filter**: the SMA200 rule as a direction filter on E19, E23, E26 and E27. These are counted in their grids.
+- **Hypothesis.** Time-series momentum.
+
+### E22 Weekly trend, daily pullback
+Brief S22. 1d, `indices` and `commod_fut`.
+
+- **Weekly trend** (completed weeks only): the week's close is above the 10-week SMA, and the 10-week SMA is above the 30-week SMA.
+  The mirror of this is the downtrend.
+- **Pullback trigger** (one of):
+  - a close below EMA20;
+  - 3 closes against the trend;
+  - RSI(3) < 20 (or > 80 for shorts).
+- **Entry.** The next open.
+- **Stop.** 2 ATR.
+- **Exit** (one of):
+  - a 2R target, max 5 days;
+  - a close beyond the 5-day extreme, max 5 days;
+  - same-day.
+- **Grid** (18): trigger 3 × exit 3 × direction {long only, both}.
+- **Hypothesis.** Buying pullbacks inside a weekly trend pays.
+
+### E23 Intraday momentum: first half hour → last half hour
+Brief S23. Gao, Han, Li & Zhou (2018). 15m, `indices` and `commod_etf`.
+
+- **Signal.** r1 = price at 10:00 ET ÷ previous close − 1.
+- **Entry.** At the 15:30 ET open, in r1's direction. The entry time is scheduled, so there is no retail delay. Only trades with
+  |r1| > k × σ, where σ is the standard deviation of r1 over the last 20 sessions.
+- **Stop.** 3 × ATR(15m).
+- **Grid** (12): k {0, 0.5, 1} × exit {close of the 15:30 bar (15:45, the user's time stop), close of the 15:45 bar (16:00)} ×
+  daily-trend filter {off, on}.
+- **Hypothesis.** The morning's direction carries into the last half hour.
+
+### E24 Turn of the month
+Brief S24. 1d, `indices`. Long only.
+
+- **Entry** (one of): the open of the last trading day of the month, or the open of the second-last trading day.
+- **Exit** (one of):
+  - the close of trading day 3 of the new month;
+  - the close of trading day 1;
+  - same-day (the entry day's close).
+- **Stop.** 3 ATR.
+- **Grid** (6): entry 2 × exit 3.
+- **Hypothesis.** The turn-of-month effect (Ariel 1987; Lakonishok & Smidt 1988).
+
+### E25 Post-gap drift on high volume
+Brief S25, the post-earnings-drift proxy. 1d, `stocks`.
+
+- **Why a proxy.** There are no point-in-time earnings dates, so the event is a gap on high volume, cause unlabelled.
+- **Event.** The open gaps by at least g from the previous close, the day's volume is at least 2 × its 20-day average, and the day
+  closes in the gap's direction.
+- **Entry.** The next open, in the gap's direction.
+- **Stop.** 2 ATR.
+- **Hold.** {2, 5, 10} days. The 10-day hold is a long hold and must clear the stricter bar.
+- **Grid** (12): g {3%, 5%} × hold 3 × direction {both, long only}.
+- **Costs.** Trading 212 stock CFD: 0.27% spread + 0.04% slippage + the nightly fee.
+- **Hypothesis.** Price drifts after a big news gap.
+
+## Tier 2
+
+### E26 Day-type switch
+Brief S26. 15m, `indices` and `commod_etf`.
+
+- **Classifying the day at 10:30 ET.** It is a trend day if |close − open| ≥ θ × ATR(14, daily) and VWAP has moved in the same
+  direction since 10:00. Otherwise it is a range day.
+- **Trend days.** Enter in the move's direction. The stop is the far side of the opening range (9:30-10:30), at least 0.25 daily ATR
+  away.
+- **Range days.** After 10:30, when a 15m bar closes back inside the opening range after trading beyond it, fade toward the other
+  side. The stop is the extreme + 0.1 ATR, and the target is the opposite side of the range.
+- **Exit.** Flat at 15:45 ET.
+- **Grid** (4): θ {0.25, 0.4} × daily-trend filter {off, on}.
+
+### E27 Prior-day high/low stop-run reversal
+Brief S27. 1h, regular session, `indices` and `commod_etf`.
+
+- **Entry.** Short when a 1h bar trades above the prior day's high and closes back below it; long when one trades below the prior
+  day's low and closes back above it.
+- **Stop.** The bar's extreme + 0.1 ATR(1h).
+- **Target.** {the opposite side of the prior day's range, 2R}.
+- **Exit.** Flat at 15:45 ET.
+- **Grid** (4): target 2 × daily-trend filter {off, on}. With the filter on, a trade must not be against the SMA200 direction.
+
+### E28 NR7 breakout
+Brief S28. 1d, `indices`, `commod_fut` and `fx`.
+
+- **Setup.** The day's range is the narrowest of the last 7 days.
+- **Entry.** The next day, buy-stop at its high and sell-stop at its low (OCO). A day that triggers both sides is counted as a loss.
+- **Stop.** The other side of the NR7 day.
+- **Exit** (one of): same-day close, or a 2R target with max 5 days.
+- **Grid** (4): exit 2 × trend {either side, with SMA200 only}.
+
+### E29 Volatility squeeze on 4h and daily
+Brief S29.
+
+- **Markets.** 4h bars, built from Alpaca 1h (`indices`, `commod_etf`). 1d bars (`indices`, `commod_fut`).
+- **Squeeze.** Bollinger(20, 2) inside Keltner(20, 1.5) for 6 or more bars, then the first bar outside.
+- **Direction.** Close vs SMA20.
+- **Entry.** The next open.
+- **Stop.** {2, 3} ATR.
+- **Exit.**
+  - 4h: flat at 15:45 ET.
+  - 1d: a 3R target, max 5 days.
+- **Grid** (4 per timeframe): stop 2 × SMA200 agreement {off, on}.
+
+### E30 London Asian-range breakout (gold)
+Brief S30. GC=F, Yahoo 1h, mid-2024 on only. EURUSD and GBPUSD have no intraday history in the store.
+
+- **Range.** 00:00-07:00 London.
+- **Entry.** After 08:00 London, OCO stop orders at the range high and low.
+- **Stop.** The other side of the range, at most 1.5 × ATR(1h) away.
+- **Time stop.** 14:30 London.
+- **Grid** (3): target {1R, 2R, none (time stop)}.
+- The history is too short to pass. Reported as a probe.
+
+### E31 Gap fade by size
+Brief S31. 15m, `indices`. Gap = (open ÷ previous close − 1), in daily-ATR units.
+
+- **Small gaps** (|gap| < s × ATR): fade at the delayed open toward the previous close (the target). The stop is one gap-distance
+  beyond the open, at least 0.1 ATR away.
+- **Large gaps** (|gap| > 1 ATR): go with the gap, with the stop at the previous close.
+- **Exit.** Flat at 15:45 ET.
+- **Grid** (3): small fade s {0.3, 0.5}, plus the large-gap go-with.
+
+### E32 Overnight hold vs day session
+Brief S32. 1d, QQQ and SPY.
+
+- **Variants** (2):
+  - overnight: long at the close (bought just before 16:00 ET by hand), out at the next open, paying 1 night of financing;
+  - day session: long open → close.
+- **Stop.** A 3 ATR disaster stop.
+- **Hypothesis.** The overnight drift beats the day session even after financing. Reported even if financing kills it.
+
+### E33 Relative-strength leaders
+Brief S33. 15m, `stocks` (30 liquid Nasdaq-100) with QQQ.
+
+- **Strong days.** QQQ at 11:00 ET is above its open by at least 0.3 daily ATR. Rank stocks by return since the open minus QQQ's,
+  with RVOL(time of day) ≥ 1.5. Take the top 3. Enter long when a 15m bar touches VWAP and closes above it. The stop is
+  VWAP − 0.5 ATR(15m).
+- **Weak days.** The mirror of this, shorting the bottom 3.
+- **Exit.** Flat at 15:45 ET.
+- **Grid** (2): {long only, both}.
+- **Costs.** Stock CFD.
+
+### E40 Insider cluster buys
+Brief S40. 1d, `stocks` with filings: the Nasdaq-100 liquid list.
+
+- **Event.** 3 or more distinct insiders make open-market purchases (Form 4 code P) within 30 days, counted by PUBLIC filing date.
+  Entry is the next open after the 3rd filing's public date.
+- **Hold.** {same-day, 5 days}.
+- **Stop.** 2 ATR.
+- **Grid** (2).
+
+### E44 Opex pinning
+Brief S44. 15m, `indices`, monthly options expiry Friday (3rd Friday).
+
+- **Entry.** At 11:00 ET, if |price − open| > t × daily ATR, fade toward the open (the target).
+- **Stop.** 0.5 daily ATR beyond the entry.
+- **Exit.** Flat at 15:45 ET.
+- **Grid** (2): t {0.3, 0.5}.
+
+### E47 VIX term structure
+Brief S47. A filter, not an entry. It allows longs only when VIX ÷ VIX3M < 1 (contango) and shorts only when it is ≥ 1, from
+completed daily bars. It is applied to the walk-forward record of every strategy, counted as filter tests.
+
+### E48 Month-end rebalancing
+Brief S48. 1d, SPY and QQQ.
+
+- **Signal.** At the close 4 trading days before month-end, d = SPY's month-to-date return − TLT's month-to-date return.
+- **Entry.** If d > m, short from the open of the 3rd-last trading day; if d < −m, go long.
+- **Exit.** The close of the last trading day.
+- **Stop.** 2 ATR.
+- **Grid** (2): m {0, 2%}.
+
+### E49 Cross-asset lead (credit)
+Brief S49. 15m, SPY and QQQ, with HYG.
+
+- **Entry.** From 10:30 ET, when HYG closes above its prior-day high while SPY/QQQ has not, go long the index. The mirror applies
+  below the prior-day low.
+- **Stop.** 3 × ATR(15m).
+- **Exit.** Flat at 15:45 ET.
+- **Grid** (2): {HYG alone, HYG and TLT agreeing (TLT down for risk-on)}.
+
+## Filter tests (each is a trial)
+Each filter is applied to the walk-forward record of every Tier 1/2 strategy with 30 or more record trades. Its out-of-sample
+change in win rate and avg R is reported. A filter that "adds edge" must itself clear the CI and DSR rules on the filtered record.
+
+| Filter | What it requires |
+|---|---|
+| `trend200` | the side agrees with QQQ (indices) or the market's own SMA200 |
+| `vix_term` | E47 |
+| `vix_level` | longs only with VIX < 25 |
+| `events` | no FOMC (2021 on) or NFP (first-Friday rule, labelled approximate) on the trade's days; ±1 day for daily strategies, ±30 min for intraday |
+| `rvol` | intraday only: the signal bar's RVOL (time of day, 20 sessions) ≥ 1.5 |
+| `insider90` | stocks only: net insider open-market buying in the previous 90 days, by public date |
+
+Context only, untested: congress trades and government contracts. Their public dates are weeks late; they appear on cards as
+background.
+
+## Not testable today (reported as such, no trades)
+
+| Strategy | Why |
+|---|---|
+| E37 News momentum, E38 Overreaction fade, E39 8-K reaction, E42 Earnings-gap catalyst | No timestamped historical news or filing archive is in the store. The EDGAR full-index has filing dates, not minute timestamps. A forward record starts when the news ingester runs. |
+| E43 Gamma regime, E45 Unusual options activity | Needs historical options chains (open interest, greeks). Not free. |
+| E50 COT extremes | CFTC history is free but not loaded today. TODO. |
+| E51 Defended institutional levels | No pre-registered definition is precise enough today. TODO. |
+| E46 Breadth | Today's members only (survivorship). TODO as a filter. |
+| Section 5A: the 17 engine setups on 1h/4h with 2-3× ATR stops | The engine replay takes about 3 hours a run. The book's S6-S9 already walk-forward the 1h versions of ORB, VWAP pullback, failed breakout and StochRSI. TODO. |
+
+## Tier 3 (built only from PROMISING or better parts, registered after Tier 1/2 results, before their own run)
+
+| Strategy | Brief | What it is |
+|---|---|---|
+| E34 | S34 | Ensemble: 2 or more independent strategies agree on direction for the same market and day |
+| E35 | S35 | Meta-labelled: L2 logistic on readings at the signal, strict walk-forward; win rate and expectancy reported at thresholds 0.5, 0.55, 0.6 |
+| E36 | S36 | Event filter: the `events` filter on each PROMISING strategy |
