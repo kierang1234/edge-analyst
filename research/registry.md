@@ -520,3 +520,23 @@ My addition 1 of 5. E40 found 9 events on 30 megacaps, too few to judge.
   are the validation_v3 ones, and the Deflated Sharpe counts every variant in this amendment.
 - **Phase 3** walk-forwards the exit × stop × timeframe menu for PROMISING Us (folds as in validation_v3), plus any hybrids H1-H6
   registered after Phase 2 and before they are run.
+
+## Amendment 3 (29 Nov 2026): rulebook Phase 3, written after the Phase 2 results and before any of these runs
+
+Phase 2: nothing passes. Only U17 is PROMISING (+0.006R, 3,446 trades). In the whole-sample menus, a fixed 2R exit beat T1-half +
+breakeven on 14 of 14 strategies, and a 3× ATR stop beat the sweep-wick stop on 15 of 16. No building block added edge in the
+ablation.
+
+- **U17 v2 walk-forward menu** (16 variants): exit {2R, 3R, 2× ATR trail, T1-half + BE} × stop {opposite side, midpoint, 2× ATR,
+  3× ATR}. QQQ + SPY pooled. Half-year folds, anchored, 5-day embargo. Picked by the best training lower bound (validation_v3).
+- **H1 = U17 + SMT confirmation:** a breakout counts only if the other index (US500 for US100 and back) has also closed outside its
+  own opening range in the same direction, by the same 5m bar. A breakout the other index doesn't confirm is a divergence: no trade.
+  Grid: stop {opposite side, 3× ATR} × exit {2R}.
+- **H2 = U19 + entry windows only + daily bias.** Grid: stop {rule, 3× ATR} × exit {2R}. Short sample (2024-07 on).
+- **H3 = U10 on 15m:** SMT on 15m swings, a BOS on the lagging market, then a limit at the near edge of the 15m FVG the BOS move
+  left, valid for 20 bars. Grid: stop {rule, 3× ATR} × exit {2R}.
+- **H4 = U12 with the trend:** the daily bias and the 4h/1h bias must agree with the side (golden-zone entries are already in
+  discount). Grid: stop {rule, 3× ATR} × exit {2R}.
+
+All of these count as trials, on top of the 346 Phase 2 runs. Status rules: the user's PASS / PROMISING / FAIL, on the walk-forward
+record.
