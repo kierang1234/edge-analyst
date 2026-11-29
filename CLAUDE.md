@@ -404,3 +404,20 @@ upcoming event risk.
 - Yahoo sometimes sends impossible intraday volume (seen on Render, 20 Nov 2026): `data/integrity.clean_intraday_volume` runs on every
   Yahoo intraday download; RVOL is unknown on a day with repairs. Missing data is UNKNOWN, never FAIL (`integrity.check_quote`).
 - The server keeps the favourites warm and pings itself on Render on weekdays 07:00-21:15 UTC (`QS_WARM=0` turns it off).
+
+## Research harness (edge brief, 29 Nov 2026)
+- `research/registry.md` (pre-registered E19-E49, amendment 1: Tier 3 + E40b), `research/validation_v3.json` (anchored walk-forward with
+  purge/embargo, T212 CFD costs + financing, 1.5x stress, retail delay, 0.05 ATR stop slippage, random/flipped/buy-and-hold baselines,
+  deflated Sharpe on monthly R over every counted trial). No new historical holdout exists; the forward record is the judge.
+- Plug-ins `research/strategies/eNN_*.py` (`signals`, `stops_targets`, `exits`, or `simulate`); harness `research/harness/`;
+  `python -m research.run_all` -> `research/results/<date>/` (leaderboard.csv, <id>_<group>.md, results.json; full variant trades
+  gitignored, walk-forward records committed); `python -m research.tier3`; `python -m research.report` -> REPORT.md, research/phase-2-summary.md,
+  `backtests/research/leaderboard.json` (Edge Report page, "Strategies that passed" card).
+- Result 2026-11-29: 451 trials, nothing passes. PROMISING: daily index dip / pullback / calendar family (E34 ensemble 493 trades +0.108R,
+  E20, E22, E24, E48, E21a); every intraday strategy fails after costs. Meta-labelling has no skill; grades should be removed (asked).
+- Forward: `research/forward_research.json` (from 2026-11-30, frozen variants), `python -m research.forward refresh|run` nightly in
+  book.yml -> `backtests/research/forward.json` + frozen trades; journal copy via `live_scan.import_research` (setup `res.*`);
+  `/api/research/forward`, Strategies-page card "Research strategies: live vs backtest". Never re-pick a frozen variant.
+- Risk defaults follow the user's rulebook Part A (29 Nov 2026): 0.5% (max 1%), 2 trades a day, -2R daily, -5R weekly (`engine/risk.py`).
+- Data: `docs/DATA_SOURCES.md`. Alpaca SIP 1m exists from 2016 for the ETF proxies (free). Ask before paying for any feed.
+- User's rulebook (U1-U19, Part A/B/C) is to be saved as `docs/strategy-rulebook.md`: not received yet (29 Nov 2026).
