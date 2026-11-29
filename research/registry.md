@@ -292,3 +292,53 @@ background.
 | E34 | S34 | Ensemble: 2 or more independent strategies agree on direction for the same market and day |
 | E35 | S35 | Meta-labelled: L2 logistic on readings at the signal, strict walk-forward; win rate and expectancy reported at thresholds 0.5, 0.55, 0.6 |
 | E36 | S36 | Event filter: the `events` filter on each PROMISING strategy |
+
+## Amendment 1 (29 Nov 2026, after the Tier 1/2 run, before any of these is run)
+
+Tier 1/2 results: PROMISING on development walk-forward = E20 indices, E22 indices, E48 spy_qqq, E24 indices, E21a indices.
+Everything else FAILS. The parts below are built only from those.
+
+### E34 Ensemble confluence
+Brief S34. Taken from the walk-forward records of E20, E22, E24 (`indices`) and E48 (SPY/QQQ).
+
+- **Rule.** Keep a record trade only when another of these strategies has a record trade on the same market, on the same side,
+  with a signal date within 1 trading day.
+- **Duplicates.** One trade per market and day: the earliest signal's trade, with its own R.
+- **Variants.** 1, with no grid.
+
+### E35 Meta-labelling
+Brief S35. Applied to E20 indices and E22 indices.
+
+- **Model.** L2 logistic regression (numpy, C = 1). It is trained on that strategy's record trades that EXITED before each test
+  year (anchored, 10-day embargo), and predicts P(net R > 0) for the year's trades.
+- **Readings at the signal** (previous completed bars only):
+  - RSI(2);
+  - (close − SMA200) / ATR;
+  - ATR as % of price;
+  - the 5-day return;
+  - VIX;
+  - VIX / VIX3M;
+  - the day of the week.
+- **Thresholds.** 0.5, 0.55 and 0.6: 3 variants per strategy.
+- **Reported.** Win rate and expectancy at each threshold; calibration by probability band; the Brier score against the base-rate
+  Brier.
+- **Grades.** The A+/A/B/C mapping: probability ≥ 0.65 is A+, 0.6 is A, 0.55 is B, otherwise C.
+
+### E36 Event filter
+Brief S36. This is the `events` filter test already in every PROMISING cell's report. It is not a new trial.
+
+### E40b Insider cluster buys on the frozen large-cap list
+My addition 1 of 5. E40 found 9 events on 30 megacaps, too few to judge.
+
+- **Rule.** The same as E40.
+- **Markets.** `us_large_frozen` (346 S&P 500 + Nasdaq-100 stocks, frozen 22 Nov; `backtests/universe/us_large_frozen.csv`).
+- **Variants.** 2 (same-day, 5 days).
+- **Caveat.** These are today's members (survivorship).
+
+### Still TODO (not run today)
+
+| What | Why |
+|---|---|
+| E33 relative-strength leaders | Needs 30 stocks' 15m bars at once, about 1 GB in memory per worker. Stock CFD costs (0.31%) already sink every intraday stock test in the book. |
+| Section 5A: the engine re-run | As before. |
+| E37-E39, E42-E43, E45, E50, E51 | As before. |
