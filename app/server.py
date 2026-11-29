@@ -928,6 +928,17 @@ def rulebook_results():
     return jsonable(out)
 
 
+@app.get("/api/news")
+def news(market: Optional[str] = None, limit: int = 40):
+    """Early-news items (quantscreen/news): first-seen time, source, category, keyword sentiment, price reaction."""
+    from quantscreen.news.pipeline import latest
+    try:
+        return jsonable({"ok": True, "items": latest(min(limit, 100), market), "note": "Public sources, polled every 5 minutes in market "
+                         "hours. Sentiment is a keyword reading (untested). Information, not instructions or advice."})
+    except Exception as e:
+        return {"ok": False, "items": [], "note": f"News store unavailable ({type(e).__name__})."}
+
+
 @app.get("/api/bigmoney")
 def bigmoney():
     """The Big money panel: free daily readings (VIX term structure, credit, dollar, yields, VVIX, SKEW, oil, gold), each with its test label."""

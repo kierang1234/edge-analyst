@@ -104,6 +104,7 @@ function renderTrade(p, { keepChart = false } = {}) {
   renderClock("#tClock", p.clock);
   renderContext("#tContext", p);
   loadBigMoney();
+  loadNews(p.symbol || p.ticker || "");
   $("#brokerClear").hidden = !p.broker_offset;
 
   // plan
@@ -300,5 +301,22 @@ async function loadBigMoney() {
     el.innerHTML = `<p class="small"><b>${esc(d.line)}</b></p>
       <ul class="of-reads">${d.rows.map((x) => `<li title="${esc(x.label)}"><i class="dot-${dot(x)}" aria-hidden="true"></i>${esc(x.name)}: ${esc(x.value)}, ${esc(x.reading)} <small class="muted">(${esc(x.label)})</small></li>`).join("")}</ul>
       <p class="small muted">${esc(d.note)}</p>`;
+  } catch (e) { el.innerHTML = ""; }
+}
+
+// Early news (quantscreen/news): this market's items plus macro releases, with the price reaction since first seen
+async function loadNews(market) {
+  const el = $("#tNews");
+  if (!el) return;
+  try {
+    const r = await fetch(`/api/news?market=${encodeURIComponent(market)}&limit=15`);
+    const d = await r.json();
+    if (!d.ok || !d.items.length) { el.innerHTML = `<p class="small muted">${esc(d.note || "No recent items for this market.")}</p>`; return; }
+    const rx = (x) => ["5m", "15m", "1h", "close"].filter((k) => isNum(x[k])).map((k) => `${k} ${x[k] > 0 ? "+" : ""}${num(x[k], 2)}%`).join(" · ");
+    el.innerHTML = `<ul class="bullets small">${d.items.map((n) => `<li><b>${esc(n.category)}</b> <span class="muted">${esc(n.impact)} · ${esc(n.source)} · `
+      + `${new Date(n.first_seen_utc * 1000).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span><br>`
+      + `<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a>`
+      + (rx(n.reaction || {}) ? `<br><span class="muted">${esc(n.reaction.symbol || "")} since first seen: ${esc(rx(n.reaction))}</span>` : "")
+      + ` <span class="muted">(${esc(n.sentiment)} by keywords, untested)</span></li>`).join("")}</ul><p class="small muted">${esc(d.note)}</p>`;
   } catch (e) { el.innerHTML = ""; }
 }

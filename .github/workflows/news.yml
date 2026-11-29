@@ -1,0 +1,36 @@
+name: News
+# Early-news pipeline (quantscreen/news, 29 Nov 2026): free public sources every 5 minutes 06:00-21:55 UTC on weekdays, hourly otherwise.
+# Stores items in the online journal (table news_items), fills the price reaction, emails high-impact items. Copy: scripts/news-workflow.yml
+on:
+  schedule:
+    - cron: "*/5 6-21 * * 1-5"
+    - cron: "7 * * * 0,6"
+  workflow_dispatch:
+concurrency:
+  group: news
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  news:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      PYTHONWARNINGS: ignore
+      QS_CONTACT_EMAIL: ${{ secrets.QS_CONTACT_EMAIL }}
+      QS_EMAIL_FROM: ${{ secrets.QS_EMAIL_FROM }}
+      QS_EMAIL_TO: ${{ secrets.QS_EMAIL_TO }}
+      QS_EMAIL_APP_PASSWORD: ${{ secrets.QS_EMAIL_APP_PASSWORD }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      QS_CACHE: ${{ github.workspace }}/.cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install
+        run: pip install -q -r requirements.txt -r requirements-emails.txt
+      - name: News
+        run: python -m quantscreen.news run

@@ -459,3 +459,8 @@ upcoming event risk.
   accumulation): don't overwrite it.
 - Era split (REPLICATION.md, replication.json `by_era`): most of the replicated edge is pre-2010 (turn of month -0.03R 2010-19 international;
   trend -0.20R 2010-19). Say so whenever these strategies are presented.
+- Early news (29 Nov 2026, `quantscreen/news/`): SEC EDGAR xbrlrss feed (the /cgi-bin feed is disallowed by robots), Fed press RSS, BLS feed,
+  EIA press RSS, PR Newswire RSS (GlobeNewswire / Business Wire refuse automated readers: not used). Classify (official sources: only real
+  releases count), match watchlist tickers / markets, keyword sentiment (untested), price reaction +5m/+15m/+1h/close, email high-impact items
+  published in the last 2 h. Table news_items (online journal). `.github/workflows/news.yml` every 5 min 06-21 UTC weekdays, hourly at weekends
+  (copy scripts/news-workflow.yml). `/api/news`, "News and catalysts" card on the trade dashboard. `python -m quantscreen.news run [--dry-run]`.
