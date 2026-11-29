@@ -1,0 +1,27 @@
+{
+ "id": "forward_research_v1",
+ "written": "2026-11-29, before any forward data (the first signal bar counted is 2026-11-30)",
+ "start": "2026-11-30",
+ "why": "validation_v3: every PASS and PROMISING strategy trades virtually from 30 Nov 2026; nothing passed, 12 cells are PROMISING (research/results/2026-11-29/REPORT.md)",
+ "cells": [
+  {"id": "E20", "module": "e20_dip_buy", "group": "indices", "variant": "rsi2_10_2.5_pdh"},
+  {"id": "E22", "module": "e22_weekly_pullback", "group": "indices", "variant": "rsi3_extreme5_long"},
+  {"id": "E24", "module": "e24_turn_of_month", "group": "indices", "variant": "second_last_day3"},
+  {"id": "E21a", "module": "e21a_trend_short", "group": "indices", "variant": "mom252_week5"},
+  {"id": "E48", "module": "e48_month_end", "group": "spy_qqq", "variant": "m2"}
+ ],
+ "derived": {
+  "E34": "a trade of E20 / E22 / E24 / E48 above that another of them confirms (same market, same side, signal within 1 trading day); one per market and day",
+  "E35_E20_p0.5 / p0.55 / p0.6, E35_E22_p0.5 / p0.55 / p0.6": "E20 / E22 forward trades whose frozen meta-model probability (research/forward_meta_model.json, trained on the development records only) is at least the threshold"
+ },
+ "variant_rule": "each cell's walk-forward pick from all development trades as of 29 Nov 2026 (results.json current_pick); frozen: never re-picked",
+ "fills_costs": "research/harness exactly as in the backtest: next-open fills, stop first, gap fills, 0.05 ATR stop slippage, Trading 212 CFD spread + financing for every night held; hard exit at the stated maximum hold",
+ "frozen_trades": "a closed forward trade is kept as first counted (backtests/research/forward/frozen.csv.gz), like the book's frozen forward trades",
+ "status": {
+  "TESTING": "under 30 closed trades: too few to judge",
+  "AVOID": "30+ and the last 30 average below the backtest's 5th percentile for 30 trades",
+  "VALIDATED": "30+ closed trades, average above 0 and inside or above the backtest's 5th-95th percentile band: flagged for the user, never switches live cards by itself",
+  "judged": "once at 100 closed trades: PASS needs the validation_v3 pass rules on the forward trades"
+ },
+ "portfolio": "one account across every cell: 0.5% risk a trade, at most 3 open positions, at most 1 per market, no new trade the day after the account loses 2R or more in a day"
+}
