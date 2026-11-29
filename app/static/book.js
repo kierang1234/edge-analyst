@@ -250,7 +250,8 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    loadResearch("#researchBook");
     loadScoreboard("#scoreboardBook");
     loadWide("#wideBook");
     loadLog("#logBook");
@@ -322,3 +323,31 @@ document.addEventListener("DOMContentLoaded", () => {
   loadLiveSetups();
   setInterval(loadLiveSetups, 5 * 60 * 1000);
 });
+
+async function loadResearch(where) {
+  // research forward test (research/forward_research.json): the PROMISING research strategies' virtual trades vs their backtest
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/research/forward");
+    if (!r.ok) { el.innerHTML = ""; return; }
+    const d = await r.json();
+    const R = (x) => (isNum(x) ? `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${num(x, 3)}R</span>` : "–");
+    const ci = (c) => (c && isNum(c[0]) ? `${num(c[0], 2)} to ${num(c[1], 2)}` : "–");
+    const rows = (d.cells || []).map((c) => `<tr><td>${esc(c.id)}</td><td class="num">${c.closed}${c.open ? ` <small class="muted">+${c.open} open</small>` : ""}</td>` +
+      `<td class="num">${isNum(c.win_pct) ? c.win_pct + "%" : "–"}</td><td class="num">${R(c.avg_r)}</td><td class="num">${ci(c.ci95)}</td><td class="num">${c.profit_factor ?? "–"}</td>` +
+      `<td class="num">${isNum(c.max_dd_r) ? c.max_dd_r + "R" : "–"}</td><td class="num">${c.current_losing_run ?? "–"}</td><td class="num">${R(c.last20)}</td><td class="num">${R(c.last50)}</td>` +
+      `<td class="num">${R(c.backtest?.avg_r)} <small class="muted">${c.backtest?.trades ?? 0}</small></td><td>${esc(c.vs_backtest || "–")}</td><td title="${esc(c.status_note || "")}"><b>${esc(c.status)}</b></td></tr>`).join("");
+    const open = (d.open || []).map((o) => `<li>${esc(o.strategy)} ${esc(o.side)} ${esc(o.symbol)} from ${esc(o.fill)} (stop ${esc(o.stop)}): ${R(o.mark_r)} now, ${o.nights} night(s), financing so far ${R(o.financing_r)} (€${o.financing_eur})</li>`).join("");
+    const calls = [...(d.callouts || []).map((c) => `${esc(c.strategy)}: ${esc(c.side)} ${esc(c.symbol)} at ${esc(c.entry)}, stop ${esc(c.stop_distance)} away (${esc(c.exit)})`),
+      ...(d.scheduled || []).map((c) => `${esc(c.strategy)}: ${esc(c.side)} ${esc(c.symbol)} at ${esc(c.entry)}, out at ${esc(c.exit)}; stop ${esc(c.stop)}`)].map((x) => `<li>${x}</li>`).join("");
+    const p = d.portfolio || {};
+    el.innerHTML = `<div class="card"><div class="card-h"><h2>Research strategies: live vs backtest</h2><span class="small muted">virtual trades from ${esc(d.start)} · data to ${esc(d.data_to || "")} · TRIAL</span></div>
+      <p class="small"><b>Best strategy right now:</b> ${d.best_now ? `${esc(d.best_now.id)} ${R(d.best_now.avg_r)} over ${d.best_now.closed} (interval ${ci(d.best_now.ci95)})` : "none yet"}. ${esc(d.best_note || "")}</p>
+      <div class="table-wrap"><table class="jtable"><thead><tr><th>Strategy</th><th class="num">Closed</th><th class="num">Won</th><th class="num">Avg</th><th class="num">95% interval</th><th class="num">PF</th><th class="num">Max DD</th><th class="num">Losing run</th><th class="num">Last 20</th><th class="num">Last 50</th><th class="num">Backtest avg</th><th>vs backtest</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="sub-h">Next entries (virtual; place them yourself only if you choose to)</div><ul class="bullets small">${calls || "<li>none due</li>"}</ul>
+      ${open ? `<div class="sub-h">Open virtual trades</div><ul class="bullets small">${open}</ul>` : ""}
+      <p class="small">Portfolio account (${esc(p.rules || "")}): ${p.closed ?? 0} closed, ${R(p.avg_r)} a trade, ${isNum(p.equity_eur) ? "€" + p.equity_eur : "–"} at ${esc(d.sizing || "")}.</p>
+      <p class="small muted">All multi-day (up to 5 days): overnight CFD financing is charged every night held, as in the backtest. Under 30 closed trades a figure is too few to judge; VALIDATED is a flag for you, never an automatic switch. Rules: research/forward_research.json.</p></div>`;
+  } catch (e) { el.innerHTML = ""; }
+}

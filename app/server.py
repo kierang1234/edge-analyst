@@ -898,6 +898,19 @@ def strategy_book_wide():
     return jsonable(f)
 
 
+@app.get("/api/research/forward")
+def research_forward():
+    """The research forward test (backtests/research/forward.json, nightly): virtual trades of the PROMISING strategies vs their backtest."""
+    import json as _json
+    from pathlib import Path as _P
+    f = _P(__file__).resolve().parents[1] / "backtests" / "research" / "forward.json"
+    if not f.exists():
+        raise HTTPException(404, "The research forward test hasn't run yet (python -m research.forward run).")
+    d = _json.loads(f.read_text())
+    d.pop("virtual_trades", None)
+    return jsonable(d)
+
+
 @app.get("/api/book/forward")
 def strategy_book_forward():
     """Forward test of the strategies with a positive record (validation/forward_book.json): progress, judged once at 100 trades."""

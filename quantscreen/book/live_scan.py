@@ -504,8 +504,9 @@ def forward_fields(t: dict) -> dict | None:
         return None
     net = float(t["net_r"])
     gross = None if t.get("gross_r") is None else float(t["gross_r"])  # S10/S11 export no gross R (26 Nov 2026): keep the net result
-    key = f"fwd:{t['strategy']}:{t['group']}:{t['symbol']}:{sig.isoformat()}:{sgn}"
-    return dict(created_utc=int(sig.timestamp()), source=SOURCE, setup_id=f"fwd.{t['strategy']}.{t['group']}"[:60], market=str(t["symbol"])[:20],
+    pre = t.get("prefix") or "fwd"  # 'res': the research forward test (research/forward.py, 29 Nov 2026)
+    key = f"{pre}:{t['strategy']}:{t['group']}:{t['symbol']}:{sig.isoformat()}:{sgn}"
+    return dict(created_utc=int(sig.timestamp()), source=SOURCE, setup_id=f"{pre}.{t['strategy']}.{t['group']}"[:60], market=str(t["symbol"])[:20],
                 price_feed=str(t["symbol"]), price_shift=0.0, timeframe=t.get("timeframe") or "", horizon="forward",
                 settle_tf="1d" if t.get("timeframe") in ("1d", "1w") else "15m", direction="long" if sgn > 0 else "short",
                 entry_type="simulated", entry=fill, stop=stop, tp1=fill + sgn * risk, tp2=None, cost_points=None if gross is None else round((gross - net) * risk, 6),
@@ -542,6 +543,16 @@ def import_forward(journal=None, sb: dict | None = None, log=print) -> int:
         new += 1
     log(f"forward virtual trades: {new} new, {len(sb.get('virtual_trades') or [])} in the nightly file")
     return new
+
+
+def import_research(journal=None, log=print) -> int:
+    """The research forward test's closed virtual trades (backtests/research/forward.json, written nightly) into the journal once."""
+    import json as _json
+    f = Path(__file__).resolve().parents[2] / "backtests" / "research" / "forward.json"
+    if not f.exists():
+        return 0
+    rows = _json.loads(f.read_text()).get("virtual_trades") or []
+    return import_forward(journal, {"virtual_trades": rows}, log=log)
 
 
 def paper_summary(journal) -> dict:

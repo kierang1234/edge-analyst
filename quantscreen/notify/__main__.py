@@ -175,8 +175,9 @@ def due(only: str | None = None) -> int:
         # live setups and their virtual trades moved to the 15-minute job (.github/workflows/scan.yml, 28 Nov 2026):
         # `python -m quantscreen.book live`; running them here too could log a setup twice
         try:  # ...and every book strategy's closed forward trades from the nightly file (user's request, 25 Nov 2026)
-            from ..book.live_scan import import_forward
+            from ..book.live_scan import import_forward, import_research
             import_forward()
+            import_research()  # the research forward test (research/forward.py), same journal path
         except Exception as e:
             print(f"forward virtual trades failed: {type(e).__name__}")
         try:  # the monthly ETF trend email (Invest, TRIAL): once per new month-end, whatever the market hours

@@ -1,0 +1,195 @@
+{
+ "built": "2026-11-29 12:56",
+ "prereg": "research/forward_research.json",
+ "start": "2026-11-30",
+ "data_to": "2026-11-27",
+ "cells": [
+  {
+   "id": "E20",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 548,
+    "avg_r": 0.0678,
+    "win_pct": 66.8
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  },
+  {
+   "id": "E22",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 558,
+    "avg_r": 0.0891,
+    "win_pct": 56.1
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  },
+  {
+   "id": "E24",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 856,
+    "avg_r": 0.0222,
+    "win_pct": 57.5
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  },
+  {
+   "id": "E21a",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 1223,
+    "avg_r": 0.0069,
+    "win_pct": 53.1
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  },
+  {
+   "id": "E48",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 152,
+    "avg_r": 0.0508,
+    "win_pct": 55.9
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  },
+  {
+   "id": "E34",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 493,
+    "avg_r": 0.1079,
+    "win_pct": 65.3
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  },
+  {
+   "id": "E35_E20_p0.5",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 0,
+    "avg_r": null,
+    "win_pct": null
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  },
+  {
+   "id": "E35_E20_p0.55",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 0,
+    "avg_r": null,
+    "win_pct": null
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  },
+  {
+   "id": "E35_E20_p0.6",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 0,
+    "avg_r": null,
+    "win_pct": null
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  },
+  {
+   "id": "E35_E22_p0.5",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 0,
+    "avg_r": null,
+    "win_pct": null
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  },
+  {
+   "id": "E35_E22_p0.55",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 0,
+    "avg_r": null,
+    "win_pct": null
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  },
+  {
+   "id": "E35_E22_p0.6",
+   "closed": 0,
+   "open": 0,
+   "backtest": {
+    "trades": 0,
+    "avg_r": null,
+    "win_pct": null
+   },
+   "status": "TESTING",
+   "status_note": "0 closed trades: too few to judge (30 needed)"
+  }
+ ],
+ "best_now": null,
+ "best_note": "Best strategy right now: the highest live average among cells with 30+ closed trades, with its interval; none has 30 yet.",
+ "callouts": [],
+ "scheduled": [
+  {
+   "strategy": "E24",
+   "symbol": "QQQ, SPY, DIA, IWM",
+   "side": "long",
+   "entry": "the open of 2026-12-30",
+   "exit": "the close of 2027-01-06 (trading day 3)",
+   "stop": "3 ATR(14) from the fill"
+  },
+  {
+   "strategy": "E48",
+   "symbol": "SPY, QQQ",
+   "side": "decided at the close of 2026-12-24",
+   "entry": "the open of 2026-12-29",
+   "exit": "the close of 2026-12-31",
+   "stop": "2 ATR(14); short if SPY led TLT by more than 2% month to date, long if it lagged by more"
+  },
+  {
+   "strategy": "E24",
+   "symbol": "QQQ, SPY, DIA, IWM",
+   "side": "long",
+   "entry": "the open of 2027-01-28",
+   "exit": "the close of 2027-02-03 (trading day 3)",
+   "stop": "3 ATR(14) from the fill"
+  },
+  {
+   "strategy": "E48",
+   "symbol": "SPY, QQQ",
+   "side": "decided at the close of 2027-01-25",
+   "entry": "the open of 2027-01-27",
+   "exit": "the close of 2027-01-29",
+   "stop": "2 ATR(14); short if SPY led TLT by more than 2% month to date, long if it lagged by more"
+  }
+ ],
+ "open": [],
+ "portfolio": {
+  "trades": 0
+ },
+ "virtual_trades": [],
+ "sizing": "display sizes at a \u20ac10,000 account and 0.5% risk (Part A); TRIAL, virtual only"
+}
