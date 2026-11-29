@@ -433,3 +433,8 @@ upcoming event risk.
   otherwise "No trade" + replay), `/api/rulebook`, "My strategies" card on the Strategies page (`app/static/rulebook.js`).
   TODO: chart "Show building blocks" overlay, screenshot checklist, annotated chart snapshots per virtual trade, 5-minute live scan of U17/H1,
   shadow-logging FAIL Us live.
+- Replication (29 Nov 2026, `research/replicate_positive.json`, one look, `python -m research.replicate` -> REPLICATION.md,
+  `backtests/research/replication.json`): frozen rules on unseen data (US indices 1950-1992, 15 international indices, 2016-2019 5m, DIA/IWM).
+  Replicates: E24 turn of month (US early +0.209R/620, intl +0.078R/6012, every market positive), TREND monthly index trend (intl +0.93R/407
+  CFD, +1.28R as shares), E20 dip-buy internationally (+0.030R/3757; fails on US 1963-92). Consistent (positive, interval touches 0): E21a, E22.
+  Fails: E34 ensemble, U17 (-0.101R 2016-19, -0.044R DIA/IWM), H1. Never re-run (one look).

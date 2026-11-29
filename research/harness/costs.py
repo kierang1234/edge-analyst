@@ -33,8 +33,26 @@ def describe(symbol: str) -> dict:
             "financing_confirmed": bool(f and f.get("overnight_long") is not None)}
 
 
+INDEX_ROW = {"^GSPC": "US500", "^NDX": "US100", "^IXIC": "US100", "^RUT": "US2000", "^DJI": "US30", "^GDAXI": "DE40", "^FTSE": "UK100",
+             "^N225": "JP225"}
+_LEVEL = {}
+
+
+def _index_pct(symbol: str) -> float:
+    """A cash index priced as its T212 CFD: today's round-trip spread as a % of today's level (other indices: DE40's %, an estimate)."""
+    if symbol not in _LEVEL:
+        from research.harness.data import daily
+        row = INDEX_ROW.get(symbol, "DE40")
+        ref = {"DE40": "^GDAXI"}.get(row, symbol if symbol in INDEX_ROW else "^GDAXI")
+        last = float(daily(ref)["Close"].iloc[-1])
+        _LEVEL[symbol] = (cost_row(row)["round_trip"] or 0.0) / last
+    return _LEVEL[symbol]
+
+
 def spread_price(symbol: str, price: float) -> float:
     """Round trip spread + slippage in the proxy's price units."""
+    if symbol.startswith("^"):
+        return (_index_pct(symbol) + EXTRA_SLIP_PCT / 100) * price
     src, ratio, _ = MAP.get(symbol, ("STOCK", None, "STOCK"))
     r = cost_row(src)
     rt = r["round_trip"] or 0.0
@@ -45,7 +63,7 @@ def spread_price(symbol: str, price: float) -> float:
 
 
 def financing_pct_yr(symbol: str, side: int) -> float:
-    _, _, fin = MAP.get(symbol, ("STOCK", None, "STOCK"))
+    _, _, fin = MAP.get(symbol, ("STOCK", None, "US500" if symbol.startswith("^") else "STOCK"))
     if fin is None:  # FX: no published figure in the table
         return 2.5
     r = cost_row(fin)
