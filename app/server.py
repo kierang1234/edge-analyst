@@ -928,6 +928,16 @@ def rulebook_results():
     return jsonable(out)
 
 
+@app.get("/api/bigmoney")
+def bigmoney():
+    """The Big money panel: free daily readings (VIX term structure, credit, dollar, yields, VVIX, SKEW, oil, gold), each with its test label."""
+    from quantscreen.bigmoney_panel import panel
+    try:
+        return jsonable(panel())
+    except Exception as e:
+        return {"ok": False, "note": f"Big money data unavailable ({type(e).__name__})."}
+
+
 @app.post("/api/smc/rulebook")
 async def smc_rulebook(request: Request):
     """Chart overlay: the rulebook's building blocks (docs/strategy-rulebook.md Part B) on the candles sent (the ones on screen)."""

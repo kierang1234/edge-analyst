@@ -452,3 +452,10 @@ upcoming event risk.
   London) and the monthly index trend (first week of the month, only once the nightly data reaches the month's last trading day), both from the
   hourly `notify due` job; weekly virtual-trade report on Saturdays after the weekly review (schedules.yml). Read the committed
   backtests/research/*.json. Manual: `python -m quantscreen.notify turn-of-month|index-trend|research-weekly --preview FILE | --force`.
+- Big money (29 Nov 2026): research note `research/institutional-methods.md` (sourced); one-look filter test `research/bigmoney_filters.json` ->
+  `python -m research.bigmoney` -> BIGMONEY.md, `backtests/research/bigmoney_tests.json`: none of 6 readings (contango, VIX<20, credit, dollar,
+  yields, 3-of-4) measurably helped E24 / E20 / E22 / TREND: all "context only". Panel `quantscreen/bigmoney_panel.py` (`/api/bigmoney`,
+  "Big money" card on the trade dashboard). NOTE: `quantscreen/bigmoney.py` is a different, older module (Invest pages' holders /
+  accumulation): don't overwrite it.
+- Era split (REPLICATION.md, replication.json `by_era`): most of the replicated edge is pre-2010 (turn of month -0.03R 2010-19 international;
+  trend -0.20R 2010-19). Say so whenever these strategies are presented.

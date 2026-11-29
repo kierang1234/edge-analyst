@@ -30,3 +30,22 @@ def test_trend_mail_needs_data_to_the_month_end(monkeypatch):
     assert RM.trend(now=pd.Timestamp("2026-12-01 08:00", tz="Europe/London"))
     assert sent[0][0] == "trend:2026-11" and "1 in, 1 out" in sent[0][1]
     assert not RM.trend(now=pd.Timestamp("2026-12-09 08:00", tz="Europe/London"))  # past the first week: stale, not sent
+
+
+def test_big_money_panel_lean_and_flat_term_structure(monkeypatch):
+    import numpy as np
+    from quantscreen import bigmoney_panel as B
+    idx = pd.bdate_range("2026-01-01", periods=40)
+    cols = {"^VIX": 15.0, "^VIX3M": 18.0, "^VVIX": 90.0, "^SKEW": 130.0, "^TNX": 4.0, "DX-Y.NYB": 100.0, "HYG": 80.0, "LQD": 110.0, "CL=F": 70.0, "GC=F": 3000.0}
+    df = pd.DataFrame({k: np.full(40, v) for k, v in cols.items()}, index=idx)
+    df.loc[idx[-1], "HYG"], df.loc[idx[-1], "DX-Y.NYB"] = 81.0, 99.0  # credit up, dollar down: with contango, three risk-on readings
+    monkeypatch.setattr(B, "_closes", lambda: df)
+    monkeypatch.setattr(B, "_labels", lambda: {})
+    p = B.panel()
+    assert p["ok"] and "risk-on" in p["line"]
+    assert all(r["label"].startswith("context only") for r in p["rows"])
+    df2 = df.copy()
+    df2["^VIX"] = 18.1
+    monkeypatch.setattr(B, "_closes", lambda: df2)
+    row = next(r for r in B.panel()["rows"] if r["key"] == "contango")
+    assert row["lean"] is None and row["reading"].startswith("flat")

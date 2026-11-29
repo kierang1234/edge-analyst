@@ -23,3 +23,35 @@ Pre-registration: `research/replicate_positive.json` (frozen rules, nothing re-p
 | U17 | intraday_new_markets (2016-01-05 to 2026-11-20) | 5415 | 43.4% | -0.044 | -0.072 | -0.0772 to -0.0107 | 0% | 14 | **fails** |
 
 By market: `backtests/research/replication.json`.
+
+## By era (same trades, split by decade; not a new look)
+
+| Strategy | Era | Trades | Avg R after costs |
+|---|---|---|---|
+| E24 | 1960-89 | 701 | +0.205 |
+| E24 | 1990-99 | 1284 | +0.171 |
+| E24 | 2000-09 | 1617 | +0.144 |
+| E24 | 2010-19 | 1800 | -0.029 |
+| E24 | 2020-26 | 1230 | +0.047 |
+| TREND | 1960-89 | 42 | +0.779 |
+| TREND | 1990-99 | 92 | +1.924 |
+| TREND | 2000-09 | 73 | +2.769 |
+| TREND | 2010-19 | 156 | -0.201 |
+| TREND | 2020-26 | 90 | +0.340 |
+| E20 | 1960-89 | 485 | -0.011 |
+| E20 | 1990-99 | 885 | +0.035 |
+| E20 | 2000-09 | 852 | +0.030 |
+| E20 | 2010-19 | 1148 | +0.034 |
+| E20 | 2020-26 | 830 | +0.011 |
+| E22 | 1960-89 | 314 | +0.028 |
+| E22 | 1990-99 | 544 | +0.099 |
+| E22 | 2000-09 | 560 | +0.113 |
+| E22 | 2010-19 | 762 | -0.011 |
+| E22 | 2020-26 | 565 | -0.054 |
+| E21a | 1960-89 | 1436 | +0.086 |
+| E21a | 1990-99 | 2798 | +0.097 |
+| E21a | 2000-09 | 3669 | +0.082 |
+| E21a | 2010-19 | 4246 | -0.036 |
+| E21a | 2020-26 | 2931 | -0.043 |
+
+**Most of the replicated edge comes from before 2010: turn of the month made +0.14 to +0.28R a trade up to 2009 but -0.03R in 2010-19 and +0.05R in 2020-26 (international); the monthly trend rule +2.2 to +2.8R in 1990-2009, -0.20R in 2010-19, +0.34R in 2020-26. Consistent with published anomalies fading once known. The forward record decides whether either still works.**

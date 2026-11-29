@@ -372,6 +372,7 @@ async function loadCalendar(where) {
     const open = (f.open || []).map((o) => `<li>${esc(o.strategy)} ${esc(o.market)} from ${o.fill} (${esc(o.fill_time)}), stop ${o.stop}: ${R(o.mark_r)} now, ${o.nights} nights, financing ${R(o.financing_r)} (€${o.financing_eur})</li>`).join("");
     el.innerHTML = `<div class="card"><div class="card-h"><h2>What held up on unseen data</h2><span class="small muted">one-look replication · virtual trades from ${esc(f.start || "")}</span></div>
       <p class="small">Every strategy that had shown positive R was re-run, rules frozen, on data none had seen: US indices 1962-92, 15 international indices, 2016-19 and new markets for U17 / H1. Turn of the month and the monthly index trend replicated; the dip-buy only abroad; the ensemble, U17 and H1 failed.</p>
+      ${(d.replication || {}).era_note ? `<p class="small age-warn"><b>But:</b> ${esc(d.replication.era_note)}</p>` : ""}
       <div class="table-wrap"><table class="jtable"><thead><tr><th>Strategy</th><th>New data</th><th class="num">Trades</th><th class="num">Won</th><th class="num">Avg after costs</th><th class="num">95% interval</th><th>Verdict</th></tr></thead><tbody>${repRows}</tbody></table></div>
       <div class="sub-h">Their virtual trades on your index CFDs</div>
       <div class="table-wrap"><table class="jtable"><thead><tr><th>Strategy</th><th>Hold</th><th class="num">Closed</th><th class="num">Won</th><th class="num">Avg</th><th>Status</th></tr></thead><tbody>${cells}</tbody></table></div>

@@ -1,0 +1,567 @@
+{
+ "built": "2026-11-29 20:14",
+ "prereg": "research/bigmoney_filters.json",
+ "tests": 30,
+ "summary": {
+  "contango": "context only (untested / no measurable effect)",
+  "vix_calm": "context only (untested / no measurable effect)",
+  "credit_up": "context only (untested / no measurable effect)",
+  "dollar_down": "context only (untested / no measurable effect)",
+  "yields_not_spiking": "context only (untested / no measurable effect)",
+  "big_money_agrees": "context only (untested / no measurable effect)"
+ },
+ "results": {
+  "contango": {
+   "E24_us": {
+    "record": "E24_us",
+    "reading": "contango",
+    "trades": 856,
+    "base_avg_r": 0.0222,
+    "kept": 672,
+    "dropped": 184,
+    "kept_avg_r": 0.0447,
+    "dropped_avg_r": -0.0599,
+    "kept_win_pct": 57.6,
+    "diff_r": 0.1046,
+    "ci95": [
+     -0.0864,
+     0.298
+    ],
+    "bonferroni_low": -0.2043,
+    "label": "context only (no measurable effect)"
+   },
+   "E20_us": {
+    "record": "E20_us",
+    "reading": "contango",
+    "trades": 548,
+    "base_avg_r": 0.0678,
+    "kept": 425,
+    "dropped": 123,
+    "kept_avg_r": 0.0579,
+    "dropped_avg_r": 0.102,
+    "kept_win_pct": 66.8,
+    "diff_r": -0.0441,
+    "ci95": [
+     -0.1957,
+     0.1103
+    ],
+    "bonferroni_low": -0.2895,
+    "label": "context only (no measurable effect)"
+   },
+   "E22_us": {
+    "record": "E22_us",
+    "reading": "contango",
+    "trades": 558,
+    "base_avg_r": 0.0891,
+    "kept": 414,
+    "dropped": 144,
+    "kept_avg_r": 0.0733,
+    "dropped_avg_r": 0.1344,
+    "kept_win_pct": 55.6,
+    "diff_r": -0.061,
+    "ci95": [
+     -0.2862,
+     0.1605
+    ],
+    "bonferroni_low": -0.4135,
+    "label": "context only (no measurable effect)"
+   },
+   "E24_intl": {
+    "record": "E24_intl",
+    "reading": "contango",
+    "trades": 3505,
+    "base_avg_r": 0.0095,
+    "kept": 2553,
+    "dropped": 952,
+    "kept_avg_r": 0.0063,
+    "dropped_avg_r": 0.018,
+    "kept_win_pct": 50.8,
+    "diff_r": -0.0117,
+    "ci95": [
+     -0.1366,
+     0.119
+    ],
+    "bonferroni_low": -0.2184,
+    "label": "context only (no measurable effect)"
+   },
+   "TREND_intl": {
+    "record": "TREND_intl",
+    "reading": "contango",
+    "trades": 270,
+    "base_avg_r": -0.0391,
+    "kept": 204,
+    "dropped": 66,
+    "kept_avg_r": -0.0043,
+    "dropped_avg_r": -0.1463,
+    "kept_win_pct": 27.5,
+    "diff_r": 0.142,
+    "ci95": [
+     -0.4894,
+     0.7233
+    ],
+    "bonferroni_low": -0.8235,
+    "label": "context only (no measurable effect)"
+   }
+  },
+  "vix_calm": {
+   "E24_us": {
+    "record": "E24_us",
+    "reading": "vix_calm",
+    "trades": 856,
+    "base_avg_r": 0.0222,
+    "kept": 488,
+    "dropped": 368,
+    "kept_avg_r": 0.0145,
+    "dropped_avg_r": 0.0324,
+    "kept_win_pct": 54.1,
+    "diff_r": -0.0179,
+    "ci95": [
+     -0.1592,
+     0.121
+    ],
+    "bonferroni_low": -0.2436,
+    "label": "context only (no measurable effect)"
+   },
+   "E20_us": {
+    "record": "E20_us",
+    "reading": "vix_calm",
+    "trades": 548,
+    "base_avg_r": 0.0678,
+    "kept": 379,
+    "dropped": 169,
+    "kept_avg_r": 0.0451,
+    "dropped_avg_r": 0.1186,
+    "kept_win_pct": 65.7,
+    "diff_r": -0.0735,
+    "ci95": [
+     -0.2037,
+     0.0582
+    ],
+    "bonferroni_low": -0.2818,
+    "label": "context only (no measurable effect)"
+   },
+   "E22_us": {
+    "record": "E22_us",
+    "reading": "vix_calm",
+    "trades": 558,
+    "base_avg_r": 0.0891,
+    "kept": 315,
+    "dropped": 243,
+    "kept_avg_r": 0.0778,
+    "dropped_avg_r": 0.1038,
+    "kept_win_pct": 56.5,
+    "diff_r": -0.026,
+    "ci95": [
+     -0.2121,
+     0.1616
+    ],
+    "bonferroni_low": -0.3285,
+    "label": "context only (no measurable effect)"
+   },
+   "E24_intl": {
+    "record": "E24_intl",
+    "reading": "vix_calm",
+    "trades": 3505,
+    "base_avg_r": 0.0095,
+    "kept": 1863,
+    "dropped": 1642,
+    "kept_avg_r": -0.039,
+    "dropped_avg_r": 0.0644,
+    "kept_win_pct": 47.8,
+    "diff_r": -0.1034,
+    "ci95": [
+     -0.2177,
+     0.0066
+    ],
+    "bonferroni_low": -0.2821,
+    "label": "context only (no measurable effect)"
+   },
+   "TREND_intl": {
+    "record": "TREND_intl",
+    "reading": "vix_calm",
+    "trades": 270,
+    "base_avg_r": -0.0391,
+    "kept": 156,
+    "dropped": 114,
+    "kept_avg_r": -0.0069,
+    "dropped_avg_r": -0.0831,
+    "kept_win_pct": 26.3,
+    "diff_r": 0.0762,
+    "ci95": [
+     -0.4606,
+     0.5901
+    ],
+    "bonferroni_low": -0.7789,
+    "label": "context only (no measurable effect)"
+   }
+  },
+  "credit_up": {
+   "E24_us": {
+    "record": "E24_us",
+    "reading": "credit_up",
+    "trades": 856,
+    "base_avg_r": 0.0222,
+    "kept": 432,
+    "dropped": 424,
+    "kept_avg_r": 0.0843,
+    "dropped_avg_r": -0.0412,
+    "kept_win_pct": 60.6,
+    "diff_r": 0.1255,
+    "ci95": [
+     -0.0102,
+     0.2656
+    ],
+    "bonferroni_low": -0.0968,
+    "label": "context only (no measurable effect)"
+   },
+   "E20_us": {
+    "record": "E20_us",
+    "reading": "credit_up",
+    "trades": 548,
+    "base_avg_r": 0.0678,
+    "kept": 273,
+    "dropped": 275,
+    "kept_avg_r": 0.0784,
+    "dropped_avg_r": 0.0573,
+    "kept_win_pct": 68.1,
+    "diff_r": 0.0211,
+    "ci95": [
+     -0.0992,
+     0.1431
+    ],
+    "bonferroni_low": -0.1698,
+    "label": "context only (no measurable effect)"
+   },
+   "E22_us": {
+    "record": "E22_us",
+    "reading": "credit_up",
+    "trades": 558,
+    "base_avg_r": 0.0891,
+    "kept": 274,
+    "dropped": 284,
+    "kept_avg_r": 0.0778,
+    "dropped_avg_r": 0.1,
+    "kept_win_pct": 53.6,
+    "diff_r": -0.0221,
+    "ci95": [
+     -0.2157,
+     0.1699
+    ],
+    "bonferroni_low": -0.3295,
+    "label": "context only (no measurable effect)"
+   },
+   "E24_intl": {
+    "record": "E24_intl",
+    "reading": "credit_up",
+    "trades": 3505,
+    "base_avg_r": 0.0095,
+    "kept": 1709,
+    "dropped": 1796,
+    "kept_avg_r": 0.024,
+    "dropped_avg_r": -0.0043,
+    "kept_win_pct": 52.9,
+    "diff_r": 0.0283,
+    "ci95": [
+     -0.0805,
+     0.1424
+    ],
+    "bonferroni_low": -0.1508,
+    "label": "context only (no measurable effect)"
+   },
+   "TREND_intl": {
+    "record": "TREND_intl",
+    "reading": "credit_up",
+    "trades": 270,
+    "base_avg_r": -0.0391,
+    "kept": 148,
+    "dropped": 122,
+    "kept_avg_r": -0.0316,
+    "dropped_avg_r": -0.0481,
+    "kept_win_pct": 30.4,
+    "diff_r": 0.0165,
+    "ci95": [
+     -0.5855,
+     0.5752
+    ],
+    "bonferroni_low": -0.9066,
+    "label": "context only (no measurable effect)"
+   }
+  },
+  "dollar_down": {
+   "E24_us": {
+    "record": "E24_us",
+    "reading": "dollar_down",
+    "trades": 856,
+    "base_avg_r": 0.0222,
+    "kept": 372,
+    "dropped": 484,
+    "kept_avg_r": 0.0564,
+    "dropped_avg_r": -0.0042,
+    "kept_win_pct": 57.3,
+    "diff_r": 0.0606,
+    "ci95": [
+     -0.0778,
+     0.2001
+    ],
+    "bonferroni_low": -0.164,
+    "label": "context only (no measurable effect)"
+   },
+   "E20_us": {
+    "record": "E20_us",
+    "reading": "dollar_down",
+    "trades": 548,
+    "base_avg_r": 0.0678,
+    "kept": 202,
+    "dropped": 346,
+    "kept_avg_r": 0.0788,
+    "dropped_avg_r": 0.0614,
+    "kept_win_pct": 67.3,
+    "diff_r": 0.0174,
+    "ci95": [
+     -0.1049,
+     0.1384
+    ],
+    "bonferroni_low": -0.176,
+    "label": "context only (no measurable effect)"
+   },
+   "E22_us": {
+    "record": "E22_us",
+    "reading": "dollar_down",
+    "trades": 558,
+    "base_avg_r": 0.0891,
+    "kept": 218,
+    "dropped": 340,
+    "kept_avg_r": 0.1016,
+    "dropped_avg_r": 0.081,
+    "kept_win_pct": 56.9,
+    "diff_r": 0.0206,
+    "ci95": [
+     -0.1808,
+     0.2106
+    ],
+    "bonferroni_low": -0.2929,
+    "label": "context only (no measurable effect)"
+   },
+   "E24_intl": {
+    "record": "E24_intl",
+    "reading": "dollar_down",
+    "trades": 3505,
+    "base_avg_r": 0.0095,
+    "kept": 1463,
+    "dropped": 2042,
+    "kept_avg_r": 0.0281,
+    "dropped_avg_r": -0.0039,
+    "kept_win_pct": 52.1,
+    "diff_r": 0.0321,
+    "ci95": [
+     -0.0788,
+     0.1422
+    ],
+    "bonferroni_low": -0.1441,
+    "label": "context only (no measurable effect)"
+   },
+   "TREND_intl": {
+    "record": "TREND_intl",
+    "reading": "dollar_down",
+    "trades": 270,
+    "base_avg_r": -0.0391,
+    "kept": 137,
+    "dropped": 133,
+    "kept_avg_r": 0.0745,
+    "dropped_avg_r": -0.156,
+    "kept_win_pct": 29.2,
+    "diff_r": 0.2305,
+    "ci95": [
+     -0.3299,
+     0.7909
+    ],
+    "bonferroni_low": -0.6497,
+    "label": "context only (no measurable effect)"
+   }
+  },
+  "yields_not_spiking": {
+   "E24_us": {
+    "record": "E24_us",
+    "reading": "yields_not_spiking",
+    "trades": 856,
+    "base_avg_r": 0.0222,
+    "kept": 632,
+    "dropped": 224,
+    "kept_avg_r": 0.0272,
+    "dropped_avg_r": 0.0079,
+    "kept_win_pct": 56.5,
+    "diff_r": 0.0194,
+    "ci95": [
+     -0.1476,
+     0.183
+    ],
+    "bonferroni_low": -0.2511,
+    "label": "context only (no measurable effect)"
+   },
+   "E20_us": {
+    "record": "E20_us",
+    "reading": "yields_not_spiking",
+    "trades": 548,
+    "base_avg_r": 0.0678,
+    "kept": 374,
+    "dropped": 174,
+    "kept_avg_r": 0.0695,
+    "dropped_avg_r": 0.0641,
+    "kept_win_pct": 67.9,
+    "diff_r": 0.0054,
+    "ci95": [
+     -0.1203,
+     0.1394
+    ],
+    "bonferroni_low": -0.2019,
+    "label": "context only (no measurable effect)"
+   },
+   "E22_us": {
+    "record": "E22_us",
+    "reading": "yields_not_spiking",
+    "trades": 558,
+    "base_avg_r": 0.0891,
+    "kept": 377,
+    "dropped": 181,
+    "kept_avg_r": 0.0664,
+    "dropped_avg_r": 0.1363,
+    "kept_win_pct": 54.9,
+    "diff_r": -0.0699,
+    "ci95": [
+     -0.2662,
+     0.1284
+    ],
+    "bonferroni_low": -0.3825,
+    "label": "context only (no measurable effect)"
+   },
+   "E24_intl": {
+    "record": "E24_intl",
+    "reading": "yields_not_spiking",
+    "trades": 3505,
+    "base_avg_r": 0.0095,
+    "kept": 2495,
+    "dropped": 1010,
+    "kept_avg_r": 0.014,
+    "dropped_avg_r": -0.0019,
+    "kept_win_pct": 52.5,
+    "diff_r": 0.0159,
+    "ci95": [
+     -0.1107,
+     0.1388
+    ],
+    "bonferroni_low": -0.1888,
+    "label": "context only (no measurable effect)"
+   },
+   "TREND_intl": {
+    "record": "TREND_intl",
+    "reading": "yields_not_spiking",
+    "trades": 270,
+    "base_avg_r": -0.0391,
+    "kept": 190,
+    "dropped": 80,
+    "kept_avg_r": -0.0334,
+    "dropped_avg_r": -0.0524,
+    "kept_win_pct": 26.8,
+    "diff_r": 0.019,
+    "ci95": [
+     -0.5519,
+     0.5775
+    ],
+    "bonferroni_low": -0.8978,
+    "label": "context only (no measurable effect)"
+   }
+  },
+  "big_money_agrees": {
+   "E24_us": {
+    "record": "E24_us",
+    "reading": "big_money_agrees",
+    "trades": 856,
+    "base_avg_r": 0.0222,
+    "kept": 480,
+    "dropped": 376,
+    "kept_avg_r": 0.0593,
+    "dropped_avg_r": -0.0252,
+    "kept_win_pct": 58.8,
+    "diff_r": 0.0844,
+    "ci95": [
+     -0.0544,
+     0.2224
+    ],
+    "bonferroni_low": -0.14,
+    "label": "context only (no measurable effect)"
+   },
+   "E20_us": {
+    "record": "E20_us",
+    "reading": "big_money_agrees",
+    "trades": 548,
+    "base_avg_r": 0.0678,
+    "kept": 303,
+    "dropped": 245,
+    "kept_avg_r": 0.074,
+    "dropped_avg_r": 0.0601,
+    "kept_win_pct": 69.0,
+    "diff_r": 0.0139,
+    "ci95": [
+     -0.1061,
+     0.1337
+    ],
+    "bonferroni_low": -0.1808,
+    "label": "context only (no measurable effect)"
+   },
+   "E22_us": {
+    "record": "E22_us",
+    "reading": "big_money_agrees",
+    "trades": 558,
+    "base_avg_r": 0.0891,
+    "kept": 299,
+    "dropped": 259,
+    "kept_avg_r": 0.0713,
+    "dropped_avg_r": 0.1096,
+    "kept_win_pct": 55.2,
+    "diff_r": -0.0383,
+    "ci95": [
+     -0.2272,
+     0.1519
+    ],
+    "bonferroni_low": -0.3388,
+    "label": "context only (no measurable effect)"
+   },
+   "E24_intl": {
+    "record": "E24_intl",
+    "reading": "big_money_agrees",
+    "trades": 3505,
+    "base_avg_r": 0.0095,
+    "kept": 1865,
+    "dropped": 1640,
+    "kept_avg_r": 0.0071,
+    "dropped_avg_r": 0.0122,
+    "kept_win_pct": 51.9,
+    "diff_r": -0.0051,
+    "ci95": [
+     -0.1185,
+     0.1093
+    ],
+    "bonferroni_low": -0.1849,
+    "label": "context only (no measurable effect)"
+   },
+   "TREND_intl": {
+    "record": "TREND_intl",
+    "reading": "big_money_agrees",
+    "trades": 270,
+    "base_avg_r": -0.0391,
+    "kept": 181,
+    "dropped": 89,
+    "kept_avg_r": 0.0442,
+    "dropped_avg_r": -0.2083,
+    "kept_win_pct": 29.3,
+    "diff_r": 0.2525,
+    "ci95": [
+     -0.3066,
+     0.7888
+    ],
+    "bonferroni_low": -0.6113,
+    "label": "context only (no measurable effect)"
+   }
+  }
+ }
+}

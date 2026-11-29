@@ -103,6 +103,7 @@ function renderTrade(p, { keepChart = false } = {}) {
   renderDecision("#tDecision", p.decision);
   renderClock("#tClock", p.clock);
   renderContext("#tContext", p);
+  loadBigMoney();
   $("#brokerClear").hidden = !p.broker_offset;
 
   // plan
@@ -283,4 +284,21 @@ function initTrade() {
   $("#cur").value = store.get("qs_cur") || "£";
   ["#acct", "#riskPct", "#cur"].forEach((id) => $(id).addEventListener("input", updateSize));
   startAutoRefresh();
+}
+
+// Big money panel (research/institutional-methods.md): free readings, each with its test label; context only
+async function loadBigMoney() {
+  const el = $("#tBigMoney");
+  if (!el || el.dataset.loaded === "1") return;
+  try {
+    const r = await fetch("/api/bigmoney");
+    const d = await r.json();
+    if (!d.ok) { el.innerHTML = `<p class="small muted">${esc(d.note || "Unavailable")}</p>`; return; }
+    el.dataset.loaded = "1";
+    $("#tBigAsOf").textContent = `daily closes to ${d.as_of}`;
+    const dot = (x) => (x.lean === 1 ? "good" : x.lean === -1 ? "bad" : "ok");
+    el.innerHTML = `<p class="small"><b>${esc(d.line)}</b></p>
+      <ul class="of-reads">${d.rows.map((x) => `<li title="${esc(x.label)}"><i class="dot-${dot(x)}" aria-hidden="true"></i>${esc(x.name)}: ${esc(x.value)}, ${esc(x.reading)} <small class="muted">(${esc(x.label)})</small></li>`).join("")}</ul>
+      <p class="small muted">${esc(d.note)}</p>`;
+  } catch (e) { el.innerHTML = ""; }
 }

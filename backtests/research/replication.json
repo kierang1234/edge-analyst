@@ -863,5 +863,118 @@
     "verdict": "fails"
    }
   }
- }
+ },
+ "by_era": {
+  "E24": {
+   "1960-89": {
+    "trades": 701,
+    "avg_r": 0.2052
+   },
+   "1990-99": {
+    "trades": 1284,
+    "avg_r": 0.1711
+   },
+   "2000-09": {
+    "trades": 1617,
+    "avg_r": 0.1441
+   },
+   "2010-19": {
+    "trades": 1800,
+    "avg_r": -0.0294
+   },
+   "2020-26": {
+    "trades": 1230,
+    "avg_r": 0.047
+   }
+  },
+  "TREND": {
+   "1960-89": {
+    "trades": 42,
+    "avg_r": 0.7793
+   },
+   "1990-99": {
+    "trades": 92,
+    "avg_r": 1.9242
+   },
+   "2000-09": {
+    "trades": 73,
+    "avg_r": 2.7688
+   },
+   "2010-19": {
+    "trades": 156,
+    "avg_r": -0.201
+   },
+   "2020-26": {
+    "trades": 90,
+    "avg_r": 0.3399
+   }
+  },
+  "E20": {
+   "1960-89": {
+    "trades": 485,
+    "avg_r": -0.011
+   },
+   "1990-99": {
+    "trades": 885,
+    "avg_r": 0.0346
+   },
+   "2000-09": {
+    "trades": 852,
+    "avg_r": 0.0303
+   },
+   "2010-19": {
+    "trades": 1148,
+    "avg_r": 0.0341
+   },
+   "2020-26": {
+    "trades": 830,
+    "avg_r": 0.0106
+   }
+  },
+  "E22": {
+   "1960-89": {
+    "trades": 314,
+    "avg_r": 0.0278
+   },
+   "1990-99": {
+    "trades": 544,
+    "avg_r": 0.0985
+   },
+   "2000-09": {
+    "trades": 560,
+    "avg_r": 0.1128
+   },
+   "2010-19": {
+    "trades": 762,
+    "avg_r": -0.0106
+   },
+   "2020-26": {
+    "trades": 565,
+    "avg_r": -0.0544
+   }
+  },
+  "E21a": {
+   "1960-89": {
+    "trades": 1436,
+    "avg_r": 0.0859
+   },
+   "1990-99": {
+    "trades": 2798,
+    "avg_r": 0.097
+   },
+   "2000-09": {
+    "trades": 3669,
+    "avg_r": 0.0818
+   },
+   "2010-19": {
+    "trades": 4246,
+    "avg_r": -0.0363
+   },
+   "2020-26": {
+    "trades": 2931,
+    "avg_r": -0.0431
+   }
+  }
+ },
+ "era_note": "Most of the replicated edge comes from before 2010: turn of the month made +0.14 to +0.28R a trade up to 2009 but -0.03R in 2010-19 and +0.05R in 2020-26 (international); the monthly trend rule +2.2 to +2.8R in 1990-2009, -0.20R in 2010-19, +0.34R in 2020-26. Consistent with published anomalies fading once known. The forward record decides whether either still works."
 }
