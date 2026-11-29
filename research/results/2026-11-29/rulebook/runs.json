@@ -1,0 +1,1856 @@
+{
+ "built": "2026-11-29 13:51",
+ "logs": {
+  "QQQ": [
+   {
+    "u": "U1",
+    "run": "as_written",
+    "trades": 102
+   },
+   {
+    "u": "U1",
+    "run": "exit_r2",
+    "trades": 290
+   },
+   {
+    "u": "U1",
+    "run": "exit_r3",
+    "trades": 290
+   },
+   {
+    "u": "U1",
+    "run": "exit_trail",
+    "trades": 290
+   },
+   {
+    "u": "U1",
+    "run": "exit_opp",
+    "trades": 52
+   },
+   {
+    "u": "U1",
+    "run": "stop_atr1",
+    "trades": 196
+   },
+   {
+    "u": "U1",
+    "run": "stop_atr2",
+    "trades": 131
+   },
+   {
+    "u": "U1",
+    "run": "stop_atr3",
+    "trades": 68
+   },
+   {
+    "u": "U1",
+    "run": "tf_1m",
+    "trades": 191
+   },
+   {
+    "u": "U2",
+    "run": "as_written",
+    "trades": 68
+   },
+   {
+    "u": "U2",
+    "run": "exit_r2",
+    "trades": 178
+   },
+   {
+    "u": "U2",
+    "run": "exit_r3",
+    "trades": 178
+   },
+   {
+    "u": "U2",
+    "run": "exit_trail",
+    "trades": 178
+   },
+   {
+    "u": "U2",
+    "run": "exit_opp",
+    "trades": 53
+   },
+   {
+    "u": "U2",
+    "run": "stop_atr1",
+    "trades": 90
+   },
+   {
+    "u": "U2",
+    "run": "stop_atr2",
+    "trades": 70
+   },
+   {
+    "u": "U2",
+    "run": "stop_atr3",
+    "trades": 41
+   },
+   {
+    "u": "U2",
+    "run": "tf_1m",
+    "trades": 118
+   },
+   {
+    "u": "U2",
+    "run": "entry_ob_mid",
+    "trades": 43
+   },
+   {
+    "u": "U3",
+    "run": "as_written",
+    "trades": 24
+   },
+   {
+    "u": "U3",
+    "run": "exit_r2",
+    "trades": 74
+   },
+   {
+    "u": "U3",
+    "run": "exit_r3",
+    "trades": 74
+   },
+   {
+    "u": "U3",
+    "run": "exit_trail",
+    "trades": 74
+   },
+   {
+    "u": "U3",
+    "run": "exit_opp",
+    "trades": 17
+   },
+   {
+    "u": "U3",
+    "run": "stop_atr1",
+    "trades": 39
+   },
+   {
+    "u": "U3",
+    "run": "stop_atr2",
+    "trades": 32
+   },
+   {
+    "u": "U3",
+    "run": "stop_atr3",
+    "trades": 17
+   },
+   {
+    "u": "U3",
+    "run": "tf_1m",
+    "trades": 49
+   },
+   {
+    "u": "U3",
+    "run": "entry_fvg_ce",
+    "trades": 18
+   },
+   {
+    "u": "U4",
+    "run": "as_written",
+    "trades": 26
+   },
+   {
+    "u": "U4",
+    "run": "exit_r2",
+    "trades": 71
+   },
+   {
+    "u": "U4",
+    "run": "exit_r3",
+    "trades": 71
+   },
+   {
+    "u": "U4",
+    "run": "exit_trail",
+    "trades": 71
+   },
+   {
+    "u": "U4",
+    "run": "exit_opp",
+    "trades": 24
+   },
+   {
+    "u": "U4",
+    "run": "stop_atr1",
+    "trades": 29
+   },
+   {
+    "u": "U4",
+    "run": "stop_atr2",
+    "trades": 28
+   },
+   {
+    "u": "U4",
+    "run": "stop_atr3",
+    "trades": 17
+   },
+   {
+    "u": "U4",
+    "run": "tf_1m",
+    "trades": 55
+   },
+   {
+    "u": "U5",
+    "run": "as_written",
+    "trades": 15
+   },
+   {
+    "u": "U5",
+    "run": "exit_r2",
+    "trades": 67
+   },
+   {
+    "u": "U5",
+    "run": "exit_r3",
+    "trades": 67
+   },
+   {
+    "u": "U5",
+    "run": "exit_trail",
+    "trades": 67
+   },
+   {
+    "u": "U5",
+    "run": "exit_opp",
+    "trades": 8
+   },
+   {
+    "u": "U5",
+    "run": "stop_atr1",
+    "trades": 53
+   },
+   {
+    "u": "U5",
+    "run": "stop_atr2",
+    "trades": 42
+   },
+   {
+    "u": "U5",
+    "run": "stop_atr3",
+    "trades": 30
+   },
+   {
+    "u": "U8",
+    "run": "as_written",
+    "trades": 664
+   },
+   {
+    "u": "U8",
+    "run": "exit_r2",
+    "trades": 1069
+   },
+   {
+    "u": "U8",
+    "run": "exit_r3",
+    "trades": 1046
+   },
+   {
+    "u": "U8",
+    "run": "exit_trail",
+    "trades": 1102
+   },
+   {
+    "u": "U8",
+    "run": "exit_opp",
+    "trades": 502
+   },
+   {
+    "u": "U8",
+    "run": "stop_atr1",
+    "trades": 917
+   },
+   {
+    "u": "U8",
+    "run": "stop_atr2",
+    "trades": 658
+   },
+   {
+    "u": "U8",
+    "run": "stop_atr3",
+    "trades": 444
+   },
+   {
+    "u": "U8",
+    "run": "tf_1m",
+    "trades": 969
+   },
+   {
+    "u": "U9",
+    "run": "as_written",
+    "trades": 9
+   },
+   {
+    "u": "U9",
+    "run": "exit_r2",
+    "trades": 39
+   },
+   {
+    "u": "U9",
+    "run": "exit_r3",
+    "trades": 39
+   },
+   {
+    "u": "U9",
+    "run": "exit_trail",
+    "trades": 39
+   },
+   {
+    "u": "U9",
+    "run": "exit_opp",
+    "trades": 13
+   },
+   {
+    "u": "U9",
+    "run": "stop_atr1",
+    "trades": 18
+   },
+   {
+    "u": "U9",
+    "run": "stop_atr2",
+    "trades": 18
+   },
+   {
+    "u": "U9",
+    "run": "stop_atr3",
+    "trades": 16
+   },
+   {
+    "u": "U9",
+    "run": "entry_5m",
+    "trades": 26
+   },
+   {
+    "u": "U10",
+    "run": "as_written",
+    "trades": 614
+   },
+   {
+    "u": "U10",
+    "run": "exit_r2",
+    "trades": 1170
+   },
+   {
+    "u": "U10",
+    "run": "exit_r3",
+    "trades": 1151
+   },
+   {
+    "u": "U10",
+    "run": "exit_trail",
+    "trades": 1318
+   },
+   {
+    "u": "U10",
+    "run": "exit_opp",
+    "trades": 353
+   },
+   {
+    "u": "U10",
+    "run": "stop_atr1",
+    "trades": 917
+   },
+   {
+    "u": "U10",
+    "run": "stop_atr2",
+    "trades": 700
+   },
+   {
+    "u": "U10",
+    "run": "stop_atr3",
+    "trades": 488
+   },
+   {
+    "u": "U10",
+    "run": "trade_leader",
+    "trades": 460
+   },
+   {
+    "u": "U11",
+    "run": "as_written",
+    "trades": 711
+   },
+   {
+    "u": "U11",
+    "run": "exit_r2",
+    "trades": 1158
+   },
+   {
+    "u": "U11",
+    "run": "exit_r3",
+    "trades": 1112
+   },
+   {
+    "u": "U11",
+    "run": "exit_trail",
+    "trades": 1221
+   },
+   {
+    "u": "U11",
+    "run": "exit_opp",
+    "trades": 510
+   },
+   {
+    "u": "U11",
+    "run": "stop_atr1",
+    "trades": 806
+   },
+   {
+    "u": "U11",
+    "run": "stop_atr2",
+    "trades": 547
+   },
+   {
+    "u": "U11",
+    "run": "stop_atr3",
+    "trades": 369
+   },
+   {
+    "u": "U12",
+    "run": "as_written",
+    "trades": 587
+   },
+   {
+    "u": "U12",
+    "run": "exit_r2",
+    "trades": 1067
+   },
+   {
+    "u": "U12",
+    "run": "exit_r3",
+    "trades": 1052
+   },
+   {
+    "u": "U12",
+    "run": "exit_trail",
+    "trades": 1216
+   },
+   {
+    "u": "U12",
+    "run": "exit_opp",
+    "trades": 108
+   },
+   {
+    "u": "U12",
+    "run": "stop_atr1",
+    "trades": 935
+   },
+   {
+    "u": "U12",
+    "run": "stop_atr2",
+    "trades": 697
+   },
+   {
+    "u": "U12",
+    "run": "stop_atr3",
+    "trades": 441
+   },
+   {
+    "u": "U13",
+    "run": "as_written",
+    "trades": 1040
+   },
+   {
+    "u": "U13",
+    "run": "exit_r2",
+    "trades": 1856
+   },
+   {
+    "u": "U13",
+    "run": "exit_r3",
+    "trades": 1807
+   },
+   {
+    "u": "U13",
+    "run": "exit_trail",
+    "trades": 1987
+   },
+   {
+    "u": "U13",
+    "run": "exit_opp",
+    "trades": 642
+   },
+   {
+    "u": "U13",
+    "run": "stop_atr1",
+    "trades": 1275
+   },
+   {
+    "u": "U13",
+    "run": "stop_atr2",
+    "trades": 907
+   },
+   {
+    "u": "U13",
+    "run": "stop_atr3",
+    "trades": 635
+   },
+   {
+    "u": "U14",
+    "run": "as_written",
+    "trades": 1205
+   },
+   {
+    "u": "U14",
+    "run": "exit_r2",
+    "trades": 1244
+   },
+   {
+    "u": "U14",
+    "run": "exit_r3",
+    "trades": 1220
+   },
+   {
+    "u": "U14",
+    "run": "exit_trail",
+    "trades": 1242
+   },
+   {
+    "u": "U14",
+    "run": "exit_opp",
+    "trades": 1244
+   },
+   {
+    "u": "U14",
+    "run": "stop_atr1",
+    "trades": 1075
+   },
+   {
+    "u": "U14",
+    "run": "stop_atr2",
+    "trades": 692
+   },
+   {
+    "u": "U14",
+    "run": "stop_atr3",
+    "trades": 467
+   },
+   {
+    "u": "U14",
+    "run": "entry_ce",
+    "trades": 1046
+   },
+   {
+    "u": "U14",
+    "run": "stop_run_start",
+    "trades": 1184
+   },
+   {
+    "u": "U15",
+    "run": "as_written",
+    "trades": 4
+   },
+   {
+    "u": "U15",
+    "run": "exit_r2",
+    "trades": 34
+   },
+   {
+    "u": "U15",
+    "run": "exit_r3",
+    "trades": 34
+   },
+   {
+    "u": "U15",
+    "run": "exit_trail",
+    "trades": 34
+   },
+   {
+    "u": "U15",
+    "run": "exit_opp",
+    "trades": 2
+   },
+   {
+    "u": "U15",
+    "run": "stop_atr1",
+    "trades": 11
+   },
+   {
+    "u": "U15",
+    "run": "stop_atr2",
+    "trades": 2
+   },
+   {
+    "u": "U15",
+    "run": "stop_atr3",
+    "trades": 0
+   },
+   {
+    "u": "U15",
+    "run": "profile_ab",
+    "trades": 2
+   },
+   {
+    "u": "U16",
+    "run": "as_written",
+    "trades": 475
+   },
+   {
+    "u": "U16",
+    "run": "exit_mine",
+    "trades": 600
+   },
+   {
+    "u": "U16",
+    "run": "exit_r2",
+    "trades": 1003
+   },
+   {
+    "u": "U16",
+    "run": "exit_r3",
+    "trades": 990
+   },
+   {
+    "u": "U16",
+    "run": "exit_trail",
+    "trades": 1019
+   },
+   {
+    "u": "U16",
+    "run": "stop_atr1",
+    "trades": 622
+   },
+   {
+    "u": "U16",
+    "run": "stop_atr2",
+    "trades": 382
+   },
+   {
+    "u": "U16",
+    "run": "stop_atr3",
+    "trades": 218
+   },
+   {
+    "u": "U17",
+    "run": "as_written",
+    "trades": 1728
+   },
+   {
+    "u": "U17",
+    "run": "exit_mine",
+    "trades": 522
+   },
+   {
+    "u": "U17",
+    "run": "exit_r3",
+    "trades": 1728
+   },
+   {
+    "u": "U17",
+    "run": "exit_trail",
+    "trades": 1728
+   },
+   {
+    "u": "U17",
+    "run": "exit_opp",
+    "trades": 284
+   },
+   {
+    "u": "U17",
+    "run": "stop_atr1",
+    "trades": 1629
+   },
+   {
+    "u": "U17",
+    "run": "stop_atr2",
+    "trades": 1722
+   },
+   {
+    "u": "U17",
+    "run": "stop_atr3",
+    "trades": 1729
+   },
+   {
+    "u": "U17",
+    "run": "stop_mid",
+    "trades": 1703
+   },
+   {
+    "u": "U17",
+    "run": "exit_mine",
+    "trades": 522
+   },
+   {
+    "u": "U18",
+    "run": "as_written",
+    "trades": 0
+   },
+   {
+    "u": "U18",
+    "run": "exit_mine",
+    "trades": 0
+   },
+   {
+    "u": "U18",
+    "run": "exit_r3",
+    "trades": 0
+   },
+   {
+    "u": "U18",
+    "run": "exit_trail",
+    "trades": 0
+   },
+   {
+    "u": "U18",
+    "run": "exit_opp",
+    "trades": 0
+   },
+   {
+    "u": "U18",
+    "run": "stop_atr1",
+    "trades": 0
+   },
+   {
+    "u": "U18",
+    "run": "stop_atr2",
+    "trades": 0
+   },
+   {
+    "u": "U18",
+    "run": "stop_atr3",
+    "trades": 0
+   },
+   {
+    "u": "U19",
+    "run": "as_written",
+    "trades": 25
+   },
+   {
+    "u": "U19",
+    "run": "exit_r2",
+    "trades": 155
+   },
+   {
+    "u": "U19",
+    "run": "exit_r3",
+    "trades": 155
+   },
+   {
+    "u": "U19",
+    "run": "exit_trail",
+    "trades": 163
+   },
+   {
+    "u": "U19",
+    "run": "exit_opp",
+    "trades": 16
+   },
+   {
+    "u": "U19",
+    "run": "stop_atr1",
+    "trades": 91
+   },
+   {
+    "u": "U19",
+    "run": "stop_atr2",
+    "trades": 67
+   },
+   {
+    "u": "U19",
+    "run": "stop_atr3",
+    "trades": 49
+   },
+   {
+    "u": "U19",
+    "run": "entry_5m",
+    "trades": 86
+   },
+   {
+    "u": "ABL",
+    "run": "core",
+    "trades": 455
+   },
+   {
+    "u": "ABL",
+    "run": "entry_ob_edge",
+    "trades": 336
+   },
+   {
+    "u": "ABL",
+    "run": "entry_ob_mid",
+    "trades": 248
+   },
+   {
+    "u": "ABL",
+    "run": "entry_fvg_edge",
+    "trades": 131
+   },
+   {
+    "u": "ABL",
+    "run": "entry_fvg_ce",
+    "trades": 99
+   },
+   {
+    "u": "ABL",
+    "run": "entry_eq",
+    "trades": 368
+   },
+   {
+    "u": "ABL",
+    "run": "+discount",
+    "trades": 0
+   },
+   {
+    "u": "ABL",
+    "run": "+bias",
+    "trades": 113
+   },
+   {
+    "u": "ABL",
+    "run": "+htf",
+    "trades": 66
+   },
+   {
+    "u": "ABL",
+    "run": "+smt",
+    "trades": 130
+   },
+   {
+    "u": "ABL",
+    "run": "+windows",
+    "trades": 75
+   },
+   {
+    "u": "ABL",
+    "run": "+pressure",
+    "trades": 328
+   },
+   {
+    "u": "ABL",
+    "run": "+news",
+    "trades": 455
+   },
+   {
+    "u": "ABL",
+    "run": "source_session",
+    "trades": 215
+   },
+   {
+    "u": "ABL",
+    "run": "source_pdhl",
+    "trades": 102
+   },
+   {
+    "u": "ABL",
+    "run": "source_htf",
+    "trades": 197
+   },
+   {
+    "u": "ABL",
+    "run": "source_equal",
+    "trades": 9
+   },
+   {
+    "u": "U7",
+    "run": "as_written",
+    "trades": 0
+   },
+   {
+    "u": "U7",
+    "run": "exit_mine",
+    "trades": 0
+   },
+   {
+    "u": "U7",
+    "run": "exit_r2",
+    "trades": 90
+   },
+   {
+    "u": "U7",
+    "run": "exit_r3",
+    "trades": 90
+   },
+   {
+    "u": "U7",
+    "run": "exit_trail",
+    "trades": 90
+   },
+   {
+    "u": "U7",
+    "run": "stop_atr1",
+    "trades": 1
+   },
+   {
+    "u": "U7",
+    "run": "stop_atr2",
+    "trades": 0
+   },
+   {
+    "u": "U7",
+    "run": "stop_atr3",
+    "trades": 0
+   }
+  ],
+  "SPY": [
+   {
+    "u": "U1",
+    "run": "as_written",
+    "trades": 130
+   },
+   {
+    "u": "U1",
+    "run": "exit_r2",
+    "trades": 337
+   },
+   {
+    "u": "U1",
+    "run": "exit_r3",
+    "trades": 337
+   },
+   {
+    "u": "U1",
+    "run": "exit_trail",
+    "trades": 337
+   },
+   {
+    "u": "U1",
+    "run": "exit_opp",
+    "trades": 62
+   },
+   {
+    "u": "U1",
+    "run": "stop_atr1",
+    "trades": 226
+   },
+   {
+    "u": "U1",
+    "run": "stop_atr2",
+    "trades": 153
+   },
+   {
+    "u": "U1",
+    "run": "stop_atr3",
+    "trades": 80
+   },
+   {
+    "u": "U1",
+    "run": "tf_1m",
+    "trades": 168
+   },
+   {
+    "u": "U2",
+    "run": "as_written",
+    "trades": 98
+   },
+   {
+    "u": "U2",
+    "run": "exit_r2",
+    "trades": 202
+   },
+   {
+    "u": "U2",
+    "run": "exit_r3",
+    "trades": 202
+   },
+   {
+    "u": "U2",
+    "run": "exit_trail",
+    "trades": 202
+   },
+   {
+    "u": "U2",
+    "run": "exit_opp",
+    "trades": 76
+   },
+   {
+    "u": "U2",
+    "run": "stop_atr1",
+    "trades": 123
+   },
+   {
+    "u": "U2",
+    "run": "stop_atr2",
+    "trades": 83
+   },
+   {
+    "u": "U2",
+    "run": "stop_atr3",
+    "trades": 54
+   },
+   {
+    "u": "U2",
+    "run": "tf_1m",
+    "trades": 114
+   },
+   {
+    "u": "U2",
+    "run": "entry_ob_mid",
+    "trades": 63
+   },
+   {
+    "u": "U3",
+    "run": "as_written",
+    "trades": 28
+   },
+   {
+    "u": "U3",
+    "run": "exit_r2",
+    "trades": 74
+   },
+   {
+    "u": "U3",
+    "run": "exit_r3",
+    "trades": 74
+   },
+   {
+    "u": "U3",
+    "run": "exit_trail",
+    "trades": 74
+   },
+   {
+    "u": "U3",
+    "run": "exit_opp",
+    "trades": 22
+   },
+   {
+    "u": "U3",
+    "run": "stop_atr1",
+    "trades": 42
+   },
+   {
+    "u": "U3",
+    "run": "stop_atr2",
+    "trades": 26
+   },
+   {
+    "u": "U3",
+    "run": "stop_atr3",
+    "trades": 14
+   },
+   {
+    "u": "U3",
+    "run": "tf_1m",
+    "trades": 51
+   },
+   {
+    "u": "U3",
+    "run": "entry_fvg_ce",
+    "trades": 27
+   },
+   {
+    "u": "U4",
+    "run": "as_written",
+    "trades": 54
+   },
+   {
+    "u": "U4",
+    "run": "exit_r2",
+    "trades": 98
+   },
+   {
+    "u": "U4",
+    "run": "exit_r3",
+    "trades": 98
+   },
+   {
+    "u": "U4",
+    "run": "exit_trail",
+    "trades": 98
+   },
+   {
+    "u": "U4",
+    "run": "exit_opp",
+    "trades": 49
+   },
+   {
+    "u": "U4",
+    "run": "stop_atr1",
+    "trades": 60
+   },
+   {
+    "u": "U4",
+    "run": "stop_atr2",
+    "trades": 44
+   },
+   {
+    "u": "U4",
+    "run": "stop_atr3",
+    "trades": 28
+   },
+   {
+    "u": "U4",
+    "run": "tf_1m",
+    "trades": 62
+   },
+   {
+    "u": "U5",
+    "run": "as_written",
+    "trades": 15
+   },
+   {
+    "u": "U5",
+    "run": "exit_r2",
+    "trades": 54
+   },
+   {
+    "u": "U5",
+    "run": "exit_r3",
+    "trades": 54
+   },
+   {
+    "u": "U5",
+    "run": "exit_trail",
+    "trades": 54
+   },
+   {
+    "u": "U5",
+    "run": "exit_opp",
+    "trades": 7
+   },
+   {
+    "u": "U5",
+    "run": "stop_atr1",
+    "trades": 47
+   },
+   {
+    "u": "U5",
+    "run": "stop_atr2",
+    "trades": 40
+   },
+   {
+    "u": "U5",
+    "run": "stop_atr3",
+    "trades": 32
+   },
+   {
+    "u": "U6",
+    "run": "as_written",
+    "trades": 77
+   },
+   {
+    "u": "U6",
+    "run": "exit_r2",
+    "trades": 211
+   },
+   {
+    "u": "U6",
+    "run": "exit_r3",
+    "trades": 211
+   },
+   {
+    "u": "U6",
+    "run": "exit_trail",
+    "trades": 211
+   },
+   {
+    "u": "U6",
+    "run": "exit_opp",
+    "trades": 29
+   },
+   {
+    "u": "U6",
+    "run": "stop_atr1",
+    "trades": 37
+   },
+   {
+    "u": "U6",
+    "run": "stop_atr2",
+    "trades": 2
+   },
+   {
+    "u": "U6",
+    "run": "stop_atr3",
+    "trades": 0
+   },
+   {
+    "u": "U8",
+    "run": "as_written",
+    "trades": 609
+   },
+   {
+    "u": "U8",
+    "run": "exit_r2",
+    "trades": 1028
+   },
+   {
+    "u": "U8",
+    "run": "exit_r3",
+    "trades": 1014
+   },
+   {
+    "u": "U8",
+    "run": "exit_trail",
+    "trades": 1049
+   },
+   {
+    "u": "U8",
+    "run": "exit_opp",
+    "trades": 457
+   },
+   {
+    "u": "U8",
+    "run": "stop_atr1",
+    "trades": 865
+   },
+   {
+    "u": "U8",
+    "run": "stop_atr2",
+    "trades": 598
+   },
+   {
+    "u": "U8",
+    "run": "stop_atr3",
+    "trades": 385
+   },
+   {
+    "u": "U8",
+    "run": "tf_1m",
+    "trades": 958
+   },
+   {
+    "u": "U9",
+    "run": "as_written",
+    "trades": 9
+   },
+   {
+    "u": "U9",
+    "run": "exit_r2",
+    "trades": 31
+   },
+   {
+    "u": "U9",
+    "run": "exit_r3",
+    "trades": 31
+   },
+   {
+    "u": "U9",
+    "run": "exit_trail",
+    "trades": 31
+   },
+   {
+    "u": "U9",
+    "run": "exit_opp",
+    "trades": 6
+   },
+   {
+    "u": "U9",
+    "run": "stop_atr1",
+    "trades": 13
+   },
+   {
+    "u": "U9",
+    "run": "stop_atr2",
+    "trades": 12
+   },
+   {
+    "u": "U9",
+    "run": "stop_atr3",
+    "trades": 9
+   },
+   {
+    "u": "U9",
+    "run": "entry_5m",
+    "trades": 27
+   },
+   {
+    "u": "U10",
+    "run": "as_written",
+    "trades": 561
+   },
+   {
+    "u": "U10",
+    "run": "exit_r2",
+    "trades": 1157
+   },
+   {
+    "u": "U10",
+    "run": "exit_r3",
+    "trades": 1138
+   },
+   {
+    "u": "U10",
+    "run": "exit_trail",
+    "trades": 1274
+   },
+   {
+    "u": "U10",
+    "run": "exit_opp",
+    "trades": 345
+   },
+   {
+    "u": "U10",
+    "run": "stop_atr1",
+    "trades": 858
+   },
+   {
+    "u": "U10",
+    "run": "stop_atr2",
+    "trades": 632
+   },
+   {
+    "u": "U10",
+    "run": "stop_atr3",
+    "trades": 442
+   },
+   {
+    "u": "U10",
+    "run": "trade_leader",
+    "trades": 446
+   },
+   {
+    "u": "U11",
+    "run": "as_written",
+    "trades": 762
+   },
+   {
+    "u": "U11",
+    "run": "exit_r2",
+    "trades": 1240
+   },
+   {
+    "u": "U11",
+    "run": "exit_r3",
+    "trades": 1202
+   },
+   {
+    "u": "U11",
+    "run": "exit_trail",
+    "trades": 1316
+   },
+   {
+    "u": "U11",
+    "run": "exit_opp",
+    "trades": 515
+   },
+   {
+    "u": "U11",
+    "run": "stop_atr1",
+    "trades": 859
+   },
+   {
+    "u": "U11",
+    "run": "stop_atr2",
+    "trades": 578
+   },
+   {
+    "u": "U11",
+    "run": "stop_atr3",
+    "trades": 368
+   },
+   {
+    "u": "U12",
+    "run": "as_written",
+    "trades": 619
+   },
+   {
+    "u": "U12",
+    "run": "exit_r2",
+    "trades": 1107
+   },
+   {
+    "u": "U12",
+    "run": "exit_r3",
+    "trades": 1093
+   },
+   {
+    "u": "U12",
+    "run": "exit_trail",
+    "trades": 1273
+   },
+   {
+    "u": "U12",
+    "run": "exit_opp",
+    "trades": 104
+   },
+   {
+    "u": "U12",
+    "run": "stop_atr1",
+    "trades": 996
+   },
+   {
+    "u": "U12",
+    "run": "stop_atr2",
+    "trades": 706
+   },
+   {
+    "u": "U12",
+    "run": "stop_atr3",
+    "trades": 467
+   },
+   {
+    "u": "U13",
+    "run": "as_written",
+    "trades": 1044
+   },
+   {
+    "u": "U13",
+    "run": "exit_r2",
+    "trades": 1811
+   },
+   {
+    "u": "U13",
+    "run": "exit_r3",
+    "trades": 1760
+   },
+   {
+    "u": "U13",
+    "run": "exit_trail",
+    "trades": 1944
+   },
+   {
+    "u": "U13",
+    "run": "exit_opp",
+    "trades": 619
+   },
+   {
+    "u": "U13",
+    "run": "stop_atr1",
+    "trades": 1282
+   },
+   {
+    "u": "U13",
+    "run": "stop_atr2",
+    "trades": 887
+   },
+   {
+    "u": "U13",
+    "run": "stop_atr3",
+    "trades": 614
+   },
+   {
+    "u": "U14",
+    "run": "as_written",
+    "trades": 1216
+   },
+   {
+    "u": "U14",
+    "run": "exit_r2",
+    "trades": 1244
+   },
+   {
+    "u": "U14",
+    "run": "exit_r3",
+    "trades": 1213
+   },
+   {
+    "u": "U14",
+    "run": "exit_trail",
+    "trades": 1238
+   },
+   {
+    "u": "U14",
+    "run": "exit_opp",
+    "trades": 1244
+   },
+   {
+    "u": "U14",
+    "run": "stop_atr1",
+    "trades": 1081
+   },
+   {
+    "u": "U14",
+    "run": "stop_atr2",
+    "trades": 681
+   },
+   {
+    "u": "U14",
+    "run": "stop_atr3",
+    "trades": 420
+   },
+   {
+    "u": "U14",
+    "run": "entry_ce",
+    "trades": 1033
+   },
+   {
+    "u": "U14",
+    "run": "stop_run_start",
+    "trades": 1186
+   },
+   {
+    "u": "U15",
+    "run": "as_written",
+    "trades": 4
+   },
+   {
+    "u": "U15",
+    "run": "exit_r2",
+    "trades": 38
+   },
+   {
+    "u": "U15",
+    "run": "exit_r3",
+    "trades": 38
+   },
+   {
+    "u": "U15",
+    "run": "exit_trail",
+    "trades": 38
+   },
+   {
+    "u": "U15",
+    "run": "exit_opp",
+    "trades": 1
+   },
+   {
+    "u": "U15",
+    "run": "stop_atr1",
+    "trades": 9
+   },
+   {
+    "u": "U15",
+    "run": "stop_atr2",
+    "trades": 1
+   },
+   {
+    "u": "U15",
+    "run": "stop_atr3",
+    "trades": 0
+   },
+   {
+    "u": "U15",
+    "run": "profile_ab",
+    "trades": 3
+   },
+   {
+    "u": "U16",
+    "run": "as_written",
+    "trades": 454
+   },
+   {
+    "u": "U16",
+    "run": "exit_mine",
+    "trades": 570
+   },
+   {
+    "u": "U16",
+    "run": "exit_r2",
+    "trades": 970
+   },
+   {
+    "u": "U16",
+    "run": "exit_r3",
+    "trades": 963
+   },
+   {
+    "u": "U16",
+    "run": "exit_trail",
+    "trades": 985
+   },
+   {
+    "u": "U16",
+    "run": "stop_atr1",
+    "trades": 600
+   },
+   {
+    "u": "U16",
+    "run": "stop_atr2",
+    "trades": 352
+   },
+   {
+    "u": "U16",
+    "run": "stop_atr3",
+    "trades": 190
+   },
+   {
+    "u": "U17",
+    "run": "as_written",
+    "trades": 1718
+   },
+   {
+    "u": "U17",
+    "run": "exit_mine",
+    "trades": 583
+   },
+   {
+    "u": "U17",
+    "run": "exit_r3",
+    "trades": 1718
+   },
+   {
+    "u": "U17",
+    "run": "exit_trail",
+    "trades": 1718
+   },
+   {
+    "u": "U17",
+    "run": "exit_opp",
+    "trades": 372
+   },
+   {
+    "u": "U17",
+    "run": "stop_atr1",
+    "trades": 1633
+   },
+   {
+    "u": "U17",
+    "run": "stop_atr2",
+    "trades": 1716
+   },
+   {
+    "u": "U17",
+    "run": "stop_atr3",
+    "trades": 1724
+   },
+   {
+    "u": "U17",
+    "run": "stop_mid",
+    "trades": 1676
+   },
+   {
+    "u": "U17",
+    "run": "exit_mine",
+    "trades": 583
+   },
+   {
+    "u": "U18",
+    "run": "as_written",
+    "trades": 2
+   },
+   {
+    "u": "U18",
+    "run": "exit_mine",
+    "trades": 2
+   },
+   {
+    "u": "U18",
+    "run": "exit_r3",
+    "trades": 2
+   },
+   {
+    "u": "U18",
+    "run": "exit_trail",
+    "trades": 2
+   },
+   {
+    "u": "U18",
+    "run": "exit_opp",
+    "trades": 2
+   },
+   {
+    "u": "U18",
+    "run": "stop_atr1",
+    "trades": 2
+   },
+   {
+    "u": "U18",
+    "run": "stop_atr2",
+    "trades": 2
+   },
+   {
+    "u": "U18",
+    "run": "stop_atr3",
+    "trades": 2
+   },
+   {
+    "u": "U19",
+    "run": "as_written",
+    "trades": 38
+   },
+   {
+    "u": "U19",
+    "run": "exit_r2",
+    "trades": 157
+   },
+   {
+    "u": "U19",
+    "run": "exit_r3",
+    "trades": 156
+   },
+   {
+    "u": "U19",
+    "run": "exit_trail",
+    "trades": 169
+   },
+   {
+    "u": "U19",
+    "run": "exit_opp",
+    "trades": 23
+   },
+   {
+    "u": "U19",
+    "run": "stop_atr1",
+    "trades": 92
+   },
+   {
+    "u": "U19",
+    "run": "stop_atr2",
+    "trades": 69
+   },
+   {
+    "u": "U19",
+    "run": "stop_atr3",
+    "trades": 50
+   },
+   {
+    "u": "U19",
+    "run": "entry_5m",
+    "trades": 90
+   },
+   {
+    "u": "ABL",
+    "run": "core",
+    "trades": 478
+   },
+   {
+    "u": "ABL",
+    "run": "entry_ob_edge",
+    "trades": 365
+   },
+   {
+    "u": "ABL",
+    "run": "entry_ob_mid",
+    "trades": 260
+   },
+   {
+    "u": "ABL",
+    "run": "entry_fvg_edge",
+    "trades": 121
+   },
+   {
+    "u": "ABL",
+    "run": "entry_fvg_ce",
+    "trades": 97
+   },
+   {
+    "u": "ABL",
+    "run": "entry_eq",
+    "trades": 380
+   },
+   {
+    "u": "ABL",
+    "run": "+discount",
+    "trades": 1
+   },
+   {
+    "u": "ABL",
+    "run": "+bias",
+    "trades": 145
+   },
+   {
+    "u": "ABL",
+    "run": "+htf",
+    "trades": 65
+   },
+   {
+    "u": "ABL",
+    "run": "+smt",
+    "trades": 129
+   },
+   {
+    "u": "ABL",
+    "run": "+windows",
+    "trades": 72
+   },
+   {
+    "u": "ABL",
+    "run": "+pressure",
+    "trades": 331
+   },
+   {
+    "u": "ABL",
+    "run": "+news",
+    "trades": 476
+   },
+   {
+    "u": "ABL",
+    "run": "source_session",
+    "trades": 263
+   },
+   {
+    "u": "ABL",
+    "run": "source_pdhl",
+    "trades": 107
+   },
+   {
+    "u": "ABL",
+    "run": "source_htf",
+    "trades": 192
+   },
+   {
+    "u": "ABL",
+    "run": "source_equal",
+    "trades": 6
+   },
+   {
+    "u": "U7",
+    "run": "as_written",
+    "trades": 0
+   },
+   {
+    "u": "U7",
+    "run": "exit_mine",
+    "trades": 0
+   },
+   {
+    "u": "U7",
+    "run": "exit_r2",
+    "trades": 84
+   },
+   {
+    "u": "U7",
+    "run": "exit_r3",
+    "trades": 84
+   },
+   {
+    "u": "U7",
+    "run": "exit_trail",
+    "trades": 84
+   },
+   {
+    "u": "U7",
+    "run": "stop_atr1",
+    "trades": 0
+   },
+   {
+    "u": "U7",
+    "run": "stop_atr2",
+    "trades": 0
+   },
+   {
+    "u": "U7",
+    "run": "stop_atr3",
+    "trades": 0
+   }
+  ],
+  "GLD": [
+   {
+    "u": "U19",
+    "run": "as_written",
+    "trades": 64
+   },
+   {
+    "u": "U19",
+    "run": "exit_r2",
+    "trades": 126
+   },
+   {
+    "u": "U19",
+    "run": "exit_r3",
+    "trades": 124
+   },
+   {
+    "u": "U19",
+    "run": "exit_trail",
+    "trades": 130
+   },
+   {
+    "u": "U19",
+    "run": "exit_opp",
+    "trades": 44
+   },
+   {
+    "u": "U19",
+    "run": "stop_atr1",
+    "trades": 106
+   },
+   {
+    "u": "U19",
+    "run": "stop_atr2",
+    "trades": 106
+   },
+   {
+    "u": "U19",
+    "run": "stop_atr3",
+    "trades": 101
+   },
+   {
+    "u": "U19",
+    "run": "entry_5m",
+    "trades": 121
+   }
+  ]
+ }
+}

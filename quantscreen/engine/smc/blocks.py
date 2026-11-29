@@ -13,6 +13,14 @@ import pandas as pd
 
 # ---------------------------------------------------------------- basics
 
+WINDOW = 5000  # how far ahead a zone's later state is looked up (bars); beyond it a zone simply stays "alive" (never used that late)
+
+
+def _first(mask: np.ndarray, offset: int) -> int:
+    k = np.flatnonzero(mask)
+    return int(offset + k[0]) if len(k) else -1
+
+
 
 def atr(h, l, c, n: int = 14) -> np.ndarray:
     """ATR(14) on this timeframe (simple mean of true range), known at each bar's close."""
@@ -156,10 +164,8 @@ def order_block(o, h, l, c, ev: Bos, full_candle: bool = True, lookback: int = 5
             else:
                 top, bot = (o[j], l[j]) if ev.side > 0 else (h[j], o[j])
             z = Zone("OB", ev.side, float(top), float(bot), born=ev.i, src=j, meta={"bos_i": ev.i})
-            for k in range(ev.i + 1, len(c)):  # invalid once a later candle closes through it
-                if (c[k] < z.bot) if z.side > 0 else (c[k] > z.top):
-                    z.dead = k
-                    break
+            seg = c[ev.i + 1:ev.i + 1 + WINDOW]  # invalid once a later candle closes through it
+            z.dead = _first(seg < z.bot if z.side > 0 else seg > z.top, ev.i + 1)
             return z
     return None
 
@@ -179,12 +185,13 @@ def fvgs(h, l, c, a=None, min_atr: float = 0.15) -> list:
         if h[k] < l[k - 2] and l[k - 2] - h[k] >= min_atr * a[k]:
             out.append(Zone("FVG", -1, float(l[k - 2]), float(h[k]), born=k, src=k - 2))
     for z in out:
-        for j in range(z.born + 1, len(c)):
-            if "filled" not in z.meta and ((l[j] <= z.bot) if z.side > 0 else (h[j] >= z.top)):
-                z.meta["filled"] = j
-            if (c[j] < z.bot) if z.side > 0 else (c[j] > z.top):
-                z.meta["inverted"] = j
-                break
+        a0, a1 = z.born + 1, z.born + 1 + WINDOW
+        f = _first(l[a0:a1] <= z.bot if z.side > 0 else h[a0:a1] >= z.top, a0)
+        v = _first(c[a0:a1] < z.bot if z.side > 0 else c[a0:a1] > z.top, a0)
+        if f >= 0 and (v < 0 or f <= v):
+            z.meta["filled"] = f
+        if v >= 0:
+            z.meta["inverted"] = v
         ends = [v for v in (z.meta.get("filled"), z.meta.get("inverted")) if v is not None]
         z.dead = min(ends) if ends else -1
     return out
@@ -200,10 +207,8 @@ def ifvgs(fvg_list: list, c) -> list:
         if k is None:
             continue
         iz = Zone("IFVG", -z.side, z.top, z.bot, born=k, src=z.src, meta={"from_fvg": z.born})
-        for j in range(k + 1, len(c)):
-            if (c[j] < iz.bot) if iz.side > 0 else (c[j] > iz.top):
-                iz.dead = j
-                break
+        seg = c[k + 1:k + 1 + WINDOW]
+        iz.dead = _first(seg < iz.bot if iz.side > 0 else seg > iz.top, k + 1)
         out.append(iz)
     return out
 
@@ -211,19 +216,21 @@ def ifvgs(fvg_list: list, c) -> list:
 def breaker_blocks(obs: list, events: list, c) -> list:
     """An OB that a candle closed through, where the move that broke it also made a BOS (opposite side) by that time or soon after
     (within 20 bars): the OB then works the opposite way, born at the BOS close."""
+    import bisect
     c = np.asarray(c, float)
+    by_side = {s: sorted(e.i for e in events if e.side == s) for s in (1, -1)}
     out = []
     for z in obs:
         if z is None or z.dead < 0:
             continue
-        bos = next((e for e in events if e.side == -z.side and z.dead <= e.i <= z.dead + 20), None)
-        if bos is None:
+        ix = by_side[-z.side]
+        k = bisect.bisect_left(ix, z.dead)
+        if k >= len(ix) or ix[k] > z.dead + 20:
             continue
-        bb = Zone("BB", -z.side, z.top, z.bot, born=bos.i, src=z.src, meta={"ob_born": z.born, "bos_i": bos.i})
-        for j in range(bos.i + 1, len(c)):
-            if (c[j] < bb.bot) if bb.side > 0 else (c[j] > bb.top):
-                bb.dead = j
-                break
+        bi = ix[k]
+        bb = Zone("BB", -z.side, z.top, z.bot, born=bi, src=z.src, meta={"ob_born": z.born, "bos_i": bi})
+        seg = c[bi + 1:bi + 1 + WINDOW]
+        bb.dead = _first(seg < bb.bot if bb.side > 0 else seg > bb.top, bi + 1)
         out.append(bb)
     return out
 
@@ -231,18 +238,16 @@ def breaker_blocks(obs: list, events: list, c) -> list:
 def bprs(fvg_list: list) -> list:
     """Balanced price ranges: a bullish and a bearish FVG that overlap while both are alive; the overlap is the zone, born when the later
     one completes. Side: the direction of the most recent of the two (the latest displacement)."""
-    out = []
-    bulls = [z for z in fvg_list if z.side > 0]
-    bears = [z for z in fvg_list if z.side < 0]
-    for u in bulls:
-        for d in bears:
-            born = max(u.born, d.born)
-            if not (u.alive(born) and d.alive(born)):
-                continue
-            top, bot = min(u.top, d.top), max(u.bot, d.bot)
+    out, active = [], {1: [], -1: []}
+    for z in sorted(fvg_list, key=lambda x: x.born):
+        opp = active[-z.side]
+        opp[:] = [u for u in opp if u.alive(z.born)]
+        for u in opp:
+            top, bot = min(u.top, z.top), max(u.bot, z.bot)
             if top > bot:
-                later = u if u.born >= d.born else d
-                out.append(Zone("BPR", later.side, top, bot, born=born, meta={"bull": u.born, "bear": d.born}))
+                bull, bear = (z, u) if z.side > 0 else (u, z)
+                out.append(Zone("BPR", z.side, top, bot, born=z.born, meta={"bull": bull.born, "bear": bear.born}))
+        active[z.side].append(z)
     return out
 
 
