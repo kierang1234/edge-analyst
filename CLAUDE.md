@@ -464,3 +464,7 @@ upcoming event risk.
   releases count), match watchlist tickers / markets, keyword sentiment (untested), price reaction +5m/+15m/+1h/close, email high-impact items
   published in the last 2 h. Table news_items (online journal). `.github/workflows/news.yml` every 5 min 06-21 UTC weekdays, hourly at weekends
   (copy scripts/news-workflow.yml). `/api/news`, "News and catalysts" card on the trade dashboard. `python -m quantscreen.news run [--dry-run]`.
+- Grades removed from display (29 Nov 2026, user's call: "replace with measured edge"): cards, plain-English text and alert emails show
+  `edge_text` (the setup's measured record) and `conviction_score` (0-100 from measured, proven edge only; None otherwise) from
+  `engine/decision.py`. The internal `conviction` letter still gates alerts (no behaviour change; golden test unchanged). Scan cards show their
+  0-100 score as "untested". Never reintroduce letter grades unless they are calibrated out of sample.

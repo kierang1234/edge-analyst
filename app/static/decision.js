@@ -95,12 +95,13 @@ function renderDecision(sel, c) {
   el.innerHTML = `
     <div class="dc-head">
       <span class="dc-action ${tone}" role="status">${esc(c.action)}${c.side && c.action !== "LONG" && c.action !== "SHORT" && c.setup ? ` <small>(${esc(c.side)} setup)</small>` : ""}</span>
-      <div class="dc-title"><b>${esc(c.setup || "No setup")}</b>${c.conviction ? ` · grade <b>${esc(c.conviction)}</b>` : ""}${c.paper_only ? ` <span class="dc-paper">PAPER ONLY</span>` : ""}
+      <div class="dc-title"><b>${esc(c.setup || "No setup")}</b>${isNum(c.conviction_score) ? ` · conviction <b>${c.conviction_score}</b>/100` : ""}${c.paper_only ? ` <span class="dc-paper">PAPER ONLY</span>` : ""}
         <div class="small muted">${esc(c.ticker)} · ${c.mode === "invest" ? "Invest (weekly trend, daily timing)" : "Trade (daily bias, 1h structure, 15m trigger)"} · engine v${esc(c.engine_version ?? "?")}</div></div>
       <span class="small ${c.data?.stale ? "age-bad" : c.data?.delayed ? "age-warn" : "age-ok"}">${esc(c.data?.badge || "")}</span>
     </div>
     ${rk.lockout ? `<div class="lock-banner small"><b>Locked for today:</b> ${esc(rk.reasons[0])}</div>` : ""}
     <p class="dc-plain">${esc(c.plain_english || "")}</p>
+    <p class="small"><b>Measured edge:</b> ${esc(c.edge_text || "untested")}. <span class="muted">${isNum(c.conviction_score) ? "Conviction comes from the measured edge only." : "No conviction score: only a proven setup gets one, and no market reading has been shown to add edge."}</span></p>
     ${reasons ? `<div class="sub-h">Why not a trade${c.action === "AVOID" ? "" : " yet"}</div><ul class="bullets small">${reasons}</ul>` : ""}
     ${levels}
     <div class="dc-meta small">${rr}${c.time_stop ? `<span>Time stop: ${esc(c.time_stop)}</span>` : ""}${size ? `<span>Size: ${size}</span>` : ""}</div>
@@ -156,7 +157,7 @@ function compactCard(c, paper) {
   const t = (c.targets || [])[0] || {};
   return `<div class="card dc-compact" data-sym="${esc(c.ticker)}">
     <div class="dc-head"><span class="dc-action ${ACTION_TONE[c.action] || "neutral"}">${esc(c.action)}</span>
-      <div class="dc-title"><b>${esc(c.ticker)}</b> · ${esc(c.setup || "")}${c.side ? ` (${esc(c.side)})` : ""} · grade ${esc(c.conviction || "C")}${paper ? ` <span class="dc-paper">PAPER ONLY</span>` : ""}</div>
+      <div class="dc-title"><b>${esc(c.ticker)}</b> · ${esc(c.setup || "")}${c.side ? ` (${esc(c.side)})` : ""} · ${esc(c.edge_text || "untested")}${paper ? ` <span class="dc-paper">PAPER ONLY</span>` : ""}</div>
       <span class="small ${c.data?.stale ? "age-bad" : "age-ok"}">${esc(c.data?.badge || "")}</span></div>
     ${c.entry ? `<div class="small mono">Entry ${esc(c.entry.type)} ${dnum(c.entry.zone?.[0], c.price)}–${dnum(c.entry.zone?.[1], c.price)} (until ${esc(c.entry.valid_until || "")}) · stop ${dnum(c.stop?.price, c.price)} · T1 ${dnum(t.price, c.price)} (${t.R}R) · T2 ${dnum((c.targets || [])[1]?.price, c.price)}</div>` : ""}
     <div class="small">${esc(paper ? (c.wait_reasons || [])[0] || c.plain_english : c.plain_english)}</div>

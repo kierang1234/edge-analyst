@@ -148,6 +148,30 @@ def conviction(e: dict, n_aligned: int, p: dict) -> str:
     return "C"
 
 
+def edge_text(e: dict) -> str:
+    """The setup's measured record in words: what replaces the old letter grade on cards (user's call, 29 Nov 2026: the grades did not
+    predict results out of sample, so cards show measured edge instead)."""
+    n = e.get("backtest_trades") or 0
+    if not n:
+        return "untested: no measured record for this setup"
+    wr = e.get("win_rate")
+    lo, hi = e.get("ci_low"), e.get("ci_high")
+    s = (f"{n} out-of-sample trades{f', won {wr * 100:.0f}%' if isinstance(wr, (int, float)) else ''}, "
+         f"{(e.get('avg_R') or 0):+.3f}R a trade after costs" + (f" (95% interval {lo:+.2f} to {hi:+.2f})" if lo is not None and hi is not None else ""))
+    if e.get("live_trades"):
+        s += f"; live {e['live_trades']} trades, {(e.get('live_avg_R') or 0):+.3f}R"
+    return s + ("" if proven(e) else " — not proven")
+
+
+def conviction_score(e: dict) -> int | None:
+    """0-100 from MEASURED edge only (brief 5d): none when the setup isn't proven. No market reading has been shown to add edge
+    (factor audit, big-money and filter tests), so nothing else feeds it. Scale: the interval's lower bound, 0R -> 50, +0.20R or more -> 100."""
+    if not proven(e):
+        return None
+    lo = e.get("ci_low") or 0.0
+    return int(round(50 + 50 * max(0.0, min(lo / 0.20, 1.0))))
+
+
 # ---------------------------------------------------------------- sizing and time
 def position_size(snap: dict, risk_points: float, settings: dict | None, p: dict) -> dict:
     s = {**p["risk"], **(settings or {})}
@@ -385,6 +409,8 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
     ps["size_factor"] = pb["size_factor"]
     ps["size_why"] = pb["why"]
     card["position_size"] = ps
+    card["edge_text"] = edge_text(card.get("edge") or {})
+    card["conviction_score"] = conviction_score(card.get("edge") or {})
     card["plain_english"] = _plain(card)
     return card
 
@@ -514,7 +540,7 @@ def _plain(c: dict) -> str:
     if c["action"] in ("LONG", "SHORT"):
         t1 = c["targets"][0]
         return (f"{'Buy' if c['action'] == 'LONG' else 'Sell'} on {c['setup'].lower()}: {c['entry']['type']} entry at {c['entry']['price']}, stop "
-                f"{c['stop']['price']}, first target {t1['price']} ({t1['R']}R after costs). Grade {c['conviction']}; {c['time_stop']}.")
+                f"{c['stop']['price']}, first target {t1['price']} ({t1['R']}R after costs). Measured: {c.get('edge_text') or 'untested'}; {c['time_stop']}.")
     why = (c.get("avoid_reasons") or c.get("wait_reasons") or ["no setup"])[0]
     return (f"{'Avoid' if c['action'] == 'AVOID' else 'No trade'}: {why}. The {c['setup'].lower() if c.get('setup') else 'setup'} "
             f"({c.get('side')}) levels are shown for paper trading only.")

@@ -255,7 +255,7 @@ function scanCard(c, i, mode) {
         <div class="q-name">${esc(c.symbol)} <span class="mono scan-px">${fx(c.price)}</span><span class="scan-tick small"></span></div>
         <div class="q-sub small">${sub}</div>
       </div>
-      ${odds.badge || `<div class="score ${scoreClass(c.score)}" title="Setup score out of 100"><b>${c.score}</b><span>${esc(c.grade)}</span></div>`}
+      ${odds.badge || `<div class="score ${scoreClass(c.score)}" title="Setup score out of 100: untested as a predictor"><b>${c.score}</b><span>untested</span></div>`}
     </div>
     ${odds.line}
     <div class="scan-dir"><span class="dir ${vcls}">${esc(c.verdict)}</span>${/LONG|SHORT|Buy|Sell/.test(c.verdict || "") ? nvTag() : ""}${c.pattern ? `<span class="pill bull">${esc(c.pattern)} breakout</span>` : ""}

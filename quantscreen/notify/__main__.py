@@ -138,20 +138,24 @@ def mark_sent(slot: datetime, path: Path = STATE) -> None:
 
 
 def engine_alert(cards: list) -> dict:
-    """The alert email for A / A+ Decision Cards: entry zone, stop, targets, expiry, grade and measured edge."""
+    """The alert email for proven Decision Cards: entry zone, stop, targets, expiry, measured edge and conviction (no letter grade)."""
     import html as _h
+
+    from ..engine.decision import edge_text
     rows = []
     for c in cards:
         t = c.get("targets") or [{}, {}]
         e = c.get("edge") or {}
+        cs = c.get("conviction_score")
+        conv = f" · conviction {cs}/100" if cs is not None else ""
         rows.append(f"<div style='border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0'><b>{_h.escape(c['action'])} {_h.escape(c['ticker'])}</b> "
-                    f"· {_h.escape(c.get('setup') or '')} · grade {_h.escape(c.get('conviction') or '')}<br>"
+                    f"· {_h.escape(c.get('setup') or '')}{conv}<br>"
                     f"Entry {_h.escape(str(c['entry']['type']))} {c['entry']['zone'][0]}–{c['entry']['zone'][1]}, valid until {_h.escape(c['entry']['valid_until'])}<br>"
                     f"Stop {c['stop']['price']} ({_h.escape(c['stop']['reason'])})<br>Target 1 {t[0].get('price')} ({t[0].get('R')}R after costs), target 2 {t[1].get('price')}<br>"
-                    f"Measured edge: {e.get('backtest_trades')} out-of-sample trades, {e.get('avg_R')}R average<br>"
+                    f"Measured edge: {_h.escape(c.get('edge_text') or edge_text(e))}<br>"
                     f"{_h.escape(c.get('time_stop') or '')}<br><i>{_h.escape(c.get('plain_english') or '')}</i></div>")
     return {"subject": f"Edge alert: {', '.join(c['action'] + ' ' + c['ticker'] for c in cards)}",
-            "html": "<h2>Decision engine: A / A+ setups</h2>" + "".join(rows) +
+            "html": "<h2>Decision engine: proven setups</h2>" + "".join(rows) +
                     "<p style='color:#666'>Rule-based engine; not financial advice. CFDs are leveraged and most retail CFD accounts lose money.</p>",
             "images": []}
 
