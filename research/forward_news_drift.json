@@ -1,0 +1,21 @@
+{
+ "id": "forward_news_drift_v1",
+ "written": "2026-11-29, before any data (forward only: first-seen news timestamps exist only from 29 Nov 2026, when the pipeline started)",
+ "start": "2026-11-30",
+ "question": "After high-impact news, does price keep going the way it first moved (post-news drift), or come back (overreaction fade)? Brief 5d: S37 news-catalyst momentum, S38 overreaction fade.",
+ "items": "news_items (quantscreen/news) with impact 'high', first seen 2026-11-30 on, between 00:00 and 15:00 New York time on a weekday. One trade per item; items first seen within 30 minutes of an earlier traded item on the same market are skipped (the same news wave).",
+ "market": "the item's first matched market: an index or commodity CFD for macro / energy items (US100 = NQ=F, US500 = ES=F, GOLD = GC=F, OIL = CL=F, DE40 = ^GDAXI), the stock itself for company items (stock CFD)",
+ "rule": {
+  "direction": "the sign of the move from the first-seen price to the close of the first completed 5m bar ending at least 15 minutes after first seen; no trade if that move is under 0.05%",
+  "entry": "the open of the next 5m bar (the +15 minute mark)",
+  "stop": "0.3% of the entry price beyond it (fixed; 1R)",
+  "exit": "the close of the 5m bar that ends at 15:55 New York time the same day, or the stop (checked on 5m highs and lows; stop first)",
+  "costs": "research/harness/costs.py (the CFD spread as a % of price for the market; stock CFD for stocks)"
+ },
+ "hypotheses": {
+  "H1_drift": "average net R above 0 (momentum after news)",
+  "H2_fade": "the mirror: average net R of the opposite side above 0 (overreaction fades). Reported from the same trades with the side reversed and costs charged again."
+ },
+ "judged": "once each at 100 settled trades: the 95% day-blocked interval above 0 after costs. Before that: progress only, under 30 too few to judge.",
+ "limits": "the news feeds lag a few minutes (EDGAR ~10); algorithms trade headlines in milliseconds; keyword classification. Virtual only."
+}
