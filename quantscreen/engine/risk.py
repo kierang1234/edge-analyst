@@ -40,7 +40,9 @@ def apply_risk(card: dict, settings: dict | None, state: dict | None, kind: str 
     week_r = float(st.get("week_r") or 0)
     if week_r <= -s["max_weekly_loss_r"]:
         reasons.append(f"weekly loss limit reached ({week_r:+.1f}R of -{s['max_weekly_loss_r']}R): no new trades until next week")
-    if n >= s["max_trades"]:
+    wins = int(st.get("day_wins") or 0)
+    bonus = n == s["max_trades"] == 2 and wins >= 2  # rulebook Part A: a third trade only if the first two both won
+    if n >= s["max_trades"] and not bonus:
         reasons.append(f"{n} trades taken today (limit {s['max_trades']}): no new trades until the next session")
     lock = bool(reasons)
     if len(opens) >= s["max_open"]:

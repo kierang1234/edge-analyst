@@ -55,3 +55,9 @@ def test_part_a_defaults_and_weekly_stop():
     assert DEFAULTS["max_trades"] == 2 and DEFAULTS["max_daily_loss_r"] == 2 and DEFAULTS["max_weekly_loss_r"] == 5 and DEFAULTS["risk_pct"] == 0.5
     c = apply_risk(CARD, {}, {"day_r": 0, "week_r": -5.2, "day_trades": 0, "open": []})
     assert c["risk"]["lockout"] and "weekly" in c["risk"]["reasons"][0]
+
+
+def test_third_trade_only_after_two_winners():
+    ok = apply_risk(CARD, {}, {"day_r": 2, "day_trades": 2, "day_wins": 2, "open": []})
+    no = apply_risk(CARD, {}, {"day_r": 0, "day_trades": 2, "day_wins": 1, "open": []})
+    assert not ok["risk"]["lockout"] and no["risk"]["lockout"]

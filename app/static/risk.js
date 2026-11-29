@@ -28,7 +28,7 @@ function saveLedger(d) { riskStore.set("qs_day", d); renderLedger(); }
 function riskParam() {
   const s = riskSettings(), d = dayLedger();
   const settings = Object.fromEntries(Object.entries(s).filter(([, v]) => v !== "" && v !== null));
-  return JSON.stringify({ settings, state: { day_r: d.r, week_r: weekLedger().r, day_trades: d.trades, open: d.open } });
+  return JSON.stringify({ settings, state: { day_r: d.r, week_r: weekLedger().r, day_trades: d.trades, day_wins: (d.closed || []).filter((c) => c.r > 0).length, open: d.open } });
 }
 
 function renderLedger() {
