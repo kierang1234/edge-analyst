@@ -1,0 +1,33 @@
+{
+ "id": "replicate_positive_v1",
+ "written": "2026-11-29, before any run on these datasets (user's request: more backtest trades for every strategy that has shown positive R)",
+ "rule": "Every strategy keeps its FROZEN rules and variant (research/forward_research.json, research/forward_rulebook.json, the ETF trend rule). Nothing is re-picked, nothing is added. One look at each dataset.",
+ "strategies": {
+  "E20": "dip-buy, variant rsi2_10_2.5_pdh",
+  "E22": "weekly trend daily pullback, variant rsi3_extreme5_long",
+  "E24": "turn of the month, variant second_last_day3",
+  "E21a": "daily trend <=5-day trade, variant mom252_week5",
+  "E34": "ensemble of E20 / E22 / E24 trades confirmed by another within 1 trading day (E48 left out: it needs TLT, only US from 2002)",
+  "TREND": "the monthly trend rule (book/wide monthly_trend: month-end close above its 210-day average and above its level 252 days earlier; in at the next open, out at the open after the first month-end that fails; 5 ATR stop). Reported with CFD financing AND as shares (no financing), since it was found on Invest shares",
+  "U17": "the user's opening range breakout as written (2R target, opposite-side stop)",
+  "H1": "U17 + the other index confirming (QQQ <-> SPY)"
+ },
+ "not_replicable_here": {
+  "E48": "needs SPY vs TLT month-to-date; TLT starts 2002 and every year since was used",
+  "E35": "its meta-model needs VIX3M (2006 on): no unseen history",
+  "S21 insider day trade": "already run on every stock with filings (us_filings); no new filings history to add",
+  "ETF trend on ETFs": "its locked years were already used once; here it is replicated on indices instead"
+ },
+ "datasets": {
+  "us_early": "US index history BEFORE any rule's development data: ^GSPC 1950-01-01..1992-12-31, ^IXIC 1971..1992, ^NDX 1985..1992, ^RUT 1987..1992 (daily strategies only)",
+  "international": "index markets never used by any of these strategies, whole history: ^GDAXI ^FTSE ^N225 ^STOXX50E ^FCHI ^AXJO ^HSI ^GSPTSE ^AEX ^IBEX ^SSMI ^KS11 ^BVSP ^MXX ^NSEI (daily strategies only)",
+  "intraday_early": "Alpaca SIP 5m, 2016-01-01..2019-12-31 (before the 2020-on rulebook tests): U17 and H1 on QQQ and SPY",
+  "intraday_new_markets": "U17 on DIA and IWM, 2016-01-01..2026-11-20 (markets never used for U17)"
+ },
+ "costs": "Trading 212 CFD spread scaled to each index as a % of today's level (DE40 / UK100 / JP225 / US500 / US100 rows; other indices use DE40's % as an estimate, unconfirmed), applied as a % of price in every year; financing at the US500 rates for every night (estimate outside the US). Same simulator, fills and stop slippage as the backtests.",
+ "judged": {
+  "replicates": "pooled over the dataset: average R after costs above 0 with the 95% day-blocked interval above 0, AND positive in more than half of the markets with 30+ trades",
+  "consistent": "average after costs above 0 but the interval includes 0",
+  "fails": "average after costs at or below 0"
+ }
+}
