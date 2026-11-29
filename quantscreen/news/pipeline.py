@@ -242,6 +242,12 @@ def run(dry_run: bool = False, log=print) -> dict:
                            [(c["id"], c["first_seen_utc"], c["published_utc"], c["source"], c["title"][:500], c["url"][:500], ",".join(c["tickers"]),
                              ",".join(c["markets"]), c["category"], c["impact"], c["sentiment"], c.get("form"), None, "{}", 0) for c in new])
     filled = 0 if db is None else update_reactions(db, now, log)
+    if db is not None:  # the pre-registered drift test (research/forward_news_drift.json): settle finished sessions
+        try:
+            from .drift import settle
+            settle(db, log)
+        except Exception as e:  # noqa: BLE001
+            log(f"news drift failed: {type(e).__name__}")
     sent = 0 if (dry_run or not alerts) else send_alerts(db, alerts, log)
     log(f"news: {len(items)} fetched, {len(new)} new ({len(alerts)} high impact), {filled} reactions updated, {sent} alerted"
         + (f"; feeds failed: {errors}" if errors else ""))

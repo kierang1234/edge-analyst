@@ -468,3 +468,7 @@ upcoming event risk.
   `edge_text` (the setup's measured record) and `conviction_score` (0-100 from measured, proven edge only; None otherwise) from
   `engine/decision.py`. The internal `conviction` letter still gates alerts (no behaviour change; golden test unchanged). Scan cards show their
   0-100 score as "untested". Never reintroduce letter grades unless they are calibrated out of sample.
+- News drift forward test (29 Nov 2026, `research/forward_news_drift.json`, `quantscreen/news/drift.py`, table news_drift): each high-impact
+  item from 30 Nov (00:00-15:00 NY, weekdays) -> one virtual trade in the direction of the first 15 minutes (skip under 0.05%), entry at the
+  +15m open, 0.3% stop, exit at the 15:55 NY close; H2 fade = the same trades reversed. Settled inside the 5-minute news job; shown on the
+  News card (`/api/news` -> drift) and in the Saturday report. Judged once at 100 trades.

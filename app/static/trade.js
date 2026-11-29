@@ -317,6 +317,12 @@ async function loadNews(market) {
       + `${new Date(n.first_seen_utc * 1000).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span><br>`
       + `<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a>`
       + (rx(n.reaction || {}) ? `<br><span class="muted">${esc(n.reaction.symbol || "")} since first seen: ${esc(rx(n.reaction))}</span>` : "")
-      + ` <span class="muted">(${esc(n.sentiment)} by keywords, untested)</span></li>`).join("")}</ul><p class="small muted">${esc(d.note)}</p>`;
+      + ` <span class="muted">(${esc(n.sentiment)} by keywords, untested)</span></li>`).join("")}</ul><p class="small muted">${esc(d.note)}</p>${driftLine(d.drift)}`;
   } catch (e) { el.innerHTML = ""; }
+}
+
+function driftLine(dr) {
+  if (!dr) return "";
+  const h = (x, name) => (x ? `${name}: ${x.trades} trades, won ${x.won_pct}%, ${x.avg_r > 0 ? "+" : ""}${num(x.avg_r, 3)}R` : `${name}: no trades yet`);
+  return `<p class="small"><b>News drift test</b> (virtual, from ${esc(dr.start)}): ${esc(h(dr.H1_drift, "drift"))} · ${esc(h(dr.H2_fade, "fade"))}. <span class="muted">${esc(dr.note)}</span></p>`;
 }

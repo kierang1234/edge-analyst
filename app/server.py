@@ -932,8 +932,15 @@ def rulebook_results():
 def news(market: Optional[str] = None, limit: int = 40):
     """Early-news items (quantscreen/news): first-seen time, source, category, keyword sentiment, price reaction."""
     from quantscreen.news.pipeline import latest
+    drift = None
     try:
-        return jsonable({"ok": True, "items": latest(min(limit, 100), market), "note": "Public sources, polled every 5 minutes in market "
+        from quantscreen.news.drift import summary
+        from quantscreen.news.pipeline import _db
+        drift = summary(_db())
+    except Exception:
+        pass
+    try:
+        return jsonable({"ok": True, "items": latest(min(limit, 100), market), "drift": drift, "note": "Public sources, polled every 5 minutes in market "
                          "hours. Sentiment is a keyword reading (untested). Information, not instructions or advice."})
     except Exception as e:
         return {"ok": False, "items": [], "note": f"News store unavailable ({type(e).__name__})."}

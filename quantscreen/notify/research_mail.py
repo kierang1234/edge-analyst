@@ -121,6 +121,16 @@ def weekly(now: pd.Timestamp | None = None, force: bool = False, preview: str | 
         sections.append(f"<h3 style='margin:14px 0 4px'>{html.escape(title)}</h3><table border='1' cellpadding='4' style='border-collapse:collapse;font-size:13px'>"
                         "<tr><th>Strategy</th><th>Closed this week</th><th>Avg this week</th><th>Closed in all</th><th>Avg in all</th><th>vs backtest</th><th>Status</th></tr>"
                         + "".join(rows) + "</table>")
+    try:  # the news drift test lives in the online journal (table news_drift)
+        from ..news.drift import summary
+        from ..news.pipeline import _db
+        dr = summary(_db())
+        cell = lambda x: f"{x['trades']} trades, won {x['won_pct']}%, {_r(x['avg_r'])}" if x else "no trades yet"
+        sections.append(f"<h3 style='margin:14px 0 4px'>News drift test (from {dr['start']})</h3><p style='font-size:13px'>Drift: "
+                        f"{html.escape(cell(dr.get('H1_drift')))} · Fade: {html.escape(cell(dr.get('H2_fade')))} · {dr['skipped']} items skipped. "
+                        f"{html.escape(dr['note'])}</p>")
+    except Exception:  # noqa: BLE001
+        pass
     flags = []
     for name in ("forward.json", "my_forward.json"):
         for c in _load(name).get("cells") or []:
