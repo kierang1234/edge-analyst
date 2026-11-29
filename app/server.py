@@ -928,6 +928,20 @@ def rulebook_results():
     return jsonable(out)
 
 
+@app.post("/api/smc/rulebook")
+async def smc_rulebook(request: Request):
+    """Chart overlay: the rulebook's building blocks (docs/strategy-rulebook.md Part B) on the candles sent (the ones on screen)."""
+    from quantscreen.engine.smc.overlay import build
+    b = await request.json()
+    bars = b.get("bars") or []
+    if not isinstance(bars, list) or len(bars) > 1500:
+        raise HTTPException(400, "Send up to 1,500 candles: [{t, o, h, l, c}].")
+    try:
+        return jsonable(build([{k: float(x[k]) for k in ("t", "o", "h", "l", "c")} for x in bars]))
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(400, "Each candle needs t, o, h, l, c.")
+
+
 @app.get("/api/rulebook/checklist")
 def rulebook_checklist(market: str = "US100", strategy: str = "U19"):
     """Checklist mode: the strategy's rules in order on live completed candles (Yahoo futures, delayed), ✓ / ✗ each, plan and story."""

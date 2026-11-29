@@ -5,7 +5,7 @@
 // primitive (boxes and line segments that extend to the right edge) plus series markers.
 // Mechanical definitions: these are the common rule-based versions, not a discretionary read.
 
-const SMC_DEFAULT = { ob: true, fvg: true, liq: true, bos: true };
+const SMC_DEFAULT = { ob: true, fvg: true, liq: true, bos: true, rb: false };  // rb: draw with the user's rulebook definitions (server)
 const smcPrefs = (() => {
   try { return { ...SMC_DEFAULT, ...JSON.parse(localStorage.getItem("qs_smc") || "{}") }; } catch { return { ...SMC_DEFAULT }; }
 })();
@@ -187,6 +187,24 @@ class SmcPrimitive {
       };
       if (smcPrefs.fvg) for (const g of this.z.fvg) box(g, alpha(g.side === "bull" ? bull : bear, 12), alpha(g.side === "bull" ? bull : bear, 55), g.side === "bull" ? "FVG ↑" : "FVG ↓");
       if (smcPrefs.ob) for (const o of this.z.ob) box(o, alpha(o.side === "bull" ? bull : bear, o.tested ? 14 : 24), o.side === "bull" ? bull : bear, `${o.side === "bull" ? "Bull" : "Bear"} OB${o.tested ? " (tested)" : ""}`);
+      if (this.z.rb) {  // the rulebook's extra blocks (docs/strategy-rulebook.md Part B)
+        for (const g of this.z.ifvg || []) box(g, alpha(g.side === "bull" ? bull : bear, 10), alpha(g.side === "bull" ? bull : bear, 70), g.side === "bull" ? "IFVG ↑" : "IFVG ↓");
+        for (const g of this.z.bb || []) box(g, alpha(g.side === "bull" ? bull : bear, 16), g.side === "bull" ? bull : bear, g.side === "bull" ? "Breaker ↑" : "Breaker ↓");
+        for (const g of this.z.bpr || []) box(g, alpha(acc, 14), acc, "BPR");
+        for (const v of this.z.levels || []) {
+          const y = s.priceToCoordinate(v.p);
+          if (y === null) continue;
+          const x = Math.max(0, x0(v.t));
+          ctx.strokeStyle = v.kind === "EQ" ? acc : v.kind === "Golden zone" ? "#d4a017" : neu;
+          ctx.setLineDash(v.kind === "Session" ? [6, 4] : [2, 3]);
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(W, y); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = ctx.strokeStyle;
+          ctx.font = "600 10px Inter, system-ui, sans-serif";
+          ctx.fillText(v.label, W - 70, y - 3);
+        }
+      }
       if (smcPrefs.liq) {
         for (const l of this.z.liq) {
           const y = s.priceToCoordinate(l.p);
@@ -210,16 +228,21 @@ class SmcPrimitive {
 function applySmc(chart, bars) {
   const series = chart?._candles;
   if (!series || !bars?.length || typeof series.attachPrimitive !== "function") return null;
-  const z = detectSmc(bars.map((b) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c })));
+  const plain = bars.map((b) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c }));
+  const z = detectSmc(plain);
   const prim = new SmcPrimitive(z);
   series.attachPrimitive(prim);
   chart._smc = prim;
-  if (smcPrefs.bos) {
-    series.setMarkers(z.marks.map((m) => ({
+  const marks = (ms) => {
+    if (!smcPrefs.bos) return;
+    series.setMarkers(ms.map((m) => ({
       time: m.t, position: m.side === "bull" ? "belowBar" : "aboveBar", shape: m.kind === "Sweep" ? "circle" : m.side === "bull" ? "arrowUp" : "arrowDown",
       color: m.side === "bull" ? cssVar("--bull") : cssVar("--bear"), text: m.kind,
     })));
-  }
+  };
+  marks(z.marks);
+  if (smcPrefs.rb && typeof plain[0]?.t === "number") rulebookOverlay(plain, prim, marks);
+  else document.querySelectorAll("[data-smc-legend]").forEach((el) => (el.innerHTML = ""));
   return z;
 }
 
@@ -254,7 +277,8 @@ function smcContext(z, price) {
 
 function smcTogglesHtml() {
   const c = (k, label) => `<label class="smc-t"><input type="checkbox" data-smc="${k}"${smcPrefs[k] ? " checked" : ""}> ${label}</label>`;
-  return c("ob", "Order blocks") + c("fvg", "Fair value gaps") + c("liq", "Liquidity") + c("bos", "BOS / CHoCH / sweeps");
+  return c("ob", "Order blocks") + c("fvg", "Fair value gaps") + c("liq", "Liquidity") + c("bos", "BOS / CHoCH / sweeps") +
+    c("rb", "<b>Show building blocks (your rulebook)</b>");
 }
 
 function initSmc() {
@@ -270,4 +294,23 @@ function initSmc() {
       if (state.tpack && !$("#tdash").hidden && state.ttf !== "TV") drawTradeChart();
     });
   });
+}
+
+// "Show building blocks": the user's rulebook definitions (server: quantscreen/engine/smc/overlay.py, the backtests' own code)
+async function rulebookOverlay(bars, prim, marks) {
+  try {
+    const r = await fetch("/api/smc/rulebook", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bars }) });
+    const z = await r.json();
+    if (!r.ok || !z.ok) return;
+    prim.set({ ...z, liq: [], rb: true });
+    marks(z.marks || []);
+    const has = new Set(["BOS", "Sweep", ...(z.fvg.length ? ["FVG"] : []), ...(z.ob.length ? ["OB"] : []), ...(z.ifvg.length ? ["IFVG"] : []),
+      ...(z.bb.length ? ["BB"] : []), ...(z.bpr.length ? ["BPR"] : []), ...(z.levels || []).map((v) => v.kind)]);
+    if ((z.marks || []).some((m) => m.kind === "CHoCH")) has.add("CHoCH");
+    const legend = [...has].filter((k) => z.defs[k]).map((k) =>
+      `<li title="${esc(z.defs[k])}"><b>${esc(k)}</b>: ${esc(z.defs[k])}${z.measured?.[k] ? `<br><span class="muted">Measured (your core sweep → BOS model, after costs): ${esc(z.measured[k])}</span>` : ""}</li>`).join("");
+    document.querySelectorAll("[data-smc-legend]").forEach((el) => (el.innerHTML =
+      `<div class="sub-h">Your rulebook's building blocks on this chart</div><ul class="bullets small">${legend}</ul>` +
+      `<p class="small muted">Definitions: docs/strategy-rulebook.md Part B. 'Measured' is from the ablation in MY_STRATEGIES.md: context, not a signal.</p>`));
+  } catch (e) { /* the default drawing stays */ }
 }

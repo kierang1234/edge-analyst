@@ -158,3 +158,19 @@ def test_checklist_u17_steps_and_plan_on_synthetic_candles():
     keys = {s["key"]: s["ok"] for s in r["steps"]}
     assert keys["range"] and keys["breakout"] and r["plan"]["side"] == "long" and r["plan"]["rr_t2"] == 2.0
     assert r["verdict"].startswith("No trade")  # a replay outside the live session never says "take it"
+
+
+def test_chart_overlay_endpoint_returns_live_rulebook_blocks():
+    from fastapi.testclient import TestClient
+
+    from app.server import app
+    o, h, l, c = _walk(300, 9)
+    t0 = 1_760_000_000
+    bars = [{"t": t0 + 900 * k, "o": o[k], "h": h[k], "l": l[k], "c": c[k]} for k in range(300)]
+    r = TestClient(app).post("/api/smc/rulebook", json={"bars": bars})
+    z = r.json()
+    assert r.status_code == 200 and z["ok"] and "FVG" in z["defs"] and "Sweep" in z["defs"]
+    for k in ("fvg", "ob", "ifvg", "bb", "bpr", "marks", "levels"):
+        assert isinstance(z[k], list)
+    assert all(m["kind"] in ("BOS", "CHoCH", "Sweep") for m in z["marks"])
+    assert TestClient(app).post("/api/smc/rulebook", json={"bars": [{"t": 1}]}).status_code == 400
