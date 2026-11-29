@@ -48,3 +48,10 @@ def test_alert_email_carries_the_plan():
          "stop": {"price": 0.5, "reason": "below"}, "targets": [{"price": 3, "R": 1.5}, {"price": 4}], "edge": {"backtest_trades": 200, "avg_R": 0.2}}
     m = engine_alert([c])
     assert "LONG QQQ" in m["subject"] and "15:30 ET" in m["html"] and "200 out-of-sample" in m["html"]
+
+
+def test_part_a_defaults_and_weekly_stop():
+    from quantscreen.engine.risk import DEFAULTS
+    assert DEFAULTS["max_trades"] == 2 and DEFAULTS["max_daily_loss_r"] == 2 and DEFAULTS["max_weekly_loss_r"] == 5 and DEFAULTS["risk_pct"] == 0.5
+    c = apply_risk(CARD, {}, {"day_r": 0, "week_r": -5.2, "day_trades": 0, "open": []})
+    assert c["risk"]["lockout"] and "weekly" in c["risk"]["reasons"][0]
