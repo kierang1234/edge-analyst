@@ -1,0 +1,21 @@
+{
+ "id": "bigmoney_filters_v1",
+ "written": "2026-11-29, before any test (research/institutional-methods.md section 4)",
+ "readings": {
+  "contango": "VIX / VIX3M < 1 at the previous close (long trades only allowed in contango)",
+  "vix_calm": "VIX < 20 at the previous close",
+  "credit_up": "HYG / LQD ratio above its value 20 trading days earlier (credit risk-on)",
+  "dollar_down": "UUP below its value 20 trading days earlier (dollar weakening, risk-on)",
+  "yields_not_spiking": "10-year yield (^TNX) change over 20 trading days below +0.25 points",
+  "big_money_agrees": "at least 3 of contango, credit_up, dollar_down, yields_not_spiking"
+ },
+ "records": {
+  "E24_us": "E24 turn of the month walk-forward record, US index proxies 2008-2026 (research/results/2026-11-29/trades/e24_turn_of_month_indices_record)",
+  "E24_intl": "E24 replication trades on the 15 international indices, signals from 2007-05 on (US readings as the global risk gauge)",
+  "E20_us": "E20 dip-buy walk-forward record 2008-2026",
+  "E22_us": "E22 weekly-trend pullback walk-forward record 2008-2026",
+  "TREND_intl": "monthly index trend replication trades, 2007-05 on"
+ },
+ "rule": "all records are long-only. A reading is applied as-is (no thresholds tuned). 'tested: adds +X R' needs the trades it KEEPS to beat the trades it DROPS with a 95% day-blocked bootstrap interval on the difference above 0, and at least 30 trades on each side; otherwise 'context only (untested / no measurable effect)'. 30 tests (6 readings x 5 records): a Bonferroni reading at 1 - 0.05/30 is reported beside it. One look.",
+ "context_only_from_the_start": "breadth (today's members: survivorship), dealer gamma / option walls (no free history), COT (not loaded), 13F, FINRA short volume, VVIX / SKEW (not in the store for the full period)"
+}
