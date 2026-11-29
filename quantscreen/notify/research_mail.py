@@ -1,0 +1,155 @@
+"""Emails for the strategies that held up on unseen data (research/results/2026-11-29/REPLICATION.md) and the weekly virtual-trade report.
+
+- Turn of the month (E24): the trading day before each entry, which index CFDs to buy at the next open and when to exit.
+- Monthly index trend: in the first week of each month, which indices are IN / OUT after the month-end close.
+- Weekly report (Saturday, after Friday night's run): every virtual strategy's week and total, status, vs its backtest.
+All read the nightly committed files in backtests/research/ (the email job has no bar store). TRIAL, virtual: never an order.
+Sent once each (table sent_monthly, shared with the ETF trend email).
+"""
+from __future__ import annotations
+
+import html
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from .etf_monthly import mark, was_sent
+
+ROOT = Path(__file__).resolve().parents[2]
+RES = ROOT / "backtests" / "research"
+US = ("US500", "US100", "US30", "US2000")
+
+
+def _load(name: str) -> dict:
+    f = RES / name
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def _r(x) -> str:
+    return "–" if x is None else f"{x:+.3f}R"
+
+
+def _wrap(title: str, body: str) -> str:
+    return (f"<div style='font-family:-apple-system,Segoe UI,Arial,sans-serif;max-width:680px'><h2 style='margin:0 0 8px'>{html.escape(title)}</h2>"
+            f"{body}<p style='color:#777;font-size:12px'>Virtual / paper only (TRIAL). Evidence about strategies from Edge Analyst's backtests and "
+            "replication, not personal financial advice. You place any real trade yourself.</p></div>")
+
+
+def _third_day(entry: pd.Timestamp) -> pd.Timestamp:
+    from research.forward import trading_days
+    days = trading_days(entry, entry + pd.Timedelta(days=20))
+    nxt = [d for d in days if d.month != entry.month]
+    return nxt[2] if len(nxt) >= 3 else entry
+
+
+def turn_of_month(now: pd.Timestamp | None = None, force: bool = False, preview: str | None = None, log=print) -> bool:
+    cal = _load("calendar_forward.json")
+    mk = cal.get("markets") or {}
+    entries = sorted({v.get("next_turn_of_month_entry") for v in mk.values() if v.get("next_turn_of_month_entry")})
+    if not entries:
+        return False
+    entry = pd.Timestamp(entries[0])
+    now = now or pd.Timestamp.now(tz="Europe/London")
+    from research.forward import trading_days
+    prev = [d for d in trading_days(entry - pd.Timedelta(days=7), entry - pd.Timedelta(days=1))]
+    key = f"tom:{entry.date()}"
+    due = bool(prev) and now.date() == prev[-1].date() and now.hour >= 12
+    if not (force or preview or due) or (was_sent(key) and not force and not preview):
+        return False
+    rep = (_load("replication.json").get("results") or {}).get("E24", {})
+    ev = "; ".join(f"{k}: {v['trades']} trades, {v['avg_r']:+.3f}R ({v['verdict']})" for k, v in rep.items())
+    exit_day = _third_day(entry)
+    rows = "".join(f"<tr><td>{html.escape(m)}</td><td>buy at the open of {entry:%a %d %b}</td><td>out at the close of {exit_day:%a %d %b}</td>"
+                   f"<td>3 × ATR(14) below the fill</td></tr>" for m in mk)
+    body = (f"<p><b>Turn of the month (E24, TRIAL):</b> long the index from the open of the second-last trading day of the month to the close of "
+            f"trading day 3 of the new month. Tomorrow ({entry:%a %d %b}) is the entry day.</p>"
+            f"<table border='1' cellpadding='4' style='border-collapse:collapse;font-size:13px'><tr><th>Market</th><th>Entry</th><th>Exit</th><th>Stop</th></tr>{rows}</table>"
+            f"<p style='font-size:13px'>Evidence (frozen rule, unseen data, after Trading 212 costs): {html.escape(ev)}. Holds about 4 days: "
+            "overnight CFD financing applies. Non-US markets use approximate trading calendars: check the market's own holiday dates.</p>")
+    mail = {"subject": f"Turn of the month: buy at the open {entry:%a %d %b}, out {exit_day:%a %d %b} (virtual)", "html": _wrap("Turn of the month", body), "images": []}
+    return _deliver(mail, key, preview, log)
+
+
+def trend(now: pd.Timestamp | None = None, force: bool = False, preview: str | None = None, log=print) -> bool:
+    cal = _load("calendar_forward.json")
+    mk = cal.get("markets") or {}
+    if not mk:
+        return False
+    data_to = pd.Timestamp(next(iter(mk.values())).get("data_to"))
+    now = now or pd.Timestamp.now(tz="Europe/London")
+    key = f"trend:{data_to:%Y-%m}"
+    from research.forward import trading_days
+    nxt = trading_days(data_to + pd.Timedelta(days=1), data_to + pd.Timedelta(days=10))
+    month_end = len(nxt) > 0 and nxt[0].month != data_to.month  # the data reaches the month's last trading day
+    due = month_end and data_to.month != now.month and now.day <= 7
+    if not (force or preview or due) or (was_sent(key) and not force and not preview):
+        return False
+    rep = (_load("replication.json").get("results") or {}).get("TREND", {})
+    ev = "; ".join(f"{k}: {v['trades']} trades, {v['avg_r']:+.3f}R ({v['verdict']})" for k, v in rep.items())
+    ins = [m for m, v in mk.items() if v.get("trend_condition_now") == "above"]
+    outs = [m for m, v in mk.items() if v.get("trend_condition_now") != "above"]
+    body = (f"<p><b>Monthly index trend (TRIAL, long hold):</b> after the {data_to:%d %b} close.</p>"
+            f"<p><b>IN</b> (close above its 210-day average and above its level a year ago: hold, or enter at the next open): {html.escape(', '.join(ins) or 'none')}<br>"
+            f"<b>OUT</b> (exit at the next open if held): {html.escape(', '.join(outs) or 'none')}</p>"
+            f"<p style='font-size:13px'>Stop 5 × ATR(14) below the entry. Wins rarely (35-40%) but big; months-long holds pay CFD financing every night "
+            f"(or hold the index ETF as shares). Evidence: {html.escape(ev)}.</p>")
+    mail = {"subject": f"Index trend after {data_to:%b %Y}: {len(ins)} in, {len(outs)} out (virtual)", "html": _wrap("Monthly index trend", body), "images": []}
+    return _deliver(mail, key, preview, log)
+
+
+def weekly(now: pd.Timestamp | None = None, force: bool = False, preview: str | None = None, log=print) -> bool:
+    now = now or pd.Timestamp.now(tz="Europe/London")
+    key = f"weekly:{now:%G-W%V}"
+    if was_sent(key) and not force and not preview:
+        return False
+    week_start = (now.normalize() - pd.Timedelta(days=now.weekday())).tz_convert("UTC")  # this week's Monday (on Saturday: the week just ended)
+    sections = []
+    for title, name in (("Research strategies", "forward.json"), ("Your rulebook (U17, H1)", "my_forward.json"),
+                        ("Held up on unseen data (turn of month, index trend)", "calendar_forward.json")):
+        d = _load(name)
+        if not d:
+            continue
+        vt = pd.DataFrame(d.get("virtual_trades") or [])
+        rows = []
+        for c in d.get("cells") or []:
+            g = vt[vt["strategy"] == c["id"]] if len(vt) else vt
+            wk = g[pd.to_datetime(g["exit_time"], utc=True) >= week_start] if len(g) else g
+            rows.append(f"<tr><td>{html.escape(c['id'])} {html.escape(c.get('name', ''))}</td><td>{len(wk)}</td><td>{_r(wk['net_r'].mean() if len(wk) else None)}</td>"
+                        f"<td>{c.get('closed', 0)}</td><td>{_r(c.get('avg_r'))}</td><td>{html.escape(str(c.get('vs_backtest') or '–'))}</td>"
+                        f"<td><b>{html.escape(str(c.get('status', '')))}</b></td></tr>")
+        sections.append(f"<h3 style='margin:14px 0 4px'>{html.escape(title)}</h3><table border='1' cellpadding='4' style='border-collapse:collapse;font-size:13px'>"
+                        "<tr><th>Strategy</th><th>Closed this week</th><th>Avg this week</th><th>Closed in all</th><th>Avg in all</th><th>vs backtest</th><th>Status</th></tr>"
+                        + "".join(rows) + "</table>")
+    flags = []
+    for name in ("forward.json", "my_forward.json"):
+        for c in _load(name).get("cells") or []:
+            if c.get("status") in ("VALIDATED", "AVOID") or c.get("vs_backtest") == "worse":
+                flags.append(f"{c['id']}: {c.get('status')}{' (worse than its backtest)' if c.get('vs_backtest') == 'worse' else ''}")
+    body = ("<p>Every virtual strategy's week and total, from the nightly runs. Under 30 closed trades a figure is too few to judge; "
+            "VALIDATED is a flag for you, never an automatic switch.</p>"
+            + (f"<p><b>Promotions / downgrades / drifting:</b> {html.escape('; '.join(flags))}</p>" if flags else "<p>No promotions, downgrades or drift this week.</p>")
+            + "".join(sections))
+    mail = {"subject": f"Weekly virtual-trade report, week of {week_start:%d %b}", "html": _wrap("Weekly virtual-trade report", body), "images": []}
+    return _deliver(mail, key, preview, log)
+
+
+def _deliver(mail: dict, key: str, preview: str | None, log) -> bool:
+    if preview:
+        Path(preview).write_text(mail["html"])
+        log(f"preview written to {preview}: {mail['subject']}")
+        return True
+    from . import emails
+    emails.send(mail)
+    mark(key)
+    log(f"sent: {mail['subject']}")
+    return True
+
+
+def due(log=print) -> None:
+    """Called by the hourly email job: each sends at most once, when due."""
+    for fn in (turn_of_month, trend):
+        try:
+            fn(log=log)
+        except Exception as e:  # noqa: BLE001
+            log(f"{fn.__name__} email failed: {type(e).__name__}")

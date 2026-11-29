@@ -111,3 +111,4 @@ jobs:
         run: |
           case "$JOB" in premarket) s="Edge pre-market brief";; postclose) s="Edge post-close run";; *) s="Edge weekly review";; esac
           python -m quantscreen.notify send-report report.txt --subject "$s $(date -u +%a\ %d\ %b)"
+          if [ "$JOB" = weekly ]; then python -m quantscreen.notify research-weekly || true; fi

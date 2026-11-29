@@ -448,3 +448,7 @@ upcoming event risk.
   Saturdays 11:00 local, `scripts/weekly_research.sh`: `research.refresh_bars` (Alpaca 1m/5m/15m/1h + Yahoo dailies and futures 1h), run_all, tier3,
   report, rulebook run/report/phase3 into `research/results/weekly/`, commit, push, deploy. Same frozen rules; the one-look replication and
   extension are not re-run. Needs the Mac on (the GitHub runner has no Alpaca store or keys). Log data/weekly_research.log; `--dry-run`.
+- Research callout emails (29 Nov 2026, `quantscreen/notify/research_mail.py`): turn of the month (the trading day before each entry, after 12:00
+  London) and the monthly index trend (first week of the month, only once the nightly data reaches the month's last trading day), both from the
+  hourly `notify due` job; weekly virtual-trade report on Saturdays after the weekly review (schedules.yml). Read the committed
+  backtests/research/*.json. Manual: `python -m quantscreen.notify turn-of-month|index-trend|research-weekly --preview FILE | --force`.

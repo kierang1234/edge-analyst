@@ -180,6 +180,11 @@ def due(only: str | None = None) -> int:
             import_research()  # the research forward test (research/forward.py), same journal path
         except Exception as e:
             print(f"forward virtual trades failed: {type(e).__name__}")
+        try:  # turn-of-month and index-trend callouts (29 Nov 2026): once each, when due
+            from .research_mail import due as research_due
+            research_due()
+        except Exception as e:
+            print(f"research callouts failed: {type(e).__name__}")
         try:  # the monthly ETF trend email (Invest, TRIAL): once per new month-end, whatever the market hours
             from .etf_monthly import maybe_send
             maybe_send()
@@ -206,7 +211,7 @@ def due(only: str | None = None) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.notify")
-    ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop", "settle", "results", "send-report", "etf-trend"])
+    ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop", "settle", "results", "send-report", "etf-trend", "research-weekly", "turn-of-month", "index-trend"])
     ap.add_argument("file", nargs="?", help="send-report: the report file to email")
     ap.add_argument("--subject", default="Edge Analyst report")
     ap.add_argument("--preview", help="write the email to this HTML file instead of sending it")
@@ -217,6 +222,11 @@ def main(argv=None) -> int:
         return setup()
     if a.cmd == "due":
         return due(a.only)
+    if a.cmd in ("research-weekly", "turn-of-month", "index-trend"):  # --preview FILE to look, --force to send again
+        from . import research_mail as RM
+        fn = {"research-weekly": RM.weekly, "turn-of-month": RM.turn_of_month, "index-trend": RM.trend}[a.cmd]
+        fn(force=a.force, preview=a.preview)
+        return
     if a.cmd == "etf-trend":  # the monthly ETF trend email: --preview FILE to look, --force to send again
         from .etf_monthly import maybe_send
         maybe_send(force=a.force, preview=a.preview)
