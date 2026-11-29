@@ -14,7 +14,7 @@ import pandas as pd
 from quantscreen.engine import smc as S
 from research.harness import data as D
 
-FUT = {"QQQ": "NQ=F", "SPY": "ES=F", "GLD": "GC=F"}
+FUT = {"QQQ": "NQ=F", "SPY": "ES=F", "GLD": "GC=F", "DIA": "YM=F", "IWM": "RTY=F"}
 PARTNER = {"QQQ": "SPY", "SPY": "QQQ"}
 MIN = {"1m": 1, "5m": 5, "15m": 15, "30m": 30, "1h": 60}
 START = pd.Timestamp("2020-01-01", tz="UTC")

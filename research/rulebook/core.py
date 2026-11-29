@@ -295,7 +295,7 @@ def u5(cx, v):
     out = []
     for s0 in c5.day_start:
         t4, t1 = c5.htf.get("4h", {}).get("trend"), c5.htf.get("1h", {}).get("trend")
-        if t4 is None or not t4[s0]:
+        if t4 is None or not np.isfinite(t4[s0]) or not t4[s0] or not np.isfinite(t1[s0]):
             continue
         side = int(t4[s0])
         ex = c5 if t1[s0] == side else c15

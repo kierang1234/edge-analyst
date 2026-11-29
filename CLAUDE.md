@@ -441,3 +441,6 @@ upcoming event risk.
 - Calendar forward (29 Nov 2026, `research/forward_calendar.json`): E24 turn of month + the monthly index trend on 8 index CFDs (cash indices
   ^GSPC ^NDX ^DJI ^RUT ^GDAXI ^FTSE ^N225 ^STOXX50E) from 30 Nov; `python -m research.forward_calendar refresh` nightly in book.yml ->
   `backtests/research/calendar_forward.json` (journal setup `cal.*`); `/api/research/calendar`, Strategies-page card "What held up on unseen data".
+- Rulebook extension (amendment 4, `python -m research.rulebook.extend` -> RULEBOOK_EXTENDED.md, my_strategies.json["extended"]): every U as
+  written + H1-H4 on QQQ/SPY 2016-19 and DIA/IWM 2016-26. 20 of 23 now have 30+ trades; all U fail (U17 -0.039R over 10,857); only H1 (+0.005R/3405)
+  and H2 (+0.064R/71) stay PROMISING. U7, U15, U18 stay under 30: their full rule set rarely qualifies (2R minimum / every confluence at once).
