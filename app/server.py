@@ -898,6 +898,21 @@ def strategy_book_wide():
     return jsonable(f)
 
 
+@app.get("/api/research/calendar")
+def research_calendar():
+    """Turn of the month and the monthly index trend: their replication on unseen data and their virtual trades (nightly)."""
+    import json as _json
+    from pathlib import Path as _P
+    d = _P(__file__).resolve().parents[1] / "backtests" / "research"
+    out = {}
+    for k, name in (("forward", "calendar_forward.json"), ("replication", "replication.json")):
+        f = d / name
+        out[k] = _json.loads(f.read_text()) if f.exists() else None
+    if out["forward"]:
+        out["forward"].pop("virtual_trades", None)
+    return jsonable(out)
+
+
 @app.get("/api/rulebook")
 def rulebook_results():
     """The user's rulebook tested (backtests/research/my_strategies.json) and its virtual trades (my_forward.json)."""

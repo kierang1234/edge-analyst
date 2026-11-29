@@ -1,0 +1,138 @@
+{
+ "built": "2026-11-29 15:10",
+ "prereg": "research/forward_calendar.json",
+ "start": "2026-11-30",
+ "cells": [
+  {
+   "id": "E24",
+   "name": "Turn of the month",
+   "closed": 0,
+   "open": 0,
+   "win_pct": null,
+   "avg_r": null,
+   "replication": {
+    "international": {
+     "trades": 6012,
+     "avg_r": 0.0784,
+     "ci95": [
+      0.0386,
+      0.1191
+     ],
+     "verdict": "replicates"
+    },
+    "us_early": {
+     "trades": 620,
+     "avg_r": 0.2091,
+     "ci95": [
+      0.1321,
+      0.2861
+     ],
+     "verdict": "replicates"
+    }
+   },
+   "status": "TESTING",
+   "hold": "Multi-day (about 4 days)"
+  },
+  {
+   "id": "TREND",
+   "name": "Monthly index trend (long hold)",
+   "closed": 0,
+   "open": 0,
+   "win_pct": null,
+   "avg_r": null,
+   "replication": {
+    "international": {
+     "trades": 407,
+     "avg_r": 0.9285,
+     "ci95": [
+      0.3878,
+      1.6013
+     ],
+     "verdict": "replicates"
+    },
+    "international (as shares, no financing)": {
+     "trades": 407,
+     "avg_r": 1.2762,
+     "ci95": [
+      0.678,
+      2.0117
+     ],
+     "verdict": "replicates"
+    },
+    "us_early": {
+     "trades": 46,
+     "avg_r": 0.7221,
+     "ci95": [
+      -0.1729,
+      1.6847
+     ],
+     "verdict": "consistent"
+    },
+    "us_early (as shares, no financing)": {
+     "trades": 46,
+     "avg_r": 1.1075,
+     "ci95": [
+      0.0644,
+      2.2167
+     ],
+     "verdict": "consistent"
+    }
+   },
+   "status": "TESTING",
+   "hold": "Long hold (months)"
+  }
+ ],
+ "open": [],
+ "markets": {
+  "US500": {
+   "trend_condition_now": "below",
+   "last_close": 7297.49,
+   "data_to": "2026-11-27",
+   "next_turn_of_month_entry": "2026-12-30"
+  },
+  "US100": {
+   "trend_condition_now": "below",
+   "last_close": 26726.39,
+   "data_to": "2026-11-27",
+   "next_turn_of_month_entry": "2026-12-30"
+  },
+  "US30": {
+   "trend_condition_now": "above",
+   "last_close": 50774.94,
+   "data_to": "2026-11-27",
+   "next_turn_of_month_entry": "2026-12-30"
+  },
+  "US2000": {
+   "trend_condition_now": "below",
+   "last_close": 2750.3,
+   "data_to": "2026-11-27",
+   "next_turn_of_month_entry": "2026-12-30"
+  },
+  "DE40": {
+   "trend_condition_now": "above",
+   "last_close": 25441.24,
+   "data_to": "2026-11-27",
+   "next_turn_of_month_entry": "2026-12-30"
+  },
+  "UK100": {
+   "trend_condition_now": "above",
+   "last_close": 10698.8,
+   "data_to": "2026-11-27",
+   "next_turn_of_month_entry": "2026-12-30"
+  },
+  "JP225": {
+   "trend_condition_now": "below",
+   "last_close": 58711.11,
+   "data_to": "2026-11-27",
+   "next_turn_of_month_entry": "2026-12-30"
+  },
+  "EU50": {
+   "trend_condition_now": "below",
+   "last_close": 6089.2,
+   "data_to": "2026-11-27",
+   "next_turn_of_month_entry": "2026-12-30"
+  }
+ },
+ "virtual_trades": [],
+ "sizing": "display sizes at a \u20ac10,000 account and 0.5% risk; TRIAL, virtual only"
+}

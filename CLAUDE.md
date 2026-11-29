@@ -438,3 +438,6 @@ upcoming event risk.
   Replicates: E24 turn of month (US early +0.209R/620, intl +0.078R/6012, every market positive), TREND monthly index trend (intl +0.93R/407
   CFD, +1.28R as shares), E20 dip-buy internationally (+0.030R/3757; fails on US 1963-92). Consistent (positive, interval touches 0): E21a, E22.
   Fails: E34 ensemble, U17 (-0.101R 2016-19, -0.044R DIA/IWM), H1. Never re-run (one look).
+- Calendar forward (29 Nov 2026, `research/forward_calendar.json`): E24 turn of month + the monthly index trend on 8 index CFDs (cash indices
+  ^GSPC ^NDX ^DJI ^RUT ^GDAXI ^FTSE ^N225 ^STOXX50E) from 30 Nov; `python -m research.forward_calendar refresh` nightly in book.yml ->
+  `backtests/research/calendar_forward.json` (journal setup `cal.*`); `/api/research/calendar`, Strategies-page card "What held up on unseen data".

@@ -31,7 +31,7 @@ def window(t, a, b):
     return t[(st >= pd.Timestamp(a, tz="UTC")) & (st < pd.Timestamp(b, tz="UTC"))]
 
 
-def daily_strategy(sid, sym):
+def daily_strategy(sid, sym, keep_open=False):
     mod_name, var = FROZEN[sid]
     mod = importlib.import_module(f"research.strategies.{mod_name}")
     v = next(x for x in mod.grid() if x["id"] == var)
@@ -50,12 +50,13 @@ def daily_strategy(sid, sym):
     t = pd.DataFrame(S.run(df, orders, sym, atr_col="atr"))
     if t.empty:
         return t
-    t = t[t["exit_reason"] != "end_of_data"]
+    if not keep_open:
+        t = t[t["exit_reason"] != "end_of_data"]
     t = S.add_costs(t)
     return S.add_costs(t, 1.5, 1.5, "net_r_stress").assign(strategy=sid, market=sym)
 
 
-def trend(sym):
+def trend(sym, keep_open=False):
     """The monthly trend rule on an index (5 ATR stop, out at the open after the first failing month-end)."""
     df = D.daily(sym)
     if df.empty or len(df) < 300:
@@ -72,6 +73,8 @@ def trend(sym):
         if ok[i] and np.isfinite(a[i]):
             out = next((e for e in ends[k + 1:] if not ok[e]), None)
             if out is None or out + 1 >= n:
+                if keep_open and i + 1 < n:  # still in: open position (marked at the last close)
+                    orders.append({"i": int(i), "side": 1, "stop_dist": 5 * a[i], "targets": []})
                 break
             orders.append({"i": int(i), "side": 1, "stop_dist": 5 * a[i], "targets": [], "exit_open_at": int(out + 1)})
             k = int(np.searchsorted(ends, out))
@@ -79,7 +82,8 @@ def trend(sym):
     t = pd.DataFrame(S.run(df, orders, sym, atr_col="atr"))
     if t.empty:
         return t
-    t = t[t["exit_reason"] != "end_of_data"]
+    if not keep_open:
+        t = t[t["exit_reason"] != "end_of_data"]
     t = S.add_costs(t)
     t = S.add_costs(t, 1.5, 1.5, "net_r_stress")
     t["net_r_shares"] = t["gross_r"] - np.array([S.C.spread_price(s, f) for s, f in zip(t["symbol"], t["fill"])]) / t["risk"]

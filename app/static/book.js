@@ -250,7 +250,8 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    loadCalendar("#calendarBook");
     if (typeof loadRulebook === "function") loadRulebook("#rulebookBook");
     loadResearch("#researchBook");
     loadScoreboard("#scoreboardBook");
@@ -350,5 +351,32 @@ async function loadResearch(where) {
       ${open ? `<div class="sub-h">Open virtual trades</div><ul class="bullets small">${open}</ul>` : ""}
       <p class="small">Portfolio account (${esc(p.rules || "")}): ${p.closed ?? 0} closed, ${R(p.avg_r)} a trade, ${isNum(p.equity_eur) ? "€" + p.equity_eur : "–"} at ${esc(d.sizing || "")}.</p>
       <p class="small muted">All multi-day (up to 5 days): overnight CFD financing is charged every night held, as in the backtest. Under 30 closed trades a figure is too few to judge; VALIDATED is a flag for you, never an automatic switch. Rules: research/forward_research.json.</p></div>`;
+  } catch (e) { el.innerHTML = ""; }
+}
+
+async function loadCalendar(where) {
+  // the strategies that held up on unseen data (research/results/2026-11-29/REPLICATION.md) and their virtual trades
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/research/calendar");
+    if (!r.ok) { el.innerHTML = ""; return; }
+    const d = await r.json();
+    const f = d.forward || {}, rep = (d.replication || {}).results || {};
+    const R = (x) => (isNum(x) ? `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${num(x, 3)}R</span>` : "–");
+    const ci = (c) => (c && isNum(c[0]) ? `${num(c[0], 2)} to ${num(c[1], 2)}` : "–");
+    const repRows = Object.entries(rep).flatMap(([sid, ds]) => Object.entries(ds).map(([k, x]) =>
+      `<tr><td>${esc(sid)}</td><td>${esc(k)}</td><td class="num">${x.trades}</td><td class="num">${x.win_pct}%</td><td class="num">${R(x.avg_r)}</td><td class="num">${ci(x.ci95)}</td><td><b>${esc(x.verdict)}</b></td></tr>`)).join("");
+    const cells = (f.cells || []).map((c) => `<tr><td>${esc(c.id)} ${esc(c.name)}</td><td>${esc(c.hold)}</td><td class="num">${c.closed}${c.open ? ` <small class="muted">+${c.open} open</small>` : ""}</td><td class="num">${isNum(c.win_pct) ? c.win_pct + "%" : "–"}</td><td class="num">${R(c.avg_r)}</td><td><b>${esc(c.status)}</b></td></tr>`).join("");
+    const mk = Object.entries(f.markets || {}).map(([m, s]) => `<tr><td>${esc(m)}</td><td>${esc(s.trend_condition_now || "–")}</td><td>${esc(s.next_turn_of_month_entry || "–")}</td><td class="small muted">${esc(s.data_to || "")}</td></tr>`).join("");
+    const open = (f.open || []).map((o) => `<li>${esc(o.strategy)} ${esc(o.market)} from ${o.fill} (${esc(o.fill_time)}), stop ${o.stop}: ${R(o.mark_r)} now, ${o.nights} nights, financing ${R(o.financing_r)} (€${o.financing_eur})</li>`).join("");
+    el.innerHTML = `<div class="card"><div class="card-h"><h2>What held up on unseen data</h2><span class="small muted">one-look replication · virtual trades from ${esc(f.start || "")}</span></div>
+      <p class="small">Every strategy that had shown positive R was re-run, rules frozen, on data none had seen: US indices 1962-92, 15 international indices, 2016-19 and new markets for U17 / H1. Turn of the month and the monthly index trend replicated; the dip-buy only abroad; the ensemble, U17 and H1 failed.</p>
+      <div class="table-wrap"><table class="jtable"><thead><tr><th>Strategy</th><th>New data</th><th class="num">Trades</th><th class="num">Won</th><th class="num">Avg after costs</th><th class="num">95% interval</th><th>Verdict</th></tr></thead><tbody>${repRows}</tbody></table></div>
+      <div class="sub-h">Their virtual trades on your index CFDs</div>
+      <div class="table-wrap"><table class="jtable"><thead><tr><th>Strategy</th><th>Hold</th><th class="num">Closed</th><th class="num">Won</th><th class="num">Avg</th><th>Status</th></tr></thead><tbody>${cells}</tbody></table></div>
+      <div class="table-wrap"><table class="jtable"><thead><tr><th>Market</th><th>Trend rule now</th><th>Next turn-of-month entry (open)</th><th>Data to</th></tr></thead><tbody>${mk}</tbody></table></div>
+      ${open ? `<div class="sub-h">Open virtual trades</div><ul class="bullets small">${open}</ul>` : ""}
+      <p class="small muted">Trend rule: in at the open after a month-end close above its 210-day average and above its level a year earlier; out after the first month-end that fails (long hold: CFD financing every night). Under 30 closed trades a figure is too few to judge. ${esc(f.sizing || "")}</p></div>`;
   } catch (e) { el.innerHTML = ""; }
 }
