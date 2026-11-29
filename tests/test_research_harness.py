@@ -143,3 +143,22 @@ def test_intraday_noise_band_uses_previous_sessions_only():
     df2.loc[last, "Close"] = 500.0  # a wild last session must not change that session's own band
     s2 = sigma(df2, 14)
     assert np.allclose(s1[last.to_numpy()], s2[last.to_numpy()], equal_nan=True)
+
+
+def test_limit_entry_t1_half_then_breakeven():
+    # limit long at 100, stop 98, T1 102 (half), T2 106: T1 hit, then price returns to entry -> the rest exits at breakeven
+    df = bars([(101, 101, 101, 101), (100.5, 101, 99.9, 100.5), (101, 102.5, 100.8, 102), (101, 101, 99.5, 99.8), (99, 99, 99, 99)])
+    od = {"i": 0, "side": 1, "type": "limit", "entry": 100.0, "valid_until": 3, "stop": 98.0,
+          "target_prices": [(102.0, 0.5), (106.0, 0.5)], "be_after_t1": True, "exit_close_at": 4}
+    t = S.run(df, [od], "SPY", stop_slip_atr=0)[0]
+    assert t["fill"] == 100.0 and t["gross_r"] == pytest.approx(0.5 * 1.0 + 0.0)
+
+
+def test_limit_cancelled_when_t1_comes_first_or_zone_closes_through():
+    df = bars([(101, 101, 101, 101), (101, 102.5, 100.5, 102), (101, 101, 99.5, 100), (100, 100, 100, 100)])
+    od = {"i": 0, "side": 1, "type": "limit", "entry": 100.0, "valid_until": 3, "stop": 98.0, "cancel_px": 102.0,
+          "target_prices": [(102.0, 1.0)], "exit_close_at": 3}
+    assert S.run(df, [od], "SPY") == []
+    df2 = bars([(101, 101, 101, 101), (100.5, 100.6, 100.2, 100.25), (100, 100.1, 99, 99.2), (99, 99, 99, 99)])
+    od2 = {**od, "entry": 99.5, "cancel_close": 100.3, "cancel_px": None}
+    assert S.run(df2, [od2], "SPY") == []  # bar 1 closed below the zone's far edge (100.3) before the 99.5 fill

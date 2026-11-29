@@ -342,3 +342,181 @@ My addition 1 of 5. E40 found 9 events on 30 megacaps, too few to judge.
 | E33 relative-strength leaders | Needs 30 stocks' 15m bars at once, about 1 GB in memory per worker. Stock CFD costs (0.31%) already sink every intraday stock test in the book. |
 | Section 5A: the engine re-run | As before. |
 | E37-E39, E42-E43, E45, E50, E51 | As before. |
+
+## Amendment 2 (29 Nov 2026): the user's rulebook U1-U19, written before any U run
+
+**Source.** `docs/strategy-rulebook.md`, the source of truth; rules are never edited (a change is U<n> v2). Building blocks:
+`quantscreen/engine/smc` (Part B, exactly). Code: `research/rulebook/`. Results go to `research/results/<date>/MY_STRATEGIES.md`.
+
+### Markets and data
+- **US100 = QQQ, US500 = SPY, GOLD = GLD.** Alpaca SIP regular-session bars: 5m from 2020-01, 1m from 2016 (tests use 2020 on),
+  15m and 1h from 2016. 4h bars are built from 1h.
+- **Asia and London levels** come from Yahoo 1h futures (NQ=F, ES=F, GC=F), mid-2024 on, scaled to the proxy by that day's close
+  ratio. Anything that needs them (U15, U16 invalidation, U19, and the session-source ablation) is a **short sample** (2024-07 on).
+- **Not testable:** FX (EURUSD, GBPUSD; no intraday history in the store), so U6, U7 and U10 run on US500 / US100 only. Crypto
+  isn't in scope.
+- **Costs** are the Trading 212 CFD of each proxy (research/harness/costs.py), with the 0.05 ATR stop slippage and the 1.5x stress.
+- **Fills.**
+  - Market entries happen at the bar after the signal bar's close, plus a retail delay of 1 bar on 1m/5m and none on 15m or above
+    (you watch the chart live).
+  - Limits fill when traded through (at the open if it gaps).
+  - Stop first. Gaps fill at the open.
+
+### Common rules (Part C)
+- **Stop:** beyond the sweep extreme by 0.1 ATR of the execution timeframe.
+- **Targets:**
+  - T1 = the nearest opposite liquidity, T2 = the next.
+  - The liquidity set is PDH/PDL, PWH/PWL, the confirmed 1h and 4h swing highs/lows as of the session open, the NY AM high/low
+    (for trades after 12:00), and the Asia/London highs/lows (2024-07 on).
+  - Half off at T1, stop to breakeven from the next bar, the rest at T2.
+  - Time stop: the close of the 15:40 5m bar (15:45 ET).
+- **Minimum reward:** no trade unless T2 is at least 2R from the entry (Part A: at least 2R before costs).
+- **Entry window:** new entries 09:30-15:30 ET.
+- **News:** no entries 13:45-14:15 ET on FOMC days (2021 on). CPI, NFP and GDP print before the open; the market's own earnings
+  don't apply to an index.
+- **Risk:** Part A (0.5%, 2 trades a day, a 3rd only after two winners, -2R daily, -5R weekly) is applied in the portfolio account,
+  not inside each strategy's own record.
+
+### How each strategy is made mechanical (my reading where the notes leave a choice: flagged *)
+
+**U1 to U4 (sweep and BOS family)**
+- **U1.** The levels are the 1h/4h swings plus the session highs/lows (Asia/London from 2024-07, NY AM after 12:00).
+  - The trade must be with the daily bias. That bias comes from the line chart of closes up to the previous day, and neutral means
+    no trade.
+  - The sweep comes first, then a BOS the other way on the execution timeframe, within 12 candles of the piercing candle.
+  - Entry is at the BOS close.
+- **U2.** U1's signal, then a limit at the OB's near edge [variant: OB mid].
+  - Valid for 20 candles. Cancelled if T1 trades first.
+- **U3.** U1's signal, then a limit at the near edge of the displacement's FVG [variant: CE].
+  - That FVG is the latest same-side FVG born between the leg start and the BOS, and alive at the BOS.
+  - Cancelled on a close through the far edge, or after 20 candles.
+- **U4.** U3's FVG, else U2's OB, taken only if its near edge is in discount (below EQ of the leg start → leg extreme at the BOS)
+  for longs, or in premium for shorts.
+
+**U5 (multi-timeframe bias)**
+- The 4h structure trend gives the bias. The 1h trend agreeing means 5m execution, else 15m.
+- A sweep of a 1h/4h level, then a BOS on the execution timeframe.
+- Then price returns to the move's OB, FVG, BB or EQ, and a pressure candle closes there.
+- Then a BOS one timeframe lower within 12 lower bars (5m → 1m, 15m → 5m). Entry at that close.
+
+**U6 (session range support/resistance)** *
+- Uses 30m bars on US500. The level is the previous completed session's high or low: London for NY AM (2024-07 on), NY AM for NY PM.
+- A 30m pressure candle that traded to within 0.1 ATR of the level and closed back inside, in the direction of the 4h and 1h trends.
+- **Stop:** the level ± 0.25 ATR. **T1:** the range middle. **T2:** the opposite side.
+
+**U7 (weekly/daily level sweep on 1h)**
+- Uses 1h bars. The levels are PWH/PWL and PDH/PDL.
+- A sweep, then a 1h BOS the other way within 12 bars, entered at the BOS close.
+- **Target:** PDH for longs, PDL for shorts. Skipped if a 1h candle closed beyond the swept level in between.
+- Run on US500 and US100.
+
+**U8 (inverse FVG reversal)**
+- Uses 5m bars and U1's levels.
+- After a sweep, an opposite FVG is closed through (it becomes an IFVG) within 12 candles.
+- **Entry:** a limit at the IFVG's near edge, valid for 20 candles, invalid on a close back through.
+
+**U9 (NY PM session model)**
+- **Window:** sweeps from 13:30, entries until 15:30.
+- **Bias:** the 15m structure trend.
+- **Levels:** the NY AM high/low, 1h swings and PDH/PDL.
+- **Setup:** a 5m sweep, then a 5m BOS, then a return to the move's FVG, OB or EQ.
+- **Trigger:** a 1m BOS after that touch [variant: entry at the 5m touch].
+- **Targets:** T1 is the nearest opposite liquidity, T2 the opposite NY AM extreme.
+
+**U10 (SMT divergence)** *
+- A BOS on one market while, over its last two confirmed swing lows (highs), it made a higher low (lower high) and the other market
+  made a lower low (higher high). That is a bullish (bearish) SMT, and the trade goes on the lagging market: the one that did NOT make
+  the new extreme [variant: trade the one that did].
+- **Stop:** beyond its last swing.
+- **Targets:** U1's.
+- It is also tested as a filter on U1-U4 and U19.
+
+**U11 (BPR return)**
+- After a BPR is born, enter on the first pressure candle in its side that trades into it, at the next open.
+- **Stop:** the far edge ± 0.1 ATR.
+
+**U12 (Fib golden zone + FVG)**
+- The Fib is the BOS leg, from the leg start (the last higher low) to the running extreme up to the first touch of the 0.618-0.79 zone.
+- Needs an alive same-side FVG overlapping the zone.
+- **Entry:** the first pressure candle in the zone.
+- **Stop:** beyond the leg start.
+- **Targets:** T1 is the leg extreme, T2 the next liquidity.
+
+**U13 (breaker continuation)**
+- The first return to a BB, with a pressure candle on its side.
+- **Stop:** beyond the BB ± 0.1 ATR.
+
+**U14 (liquidity run)**
+- A run candle (body at least 1.5 ATR) closes beyond the last confirmed swing and leaves an FVG.
+- **Entry:** a limit at the FVG's near edge [variant: CE], valid for 20 candles.
+- **Stop:** beyond the FVG's far edge [variant: the start of the run].
+- **Targets:** T1 at 2R, T2 at the next liquidity beyond (all out at 2R if there is none).
+
+**U15 (Power of 3)** *
+- Accumulation is 6 or more 5m candles inside 1 ATR, ending between 09:30 and 11:30 ET.
+- Manipulation is a sweep of one edge within 24 candles. Entry is a BOS back the other way at its close.
+- **Stop:** beyond the sweep.
+- **Targets:** T1 is the opposite edge of the range, T2 is one range-height beyond it.
+- Profile filter variant: trade only on profile (a) or (b) days, judged from the previous NY session.
+
+**U16 (HTF draw → LTF reversal → continuation)**
+- **Draws:** 1h/4h levels and sessions.
+- **Reversal:** after a level trades through, a 5m BOS or IFVG the other way within 12 candles.
+- **Entry:** a limit at the leg's FVG near edge, else at its EQ.
+- **Target:** the nearest opposite draw (all out).
+- **No entry** with price beyond the Asia extreme on the trade's wrong side (2024-07 on).
+
+**U17 (opening range breakout)**
+- **Range:** the 09:30-09:45 15m candle.
+- **Trigger:** the first 5m close outside it, from 09:45. Entry at the next open plus delay.
+- **Stop:** the opposite side [variant: the midpoint].
+- **Target:** 2R [variant: the nearest liquidity].
+- One trade a day.
+
+**U18 (AMD + RSI + SMT)**
+- U15's accumulation and manipulation, plus all of these:
+  - RSI(14) divergence at the sweep extreme against the previous swing;
+  - a BOS;
+  - SMT on the other index.
+- After a candle closes beyond the move's FVG, place a limit at the FVG's CE.
+- **Stop:** beyond the FVG's far edge plus 0.1 ATR. **Target:** 2R.
+- Run on 5m.
+
+**U19 (Asia/London sweep)**
+- An Asia or London extreme is swept between 09:30 and 15:00 ET (2024-07 on). A 5m BOS or IFVG the other way follows within
+  12 candles. Then price returns to the 5m FVG (near edge), else the EQ.
+- **Entry:** a 1m BOS or IFVG after that touch [variant: a 5m limit at the zone].
+- **Stop:** beyond the sweep.
+- **Targets:** T1 and T2 are the opposite Asia/London extremes, nearest first.
+- Run on QQQ, SPY and GLD.
+
+### Variants (each is a counted trial)
+
+**Base.** Each U as written, on 5m. U1-U4 and U8 also run on 1m, and U5, U9 and U19 use their stated lower timeframe.
+
+**Exits** (Part D), on every U:
+- T1-half-then-breakeven, the user's own exit;
+- fixed 2R;
+- fixed 3R;
+- a 2× ATR trailing stop with no target;
+- everything out at the opposite liquidity (T1).
+
+**Stops:** the rulebook's, versus 1×, 2× and 3× ATR from the entry (on every U).
+
+**Ablation** of the core sweep → BOS model (U1's signal, 5m, T1-half-then-breakeven):
+- **Entry:** BOS close, OB near edge, OB mid, FVG near edge, FVG CE, or EQ.
+- **Filters,** each switched on and off one at a time:
+  - discount/premium;
+  - daily bias;
+  - 4h/1h bias agreeing;
+  - SMT;
+  - the two entry windows (09:50-10:10 and 13:50-14:10 ET);
+  - a pressure candle at the entry;
+  - news avoidance.
+- **Sweep source,** one at a time: sessions, PDH/PDL, 1h/4h swings, equal highs/lows (two confirmed 5m swings within 0.1 ATR).
+
+### Judging
+- **The leaderboard** shows each U as written: one pre-specified rule, so nothing is fitted, over the whole sample. Its statistics
+  are the validation_v3 ones, and the Deflated Sharpe counts every variant in this amendment.
+- **Phase 3** walk-forwards the exit × stop × timeframe menu for PROMISING Us (folds as in validation_v3), plus any hybrids H1-H6
+  registered after Phase 2 and before they are run.

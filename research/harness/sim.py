@@ -32,7 +32,14 @@ def run(df: pd.DataFrame, orders: list, symbol: str, delay: int = 0, flip: bool 
         if i <= busy or i >= n - 1:
             continue
         typ = od.get("type", "market")
-        if typ == "oco":
+        if typ == "limit":  # rulebook U2/U3: a resting limit at e, from bar i+1 to valid_until; cancelled if price reaches
+            if flip:           # `cancel_px` (T1 first) or a bar CLOSES beyond `cancel_close` (zone invalid) before the fill
+                continue
+            f = _limit(od, o, h, l, c, n)
+            if f is None:
+                continue
+            j, sgn, fill, ref, stop = f
+        elif typ == "oco":
             if flip:
                 continue
             f = _oco(od, o, h, l, n)
@@ -71,12 +78,17 @@ def run(df: pd.DataFrame, orders: list, symbol: str, delay: int = 0, flip: bool 
         if end < j:
             continue
         tps = [(ref + sgn * r * risk, size) for r, size in (od.get("targets") or [])]
+        if od.get("target_prices"):  # liquidity targets as prices, e.g. [(T1, 0.5), (T2, 0.5)]
+            tps = [(float(px), float(sz)) for px, sz in od["target_prices"] if sgn * (px - ref) > 0]
+            if not tps:
+                continue
         if od.get("target_px") is not None:
             tp = od["target_px"] if not flip else 2 * fill - od["target_px"]
             if sgn * (tp - ref) <= 0:
                 continue
             tps = [(tp, 1.0)]
         hit = [False] * len(tps)
+        be_from = 10 ** 12
         rem, gross, mfe, mae, reason, xb = 1.0, 0.0, 0.0, 0.0, None, end
         trail = od.get("trail")
         best = sgn * fill
@@ -91,6 +103,8 @@ def run(df: pd.DataFrame, orders: list, symbol: str, delay: int = 0, flip: bool 
             mae = max(mae, (sgn * fill - adv) / risk)
             if trail and b > j:
                 stop = sgn * max(sgn * stop, best - trail)
+            if od.get("be_after_t1") and hit and hit[0] and b > be_from:  # T1 taken on an EARLIER bar: stop to breakeven
+                stop = sgn * max(sgn * stop, sgn * fill)
             if adv <= sgn * stop:
                 px = min(sgn * stop, sgn * first) * sgn
                 gross += rem * sgn * (px - fill) / risk
@@ -101,6 +115,8 @@ def run(df: pd.DataFrame, orders: list, symbol: str, delay: int = 0, flip: bool 
                 if not hit[k] and fav >= sgn * tp:
                     px = max(sgn * tp, sgn * first) * sgn
                     take = min(size, rem)
+                    if k == 0:
+                        be_from = b
                     gross += take * sgn * (px - fill) / risk
                     rem -= take
                     hit[k] = True
@@ -116,6 +132,20 @@ def run(df: pd.DataFrame, orders: list, symbol: str, delay: int = 0, flip: bool 
         out.append(_rec(symbol, od, idx, i, j, xb, sgn, fill, stop, risk, gross, reason, mfe, mae, nights, a[i]))
         busy = xb
     return out
+
+
+def _limit(od, o, h, l, c, n):
+    sgn, e = od["side"], od["entry"]
+    cp, cc = od.get("cancel_px"), od.get("cancel_close")
+    for j in range(od["i"] + 1, min(od["valid_until"], n - 1) + 1):
+        if cp is not None and ((h[j] >= cp) if sgn > 0 else (l[j] <= cp)) and not ((l[j] <= e) if sgn > 0 else (h[j] >= e)):
+            return None  # target reached before the fill: cancelled
+        if (l[j] <= e) if sgn > 0 else (h[j] >= e):
+            stop = od["stop"] if od.get("stop") is not None else e - sgn * od["stop_dist"]
+            return j, sgn, (min(e, o[j]) if sgn > 0 else max(e, o[j])), e, stop
+        if cc is not None and ((c[j] < cc) if sgn > 0 else (c[j] > cc)):
+            return None  # zone closed through before the fill: invalid
+    return None
 
 
 def _oco(od, o, h, l, n):
