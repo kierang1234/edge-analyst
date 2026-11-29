@@ -50,15 +50,55 @@ NEG = r"\b(miss(es|ed)?|cuts?|lowers?|recall|lawsuit|downgrade[sd]?|delay(s|ed)?
 
 # ---------------------------------------------------------------- storage
 
+class _Fresh:
+    """A connection per `with` block: the online database closes connections left idle (e.g. while prices download), so one is never
+    reused across steps (the journal's own pattern)."""
+
+    def __init__(self, url: str):
+        self.url, self.c = url, None
+
+    def __enter__(self):
+        from ..journal.db import _PgConn
+        self.c = _PgConn(self.url)
+        return self.c.__enter__()
+
+    def __exit__(self, *a):
+        try:
+            return self.c.__exit__(*a)
+        finally:
+            self.c = None
+
+    def execute(self, sql, params=()):  # only inside a `with` block (the block's own connection)
+        return self.c.execute(sql, params)
+
+    def executemany(self, sql, rows):
+        return self.c.executemany(sql, rows)
+
+
 def _db():
-    from ..journal.db import _PgConn, database_url
+    from ..journal.db import database_url
     url = database_url()
     if url:
-        c = _PgConn(url)
+        _schema(url)
+        return _Fresh(url)
+    return _sqlite()
+
+
+_SCHEMA_DONE: set = set()
+
+
+def _schema(url: str) -> None:
+    if url in _SCHEMA_DONE:
+        return
+    from ..journal.db import _PgConn
+    with _PgConn(url) as c:
         c.execute("CREATE TABLE IF NOT EXISTS news_items (id TEXT PRIMARY KEY, first_seen_utc BIGINT, published_utc BIGINT, source TEXT, "
                   "title TEXT, url TEXT, tickers TEXT, markets TEXT, category TEXT, impact TEXT, sentiment TEXT, form TEXT, price0 DOUBLE PRECISION, "
                   "reaction TEXT, alerted INTEGER)")
-        return c
+    _SCHEMA_DONE.add(url)
+
+
+def _sqlite():
     SQLITE.parent.mkdir(exist_ok=True)
     c = sqlite3.connect(SQLITE)
     c.execute("CREATE TABLE IF NOT EXISTS news_items (id TEXT PRIMARY KEY, first_seen_utc INTEGER, published_utc INTEGER, source TEXT, "
