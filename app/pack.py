@@ -186,7 +186,7 @@ def _load_record() -> None:
         from quantscreen import journal
         from quantscreen.journal.explain import is_mine
         from quantscreen.journal.stats import report
-        plans = [p for p in journal.Journal().plans(limit=100000) if not is_mine(p)]
+        plans = [p for p in journal.Journal().plans(limit=100000, light=True) if not is_mine(p)]  # no snapshots: 8 MB+ on a 512 MB host
         settled = [p for p in plans if p.get("status") == "settled"]
         since = min((p["created_utc"] for p in settled), default=None)
         _RECORD["data"] = {g["key"]: {**{k: g[k] for k in ("n", "win_rate", "expectancy", "total_r", "enough")}, "since": since}

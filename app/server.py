@@ -51,14 +51,23 @@ def _journal_settler():
     if not journal.enabled():
         return
 
+    on_render = bool(os.environ.get("RENDER"))
+
     def loop():
         from quantscreen.journal.settle import settle_open
+        if on_render:  # let the first visitors and the warm-up go first; GitHub Actions settles the virtual trades anyway
+            _t.sleep(600)
         while True:
             try:
                 settle_open(journal.Journal())
             except Exception as e:
                 print(f"journal settle failed: {e}")
-            _t.sleep(600)
+            try:
+                from app.pack import trim_memory
+                trim_memory()
+            except Exception:
+                pass
+            _t.sleep(1800 if on_render else 600)
     threading.Thread(target=loop, daemon=True, name="journal-settle").start()
 
 

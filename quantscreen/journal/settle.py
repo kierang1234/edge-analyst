@@ -132,6 +132,7 @@ def _bars(feed: str, settle_tf: str, shift: float) -> pd.DataFrame:
 def settle_open(j: Journal, fetch=_bars, source: str | None = None) -> dict:
     """Settle every open plan it can (only one source's, if given). fetch(feed, settle_tf, shift) -> bars (swappable for tests)."""
     open_ = j.plans("status='open' AND source=?", (source,), limit=5000) if source else j.plans("status='open'", limit=5000)
+    open_ = sorted(open_, key=lambda p: (str(p["price_feed"]), str(p["settle_tf"])))  # one market's bars in memory at a time
     cache: dict = {}
     done = still = failed = 0
     for p in open_:
@@ -142,6 +143,7 @@ def settle_open(j: Journal, fetch=_bars, source: str | None = None) -> dict:
         key = (feed, p["settle_tf"])
         try:
             if key not in cache:
+                cache.clear()  # plans are grouped by market: the previous market's bars are no longer needed
                 cache[key] = fetch(feed, p["settle_tf"], 0.0)
             res = settle_plan(p, cache[key] + (p["price_shift"] or 0.0))
         except Exception:

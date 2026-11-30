@@ -293,9 +293,14 @@ class Journal:
         with self.conn() as c:
             c.execute(f"UPDATE plans SET {', '.join(k + '=?' for k in f)} WHERE id=?", [*f.values(), pid])
 
-    def plans(self, where: str = "1=1", args: tuple = (), limit: int = 500) -> list:
+    def plans(self, where: str = "1=1", args: tuple = (), limit: int = 500, light: bool = False) -> list:
+        """light: leave out the stored snapshot (most of the table's size), for summaries over thousands of plans."""
         with self.conn() as c:
-            return [dict(r) for r in c.execute(f"SELECT * FROM plans WHERE {where} ORDER BY created_utc DESC LIMIT ?",
+            cols = "*"
+            if light:
+                cur = c.execute("SELECT * FROM plans LIMIT 0")
+                cols = ", ".join(d[0] for d in cur.description if d[0] != "snapshot")
+            return [dict(r) for r in c.execute(f"SELECT {cols} FROM plans WHERE {where} ORDER BY created_utc DESC LIMIT ?",
                                                (*args, limit)).fetchall()]
 
     def get(self, pid: int) -> dict | None:
