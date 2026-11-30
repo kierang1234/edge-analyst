@@ -71,15 +71,33 @@ def _cached(key: str, max_age_hours: float, fn):
     (often a silent rate-limit) are never cached."""
     CACHE_DIR.mkdir(exist_ok=True)
     path = CACHE_DIR / (key.replace("/", "_") + ".pkl")
-    if path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600:
+
+    def fresh():
+        return path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600
+    if fresh():
         with open(path, "rb") as f:
             return pickle.load(f)
-    kind = _kind(key)
-    val = _retry(fn, kind, tries=3 if kind == "yf_px" else 2)
-    if not _empty(val):
-        with open(path, "wb") as f:
-            pickle.dump(val, f)
-    return val
+    with _key_lock(key):  # two threads wanting the same download: the second waits and reads the first one's file
+        if fresh():
+            with open(path, "rb") as f:
+                return pickle.load(f)
+        kind = _kind(key)
+        val = _retry(fn, kind, tries=3 if kind == "yf_px" else 2)
+        if not _empty(val):
+            tmp = path.with_suffix(".tmp")
+            with open(tmp, "wb") as f:
+                pickle.dump(val, f)
+            tmp.replace(path)  # never leave a half-written file for another thread to read
+        return val
+
+
+_KEY_LOCKS: dict = {}
+_KEY_GUARD = __import__("threading").Lock()
+
+
+def _key_lock(key: str):
+    with _KEY_GUARD:
+        return _KEY_LOCKS.setdefault(key, __import__("threading").Lock())
 
 
 def _num(x):

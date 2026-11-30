@@ -273,7 +273,7 @@ import os as _os
 import threading as _threading
 
 _BUILD_LOCKS: dict = {}  # one build per key at a time: a second visitor waits for the first build instead of starting another
-_BUILD_SEM = _threading.BoundedSemaphore(int(_os.environ.get("QS_MAX_BUILDS", "2")))  # Render's 512 MB / slow CPU: at most 2 at once
+_BUILD_SEM = _threading.BoundedSemaphore(int(_os.environ.get("QS_MAX_BUILDS", "1" if _os.environ.get("RENDER") else "2")))  # Render: 512 MB, slow CPU
 _LOCKS_GUARD = _threading.Lock()
 BUILD_TIMES: list = []  # (utc, symbol, pack_s, card_s, backdrop_s, total_s, waited_s): /api/latency
 STALE_OK_S = 600  # a pack up to 10 minutes old is shown at once while a fresh one builds in the background

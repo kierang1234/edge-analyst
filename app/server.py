@@ -161,6 +161,7 @@ CSP = "; ".join([
     "frame-src https://*.tradingview.com https://www.tradingview-widget.com",
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'",
 ])
+_STARTED = __import__("time").time()
 _LATENCY: list = []  # (path, ms, status) of recent API calls: /api/latency
 
 
@@ -193,7 +194,15 @@ def latency():
     from app.pack import BUILD_TIMES
     builds = [{"utc": t, "symbol": sym, "trade_pack_s": a, "decision_s": b, "backdrop_s": c, "total_s": d, "queued_s": w}
               for t, sym, a, b, c, d, w in BUILD_TIMES[-20:]]
+    mem = {}
+    try:  # Linux (Render): current and peak memory of this process
+        for line in open("/proc/self/status"):
+            if line.startswith(("VmRSS", "VmHWM")):
+                mem[line.split(":")[0]] = round(int(line.split()[1]) / 1024)
+    except OSError:
+        pass
     return {"endpoints": {k: {"n": len(v), "median_ms": _st.median(v), "max_ms": max(v)} for k, v in sorted(by.items())}, "builds": builds,
+            "memory_mb": {"now": mem.get("VmRSS"), "peak": mem.get("VmHWM")}, "uptime_s": round(__import__("time").time() - _STARTED),
             "note": "Since this server process started (a Render free-tier restart clears it)."}
 
 

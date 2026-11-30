@@ -88,6 +88,12 @@ def load_for_site(store_path: Path | None = None, committed: Path | None = None)
     f = Path(committed or OUT)
     if not f.exists():
         return {}
-    d = json.loads(f.read_text())
-    d["source"] = "snapshot"
-    return d
+    key = (str(f), f.stat().st_mtime)
+    if _PARSED.get("key") != key:  # 1.3 MB: parse once per file version, not on every page build
+        d = json.loads(f.read_text())
+        d["source"] = "snapshot"
+        _PARSED.update(key=key, data=d)
+    return _PARSED["data"]
+
+
+_PARSED: dict = {}
