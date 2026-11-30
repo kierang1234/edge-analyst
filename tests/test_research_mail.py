@@ -64,3 +64,17 @@ def test_turnaround_tuesday_follows_new_york_time_in_summer(monkeypatch):
     sent = setup(monkeypatch)
     assert RM.turnaround_tuesday(now=pd.Timestamp("2027-06-07 19:05", tz="UTC"), moves={"US100": -1.5})  # 15:05 New York in summer
     assert not RM.turnaround_tuesday(now=pd.Timestamp("2027-06-07 20:05", tz="UTC"), moves={"US100": -1.5})  # after the close
+
+
+def test_tracker_stats_status_rules():
+    import numpy as np
+    from research.tracker import stats
+    t = lambda r: pd.DataFrame({"net_r": r, "exit_time": pd.date_range("2026-12-01", periods=len(r)).astype(str),
+                                "signal_time": pd.date_range("2026-12-01", periods=len(r), tz="UTC").astype(str)})
+    assert stats(t([]), 0.1)["closed"] == 0
+    s = stats(t([0.5, -1.0, 1.0]), 0.1)
+    assert s["status"] == "TESTING" and s["closed"] == 3 and s["eur"] == round(0.5 * 50, 2) and s["losing_run_now"] == 0
+    good = stats(t(list(np.tile([1.0, -0.5], 20))), 0.1)
+    assert good["status"].startswith("VALIDATED") and good["ci95"]
+    bad = stats(t([-1.0] * 35), 0.5)
+    assert bad["status"] == "AVOID" and bad["losing_run_now"] == 35

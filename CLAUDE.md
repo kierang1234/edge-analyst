@@ -490,3 +490,9 @@ upcoming event risk.
   +0.19R US early) but faded since 2010; C3 sector rotation +0.20R as Invest shares (watch); C1 oops, C4 index pair reversion, C5 FX trend fail.
   Portfolio comparison: since 2010 the "steady three" (rotation B3, dip-buy E20, Turnaround Tuesday N3) give ~+1.9%/yr at 0.5% per signal,
   max DD 7.6%, better than all seven together (+1.8%/yr, DD 16.3%). BEST_STRATEGIES.md recommends the steady three.
+- Live test of every promising strategy (30 Nov 2026, user's request): `research/forward_more.json` adds C2 52-week high, C3 sector rotation
+  (Invest shares), B2 opex week, B1 pre-holiday from 1 Dec (`python -m research.forward_more refresh`). `research/tracker.py` ->
+  `backtests/research/live_tracker.json`: the 16 promising strategies (tiers 1-3, TRACKED list) with closed trades, win %, avg / total R,
+  € at 0.5% on €10k, max DD, losing run, last 20, 95% interval, vs backtest, status (TESTING <30; VALIDATED flag / AVOID from 30; judge at
+  100). Nightly in book.yml after the other forward runs; `/api/research/tracker`; top card on the Strategies page; first table of the
+  Saturday report.

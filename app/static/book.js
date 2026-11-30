@@ -250,7 +250,8 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    loadTracker("#trackerBook");
     loadCalendar("#calendarBook");
     if (typeof loadRulebook === "function") loadRulebook("#rulebookBook");
     loadResearch("#researchBook");
@@ -390,5 +391,28 @@ async function loadCalendar(where) {
       <div class="table-wrap"><table class="jtable"><thead><tr><th>Market</th><th>Trend rule now</th><th>Next turn-of-month entry (open)</th><th>Data to</th></tr></thead><tbody>${mk}</tbody></table></div>
       ${open ? `<div class="sub-h">Open virtual trades</div><ul class="bullets small">${open}</ul>` : ""}
       <p class="small muted">Trend rule: in at the open after a month-end close above its 210-day average and above its level a year earlier; out after the first month-end that fails (long hold: CFD financing every night). Under 30 closed trades a figure is too few to judge. ${esc(f.sizing || "")}</p></div>`;
+  } catch (e) { el.innerHTML = ""; }
+}
+
+async function loadTracker(where) {
+  // live profitability tracker: every promising strategy's virtual record next to its backtest (research/tracker.py, nightly)
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/research/tracker");
+    if (!r.ok) { el.innerHTML = ""; return; }
+    const d = await r.json();
+    const R = (x) => (isNum(x) ? `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}${num(x, 3)}R</span>` : "–");
+    const eur = (x) => (isNum(x) ? `<span class="${x > 0 ? "up" : x < 0 ? "down" : ""}">${x > 0 ? "+" : ""}€${num(x, 0)}</span>` : "–");
+    const tierName = { 1: "Tier 1: core (steady since 2010)", 2: "Tier 2: held up, faded since 2010", 3: "Tier 3: watch" };
+    const rows = (t) => d.rows.filter((x) => x.tier === t).map((x) => `<tr title="${esc(x.evidence)}"><td>${esc(x.id)} ${esc(x.name)}</td><td>${esc(x.hold)}</td>` +
+      `<td class="num">${x.closed}</td><td class="num">${isNum(x.win_pct) ? x.win_pct + "%" : "–"}</td><td class="num">${R(x.avg_r)}</td><td class="num">${R(x.total_r)}</td>` +
+      `<td class="num">${eur(x.eur)}</td><td class="num">${isNum(x.max_dd_r) ? x.max_dd_r + "R" : "–"}</td><td class="num">${x.ci95 ? `${num(x.ci95[0], 2)} to ${num(x.ci95[1], 2)}` : "–"}</td>` +
+      `<td class="num">${R(x.backtest_avg_r)}</td><td>${esc(x.vs_backtest || "–")}</td><td title="${esc(x.note || "")}"><b>${esc(x.status)}</b></td></tr>`).join("");
+    const head = `<thead><tr><th>Strategy</th><th>Hold</th><th class="num">Closed</th><th class="num">Won</th><th class="num">Avg</th><th class="num">Total</th><th class="num">€ at 0.5%</th><th class="num">Max DD</th><th class="num">95% interval</th><th class="num">Backtest avg</th><th>vs backtest</th><th>Status</th></tr></thead>`;
+    el.innerHTML = `<div class="card"><div class="card-h"><h2>Live test: profitability tracker</h2><span class="small muted">virtual trades · updated ${esc(d.built)} UTC</span></div>
+      <p class="small">${d.summary.closed_trades} closed virtual trades so far. Core strategies: ${R(d.summary.tier1_total_r)} (${eur(d.summary.tier1_eur)} on €${num(d.account_eur, 0)} at ${d.risk_pct}% a trade).</p>
+      ${[1, 2, 3].map((t) => `<div class="sub-h">${tierName[t]}</div><div class="table-wrap"><table class="jtable">${head}<tbody>${rows(t)}</tbody></table></div>`).join("")}
+      <p class="small muted">${esc(d.note)}</p></div>`;
   } catch (e) { el.innerHTML = ""; }
 }

@@ -898,6 +898,17 @@ def strategy_book_wide():
     return jsonable(f)
 
 
+@app.get("/api/research/tracker")
+def research_tracker():
+    """The live profitability tracker: every promising strategy's virtual record next to its backtest (backtests/research/live_tracker.json)."""
+    import json as _json
+    from pathlib import Path as _P
+    f = _P(__file__).resolve().parents[1] / "backtests" / "research" / "live_tracker.json"
+    if not f.exists():
+        raise HTTPException(404, "The tracker hasn't run yet (python -m research.tracker).")
+    return jsonable(_json.loads(f.read_text()))
+
+
 @app.get("/api/research/calendar")
 def research_calendar():
     """Turn of the month and the monthly index trend: their replication on unseen data and their virtual trades (nightly)."""

@@ -148,8 +148,18 @@ def weekly(now: pd.Timestamp | None = None, force: bool = False, preview: str | 
         return False
     week_start = (now.normalize() - pd.Timedelta(days=now.weekday())).tz_convert("UTC")  # this week's Monday (on Saturday: the week just ended)
     sections = []
+    tr = _load("live_tracker.json")
+    if tr.get("rows"):
+        trows = "".join(f"<tr><td>T{x['tier']} {html.escape(x['id'])} {html.escape(x['name'])}</td><td>{x['closed']}</td><td>{'' if x.get('win_pct') is None else str(x['win_pct']) + '%'}</td>"
+                        f"<td>{_r(x.get('avg_r'))}</td><td>{_r(x.get('total_r'))}</td><td>{'' if x.get('eur') is None else '€' + format(x['eur'], ',.0f')}</td>"
+                        f"<td>{html.escape(str(x.get('vs_backtest') or '–'))}</td><td><b>{html.escape(x['status'])}</b></td></tr>" for x in tr["rows"])
+        sections.append("<h3 style='margin:14px 0 4px'>Profitability tracker: every promising strategy</h3><table border='1' cellpadding='4' "
+                        "style='border-collapse:collapse;font-size:13px'><tr><th>Strategy</th><th>Closed</th><th>Won</th><th>Avg</th><th>Total</th>"
+                        f"<th>€ at 0.5%</th><th>vs backtest</th><th>Status</th></tr>{trows}</table>")
     for title, name in (("Research strategies", "forward.json"), ("Your rulebook (U17, H1)", "my_forward.json"),
-                        ("Held up on unseen data (turn of month, index trend)", "calendar_forward.json")):
+                        ("Held up on unseen data (turn of month, index trend)", "calendar_forward.json"),
+                        ("New strategies (Turnaround Tuesday, Halloween, rotation)", "best_forward.json"),
+                        ("More strategies (52-week high, sectors, opex week, pre-holiday)", "more_forward.json")):
         d = _load(name)
         if not d:
             continue
