@@ -597,3 +597,29 @@ written before that run): US indices 1962-1992 and the 15 international indices.
   - Trade: fade it. The target is VWAP; the stop is 1 × ATR(15m) beyond the signal close.
   - Exit: flat at 15:45 ET. Retail fill delay applies.
   - Grid (2): k {2, 2.5}.
+
+## Amendment 6 (30 Nov 2026): second batch of strong ideas, written before any run
+
+The goal (user's): a ranked list of the strategies that make money, and how they do combined. Each rule is fixed here; nothing is tuned.
+Every one is judged on whole-history data with Trading 212 costs. Where it has unseen data, it also gets one look on it.
+
+- **B1 Pre-holiday** (US index proxies, 1d).
+  - NYSE holidays are read from the data: weekdays missing between consecutive SPY sessions.
+  - Variants (2): long the open → close of the last trading day before a holiday; or long from the open of the second-last.
+  - Stop: 3 ATR.
+  - Unseen data: US indices 1962-1992 (holidays read from ^GSPC's own gaps).
+- **B2 Options-expiry week** (US index proxies, 1d).
+  - Long from the open of the first trading day of the week containing the third Friday, to that Friday's close.
+  - Variants (2): {always, only above SMA200}.
+  - Stop: 3 ATR.
+  - Unseen data: US 1962-1992 is not usable (monthly index options started 1983, so 1983-1992 only), and the 15 international
+    indices (most index options also expire on the third Friday).
+- **B3 Index momentum rotation** (8 index CFDs: ^GSPC ^NDX ^DJI ^RUT ^GDAXI ^FTSE ^N225 ^STOXX50E, monthly).
+  - At each month-end, hold the top k by 252-day return among those also above their 210-day average.
+  - Enter at the next open, exit at the next open after a month-end where the index drops out.
+  - Stop: 5 ATR. Variants (2): k {2, 3}.
+  - It's a long hold, so it faces the stricter bar. Judged on its whole history: the rule is fixed and nothing is picked.
+- **B4 Monthly trend on commodities.**
+  - A replication of the TREND rule, unchanged, on markets it has never seen: the book's commodity futures (gold, silver, copper,
+    platinum, oil, Brent, gas, corn, wheat, soy and others).
+  - One look. Long only.
