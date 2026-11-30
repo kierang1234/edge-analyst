@@ -1,0 +1,153 @@
+{
+ "strategies": {
+  "Turn of the month (E24)": {
+   "trades": 788,
+   "months": 563,
+   "r_per_year": 1.93,
+   "pct_per_year_at_0_5": 0.97,
+   "max_drawdown_pct": 6.3,
+   "losing_months_pct": 39.4,
+   "sharpe_monthly_annualised": 0.72
+  },
+  "Monthly index trend": {
+   "trades": 206,
+   "months": 563,
+   "r_per_year": 4.61,
+   "pct_per_year_at_0_5": 2.3,
+   "max_drawdown_pct": 8.2,
+   "losing_months_pct": 15.6,
+   "sharpe_monthly_annualised": 0.38
+  },
+  "Index dip-buy (E20)": {
+   "trades": 2205,
+   "months": 563,
+   "r_per_year": 1.3,
+   "pct_per_year_at_0_5": 0.65,
+   "max_drawdown_pct": 8.5,
+   "losing_months_pct": 32.7,
+   "sharpe_monthly_annualised": 0.28
+  },
+  "Halloween Nov-Apr (N4)": {
+   "trades": 50,
+   "months": 563,
+   "r_per_year": 0.92,
+   "pct_per_year_at_0_5": 0.46,
+   "max_drawdown_pct": 2.6,
+   "losing_months_pct": 3.0,
+   "sharpe_monthly_annualised": 0.45
+  },
+  "Turnaround Tuesday (N3)": {
+   "trades": 1211,
+   "months": 563,
+   "r_per_year": 0.57,
+   "pct_per_year_at_0_5": 0.29,
+   "max_drawdown_pct": 2.1,
+   "losing_months_pct": 39.1,
+   "sharpe_monthly_annualised": 0.49
+  },
+  "Index momentum rotation (B3, top 3)": {
+   "trades": 239,
+   "months": 563,
+   "r_per_year": 1.67,
+   "pct_per_year_at_0_5": 0.84,
+   "max_drawdown_pct": 4.7,
+   "losing_months_pct": 14.0,
+   "sharpe_monthly_annualised": 0.42
+  }
+ },
+ "eras": {
+  "1980-2009": {
+   "combined": {
+    "trades": 0,
+    "months": 360,
+    "r_per_year": 14.9,
+    "pct_per_year_at_0_5": 7.45,
+    "max_drawdown_pct": 8.3,
+    "losing_months_pct": 35.6,
+    "sharpe_monthly_annualised": 0.85
+   },
+   "Turn of the month (E24)": 3.03,
+   "Monthly index trend": 7.12,
+   "Index dip-buy (E20)": 1.19,
+   "Halloween Nov-Apr (N4)": 1.37,
+   "Turnaround Tuesday (N3)": 0.51,
+   "Index momentum rotation (B3, top 3)": 1.68
+  },
+  "2010-2026": {
+   "combined": {
+    "trades": 0,
+    "months": 203,
+    "r_per_year": 4.12,
+    "pct_per_year_at_0_5": 2.06,
+    "max_drawdown_pct": 10.9,
+    "losing_months_pct": 38.9,
+    "sharpe_monthly_annualised": 0.41
+   },
+   "Turn of the month (E24)": -0.02,
+   "Monthly index trend": 0.14,
+   "Index dip-buy (E20)": 1.51,
+   "Halloween Nov-Apr (N4)": 0.14,
+   "Turnaround Tuesday (N3)": 0.68,
+   "Index momentum rotation (B3, top 3)": 1.67
+  }
+ },
+ "combined": {
+  "trades": 4699,
+  "months": 563,
+  "r_per_year": 11.01,
+  "pct_per_year_at_0_5": 5.51,
+  "max_drawdown_pct": 10.9,
+  "losing_months_pct": 36.8,
+  "sharpe_monthly_annualised": 0.72
+ },
+ "correlation_2000_on": {
+  "Turn of the month (E24)": {
+   "Turn of the month (E24)": 1.0,
+   "Monthly index trend": 0.06,
+   "Index dip-buy (E20)": 0.29,
+   "Halloween Nov-Apr (N4)": 0.08,
+   "Turnaround Tuesday (N3)": 0.12,
+   "Index momentum rotation (B3, top 3)": 0.06
+  },
+  "Monthly index trend": {
+   "Turn of the month (E24)": 0.06,
+   "Monthly index trend": 1.0,
+   "Index dip-buy (E20)": 0.04,
+   "Halloween Nov-Apr (N4)": 0.0,
+   "Turnaround Tuesday (N3)": 0.07,
+   "Index momentum rotation (B3, top 3)": 0.02
+  },
+  "Index dip-buy (E20)": {
+   "Turn of the month (E24)": 0.29,
+   "Monthly index trend": 0.04,
+   "Index dip-buy (E20)": 1.0,
+   "Halloween Nov-Apr (N4)": 0.03,
+   "Turnaround Tuesday (N3)": 0.16,
+   "Index momentum rotation (B3, top 3)": 0.12
+  },
+  "Halloween Nov-Apr (N4)": {
+   "Turn of the month (E24)": 0.08,
+   "Monthly index trend": 0.0,
+   "Index dip-buy (E20)": 0.03,
+   "Halloween Nov-Apr (N4)": 1.0,
+   "Turnaround Tuesday (N3)": 0.02,
+   "Index momentum rotation (B3, top 3)": -0.0
+  },
+  "Turnaround Tuesday (N3)": {
+   "Turn of the month (E24)": 0.12,
+   "Monthly index trend": 0.07,
+   "Index dip-buy (E20)": 0.16,
+   "Halloween Nov-Apr (N4)": 0.02,
+   "Turnaround Tuesday (N3)": 1.0,
+   "Index momentum rotation (B3, top 3)": 0.07
+  },
+  "Index momentum rotation (B3, top 3)": {
+   "Turn of the month (E24)": 0.06,
+   "Monthly index trend": 0.02,
+   "Index dip-buy (E20)": 0.12,
+   "Halloween Nov-Apr (N4)": -0.0,
+   "Turnaround Tuesday (N3)": 0.07,
+   "Index momentum rotation (B3, top 3)": 1.0
+  }
+ }
+}

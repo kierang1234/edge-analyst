@@ -49,3 +49,18 @@ def test_big_money_panel_lean_and_flat_term_structure(monkeypatch):
     monkeypatch.setattr(B, "_closes", lambda: df2)
     row = next(r for r in B.panel()["rows"] if r["key"] == "contango")
     assert row["lean"] is None and row["reading"].startswith("flat")
+
+
+def test_turnaround_tuesday_heads_up_only_on_monday_20_utc_with_a_1pct_drop(monkeypatch):
+    sent = setup(monkeypatch)
+    mon20 = pd.Timestamp("2026-12-07 20:05", tz="UTC")
+    assert RM.turnaround_tuesday(now=mon20, moves={"US500": -1.3, "US100": -0.4})
+    assert sent[-1][0] == "tt:2026-12-07" and "US500" in sent[-1][1]
+    assert not RM.turnaround_tuesday(now=mon20, moves={"US500": -0.5})          # no 1% drop: nothing
+    assert not RM.turnaround_tuesday(now=pd.Timestamp("2026-12-08 20:05", tz="UTC"), moves={"US500": -2.0})  # Tuesday: not due
+
+
+def test_turnaround_tuesday_follows_new_york_time_in_summer(monkeypatch):
+    sent = setup(monkeypatch)
+    assert RM.turnaround_tuesday(now=pd.Timestamp("2027-06-07 19:05", tz="UTC"), moves={"US100": -1.5})  # 15:05 New York in summer
+    assert not RM.turnaround_tuesday(now=pd.Timestamp("2027-06-07 20:05", tz="UTC"), moves={"US100": -1.5})  # after the close

@@ -477,3 +477,12 @@ upcoming event risk.
   `com.edgeanalyst.dispatch-watchdog` (every 5 min, `scripts/dispatch_watchdog.sh`, plist in scripts/) starts news.yml (if no run for 8 min,
   06:00-22:00 UTC), scan.yml (17 min, 13:00-21:30) and emails.yml (`-f mode=due`, 70 min) with the Mac's gh login, weekdays only, skipping
   when a run is queued or in progress. Duplicates are harmless. Log data/watchdog.log; `--dry-run`. Only while the Mac is on.
+- New strategies (30 Nov 2026, registry amendments 5-6): N1-N6 (`research/strategies/e6*`), batch 2 (`research/batch2.py`); one-look
+  replications `research/replicate_new.py` / batch2. Held up: N3 Turnaround Tuesday (+0.025R intl, failed US 1962-92), N4 Halloween (+0.66R
+  intl, +1.22R US early), B3 index momentum rotation top 3 (+0.36R CFD, positive every decade). Failed: N1 IBS, N2 double seven, N5 VIX spike,
+  N6 VWAP fade, B4 trend on commodity CFDs; B1 pre-holiday and B2 opex week weak.
+- Ranked list `research/results/2026-11-30-new/BEST_STRATEGIES.md`; combined `research/portfolio.py` -> PORTFOLIO.md / portfolio.json
+  (0.5% per signal split across markets: ~+5.5%/yr since 1980, ~+2.1%/yr since 2010, max DD 10.9%; steady since 2010: rotation, dip-buy,
+  Turnaround Tuesday; faded: turn of month, trend, Halloween). Forward `research/forward_best.json` (N3, N4, B3 from 1 Dec),
+  `python -m research.forward_best` nightly -> best_forward.json (journal `best.*`). Emails: Turnaround Tuesday heads-up Mondays 15:05 New
+  York if a US index is down 1%+; rotation holdings inside the monthly trend email. Strategies-page card "Best strategies".

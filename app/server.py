@@ -905,11 +905,13 @@ def research_calendar():
     from pathlib import Path as _P
     d = _P(__file__).resolve().parents[1] / "backtests" / "research"
     out = {}
-    for k, name in (("forward", "calendar_forward.json"), ("replication", "replication.json")):
+    for k, name in (("forward", "calendar_forward.json"), ("replication", "replication.json"), ("best", "best_forward.json"),
+                    ("portfolio", "portfolio.json")):
         f = d / name
         out[k] = _json.loads(f.read_text()) if f.exists() else None
-    if out["forward"]:
-        out["forward"].pop("virtual_trades", None)
+    for k in ("forward", "best"):
+        if out.get(k):
+            out[k].pop("virtual_trades", None)
     return jsonable(out)
 
 

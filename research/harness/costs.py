@@ -26,6 +26,14 @@ MAP = {
 }
 
 
+def _row_for(symbol: str):
+    if symbol in MAP:
+        return MAP[symbol]
+    if symbol.endswith("=F"):  # other commodity futures: the widest read commodity proxy's % spread (silver), an estimate
+        return ("SLV", None, "BRENT")
+    return ("STOCK", None, "STOCK")
+
+
 def describe(symbol: str) -> dict:
     src, ratio, fin = MAP.get(symbol, ("STOCK", None, "STOCK"))
     r, f = cost_row(src), (cost_row(fin) if fin else None)
@@ -53,7 +61,7 @@ def spread_price(symbol: str, price: float) -> float:
     """Round trip spread + slippage in the proxy's price units."""
     if symbol.startswith("^"):
         return (_index_pct(symbol) + EXTRA_SLIP_PCT / 100) * price
-    src, ratio, _ = MAP.get(symbol, ("STOCK", None, "STOCK"))
+    src, ratio, _ = _row_for(symbol)
     r = cost_row(src)
     rt = r["round_trip"] or 0.0
     if r["unit"] == "pct":

@@ -94,7 +94,50 @@ def trend(now: pd.Timestamp | None = None, force: bool = False, preview: str | N
             f"<b>OUT</b> (exit at the next open if held): {html.escape(', '.join(outs) or 'none')}</p>"
             f"<p style='font-size:13px'>Stop 5 × ATR(14) below the entry. Wins rarely (35-40%) but big; months-long holds pay CFD financing every night "
             f"(or hold the index ETF as shares). Evidence: {html.escape(ev)}.</p>")
+    rot = (_load("best_forward.json") or {}).get("rotation") or {}
+    if rot.get("hold_cfd"):
+        body += (f"<p><b>Index momentum rotation (B3, TRIAL, the steadiest since 2010):</b> hold the 3 strongest indices by 1-year return among those "
+                 f"above their 210-day average: <b>{html.escape(', '.join(rot['hold_cfd']))}</b> (after the {html.escape(rot.get('month_end', ''))} month-end). "
+                 "Sell any you hold that dropped out at the next open; 5 ATR stop.</p>")
     mail = {"subject": f"Index trend after {data_to:%b %Y}: {len(ins)} in, {len(outs)} out (virtual)", "html": _wrap("Monthly index trend", body), "images": []}
+    return _deliver(mail, key, preview, log)
+
+
+US_IDX = {"^GSPC": "US500", "^NDX": "US100", "^DJI": "US30", "^RUT": "US2000"}
+
+
+def _monday_moves() -> dict:
+    """Today's move so far vs Friday's close for the US indices (Yahoo, delayed): {CFD: % change}."""
+    import yfinance as yf
+    out = {}
+    for sym, cfd in US_IDX.items():
+        h = yf.Ticker(sym).history(period="5d", interval="1d", auto_adjust=False)
+        if len(h) >= 2:
+            out[cfd] = round((float(h["Close"].iloc[-1]) / float(h["Close"].iloc[-2]) - 1) * 100, 2)
+    return out
+
+
+def turnaround_tuesday(now: pd.Timestamp | None = None, force: bool = False, preview: str | None = None, log=print, moves: dict | None = None) -> bool:
+    """Monday ~20:05 UTC (about an hour before the US close): if a US index is down 1%+ on the day, a heads-up to buy it AT THE CLOSE and sell
+    at Tuesday's close (N3, frozen rule; research/forward_best.json). The rule needs the CLOSE to be 1%+ below Friday's: check it then."""
+    now = now or pd.Timestamp.now(tz="UTC")
+    key = f"tt:{now.date()}"
+    ny = now.tz_convert("America/New_York")
+    due = ny.weekday() == 0 and ny.hour == 15  # the 15:05 New York run: an hour before the close, summer or winter
+    if not (force or preview or due) or (was_sent(key) and not force and not preview):
+        return False
+    mv = moves if moves is not None else _monday_moves()
+    down = {k: v for k, v in mv.items() if v <= -1.0}
+    if not down and not (force or preview):
+        return False
+    rep = (_load("replication_new.json").get("results") or {}).get("N3", {})
+    ev = "; ".join(f"{k}: {v['trades']} trades, {v['avg_r']:+.3f}R ({v['verdict']})" for k, v in rep.items())
+    rows = "".join(f"<li><b>{html.escape(k)}</b> {v:+.2f}% on the day so far</li>" for k, v in (down or mv).items())
+    body = (f"<p><b>Turnaround Tuesday (N3, TRIAL):</b> after a Monday that closes 1%+ below Friday's close, buy at Monday's close and sell at "
+            f"Tuesday's close (3 ATR disaster stop). With about an hour to go:</p><ul>{rows}</ul>"
+            "<p style='font-size:13px'>Only if the index is still 1%+ down at the close (16:00 New York, 21:00 UK in winter). US indices only: "
+            f"Europe and Japan have already closed. Evidence (frozen rule, unseen data): {html.escape(ev)}. Small edge, about 1 day held.</p>")
+    mail = {"subject": f"Turnaround Tuesday watch: {', '.join(down) or 'no index down 1%'} (virtual)", "html": _wrap("Turnaround Tuesday", body), "images": []}
     return _deliver(mail, key, preview, log)
 
 
@@ -158,7 +201,7 @@ def _deliver(mail: dict, key: str, preview: str | None, log) -> bool:
 
 def due(log=print) -> None:
     """Called by the hourly email job: each sends at most once, when due."""
-    for fn in (turn_of_month, trend):
+    for fn in (turn_of_month, trend, turnaround_tuesday):
         try:
             fn(log=log)
         except Exception as e:  # noqa: BLE001

@@ -78,6 +78,7 @@ jobs:
           python -m research.forward run
           python -m research.rulebook.forward
           python -m research.forward_calendar refresh
+          python -m research.forward_best
       - name: Commit and redeploy
         run: |
           git config user.name "edge-bot"
