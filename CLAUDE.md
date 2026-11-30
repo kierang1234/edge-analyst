@@ -301,6 +301,11 @@ upcoming event risk.
 - Local: `.venv/bin/python -m app --port 8000`, then http://localhost:8000.
 - Deploy: pushing `main` redeploys https://edge-analyst.onrender.com (Render, `render.yaml`).
 - Research scripts run from the repo root, e.g. `.venv/bin/python research/plan_study.py`.
+- Website speed on Render's free plan (30 Nov 2026, user's call: stay free): `app/pack.py` builds one market per key at a time, 1 visitor
+  + 1 background (scan / warm-up) build at once (`_slot`), shows a pack under 10 min old at once while a fresh one builds, and
+  `/api/trade?quick=1` sends price + chart first (`partial`), the Decision Card after. The journal settler waits 10 min after startup and
+  runs every 30 min on Render, one market's bars at a time. `/api/latency` shows builds, downloads (and what triggered each), memory and
+  in-flight requests. Don't add work that holds many markets' history in memory at once on the server (512 MB).
 
 ## Backtest library (`quantscreen/bt/library.py`, Library button)
 - Every development-period trade the pre-registered setups took on QQQ (US100 proxy), winners and losers, with confluences at the
