@@ -44,6 +44,9 @@ def _kind(key: str) -> str:
     return "_".join(key.split("_")[:2])
 
 
+RETRIES: list = []  # (utc, kind, attempt) each time Yahoo throttled us and we waited
+
+
 def _retry(fn, kind: str = "", tries: int = 3):
     """Yahoo throttles cloud hosts. Back off and retry; if a data type stays blocked, stop
     asking for it for 10 minutes so pages don't wait on it."""
@@ -59,6 +62,8 @@ def _retry(fn, kind: str = "", tries: int = 3):
                 if kind and kind != "yf_px":  # never cool off prices: everything depends on them
                     _COOLDOWN[kind] = time.time() + COOLDOWN_S
                 raise
+            RETRIES.append((int(time.time()), kind, i + 1))
+            del RETRIES[:-100]
             time.sleep((2, 5, 10)[i])
 
 
@@ -82,7 +87,15 @@ def _cached(key: str, max_age_hours: float, fn):
             with open(path, "rb") as f:
                 return pickle.load(f)
         kind = _kind(key)
-        val = _retry(fn, kind, tries=3 if kind == "yf_px" else 2)
+        t0 = time.time()
+        try:
+            val = _retry(fn, kind, tries=3 if kind == "yf_px" else 2)
+        except Exception as e:
+            DL_TIMES.append((int(t0), key[:60], round(time.time() - t0, 2), f"error {type(e).__name__}"))
+            del DL_TIMES[:-200]
+            raise
+        DL_TIMES.append((int(t0), key[:60], round(time.time() - t0, 2), len(val) if hasattr(val, "__len__") else None))
+        del DL_TIMES[:-200]
         if not _empty(val):
             tmp = path.with_suffix(".tmp")
             with open(tmp, "wb") as f:
@@ -91,6 +104,7 @@ def _cached(key: str, max_age_hours: float, fn):
         return val
 
 
+DL_TIMES: list = []  # (utc, cache key, seconds, rows or error) of recent real downloads: /api/latency
 _KEY_LOCKS: dict = {}
 _KEY_GUARD = __import__("threading").Lock()
 

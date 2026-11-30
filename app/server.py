@@ -202,6 +202,8 @@ def latency():
     except OSError:
         pass
     return {"endpoints": {k: {"n": len(v), "median_ms": _st.median(v), "max_ms": max(v)} for k, v in sorted(by.items())}, "builds": builds,
+            "downloads": [{"utc": a, "key": b, "s": c, "rows": d} for a, b, c, d in __import__("quantscreen.providers", fromlist=["x"]).DL_TIMES[-40:]],
+            "yahoo_throttled": __import__("quantscreen.providers", fromlist=["x"]).RETRIES[-20:],
             "memory_mb": {"now": mem.get("VmRSS"), "peak": mem.get("VmHWM")}, "uptime_s": round(__import__("time").time() - _STARTED),
             "note": "Since this server process started (a Render free-tier restart clears it)."}
 
