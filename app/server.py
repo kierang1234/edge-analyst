@@ -13,6 +13,19 @@ from typing import Optional
 
 warnings.filterwarnings("ignore")
 
+
+def _malloc_limits() -> None:
+    """Linux/glibc (Render): every thread otherwise gets its own memory arena and the process can grow past the free plan's
+    512 MB and be killed. Two arenas, and memory handed back after each heavy build (app.pack calls trim_memory)."""
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").mallopt(-8, 2)  # M_ARENA_MAX = 2
+    except Exception:
+        pass
+
+
+_malloc_limits()
+
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, Response, StreamingResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
@@ -51,6 +64,44 @@ def _journal_settler():
 
 WARM = ("US100", "QQQ", "US500", "GOLD", "OIL", "DE40")  # your favourites plus QQQ: kept warm so the first view is fast
 SELF_URL = os.environ.get("RENDER_EXTERNAL_URL", "https://edge-analyst.onrender.com")
+
+
+_HEART = Path("/tmp/qs_heartbeat.json")
+_PREVIOUS: dict = {}
+
+
+@app.on_event("startup")
+def _heartbeat():
+    """Every 2 s write this process's memory and what it is doing to /tmp, so after an unexpected restart /api/latency can
+    show how the previous process ended (memory at the end, builds in progress). Also caps the request thread pool."""
+    import threading
+    import time as _t
+    try:
+        from anyio import to_thread
+        to_thread.current_default_thread_limiter().total_tokens = int(os.environ.get("QS_THREADS", "16"))
+    except Exception:
+        pass
+    try:
+        _PREVIOUS.update(json.loads(_HEART.read_text()))
+    except Exception:
+        pass
+
+    def loop():
+        from app import pack as _pack
+        while True:
+            try:
+                mem = {}
+                for line in open("/proc/self/status"):
+                    if line.startswith(("VmRSS", "VmHWM", "Threads")):
+                        k, v = line.split(":")
+                        mem[k] = int(v.split()[0]) // (1 if k == "Threads" else 1024)
+                _HEART.write_text(json.dumps({"utc": int(_t.time()), "pid": os.getpid(), "uptime_s": round(_t.time() - _STARTED), **mem,
+                                              "building": sorted(str(k[0]) for k, l in list(_pack._BUILD_LOCKS.items()) if l.locked()),
+                                              "recent_api": [x[:3] for x in _LATENCY[-8:]]}))
+            except Exception:
+                return  # not Linux: nothing to record
+            _t.sleep(2)
+    threading.Thread(target=loop, daemon=True, name="heartbeat").start()
 
 
 @app.on_event("startup")
@@ -180,7 +231,7 @@ async def _timing(request: Request, call_next):
 
 
 @app.get("/healthz")
-def healthz():
+async def healthz():  # async: answered on the event loop even when every worker thread is busy building
     return {"ok": True}
 
 
@@ -204,12 +255,12 @@ def latency():
     return {"endpoints": {k: {"n": len(v), "median_ms": _st.median(v), "max_ms": max(v)} for k, v in sorted(by.items())}, "builds": builds,
             "downloads": [{"utc": a, "key": b, "s": c, "rows": d} for a, b, c, d in __import__("quantscreen.providers", fromlist=["x"]).DL_TIMES[-40:]],
             "yahoo_throttled": __import__("quantscreen.providers", fromlist=["x"]).RETRIES[-20:],
-            "memory_mb": {"now": mem.get("VmRSS"), "peak": mem.get("VmHWM")}, "uptime_s": round(__import__("time").time() - _STARTED),
+            "memory_mb": {"now": mem.get("VmRSS"), "peak": mem.get("VmHWM")}, "previous_process_last_heartbeat": _PREVIOUS or None, "uptime_s": round(__import__("time").time() - _STARTED),
             "note": "Since this server process started (a Render free-tier restart clears it)."}
 
 
 @app.get("/api/status")
-def status():
+async def status():  # Render's health check: async so a busy server still answers it (a missed check restarts the server)
     # ai: the server has its own key. byok: visitors may supply theirs (always allowed).
     import os
     # commit: which version is live (Render sets RENDER_GIT_COMMIT), so a deploy can be confirmed

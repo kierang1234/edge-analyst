@@ -279,6 +279,17 @@ BUILD_TIMES: list = []  # (utc, symbol, pack_s, card_s, backdrop_s, total_s, wai
 STALE_OK_S = 600  # a pack up to 10 minutes old is shown at once while a fresh one builds in the background
 
 
+def trim_memory() -> None:
+    """Hand freed memory back to the system (glibc only; a no-op elsewhere)."""
+    try:
+        import ctypes
+        import gc
+        gc.collect()
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
+
+
 def _lock_for(key) -> "_threading.Lock":
     with _LOCKS_GUARD:
         return _BUILD_LOCKS.setdefault(key, _threading.Lock())
@@ -299,6 +310,7 @@ def _build_trade_now(query: str, broker_price, offset) -> dict:
             pack.update(back)
             pack["decision"] = card
         subordinate_legacy(pack)
+    trim_memory()
     t3 = time.perf_counter()
     BUILD_TIMES.append((int(time.time()), pack.get("symbol"), round(t2 - t1, 2), round(tc - t2, 2), round(tb - t2, 2), round(t3 - t1, 2),
                         round(t1 - t0, 2)))
