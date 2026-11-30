@@ -623,3 +623,35 @@ Every one is judged on whole-history data with Trading 212 costs. Where it has u
   - A replication of the TREND rule, unchanged, on markets it has never seen: the book's commodity futures (gold, silver, copper,
     platinum, oil, Brent, gas, corn, wheat, soy and others).
   - One look. Long only.
+
+## Amendment 7 (30 Nov 2026): batch 3 (user's request: more strategies known to work), written before any run
+
+Fixed rules, no grid unless stated. All are after Trading 212 costs and overnight financing. Where unseen data exists, it gets ONE look
+(US indices 1962-1992, the 15 international indices).
+
+- **C1 "Oops" reversal** (daily, index CFDs).
+  - Condition: the index is above its SMA200, and today opens below yesterday's low.
+  - Entry: a buy-stop at yesterday's low, filled that same day if the high reaches it.
+  - Exit: that day's close. Stop: today's low so far is unknowable, so a 1 ATR disaster stop below the entry.
+  - Development data: US proxies 1993-2026. Unseen: US 1962-1992 and international.
+- **C2 52-week-high momentum** (daily, index CFDs).
+  - Hold while the close is within 3% of its 252-day high.
+  - Enter at the next open after it qualifies; exit at the next open after a close more than 3% below the high.
+  - Stop: 5 ATR. A long hold.
+  - Development data: US proxies. Unseen: US 1962-1992 and international.
+- **C3 Sector rotation** (Invest shares, monthly).
+  - The 9 original SPDR sector ETFs (XLB XLE XLF XLI XLK XLP XLU XLV XLY), 1999-2026.
+  - At each month-end, hold the 3 with the best 126-day return. Enter at the next open, exit at the next open after one drops out.
+  - Stop: 5 ATR. Costs: the STOCK row as an estimate for Invest (spread + FX fee).
+  - Whole-history test only: there is no unseen set.
+- **C4 Index pair reversion** (daily).
+  - Pairs: US500 vs US30 (^GSPC / ^DJI, 1992 on), DE40 vs EU50 (^GDAXI / ^STOXX50E), UK100 vs EU50 (^FTSE / ^STOXX50E).
+  - z = the 60-day z-score of log(A / B). When |z| > 2: long the laggard and short the leader, equal value, each leg its own CFD trade.
+  - Exit at the next open after |z| < 0.5, or after 10 days. Stop: 3 ATR on each leg.
+  - US pair: development. The European pairs: unseen.
+- **C5 FX trend** (monthly).
+  - 7 majors: EURUSD GBPUSD USDJPY AUDUSD USDCAD USDCHF NZDUSD, 2003-2026.
+  - At each month-end: long if the close is above its 210-day average and above its level 252 days earlier, short if below both,
+    otherwise flat. Enter at the next open, exit at the next open after a month-end where the condition changes.
+  - Stop: 5 ATR. Costs: an estimated 0.02% round trip, plus 2.5%/yr financing (estimate).
+  - Whole-history test: the rule was never run on FX.
