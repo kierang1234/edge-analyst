@@ -295,30 +295,26 @@ def _lock_for(key) -> "_threading.Lock":
         return _BUILD_LOCKS.setdefault(key, _threading.Lock())
 
 
-_WAITING = [0]  # visitors waiting for a build slot: background builds (scan, warm-up) step aside for them
+_WAITING = [0]  # visitors waiting for or running a build: background builds (scan, warm-up) don't start meanwhile
+_BG_SEM = _threading.BoundedSemaphore(1)
 _WAIT_GUARD = _threading.Lock()
 
 
 def _build_trade_now(query: str, broker_price, offset, background: bool = False) -> dict:
     from concurrent.futures import ThreadPoolExecutor
     t0 = time.perf_counter()
-    if background:  # never hold the slot while a visitor is waiting for it: step back and try again
+    if background:  # scan / warm-up: its own slot, and only while no visitor's build is waiting or running
         while True:
             while _WAITING[0] > 0 and time.perf_counter() - t0 < 300:
                 time.sleep(0.25)
-            if _BUILD_SEM.acquire(timeout=0.5):
-                if _WAITING[0] > 0 and time.perf_counter() - t0 < 300:
-                    _BUILD_SEM.release()
-                    continue
+            if _BG_SEM.acquire(timeout=0.5):
                 break
-    else:
+        sem = _BG_SEM
+    else:  # a visitor never waits for a background build: at most 1 visitor + 1 background build at once
         with _WAIT_GUARD:
             _WAITING[0] += 1
-        try:
-            _BUILD_SEM.acquire()
-        finally:
-            with _WAIT_GUARD:
-                _WAITING[0] -= 1
+        _BUILD_SEM.acquire()
+        sem = _BUILD_SEM
     try:
         t1 = time.perf_counter()
         with ThreadPoolExecutor(max_workers=3) as ex:  # the three parts download different things: build them side by side
@@ -332,7 +328,10 @@ def _build_trade_now(query: str, broker_price, offset, background: bool = False)
             pack["decision"] = card
         subordinate_legacy(pack)
     finally:
-        _BUILD_SEM.release()
+        sem.release()
+        if not background:
+            with _WAIT_GUARD:
+                _WAITING[0] -= 1
     trim_memory()
     t3 = time.perf_counter()
     BUILD_TIMES.append((int(time.time()), pack.get("symbol"), round(t2 - t1, 2), round(tc - t2, 2), round(tb - t2, 2), round(t3 - t1, 2),
