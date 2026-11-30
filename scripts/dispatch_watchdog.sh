@@ -1,0 +1,28 @@
+#!/bin/zsh
+# Watchdog for GitHub's scheduler (user's request, 30 Nov 2026: GitHub skipped most scheduled runs that morning). Every 5 minutes on
+# weekdays (launchd com.edgeanalyst.dispatch-watchdog), start a job GitHub has missed, with the Mac's gh login. Duplicate runs are
+# harmless (alerts and virtual trades are recorded once each). Only while the Mac is on. Log: data/watchdog.log. --dry-run to see.
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+cd "${0:A:h}/.." || exit 1
+LOG=data/watchdog.log
+DRY=$([[ "$1" == "--dry-run" ]] && echo 1 || echo 0)
+dow=$(date -u +%u); hm=$(( 10#$(date -u +%H) * 60 + 10#$(date -u +%M) ))
+(( dow >= 6 )) && exit 0
+check() {  # workflow, max age in minutes, start minute UTC, end minute UTC, extra args
+  local wf=$1 max=$2 from=$3 to=$4; shift 4
+  (( hm < from || hm > to )) && return
+  local info=$(gh run list --workflow "$wf" --limit 1 --json createdAt,status -q '.[0] | "\(.createdAt) \(.status)"' 2>/dev/null)
+  local created=${info%% *} st=${info##* }
+  [[ "$st" == "queued" || "$st" == "in_progress" ]] && return
+  local age=9999
+  if [[ -n "$created" ]]; then
+    age=$(( ( $(date -u +%s) - $(date -j -u -f "%Y-%m-%dT%H:%M:%SZ" "$created" +%s) ) / 60 ))
+  fi
+  if (( age > max )); then
+    if (( DRY )); then echo "would start $wf (last run $age min ago)"; return; fi
+    gh workflow run "$wf" "$@" >/dev/null 2>&1 && echo "$(date -u '+%F %H:%M') started $wf (last run $age min ago)" >> $LOG
+  elif (( DRY )); then echo "$wf ok (last run $age min ago)"; fi
+}
+check news.yml 8 360 1320
+check scan.yml 17 780 1290
+check emails.yml 70 360 1320 -f mode=due

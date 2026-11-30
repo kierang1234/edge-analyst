@@ -472,3 +472,7 @@ upcoming event risk.
   item from 30 Nov (00:00-15:00 NY, weekdays) -> one virtual trade in the direction of the first 15 minutes (skip under 0.05%), entry at the
   +15m open, 0.3% stop, exit at the 15:55 NY close; H2 fade = the same trades reversed. Settled inside the 5-minute news job; shown on the
   News card (`/api/news` -> drift) and in the Saturday report. Judged once at 100 trades.
+- Scheduler watchdog (30 Nov 2026, user's request; GitHub skipped most scheduled runs that morning): Mac launchd
+  `com.edgeanalyst.dispatch-watchdog` (every 5 min, `scripts/dispatch_watchdog.sh`, plist in scripts/) starts news.yml (if no run for 8 min,
+  06:00-22:00 UTC), scan.yml (17 min, 13:00-21:30) and emails.yml (`-f mode=due`, 70 min) with the Mac's gh login, weekdays only, skipping
+  when a run is queued or in progress. Duplicates are harmless. Log data/watchdog.log; `--dry-run`. Only while the Mac is on.
