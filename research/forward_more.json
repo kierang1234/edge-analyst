@@ -1,0 +1,13 @@
+{
+ "id": "forward_more_v1",
+ "written": "2026-11-30, before any forward data (first signals counted from 2026-12-01)",
+ "start": "2026-12-01",
+ "why": "user's request (30 Nov 2026): live-test every promising strategy with virtual trading. These four were not yet in the virtual trader.",
+ "cells": {
+  "C2": "52-week-high momentum (registry amendment 7), unchanged, on the 8 index CFDs (^GSPC ^NDX ^DJI ^RUT ^GDAXI ^FTSE ^N225 ^STOXX50E)",
+  "C3": "sector rotation, top 3 of the 9 SPDR sector ETFs by 126-day return, monthly (amendment 7), as Invest shares",
+  "B2": "options-expiry week, variant 'always' (amendment 6), on the 8 index CFDs",
+  "B1": "pre-holiday, variant 2d (amendment 6), on the US index CFDs (^GSPC ^NDX ^DJI ^RUT), NYSE holidays"
+ },
+ "status": "TESTING under 30 closed trades; judged once at 100. Same simulator, fills, costs and financing as their backtests."
+}
