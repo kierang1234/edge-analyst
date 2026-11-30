@@ -24,7 +24,8 @@ def load() -> dict:
     intl = lambda t, s: t[(t["strategy"] == s) & (t["dataset"] == "international")]
     return {"Turn of the month (E24)": intl(a, "E24"), "Monthly index trend": intl(a, "TREND"), "Index dip-buy (E20)": intl(a, "E20"),
             "Halloween Nov-Apr (N4)": intl(b, "N4"), "Turnaround Tuesday (N3)": intl(b, "N3"),
-            "Index momentum rotation (B3, top 3)": c[c["strategy"] == "B3_top3"]}
+            "Index momentum rotation (B3, top 3)": c[c["strategy"] == "B3_top3"],
+            "52-week-high momentum (C2)": intl(pd.read_csv(RES / "2026-11-30-new" / "batch3_trades.csv.gz"), "C2_52w_high")}
 
 
 def per_signal(t: pd.DataFrame) -> pd.DataFrame:

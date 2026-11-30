@@ -53,6 +53,15 @@
    "max_drawdown_pct": 4.7,
    "losing_months_pct": 14.0,
    "sharpe_monthly_annualised": 0.42
+  },
+  "52-week-high momentum (C2)": {
+   "trades": 1693,
+   "months": 563,
+   "r_per_year": 2.68,
+   "pct_per_year_at_0_5": 1.34,
+   "max_drawdown_pct": 16.3,
+   "losing_months_pct": 48.5,
+   "sharpe_monthly_annualised": 0.45
   }
  },
  "eras": {
@@ -60,45 +69,47 @@
    "combined": {
     "trades": 0,
     "months": 360,
-    "r_per_year": 14.9,
-    "pct_per_year_at_0_5": 7.45,
-    "max_drawdown_pct": 8.3,
-    "losing_months_pct": 35.6,
-    "sharpe_monthly_annualised": 0.85
+    "r_per_year": 19.34,
+    "pct_per_year_at_0_5": 9.67,
+    "max_drawdown_pct": 8.4,
+    "losing_months_pct": 31.4,
+    "sharpe_monthly_annualised": 1.03
    },
    "Turn of the month (E24)": 3.03,
    "Monthly index trend": 7.12,
    "Index dip-buy (E20)": 1.19,
    "Halloween Nov-Apr (N4)": 1.37,
    "Turnaround Tuesday (N3)": 0.51,
-   "Index momentum rotation (B3, top 3)": 1.68
+   "Index momentum rotation (B3, top 3)": 1.68,
+   "52-week-high momentum (C2)": 4.44
   },
   "2010-2026": {
    "combined": {
     "trades": 0,
     "months": 203,
-    "r_per_year": 4.12,
-    "pct_per_year_at_0_5": 2.06,
-    "max_drawdown_pct": 10.9,
-    "losing_months_pct": 38.9,
-    "sharpe_monthly_annualised": 0.41
+    "r_per_year": 3.68,
+    "pct_per_year_at_0_5": 1.84,
+    "max_drawdown_pct": 16.3,
+    "losing_months_pct": 42.4,
+    "sharpe_monthly_annualised": 0.32
    },
    "Turn of the month (E24)": -0.02,
    "Monthly index trend": 0.14,
    "Index dip-buy (E20)": 1.51,
    "Halloween Nov-Apr (N4)": 0.14,
    "Turnaround Tuesday (N3)": 0.68,
-   "Index momentum rotation (B3, top 3)": 1.67
+   "Index momentum rotation (B3, top 3)": 1.67,
+   "52-week-high momentum (C2)": -0.44
   }
  },
  "combined": {
-  "trades": 4699,
+  "trades": 6392,
   "months": 563,
-  "r_per_year": 11.01,
-  "pct_per_year_at_0_5": 5.51,
-  "max_drawdown_pct": 10.9,
-  "losing_months_pct": 36.8,
-  "sharpe_monthly_annualised": 0.72
+  "r_per_year": 13.69,
+  "pct_per_year_at_0_5": 6.85,
+  "max_drawdown_pct": 16.3,
+  "losing_months_pct": 35.3,
+  "sharpe_monthly_annualised": 0.82
  },
  "correlation_2000_on": {
   "Turn of the month (E24)": {
@@ -107,7 +118,8 @@
    "Index dip-buy (E20)": 0.29,
    "Halloween Nov-Apr (N4)": 0.08,
    "Turnaround Tuesday (N3)": 0.12,
-   "Index momentum rotation (B3, top 3)": 0.06
+   "Index momentum rotation (B3, top 3)": 0.06,
+   "52-week-high momentum (C2)": -0.01
   },
   "Monthly index trend": {
    "Turn of the month (E24)": 0.06,
@@ -115,7 +127,8 @@
    "Index dip-buy (E20)": 0.04,
    "Halloween Nov-Apr (N4)": 0.0,
    "Turnaround Tuesday (N3)": 0.07,
-   "Index momentum rotation (B3, top 3)": 0.02
+   "Index momentum rotation (B3, top 3)": 0.02,
+   "52-week-high momentum (C2)": -0.03
   },
   "Index dip-buy (E20)": {
    "Turn of the month (E24)": 0.29,
@@ -123,7 +136,8 @@
    "Index dip-buy (E20)": 1.0,
    "Halloween Nov-Apr (N4)": 0.03,
    "Turnaround Tuesday (N3)": 0.16,
-   "Index momentum rotation (B3, top 3)": 0.12
+   "Index momentum rotation (B3, top 3)": 0.12,
+   "52-week-high momentum (C2)": 0.09
   },
   "Halloween Nov-Apr (N4)": {
    "Turn of the month (E24)": 0.08,
@@ -131,7 +145,8 @@
    "Index dip-buy (E20)": 0.03,
    "Halloween Nov-Apr (N4)": 1.0,
    "Turnaround Tuesday (N3)": 0.02,
-   "Index momentum rotation (B3, top 3)": -0.0
+   "Index momentum rotation (B3, top 3)": -0.0,
+   "52-week-high momentum (C2)": 0.16
   },
   "Turnaround Tuesday (N3)": {
    "Turn of the month (E24)": 0.12,
@@ -139,7 +154,8 @@
    "Index dip-buy (E20)": 0.16,
    "Halloween Nov-Apr (N4)": 0.02,
    "Turnaround Tuesday (N3)": 1.0,
-   "Index momentum rotation (B3, top 3)": 0.07
+   "Index momentum rotation (B3, top 3)": 0.07,
+   "52-week-high momentum (C2)": -0.09
   },
   "Index momentum rotation (B3, top 3)": {
    "Turn of the month (E24)": 0.06,
@@ -147,7 +163,17 @@
    "Index dip-buy (E20)": 0.12,
    "Halloween Nov-Apr (N4)": -0.0,
    "Turnaround Tuesday (N3)": 0.07,
-   "Index momentum rotation (B3, top 3)": 1.0
+   "Index momentum rotation (B3, top 3)": 1.0,
+   "52-week-high momentum (C2)": 0.13
+  },
+  "52-week-high momentum (C2)": {
+   "Turn of the month (E24)": -0.01,
+   "Monthly index trend": -0.03,
+   "Index dip-buy (E20)": 0.09,
+   "Halloween Nov-Apr (N4)": 0.16,
+   "Turnaround Tuesday (N3)": -0.09,
+   "Index momentum rotation (B3, top 3)": 0.13,
+   "52-week-high momentum (C2)": 1.0
   }
  }
 }

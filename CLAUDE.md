@@ -486,3 +486,7 @@ upcoming event risk.
   Turnaround Tuesday; faded: turn of month, trend, Halloween). Forward `research/forward_best.json` (N3, N4, B3 from 1 Dec),
   `python -m research.forward_best` nightly -> best_forward.json (journal `best.*`). Emails: Turnaround Tuesday heads-up Mondays 15:05 New
   York if a US index is down 1%+; rotation holdings inside the monthly trend email. Strategies-page card "Best strategies".
+- Batch 3 (amendment 7, `research/batch3.py` -> BATCH3.md, batch3.json): C2 52-week-high momentum holds up on unseen data (+0.063R intl,
+  +0.19R US early) but faded since 2010; C3 sector rotation +0.20R as Invest shares (watch); C1 oops, C4 index pair reversion, C5 FX trend fail.
+  Portfolio comparison: since 2010 the "steady three" (rotation B3, dip-buy E20, Turnaround Tuesday N3) give ~+1.9%/yr at 0.5% per signal,
+  max DD 7.6%, better than all seven together (+1.8%/yr, DD 16.3%). BEST_STRATEGIES.md recommends the steady three.

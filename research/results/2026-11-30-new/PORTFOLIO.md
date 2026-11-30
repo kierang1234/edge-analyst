@@ -10,7 +10,8 @@ Trades from the one-look replications on 15 international indices (1979-2026) an
 | Halloween Nov-Apr (N4) | 50 | +0.92 | +0.46% | 2.6% | 3.0% | 0.45 |
 | Turnaround Tuesday (N3) | 1211 | +0.57 | +0.29% | 2.1% | 39.1% | 0.49 |
 | Index momentum rotation (B3, top 3) | 239 | +1.67 | +0.84% | 4.7% | 14.0% | 0.42 |
-| **All combined** | 4699 | +11.01 | +5.51% | 10.9% | 36.8% | 0.72 |
+| 52-week-high momentum (C2) | 1693 | +2.68 | +1.34% | 16.3% | 48.5% | 0.45 |
+| **All combined** | 6392 | +13.69 | +6.85% | 16.3% | 35.3% | 0.82 |
 
 ## By era (R a year)
 
@@ -22,16 +23,18 @@ Trades from the one-look replications on 15 international indices (1979-2026) an
 | Halloween Nov-Apr (N4) | +1.37 | +0.14 |
 | Turnaround Tuesday (N3) | +0.51 | +0.68 |
 | Index momentum rotation (B3, top 3) | +1.68 | +1.67 |
-| **Combined** | +14.90 (+7.45%/yr, max DD 8.3%) | +4.12 (+2.06%/yr, max DD 10.9%) |
+| 52-week-high momentum (C2) | +4.44 | -0.44 |
+| **Combined** | +19.34 (+9.67%/yr, max DD 8.4%) | +3.68 (+1.84%/yr, max DD 16.3%) |
 
 ## Monthly correlation (2000 on)
 
 ```
-                                     Turn of the month (E24)  Monthly index trend  Index dip-buy (E20)  Halloween Nov-Apr (N4)  Turnaround Tuesday (N3)  Index momentum rotation (B3, top 3)
-Turn of the month (E24)                                 1.00                 0.06                 0.29                    0.08                     0.12                                 0.06
-Monthly index trend                                     0.06                 1.00                 0.04                    0.00                     0.07                                 0.02
-Index dip-buy (E20)                                     0.29                 0.04                 1.00                    0.03                     0.16                                 0.12
-Halloween Nov-Apr (N4)                                  0.08                 0.00                 0.03                    1.00                     0.02                                -0.00
-Turnaround Tuesday (N3)                                 0.12                 0.07                 0.16                    0.02                     1.00                                 0.07
-Index momentum rotation (B3, top 3)                     0.06                 0.02                 0.12                   -0.00                     0.07                                 1.00
+                                     Turn of the month (E24)  Monthly index trend  Index dip-buy (E20)  Halloween Nov-Apr (N4)  Turnaround Tuesday (N3)  Index momentum rotation (B3, top 3)  52-week-high momentum (C2)
+Turn of the month (E24)                                 1.00                 0.06                 0.29                    0.08                     0.12                                 0.06                       -0.01
+Monthly index trend                                     0.06                 1.00                 0.04                    0.00                     0.07                                 0.02                       -0.03
+Index dip-buy (E20)                                     0.29                 0.04                 1.00                    0.03                     0.16                                 0.12                        0.09
+Halloween Nov-Apr (N4)                                  0.08                 0.00                 0.03                    1.00                     0.02                                -0.00                        0.16
+Turnaround Tuesday (N3)                                 0.12                 0.07                 0.16                    0.02                     1.00                                 0.07                       -0.09
+Index momentum rotation (B3, top 3)                     0.06                 0.02                 0.12                   -0.00                     0.07                                 1.00                        0.13
+52-week-high momentum (C2)                             -0.01                -0.03                 0.09                    0.16                    -0.09                                 0.13                        1.00
 ```

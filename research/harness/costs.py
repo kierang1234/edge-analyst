@@ -29,6 +29,8 @@ MAP = {
 def _row_for(symbol: str):
     if symbol in MAP:
         return MAP[symbol]
+    if symbol.endswith("=X"):  # FX majors: financing estimate only (spread handled in spread_price)
+        return ("EURUSD", 1.0, None)
     if symbol.endswith("=F"):  # other commodity futures: the widest read commodity proxy's % spread (silver), an estimate
         return ("SLV", None, "BRENT")
     return ("STOCK", None, "STOCK")
@@ -61,6 +63,8 @@ def spread_price(symbol: str, price: float) -> float:
     """Round trip spread + slippage in the proxy's price units."""
     if symbol.startswith("^"):
         return (_index_pct(symbol) + EXTRA_SLIP_PCT / 100) * price
+    if symbol.endswith("=X"):  # FX majors: 0.02% round trip incl. slippage (estimate: no confirmed T212 FX spreads in data/costs.csv)
+        return 0.0002 * price
     src, ratio, _ = _row_for(symbol)
     r = cost_row(src)
     rt = r["round_trip"] or 0.0
@@ -71,7 +75,7 @@ def spread_price(symbol: str, price: float) -> float:
 
 
 def financing_pct_yr(symbol: str, side: int) -> float:
-    _, _, fin = MAP.get(symbol, ("STOCK", None, "US500" if symbol.startswith("^") else "STOCK"))
+    _, _, fin = MAP.get(symbol, ("STOCK", None, "US500" if symbol.startswith("^") else None if symbol.endswith("=X") else "STOCK"))
     if fin is None:  # FX: no published figure in the table
         return 2.5
     r = cost_row(fin)

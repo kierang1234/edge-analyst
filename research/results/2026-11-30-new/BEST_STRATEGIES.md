@@ -20,12 +20,19 @@ Ranked by how steady the edge has been in 2010-2026, because several older edges
 | 4 | **Monthly index trend**: hold an index above its 210-day average and above its year-ago level | months | +0.93R, 407 trades | +0.14 (faded; 7.12 before 2010) | Virtual; monthly email |
 | 5 | **Halloween** (N4): long November-April | 6 months | +0.66R, 493 trades; US 1962-92 +1.22R | +0.14 (faded) | Virtual from next November |
 | 6 | **Turn of the month** (E24): long from the 2nd-last trading day to day 3 | ~4 days | +0.078R international, +0.209R US 1962-92 | −0.02 (faded) | Virtual; day-before email |
+| 7 | **52-week-high momentum** (C2, batch 3): hold an index while it closes within 3% of its 52-week high | weeks | +0.063R, 2,202 international trades; US 1962-92 +0.19R | −0.44 (faded) | Watch only |
 
-**All six combined** (0.5% risk per signal, split across markets; `PORTFOLIO.md`):
-- **1980-2026:** about +5.5% a year, worst drawdown 10.9%.
-- **2010-2026:** about +2.1% a year.
+## Which combination (0.5% risk per signal, split across markets; `PORTFOLIO.md`)
 
-They barely move together (monthly correlations 0.00-0.29), which is why combining helps.
+| Portfolio | 1980-2009 | 2010-2026 |
+|---|---|---|
+| **Steady three** (rotation + dip-buy + Turnaround Tuesday) | +1.7%/yr, max DD 10.3% | **+1.9%/yr, max DD 7.6%, Sharpe 0.58** |
+| Steady three + Halloween + turn of the month | +3.9%/yr, max DD 7.1% | +2.0%/yr, max DD 7.7% |
+| All seven | +9.7%/yr, max DD 8.4% | +1.8%/yr, max DD 16.3%, Sharpe 0.32 |
+
+**Recommendation:** focus on the **steady three**: index momentum rotation, index dip-buy and Turnaround Tuesday. Halloween and turn of
+the month add little since 2010, but they are cheap to keep as virtual trades. The strategies barely move together (monthly
+correlations 0.00-0.29), which is why combining helps.
 
 ## Positive, but not proven on unseen data (watch only)
 
@@ -49,6 +56,12 @@ They barely move together (monthly correlations 0.00-0.29), which is why combini
 - **S21 insider day trade** (negative with Trading 212's spreads).
 - **IBS mean reversion** (N1) and **double seven** (N2).
 - **VIX spike dip** (N5).
+- **Batch 3:**
+  - "oops" reversal: −0.03 to −0.37R;
+  - index pair reversion (US500/US30, DE40/EU50, UK100/EU50): −0.04 to −0.08R in every era;
+  - FX trend on 7 majors: −0.28R;
+  - sector rotation as stock CFDs: financing sinks it. As Invest shares it is +0.20R, but only a quarter of sectors are positive,
+    so it is watch only.
 - **Trend on commodity CFDs** (B4: overnight financing and futures roll gaps).
 
 ## Honest caveats

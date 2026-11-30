@@ -1,0 +1,750 @@
+{
+ "built": "2026-11-30 11:16",
+ "registry": "amendment 7",
+ "results": {
+  "C1_oops": {
+   "development (US proxies)": {
+    "trades": 1982,
+    "win_pct": 46.6,
+    "avg_r": -0.0841,
+    "avg_r_stress": -0.0996,
+    "ci95": [
+     -0.1207,
+     -0.0474
+    ],
+    "markets_positive": 0.0,
+    "from": "1993-11-18",
+    "to": "2026-11-11",
+    "max_losing_run": 12,
+    "by_market": {
+     "DIA": {
+      "trades": 524,
+      "avg_r": -0.0407
+     },
+     "IWM": {
+      "trades": 393,
+      "avg_r": -0.0546
+     },
+     "QQQ": {
+      "trades": 447,
+      "avg_r": -0.0693
+     },
+     "SPY": {
+      "trades": 618,
+      "avg_r": -0.1502
+     }
+    },
+    "verdict": "fails"
+   },
+   "international": {
+    "trades": 5262,
+    "win_pct": 49.8,
+    "avg_r": -0.0299,
+    "avg_r_stress": -0.0398,
+    "ci95": [
+     -0.0501,
+     -0.0105
+    ],
+    "markets_positive": 0.4,
+    "from": "1980-05-08",
+    "to": "2026-11-16",
+    "max_losing_run": 10,
+    "by_market": {
+     "^AEX": {
+      "trades": 625,
+      "avg_r": -0.066
+     },
+     "^AXJO": {
+      "trades": 85,
+      "avg_r": 0.0029
+     },
+     "^BVSP": {
+      "trades": 37,
+      "avg_r": 0.2235
+     },
+     "^FCHI": {
+      "trades": 599,
+      "avg_r": 0.0156
+     },
+     "^FTSE": {
+      "trades": 179,
+      "avg_r": 0.1305
+     },
+     "^GDAXI": {
+      "trades": 427,
+      "avg_r": -0.0473
+     },
+     "^GSPTSE": {
+      "trades": 738,
+      "avg_r": -0.084
+     },
+     "^HSI": {
+      "trades": 450,
+      "avg_r": 0.0435
+     },
+     "^IBEX": {
+      "trades": 354,
+      "avg_r": 0.0181
+     },
+     "^KS11": {
+      "trades": 373,
+      "avg_r": -0.0186
+     },
+     "^MXX": {
+      "trades": 117,
+      "avg_r": -0.1805
+     },
+     "^N225": {
+      "trades": 462,
+      "avg_r": -0.029
+     },
+     "^NSEI": {
+      "trades": 200,
+      "avg_r": -0.0433
+     },
+     "^SSMI": {
+      "trades": 473,
+      "avg_r": -0.0741
+     },
+     "^STOXX50E": {
+      "trades": 143,
+      "avg_r": -0.1131
+     }
+    },
+    "verdict": "fails"
+   },
+   "us_early": {
+    "trades": 228,
+    "win_pct": 28.1,
+    "avg_r": -0.3713,
+    "avg_r_stress": -0.3825,
+    "ci95": [
+     -0.4507,
+     -0.2941
+    ],
+    "markets_positive": 0.0,
+    "from": "1982-08-26",
+    "to": "1992-12-31",
+    "max_losing_run": 31,
+    "by_market": {
+     "^GSPC": {
+      "trades": 24,
+      "avg_r": -0.2574
+     },
+     "^IXIC": {
+      "trades": 198,
+      "avg_r": -0.3789
+     },
+     "^NDX": {
+      "trades": 3,
+      "avg_r": -0.3571
+     },
+     "^RUT": {
+      "trades": 3,
+      "avg_r": -0.7995
+     }
+    },
+    "verdict": "fails"
+   }
+  },
+  "C2_52w_high": {
+   "development (US proxies)": {
+    "trades": 628,
+    "win_pct": 30.7,
+    "avg_r": 0.049,
+    "avg_r_stress": 0.0296,
+    "ci95": [
+     -0.0041,
+     0.108
+    ],
+    "markets_positive": 0.75,
+    "from": "1994-01-26",
+    "to": "2026-11-11",
+    "max_losing_run": 13,
+    "by_market": {
+     "DIA": {
+      "trades": 141,
+      "avg_r": 0.0322
+     },
+     "IWM": {
+      "trades": 160,
+      "avg_r": -0.0113
+     },
+     "QQQ": {
+      "trades": 151,
+      "avg_r": 0.0691
+     },
+     "SPY": {
+      "trades": 176,
+      "avg_r": 0.0999
+     }
+    },
+    "verdict": "consistent"
+   },
+   "development (US proxies) (as shares)": {
+    "trades": 628,
+    "win_pct": 32.2,
+    "avg_r": 0.0821,
+    "avg_r_stress": 0.0296,
+    "ci95": [
+     0.0238,
+     0.1467
+    ],
+    "markets_positive": 1.0,
+    "from": "1994-01-26",
+    "to": "2026-11-11",
+    "max_losing_run": 13,
+    "by_market": {
+     "DIA": {
+      "trades": 141,
+      "avg_r": 0.0731
+     },
+     "IWM": {
+      "trades": 160,
+      "avg_r": 0.0066
+     },
+     "QQQ": {
+      "trades": 151,
+      "avg_r": 0.0944
+     },
+     "SPY": {
+      "trades": 176,
+      "avg_r": 0.1474
+     }
+    },
+    "verdict": "replicates"
+   },
+   "international": {
+    "trades": 2202,
+    "win_pct": 28.2,
+    "avg_r": 0.063,
+    "avg_r_stress": 0.0448,
+    "ci95": [
+     0.032,
+     0.0956
+    ],
+    "markets_positive": 0.8,
+    "from": "1980-07-04",
+    "to": "2026-11-20",
+    "max_losing_run": 20,
+    "by_market": {
+     "^AEX": {
+      "trades": 166,
+      "avg_r": 0.0406
+     },
+     "^AXJO": {
+      "trades": 115,
+      "avg_r": -0.0841
+     },
+     "^BVSP": {
+      "trades": 150,
+      "avg_r": 0.1296
+     },
+     "^FCHI": {
+      "trades": 193,
+      "avg_r": -0.0211
+     },
+     "^FTSE": {
+      "trades": 213,
+      "avg_r": 0.0442
+     },
+     "^GDAXI": {
+      "trades": 165,
+      "avg_r": 0.0585
+     },
+     "^GSPTSE": {
+      "trades": 195,
+      "avg_r": 0.1714
+     },
+     "^HSI": {
+      "trades": 135,
+      "avg_r": 0.0863
+     },
+     "^IBEX": {
+      "trades": 134,
+      "avg_r": 0.1031
+     },
+     "^KS11": {
+      "trades": 132,
+      "avg_r": 0.0601
+     },
+     "^MXX": {
+      "trades": 166,
+      "avg_r": 0.0599
+     },
+     "^N225": {
+      "trades": 126,
+      "avg_r": 0.0914
+     },
+     "^NSEI": {
+      "trades": 90,
+      "avg_r": 0.0596
+     },
+     "^SSMI": {
+      "trades": 130,
+      "avg_r": 0.1364
+     },
+     "^STOXX50E": {
+      "trades": 92,
+      "avg_r": -0.0465
+     }
+    },
+    "verdict": "replicates"
+   },
+   "international (as shares)": {
+    "trades": 2202,
+    "win_pct": 29.8,
+    "avg_r": 0.0956,
+    "avg_r_stress": 0.0448,
+    "ci95": [
+     0.0624,
+     0.1306
+    ],
+    "markets_positive": 0.8666666666666667,
+    "from": "1980-07-04",
+    "to": "2026-11-20",
+    "max_losing_run": 20,
+    "by_market": {
+     "^AEX": {
+      "trades": 166,
+      "avg_r": 0.0744
+     },
+     "^AXJO": {
+      "trades": 115,
+      "avg_r": -0.0442
+     },
+     "^BVSP": {
+      "trades": 150,
+      "avg_r": 0.1442
+     },
+     "^FCHI": {
+      "trades": 193,
+      "avg_r": 0.0032
+     },
+     "^FTSE": {
+      "trades": 213,
+      "avg_r": 0.0848
+     },
+     "^GDAXI": {
+      "trades": 165,
+      "avg_r": 0.0867
+     },
+     "^GSPTSE": {
+      "trades": 195,
+      "avg_r": 0.2366
+     },
+     "^HSI": {
+      "trades": 135,
+      "avg_r": 0.1109
+     },
+     "^IBEX": {
+      "trades": 134,
+      "avg_r": 0.1314
+     },
+     "^KS11": {
+      "trades": 132,
+      "avg_r": 0.0845
+     },
+     "^MXX": {
+      "trades": 166,
+      "avg_r": 0.0819
+     },
+     "^N225": {
+      "trades": 126,
+      "avg_r": 0.1168
+     },
+     "^NSEI": {
+      "trades": 90,
+      "avg_r": 0.0967
+     },
+     "^SSMI": {
+      "trades": 130,
+      "avg_r": 0.1806
+     },
+     "^STOXX50E": {
+      "trades": 92,
+      "avg_r": -0.0191
+     }
+    },
+    "verdict": "replicates"
+   },
+   "us_early": {
+    "trades": 199,
+    "win_pct": 32.7,
+    "avg_r": 0.1911,
+    "avg_r_stress": 0.1662,
+    "ci95": [
+     0.0554,
+     0.3572
+    ],
+    "markets_positive": 1.0,
+    "from": "1963-04-03",
+    "to": "1992-12-17",
+    "max_losing_run": 13,
+    "by_market": {
+     "^GSPC": {
+      "trades": 125,
+      "avg_r": 0.1028
+     },
+     "^IXIC": {
+      "trades": 23,
+      "avg_r": 0.8996
+     },
+     "^NDX": {
+      "trades": 39,
+      "avg_r": 0.0788
+     },
+     "^RUT": {
+      "trades": 12,
+      "avg_r": 0.1175
+     }
+    },
+    "verdict": "replicates"
+   },
+   "us_early (as shares)": {
+    "trades": 199,
+    "win_pct": 33.2,
+    "avg_r": 0.2378,
+    "avg_r_stress": 0.1662,
+    "ci95": [
+     0.094,
+     0.414
+    ],
+    "markets_positive": 1.0,
+    "from": "1963-04-03",
+    "to": "1992-12-17",
+    "max_losing_run": 13,
+    "by_market": {
+     "^GSPC": {
+      "trades": 125,
+      "avg_r": 0.1429
+     },
+     "^IXIC": {
+      "trades": 23,
+      "avg_r": 1.0169
+     },
+     "^NDX": {
+      "trades": 39,
+      "avg_r": 0.0973
+     },
+     "^RUT": {
+      "trades": 12,
+      "avg_r": 0.1898
+     }
+    },
+    "verdict": "replicates"
+   }
+  },
+  "C3_sector_rotation": {
+   "9 sector ETFs 1999-2026": {
+    "trades": 273,
+    "win_pct": 20.9,
+    "avg_r": -0.7123,
+    "avg_r_stress": -1.1922,
+    "ci95": [
+     -0.8378,
+     -0.58
+    ],
+    "markets_positive": 0.0,
+    "from": "1999-06-30",
+    "to": "2026-08-31",
+    "max_losing_run": 29,
+    "by_market": {
+     "XLB": {
+      "trades": 34,
+      "avg_r": -0.7992
+     },
+     "XLE": {
+      "trades": 24,
+      "avg_r": -0.3205
+     },
+     "XLF": {
+      "trades": 25,
+      "avg_r": -0.4005
+     },
+     "XLI": {
+      "trades": 36,
+      "avg_r": -0.6841
+     },
+     "XLK": {
+      "trades": 29,
+      "avg_r": -0.6852
+     },
+     "XLP": {
+      "trades": 29,
+      "avg_r": -0.8052
+     },
+     "XLU": {
+      "trades": 38,
+      "avg_r": -0.8173
+     },
+     "XLV": {
+      "trades": 28,
+      "avg_r": -0.8642
+     },
+     "XLY": {
+      "trades": 30,
+      "avg_r": -0.8826
+     }
+    },
+    "verdict": "fails"
+   },
+   "9 sector ETFs 1999-2026 (as shares)": {
+    "trades": 273,
+    "win_pct": 49.8,
+    "avg_r": 0.2004,
+    "avg_r_stress": -1.1922,
+    "ci95": [
+     0.0179,
+     0.4123
+    ],
+    "markets_positive": 0.25,
+    "from": "1999-06-30",
+    "to": "2026-08-31",
+    "max_losing_run": 5,
+    "by_market": {
+     "XLB": {
+      "trades": 34,
+      "avg_r": -0.0295
+     },
+     "XLE": {
+      "trades": 24,
+      "avg_r": 0.7046
+     },
+     "XLF": {
+      "trades": 25,
+      "avg_r": 0.7222
+     },
+     "XLI": {
+      "trades": 36,
+      "avg_r": 0.1768
+     },
+     "XLK": {
+      "trades": 29,
+      "avg_r": 0.686
+     },
+     "XLP": {
+      "trades": 29,
+      "avg_r": -0.0354
+     },
+     "XLU": {
+      "trades": 38,
+      "avg_r": -0.0483
+     },
+     "XLV": {
+      "trades": 28,
+      "avg_r": -0.0363
+     },
+     "XLY": {
+      "trades": 30,
+      "avg_r": -0.0539
+     }
+    },
+    "verdict": "consistent"
+   }
+  },
+  "C4_pairs": {
+   "development pairs": {
+    "trades": 450,
+    "win_pct": 46.9,
+    "avg_r": -0.0749,
+    "avg_r_stress": -0.0974,
+    "ci95": [
+     -0.1088,
+     -0.0384
+    ],
+    "markets_positive": 0.0,
+    "from": "1992-04-03",
+    "to": "2026-09-10",
+    "max_losing_run": 8,
+    "by_market": {
+     "^DJI": {
+      "trades": 226,
+      "avg_r": -0.1287
+     },
+     "^GSPC": {
+      "trades": 224,
+      "avg_r": -0.0207
+     }
+    },
+    "verdict": "fails"
+   },
+   "unseen pairs": {
+    "trades": 489,
+    "win_pct": 48.5,
+    "avg_r": -0.043,
+    "avg_r_stress": -0.0614,
+    "ci95": [
+     -0.0778,
+     -0.0088
+    ],
+    "markets_positive": 0.0,
+    "from": "2007-08-10",
+    "to": "2026-11-25",
+    "max_losing_run": 9,
+    "by_market": {
+     "^FTSE": {
+      "trades": 123,
+      "avg_r": -0.0719
+     },
+     "^GDAXI": {
+      "trades": 123,
+      "avg_r": -0.06
+     },
+     "^STOXX50E": {
+      "trades": 243,
+      "avg_r": -0.0196
+     }
+    },
+    "verdict": "fails"
+   }
+  },
+  "C5_fx_trend": {
+   "7 FX majors 2003-2026": {
+    "trades": 261,
+    "win_pct": 22.2,
+    "avg_r": -0.2837,
+    "avg_r_stress": -0.4107,
+    "ci95": [
+     -0.415,
+     -0.1393
+    ],
+    "markets_positive": 0.14285714285714285,
+    "from": "1997-11-28",
+    "to": "2026-09-30",
+    "max_losing_run": 15,
+    "by_market": {
+     "AUDUSD=X": {
+      "trades": 30,
+      "avg_r": -0.3084
+     },
+     "EURUSD=X": {
+      "trades": 35,
+      "avg_r": -0.2307
+     },
+     "GBPUSD=X": {
+      "trades": 34,
+      "avg_r": -0.3011
+     },
+     "NZDUSD=X": {
+      "trades": 40,
+      "avg_r": -0.3927
+     },
+     "USDCAD=X": {
+      "trades": 38,
+      "avg_r": -0.4049
+     },
+     "USDCHF=X": {
+      "trades": 44,
+      "avg_r": -0.4939
+     },
+     "USDJPY=X": {
+      "trades": 40,
+      "avg_r": 0.1585
+     }
+    },
+    "verdict": "fails"
+   }
+  }
+ },
+ "by_era": {
+  "C1_oops": {
+   "1960-89": {
+    "trades": 319,
+    "avg_r": -0.1604
+   },
+   "1990-99": {
+    "trades": 1143,
+    "avg_r": 0.0189
+   },
+   "2000-09": {
+    "trades": 1695,
+    "avg_r": -0.0498
+   },
+   "2010-19": {
+    "trades": 2553,
+    "avg_r": -0.0752
+   },
+   "2020-26": {
+    "trades": 1762,
+    "avg_r": -0.0584
+   }
+  },
+  "C2_52w_high": {
+   "1960-89": {
+    "trades": 214,
+    "avg_r": 0.28
+   },
+   "1990-99": {
+    "trades": 511,
+    "avg_r": 0.191
+   },
+   "2000-09": {
+    "trades": 647,
+    "avg_r": 0.0715
+   },
+   "2010-19": {
+    "trades": 945,
+    "avg_r": -0.0143
+   },
+   "2020-26": {
+    "trades": 712,
+    "avg_r": 0.024
+   }
+  },
+  "C3_sector_rotation": {
+   "1990-99": {
+    "trades": 8,
+    "avg_r": -1.0106
+   },
+   "2000-09": {
+    "trades": 97,
+    "avg_r": -0.6947
+   },
+   "2010-19": {
+    "trades": 100,
+    "avg_r": -0.7773
+   },
+   "2020-26": {
+    "trades": 68,
+    "avg_r": -0.6068
+   }
+  },
+  "C4_pairs": {
+   "1990-99": {
+    "trades": 87,
+    "avg_r": -0.0729
+   },
+   "2000-09": {
+    "trades": 198,
+    "avg_r": -0.0284
+   },
+   "2010-19": {
+    "trades": 390,
+    "avg_r": -0.0812
+   },
+   "2020-26": {
+    "trades": 264,
+    "avg_r": -0.0419
+   }
+  },
+  "C5_fx_trend": {
+   "1990-99": {
+    "trades": 3,
+    "avg_r": -0.4942
+   },
+   "2000-09": {
+    "trades": 51,
+    "avg_r": -0.1389
+   },
+   "2010-19": {
+    "trades": 118,
+    "avg_r": -0.2303
+   },
+   "2020-26": {
+    "trades": 89,
+    "avg_r": -0.4304
+   }
+  }
+ }
+}
