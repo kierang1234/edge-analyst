@@ -192,8 +192,9 @@ upcoming event risk.
 - S19-S23 (22 Nov 2026): same-day versions of S1-S5 (next open to the close, 1 ATR stop, 1R/2R; daily bars, stop first).
   `book.live.SAME_DAY_ONLY` is False (user's call, 22 Nov 2026: overnight holds are fine for a proven strategy). Stock records use the
   `shares` profile (no nightly fee): as T212 CFDs the fee (0.0694%/night long) turns S1-S4 negative (about -0.21 to -0.27R a trade).
-  First full run (bars to 2026-11-20, 34 cells): only S21 (day-trade insider buy, stocks with filings) is proven: 1749 trades
-  2013-01 to 2026-09, won 54.8%, +0.051R after estimated costs (break-even at 3x the cost estimate); its pick is market_trend.
+  First full run (bars to 2026-11-20, 34 cells, OLD cost estimates): only S21 was proven (1749 trades, +0.051R). CORRECTION (29 Nov 2026):
+  re-run the same day with Trading 212's published spreads (0.27% stock CFD), S21 turned negative and has sat out since (book.json
+  history, commit 00ddbd7): NO book strategy is proven. Never quote S21 as proven.
 - S24-S44 (22 Nov 2026, registered before any run): ICT models (S24-S29 sweep/BOS + FVG/IFVG/OB, 15m and 1h; S40-S44 Silver Bullet,
   Judas swing, opening-range sweep, OTE, killzone order block, `bt/ict.py` options `levels`, zone `ote`, flags killzone / draw_2r),
   archetypes S30-S34 (`bt/archetypes.py`), insider setups S35-S39 with the A+ checklist (`bt/insider_setups.py`). Intraday ones use
