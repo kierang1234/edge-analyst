@@ -1,0 +1,13 @@
+{
+ "id": "forward_best_v1",
+ "written": "2026-11-30, before any forward data (first signals counted from 2026-12-01)",
+ "start": "2026-12-01",
+ "why": "research/results/2026-11-30-new/BEST_STRATEGIES.md: three new strategies held up on unseen data (N3 Turnaround Tuesday, N4 Halloween, B3 index momentum rotation); they join the virtual trader on the user's index CFDs, rules frozen",
+ "markets": {"^GSPC": "US500", "^NDX": "US100", "^DJI": "US30", "^RUT": "US2000", "^GDAXI": "DE40", "^FTSE": "UK100", "^N225": "JP225", "^STOXX50E": "EU50"},
+ "cells": {
+  "N3": "Turnaround Tuesday, frozen variant down_1pct_mon_close: after a Monday close 1%+ below Friday's, buy at Monday's close, sell at Tuesday's close; 3 ATR disaster stop",
+  "N4": "Halloween, frozen variant always: long from the open of the first November session to the close of the last April session; 5 ATR stop; long hold (financing every night; as-shares figure shown beside it)",
+  "B3": "index momentum rotation, top 3: at each month-end hold the 3 strongest of the 8 indices by 252-day return among those above their 210-day average; in at the next open, out at the next open after the month-end it drops out; 5 ATR stop; long hold"
+ },
+ "status": "TESTING under 30 closed trades; judged once at 100 (N4 and B3 trade a few times a year: expect years)"
+}
