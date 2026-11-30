@@ -8,8 +8,9 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
 
-async function fetchTrade(symbol, { price = null, keepSession = false } = {}) {
+async function fetchTrade(symbol, { price = null, keepSession = false, quick = false } = {}) {
   const q = new URLSearchParams({ symbol });
+  if (quick && !price) q.set("quick", "1");  // chart first; the Decision Card follows
   if (price) q.set("price", price);
   else if (state.offset) q.set("offset", state.offset);
   if (keepSession && state.sessionId) q.set("session_id", state.sessionId);
@@ -28,7 +29,7 @@ async function loadTrade(raw, { price = null, analyze = true, keepThread = false
   toast(`Pulling live levels for ${sym.toUpperCase()}...`, 20000);
   try {
     if (!price && state.tpack && state.tpack.symbol !== sym.toUpperCase()) state.offset = null;
-    const { session_id, pack } = await fetchTrade(sym, { price });
+    const { session_id, pack } = await fetchTrade(sym, { price, quick: true });
     state.sessionId = session_id;
     state.offset = pack.broker_offset || null;
     if (!keepThread) $("#thread").innerHTML = "";
@@ -36,6 +37,10 @@ async function loadTrade(raw, { price = null, analyze = true, keepThread = false
     if (price) $("#brokerPrice").value = price;
     history.replaceState(null, "", `?m=trade&t=${encodeURIComponent(pack.symbol)}`);
     $("#toast").hidden = true;
+    if (pack.partial) {  // the chart is up: now wait for the Decision Card, context and events
+      setBusy(false);
+      await refreshTrade({ followup: true });
+    }
     if (state.ai && analyze) {
       setBusy(false);
       const at = pack.broker_offset ? ` My Trading 212 price is ${pack.price}.` : "";
@@ -48,12 +53,12 @@ async function loadTrade(raw, { price = null, analyze = true, keepThread = false
   }
 }
 
-async function refreshTrade({ price = null } = {}) {
+async function refreshTrade({ price = null, followup = false } = {}) {
   if (!state.tpack) return;
   try {
     const { pack } = await fetchTrade(state.tpack.symbol, { price, keepSession: true });
     state.offset = pack.broker_offset || null;
-    renderTrade(pack, { keepChart: state.ttf === "TV" });
+    renderTrade(pack, { keepChart: state.ttf === "TV", followup });
   } catch (e) {
     toast(errorText(e));
   }
@@ -79,7 +84,9 @@ function startAutoRefresh() {
 }
 
 // ---------- render ----------
-function renderTrade(p, { keepChart = false } = {}) {
+function renderTrade(p, { keepChart = false, followup = false } = {}) {
+  // followup: the full pack replacing a chart-first one; the side panels were already loaded for this market
+  const same = followup && state.tpack && state.tpack.symbol === p.symbol;
   state.tpack = p;
   Tip.hide();
   $("#empty").hidden = true;
@@ -87,9 +94,11 @@ function renderTrade(p, { keepChart = false } = {}) {
   if (!$("#scanView").hidden) { clearScanCharts(); $("#scanView").hidden = true; }
   $("#journalView").hidden = true; $("#setupsView").hidden = true; $("#libraryView").hidden = true; $("#altView").hidden = true; if ($("#edgeView")) $("#edgeView").hidden = true;
   $("#tdash").hidden = false;
-  loadOrderFlow("trade", p.symbol, p.price);
-  startLive("trade", p.symbol);
-  if (!keepChart) loadEventRisk($("#tEvents"), p.symbol);
+  if (!same) {
+    loadOrderFlow("trade", p.symbol, p.price);
+    startLive("trade", p.symbol);
+  }
+  if (!keepChart && !same) loadEventRisk($("#tEvents"), p.symbol);
   $("#tName").textContent = `${p.symbol} · ${p.name}`;
   $("#tSub").textContent = `${p.kind} · data: ${p.feed}`;
   $("#tPrice").textContent = fmtPx(p.price);
@@ -108,11 +117,17 @@ function renderTrade(p, { keepChart = false } = {}) {
       if (state.tpack && state.tpack.symbol === p.symbol && !state.busy && state.mode === "trade") refreshTrade();
     }, 20000);
   }
-  renderDecision("#tDecision", p.decision);
+  if (p.partial) {
+    const d = $("#tDecision");
+    d.hidden = false;
+    d.innerHTML = `<div class="card-loading"><span class="spinner" aria-hidden="true"></span> Building the Decision Card (setup, levels, measured edge)… the chart and price are live already.</div>`;
+  } else renderDecision("#tDecision", p.decision);
   renderClock("#tClock", p.clock);
   renderContext("#tContext", p);
-  loadBigMoney();
-  loadNews(p.symbol || p.ticker || "");
+  if (!same) {
+    loadBigMoney();
+    loadNews(p.symbol || p.ticker || "");
+  }
   $("#brokerClear").hidden = !p.broker_offset;
 
   // plan

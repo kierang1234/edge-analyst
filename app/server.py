@@ -335,14 +335,18 @@ def analyze(ticker: str, as_of: Optional[str] = None):
 @app.get("/api/trade")
 def trade(symbol: str, price: Optional[float] = None, offset: Optional[float] = None, session_id: Optional[str] = None,
           account: Optional[float] = None, risk_pct: Optional[float] = None, currency: str = "EUR", as_of: Optional[str] = None,
-          risk: Optional[str] = None):
+          risk: Optional[str] = None, quick: int = 0):
     """price: the user's live broker price (sets the offset). offset: keep an earlier alignment on refresh.
     session_id: refresh inside an existing chat session instead of starting a new one. as_of: replay (Decision Card only)."""
     if as_of:
         return _replay([symbol], "trade", as_of)
     try:
         bp = price if price and price > 0 else None
-        pack = build_trade(symbol, bp, offset, allow_stale=bp is None)  # a refresh shows the last pack at once, fresh one in the background
+        if quick and bp is None:  # chart first: price, chart and levels now, the Decision Card a few seconds later
+            from .pack import build_trade_quick
+            pack = build_trade_quick(symbol, offset)
+        else:
+            pack = build_trade(symbol, bp, offset, allow_stale=bp is None)  # a refresh shows the last pack at once, fresh one in the background
     except ValueError as e:
         raise HTTPException(400, str(e))
     except Exception as e:

@@ -45,3 +45,20 @@ def test_visitor_goes_before_background(monkeypatch):
     ts[0].start(); time.sleep(0.05); ts[1].start(); time.sleep(0.1); ts[2].start()
     [t.join() for t in ts]
     assert order == ["FIRST", "VISITOR", "BG"]
+
+
+def test_quick_then_full(monkeypatch):
+    """Chart first: the quick answer has no Decision Card and is marked partial; the full build that follows reuses its
+    trade_pack (no second download) and adds the card."""
+    calls = []
+    monkeypatch.setattr(P, "trade_pack", lambda q, b, o: (calls.append(q), {"symbol": q, "kind": "index", "price": 1.0})[1])
+    monkeypatch.setattr(P, "decision_card", lambda s, m: {"action": "WAIT", "plain_english": "card"})
+    monkeypatch.setattr(P, "backdrop", lambda *a: {"context": {}})
+    P._TRADES.clear(); P._QUICK.clear()
+    q = P.build_trade_quick("QQQ1")
+    assert q["partial"] and q["decision"] is None
+    time.sleep(0.5)
+    full = P.build_trade("QQQ1")
+    assert full["decision"]["plain_english"] == "card" and "partial" not in full
+    assert calls == ["QQQ1"]  # trade_pack ran once
+    P._TRADES.clear(); P._QUICK.clear()

@@ -300,25 +300,54 @@ _BG_SEM = _threading.BoundedSemaphore(1)
 _WAIT_GUARD = _threading.Lock()
 
 
-def _build_trade_now(query: str, broker_price, offset, background: bool = False) -> dict:
-    from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager as _contextmanager
+
+
+@_contextmanager
+def _slot(background: bool = False):
+    """A build slot. Background (scan / warm-up): its own slot, and only while no visitor's build is waiting or running.
+    A visitor never waits for a background build: at most 1 visitor + 1 background build at once."""
     t0 = time.perf_counter()
-    if background:  # scan / warm-up: its own slot, and only while no visitor's build is waiting or running
+    if background:
         while True:
             while _WAITING[0] > 0 and time.perf_counter() - t0 < 300:
                 time.sleep(0.25)
             if _BG_SEM.acquire(timeout=0.5):
                 break
         sem = _BG_SEM
-    else:  # a visitor never waits for a background build: at most 1 visitor + 1 background build at once
+    else:
         with _WAIT_GUARD:
             _WAITING[0] += 1
         _BUILD_SEM.acquire()
         sem = _BUILD_SEM
     try:
+        yield time.perf_counter() - t0
+    finally:
+        sem.release()
+        if not background:
+            with _WAIT_GUARD:
+                _WAITING[0] -= 1
+
+
+_QUICK: dict = {}  # key -> (built_at, trade_pack only): the chart-first answer, reused by the full build that follows
+QUICK_REUSE_S = 90
+
+
+def _base_pack(key, query, broker_price, offset) -> dict:
+    import copy
+    q = _QUICK.get(key)
+    if q and time.time() - q[0] < QUICK_REUSE_S:
+        return copy.deepcopy(q[1])
+    return jsonable(trade_pack(query, broker_price, offset))
+
+
+def _build_trade_now(query: str, broker_price, offset, background: bool = False) -> dict:
+    from concurrent.futures import ThreadPoolExecutor
+    key = _key(query, broker_price, offset)
+    with _slot(background) as waited:
         t1 = time.perf_counter()
         with ThreadPoolExecutor(max_workers=3) as ex:  # the three parts download different things: build them side by side
-            pack = jsonable(trade_pack(query, broker_price, offset))
+            pack = _base_pack(key, query, broker_price, offset)
             t2 = time.perf_counter()
             f_card = ex.submit(lambda: (decision_card(pack["symbol"], "trade"), time.perf_counter()))
             f_back = ex.submit(lambda: (backdrop(pack["symbol"], pack.get("kind") == "stock", trade_window()), time.perf_counter()))
@@ -327,17 +356,51 @@ def _build_trade_now(query: str, broker_price, offset, background: bool = False)
             pack.update(back)
             pack["decision"] = card
         subordinate_legacy(pack)
-    finally:
-        sem.release()
-        if not background:
-            with _WAIT_GUARD:
-                _WAITING[0] -= 1
     trim_memory()
     t3 = time.perf_counter()
     BUILD_TIMES.append((int(time.time()), pack.get("symbol"), round(t2 - t1, 2), round(tc - t2, 2), round(tb - t2, 2), round(t3 - t1, 2),
-                        round(t1 - t0, 2)))
+                        round(waited, 2)))
     del BUILD_TIMES[:-100]
     return pack
+
+
+def _key(query, broker_price, offset) -> tuple:
+    return ((query or "").strip().upper(), round(broker_price, 6) if broker_price else None, round(offset or 0, 6))
+
+
+def build_trade_quick(query: str, offset: float | None = None) -> dict:
+    """Chart first (website speed, 30 Nov 2026): a recent full pack if there is one; otherwise only the price, chart series and
+    levels (trade_pack, a few seconds), marked `partial`, while the Decision Card, context and events build right after. The page
+    then asks for the full pack, which waits for that build."""
+    import copy
+    import threading
+    key = _key(query, None, offset)
+    hit = _TRADES.get(key)
+    if hit and time.time() - hit[0] < STALE_OK_S:
+        return build_trade(query, None, offset, allow_stale=True)
+    with _lock_for(("quick",) + key):
+        q = _QUICK.get(key)
+        if q and time.time() - q[0] < QUICK_REUSE_S:
+            base = q[1]
+        else:
+            with _slot():
+                base = jsonable(trade_pack(query, None, offset))
+            _QUICK[key] = (time.time(), base)
+            _trim(_QUICK, 20)
+    threading.Thread(target=lambda: _safe_full(query, offset), daemon=True, name=f"full-{query}").start()
+    p = copy.deepcopy(base)
+    p["decision"] = None
+    subordinate_legacy(p)
+    p["why"] = "The Decision Card is still being built: it appears here in a few seconds."
+    p["partial"] = True
+    return p
+
+
+def _safe_full(query, offset) -> None:
+    try:
+        build_trade(query, None, offset)
+    except Exception as e:
+        print(f"full build {query}: {type(e).__name__}: {str(e)[:80]}")
 
 
 def _refresh_in_background(key, query, broker_price, offset) -> None:
@@ -364,7 +427,7 @@ def build_trade(query: str, broker_price: float | None = None, offset: float | N
     allow_stale: a pack under 10 minutes old comes back at once (marked with `cache_age_s`) while a fresh one builds in the
     background, so a refresh never waits 30+ seconds on Render. Builds of the same key are never run twice at once, and at most
     QS_MAX_BUILDS (2) run together, so concurrent visitors can't exhaust the free plan's memory."""
-    key = ((query or "").strip().upper(), round(broker_price, 6) if broker_price else None, round(offset or 0, 6))
+    key = _key(query, broker_price, offset)
     hit = _TRADES.get(key)
     age = time.time() - hit[0] if hit else None
     if hit and age < max_age_s:
