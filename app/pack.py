@@ -302,16 +302,21 @@ _WAIT_GUARD = _threading.Lock()
 def _build_trade_now(query: str, broker_price, offset, background: bool = False) -> dict:
     from concurrent.futures import ThreadPoolExecutor
     t0 = time.perf_counter()
-    if background:
-        while _WAITING[0] > 0 and time.perf_counter() - t0 < 120:
-            time.sleep(0.25)
+    if background:  # never hold the slot while a visitor is waiting for it: step back and try again
+        while True:
+            while _WAITING[0] > 0 and time.perf_counter() - t0 < 300:
+                time.sleep(0.25)
+            if _BUILD_SEM.acquire(timeout=0.5):
+                if _WAITING[0] > 0 and time.perf_counter() - t0 < 300:
+                    _BUILD_SEM.release()
+                    continue
+                break
     else:
         with _WAIT_GUARD:
             _WAITING[0] += 1
-    try:
-        _BUILD_SEM.acquire()
-    finally:
-        if not background:
+        try:
+            _BUILD_SEM.acquire()
+        finally:
             with _WAIT_GUARD:
                 _WAITING[0] -= 1
     try:

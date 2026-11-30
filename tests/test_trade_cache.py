@@ -29,3 +29,19 @@ def test_single_flight_and_stale(monkeypatch):
     P._TRADES[key] = (time.time() - 3600, P._TRADES[key][1])  # too old to show: build now
     assert "cache_age_s" not in P.build_trade("ZZZ", allow_stale=True)
     P._TRADES.clear()
+
+
+def test_visitor_goes_before_background(monkeypatch):
+    """A background build (scan, warm-up) waiting for the slot lets a visitor who arrives later go first."""
+    order = []
+    monkeypatch.setattr(P, "trade_pack", lambda q, b, o: (order.append(q), time.sleep(0.3), {"symbol": q})[2])
+    monkeypatch.setattr(P, "decision_card", lambda s, m: {})
+    monkeypatch.setattr(P, "backdrop", lambda *a: {})
+    monkeypatch.setattr(P, "subordinate_legacy", lambda p: None)
+    monkeypatch.setattr(P, "_BUILD_SEM", threading.BoundedSemaphore(1))
+    ts = [threading.Thread(target=P._build_trade_now, args=("FIRST", None, None)),
+          threading.Thread(target=P._build_trade_now, args=("BG", None, None), kwargs={"background": True}),
+          threading.Thread(target=P._build_trade_now, args=("VISITOR", None, None))]
+    ts[0].start(); time.sleep(0.05); ts[1].start(); time.sleep(0.1); ts[2].start()
+    [t.join() for t in ts]
+    assert order == ["FIRST", "VISITOR", "BG"]
