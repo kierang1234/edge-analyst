@@ -1,5 +1,5 @@
 {
- "built": "2026-11-30 00:18",
+ "built": "2026-11-30 12:19",
  "cards": [
   {
    "setup_id": "S2",
@@ -8252,7 +8252,7 @@
  "forward": {
   "id": "forward_book_v1",
   "forward_start": "2026-11-23",
-  "built": "2026-11-30 00:18",
+  "built": "2026-11-30 12:19",
   "trigger": 100,
   "cells": [
    {
@@ -8488,7 +8488,7 @@
   "frozen": "closed trades are frozen once counted (amendment, 28 Nov 2026)"
  },
  "scoreboard": {
-  "built": "2026-11-30 00:19",
+  "built": "2026-11-30 12:20",
   "start": {
    "forward_all": "2026-11-23",
    "forward_book": "2026-11-23"
@@ -12512,22 +12512,6 @@
     "timeframe": "1h"
    },
    {
-    "symbol": "YM=F",
-    "side": 1,
-    "signal_time": "2026-11-25T19:00:00+00:00",
-    "fill_time": "2026-11-25T20:00:00+00:00",
-    "exit_time": "2026-11-29T23:00:00+00:00",
-    "fill": 50229.0,
-    "stop": 49173.8036,
-    "exit_reason": "settled",
-    "gross_r": null,
-    "net_r": 0.5726,
-    "strategy": "S10",
-    "group": "futures_1h",
-    "name": "Email check v2",
-    "timeframe": "1h"
-   },
-   {
     "symbol": "RTY=F",
     "side": 1,
     "signal_time": "2026-11-25T19:00:00+00:00",
@@ -12538,6 +12522,22 @@
     "exit_reason": "settled",
     "gross_r": null,
     "net_r": 0.7545,
+    "strategy": "S10",
+    "group": "futures_1h",
+    "name": "Email check v2",
+    "timeframe": "1h"
+   },
+   {
+    "symbol": "YM=F",
+    "side": 1,
+    "signal_time": "2026-11-25T19:00:00+00:00",
+    "fill_time": "2026-11-25T20:00:00+00:00",
+    "exit_time": "2026-11-29T23:00:00+00:00",
+    "fill": 50229.0,
+    "stop": 49173.8036,
+    "exit_reason": "settled",
+    "gross_r": null,
+    "net_r": 0.5726,
     "strategy": "S10",
     "group": "futures_1h",
     "name": "Email check v2",
@@ -25523,7 +25523,7 @@
  },
  "wide": {
   "id": "forward_wide_v1",
-  "built": "2026-11-30 00:23",
+  "built": "2026-11-30 12:24",
   "forward_start": "2026-11-30",
   "n_tests": 2178,
   "bar": "1 - 0.05/2178",
