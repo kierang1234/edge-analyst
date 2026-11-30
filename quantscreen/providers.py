@@ -91,10 +91,10 @@ def _cached(key: str, max_age_hours: float, fn):
         try:
             val = _retry(fn, kind, tries=3 if kind == "yf_px" else 2)
         except Exception as e:
-            DL_TIMES.append((int(t0), key[:60], round(time.time() - t0, 2), f"error {type(e).__name__}"))
+            DL_TIMES.append((int(t0), key[:60], round(time.time() - t0, 2), f"error {type(e).__name__}", _during()))
             del DL_TIMES[:-200]
             raise
-        DL_TIMES.append((int(t0), key[:60], round(time.time() - t0, 2), len(val) if hasattr(val, "__len__") else None))
+        DL_TIMES.append((int(t0), key[:60], round(time.time() - t0, 2), len(val) if hasattr(val, "__len__") else None, _during()))
         del DL_TIMES[:-200]
         if not _empty(val):
             tmp = path.with_suffix(".tmp")
@@ -106,6 +106,15 @@ def _cached(key: str, max_age_hours: float, fn):
 
 DL_TIMES: list = []  # (utc, cache key, seconds, rows or error) of recent real downloads: /api/latency
 _KEY_LOCKS: dict = {}
+
+
+def _during() -> str:
+    """Which web requests were running (the server's INFLIGHT) and which thread asked: tells what triggered a download."""
+    import sys
+    import threading
+    srv = sys.modules.get("app.server")
+    paths = sorted({v[0] for v in getattr(srv, "INFLIGHT", {}).values()}) if srv else []
+    return f"{threading.current_thread().name} | " + ", ".join(paths)[:200]
 _KEY_GUARD = __import__("threading").Lock()
 
 

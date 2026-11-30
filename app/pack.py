@@ -295,10 +295,26 @@ def _lock_for(key) -> "_threading.Lock":
         return _BUILD_LOCKS.setdefault(key, _threading.Lock())
 
 
-def _build_trade_now(query: str, broker_price, offset) -> dict:
+_WAITING = [0]  # visitors waiting for a build slot: background builds (scan, warm-up) step aside for them
+_WAIT_GUARD = _threading.Lock()
+
+
+def _build_trade_now(query: str, broker_price, offset, background: bool = False) -> dict:
     from concurrent.futures import ThreadPoolExecutor
     t0 = time.perf_counter()
-    with _BUILD_SEM:
+    if background:
+        while _WAITING[0] > 0 and time.perf_counter() - t0 < 120:
+            time.sleep(0.25)
+    else:
+        with _WAIT_GUARD:
+            _WAITING[0] += 1
+    try:
+        _BUILD_SEM.acquire()
+    finally:
+        if not background:
+            with _WAIT_GUARD:
+                _WAITING[0] -= 1
+    try:
         t1 = time.perf_counter()
         with ThreadPoolExecutor(max_workers=3) as ex:  # the three parts download different things: build them side by side
             pack = jsonable(trade_pack(query, broker_price, offset))
@@ -310,6 +326,8 @@ def _build_trade_now(query: str, broker_price, offset) -> dict:
             pack.update(back)
             pack["decision"] = card
         subordinate_legacy(pack)
+    finally:
+        _BUILD_SEM.release()
     trim_memory()
     t3 = time.perf_counter()
     BUILD_TIMES.append((int(time.time()), pack.get("symbol"), round(t2 - t1, 2), round(tc - t2, 2), round(tb - t2, 2), round(t3 - t1, 2),
@@ -327,7 +345,7 @@ def _refresh_in_background(key, query, broker_price, offset) -> None:
         if not lock.acquire(blocking=False):
             return
         try:
-            _TRADES[key] = (time.time(), _build_trade_now(query, broker_price, offset))
+            _TRADES[key] = (time.time(), _build_trade_now(query, broker_price, offset, background=True))
             _trim(_TRADES)
         except Exception as e:
             print(f"background rebuild {query}: {type(e).__name__}: {str(e)[:80]}")
@@ -337,7 +355,7 @@ def _refresh_in_background(key, query, broker_price, offset) -> None:
 
 
 def build_trade(query: str, broker_price: float | None = None, offset: float | None = None, max_age_s: int = 45,
-                allow_stale: bool = False) -> dict:
+                allow_stale: bool = False, background: bool = False) -> dict:
     """The trade dashboard's pack, cached per (market, broker price, offset).
     allow_stale: a pack under 10 minutes old comes back at once (marked with `cache_age_s`) while a fresh one builds in the
     background, so a refresh never waits 30+ seconds on Render. Builds of the same key are never run twice at once, and at most
@@ -354,7 +372,7 @@ def build_trade(query: str, broker_price: float | None = None, offset: float | N
         hit = _TRADES.get(key)  # someone else may have just built it
         if hit and time.time() - hit[0] < max_age_s:
             return hit[1]
-        pack = _build_trade_now(query, broker_price, offset)
+        pack = _build_trade_now(query, broker_price, offset, background=background)
         _TRADES[key] = (time.time(), pack)
         _trim(_TRADES)
     return pack
@@ -446,7 +464,7 @@ def run_scan(mode: str, horizon: str, tickers: list | None = None, progress=None
     if hit and time.time() - hit[0] < max_age_s:
         return hit[1], hit[2]
     def trade_job(s):
-        pack = build_trade(s, max_age_s=min(120, max_age_s))
+        pack = build_trade(s, max_age_s=min(120, max_age_s), allow_stale=True, background=True)  # a visitor's own market goes first
         card = trade_card(pack, horizon)
         # the price basis the plan is on, so the journal settles it on the same prices
         card["feed"] = {"src": pack["price_source"], "shift": (pack.get("basis") or 0) + (pack.get("broker_offset") or 0)}

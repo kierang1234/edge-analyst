@@ -128,7 +128,7 @@ def _keep_warm():
                 first = False
                 for sym in WARM:
                     try:
-                        _pack.build_trade(sym, max_age_s=200)
+                        _pack.build_trade(sym, max_age_s=200, background=True)
                     except Exception as e:  # one market failing must not stop the rest
                         print(f"warm {sym}: {type(e).__name__}: {str(e)[:80]}")
                 if os.environ.get("RENDER") and _t.time() - last_ping > 600:
@@ -213,6 +213,7 @@ CSP = "; ".join([
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'",
 ])
 _STARTED = __import__("time").time()
+INFLIGHT: dict = {}  # requests being answered now: /api/latency and each download's 'during'
 _LATENCY: list = []  # (path, ms, status) of recent API calls: /api/latency
 
 
@@ -220,7 +221,13 @@ _LATENCY: list = []  # (path, ms, status) of recent API calls: /api/latency
 async def _timing(request: Request, call_next):
     import time as _t
     t0 = _t.perf_counter()
-    resp = await call_next(request)
+    rid = id(request)
+    if request.url.path.startswith("/api/"):
+        INFLIGHT[rid] = (request.url.path + ("?" + str(request.url.query)[:60] if request.url.query else ""), _t.time())
+    try:
+        resp = await call_next(request)
+    finally:
+        INFLIGHT.pop(rid, None)
     resp.headers.setdefault("Content-Security-Policy", CSP)
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -253,7 +260,8 @@ def latency():
     except OSError:
         pass
     return {"endpoints": {k: {"n": len(v), "median_ms": _st.median(v), "max_ms": max(v)} for k, v in sorted(by.items())}, "builds": builds,
-            "downloads": [{"utc": a, "key": b, "s": c, "rows": d} for a, b, c, d in __import__("quantscreen.providers", fromlist=["x"]).DL_TIMES[-40:]],
+            "in_flight": [{"path": v[0], "age_s": round(__import__("time").time() - v[1])} for v in list(INFLIGHT.values())],
+            "downloads": [{"utc": a, "key": b, "s": c, "rows": d, "during": e} for a, b, c, d, e in __import__("quantscreen.providers", fromlist=["x"]).DL_TIMES[-40:]],
             "yahoo_throttled": __import__("quantscreen.providers", fromlist=["x"]).RETRIES[-20:],
             "memory_mb": {"now": mem.get("VmRSS"), "peak": mem.get("VmHWM")}, "previous_process_last_heartbeat": _PREVIOUS or None, "uptime_s": round(__import__("time").time() - _STARTED),
             "note": "Since this server process started (a Render free-tier restart clears it)."}

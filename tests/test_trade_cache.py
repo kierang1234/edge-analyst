@@ -8,7 +8,7 @@ from app import pack as P
 def test_single_flight_and_stale(monkeypatch):
     calls = []
 
-    def fake(query, bp, off):
+    def fake(query, bp, off, background=False):
         calls.append(query)
         time.sleep(0.2)
         return {"symbol": query, "n": len(calls)}
