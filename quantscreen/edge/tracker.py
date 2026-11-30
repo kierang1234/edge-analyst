@@ -178,10 +178,23 @@ def _settled() -> pd.DataFrame:
 _LIVE: dict = {"t": 0.0, "data": {}}
 
 
-def live_edge(ttl_s: int = 600) -> dict:
+def live_edge(ttl_s: int = 600, wait: bool = False) -> dict:
     """{setup_id: live_trades, live_avg_r, last_30_avg_r, status} from settled cards (paper and real calls both count:
-    they're forward results of the same rules). Cached 10 minutes; empty when the database can't be reached."""
+    they're forward results of the same rules). Cached 10 minutes; empty when the database can't be reached.
+    Once loaded, an expired copy is returned at once and re-read in the background (a page never waits on the journal)."""
     if time.time() - _LIVE["t"] < ttl_s:
+        return _LIVE["data"]
+    if _LIVE["t"] and not wait:
+        if not _LIVE.get("busy"):
+            import threading
+            _LIVE["busy"] = True
+
+            def bg():
+                try:
+                    live_edge(ttl_s, wait=True)
+                finally:
+                    _LIVE["busy"] = False
+            threading.Thread(target=bg, daemon=True, name="live-edge").start()
         return _LIVE["data"]
     out = {}
     try:

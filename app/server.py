@@ -68,11 +68,13 @@ def _keep_warm():
         import time as _t
         from datetime import datetime, timezone
         from app import pack as _pack
-        _t.sleep(20)
+        _t.sleep(5)
         last_ping = 0.0
+        first = True  # after a restart warm once whatever the time, so the first visitor isn't the one who waits
         while True:
             now = datetime.now(timezone.utc)
-            if due(now) and os.environ.get("QS_WARM", "1") != "0":
+            if (first or due(now)) and os.environ.get("QS_WARM", "1") != "0":
+                first = False
                 for sym in WARM:
                     try:
                         _pack.build_trade(sym, max_age_s=200)
@@ -188,7 +190,10 @@ def latency():
     by: dict = {}
     for path, ms, code, _ in _LATENCY:
         by.setdefault(path, []).append(ms)
-    return {"endpoints": {k: {"n": len(v), "median_ms": _st.median(v), "max_ms": max(v)} for k, v in sorted(by.items())},
+    from app.pack import BUILD_TIMES
+    builds = [{"utc": t, "symbol": sym, "trade_pack_s": a, "decision_s": b, "backdrop_s": c, "total_s": d, "queued_s": w}
+              for t, sym, a, b, c, d, w in BUILD_TIMES[-20:]]
+    return {"endpoints": {k: {"n": len(v), "median_ms": _st.median(v), "max_ms": max(v)} for k, v in sorted(by.items())}, "builds": builds,
             "note": "Since this server process started (a Render free-tier restart clears it)."}
 
 
@@ -257,7 +262,8 @@ def trade(symbol: str, price: Optional[float] = None, offset: Optional[float] = 
     if as_of:
         return _replay([symbol], "trade", as_of)
     try:
-        pack = build_trade(symbol, price if price and price > 0 else None, offset)
+        bp = price if price and price > 0 else None
+        pack = build_trade(symbol, bp, offset, allow_stale=bp is None)  # a refresh shows the last pack at once, fresh one in the background
     except ValueError as e:
         raise HTTPException(400, str(e))
     except Exception as e:

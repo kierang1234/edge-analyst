@@ -100,6 +100,14 @@ function renderTrade(p, { keepChart = false } = {}) {
     (p.broker_offset ? ` · aligned to your Trading 212 price (offset ${p.broker_offset > 0 ? "+" : ""}${fmtPx(p.broker_offset)})` : "") +
     (p.closed_through_utc ? ` · signals use bars closed by ${new Date(p.closed_through_utc).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "");
   a.className = `small ${dq.status ? freshClass(dq) : age <= 5 ? "age-ok" : age <= 20 ? "age-warn" : "age-bad"}`;
+  clearTimeout(state.tStale);
+  if (p.cache_age_s) {  // the server sent its last pack at once and is building a fresh one: fetch it shortly
+    const m = Math.round(p.cache_age_s / 60);
+    a.textContent += ` · showing the copy from ${m < 1 ? "under a minute" : `${m} min`} ago, updating…`;
+    state.tStale = setTimeout(() => {
+      if (state.tpack && state.tpack.symbol === p.symbol && !state.busy && state.mode === "trade") refreshTrade();
+    }, 20000);
+  }
   renderDecision("#tDecision", p.decision);
   renderClock("#tClock", p.clock);
   renderContext("#tContext", p);

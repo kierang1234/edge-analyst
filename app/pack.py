@@ -269,22 +269,82 @@ def invest_data(ticker: str, daily: pd.DataFrame) -> dict:
     return {"data": data, "clock": clock(now), **backdrop(ticker, True, (now, now + pd.Timedelta(days=14)))}
 
 
-def build_trade(query: str, broker_price: float | None = None, offset: float | None = None, max_age_s: int = 45) -> dict:
+import os as _os
+import threading as _threading
+
+_BUILD_LOCKS: dict = {}  # one build per key at a time: a second visitor waits for the first build instead of starting another
+_BUILD_SEM = _threading.BoundedSemaphore(int(_os.environ.get("QS_MAX_BUILDS", "2")))  # Render's 512 MB / slow CPU: at most 2 at once
+_LOCKS_GUARD = _threading.Lock()
+BUILD_TIMES: list = []  # (utc, symbol, pack_s, card_s, backdrop_s, total_s, waited_s): /api/latency
+STALE_OK_S = 600  # a pack up to 10 minutes old is shown at once while a fresh one builds in the background
+
+
+def _lock_for(key) -> "_threading.Lock":
+    with _LOCKS_GUARD:
+        return _BUILD_LOCKS.setdefault(key, _threading.Lock())
+
+
+def _build_trade_now(query: str, broker_price, offset) -> dict:
+    from concurrent.futures import ThreadPoolExecutor
+    t0 = time.perf_counter()
+    with _BUILD_SEM:
+        t1 = time.perf_counter()
+        with ThreadPoolExecutor(max_workers=3) as ex:  # the three parts download different things: build them side by side
+            pack = jsonable(trade_pack(query, broker_price, offset))
+            t2 = time.perf_counter()
+            f_card = ex.submit(lambda: (decision_card(pack["symbol"], "trade"), time.perf_counter()))
+            f_back = ex.submit(lambda: (backdrop(pack["symbol"], pack.get("kind") == "stock", trade_window()), time.perf_counter()))
+            back, tb = f_back.result()
+            card, tc = f_card.result()
+            pack.update(back)
+            pack["decision"] = card
+        subordinate_legacy(pack)
+    t3 = time.perf_counter()
+    BUILD_TIMES.append((int(time.time()), pack.get("symbol"), round(t2 - t1, 2), round(tc - t2, 2), round(tb - t2, 2), round(t3 - t1, 2),
+                        round(t1 - t0, 2)))
+    del BUILD_TIMES[:-100]
+    return pack
+
+
+def _refresh_in_background(key, query, broker_price, offset) -> None:
+    lock = _lock_for(key)
+    if lock.locked():
+        return  # already being rebuilt
+
+    def run():
+        if not lock.acquire(blocking=False):
+            return
+        try:
+            _TRADES[key] = (time.time(), _build_trade_now(query, broker_price, offset))
+            _trim(_TRADES)
+        except Exception as e:
+            print(f"background rebuild {query}: {type(e).__name__}: {str(e)[:80]}")
+        finally:
+            lock.release()
+    _threading.Thread(target=run, daemon=True, name=f"rebuild-{query}").start()
+
+
+def build_trade(query: str, broker_price: float | None = None, offset: float | None = None, max_age_s: int = 45,
+                allow_stale: bool = False) -> dict:
+    """The trade dashboard's pack, cached per (market, broker price, offset).
+    allow_stale: a pack under 10 minutes old comes back at once (marked with `cache_age_s`) while a fresh one builds in the
+    background, so a refresh never waits 30+ seconds on Render. Builds of the same key are never run twice at once, and at most
+    QS_MAX_BUILDS (2) run together, so concurrent visitors can't exhaust the free plan's memory."""
     key = ((query or "").strip().upper(), round(broker_price, 6) if broker_price else None, round(offset or 0, 6))
     hit = _TRADES.get(key)
-    if hit and time.time() - hit[0] < max_age_s:
+    age = time.time() - hit[0] if hit else None
+    if hit and age < max_age_s:
         return hit[1]
-    from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(max_workers=3) as ex:  # the three parts download different things: build them side by side
-        f_pack = ex.submit(trade_pack, query, broker_price, offset)
-        pack = jsonable(f_pack.result())
-        f_card = ex.submit(decision_card, pack["symbol"], "trade")
-        f_back = ex.submit(backdrop, pack["symbol"], pack.get("kind") == "stock", trade_window())
-        pack.update(f_back.result())
-        pack["decision"] = f_card.result()
-    subordinate_legacy(pack)
-    _TRADES[key] = (time.time(), pack)
-    _trim(_TRADES)
+    if allow_stale and hit and age < STALE_OK_S:
+        _refresh_in_background(key, query, broker_price, offset)
+        return {**hit[1], "cache_age_s": round(age)}
+    with _lock_for(key):
+        hit = _TRADES.get(key)  # someone else may have just built it
+        if hit and time.time() - hit[0] < max_age_s:
+            return hit[1]
+        pack = _build_trade_now(query, broker_price, offset)
+        _TRADES[key] = (time.time(), pack)
+        _trim(_TRADES)
     return pack
 
 
