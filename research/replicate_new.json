@@ -1,0 +1,6 @@
+{
+ "id": "replicate_new_v1",
+ "written": "2026-11-30, before any run of N1-N6",
+ "rule": "after the N1-N6 walk-forward, each daily cell with a positive walk-forward record is frozen at its current pick (results.json current_pick; if it sits out today, the variant picked most often across folds) and run ONCE on: US indices 1962-1992 (^GSPC from 1962, ^IXIC 1971, ^NDX 1985, ^RUT 1987; N5 needs VIX: 1990-1992 only) and the 15 international indices (US VIX as the global gauge for N5). N6 (intraday) is replicated on DIA / IWM 2016-2019 if positive. Costs: the index CFD spread as today's % of price, financing every night. Same verdicts as replicate_positive_v1.",
+ "pass": "replicates = positive after costs with the 95% day-blocked interval above 0 and positive in more than half of the markets with 30+ trades"
+}

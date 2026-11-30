@@ -558,3 +558,42 @@ record.
 
 **Output:** a strategy still under 30 trades after this gets the reason it fires so rarely, measured from the pipeline (how many
 setups pass each rule). The rules are not loosened. A looser rule would be a new version (U<n> v2), which is the user's call.
+
+## Amendment 5 (30 Nov 2026): six new ideas (user's request: find other profitable strategies), written before any run
+
+These are new IDs N1-N6, in plug-ins `research/strategies/e6*_*.py`. They are judged under validation_v3: walk-forward on development data,
+with every registered trial counted. Each cell's frozen current pick then gets ONE look on unseen data (`research/replicate_new.json`,
+written before that run): US indices 1962-1992 and the 15 international indices.
+
+- **N1 IBS mean reversion** (1d; `indices`, `commod_fut`).
+  - IBS = (close − low) / (high − low).
+  - Long when IBS < t and the close is above SMA200. Entry at the next open.
+  - Stop: 2.5 ATR.
+  - Exit: the next open after a close with IBS > 0.75, max 5 days; or the next day's close.
+  - Grid (4): t {0.15, 0.25} × exit {ibs_high, next_close}.
+- **N2 Double seven** (1d; `indices`, `commod_fut`).
+  - Long when the close is the lowest close of the last 7 days and above SMA200. Entry at the next open.
+  - Exit: the next open after a close that is the highest of the last 7 days, max 5 days.
+  - Grid (2): stop {2.5, 3.5} ATR.
+- **N3 Turnaround Tuesday** (1d; `indices`).
+  - Signal: Monday closes below Friday's close (variant: by at least 1%).
+  - Entry (one of): Monday's close (a manual order at the 16:00 ET close; CFDs trade on), or Tuesday's open.
+  - Exit: Tuesday's close.
+  - Stop: 3 ATR (a disaster stop).
+  - Grid (4): trigger {down, down_1pct} × entry {mon_close, tue_open}.
+- **N4 Halloween** (1d; `indices`).
+  - Long from the open of the first trading day of November to the close of the last trading day of April.
+  - Stop: 5 ATR.
+  - Grid (2): {always, only when the close is above SMA200 on the entry day}.
+  - It is a long hold, so it faces the stricter long-hold bar. It is also reported as shares (no financing).
+- **N5 VIX spike dip** (1d; `indices`).
+  - Signal: the VIX close is above 1.25 × its 20-day mean (both up to the signal close), and the index closes above SMA200.
+  - Entry at the next open. Stop: 3 ATR.
+  - Exit (one of): after 3 days, or after 5 days.
+  - Grid (2).
+- **N6 VWAP extreme fade** (15m; `indices`).
+  - Applies after 10:30 ET, while the day's range so far is under 1 × daily ATR (a quiet day).
+  - Signal: a 15m close more than k × (the session's standard deviation of close − VWAP) from VWAP.
+  - Trade: fade it. The target is VWAP; the stop is 1 × ATR(15m) beyond the signal close.
+  - Exit: flat at 15:45 ET. Retail fill delay applies.
+  - Grid (2): k {2, 2.5}.
