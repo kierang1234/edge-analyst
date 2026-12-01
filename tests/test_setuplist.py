@@ -97,3 +97,13 @@ def test_quality_gate():
     assert v["alert"] and v["alert_why"] == "your own record on this setup"
     w = dict(base, context={"events": ["JOLTS (Tue 10:00 ET) · SOON"]}); S.quality(w)
     assert not w["alert"]
+
+
+def test_quality_needs_out_of_sample_and_no_failed_replication():
+    base = {"verdict_rank": 1, "cost_r": 0.02, "r_t1": 0.98, "r_t2": 1.98, "context": {"events": []}}
+    a = dict(base, history={"trades": 161, "avg_r": 0.06, "sample": "whole history, all 1 markets, in-sample"}); S.quality(a)
+    assert not a["alert"] and "in-sample" in a["alert_why"]
+    b = dict(base, source="live scanner", symbol="EWU", history={"trades": 215, "avg_r": 0.17, "sample": "out-of-sample walk-forward"}); S.quality(b)
+    assert not b["alert"] and "replication" in b["alert_why"]
+    c = dict(base, source="live scanner", symbol="GLD", history={"trades": 215, "avg_r": 0.17, "sample": "out-of-sample walk-forward"}); S.quality(c)
+    assert c["alert"]

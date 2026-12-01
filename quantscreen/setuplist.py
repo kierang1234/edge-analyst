@@ -684,6 +684,9 @@ def attach_yours(s: dict, yours: dict) -> None:
 
 # ---------------------------------------------------------------- quality (user's call, 1 Dec 2026: "focus on quality of setups, not quantity")
 MAX_COST_R, MIN_TARGET_R = 0.15, 1.5
+# The ICT replication (22 Nov 2026, REPLICATION.md, backtests/replication/ict.json): S43 / S25 / S26 with fixed picks FAILED on these markets,
+# which the live scanner also covers (MORE_MARKETS). A live-scanner setup here never passes the record check.
+REPLICATION_FAILED = {"EWG", "EWU", "EWJ", "BNO", "CPER", "PPLT", "PALL", "UGA", "CORN", "WEAT", "SOYB"}
 
 
 def quality(s: dict) -> None:
@@ -695,8 +698,13 @@ def quality(s: dict) -> None:
     if cost is None and s.get("r_t1") is not None and s.get("plan"):
         cost = None
     ev = (s.get("context") or {}).get("events") or []
+    sample = str(h.get("sample") or "")
+    failed_rep = s.get("source") == "live scanner" and s.get("symbol") in REPLICATION_FAILED
+    proof_ok = s.get("verdict_rank", 4) <= 1 and "in-sample" not in sample and not failed_rep
     checks = [
-        ("positive track record (30+ past trades, made money)", s.get("verdict_rank", 4) <= 1),
+        ("positive OUT-OF-SAMPLE track record (30+ trades), and not failed on this market" + (": its replication on new markets failed here"
+         if failed_rep else ": that record is in-sample (the years it was built on)" if "in-sample" in sample and s.get("verdict_rank", 4) <= 1 else ""),
+         proof_ok),
         ("not losing in live forward testing", live_ok),
         ("your record on this setup isn't negative", not y or y.get("avg_r", 0) >= 0),
         (f"costs small (spread under {MAX_COST_R}R of the stop)", cost is None or cost <= MAX_COST_R),
