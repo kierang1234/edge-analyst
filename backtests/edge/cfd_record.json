@@ -1,0 +1,332 @@
+{
+ "run_id": "20261121-0216",
+ "built": "2026-12-01 13:23",
+ "sample": "out-of-sample replay of the live engine, index / commodity / FX markets only",
+ "overall": {
+  "trades": 346,
+  "won_pct": 39.6,
+  "gross_r": -0.0295,
+  "cost_r": 0.0373,
+  "avg_r": -0.0668,
+  "ci95": [
+   -0.2105,
+   0.0832
+  ],
+  "from": "2023-12-20",
+  "to": "2026-11-20",
+  "markets": [
+   "OIL",
+   "QQQ",
+   "US100"
+  ]
+ },
+ "stocks_overall": {
+  "trades": 8985,
+  "won_pct": 38.5,
+  "gross_r": -0.0287,
+  "cost_r": 0.1532,
+  "avg_r": -0.1819,
+  "ci95": [
+   -0.2139,
+   -0.1501
+  ],
+  "from": "2023-12-21",
+  "to": "2026-11-20",
+  "markets": [
+   "AAPL",
+   "ABNB",
+   "ADBE",
+   "ADI",
+   "ADP",
+   "AMAT",
+   "AMD",
+   "AMGN",
+   "AMZN",
+   "ASML",
+   "AVGO",
+   "BE",
+   "BKNG",
+   "CDNS",
+   "CMCSA",
+   "COST",
+   "CRWD",
+   "CSCO",
+   "CSX",
+   "CTAS",
+   "FTNT",
+   "GILD",
+   "GOOGL",
+   "INTC",
+   "INTU",
+   "ISRG",
+   "KLAC",
+   "LRCX",
+   "MAR",
+   "MDLZ",
+   "MELI",
+   "META",
+   "MRVL",
+   "MSFT",
+   "MU",
+   "NFLX",
+   "NVDA",
+   "ORLY",
+   "PANW",
+   "PDD",
+   "PEP",
+   "PYPL",
+   "QCOM",
+   "REGN",
+   "SBUX",
+   "SNPS",
+   "TMUS",
+   "TSLA",
+   "TXN",
+   "VRTX",
+   "WDAY"
+  ]
+ },
+ "setups": {
+  "level_break_retest": {
+   "trades": 70,
+   "won_pct": 48.6,
+   "gross_r": 0.1206,
+   "cost_r": 0.0281,
+   "avg_r": 0.0925,
+   "ci95": [
+    -0.1705,
+    0.373
+   ],
+   "from": "2023-12-26",
+   "to": "2026-10-27",
+   "markets": [
+    "OIL",
+    "QQQ",
+    "US100"
+   ]
+  },
+  "level_break_retest_reentry": {
+   "trades": 16,
+   "won_pct": 50.0,
+   "gross_r": -0.0887,
+   "cost_r": 0.0501,
+   "avg_r": -0.1388,
+   "ci95": [
+    -0.6261,
+    0.4078
+   ],
+   "from": "2024-03-27",
+   "to": "2026-11-16",
+   "markets": [
+    "OIL",
+    "QQQ",
+    "US100"
+   ]
+  },
+  "opening_range_breakout": {
+   "trades": 6,
+   "won_pct": 33.3,
+   "gross_r": -0.5024,
+   "cost_r": 0.0242,
+   "avg_r": -0.5266,
+   "ci95": [
+    null,
+    null
+   ],
+   "from": "2024-04-19",
+   "to": "2025-10-29",
+   "markets": [
+    "QQQ"
+   ]
+  },
+  "opening_range_breakout_reentry": {
+   "trades": 5,
+   "won_pct": 80.0,
+   "gross_r": 0.9236,
+   "cost_r": 0.0189,
+   "avg_r": 0.9047,
+   "ci95": [
+    null,
+    null
+   ],
+   "from": "2024-09-19",
+   "to": "2026-03-27",
+   "markets": [
+    "QQQ"
+   ]
+  },
+  "range_reversion": {
+   "trades": 48,
+   "won_pct": 43.8,
+   "gross_r": 0.2727,
+   "cost_r": 0.0366,
+   "avg_r": 0.2361,
+   "ci95": [
+    -0.1877,
+    0.7376
+   ],
+   "from": "2024-04-04",
+   "to": "2026-10-29",
+   "markets": [
+    "OIL",
+    "QQQ",
+    "US100"
+   ]
+  },
+  "range_reversion_reentry": {
+   "trades": 28,
+   "won_pct": 39.3,
+   "gross_r": 0.2222,
+   "cost_r": 0.0532,
+   "avg_r": 0.169,
+   "ci95": [
+    -0.5236,
+    1.0988
+   ],
+   "from": "2023-12-29",
+   "to": "2026-11-19",
+   "markets": [
+    "OIL",
+    "QQQ",
+    "US100"
+   ]
+  },
+  "squeeze_breakout": {
+   "trades": 1,
+   "won_pct": 100.0,
+   "gross_r": 0.3282,
+   "cost_r": 0.0259,
+   "avg_r": 0.3023,
+   "ci95": [
+    null,
+    null
+   ],
+   "from": "2024-05-06",
+   "to": "2024-05-06",
+   "markets": [
+    "QQQ"
+   ]
+  },
+  "squeeze_breakout_reentry": {
+   "trades": 5,
+   "won_pct": 20.0,
+   "gross_r": -0.5162,
+   "cost_r": 0.0183,
+   "avg_r": -0.5345,
+   "ci95": [
+    null,
+    null
+   ],
+   "from": "2024-03-04",
+   "to": "2026-09-18",
+   "markets": [
+    "QQQ",
+    "US100"
+   ]
+  },
+  "sweep_reclaim": {
+   "trades": 73,
+   "won_pct": 31.5,
+   "gross_r": -0.1994,
+   "cost_r": 0.0423,
+   "avg_r": -0.2417,
+   "ci95": [
+    -0.4838,
+    0.022
+   ],
+   "from": "2024-01-19",
+   "to": "2026-11-20",
+   "markets": [
+    "OIL",
+    "QQQ",
+    "US100"
+   ]
+  },
+  "sweep_reclaim_reentry": {
+   "trades": 51,
+   "won_pct": 27.5,
+   "gross_r": -0.3685,
+   "cost_r": 0.0425,
+   "avg_r": -0.411,
+   "ci95": [
+    -0.6978,
+    -0.0531
+   ],
+   "from": "2024-01-19",
+   "to": "2026-11-09",
+   "markets": [
+    "OIL",
+    "QQQ",
+    "US100"
+   ]
+  },
+  "trend_pullback": {
+   "trades": 15,
+   "won_pct": 26.7,
+   "gross_r": -0.2536,
+   "cost_r": 0.024,
+   "avg_r": -0.2776,
+   "ci95": [
+    -0.5903,
+    0.0597
+   ],
+   "from": "2024-02-08",
+   "to": "2026-11-17",
+   "markets": [
+    "QQQ"
+   ]
+  },
+  "trend_pullback_reentry": {
+   "trades": 9,
+   "won_pct": 66.7,
+   "gross_r": 0.1936,
+   "cost_r": 0.0368,
+   "avg_r": 0.1568,
+   "ci95": [
+    null,
+    null
+   ],
+   "from": "2023-12-20",
+   "to": "2026-10-13",
+   "markets": [
+    "OIL",
+    "QQQ"
+   ]
+  },
+  "vwap_reclaim": {
+   "trades": 8,
+   "won_pct": 37.5,
+   "gross_r": 0.0389,
+   "cost_r": 0.035,
+   "avg_r": 0.0039,
+   "ci95": [
+    null,
+    null
+   ],
+   "from": "2024-01-02",
+   "to": "2026-11-17",
+   "markets": [
+    "OIL",
+    "QQQ"
+   ]
+  },
+  "vwap_reclaim_reentry": {
+   "trades": 11,
+   "won_pct": 45.5,
+   "gross_r": -0.0717,
+   "cost_r": 0.027,
+   "avg_r": -0.0988,
+   "ci95": [
+    -0.5765,
+    0.3989
+   ],
+   "from": "2024-04-25",
+   "to": "2026-11-20",
+   "markets": [
+    "OIL",
+    "QQQ"
+   ]
+  }
+ },
+ "note": "Same replay as config/edge.json with single stocks left out (their 0.27% CFD spread costs ~0.15R a trade). Mostly QQQ (US100 proxy); small samples: under 30 trades is too few to judge."
+}

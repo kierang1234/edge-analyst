@@ -369,6 +369,10 @@ upcoming event risk.
   break-even / lost money / too few). Losing setups are listed, never hidden, and never called proven. Built by the 15-minute job
   (scan.yml, weekdays 07:00-21:30 UTC), saved to the journal (live_scan id 'setuplist'), shown on the Scan page (`/api/setuplist`,
   `app/static/setuplist.js`) and e-mailed when new (with charts; replaces the paper-setup email). A past win rate is not a forecast.
+  Costs on the CFD markets (user's point, 1 Dec 2026, checked): about 0.02-0.04R a trade (index / commodity / FX CFDs); single-stock CFDs
+  pay ~0.15R (0.27% spread). config/edge.json pools the engine's replay, which is 96% stocks: engine setups on the CFDs are judged on
+  `backtests/edge/cfd_record.json` (`python -m quantscreen.edge.cfd_record` after each full engine run on the Mac). Most losing intraday
+  setups lose BEFORE costs too; say so rather than blaming costs. Every card shows before-cost, cost and after-cost R.
 - Phase 4: 26 new readings (`edge/newfactors.py`, pre-registered `validation/phase4_factors.json`) judged by the factor audit: none
   passes. Paper setups (`edge/papers.py`, `setups/intraday/`): eod_momentum fails; noise_boundary_momentum QQQ +0.204R dev (not proven),
   fails on SPY and stocks; its forward test `validation/forward_noise_boundary.json` (from 23 Nov). Point-in-time Nasdaq-100 membership

@@ -56,10 +56,22 @@ def history_line(h: dict | None) -> str:
     span = f" ({h['from']} to {h['to']})" if h.get("from") else ""
     won = f"won {h['won_pct']:.0f}%" if h.get("won_pct") is not None else "win rate not on file"
     tot = f", total {h['total_r']:+.0f}R" if h.get("total_r") is not None else ""
-    return f"{h['trades']:,} past trades{span}: {won}, {h['avg_r']:+.3f}R a trade after costs{tot} ({h.get('sample', 'backtest')})."
+    cst = (f" ({h['gross_r']:+.3f}R before costs, costs {h['cost_r']:.3f}R a trade)" if h.get("gross_r") is not None and h.get("cost_r") is not None
+           else "")
+    return f"{h['trades']:,} past trades{span}: {won}, {h['avg_r']:+.3f}R a trade after costs{cst}{tot} ({h.get('sample', 'backtest')})."
 
 
 # ---------------------------------------------------------------- engine
+_CR: dict = {}
+
+
+def _cfd_record() -> dict:
+    """backtests/edge/cfd_record.json (quantscreen/edge/cfd_record.py): each engine setup's record on the CFD markets only."""
+    if "d" not in _CR:
+        f = ROOT / "backtests" / "edge" / "cfd_record.json"
+        _CR["d"] = (json.loads(f.read_text()).get("setups") or {}) if f.exists() else {}
+    return _CR["d"]
+
 def _bars_list(df: pd.DataFrame, n: int = CHART_BARS) -> list:
     d = df.iloc[-n:]
     return [{"t": int(ts.timestamp()), "o": round(float(r.Open), 4), "h": round(float(r.High), 4), "l": round(float(r.Low), 4),
@@ -106,16 +118,18 @@ def engine_setups(markets=ENGINE_MARKETS, log=print) -> list:
                                    "ci_low": ed.get("oos_ci_low"), "ci_high": ed.get("oos_ci_high"), "from": ed.get("oos_from"), "to": ed.get("oos_to")}})
         for pl in plans:
             e = pl["edge"]
-            hist = {"trades": e.get("backtest_trades"), "won_pct": round(e["win_rate"] * 100, 1) if e.get("win_rate") is not None else None,
-                    "avg_r": e.get("avg_R"), "ci95": [e.get("ci_low"), e.get("ci_high")] if e.get("ci_low") is not None else None,
-                    "from": e.get("from"), "to": e.get("to"), "sample": "out-of-sample replay of the live engine, all its markets pooled"}
+            pooled = {"trades": e.get("backtest_trades"), "won_pct": round(e["win_rate"] * 100, 1) if e.get("win_rate") is not None else None,
+                      "avg_r": e.get("avg_R"), "ci95": [e.get("ci_low"), e.get("ci_high")] if e.get("ci_low") is not None else None,
+                      "from": e.get("from"), "to": e.get("to"), "sample": "out-of-sample replay, all markets incl. single stocks (96% stocks)"}
+            cr = _cfd_record().get(str(pl["setup_id"]))  # 1 Dec 2026: the CFD markets' own record (stocks' 0.27% spread left out)
+            hist = ({**cr, "sample": "out-of-sample replay of the live engine on index / commodity / FX CFDs only"} if cr else pooled)
             name = str(pl["setup_id"]).replace("_", " ")
             out.append({"key": f"eng:{m}:{pl['setup_id']}:{pl['side']}:{pd.Timestamp.now(tz='America/New_York').date()}",
                         "source": "engine", "strategy": pl["setup_id"], "name": name[:1].upper() + name[1:], "market": m, "symbol": card.get("ticker"),
                         "side": (pl["side"] or "").upper(), "timeframe": "15m trigger (1h structure, daily bias)", "status": pl["status"],
                         "condition": pl.get("condition"), "order": f"{(pl['side'] or '').upper()} {pl['entry_type'] or ''} at {pl['entry']:,.2f}".strip(),
                         "entry": pl["entry"], "stop": pl["stop"], "t1": pl["t1"], "t2": pl["t2"], "r_t1": pl["r_t1"], "r_t2": pl["r_t2"],
-                        "valid_until": pl.get("valid_until"), "engine_action": pl.get("action"), "history": hist,
+                        "valid_until": pl.get("valid_until"), "engine_action": pl.get("action"), "history": hist, "history_all": pooled,
                         "stale": bool(stale), "chart": {"tf": "15m", "bars": chart}, "invalidation": card.get("invalidation") if pl["status"] == "now" else "the trigger never happens before it expires, or price reaches the stop",
                         "price": card.get("price")})
     return out
@@ -145,7 +159,10 @@ def book_history(strategy: str, variant: str, symbol: str) -> tuple:
         n = int(x["trades"].sum())
         if not n:
             return None
-        return {"trades": n, "won_pct": round(float((x["won_pct"] * x["trades"]).sum() / n), 1), "avg_r": round(float(x["total_r"].sum() / n), 4),
+        gross = round(float((x["gross_r"] * x["trades"]).sum() / n), 4)
+        avg = round(float(x["total_r"].sum() / n), 4)
+        return {"trades": n, "won_pct": round(float((x["won_pct"] * x["trades"]).sum() / n), 1), "avg_r": avg, "gross_r": gross,
+                "cost_r": round(gross - avg, 4),
                 "total_r": round(float(x["total_r"].sum()), 1), "from": str(x["first"].min())[:10], "to": str(x["last"].max())[:10],
                 "sample": f"whole history, {scope}, in-sample"}
     one = g[g["symbol"] == symbol]
@@ -565,7 +582,12 @@ def email(new: list, inline: bool = False) -> dict:
         record = [f"<b>Past win rate</b>: {h['won_pct']:.0f}% of {h['trades']:,} past trades ({_in_ten(h['won_pct'])})" if h.get("won_pct") is not None and h.get("trades") else "<b>Past win rate</b>: untested",
                   f"<b>Average result</b>: {h['avg_r']:+.3f}R a trade after costs ("
                   + ("made money over time" if h["avg_r"] > 0 else "lost money over time") + ")" if h.get("avg_r") is not None else "",
+                  (f"<b>Before costs</b>: {h['gross_r']:+.3f}R a trade; <b>cost</b>: {h['cost_r']:.3f}R a trade (Trading 212's spread)"
+                   if h.get("gross_r") is not None and h.get("cost_r") is not None else ""),
                   f"<b>Tested on</b>: {E(str(h.get('from')))} to {E(str(h.get('to')))}, {E(str(h.get('sample', '')))}" if h.get("from") else (f"<b>Tested on</b>: {E(str(h.get('sample')))}" if h.get("sample") else ""),
+                  (f"<b>All markets incl. single stocks</b>: {s['history_all']['trades']:,} trades, {s['history_all']['avg_r']:+.3f}R a trade "
+                   "(stock CFDs cost far more)") if s.get("history_all") and s["history_all"].get("trades") and s.get("source") == "engine"
+                  and s["history_all"].get("avg_r") is not None else "",
                   (f"<b>On {E(str(s.get('symbol')))} alone</b>: {hm['trades']} trades, won {hm['won_pct']:.0f}%, {hm['avg_r']:+.3f}R a trade") if hm else "",
                   f"<b>Verdict</b>: <span style='color:{tone};font-weight:700'>{E(s['verdict'])}</span>"]
         rows.append(f"""<div style="border:1px solid #d1d5db;border-left:6px solid {tone};border-radius:8px;padding:10px 12px;margin:12px 0">

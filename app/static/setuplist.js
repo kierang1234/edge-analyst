@@ -23,6 +23,8 @@ function slCard(s, i) {
       <div><div class="k">Average result</div><div class="v ${isNum(h.avg_r) ? (h.avg_r > 0 ? "age-ok" : "age-bad") : ""}">${isNum(h.avg_r) ? `${h.avg_r > 0 ? "+" : ""}${num(h.avg_r, 3)}R` : "—"}</div><div class="sub">a trade, historically</div></div>
     </div>
     <div class="small"><b class="sl-verdict">History: ${esc(s.verdict)}.</b> ${esc(s.history_text)}</div>
+    ${isNum(h.gross_r) && isNum(h.cost_r) ? `<div class="small">Before costs ${h.gross_r > 0 ? "+" : ""}${num(h.gross_r, 3)}R a trade · Trading 212 cost ${num(h.cost_r, 3)}R a trade · after costs ${h.avg_r > 0 ? "+" : ""}${num(h.avg_r, 3)}R.</div>` : ""}
+    ${s.history_all && s.source === "engine" && isNum(s.history_all.avg_r) ? `<div class="small muted">All markets incl. single stocks: ${Number(s.history_all.trades).toLocaleString()} trades, ${s.history_all.avg_r > 0 ? "+" : ""}${num(s.history_all.avg_r, 3)}R a trade (stock CFDs cost far more).</div>` : ""}
     ${mk}
     <div class="small"><b>${esc(s.order || "")}</b>${s.condition ? ` · ${esc(s.condition)}` : ""}</div>${lv}${cfd}
     ${s.how ? `<div class="small muted">${esc(s.how)}</div>` : ""}
