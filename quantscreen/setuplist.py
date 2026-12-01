@@ -307,6 +307,34 @@ def retest_setups(bars_cache: dict | None = None, log=print) -> list:
 
 
 # ---------------------------------------------------------------- research daily triggers
+def _daily_plan(s: dict, market: str) -> dict | None:
+    """The daily strategies' triggers as Trading 212 steps (index CFD levels from the ETF ratio / the cash index; approximate)."""
+    cfg = json.loads(PLAN_FILE.read_text()) if PLAN_FILE.exists() else {"risk_eur": 50.0}
+    stop_pts = s.get("stop_cfd_points")
+    per = _eur_per("USD") if market in ("US100", "US500", "US30", "US2000") else _eur_per("EUR") if market in ("DE40", "EU50") else \
+        _eur_per("GBP") if market == "UK100" else None
+    units = round(cfg["risk_eur"] / (stop_pts * per), 3) if stop_pts and per else None
+    size = (f"Size: {units} units = about EUR {cfg['risk_eur']:.0f} lost at the stop ({stop_pts:,.1f} points away)." if units else
+            "Size: choose units so the stop distance costs an amount you accept.")
+    if s["id"] == "E20":
+        return {"type": "Market", "side": "BUY", "where": f"the {market} index level (approx.; check your live price)", "units": units,
+                "steps": [f"Only if {market} CLOSES today below about {s.get('fires_below_cfd'):,} and above its 200-day line (about "
+                          f"{s.get('above_cfd'):,}): RSI(2) under 10 in an uptrend.",
+                          "Then BUY at the next session's open (a market order just after the open).",
+                          f"Stop loss: about {stop_pts:,.1f} points below your fill (2.5 x the daily ATR)." if stop_pts else "Stop: 2.5 daily ATR below the fill.",
+                          "Exit: sell at the next open after a daily close above the previous day's high; at most 5 days.", size,
+                          "Held overnight: Trading 212's overnight fee applies (small next to a 1-5 day hold).",
+                          "No close below the trigger, no trade."]}
+    if s["id"] == "N3":
+        return {"type": "Market", "side": "BUY", "where": f"the {market} index level (approx.; check your live price)", "units": units,
+                "steps": [f"Only if {market} is still 1%+ down near Monday's close (at or below about {s.get('trigger_cfd'):,}).",
+                          "Then BUY in the last minutes before the close (a market order).",
+                          f"Stop loss: about {stop_pts:,.1f} points below your fill (3 x the daily ATR: a disaster stop)." if stop_pts else "Stop: 3 daily ATR below.",
+                          "Exit: sell at Tuesday's close.", size, "One night held: the overnight fee applies.",
+                          "If it isn't 1% down at the close, no trade."]}
+    return None
+
+
 def research_setups() -> list:
     f = ROOT / "backtests" / "research" / "premarket.json"
     if not f.exists():
@@ -327,7 +355,9 @@ def research_setups() -> list:
                         "to": n3.get("to"), "sample": "unseen data, 15 international indices"}
             else:
                 hist = None
-            out.append({"key": f"res:{s['id']}:{m['market']}:{d.get('for_session')}", "source": "research (daily)", "strategy": s["id"],
+            plan = _daily_plan(s, m["market"])
+            out.append({"plan": plan, "rule_exit": True,
+                        "key": f"res:{s['id']}:{m['market']}:{d.get('for_session')}", "source": "research (daily)", "strategy": s["id"],
                         "name": s["name"], "market": m["market"], "side": "LONG", "timeframe": s["timeframe"], "status": "trigger for the next close",
                         "order": s["trigger"], "how": f"{s['entry']}. Stop {s['stop']}. {s['targets']}.", "entry": None, "stop": None, "t1": None,
                         "t2": None, "r_t1": None, "r_t2": None, "history": hist, "invalidation": s.get("invalidation"),
@@ -727,9 +757,11 @@ def quality(s: dict) -> None:
         ("not losing in live forward testing", live_ok),
         ("your record on this setup isn't negative", not y or y.get("avg_r", 0) >= 0),
         (f"costs small (spread under {MAX_COST_R}R of the stop)", cost is None or cost <= MAX_COST_R),
-        (f"the final target pays at least {MIN_TARGET_R:g}R after costs",
-         (s.get("r_t2") if s.get("r_t2") is not None else s.get("r_t1")) is not None
-         and (s.get("r_t2") if s.get("r_t2") is not None else s["r_t1"]) >= MIN_TARGET_R),
+        ((f"the final target pays at least {MIN_TARGET_R:g}R after costs" if not s.get("rule_exit") else
+          "rule exit (no fixed target): its average result after costs is positive"),
+         ((h.get("avg_r") or 0) > 0) if s.get("rule_exit") else
+         ((s.get("r_t2") if s.get("r_t2") is not None else s.get("r_t1")) is not None
+          and (s.get("r_t2") if s.get("r_t2") is not None else s["r_t1"]) >= MIN_TARGET_R)),
         ("not late or missed", not s.get("late")),
         ("no high-impact release in the next 30 minutes", not any("SOON" in str(x) for x in ev)),
         ("fresh data", not s.get("stale")),
@@ -790,7 +822,9 @@ def build(scan_out: dict | None = None, log=print) -> dict:
         attach_yours(s, yours)
         mark_late(s, yours)
         try:
-            s["plan"] = order_plan(s)
+            pl = order_plan(s)
+            if pl or not s.get("plan"):  # keep a daily strategy's own plan (no fixed entry price)
+                s["plan"] = pl
         except Exception as e:
             log(f"plan {s.get('key')}: {type(e).__name__}")
     now = pd.Timestamp.now(tz="UTC")

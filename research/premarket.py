@@ -116,6 +116,7 @@ def build(log=print) -> dict:
                                                f"can't fire next session: a close low enough for RSI(2) under 10 ({t['fires_below']:.2f}) "
                                                f"would also break the 200-day line ({t['must_stay_above']:.2f})"),
                         "possible": t["possible"], "fires_below_etf": t["fires_below"], "above_etf": t["must_stay_above"],
+                        "stop_cfd_points": round(2.5 * t["atr"] * ratio, 1) if ratio else None, "exit_rule": "pdh5",
                         "fires_below_cfd": cfd_lvl(t["fires_below"]), "above_cfd": cfd_lvl(t["must_stay_above"]),
                         "entry": "buy at the next session's open after that close", "stop": f"2.5 ATR(14) below the fill (ATR {t['atr']:.2f} on {etf})",
                         "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
@@ -130,6 +131,7 @@ def build(log=print) -> dict:
                 fri = float(dc["Close"].iloc[-1])
                 e = ev["N3"]
                 row["setups"].append({
+                    "trigger_cfd": round(fri * 0.99, 1), "stop_cfd_points": round(3 * float(dc["atr"].iloc[-1]), 1), "exit_rule": "tuesday_close",
                     "id": "N3", "name": e["name"], "tier": 1, "timeframe": "daily (Monday close to Tuesday close)", "side": "long",
                     "data_to": str(dc.index[-1].date()),
                     "trigger": f"{cfd} ({CASH[cfd]}) closes Monday at or below {fri * 0.99:,.1f} (1% under Friday's {fri:,.1f})",

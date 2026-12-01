@@ -110,3 +110,14 @@ def test_quality_needs_out_of_sample_and_no_failed_replication():
     assert not b["alert"] and "replication" in b["alert_why"]
     c = dict(base, source="live scanner", symbol="GLD", history={"trades": 215, "avg_r": 0.17, "sample": "out-of-sample walk-forward"}); S.quality(c)
     assert c["alert"]
+
+
+def test_daily_trigger_plan_and_rule_exit_quality(monkeypatch):
+    monkeypatch.setattr(S, "_eur_per", lambda ccy: 0.9)
+    s = {"id": "N3", "trigger_cfd": 7300.0, "stop_cfd_points": 180.0}
+    pl = S._daily_plan(s, "US500")
+    assert pl["type"] == "Market" and any("7,300" in x for x in pl["steps"]) and abs(pl["units"] - 50 / (180 * 0.9)) < 0.01
+    row = {"verdict_rank": 0, "rule_exit": True, "history": {"trades": 4049, "avg_r": 0.0246, "ci95": [0.008, 0.04], "sample": "unseen data"},
+           "context": {"events": []}}
+    S.quality(row)
+    assert row["alert"] and any("rule exit" in q["check"] and q["ok"] for q in row["quality"])
