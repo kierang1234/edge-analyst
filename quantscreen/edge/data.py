@@ -21,6 +21,8 @@ UNIVERSES = {
     "nasdaq100": ["QQQ"] + NASDAQ100_LIQUID + MORE + ["BE"],
     "core": ["QQQ", "US100", "OIL", "NVDA", "AAPL", "MSFT", "AMZN", "META", "TSLA", "BE"],
     "all": ["QQQ", "US100", "OIL"] + NASDAQ100_LIQUID + MORE + ["BE"],
+    # 1 Dec 2026 (user's request: their CFD setups with 30+ backtest trades): the CFD markets' ETF stand-ins, Alpaca 15m from 2016
+    "cfd_proxies": ["SPY", "QQQ", "DIA", "IWM", "GLD", "SLV", "USO", "UNG"],
 }
 CTX = ["QQQ", "SPY", "^VIX", "^TNX", "DX-Y.NYB", "EURUSD=X", "XLK", "XLC", "XLY", "XLP", "XLV", "XLF", "XLI", "XLE", "SMH"]
 ALPACA_START = pd.Timestamp("2022-06-01", tz="UTC")
@@ -73,8 +75,17 @@ def _daily_et(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def load(symbol: str, start: pd.Timestamp | None = None) -> dict:
-    """Bars for one market as the engine sees them live: stocks regular session only, futures all hours."""
+def _hourly_from_15m(t15: pd.DataFrame) -> pd.DataFrame:
+    """Regular-session 1h bars built from completed 15m bars (09:30, 10:30, ... New York), as Yahoo stamps them."""
+    ny = t15.tz_convert(ET) if t15.index.tz is not None else t15
+    agg = ny.resample("60min", offset="30min").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna()
+    agg.index = agg.index.tz_convert("UTC")
+    return agg
+
+
+def load(symbol: str, start: pd.Timestamp | None = None, derive_1h: bool = False) -> dict:
+    """Bars for one market as the engine sees them live: stocks regular session only, futures all hours.
+    derive_1h (backtests only): where the stored 1h history starts later than the 15m history, the earlier 1h bars are built from 15m."""
     store, f = BarStore(), feed_for(symbol)
     stock_like = not f.endswith("=F") and not f.startswith("^")
     prov15 = "alpaca" if (stock_like and AlpacaBars().available and len(store.load(f, "15m", "alpaca"))) else "yahoo"
@@ -85,6 +96,10 @@ def load(symbol: str, start: pd.Timestamp | None = None) -> dict:
             df = df[df["Session"] == "regular"]
         df = df[["Open", "High", "Low", "Close", "Volume"]]
         out[tf] = _daily_et(df) if tf == "1d" else df
+    if derive_1h and len(out["15m"]) and (not len(out["1h"]) or out["1h"].index[0] > out["15m"].index[0] + pd.Timedelta(days=30)):
+        built = _hourly_from_15m(out["15m"])
+        first = out["1h"].index[0] if len(out["1h"]) else None
+        out["1h"] = pd.concat([built[built.index < first] if first is not None else built, out["1h"]]).sort_index()
     out["provider_15m"] = prov15
     return out
 

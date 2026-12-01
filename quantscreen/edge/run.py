@@ -34,10 +34,11 @@ def _events() -> list:
 
 
 def _one(args) -> dict:
-    sym, start, end = args
+    sym, start, end = args[:3]
+    derive = bool(args[3]) if len(args) > 3 else False
     from .replay import replay_symbol
     try:
-        bars, ctx = ed.load(sym), ed.load_ctx(sym)
+        bars, ctx = ed.load(sym, derive_1h=derive), ed.load_ctx(sym)
         if len(bars["15m"]) < 200:
             return {"symbol": sym, "cards": [], "trades": [], "random": [], "error": f"only {len(bars['15m'])} 15m bars"}
         out = replay_symbol(sym, bars, ctx, _events(), start, end)
@@ -171,7 +172,8 @@ def resummarise(run_id: str, write_edge: bool = True, log=print) -> dict:
 
 
 def run(universe: str = "nasdaq100", mode: str = "trade", start: str | None = None, end: str | None = None, workers: int = 6,
-        update: bool = True, write_edge: bool = True, monitor: bool = False, log=print) -> dict:
+        update: bool = True, write_edge: bool = True, monitor: bool = False, log=print, out_file: str | None = None,
+        derive_1h: bool = False) -> dict:
     """monitor=True (the cloud's weekly job): a short recent replay, written to backtests/edge/recent.json only; the full-history
     Edge Report (latest.json) and config/edge.json, which need 100+ trades per setup, are left alone."""
     if monitor:
@@ -185,7 +187,7 @@ def run(universe: str = "nasdaq100", mode: str = "trade", start: str | None = No
         ed.update(syms, log)
     s, e = (pd.Timestamp(start, tz="UTC") if start else None), (pd.Timestamp(end, tz="UTC") if end and end != "today" else None)
     with ProcessPoolExecutor(workers) as ex:
-        res = list(ex.map(_one, [(x, s, e) for x in syms]))
+        res = list(ex.map(_one, [(x, s, e, derive_1h) for x in syms]))
     run_id = pd.Timestamp.now(tz="UTC").strftime("%Y%m%d-%H%M")
     from ..engine.decision import load_params
     p = load_params()
@@ -206,8 +208,8 @@ def run(universe: str = "nasdaq100", mode: str = "trade", start: str | None = No
     rnd.to_csv(out / "random.csv", index=False)
     (out / "summary.json").write_text(json.dumps(summ, indent=1, default=str))
     SITE.parent.mkdir(parents=True, exist_ok=True)
-    (RECENT if monitor else SITE).write_text(json.dumps(summ, default=str))
-    if write_edge:
+    (Path(out_file) if out_file else RECENT if monitor else SITE).write_text(json.dumps(summ, default=str))
+    if write_edge and not out_file:
         a, b = _period(cards, info)
         EDGE.write_text(json.dumps({"run_id": run_id, "engine_version": p.get("version"), "setups": m.edge_table(trades, run_id, a, b),
                                     "note": "Out-of-sample replay results per setup. Live results are merged in by the tracker (Phase 4)."}, indent=1))
