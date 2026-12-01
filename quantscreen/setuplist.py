@@ -527,6 +527,14 @@ def mark_late(s: dict, yours: dict) -> None:
     setup is already filled: the user's late / early entries have all lost so far. Late setups are labelled and never alerted."""
     px, e, st = s.get("price"), s.get("entry"), s.get("stop")
     status = str(s.get("status") or "")
+    t1 = s.get("t1")
+    if status.startswith("waiting") and px is not None and t1 is not None:  # a limit still waiting while price already reached T1: missed
+        sgn = 1 if s.get("side") == "LONG" else -1
+        if sgn * (float(px) - float(t1)) >= 0:
+            s["late"] = True
+            s["late_text"] = ("MISSED: price already reached target 1 without filling the limit, so the move happened without this trade. "
+                              "It only fills on a sharp reversal: skip it.")
+            return
     if status.startswith("armed") or status.startswith("waiting") or px is None or e is None or st is None or not abs(e - st):
         late = status.startswith("filled")
         dist = None

@@ -63,3 +63,12 @@ def test_late_setups_and_lessons():
     assert not armed.get("late")
     ls = S.lessons(yours)
     assert any("late entry (chased)" in x for x in ls) and any("on plan" in x for x in ls)
+
+
+def test_waiting_limit_past_t1_is_missed():
+    s = {"side": "SHORT", "status": "waiting for the limit", "entry": 274.12, "stop": 274.92, "t1": 273.31, "price": 272.46}
+    S.mark_late(s, {})
+    assert s["late"] and s["late_text"].startswith("MISSED")
+    w = {"side": "SHORT", "status": "waiting for the limit", "entry": 274.12, "stop": 274.92, "t1": 273.31, "price": 273.9}
+    S.mark_late(w, {})
+    assert not w.get("late")
