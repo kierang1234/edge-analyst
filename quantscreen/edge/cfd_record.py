@@ -20,7 +20,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "backtests" / "edge" / "cfd_record.json"
 CFD = {"US100", "US500", "US30", "US2000", "DE40", "UK100", "JP225", "GOLD", "SILVER", "OIL", "EURUSD", "GBPUSD", "USDJPY", "BTCUSD", "ETHUSD",
-       "QQQ", "SPY", "DIA", "IWM", "GLD", "SLV", "USO"}
+       "QQQ", "SPY", "DIA", "IWM", "GLD", "SLV", "USO", "UNG"}
 
 
 def _rec(g: pd.DataFrame) -> dict:

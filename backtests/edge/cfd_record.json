@@ -1,366 +1,1994 @@
 {
- "run_id": "20261121-0216",
- "built": "2026-12-01 14:01",
+ "run_id": "20261201-2159",
+ "built": "2026-12-01 21:59",
  "sample": "out-of-sample replay of the live engine, index / commodity / FX markets only",
  "overall": {
-  "trades": 346,
-  "won_pct": 39.6,
-  "gross_r": -0.0295,
-  "cost_r": 0.0373,
-  "avg_r": -0.0668,
+  "trades": 6925,
+  "won_pct": 36.8,
+  "gross_r": -0.0968,
+  "cost_r": 0.1075,
+  "avg_r": -0.2043,
   "ci95": [
-   -0.2105,
-   0.0832
+   -0.2361,
+   -0.1717
   ],
-  "from": "2023-12-20",
-  "to": "2026-11-20",
+  "from": "2016-03-01",
+  "to": "2026-11-27",
   "markets": [
-   "OIL",
+   "DIA",
+   "GLD",
+   "IWM",
    "QQQ",
-   "US100"
-  ]
+   "SLV",
+   "SPY",
+   "UNG",
+   "USO"
+  ],
+  "by_year": {
+   "2016": {
+    "trades": 479,
+    "avg_r": -0.118
+   },
+   "2017": {
+    "trades": 464,
+    "avg_r": -0.204
+   },
+   "2018": {
+    "trades": 589,
+    "avg_r": -0.185
+   },
+   "2019": {
+    "trades": 514,
+    "avg_r": -0.246
+   },
+   "2020": {
+    "trades": 699,
+    "avg_r": -0.202
+   },
+   "2021": {
+    "trades": 617,
+    "avg_r": -0.217
+   },
+   "2022": {
+    "trades": 759,
+    "avg_r": -0.265
+   },
+   "2023": {
+    "trades": 711,
+    "avg_r": -0.218
+   },
+   "2024": {
+    "trades": 692,
+    "avg_r": -0.24
+   },
+   "2025": {
+    "trades": 718,
+    "avg_r": -0.143
+   },
+   "2026": {
+    "trades": 683,
+    "avg_r": -0.189
+   }
+  },
+  "by_market": {
+   "DIA": {
+    "trades": 1021,
+    "avg_r": -0.264,
+    "won_pct": 35.4
+   },
+   "GLD": {
+    "trades": 720,
+    "avg_r": -0.198,
+    "won_pct": 38.6
+   },
+   "IWM": {
+    "trades": 871,
+    "avg_r": -0.264,
+    "won_pct": 35.2
+   },
+   "QQQ": {
+    "trades": 1000,
+    "avg_r": -0.204,
+    "won_pct": 35.7
+   },
+   "SLV": {
+    "trades": 536,
+    "avg_r": -0.186,
+    "won_pct": 37.7
+   },
+   "SPY": {
+    "trades": 1091,
+    "avg_r": -0.179,
+    "won_pct": 38.0
+   },
+   "UNG": {
+    "trades": 791,
+    "avg_r": -0.102,
+    "won_pct": 39.1
+   },
+   "USO": {
+    "trades": 895,
+    "avg_r": -0.215,
+    "won_pct": 35.6
+   }
+  },
+  "positive_years": "0 of 11"
  },
  "stocks_overall": {
-  "trades": 8985,
-  "won_pct": 38.5,
-  "gross_r": -0.0287,
-  "cost_r": 0.1532,
-  "avg_r": -0.1819,
+  "trades": 0,
+  "won_pct": NaN,
+  "gross_r": NaN,
+  "cost_r": NaN,
+  "avg_r": NaN,
   "ci95": [
-   -0.2139,
-   -0.1501
+   null,
+   null
   ],
-  "from": "2023-12-21",
-  "to": "2026-11-20",
-  "markets": [
-   "AAPL",
-   "ABNB",
-   "ADBE",
-   "ADI",
-   "ADP",
-   "AMAT",
-   "AMD",
-   "AMGN",
-   "AMZN",
-   "ASML",
-   "AVGO",
-   "BE",
-   "BKNG",
-   "CDNS",
-   "CMCSA",
-   "COST",
-   "CRWD",
-   "CSCO",
-   "CSX",
-   "CTAS",
-   "FTNT",
-   "GILD",
-   "GOOGL",
-   "INTC",
-   "INTU",
-   "ISRG",
-   "KLAC",
-   "LRCX",
-   "MAR",
-   "MDLZ",
-   "MELI",
-   "META",
-   "MRVL",
-   "MSFT",
-   "MU",
-   "NFLX",
-   "NVDA",
-   "ORLY",
-   "PANW",
-   "PDD",
-   "PEP",
-   "PYPL",
-   "QCOM",
-   "REGN",
-   "SBUX",
-   "SNPS",
-   "TMUS",
-   "TSLA",
-   "TXN",
-   "VRTX",
-   "WDAY"
-  ]
+  "from": "NaT",
+  "to": "NaT",
+  "markets": [],
+  "by_year": {},
+  "by_market": {},
+  "positive_years": "0 of 0"
  },
  "setups": {
   "level_break_retest": {
-   "trades": 70,
-   "won_pct": 48.6,
-   "gross_r": 0.1206,
-   "cost_r": 0.0281,
-   "avg_r": 0.0925,
+   "trades": 1849,
+   "won_pct": 38.3,
+   "gross_r": -0.0366,
+   "cost_r": 0.0963,
+   "avg_r": -0.1329,
    "ci95": [
-    -0.1705,
-    0.373
+    -0.1875,
+    -0.078
    ],
-   "from": "2023-12-26",
-   "to": "2026-10-27",
+   "from": "2016-03-01",
+   "to": "2026-11-27",
    "markets": [
-    "OIL",
+    "DIA",
+    "GLD",
+    "IWM",
     "QQQ",
-    "US100"
-   ]
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 123,
+     "avg_r": -0.008
+    },
+    "2017": {
+     "trades": 127,
+     "avg_r": -0.135
+    },
+    "2018": {
+     "trades": 163,
+     "avg_r": -0.102
+    },
+    "2019": {
+     "trades": 149,
+     "avg_r": -0.126
+    },
+    "2020": {
+     "trades": 206,
+     "avg_r": -0.2
+    },
+    "2021": {
+     "trades": 166,
+     "avg_r": -0.143
+    },
+    "2022": {
+     "trades": 193,
+     "avg_r": -0.008
+    },
+    "2023": {
+     "trades": 208,
+     "avg_r": -0.198
+    },
+    "2024": {
+     "trades": 200,
+     "avg_r": -0.131
+    },
+    "2025": {
+     "trades": 170,
+     "avg_r": -0.117
+    },
+    "2026": {
+     "trades": 144,
+     "avg_r": -0.267
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 249,
+     "avg_r": -0.185,
+     "won_pct": 38.2
+    },
+    "GLD": {
+     "trades": 218,
+     "avg_r": -0.145,
+     "won_pct": 38.5
+    },
+    "IWM": {
+     "trades": 236,
+     "avg_r": -0.157,
+     "won_pct": 39.8
+    },
+    "QQQ": {
+     "trades": 232,
+     "avg_r": -0.07,
+     "won_pct": 38.8
+    },
+    "SLV": {
+     "trades": 157,
+     "avg_r": -0.177,
+     "won_pct": 36.9
+    },
+    "SPY": {
+     "trades": 299,
+     "avg_r": -0.031,
+     "won_pct": 42.1
+    },
+    "UNG": {
+     "trades": 202,
+     "avg_r": -0.088,
+     "won_pct": 38.1
+    },
+    "USO": {
+     "trades": 256,
+     "avg_r": -0.234,
+     "won_pct": 33.2
+    }
+   },
+   "positive_years": "0 of 11"
   },
   "level_break_retest_reentry": {
-   "trades": 16,
-   "won_pct": 50.0,
-   "gross_r": -0.0887,
-   "cost_r": 0.0501,
-   "avg_r": -0.1388,
+   "trades": 326,
+   "won_pct": 38.0,
+   "gross_r": -0.1383,
+   "cost_r": 0.1116,
+   "avg_r": -0.2498,
    "ci95": [
-    -0.6261,
-    0.4078
+    -0.373,
+    -0.1256
    ],
-   "from": "2024-03-27",
-   "to": "2026-11-16",
-   "markets": [
-    "OIL",
-    "QQQ",
-    "US100"
-   ]
-  },
-  "opening_range_breakout": {
-   "trades": 6,
-   "won_pct": 33.3,
-   "gross_r": -0.5024,
-   "cost_r": 0.0242,
-   "avg_r": -0.5266,
-   "ci95": [
-    null,
-    null
-   ],
-   "from": "2024-04-19",
-   "to": "2025-10-29",
-   "markets": [
-    "QQQ"
-   ]
-  },
-  "opening_range_breakout_reentry": {
-   "trades": 5,
-   "won_pct": 80.0,
-   "gross_r": 0.9236,
-   "cost_r": 0.0189,
-   "avg_r": 0.9047,
-   "ci95": [
-    null,
-    null
-   ],
-   "from": "2024-09-19",
-   "to": "2026-03-27",
-   "markets": [
-    "QQQ"
-   ]
-  },
-  "range_reversion": {
-   "trades": 48,
-   "won_pct": 43.8,
-   "gross_r": 0.2727,
-   "cost_r": 0.0366,
-   "avg_r": 0.2361,
-   "ci95": [
-    -0.1877,
-    0.7376
-   ],
-   "from": "2024-04-04",
-   "to": "2026-10-29",
-   "markets": [
-    "OIL",
-    "QQQ",
-    "US100"
-   ]
-  },
-  "range_reversion_reentry": {
-   "trades": 28,
-   "won_pct": 39.3,
-   "gross_r": 0.2222,
-   "cost_r": 0.0532,
-   "avg_r": 0.169,
-   "ci95": [
-    -0.5236,
-    1.0988
-   ],
-   "from": "2023-12-29",
+   "from": "2016-03-16",
    "to": "2026-11-19",
    "markets": [
-    "OIL",
+    "DIA",
+    "GLD",
+    "IWM",
     "QQQ",
-    "US100"
-   ]
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 22,
+     "avg_r": -0.393
+    },
+    "2017": {
+     "trades": 26,
+     "avg_r": -0.221
+    },
+    "2018": {
+     "trades": 20,
+     "avg_r": -0.24
+    },
+    "2019": {
+     "trades": 21,
+     "avg_r": -0.142
+    },
+    "2020": {
+     "trades": 32,
+     "avg_r": 0.077
+    },
+    "2021": {
+     "trades": 42,
+     "avg_r": -0.254
+    },
+    "2022": {
+     "trades": 37,
+     "avg_r": -0.174
+    },
+    "2023": {
+     "trades": 32,
+     "avg_r": -0.395
+    },
+    "2024": {
+     "trades": 30,
+     "avg_r": -0.737
+    },
+    "2025": {
+     "trades": 36,
+     "avg_r": -0.14
+    },
+    "2026": {
+     "trades": 28,
+     "avg_r": -0.173
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 51,
+     "avg_r": -0.397,
+     "won_pct": 35.3
+    },
+    "GLD": {
+     "trades": 41,
+     "avg_r": -0.247,
+     "won_pct": 31.7
+    },
+    "IWM": {
+     "trades": 45,
+     "avg_r": -0.273,
+     "won_pct": 42.2
+    },
+    "QQQ": {
+     "trades": 44,
+     "avg_r": 0.056,
+     "won_pct": 52.3
+    },
+    "SLV": {
+     "trades": 28,
+     "avg_r": -0.494,
+     "won_pct": 25.0
+    },
+    "SPY": {
+     "trades": 52,
+     "avg_r": -0.357,
+     "won_pct": 40.4
+    },
+    "UNG": {
+     "trades": 34,
+     "avg_r": 0.005,
+     "won_pct": 38.2
+    },
+    "USO": {
+     "trades": 31,
+     "avg_r": -0.291,
+     "won_pct": 32.3
+    }
+   },
+   "positive_years": "1 of 11"
+  },
+  "opening_range_breakout": {
+   "trades": 247,
+   "won_pct": 40.9,
+   "gross_r": -0.1055,
+   "cost_r": 0.1194,
+   "avg_r": -0.2249,
+   "ci95": [
+    -0.4001,
+    -0.0462
+   ],
+   "from": "2016-03-18",
+   "to": "2026-11-20",
+   "markets": [
+    "DIA",
+    "GLD",
+    "IWM",
+    "QQQ",
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 23,
+     "avg_r": -0.313
+    },
+    "2017": {
+     "trades": 22,
+     "avg_r": -0.441
+    },
+    "2018": {
+     "trades": 33,
+     "avg_r": -0.214
+    },
+    "2019": {
+     "trades": 21,
+     "avg_r": -0.226
+    },
+    "2020": {
+     "trades": 20,
+     "avg_r": -0.307
+    },
+    "2021": {
+     "trades": 11,
+     "avg_r": 0.433
+    },
+    "2022": {
+     "trades": 13,
+     "avg_r": -0.253
+    },
+    "2023": {
+     "trades": 32,
+     "avg_r": -0.492
+    },
+    "2024": {
+     "trades": 24,
+     "avg_r": 0.281
+    },
+    "2025": {
+     "trades": 30,
+     "avg_r": -0.264
+    },
+    "2026": {
+     "trades": 18,
+     "avg_r": -0.292
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 26,
+     "avg_r": -0.323,
+     "won_pct": 34.6
+    },
+    "GLD": {
+     "trades": 46,
+     "avg_r": -0.068,
+     "won_pct": 50.0
+    },
+    "IWM": {
+     "trades": 13,
+     "avg_r": -0.541,
+     "won_pct": 30.8
+    },
+    "QQQ": {
+     "trades": 6,
+     "avg_r": 0.477,
+     "won_pct": 16.7
+    },
+    "SLV": {
+     "trades": 23,
+     "avg_r": -0.072,
+     "won_pct": 52.2
+    },
+    "SPY": {
+     "trades": 18,
+     "avg_r": -0.051,
+     "won_pct": 50.0
+    },
+    "UNG": {
+     "trades": 68,
+     "avg_r": -0.362,
+     "won_pct": 38.2
+    },
+    "USO": {
+     "trades": 47,
+     "avg_r": -0.27,
+     "won_pct": 36.2
+    }
+   },
+   "positive_years": "2 of 11"
+  },
+  "opening_range_breakout_reentry": {
+   "trades": 76,
+   "won_pct": 38.2,
+   "gross_r": -0.0189,
+   "cost_r": 0.1229,
+   "avg_r": -0.1418,
+   "ci95": [
+    -0.4611,
+    0.2056
+   ],
+   "from": "2016-06-03",
+   "to": "2026-11-25",
+   "markets": [
+    "DIA",
+    "GLD",
+    "IWM",
+    "QQQ",
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 4,
+     "avg_r": -0.206
+    },
+    "2017": {
+     "trades": 6,
+     "avg_r": 1.242
+    },
+    "2018": {
+     "trades": 8,
+     "avg_r": -0.764
+    },
+    "2019": {
+     "trades": 7,
+     "avg_r": -0.599
+    },
+    "2020": {
+     "trades": 11,
+     "avg_r": 0.168
+    },
+    "2021": {
+     "trades": 7,
+     "avg_r": -0.819
+    },
+    "2022": {
+     "trades": 5,
+     "avg_r": -0.453
+    },
+    "2023": {
+     "trades": 3,
+     "avg_r": -0.53
+    },
+    "2024": {
+     "trades": 11,
+     "avg_r": -0.169
+    },
+    "2025": {
+     "trades": 7,
+     "avg_r": 0.353
+    },
+    "2026": {
+     "trades": 7,
+     "avg_r": 0.003
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 3,
+     "avg_r": -0.759,
+     "won_pct": 0.0
+    },
+    "GLD": {
+     "trades": 15,
+     "avg_r": -0.082,
+     "won_pct": 40.0
+    },
+    "IWM": {
+     "trades": 4,
+     "avg_r": 0.751,
+     "won_pct": 50.0
+    },
+    "QQQ": {
+     "trades": 9,
+     "avg_r": -0.277,
+     "won_pct": 44.4
+    },
+    "SLV": {
+     "trades": 8,
+     "avg_r": -0.128,
+     "won_pct": 37.5
+    },
+    "SPY": {
+     "trades": 8,
+     "avg_r": -0.434,
+     "won_pct": 37.5
+    },
+    "UNG": {
+     "trades": 13,
+     "avg_r": 0.108,
+     "won_pct": 38.5
+    },
+    "USO": {
+     "trades": 16,
+     "avg_r": -0.293,
+     "won_pct": 37.5
+    }
+   },
+   "positive_years": "4 of 11"
+  },
+  "range_reversion": {
+   "trades": 758,
+   "won_pct": 34.3,
+   "gross_r": -0.1283,
+   "cost_r": 0.0939,
+   "avg_r": -0.2221,
+   "ci95": [
+    -0.3119,
+    -0.1242
+   ],
+   "from": "2016-03-09",
+   "to": "2026-11-24",
+   "markets": [
+    "DIA",
+    "GLD",
+    "IWM",
+    "QQQ",
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 55,
+     "avg_r": -0.166
+    },
+    "2017": {
+     "trades": 36,
+     "avg_r": -0.186
+    },
+    "2018": {
+     "trades": 53,
+     "avg_r": -0.235
+    },
+    "2019": {
+     "trades": 50,
+     "avg_r": -0.365
+    },
+    "2020": {
+     "trades": 80,
+     "avg_r": -0.374
+    },
+    "2021": {
+     "trades": 78,
+     "avg_r": -0.185
+    },
+    "2022": {
+     "trades": 87,
+     "avg_r": -0.247
+    },
+    "2023": {
+     "trades": 84,
+     "avg_r": -0.231
+    },
+    "2024": {
+     "trades": 66,
+     "avg_r": -0.427
+    },
+    "2025": {
+     "trades": 86,
+     "avg_r": -0.064
+    },
+    "2026": {
+     "trades": 83,
+     "avg_r": -0.035
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 125,
+     "avg_r": -0.369,
+     "won_pct": 30.4
+    },
+    "GLD": {
+     "trades": 50,
+     "avg_r": -0.087,
+     "won_pct": 50.0
+    },
+    "IWM": {
+     "trades": 97,
+     "avg_r": -0.271,
+     "won_pct": 36.1
+    },
+    "QQQ": {
+     "trades": 121,
+     "avg_r": -0.068,
+     "won_pct": 33.9
+    },
+    "SLV": {
+     "trades": 38,
+     "avg_r": -0.326,
+     "won_pct": 31.6
+    },
+    "SPY": {
+     "trades": 127,
+     "avg_r": -0.342,
+     "won_pct": 29.9
+    },
+    "UNG": {
+     "trades": 87,
+     "avg_r": -0.278,
+     "won_pct": 26.4
+    },
+    "USO": {
+     "trades": 113,
+     "avg_r": -0.03,
+     "won_pct": 42.5
+    }
+   },
+   "positive_years": "0 of 11"
+  },
+  "range_reversion_reentry": {
+   "trades": 616,
+   "won_pct": 37.0,
+   "gross_r": -0.0703,
+   "cost_r": 0.1162,
+   "avg_r": -0.1865,
+   "ci95": [
+    -0.2916,
+    -0.0834
+   ],
+   "from": "2016-03-11",
+   "to": "2026-11-24",
+   "markets": [
+    "DIA",
+    "GLD",
+    "IWM",
+    "QQQ",
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 41,
+     "avg_r": 0.025
+    },
+    "2017": {
+     "trades": 36,
+     "avg_r": -0.265
+    },
+    "2018": {
+     "trades": 57,
+     "avg_r": -0.237
+    },
+    "2019": {
+     "trades": 37,
+     "avg_r": -0.121
+    },
+    "2020": {
+     "trades": 79,
+     "avg_r": -0.298
+    },
+    "2021": {
+     "trades": 53,
+     "avg_r": -0.185
+    },
+    "2022": {
+     "trades": 83,
+     "avg_r": -0.326
+    },
+    "2023": {
+     "trades": 58,
+     "avg_r": 0.004
+    },
+    "2024": {
+     "trades": 48,
+     "avg_r": -0.353
+    },
+    "2025": {
+     "trades": 73,
+     "avg_r": -0.188
+    },
+    "2026": {
+     "trades": 51,
+     "avg_r": 0.049
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 99,
+     "avg_r": -0.177,
+     "won_pct": 35.4
+    },
+    "GLD": {
+     "trades": 46,
+     "avg_r": -0.167,
+     "won_pct": 39.1
+    },
+    "IWM": {
+     "trades": 95,
+     "avg_r": -0.274,
+     "won_pct": 33.7
+    },
+    "QQQ": {
+     "trades": 109,
+     "avg_r": -0.198,
+     "won_pct": 38.5
+    },
+    "SLV": {
+     "trades": 33,
+     "avg_r": -0.257,
+     "won_pct": 30.3
+    },
+    "SPY": {
+     "trades": 106,
+     "avg_r": -0.256,
+     "won_pct": 33.0
+    },
+    "UNG": {
+     "trades": 65,
+     "avg_r": 0.043,
+     "won_pct": 49.2
+    },
+    "USO": {
+     "trades": 63,
+     "avg_r": -0.146,
+     "won_pct": 38.1
+    }
+   },
+   "positive_years": "3 of 11"
   },
   "squeeze_breakout": {
-   "trades": 1,
-   "won_pct": 100.0,
-   "gross_r": 0.3282,
-   "cost_r": 0.0259,
-   "avg_r": 0.3023,
+   "trades": 81,
+   "won_pct": 39.5,
+   "gross_r": -0.0417,
+   "cost_r": 0.0735,
+   "avg_r": -0.1152,
    "ci95": [
-    null,
-    null
+    -0.2984,
+    0.0963
    ],
-   "from": "2024-05-06",
-   "to": "2024-05-06",
+   "from": "2016-05-27",
+   "to": "2026-08-12",
    "markets": [
-    "QQQ"
-   ]
+    "DIA",
+    "GLD",
+    "IWM",
+    "QQQ",
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 6,
+     "avg_r": -0.282
+    },
+    "2017": {
+     "trades": 11,
+     "avg_r": -0.112
+    },
+    "2018": {
+     "trades": 12,
+     "avg_r": -0.165
+    },
+    "2019": {
+     "trades": 4,
+     "avg_r": -0.775
+    },
+    "2020": {
+     "trades": 5,
+     "avg_r": 0.201
+    },
+    "2021": {
+     "trades": 8,
+     "avg_r": -0.03
+    },
+    "2022": {
+     "trades": 8,
+     "avg_r": -0.098
+    },
+    "2023": {
+     "trades": 6,
+     "avg_r": 0.142
+    },
+    "2024": {
+     "trades": 8,
+     "avg_r": 0.159
+    },
+    "2025": {
+     "trades": 8,
+     "avg_r": -0.472
+    },
+    "2026": {
+     "trades": 5,
+     "avg_r": 0.067
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 14,
+     "avg_r": -0.337,
+     "won_pct": 28.6
+    },
+    "GLD": {
+     "trades": 12,
+     "avg_r": -0.404,
+     "won_pct": 25.0
+    },
+    "IWM": {
+     "trades": 6,
+     "avg_r": 0.211,
+     "won_pct": 50.0
+    },
+    "QQQ": {
+     "trades": 6,
+     "avg_r": -0.383,
+     "won_pct": 33.3
+    },
+    "SLV": {
+     "trades": 6,
+     "avg_r": 0.093,
+     "won_pct": 50.0
+    },
+    "SPY": {
+     "trades": 6,
+     "avg_r": 0.517,
+     "won_pct": 50.0
+    },
+    "UNG": {
+     "trades": 14,
+     "avg_r": 0.032,
+     "won_pct": 57.1
+    },
+    "USO": {
+     "trades": 17,
+     "avg_r": -0.168,
+     "won_pct": 35.3
+    }
+   },
+   "positive_years": "4 of 11"
   },
   "squeeze_breakout_reentry": {
-   "trades": 5,
-   "won_pct": 20.0,
-   "gross_r": -0.5162,
-   "cost_r": 0.0183,
-   "avg_r": -0.5345,
+   "trades": 80,
+   "won_pct": 42.5,
+   "gross_r": -0.0262,
+   "cost_r": 0.0716,
+   "avg_r": -0.0977,
    "ci95": [
-    null,
-    null
+    -0.3543,
+    0.1779
    ],
-   "from": "2024-03-04",
-   "to": "2026-09-18",
+   "from": "2016-03-03",
+   "to": "2026-10-19",
    "markets": [
+    "DIA",
+    "GLD",
+    "IWM",
     "QQQ",
-    "US100"
-   ]
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 11,
+     "avg_r": 0.101
+    },
+    "2017": {
+     "trades": 13,
+     "avg_r": -0.229
+    },
+    "2018": {
+     "trades": 6,
+     "avg_r": 0.232
+    },
+    "2019": {
+     "trades": 11,
+     "avg_r": -0.395
+    },
+    "2020": {
+     "trades": 7,
+     "avg_r": -0.839
+    },
+    "2021": {
+     "trades": 8,
+     "avg_r": 0.101
+    },
+    "2022": {
+     "trades": 2,
+     "avg_r": -0.351
+    },
+    "2023": {
+     "trades": 6,
+     "avg_r": -0.067
+    },
+    "2024": {
+     "trades": 7,
+     "avg_r": 0.731
+    },
+    "2025": {
+     "trades": 3,
+     "avg_r": -0.257
+    },
+    "2026": {
+     "trades": 6,
+     "avg_r": -0.197
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 10,
+     "avg_r": 0.11,
+     "won_pct": 40.0
+    },
+    "GLD": {
+     "trades": 6,
+     "avg_r": 0.361,
+     "won_pct": 50.0
+    },
+    "IWM": {
+     "trades": 12,
+     "avg_r": -0.054,
+     "won_pct": 50.0
+    },
+    "QQQ": {
+     "trades": 9,
+     "avg_r": -0.191,
+     "won_pct": 33.3
+    },
+    "SLV": {
+     "trades": 7,
+     "avg_r": 0.415,
+     "won_pct": 71.4
+    },
+    "SPY": {
+     "trades": 21,
+     "avg_r": -0.285,
+     "won_pct": 38.1
+    },
+    "UNG": {
+     "trades": 6,
+     "avg_r": -0.197,
+     "won_pct": 50.0
+    },
+    "USO": {
+     "trades": 9,
+     "avg_r": -0.494,
+     "won_pct": 22.2
+    }
+   },
+   "positive_years": "4 of 11"
   },
   "sweep_reclaim": {
-   "trades": 17,
-   "won_pct": 47.1,
-   "gross_r": 0.2025,
-   "cost_r": 0.0301,
-   "avg_r": 0.1723,
+   "trades": 421,
+   "won_pct": 37.1,
+   "gross_r": -0.1156,
+   "cost_r": 0.0945,
+   "avg_r": -0.21,
    "ci95": [
-    -0.3678,
-    0.7013
+    -0.3254,
+    -0.0881
    ],
-   "from": "2024-02-13",
-   "to": "2026-11-11",
+   "from": "2016-03-11",
+   "to": "2026-11-20",
    "markets": [
-    "OIL",
+    "DIA",
+    "GLD",
+    "IWM",
     "QQQ",
-    "US100"
-   ]
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 30,
+     "avg_r": -0.041
+    },
+    "2017": {
+     "trades": 19,
+     "avg_r": -0.142
+    },
+    "2018": {
+     "trades": 45,
+     "avg_r": -0.516
+    },
+    "2019": {
+     "trades": 30,
+     "avg_r": -0.306
+    },
+    "2020": {
+     "trades": 34,
+     "avg_r": -0.079
+    },
+    "2021": {
+     "trades": 32,
+     "avg_r": -0.288
+    },
+    "2022": {
+     "trades": 57,
+     "avg_r": -0.375
+    },
+    "2023": {
+     "trades": 38,
+     "avg_r": -0.257
+    },
+    "2024": {
+     "trades": 37,
+     "avg_r": -0.089
+    },
+    "2025": {
+     "trades": 51,
+     "avg_r": -0.159
+    },
+    "2026": {
+     "trades": 48,
+     "avg_r": 0.049
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 79,
+     "avg_r": -0.344,
+     "won_pct": 31.6
+    },
+    "GLD": {
+     "trades": 36,
+     "avg_r": -0.189,
+     "won_pct": 41.7
+    },
+    "IWM": {
+     "trades": 68,
+     "avg_r": -0.183,
+     "won_pct": 38.2
+    },
+    "QQQ": {
+     "trades": 66,
+     "avg_r": -0.19,
+     "won_pct": 40.9
+    },
+    "SLV": {
+     "trades": 16,
+     "avg_r": -0.254,
+     "won_pct": 37.5
+    },
+    "SPY": {
+     "trades": 75,
+     "avg_r": -0.079,
+     "won_pct": 37.3
+    },
+    "UNG": {
+     "trades": 33,
+     "avg_r": -0.207,
+     "won_pct": 33.3
+    },
+    "USO": {
+     "trades": 48,
+     "avg_r": -0.263,
+     "won_pct": 37.5
+    }
+   },
+   "positive_years": "1 of 11"
   },
   "sweep_reclaim_ct": {
-   "trades": 56,
-   "won_pct": 26.8,
-   "gross_r": -0.3214,
-   "cost_r": 0.046,
-   "avg_r": -0.3674,
+   "trades": 528,
+   "won_pct": 29.0,
+   "gross_r": -0.1839,
+   "cost_r": 0.101,
+   "avg_r": -0.2849,
    "ci95": [
-    -0.5975,
-    -0.0921
+    -0.3864,
+    -0.1801
    ],
-   "from": "2024-01-19",
+   "from": "2016-03-01",
    "to": "2026-11-20",
    "markets": [
-    "OIL",
+    "DIA",
+    "GLD",
+    "IWM",
     "QQQ",
-    "US100"
-   ]
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 33,
+     "avg_r": -0.522
+    },
+    "2017": {
+     "trades": 21,
+     "avg_r": -0.329
+    },
+    "2018": {
+     "trades": 29,
+     "avg_r": -0.213
+    },
+    "2019": {
+     "trades": 24,
+     "avg_r": 0.369
+    },
+    "2020": {
+     "trades": 38,
+     "avg_r": -0.221
+    },
+    "2021": {
+     "trades": 42,
+     "avg_r": -0.403
+    },
+    "2022": {
+     "trades": 70,
+     "avg_r": -0.37
+    },
+    "2023": {
+     "trades": 64,
+     "avg_r": -0.236
+    },
+    "2024": {
+     "trades": 66,
+     "avg_r": -0.422
+    },
+    "2025": {
+     "trades": 70,
+     "avg_r": -0.094
+    },
+    "2026": {
+     "trades": 71,
+     "avg_r": -0.398
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 78,
+     "avg_r": 0.056,
+     "won_pct": 38.5
+    },
+    "GLD": {
+     "trades": 41,
+     "avg_r": -0.317,
+     "won_pct": 31.7
+    },
+    "IWM": {
+     "trades": 78,
+     "avg_r": -0.324,
+     "won_pct": 32.1
+    },
+    "QQQ": {
+     "trades": 118,
+     "avg_r": -0.503,
+     "won_pct": 19.5
+    },
+    "SLV": {
+     "trades": 36,
+     "avg_r": -0.108,
+     "won_pct": 33.3
+    },
+    "SPY": {
+     "trades": 82,
+     "avg_r": -0.367,
+     "won_pct": 20.7
+    },
+    "UNG": {
+     "trades": 37,
+     "avg_r": -0.46,
+     "won_pct": 24.3
+    },
+    "USO": {
+     "trades": 58,
+     "avg_r": -0.107,
+     "won_pct": 41.4
+    }
+   },
+   "positive_years": "1 of 11"
   },
   "sweep_reclaim_reentry": {
-   "trades": 34,
-   "won_pct": 29.4,
-   "gross_r": -0.3261,
-   "cost_r": 0.0409,
-   "avg_r": -0.367,
+   "trades": 457,
+   "won_pct": 33.0,
+   "gross_r": -0.2217,
+   "cost_r": 0.131,
+   "avg_r": -0.3527,
    "ci95": [
-    -0.7505,
-    0.0892
+    -0.4724,
+    -0.2297
    ],
-   "from": "2024-01-23",
-   "to": "2026-11-09",
+   "from": "2016-03-01",
+   "to": "2026-11-27",
    "markets": [
+    "DIA",
+    "GLD",
+    "IWM",
     "QQQ",
-    "US100"
-   ]
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 28,
+     "avg_r": -0.133
+    },
+    "2017": {
+     "trades": 18,
+     "avg_r": -0.68
+    },
+    "2018": {
+     "trades": 45,
+     "avg_r": -0.212
+    },
+    "2019": {
+     "trades": 34,
+     "avg_r": -0.403
+    },
+    "2020": {
+     "trades": 44,
+     "avg_r": -0.291
+    },
+    "2021": {
+     "trades": 39,
+     "avg_r": -0.19
+    },
+    "2022": {
+     "trades": 64,
+     "avg_r": -0.656
+    },
+    "2023": {
+     "trades": 39,
+     "avg_r": -0.269
+    },
+    "2024": {
+     "trades": 45,
+     "avg_r": -0.348
+    },
+    "2025": {
+     "trades": 47,
+     "avg_r": -0.132
+    },
+    "2026": {
+     "trades": 54,
+     "avg_r": -0.508
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 75,
+     "avg_r": -0.323,
+     "won_pct": 29.3
+    },
+    "GLD": {
+     "trades": 37,
+     "avg_r": -0.481,
+     "won_pct": 32.4
+    },
+    "IWM": {
+     "trades": 68,
+     "avg_r": -0.727,
+     "won_pct": 13.2
+    },
+    "QQQ": {
+     "trades": 84,
+     "avg_r": -0.351,
+     "won_pct": 38.1
+    },
+    "SLV": {
+     "trades": 19,
+     "avg_r": -0.324,
+     "won_pct": 42.1
+    },
+    "SPY": {
+     "trades": 71,
+     "avg_r": -0.141,
+     "won_pct": 42.3
+    },
+    "UNG": {
+     "trades": 48,
+     "avg_r": 0.005,
+     "won_pct": 41.7
+    },
+    "USO": {
+     "trades": 55,
+     "avg_r": -0.443,
+     "won_pct": 32.7
+    }
+   },
+   "positive_years": "0 of 11"
   },
   "sweep_reclaim_reentry_ct": {
-   "trades": 17,
-   "won_pct": 23.5,
-   "gross_r": -0.4534,
-   "cost_r": 0.0458,
-   "avg_r": -0.4991,
+   "trades": 383,
+   "won_pct": 34.5,
+   "gross_r": -0.1577,
+   "cost_r": 0.1877,
+   "avg_r": -0.3454,
    "ci95": [
-    -0.893,
-    -0.0516
+    -0.56,
+    -0.1576
    ],
-   "from": "2024-01-19",
-   "to": "2026-11-04",
-   "markets": [
-    "OIL",
-    "QQQ",
-    "US100"
-   ]
-  },
-  "trend_pullback": {
-   "trades": 15,
-   "won_pct": 26.7,
-   "gross_r": -0.2536,
-   "cost_r": 0.024,
-   "avg_r": -0.2776,
-   "ci95": [
-    -0.5903,
-    0.0597
-   ],
-   "from": "2024-02-08",
-   "to": "2026-11-17",
-   "markets": [
-    "QQQ"
-   ]
-  },
-  "trend_pullback_reentry": {
-   "trades": 9,
-   "won_pct": 66.7,
-   "gross_r": 0.1936,
-   "cost_r": 0.0368,
-   "avg_r": 0.1568,
-   "ci95": [
-    null,
-    null
-   ],
-   "from": "2023-12-20",
-   "to": "2026-10-13",
-   "markets": [
-    "OIL",
-    "QQQ"
-   ]
-  },
-  "vwap_reclaim": {
-   "trades": 8,
-   "won_pct": 37.5,
-   "gross_r": 0.0389,
-   "cost_r": 0.035,
-   "avg_r": 0.0039,
-   "ci95": [
-    null,
-    null
-   ],
-   "from": "2024-01-02",
-   "to": "2026-11-17",
-   "markets": [
-    "OIL",
-    "QQQ"
-   ]
-  },
-  "vwap_reclaim_reentry": {
-   "trades": 11,
-   "won_pct": 45.5,
-   "gross_r": -0.0717,
-   "cost_r": 0.027,
-   "avg_r": -0.0988,
-   "ci95": [
-    -0.5765,
-    0.3989
-   ],
-   "from": "2024-04-25",
+   "from": "2016-03-10",
    "to": "2026-11-20",
    "markets": [
-    "OIL",
-    "QQQ"
-   ]
+    "DIA",
+    "GLD",
+    "IWM",
+    "QQQ",
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 17,
+     "avg_r": 0.143
+    },
+    "2017": {
+     "trades": 18,
+     "avg_r": 0.031
+    },
+    "2018": {
+     "trades": 32,
+     "avg_r": 0.101
+    },
+    "2019": {
+     "trades": 23,
+     "avg_r": -0.834
+    },
+    "2020": {
+     "trades": 28,
+     "avg_r": -0.545
+    },
+    "2021": {
+     "trades": 35,
+     "avg_r": -0.334
+    },
+    "2022": {
+     "trades": 51,
+     "avg_r": -0.782
+    },
+    "2023": {
+     "trades": 37,
+     "avg_r": -0.302
+    },
+    "2024": {
+     "trades": 53,
+     "avg_r": -0.178
+    },
+    "2025": {
+     "trades": 40,
+     "avg_r": -0.255
+    },
+    "2026": {
+     "trades": 49,
+     "avg_r": -0.442
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 59,
+     "avg_r": -0.726,
+     "won_pct": 42.4
+    },
+    "GLD": {
+     "trades": 31,
+     "avg_r": -0.521,
+     "won_pct": 32.3
+    },
+    "IWM": {
+     "trades": 40,
+     "avg_r": -0.27,
+     "won_pct": 30.0
+    },
+    "QQQ": {
+     "trades": 73,
+     "avg_r": -0.308,
+     "won_pct": 30.1
+    },
+    "SLV": {
+     "trades": 29,
+     "avg_r": -0.25,
+     "won_pct": 31.0
+    },
+    "SPY": {
+     "trades": 73,
+     "avg_r": -0.463,
+     "won_pct": 30.1
+    },
+    "UNG": {
+     "trades": 46,
+     "avg_r": 0.233,
+     "won_pct": 45.7
+    },
+    "USO": {
+     "trades": 32,
+     "avg_r": -0.305,
+     "won_pct": 34.4
+    }
+   },
+   "positive_years": "3 of 11"
+  },
+  "trend_pullback": {
+   "trades": 304,
+   "won_pct": 40.5,
+   "gross_r": -0.0989,
+   "cost_r": 0.0924,
+   "avg_r": -0.1913,
+   "ci95": [
+    -0.3037,
+    -0.086
+   ],
+   "from": "2016-03-01",
+   "to": "2026-11-18",
+   "markets": [
+    "DIA",
+    "GLD",
+    "IWM",
+    "QQQ",
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 21,
+     "avg_r": 0.08
+    },
+    "2017": {
+     "trades": 39,
+     "avg_r": -0.298
+    },
+    "2018": {
+     "trades": 21,
+     "avg_r": -0.13
+    },
+    "2019": {
+     "trades": 34,
+     "avg_r": -0.491
+    },
+    "2020": {
+     "trades": 29,
+     "avg_r": -0.059
+    },
+    "2021": {
+     "trades": 31,
+     "avg_r": -0.188
+    },
+    "2022": {
+     "trades": 21,
+     "avg_r": 0.126
+    },
+    "2023": {
+     "trades": 33,
+     "avg_r": -0.236
+    },
+    "2024": {
+     "trades": 26,
+     "avg_r": -0.485
+    },
+    "2025": {
+     "trades": 18,
+     "avg_r": -0.374
+    },
+    "2026": {
+     "trades": 31,
+     "avg_r": 0.106
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 36,
+     "avg_r": -0.316,
+     "won_pct": 30.6
+    },
+    "GLD": {
+     "trades": 42,
+     "avg_r": -0.323,
+     "won_pct": 38.1
+    },
+    "IWM": {
+     "trades": 42,
+     "avg_r": -0.354,
+     "won_pct": 35.7
+    },
+    "QQQ": {
+     "trades": 34,
+     "avg_r": -0.119,
+     "won_pct": 41.2
+    },
+    "SLV": {
+     "trades": 33,
+     "avg_r": 0.017,
+     "won_pct": 48.5
+    },
+    "SPY": {
+     "trades": 52,
+     "avg_r": -0.092,
+     "won_pct": 51.9
+    },
+    "UNG": {
+     "trades": 29,
+     "avg_r": -0.098,
+     "won_pct": 44.8
+    },
+    "USO": {
+     "trades": 36,
+     "avg_r": -0.201,
+     "won_pct": 30.6
+    }
+   },
+   "positive_years": "3 of 11"
+  },
+  "trend_pullback_reentry": {
+   "trades": 258,
+   "won_pct": 42.6,
+   "gross_r": 0.0029,
+   "cost_r": 0.127,
+   "avg_r": -0.1241,
+   "ci95": [
+    -0.2659,
+    0.0268
+   ],
+   "from": "2016-03-02",
+   "to": "2026-11-24",
+   "markets": [
+    "DIA",
+    "GLD",
+    "IWM",
+    "QQQ",
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 21,
+     "avg_r": 0.273
+    },
+    "2017": {
+     "trades": 20,
+     "avg_r": -0.458
+    },
+    "2018": {
+     "trades": 18,
+     "avg_r": 0.168
+    },
+    "2019": {
+     "trades": 22,
+     "avg_r": -0.469
+    },
+    "2020": {
+     "trades": 28,
+     "avg_r": -0.113
+    },
+    "2021": {
+     "trades": 30,
+     "avg_r": -0.37
+    },
+    "2022": {
+     "trades": 21,
+     "avg_r": 0.081
+    },
+    "2023": {
+     "trades": 23,
+     "avg_r": -0.233
+    },
+    "2024": {
+     "trades": 22,
+     "avg_r": 0.147
+    },
+    "2025": {
+     "trades": 27,
+     "avg_r": -0.341
+    },
+    "2026": {
+     "trades": 26,
+     "avg_r": 0.101
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 42,
+     "avg_r": -0.135,
+     "won_pct": 45.2
+    },
+    "GLD": {
+     "trades": 25,
+     "avg_r": -0.07,
+     "won_pct": 44.0
+    },
+    "IWM": {
+     "trades": 30,
+     "avg_r": -0.025,
+     "won_pct": 40.0
+    },
+    "QQQ": {
+     "trades": 44,
+     "avg_r": -0.527,
+     "won_pct": 31.8
+    },
+    "SLV": {
+     "trades": 29,
+     "avg_r": 0.006,
+     "won_pct": 41.4
+    },
+    "SPY": {
+     "trades": 41,
+     "avg_r": 0.176,
+     "won_pct": 65.9
+    },
+    "UNG": {
+     "trades": 23,
+     "avg_r": 0.03,
+     "won_pct": 39.1
+    },
+    "USO": {
+     "trades": 24,
+     "avg_r": -0.362,
+     "won_pct": 25.0
+    }
+   },
+   "positive_years": "5 of 11"
+  },
+  "vwap_reclaim": {
+   "trades": 228,
+   "won_pct": 39.5,
+   "gross_r": -0.0638,
+   "cost_r": 0.0888,
+   "avg_r": -0.1526,
+   "ci95": [
+    -0.2907,
+    -0.0095
+   ],
+   "from": "2016-04-01",
+   "to": "2026-11-16",
+   "markets": [
+    "DIA",
+    "GLD",
+    "IWM",
+    "QQQ",
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 21,
+     "avg_r": -0.675
+    },
+    "2017": {
+     "trades": 24,
+     "avg_r": -0.352
+    },
+    "2018": {
+     "trades": 22,
+     "avg_r": 0.103
+    },
+    "2019": {
+     "trades": 22,
+     "avg_r": -0.177
+    },
+    "2020": {
+     "trades": 21,
+     "avg_r": 0.17
+    },
+    "2021": {
+     "trades": 13,
+     "avg_r": -0.231
+    },
+    "2022": {
+     "trades": 20,
+     "avg_r": 0.112
+    },
+    "2023": {
+     "trades": 18,
+     "avg_r": 0.211
+    },
+    "2024": {
+     "trades": 22,
+     "avg_r": -0.7
+    },
+    "2025": {
+     "trades": 20,
+     "avg_r": 0.104
+    },
+    "2026": {
+     "trades": 25,
+     "avg_r": -0.154
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 25,
+     "avg_r": -0.144,
+     "won_pct": 40.0
+    },
+    "GLD": {
+     "trades": 39,
+     "avg_r": -0.24,
+     "won_pct": 33.3
+    },
+    "IWM": {
+     "trades": 16,
+     "avg_r": 0.166,
+     "won_pct": 56.2
+    },
+    "QQQ": {
+     "trades": 18,
+     "avg_r": -0.1,
+     "won_pct": 33.3
+    },
+    "SLV": {
+     "trades": 31,
+     "avg_r": -0.152,
+     "won_pct": 38.7
+    },
+    "SPY": {
+     "trades": 20,
+     "avg_r": -0.326,
+     "won_pct": 40.0
+    },
+    "UNG": {
+     "trades": 35,
+     "avg_r": 0.235,
+     "won_pct": 54.3
+    },
+    "USO": {
+     "trades": 44,
+     "avg_r": -0.447,
+     "won_pct": 29.5
+    }
+   },
+   "positive_years": "5 of 11"
+  },
+  "vwap_reclaim_reentry": {
+   "trades": 307,
+   "won_pct": 36.8,
+   "gross_r": -0.1063,
+   "cost_r": 0.0993,
+   "avg_r": -0.2056,
+   "ci95": [
+    -0.3429,
+    -0.0542
+   ],
+   "from": "2016-03-10",
+   "to": "2026-11-27",
+   "markets": [
+    "DIA",
+    "GLD",
+    "IWM",
+    "QQQ",
+    "SLV",
+    "SPY",
+    "UNG",
+    "USO"
+   ],
+   "by_year": {
+    "2016": {
+     "trades": 23,
+     "avg_r": -0.156
+    },
+    "2017": {
+     "trades": 28,
+     "avg_r": 0.05
+    },
+    "2018": {
+     "trades": 25,
+     "avg_r": -0.591
+    },
+    "2019": {
+     "trades": 25,
+     "avg_r": -0.051
+    },
+    "2020": {
+     "trades": 37,
+     "avg_r": 0.017
+    },
+    "2021": {
+     "trades": 22,
+     "avg_r": -0.443
+    },
+    "2022": {
+     "trades": 26,
+     "avg_r": -0.514
+    },
+    "2023": {
+     "trades": 30,
+     "avg_r": -0.299
+    },
+    "2024": {
+     "trades": 26,
+     "avg_r": -0.059
+    },
+    "2025": {
+     "trades": 30,
+     "avg_r": -0.203
+    },
+    "2026": {
+     "trades": 35,
+     "avg_r": -0.166
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 49,
+     "avg_r": -0.346,
+     "won_pct": 30.6
+    },
+    "GLD": {
+     "trades": 34,
+     "avg_r": -0.063,
+     "won_pct": 38.2
+    },
+    "IWM": {
+     "trades": 20,
+     "avg_r": -0.756,
+     "won_pct": 15.0
+    },
+    "QQQ": {
+     "trades": 26,
+     "avg_r": -0.094,
+     "won_pct": 50.0
+    },
+    "SLV": {
+     "trades": 43,
+     "avg_r": -0.301,
+     "won_pct": 39.5
+    },
+    "SPY": {
+     "trades": 40,
+     "avg_r": -0.151,
+     "won_pct": 32.5
+    },
+    "UNG": {
+     "trades": 51,
+     "avg_r": -0.218,
+     "won_pct": 39.2
+    },
+    "USO": {
+     "trades": 44,
+     "avg_r": 0.083,
+     "won_pct": 43.2
+    }
+   },
+   "positive_years": "2 of 11"
+  },
+  "vwap_reclaim_reentry_ct": {
+   "trades": 6,
+   "won_pct": 50.0,
+   "gross_r": -0.0047,
+   "cost_r": 0.1115,
+   "avg_r": -0.1162,
+   "ci95": [
+    null,
+    null
+   ],
+   "from": "2022-03-28",
+   "to": "2026-08-18",
+   "markets": [
+    "DIA",
+    "GLD",
+    "IWM",
+    "QQQ",
+    "USO"
+   ],
+   "by_year": {
+    "2022": {
+     "trades": 1,
+     "avg_r": -1.42
+    },
+    "2024": {
+     "trades": 1,
+     "avg_r": -1.171
+    },
+    "2025": {
+     "trades": 2,
+     "avg_r": 1.246
+    },
+    "2026": {
+     "trades": 2,
+     "avg_r": -0.3
+    }
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 1,
+     "avg_r": 2.252,
+     "won_pct": 100.0
+    },
+    "GLD": {
+     "trades": 1,
+     "avg_r": -1.171,
+     "won_pct": 0.0
+    },
+    "IWM": {
+     "trades": 1,
+     "avg_r": 0.564,
+     "won_pct": 100.0
+    },
+    "QQQ": {
+     "trades": 1,
+     "avg_r": -1.163,
+     "won_pct": 0.0
+    },
+    "USO": {
+     "trades": 2,
+     "avg_r": -0.59,
+     "won_pct": 50.0
+    }
+   },
+   "positive_years": "1 of 4"
   }
  },
  "note": "Same replay as config/edge.json with single stocks left out (their 0.27% CFD spread costs ~0.15R a trade). Mostly QQQ (US100 proxy); small samples: under 30 trades is too few to judge."
