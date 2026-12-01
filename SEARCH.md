@@ -60,6 +60,14 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X1501 | The user's key-level break and retest (CFD proxies, 15m) | cfd_proxies | 0 | | | | | | | no |
 
+## Round 16 (65 cells in the search so far; strict level 0.99923)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X1601 | The user's sweep + FVG equilibrium model, quick exits (15m, stop at least 1 ATR, CFD proxies) | cfd_proxies | 201 | 57.7 | +0.138 | +0.072 | -0.044 to +0.188 | -0.109 to +0.269 | 100.0 | no |
+| X1602 | The user's sweep + FVG equilibrium model, quick exits (5m, stop at least 1 ATR, CFD proxies) | cfd_proxies | 0 | | | | | | | no |
+| X1603 | The user's sweep + FVG equilibrium model, quick exits (15m, stop at least 0.5 ATR, CFD proxies) | cfd_proxies | 148 | 61.5 | +0.231 | +0.154 | +0.021 to +0.277 | -0.085 to +0.375 | 100.0 | no |
+
 ## Round 2 (27 cells in the search so far; strict level 0.99815)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
