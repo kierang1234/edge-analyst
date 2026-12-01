@@ -232,6 +232,135 @@ def research_setups() -> list:
     return out
 
 
+
+# ---------------------------------------------------------------- context: events, news, filings, backdrop (user's request, 1 Dec 2026)
+INDEX_MEMBERS = {"US100": "nasdaq100", "US500": "large", "US30": "large", "US2000": None}
+_ALT: dict = {}
+
+
+def _alt() -> dict:
+    if "d" not in _ALT:
+        try:
+            from .altdata.snapshot import load_for_site
+            _ALT["d"] = load_for_site() or {}
+        except Exception:
+            _ALT["d"] = {}
+    return _ALT["d"]
+
+
+def _money(x) -> str:
+    x = float(x or 0)
+    return f"${x / 1e9:.1f}bn" if x >= 1e9 else f"${x / 1e6:.1f}m" if x >= 1e6 else f"${x / 1e3:.0f}k"
+
+
+def filings_for(symbol: str | None, market: str, today: pd.Timestamp) -> list:
+    """Insider (Form 4), Congress and government-contract items by the date each became PUBLIC (never the trade date), from the
+    alt-data snapshot. A stock: its own items. An index: its member companies' notable items (context only: untested for index moves)."""
+    d = _alt()
+    out = []
+    since30, since45 = str((today - pd.Timedelta(days=30)).date()), str((today - pd.Timedelta(days=45)).date())
+    td = str(today.date())
+    idx = INDEX_MEMBERS.get(market, "x")
+    if idx is None:
+        return ["Insider / Congress / contracts: not tracked for small-cap index members."]
+    if idx == "x" and not (symbol and symbol.isalpha() and len(symbol) <= 5 and market not in ("GOLD", "OIL", "SILVER") and not market.endswith("USD")
+                           and market not in ("EURUSD", "GBPUSD", "USDJPY", "DE40", "UK100")):
+        return []  # gold, oil, FX, European indices: no company filings apply
+    if idx == "nasdaq100":
+        from .data.universe import NASDAQ100_LIQUID
+        members = set(NASDAQ100_LIQUID)
+    elif idx == "large":
+        members = None  # every stored filing is from the large-US list (us_large_frozen + Nasdaq-100)
+    else:
+        members = {symbol}
+    def mine(sym):
+        return members is None or sym in members
+    ins = [r for r in d.get("insider", []) if since30 <= str(r.get("filing_date", "")) <= td and mine(r.get("symbol")) and r.get("code") in ("P", "S")]
+    buys = [r for r in ins if r["code"] == "P"]
+    sells = [r for r in ins if r["code"] == "S"]
+    val = lambda r: float(r.get("shares") or 0) * float(r.get("price") or 0)  # noqa: E731
+    if ins:
+        top = sorted(buys, key=val, reverse=True)[:3]
+        out.append(f"Insider Form 4s filed in the last 30 days{' (members)' if members != {symbol} else ''}: {len(buys)} open-market buys "
+                   f"({_money(sum(map(val, buys)))}), {len(sells)} sales ({_money(sum(map(val, sells)))})"
+                   + (". Largest buys: " + "; ".join(f"{r['symbol']} {r.get('title') or r.get('relationship') or ''} {_money(val(r))} "
+                                                       f"(filed {r['filing_date']})" for r in top) if top else ""))
+    elif members == {symbol}:
+        out.append("Insider Form 4s: no open-market buys or sales filed in the last 30 days.")
+    cg = [r for r in d.get("congress", []) if since45 <= str(r.get("filing_date", "")) <= td and mine(r.get("ticker"))]
+    if cg:
+        b = [r for r in cg if "purchase" in str(r.get("type", "")).lower()]
+        sl = [r for r in cg if "sale" in str(r.get("type", "")).lower()]
+        ex = "; ".join(f"{r['member']} {r['type']} {r['ticker']} {_money(r.get('amount_low'))}-{_money(r.get('amount_high'))} (filed {r['filing_date']})"
+                       for r in cg[:3])
+        out.append(f"Congress trades filed in the last 45 days: {len(b)} purchases, {len(sl)} sales. {ex}")
+    ct = [r for r in d.get("contracts", []) if since30 <= str(r.get("public_date", "")) <= td and mine(r.get("symbol"))]
+    if ct:
+        top = sorted(ct, key=lambda r: float(r.get("amount") or 0), reverse=True)[:3]
+        out.append(f"Government contracts public in the last 30 days: {len(ct)} ({_money(sum(float(r.get('amount') or 0) for r in ct))}). Largest: "
+                   + "; ".join(f"{r['symbol']} {_money(r.get('amount'))} from {r.get('agency')}" for r in top))
+    if out:
+        out.append("Filings are dated by when they became public. Measured: insider and congress follows were tested on single stocks "
+                   "(EVENTS.md, in-sample), not on indices; for an index this is context only.")
+    return out
+
+
+def news_for(market: str, symbol: str | None, hours: int = 24) -> list:
+    """High- and medium-impact items from the early-news feed (SEC, Fed, BLS, EIA, PR Newswire) that name this market or stock."""
+    try:
+        from .news.pipeline import _db, _rows
+        db = _db()
+        since = int(time.time()) - hours * 3600
+        with db:
+            rows = _rows(db.execute("SELECT first_seen_utc, source, title, impact, markets, tickers FROM news_items WHERE first_seen_utc >= ? "
+                                    "AND impact IN ('high', 'medium') ORDER BY first_seen_utc DESC", (since,)),
+                         ("first_seen_utc", "source", "title", "impact", "markets", "tickers"))
+    except Exception:
+        return []
+    out = []
+    for t, src, title, imp, mk, tk in rows:
+        mks, tks = str(mk or "").split(","), str(tk or "").split(",")
+        if market in mks or (symbol and symbol in tks) or (imp == "high" and src in ("Federal Reserve", "BLS") and market in ("US100", "US500", "US30", "US2000", "GOLD", "EURUSD", "GBPUSD", "USDJPY")):
+            out.append(f"{pd.Timestamp(int(t), unit='s', tz='UTC').tz_convert('Europe/London'):%a %H:%M} UK · {src} · {imp}: {str(title)[:140]}")
+    return out[:4]
+
+
+def events_for(market: str, now: pd.Timestamp) -> list:
+    """Scheduled events inside the trade's window (now until 21:00 UK), incl. Forex Factory high-impact ones."""
+    try:
+        from .altdata.calendar import event_window
+        end = now.tz_convert("Europe/London").normalize() + pd.Timedelta(hours=21)
+        end = end.tz_convert("UTC") if end > now else now + pd.Timedelta(hours=8)
+        w = event_window(market, now, end, now=now)
+    except Exception:
+        return []
+    out = []
+    for e in (w.get("events") or [])[:5]:
+        name = e.get("event") or e.get("name") or e.get("title") or e.get("kind")
+        when = e.get("when_et") or e.get("when") or e.get("when_utc")
+        out.append(f"{name} ({when}){' · SOON' if e in (w.get('soon') or []) else ''}")
+    return out
+
+
+_BACK: dict = {}
+
+
+def backdrop_line() -> str:
+    if "s" not in _BACK:
+        try:
+            from .context import market_context
+            _BACK["s"] = " · ".join(str(x) for x in (market_context(None).get("summary") or [])[:5])
+        except Exception:
+            _BACK["s"] = ""
+    return _BACK["s"]
+
+
+def context_for(s: dict, now: pd.Timestamp) -> dict:
+    sym = s.get("symbol") if s.get("source") != "live scanner" else None
+    return {"events": events_for(s["market"], now), "news": news_for(s["market"], sym),
+            "filings": filings_for(sym or s.get("symbol"), s["market"], now.tz_convert("America/New_York").normalize().tz_localize(None)),
+            "backdrop": backdrop_line()}
+
 # ---------------------------------------------------------------- assemble
 def _rank(s: dict) -> tuple:
     v, _ = verdict(s.get("history"))
@@ -258,6 +387,12 @@ def build(scan_out: dict | None = None, log=print) -> dict:
             else f"T1 {s['r_t1']:+.2f}R after costs" if s.get("r_t1") is not None else "")
         if h.get("avg_r") is not None:
             s["potential"] += f"{'; ' if s['potential'] else ''}average result {h['avg_r']:+.2f}R a trade"
+    now = pd.Timestamp.now(tz="UTC")
+    for s in rows:  # what else is going on: events, news, filings, backdrop
+        try:
+            s["context"] = context_for(s, now)
+        except Exception as e:
+            s["context"] = {"error": f"{type(e).__name__}"}
     rows.sort(key=_rank)
     have = {s["market"] for s in rows}
     quiet = [m for m in FAV if m not in have]
@@ -316,6 +451,21 @@ def for_site() -> dict:
 
 
 # ---------------------------------------------------------------- email
+def ctx_html(s: dict) -> str:
+    import html
+    E = html.escape
+    c = s.get("context") or {}
+    parts = []
+    for key, label in (("events", "Events in the trade's window"), ("news", "News (last 24h)"), ("filings", "Insider / Congress / contracts")):
+        if c.get(key):
+            parts.append(f"<b>{label}:</b><ul style='margin:2px 0 4px 18px;padding:0'>" + "".join(f"<li>{E(x)}</li>" for x in c[key]) + "</ul>")
+        elif key in ("events", "news"):
+            parts.append(f"<b>{label}:</b> none found.<br>")
+    if c.get("backdrop"):
+        parts.append(f"<b>Backdrop:</b> {E(c['backdrop'])}<br>")
+    return f"<div style='font-size:13px;margin-top:6px;background:#f9fafb;padding:6px 8px;border-radius:6px'>{''.join(parts)}</div>" if parts else ""
+
+
 def email(new: list, inline: bool = False) -> dict:
     """inline: charts as data URIs (a preview file opened in a browser); otherwise attached by cid for the real email."""
     import html
@@ -349,7 +499,7 @@ def email(new: list, inline: bool = False) -> dict:
 <span style="color:{tone}">History: {E(s['verdict'])}.</span> {E(s['history_text'])}<br>
 {E(s.get('order') or '')} · status: {E(s.get('status') or '')}{(' · ' + E(str(s['condition']))) if s.get('condition') else ''}<br>
 {E(lv)}{cfd}<br>
-<span style="color:#6b7280">{E(s.get('how') or '')} Invalidated by: {E(str(s.get('invalidation') or ''))}.</span>{img}</div>""")
+<span style="color:#6b7280">{E(s.get('how') or '')} Invalidated by: {E(str(s.get('invalidation') or ''))}.</span>{ctx_html(s)}{img}</div>""")
     best = [s for s in new if s.get("verdict_rank", 4) <= 1]
     subj = f"{len(new)} setup{'s' if len(new) != 1 else ''} now" + (f", {len(best)} with a positive history" if best else ", none with a positive history")
     head = ("<h2>Setups found now, with their history</h2><p>Every setup the system sees, best history first. The win rate is how often "

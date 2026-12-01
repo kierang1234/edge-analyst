@@ -28,8 +28,21 @@ function slCard(s, i) {
     ${s.how ? `<div class="small muted">${esc(s.how)}</div>` : ""}
     ${s.bias_text ? `<div class="small muted">${esc(s.bias_text)}</div>` : ""}
     ${s.invalidation ? `<div class="small muted">Invalidated by: ${esc(String(s.invalidation))}.</div>` : ""}
+    ${slContext(s.context)}
     ${(s.chart?.bars || []).length && isNum(s.entry) ? `<div class="sl-chart" id="slChart${i}"></div>` : ""}
   </div>`;
+}
+
+function slContext(c) {
+  if (!c) return "";
+  const list = (xs) => `<ul class="small">${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const ev = (c.events || []).length ? list(c.events) : `<span class="small muted"> none found</span>`;
+  const nw = (c.news || []).length ? list(c.news) : `<span class="small muted"> none in the last 24h</span>`;
+  const fl = (c.filings || []).length ? `<div class="small"><b>Insider / Congress / contracts:</b></div>${list(c.filings)}` : "";
+  return `<details class="sl-ctx"><summary class="small"><b>Context:</b> ${(c.events || []).length} event${(c.events || []).length === 1 ? "" : "s"} in the window ·
+    ${(c.news || []).length} news item${(c.news || []).length === 1 ? "" : "s"}${fl ? " · filings" : ""}</summary>
+    <div class="small"><b>Events in the trade's window:</b>${ev}</div><div class="small"><b>News:</b>${nw}</div>${fl}
+    ${c.backdrop ? `<div class="small"><b>Backdrop:</b> ${esc(c.backdrop)}</div>` : ""}</details>`;
 }
 
 async function loadSetupList() {
