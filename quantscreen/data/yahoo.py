@@ -13,6 +13,15 @@ _PERIOD = {"15m": "60d", "1h": "730d", "1d": "max"}
 _INTERVAL = {"15m": "15m", "1h": "1h", "1d": "1d"}
 
 
+def drop_forming_daily(df: pd.DataFrame, now: Optional[pd.Timestamp] = None) -> pd.DataFrame:
+    """Daily bars still forming are dropped: any bar dated after New York's date (an Asian session already trading for the next day,
+    seen 1 Dec 2026 when the 00:54 UTC run stored a part-day Nikkei bar), and today's bar before 17:00 New York."""
+    ny = (now if now is not None else pd.Timestamp.now(tz="UTC")).tz_convert("America/New_York")
+    while len(df) and (df.index[-1].date() > ny.date() or (df.index[-1].date() == ny.date() and ny.hour < 17)):
+        df = df.iloc[:-1]
+    return df
+
+
 class YahooBars(BarProvider):
     name = "yahoo"
 
@@ -38,9 +47,8 @@ class YahooBars(BarProvider):
         step = pd.Timedelta(minutes=15) if tf == "15m" else pd.Timedelta(hours=1) if tf == "1h" else pd.Timedelta(days=1)
         if intraday:
             df = df[df.index + step <= pd.Timestamp.now(tz="UTC")]
-        elif len(df) and df.index[-1].date() >= pd.Timestamp.now(tz="America/New_York").date() and \
-                pd.Timestamp.now(tz="America/New_York").hour < 17:
-            df = df.iloc[:-1]
+        else:
+            df = drop_forming_daily(df)
         if start is not None:
             df = df[df.index >= start]
         if end is not None:
