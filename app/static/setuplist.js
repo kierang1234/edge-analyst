@@ -41,6 +41,7 @@ function slCard(s, i) {
     ${s.invalidation ? `<div class="small muted">Invalidated by: ${esc(String(s.invalidation))}.</div>` : ""}
     ${(s.quality || []).length ? `<details class="sl-ctx"><summary class="small"><b>Quality: ${s.quality_passed} of 8 checks</b>${s.alert ? "" : ` (${esc(s.alert_why || "")})`}</summary><ul class="small">${s.quality.map((q) => `<li>${q.ok ? "✔" : "✘"} ${esc(q.check)}</li>`).join("")}</ul></details>` : ""}
     ${slContext(s.context)}
+    ${/^(armed|waiting)/.test(String(s.status || "")) && !s.late ? `<button type="button" class="btn small-btn sl-watch" data-key="${esc(s.key)}">Email me when to take it</button>` : ""}
     ${s.plan && !s.late ? `<div class="sl-plan small"><b>THE PLAN</b> (${esc(s.plan.type)} order, prices on ${esc(s.plan.where)}):<ol>${s.plan.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
     ${s.platform ? `<div class="sl-platform small"><b>On your Trading 212 platform (approx.):</b> entry ${num(s.platform.entry, 2)} · stop ${num(s.platform.stop, 2)} · T1 ${num(s.platform.t1, 2)}${isNum(s.platform.t2) ? ` · T2 ${num(s.platform.t2, 2)}` : ""} <span class="muted">(${esc(s.platform_note || "")})</span></div>` : ""}
     ${(s.chart?.bars || []).length && isNum(s.entry) ? `<div class="sl-chart" id="slChart${i}"></div>` : ""}
@@ -104,6 +105,17 @@ document.addEventListener("DOMContentLoaded", () => {  // loaded when the Scan v
   setInterval(() => { if (!$("#scanView")?.hidden) loadSetupList(); }, 5 * 60 * 1000);
 });
 
+
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest(".sl-watch");
+  if (!b) return;
+  b.disabled = true;
+  try {
+    const r = await fetch("/api/setuplist/watch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: b.dataset.key }) });
+    const d = await r.json().catch(() => ({}));
+    b.textContent = r.ok ? "Watching: you'll get an e-mail when it triggers" : (d.detail || "Couldn't watch it");
+  } catch { b.textContent = "Couldn't watch it"; b.disabled = false; }
+});
 
 async function loadPlaybook() {
   const el = $("#playbookCard");

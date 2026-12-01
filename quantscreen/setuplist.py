@@ -1090,6 +1090,96 @@ def alert(out: dict, log=print) -> int:
     return len(new)
 
 
+# ---------------------------------------------------------------- trigger e-mails (user's request, 1 Dec 2026: "when it says armed / don't
+# take it yet, e-mail me when to take it")
+LIVE_STATES = ("now", "enter at market now", "filled · open")
+WAIT_STATES = ("armed", "waiting")
+
+
+def _watch_db():
+    from .book.live_scan import _db as d
+    c = d()
+    if c is not None:
+        with c:
+            c.execute("CREATE TABLE IF NOT EXISTS setup_watch (key TEXT PRIMARY KEY, added_utc BIGINT, market TEXT, label TEXT)")
+        c = d()
+    return c
+
+
+def watch(key: str, market: str = "", label: str = "") -> bool:
+    """The site's 'Email me when to take it' button: follow one armed / waiting setup until it triggers (or the day ends)."""
+    c = _watch_db()
+    if c is None:
+        return False
+    with c:
+        c.execute("INSERT INTO setup_watch (key, added_utc, market, label) VALUES (?, ?, ?, ?) ON CONFLICT (key) DO NOTHING",
+                  (str(key)[:300], int(time.time()), str(market)[:40], str(label)[:200]))
+    return True
+
+
+def watched() -> set:
+    c = _watch_db()
+    if c is None:
+        return set()
+    try:
+        with c:
+            rows = c.execute("SELECT key FROM setup_watch WHERE added_utc > ?", (int(time.time()) - 86400,)).fetchall()
+        return {r["key"] if isinstance(r, dict) else r[0] for r in rows}
+    except Exception:
+        return set()
+
+
+def trigger_alerts(out: dict, log=print) -> int:
+    """For setups the user was sent while armed / waiting (or asked to watch on the site): once the setup is live (triggered, or the limit
+    filled), e-mail TAKE IT NOW with the plan, or TRIGGERED BUT LATE: SKIP. Once per setup."""
+    from .notify import emails
+    from .notify.etf_monthly import mark, was_sent
+    now = pd.Timestamp.now(tz="UTC")
+    if now.dayofweek >= 5 or not (7 <= now.hour <= 20):
+        return 0
+    follow = watched()
+    fired = []
+    for s in out.get("setups", []):
+        st = str(s.get("status") or "")
+        if not any(st.startswith(x) for x in LIVE_STATES):
+            continue
+        k = s["key"]
+        followed = k in follow or (was_sent(k) and was_sent("armed:" + k))
+        if followed and not was_sent("trig:" + k):
+            fired.append(s)
+    # remember which alerted setups were sent while still waiting, so their trigger is e-mailed later
+    for s in out.get("setups", []):
+        st = str(s.get("status") or "")
+        if any(st.startswith(x) for x in WAIT_STATES) and was_sent(s["key"]) and not was_sent("armed:" + s["key"]):
+            mark("armed:" + s["key"])
+    if not fired:
+        return 0
+    import html
+    E = html.escape
+    rows = []
+    for s in fired:
+        late = s.get("late")
+        head = ("TRIGGERED BUT LATE: SKIP" if late else "TAKE IT NOW")
+        steps = (s.get("plan") or {}).get("steps") or []
+        rows.append(f"""<div style="border:1px solid #d1d5db;border-left:6px solid {'#dc2626' if late else '#16a34a'};border-radius:8px;padding:10px 12px;margin:12px 0">
+<div style="font-size:17px;font-weight:700;color:{'#dc2626' if late else '#16a34a'}">{head}: {E(s['side'])} {E(s['market'])} · {E(s.get('name') or '')}</div>
+<div>{E(s.get('late_text') or 'The trigger happened on the last completed 15-minute candle. Check your live price against the entry before placing it.')}</div>
+{('<div style="font-weight:700;margin-top:6px">The plan now</div><ul>' + ''.join(f'<li>{E(x)}</li>' for x in steps) + '</ul>') if steps and not late else ''}
+<div style="color:#6b7280;font-size:13px">{E(s.get('likelihood') or '')} · {E(s.get('verdict') or '')}{(' · ' + E(s['yours_text'])) if s.get('yours_text') else ''}</div></div>""")
+    take = [s for s in fired if not s.get("late")]
+    subj = (f"TAKE IT NOW: {', '.join(s['side'] + ' ' + s['market'] for s in take)}" if take else
+            f"Triggered but late, skip: {', '.join(s['side'] + ' ' + s['market'] for s in fired)}")
+    from .notify.layout import page
+    emails.send({"subject": subj, "html": page("Your armed setup triggered", [
+        "A setup you were sent while it was waiting (or asked to watch) has now triggered.",
+        "Place it only at the plan's prices; if price is already past the entry, it's late: skip it."], rows, ["R", "order_types", "targets"]),
+        "images": []})
+    for s in fired:
+        mark("trig:" + s["key"])
+    log(f"trigger e-mails: {len(fired)}")
+    return len(fired)
+
+
 def run(log=print) -> dict:
     """The 15-minute job: build, save for the site, e-mail what's new."""
     from .book import live_scan as L
@@ -1111,6 +1201,10 @@ def run(log=print) -> dict:
         sent = alert(out, log)
     except Exception as e:
         log(f"setuplist email failed: {type(e).__name__}: {str(e)[:80]}")
+    try:
+        trigger_alerts(out, log)
+    except Exception as e:
+        log(f"trigger e-mails failed: {type(e).__name__}: {str(e)[:80]}")
     try:  # settle the virtual alert trades, review every close (alerts and the user's own), rebuild the playbook; e-mail it after 21:15 UTC
         from .alerts_book import daily
         daily(log)

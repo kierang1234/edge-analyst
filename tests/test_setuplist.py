@@ -121,3 +121,21 @@ def test_daily_trigger_plan_and_rule_exit_quality(monkeypatch):
            "context": {"events": []}}
     S.quality(row)
     assert row["alert"] and any("rule exit" in q["check"] and q["ok"] for q in row["quality"])
+
+
+def test_trigger_email_when_followed_setup_goes_live(monkeypatch):
+    sent, marks = [], set()
+    import quantscreen.notify.etf_monthly as em
+    import quantscreen.notify.emails as emails
+    monkeypatch.setattr(em, "was_sent", lambda k: k in marks)
+    monkeypatch.setattr(em, "mark", lambda k: marks.add(k))
+    monkeypatch.setattr(emails, "send", lambda m: sent.append(m))
+    monkeypatch.setattr(S, "watched", lambda: set())
+    monkeypatch.setattr(S.pd.Timestamp, "now", staticmethod(lambda tz=None: S.pd.Timestamp("2026-12-02 14:00", tz="UTC")))
+    key = "eng:OIL:level_break_retest:long:2026-12-02"
+    marks.add(key)  # it was e-mailed while armed
+    S.trigger_alerts({"setups": [{"key": key, "status": "armed (if/then)", "side": "LONG", "market": "OIL"}]})
+    assert "armed:" + key in marks and not sent
+    live = {"key": key, "status": "now", "side": "LONG", "market": "OIL", "name": "x", "plan": {"steps": ["BUY at market now"]}}
+    assert S.trigger_alerts({"setups": [live]}) == 1 and sent[0]["subject"].startswith("TAKE IT NOW")
+    assert S.trigger_alerts({"setups": [live]}) == 0  # once only

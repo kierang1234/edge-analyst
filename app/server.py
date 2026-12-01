@@ -1112,6 +1112,23 @@ def setuplist_view():
     return for_site()
 
 
+@app.post("/api/setuplist/watch")
+async def setuplist_watch(request: Request):
+    """'Email me when to take it' on an armed / waiting setup card. Only setups in the current saved list; at most 40 a day."""
+    from quantscreen.setuplist import for_site, watch, watched
+    body = await request.json()
+    key = str(body.get("key") or "")
+    d = for_site()
+    row = next((x for x in d.get("setups", []) if x.get("key") == key), None)
+    if row is None:
+        raise HTTPException(404, "That setup isn't in the current list.")
+    if len(watched()) >= 40:
+        raise HTTPException(429, "Already watching 40 setups today.")
+    if not watch(key, row.get("market", ""), f"{row.get('side')} {row.get('market')} {row.get('name')}"):
+        raise HTTPException(503, "Can't save the watch right now.")
+    return {"ok": True, "watching": f"{row.get('side')} {row.get('market')}: you'll get an e-mail when it triggers (checked every 15 minutes)."}
+
+
 @app.get("/api/playbook")
 def playbook_view():
     """Virtual alert trades and the user's trades, reviewed after they close; findings per strategy (quantscreen/alerts_book.py)."""
