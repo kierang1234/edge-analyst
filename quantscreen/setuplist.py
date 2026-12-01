@@ -440,11 +440,63 @@ def context_for(s: dict, now: pd.Timestamp) -> dict:
             "filings": filings_for(sym or s.get("symbol"), s["market"], now.tz_convert("America/New_York").normalize().tz_localize(None)),
             "backdrop": backdrop_line()}
 
+# ---------------------------------------------------------------- the user's own record (user's request, 1 Dec 2026)
+# "use the setups I send you of winning trades to find good future setups with the same strategy": every trade the user logs from a
+# screenshot carries the setup it matched; a setup found again is compared with the user's own results on it.
+SAME_AS = {"X1501": "level_break_retest_reentry"}  # the user's break-and-retest rule = buying the held retest
+EARLY_TAG = "entered before the retest"
+_YOURS: dict = {}
+
+
+def your_record() -> dict:
+    """{setup key: {trades, won, avg_r, total_r, markets}} from the user's settled journal trades (sources manual / import), plus
+    '_early' for trades tagged 'entered before the retest'. Cached 10 minutes; empty without the online journal."""
+    if _YOURS.get("t") and time.time() - _YOURS["t"] < 600:
+        return _YOURS["d"]
+    out = {}
+    try:
+        from .journal import Journal
+        from .journal.explain import is_mine
+        rows = [p for p in Journal().plans(limit=100000, light=True) if is_mine(p) and p.get("status") == "settled" and p.get("realised_r") is not None]
+        def add(key, p):
+            d = out.setdefault(key, {"trades": 0, "won": 0, "total_r": 0.0, "markets": set()})
+            d["trades"] += 1
+            d["won"] += int(p["realised_r"] > 0)
+            d["total_r"] += float(p["realised_r"])
+            d["markets"].add(str(p.get("market")))
+        for p in rows:
+            key = str(p.get("setup_id") or "").replace("engine.", "").replace("live.", "")
+            add(key, p)
+            if EARLY_TAG in str(p.get("mistakes") or ""):
+                add("_early", p)
+        for d in out.values():
+            d["avg_r"] = round(d["total_r"] / d["trades"], 3)
+            d["total_r"] = round(d["total_r"], 2)
+            d["markets"] = sorted(d["markets"])
+    except Exception:
+        out = {}
+    _YOURS.update(t=time.time(), d=out)
+    return out
+
+
+def attach_yours(s: dict, yours: dict) -> None:
+    key = SAME_AS.get(s.get("strategy"), s.get("strategy"))
+    y = yours.get(str(key))
+    if y:
+        s["yours"] = y
+        s["yours_text"] = (f"You've traded this setup {y['trades']} time{'s' if y['trades'] != 1 else ''} ({', '.join(y['markets'])}): won {y['won']}, "
+                           f"{y['avg_r']:+.2f}R a trade, {y['total_r']:+.2f}R in total. Far too few to judge (30 needed).")
+        s["matches_yours"] = y["avg_r"] > 0
+    e = yours.get("_early")
+    if e and str(s.get("strategy")) in ("level_break_retest", "X1501", "level_break_retest_reentry"):
+        s["yours_caution"] = (f"Your record: entering on the break BEFORE the retest held lost {e['trades'] - e['won']} of {e['trades']} "
+                              f"({e['avg_r']:+.2f}R a trade). Wait for the retest to hold.")
+
+
 # ---------------------------------------------------------------- assemble
 def _rank(s: dict) -> tuple:
-    v, _ = verdict(s.get("history"))
     h = s.get("history") or {}
-    return (v, -(h.get("avg_r") or -9), 0 if s.get("market") in FAV else 1)
+    return (s.get("verdict_rank", verdict(h)[0]), 0 if s.get("matches_yours") else 1, -(h.get("avg_r") or -9), 0 if s.get("market") in FAV else 1)
 
 
 def build(scan_out: dict | None = None, log=print) -> dict:
@@ -477,6 +529,9 @@ def build(scan_out: dict | None = None, log=print) -> dict:
             else f"T1 {s['r_t1']:+.2f}R after costs" if s.get("r_t1") is not None else "")
         if h.get("avg_r") is not None:
             s["potential"] += f"{'; ' if s['potential'] else ''}average result {h['avg_r']:+.2f}R a trade"
+    yours = your_record()
+    for s in rows:
+        attach_yours(s, yours)
     now = pd.Timestamp.now(tz="UTC")
     for s in rows:  # what else is going on: events, news, filings, backdrop
         try:
@@ -669,9 +724,10 @@ def email(new: list, inline: bool = False) -> dict:
                    f"{s['live']['avg_r']:+.3f}R a trade (overlapping cards: one setup can count several times)") if (s.get("live") or {}).get("trades") else "",
                   f"<b>Verdict</b>: <span style='color:{tone};font-weight:700'>{E(s['verdict'])}</span>"]
         rows.append(f"""<div style="border:1px solid #d1d5db;border-left:6px solid {tone};border-radius:8px;padding:10px 12px;margin:12px 0">
-<div style="font-size:16px"><b>{i + 1}. {'WAIT FOR TRIGGER: ' if str(s.get('status') or '').startswith('armed') else ''}{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} <span style="color:#6b7280">({E(s['strategy'])})</span></div>
+<div style="font-size:16px">{'<span style="background:#7c3aed;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-right:6px">MATCHES YOUR WINNING TRADES</span>' if s.get('matches_yours') else ''}<b>{i + 1}. {'WAIT FOR TRIGGER: ' if str(s.get('status') or '').startswith('armed') else ''}{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} <span style="color:#6b7280">({E(s['strategy'])})</span></div>
 <div style="color:{tone};font-weight:700;margin:2px 0 4px">{E(s['likelihood'])} · {E(s['potential'])}</div>
 <div style="font-weight:700;margin-top:6px">The trade</div>{_ul(trade)}
+{('<div style="font-weight:700;color:#7c3aed">Your record with this setup</div>' + _ul([E(s['yours_text'])] + ([('<b>' + E(s['yours_caution']) + '</b>')] if s.get('yours_caution') else []))) if s.get('yours_text') or s.get('yours_caution') else ''}
 <div style="font-weight:700">Its track record</div>{_ul(record)}
 <div style="font-weight:700">What else is going on</div>{ctx_html(s)}{img}</div>""")
     best = [s for s in new if s.get("verdict_rank", 4) <= 1]
@@ -692,7 +748,8 @@ def alert(out: dict, log=print) -> int:
     if now.dayofweek >= 5 or not (7 <= now.hour <= 20):
         return 0
     # only good opportunities (user's call, 1 Dec 2026): a positive history (30+ trades) that isn't losing live; the rest stay on the site
-    new = [s for s in out["setups"] if s.get("verdict_rank", 4) <= 1 and not s.get("stale") and not was_sent(s["key"])]
+    new = [s for s in out["setups"] if (s.get("verdict_rank", 4) <= 1 or s.get("matches_yours")) and not s.get("stale")
+           and not was_sent(s["key"])]  # 1 Dec 2026: setups that match the user's winning trades are e-mailed too, labelled
     if not new:
         return 0
     new = new[:10]

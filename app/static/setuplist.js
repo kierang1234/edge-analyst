@@ -16,6 +16,7 @@ function slCard(s, i) {
   const mk = s.history_market ? `<div class="small muted">On ${esc(s.symbol)} alone: ${esc(`${s.history_market.trades} trades, won ${s.history_market.won_pct}%, ${s.history_market.avg_r >= 0 ? "+" : ""}${s.history_market.avg_r}R a trade`)}.</div>` : "";
   return `<div class="card sl-card sl-${tone}">
     ${String(s.status || "").startsWith("armed") ? `<div class="sl-armed">WAIT FOR TRIGGER: not a trade yet. Enter only if ${esc(s.condition || "its trigger happens")}; if it doesn't, there is no trade.</div>` : ""}
+    ${s.matches_yours ? `<div class="sl-yours-badge">Matches your winning trades</div>` : ""}
     <div class="sl-head"><span class="sl-side ${s.side === "LONG" ? "long" : "short"}">${esc(s.side)}</span>
       <div><b>${esc(s.market)}</b> · <b>${esc(s.strategy)}</b> ${esc(s.name)}<div class="small muted">${esc(s.timeframe)} · ${esc(s.source)} · ${esc(s.status || "")}${s.stale ? " · data delayed" : ""}</div></div></div>
     <div class="sl-stats">
@@ -23,6 +24,7 @@ function slCard(s, i) {
       <div><div class="k">R to targets (after costs)</div><div class="v">${isNum(s.r_t1) ? `${num(s.r_t1, 2)}R` : "—"}${isNum(s.r_t2) ? ` / ${num(s.r_t2, 2)}R` : ""}</div><div class="sub">${isNum(s.r_t1) ? (isNum(s.r_t2) ? "T1 / T2" : "T1") : "rule exit"}</div></div>
       <div><div class="k">Average result</div><div class="v ${isNum(h.avg_r) ? (h.avg_r > 0 ? "age-ok" : "age-bad") : ""}">${isNum(h.avg_r) ? `${h.avg_r > 0 ? "+" : ""}${num(h.avg_r, 3)}R` : "—"}</div><div class="sub">a trade, historically</div></div>
     </div>
+    ${s.yours_text || s.yours_caution ? `<div class="sl-yours small"><b>Your record:</b> ${esc(s.yours_text || "")}${s.yours_caution ? ` <b>${esc(s.yours_caution)}</b>` : ""}</div>` : ""}
     <div class="small"><b class="sl-verdict">History: ${esc(s.verdict)}.</b> ${esc(s.history_text)}</div>
     ${isNum(h.gross_r) && isNum(h.cost_r) ? `<div class="small">Before costs ${h.gross_r > 0 ? "+" : ""}${num(h.gross_r, 3)}R a trade · Trading 212 cost ${num(h.cost_r, 3)}R a trade · after costs ${h.avg_r > 0 ? "+" : ""}${num(h.avg_r, 3)}R.</div>` : ""}
     ${s.history_all && s.source === "engine" && isNum(s.history_all.avg_r) ? `<div class="small muted">All markets incl. single stocks: ${Number(s.history_all.trades).toLocaleString()} trades, ${s.history_all.avg_r > 0 ? "+" : ""}${num(s.history_all.avg_r, 3)}R a trade (stock CFDs cost far more).</div>` : ""}

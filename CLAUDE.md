@@ -377,6 +377,11 @@ upcoming event risk.
   CFD-only record and its CFD-only live cards (`tracker.live_edge` by_group), same rules (AVOID: 100+ trades averaging <= 0, or 30+ live
   cards with the last 30 below 0; proven: 100+ with the interval above 0). Stocks keep config/edge.json. The setup list shows each engine
   setup's live forward record and lets a losing live record (30+ cards) override a positive backtest in the verdict.
+  The user's own trades (user's request, 1 Dec 2026: "use my winning trades to find future setups with the same strategy"): trades logged from
+  screenshots carry the setup they matched (setup_id engine.<id> / live.<id> / discretionary; tag 'entered before the retest' in `mistakes`).
+  `setuplist.your_record()` builds the user's record per setup; cards show it, setups matching a positive personal record are flagged
+  MATCHES YOUR WINNING TRADES and e-mailed (labelled "far too few to judge" under 30), and break-and-retest cards carry the user's early-entry
+  caution. Ask before saving each trade; never commit the user's trades (journal only).
 - Phase 4: 26 new readings (`edge/newfactors.py`, pre-registered `validation/phase4_factors.json`) judged by the factor audit: none
   passes. Paper setups (`edge/papers.py`, `setups/intraday/`): eod_momentum fails; noise_boundary_momentum QQQ +0.204R dev (not proven),
   fails on SPY and stocks; its forward test `validation/forward_noise_boundary.json` (from 23 Nov). Point-in-time Nasdaq-100 membership
