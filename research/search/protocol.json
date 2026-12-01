@@ -23,5 +23,11 @@
   "change": "the monthly ETF trend rule (X203 etfs and X401 etfs_wide, 180 ETFs, current pick 'base' each) gets one look at the locked years although neither cell met the finalist bar (both had 95% intervals above 0 and beat 95%+ of random holds; the strict interval did not clear 0)",
   "verdict": "pooled trades of the two cells: 30+ trades, mean net R > 0 and the day-blocked 95% interval above 0. Trades still open on 2026-11-20 are marked at that day's close (decided now, before the look: a trend rule's open trades are often its winners, so dropping them would bias the result down). Each cell is also reported on its own.",
   "note": "a logged exception, chosen by the user; it loosens only who may take the one look, not the rule, the data or the pass test"
+ },
+ "amendment_3": {
+  "at": "2026-12-01, the user's decision in chat ('Yes, test and trade it'), before any locked-year number for this rule was seen",
+  "change": "X1603 cfd_proxies (the user's sweep + FVG equilibrium model, 15m, stop >= 0.5 ATR; current pick volume+discount|quick1r) gets one look at the locked years although it is not a finalist: its development walk-forward record (148 trades 2018-2023, +0.154R after costs, 95% interval +0.021 to +0.277, better than 100% of random entries) cleared the 95% interval but not the strict 1 - 0.05/65 interval",
+  "verdict": "the protocol's holdout_pass, unchanged: 30+ trades, mean net R > 0 and the day-blocked 95% interval above 0. Used once; never again.",
+  "note": "a logged exception chosen by the user; it loosens only who may take the one look, not the rule, the data or the pass test"
  }
 }

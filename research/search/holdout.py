@@ -27,8 +27,8 @@ def main(sid: str, gid: str, exception: bool = False):
     spec = json.loads(next((ROOT / "setups" / "search").glob(f"{sid}_v*.json")).read_text())
     rnd = json.loads((HERE / f"round{spec['round']}.json").read_text())
     cell = next(c for c in rnd["cells"] if c["id"] == sid and c["group"] == gid)
-    amend = PROTO.get("amendment_2", {})
-    if not cell["finalist"] and not (exception and sid in amend.get("change", "") and gid in amend.get("change", "")):
+    named = [a for k, a in PROTO.items() if k.startswith("amendment_") and sid in a.get("change", "") and gid in a.get("change", "")]
+    if not cell["finalist"] and not (exception and named):
         raise SystemExit("not a finalist (and not named in a logged exception)")
     pick = cell["current_pick"]["variant"]
     used.append({"id": sid, "group": gid, "variant": pick, "at": str(pd.Timestamp.now(tz="UTC"))[:16], "exception": bool(exception)})
