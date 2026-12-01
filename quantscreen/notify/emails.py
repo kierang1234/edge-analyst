@@ -200,7 +200,11 @@ def _card_html(i: int, c: dict, charts: list, extra: str = "") -> str:
             ("Target 1", f"{p['tp1']:,.2f}" if p.get("tp1") else "–", f"{p.get('rr_tp1', '–')}R"), ("Target 2", f"{p['tp2']:,.2f}" if p.get("tp2") else "–", f"{p['rr_tp2']}R" if p.get("rr_tp2") else ""),
             ("Reward to risk after est. costs", f"{rr}R" if rr is not None else "untested", "T1; costs are unconfirmed estimates"),
             ("Hold", c.get("hold") or "", f"Timeframe {c.get('tf', '')}")]
-    table = "".join(f'<tr><td style="padding:3px 10px 3px 0;color:#6b7280">{E(a)}</td><td style="padding:3px 10px 3px 0;font-weight:700">{E(str(b))}</td><td style="color:#6b7280;font-size:12px">{E(str(d))}</td></tr>' for a, b, d in rows)
+    meaning = {"Entry": "where you get in", "Stop loss": "if hit, you lose 1R", "Target 1": "first target: take half, move the stop to entry",
+               "Target 2": "second target for the rest", "Reward to risk after est. costs": "what T1 pays per 1R risked, after costs",
+               "Hold": "how long the trade is meant to last"}
+    table = "".join(f'<li style="margin:2px 0"><b>{E(a)}</b>: {E(str(b))}' + (f' <span style="color:#6b7280">({E(str(d))})</span>' if d else "")
+                    + f' <span style="color:#6b7280">: {E(meaning.get(a, ""))}</span></li>' for a, b, d in rows)
     link = f"{SITE}/?m=trade&t={E(c['symbol'])}"
     return f"""<div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin:14px 0;font-family:Arial,sans-serif;color:#111">
 <div style="font-size:17px;font-weight:700">{'<span style="background:#ca8a04;color:#fff;border-radius:12px;padding:2px 10px;font-size:13px;margin-right:6px">TOP PICK</span>' if top_pick(c["check"]) else ''}{i}. {E(c.get('name') or c['symbol'])} &middot; Trading 212: <b>{E(t212_label(c))}</b> &middot; {E(side)}
@@ -210,7 +214,7 @@ def _card_html(i: int, c: dict, charts: list, extra: str = "") -> str:
 <div style="color:#6b7280;font-size:13px;margin:3px 0 8px">Scan verdict: {E(str(c.get('verdict') or ''))} &middot; {E(str(c.get('trend_label') or ''))} &middot; {E(f"Live price {p['live']:,.2f} at {p['live_at']} (checked just before sending)" if p.get("live") is not None else f"Price {c.get('price')}")}
 &middot; Chart data to {E(_data_to(c))} &middot; <b>NOT VALIDATED</b></div>
 {extra}{"".join(f'<div style="font-size:12px;color:#6b7280;margin:8px 0 2px">{E(lab)}</div><img src="cid:{cid}" alt="{E(lab)}" style="width:100%;max-width:760px;border-radius:6px">' for cid, lab in charts)}
-<table style="border-collapse:collapse;margin:8px 0;font-size:14px">{table}</table>
+<div style="font-weight:700;margin-top:8px">The trade</div><ul style="margin:4px 0 8px 18px;padding:0;font-size:14px">{table}</ul>
 {_case_html(c)}
 {_checks_html(c["check"])}
 {_verdict_html(c)}
@@ -1023,11 +1027,16 @@ def near_misses(checked: list, n: int = 3) -> str:
     return "<br><br><b>Closest, not sent:</b> " + "; ".join(f(c) for c in rows) + "."
 
 
+PAGE_TERMS = ["R", "after_costs", "win_rate", "avg_r", "targets", "watch_only", "checks", "score", "events", "filings"]
+
+
 def _page(title: str, intro: str, cards: str, foot: str) -> str:
+    from .layout import key_html
     return f"""<div style="max-width:800px;margin:auto;font-family:Arial,sans-serif;color:#111">
 <h2 style="margin:0 0 6px">{E(title)}</h2>
-<div style="background:#fef3c7;border-radius:8px;padding:10px;font-size:14px;margin:8px 0">{E(WARNING)}</div>
-<div style="font-size:14px;margin:8px 0">{intro}</div>{cards}
+<div style="font-weight:700;margin-top:4px">In short</div>
+<ul style="margin:4px 0 8px 18px;padding:0;font-size:14px"><li>{intro}</li><li>{E(WARNING)}</li></ul>
+{key_html(PAGE_TERMS)}{cards}
 <div style="font-size:12px;color:#6b7280;margin-top:14px">{foot}<br>{E(RULES_NOTE)}<br>{E(CONF_NOTE)}<br>Prices come from Yahoo and may be delayed. US100 is charted from Nasdaq futures shifted to the index level, so your broker's prices may differ by a few points. Costs are unconfirmed estimates. Not financial advice; paper trading only.</div></div>"""
 
 

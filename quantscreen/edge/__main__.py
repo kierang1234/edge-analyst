@@ -104,12 +104,16 @@ def main(argv=None) -> int:
         proven = [k for k, v in edge.get("setups", {}).items() if v.get("status") == "proven"]
         cl = (SITE.parents[2] / "docs" / "CHANGELOG_EDGE.md")
         last = cl.read_text().split("\n## ")[-1] if cl.exists() else "no improvement run yet"
-        body = (f"<h2>Edge Analyst: weekly engine run</h2><p>{_h.escape(str(sm['run'].get('start') or 'full history'))} to "
-                f"{_h.escape(str(sm['run'].get('end') or 'now'))}. Setups are judged (proven / AVOID) only on the full-history run "
-                "on the Mac; a few weeks is progress, not evidence.</p><ul>" + "".join(f"<li>{_h.escape(x)}</li>" for x in sm["summary"]) + "</ul>"
-                f"<p><b>Proven setups:</b> {_h.escape(', '.join(proven) or 'none')}<br><b>AVOID:</b> {_h.escape(', '.join(avoid) or 'none')}</p>"
-                f"<h3>Improvement loop</h3><pre style='white-space:pre-wrap'>{_h.escape(last)}</pre>"
-                "<p>Any proposed change waits for your approval in a pull request on GitHub.</p>")
+        from ..notify.layout import md_html, page, section
+        body = page("Weekly engine run", [
+            f"Period: {_h.escape(str(sm['run'].get('start') or 'full history'))} to {_h.escape(str(sm['run'].get('end') or 'now'))}.",
+            f"<b>Proven setups</b>: {_h.escape(', '.join(proven) or 'none')}",
+            f"<b>AVOID</b> (lost money in testing): {_h.escape(', '.join(avoid) or 'none')}",
+            "Setups are judged only on the full-history run on the Mac; a few weeks is progress, not evidence."],
+            [section("This run", [_h.escape(x) for x in sm["summary"]]),
+             "<div style='font-weight:700;font-size:15px;margin:14px 0 2px'>Improvement loop</div>" + md_html("## " + last),
+             section("What happens next", ["Any proposed change waits for your approval in a pull request on GitHub."])],
+            ["R", "after_costs", "avg_r", "proven", "interval", "too_few"])
         send({"subject": f"Edge weekly run {sm['run']['run_id']}: {len(proven)} proven, {len(avoid)} AVOID", "html": body, "images": []})
         print("summary sent")
         return 0

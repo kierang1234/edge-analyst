@@ -332,16 +332,24 @@ def armed_on(markets: list) -> list:
 def send_alerts(db, alerts: list, log=print) -> int:
     from ..notify import emails
     import html as H
-    rows = []
+    from ..notify.layout import page, section
+    secs = []
     for a in alerts[:12]:
         armed = armed_on(a["markets"])
-        rows.append(f"<li><b>{H.escape(a['category'])}</b> · {H.escape(a['source'])} · {H.escape(', '.join(a['tickers'] or a['markets']))}: "
-                    f"<a href='{H.escape(a['url'])}'>{H.escape(a['title'][:160])}</a> <i>(keyword sentiment: {a['sentiment']}, untested)</i>"
-                    + (f"<br>Armed setups on that market: {H.escape('; '.join(armed))}" if armed else "") + "</li>")
-    body = ("<div style='font-family:-apple-system,Arial,sans-serif;max-width:680px'><h2>High-impact news on your markets</h2>"
-            f"<ul>{''.join(rows)}</ul><p style='font-size:12px;color:#777'>First seen {pd.Timestamp.now(tz='Europe/Dublin'):%H:%M Dublin}. Algorithms trade "
-            "headlines within milliseconds: this is for the drift that can follow, or for staying out, not for beating the first move. "
-            "Price reaction (+5m, +15m, +1h, close) is recorded on the site. Public sources only; information, not advice.</p></div>")
+        pub = a.get("published_utc")
+        secs.append(section(f"{a['category']} · {', '.join(a['tickers'] or a['markets'])}", [
+            f"<b>What</b>: <a href='{H.escape(a['url'])}'>{H.escape(a['title'][:200])}</a>",
+            f"<b>Source</b>: {H.escape(a['source'])}" + (f", published {pd.Timestamp(int(pub), unit='s', tz='UTC').tz_convert('Europe/London'):%H:%M} UK"
+                                                         if pub else ""),
+            f"<b>Markets it can move</b>: {H.escape(', '.join(a['markets']) or 'the stock itself')}",
+            f"<b>Impact</b>: {H.escape(a.get('impact', 'high'))}",
+            f"<b>Tone of the words</b>: {H.escape(str(a['sentiment']))} (a keyword count, untested: not a direction call)",
+            f"<b>Setups waiting on that market</b>: {H.escape('; '.join(armed))}" if armed else "<b>Setups waiting on that market</b>: none"]))
+    body = page("High-impact news on your markets",
+                [f"{len(alerts)} new high-impact item{'s' if len(alerts) != 1 else ''}, first seen {pd.Timestamp.now(tz='Europe/London'):%H:%M} UK.",
+                 "Algorithms trade headlines within milliseconds: use this for the move that can follow, or for staying out.",
+                 "The price reaction (+5m, +15m, +1h, close) is recorded on the site's News card."],
+                secs, ["news_impact", "reaction", "drift"])
     emails.send({"subject": f"News: {alerts[0]['category']} · {', '.join(alerts[0]['tickers'] or alerts[0]['markets'])}"
                             + (f" (+{len(alerts) - 1} more)" if len(alerts) > 1 else ""), "html": body, "images": []})
     with db:

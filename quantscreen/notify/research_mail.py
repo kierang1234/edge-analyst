@@ -15,6 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from .etf_monthly import mark, was_sent
+from .layout import E, page, sample_name, section
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "backtests" / "research"
@@ -60,14 +61,20 @@ def turn_of_month(now: pd.Timestamp | None = None, force: bool = False, preview:
     rep = (_load("replication.json").get("results") or {}).get("E24", {})
     ev = "; ".join(f"{k}: {v['trades']} trades, {v['avg_r']:+.3f}R ({v['verdict']})" for k, v in rep.items())
     exit_day = _third_day(entry)
-    rows = "".join(f"<tr><td>{html.escape(m)}</td><td>buy at the open of {entry:%a %d %b}</td><td>out at the close of {exit_day:%a %d %b}</td>"
-                   f"<td>3 × ATR(14) below the fill</td></tr>" for m in mk)
-    body = (f"<p><b>Turn of the month (E24, TRIAL):</b> long the index from the open of the second-last trading day of the month to the close of "
-            f"trading day 3 of the new month. Tomorrow ({entry:%a %d %b}) is the entry day.</p>"
-            f"<table border='1' cellpadding='4' style='border-collapse:collapse;font-size:13px'><tr><th>Market</th><th>Entry</th><th>Exit</th><th>Stop</th></tr>{rows}</table>"
-            f"<p style='font-size:13px'>Evidence (frozen rule, unseen data, after Trading 212 costs): {html.escape(ev)}. Holds about 4 days: "
-            "overnight CFD financing applies. Non-US markets use approximate trading calendars: check the market's own holiday dates.</p>")
-    mail = {"subject": f"Turn of the month: buy at the open {entry:%a %d %b}, out {exit_day:%a %d %b} (virtual)", "html": _wrap("Turn of the month", body), "images": []}
+    evb = [f"<b>{E(sample_name(k))}</b>: {v['trades']:,} trades, {v['avg_r']:+.3f}R a trade after costs ({E(v['verdict'])})" for k, v in rep.items()]
+    trade = [f"<b>Markets</b>: {E(', '.join(mk))}",
+             f"<b>Buy</b>: at the open of <b>{entry:%A %d %b}</b>",
+             f"<b>Sell</b>: at the close of <b>{exit_day:%A %d %b}</b> (trading day 3 of the new month)",
+             "<b>Stop</b>: 3 × ATR(14) below your fill (a wide stop for a 4-day hold)",
+             "<b>Hold</b>: about 4 days, so overnight CFD financing applies",
+             "<b>Note</b>: non-US markets use approximate holiday calendars: check the market's own holidays"]
+    html_ = page("Turn of the month: entry tomorrow",
+                 [f"Buy the index CFDs at the open of {entry:%a %d %b}, sell at the close of {exit_day:%a %d %b}.",
+                  "Virtual (paper) trade in the forward test: not proven."],
+                 [section("The trade", trade), section("Its track record (frozen rule, after costs)", evb + [
+                     "Most of this edge is from before 2010: since 2010 it has been about break-even internationally."])],
+                 ["turn_of_month", "R", "after_costs", "atr_stop", "financing", "unseen", "virtual"])
+    mail = {"subject": f"Turn of the month: buy at the open {entry:%a %d %b}, out {exit_day:%a %d %b} (virtual)", "html": html_, "images": []}
     return _deliver(mail, key, preview, log)
 
 
@@ -89,17 +96,32 @@ def trend(now: pd.Timestamp | None = None, force: bool = False, preview: str | N
     ev = "; ".join(f"{k}: {v['trades']} trades, {v['avg_r']:+.3f}R ({v['verdict']})" for k, v in rep.items())
     ins = [m for m, v in mk.items() if v.get("trend_condition_now") == "above"]
     outs = [m for m, v in mk.items() if v.get("trend_condition_now") != "above"]
-    body = (f"<p><b>Monthly index trend (TRIAL, long hold):</b> after the {data_to:%d %b} close.</p>"
-            f"<p><b>IN</b> (close above its 210-day average and above its level a year ago: hold, or enter at the next open): {html.escape(', '.join(ins) or 'none')}<br>"
-            f"<b>OUT</b> (exit at the next open if held): {html.escape(', '.join(outs) or 'none')}</p>"
-            f"<p style='font-size:13px'>Stop 5 × ATR(14) below the entry. Wins rarely (35-40%) but big; months-long holds pay CFD financing every night "
-            f"(or hold the index ETF as shares). Evidence: {html.escape(ev)}.</p>")
+    evb = [f"<b>{E(sample_name(k))}</b>: {v['trades']:,} trades, {v['avg_r']:+.3f}R a trade ({E(v['verdict'])})" for k, v in rep.items()]
     rot = (_load("best_forward.json") or {}).get("rotation") or {}
+    summ = [f"<b>IN</b> (hold): {E(', '.join(ins) or 'none')}", f"<b>OUT</b> (don't hold): {E(', '.join(outs) or 'none')}"]
     if rot.get("hold_cfd"):
-        body += (f"<p><b>Index momentum rotation (B3, TRIAL, the steadiest since 2010):</b> hold the 3 strongest indices by 1-year return among those "
-                 f"above their 210-day average: <b>{html.escape(', '.join(rot['hold_cfd']))}</b> (after the {html.escape(rot.get('month_end', ''))} month-end). "
-                 "Sell any you hold that dropped out at the next open; 5 ATR stop.</p>")
-    mail = {"subject": f"Index trend after {data_to:%b %Y}: {len(ins)} in, {len(outs)} out (virtual)", "html": _wrap("Monthly index trend", body), "images": []}
+        summ.append(f"<b>Rotation picks</b> (the steadiest strategy since 2010): {E(', '.join(rot['hold_cfd']))}")
+    secs = [section(f"Monthly index trend, after the {data_to:%d %b} close", [
+                f"<b>IN</b>: {E(', '.join(ins) or 'none')}: hold, or buy at the next open",
+                f"<b>OUT</b>: {E(', '.join(outs) or 'none')}: sell at the next open if you hold one",
+                "<b>Stop</b>: 5 × ATR(14) below the entry",
+                "<b>How it behaves</b>: wins rarely (35-40% of trades) but the wins are big; holds last months",
+                "<b>Cost</b>: CFD financing every night; holding the index ETF as shares avoids it"]),
+            section("Its track record", evb + ["Most of this edge is from before 2010 (2010-19 international: -0.20R a trade)."])]
+    if rot.get("hold_cfd"):
+        rk = rot.get("ranking") or {}
+        above = rot.get("above_210d") or {}
+        names = {"^GSPC": "US500", "^NDX": "US100", "^DJI": "US30", "^RUT": "US2000", "^GDAXI": "DE40", "^FTSE": "UK100", "^N225": "JP225",
+                 "^STOXX50E": "EU50"}
+        secs.append(section("Index momentum rotation (B3)", [
+            f"<b>Hold</b>: {E(', '.join(rot['hold_cfd']))} (after the {E(rot.get('month_end', ''))} month-end)",
+            "<b>Swap</b>: sell any you hold that dropped out, at the next open; 5 × ATR stop",
+            "<b>1-year returns</b>: " + E(", ".join(f"{names.get(k, k)} {v:+.1f}%{'' if above.get(k) else ' (below its 210-day line: excluded)'}"
+                                                    for k, v in rk.items())),
+            "<b>Track record</b>: +0.36R a trade on unseen data (286 trades, 95% range +0.14 to +0.62), positive in every decade. Not proven live."]))
+    html_ = page("Monthly index trend and rotation", summ + ["Virtual (paper) positions in the forward test: not proven."], secs,
+                 ["trend_in_out", "rotation", "R", "atr_stop", "financing", "unseen", "interval", "virtual"])
+    mail = {"subject": f"Index trend after {data_to:%b %Y}: {len(ins)} in, {len(outs)} out (virtual)", "html": html_, "images": []}
     return _deliver(mail, key, preview, log)
 
 
@@ -132,12 +154,18 @@ def turnaround_tuesday(now: pd.Timestamp | None = None, force: bool = False, pre
         return False
     rep = (_load("replication_new.json").get("results") or {}).get("N3", {})
     ev = "; ".join(f"{k}: {v['trades']} trades, {v['avg_r']:+.3f}R ({v['verdict']})" for k, v in rep.items())
-    rows = "".join(f"<li><b>{html.escape(k)}</b> {v:+.2f}% on the day so far</li>" for k, v in (down or mv).items())
-    body = (f"<p><b>Turnaround Tuesday (N3, TRIAL):</b> after a Monday that closes 1%+ below Friday's close, buy at Monday's close and sell at "
-            f"Tuesday's close (3 ATR disaster stop). With about an hour to go:</p><ul>{rows}</ul>"
-            "<p style='font-size:13px'>Only if the index is still 1%+ down at the close (16:00 New York, 21:00 UK in winter). US indices only: "
-            f"Europe and Japan have already closed. Evidence (frozen rule, unseen data): {html.escape(ev)}. Small edge, about 1 day held.</p>")
-    mail = {"subject": f"Turnaround Tuesday watch: {', '.join(down) or 'no index down 1%'} (virtual)", "html": _wrap("Turnaround Tuesday", body), "images": []}
+    evb = [f"<b>{E(sample_name(k))}</b>: {v['trades']:,} trades, {v['avg_r']:+.3f}R a trade ({E(v['verdict'])})" for k, v in rep.items()]
+    moves = [f"<b>{E(k)}</b>: {v:+.2f}% on the day so far" for k, v in (down or mv).items()]
+    html_ = page("Turnaround Tuesday watch",
+                 [f"Down 1%+ with about an hour to go: {E(', '.join(down) or 'none')}.",
+                  "Only a trade if the index is still 1%+ down at the close (16:00 New York)."],
+                 [section("Today so far", moves),
+                  section("The trade", ["<b>Buy</b>: at Monday's close, only if the index closes 1%+ below Friday's close",
+                                        "<b>Sell</b>: at Tuesday's close", "<b>Stop</b>: 3 × ATR(14) below (a disaster stop)",
+                                        "<b>Markets</b>: US indices only (Europe and Japan have already closed)"]),
+                  section("Its track record (frozen rule, unseen data)", evb + ["A small edge: about +0.025R a trade, won 58%."])],
+                 ["turnaround_tuesday", "R", "atr_stop", "unseen", "virtual"])
+    mail = {"subject": f"Turnaround Tuesday watch: {', '.join(down) or 'no index down 1%'} (virtual)", "html": html_, "images": []}
     return _deliver(mail, key, preview, log)
 
 
@@ -147,15 +175,26 @@ def weekly(now: pd.Timestamp | None = None, force: bool = False, preview: str | 
     if was_sent(key) and not force and not preview:
         return False
     week_start = (now.normalize() - pd.Timedelta(days=now.weekday())).tz_convert("UTC")  # this week's Monday (on Saturday: the week just ended)
-    sections = []
+    sections, summ = [], []
+
+    def stat_line(x: dict) -> str:
+        n = x.get("closed") or 0
+        if not n:
+            return "no closed trades yet"
+        bits = [f"{n} closed", f"won {x['win_pct']}%" if x.get("win_pct") is not None else "",
+                f"average {_r(x.get('avg_r'))} a trade", f"total {_r(x.get('total_r'))}",
+                f"€{x['eur']:,.0f} at 0.5% risk" if x.get("eur") is not None else "",
+                f"{x['vs_backtest']} vs its backtest" if x.get("vs_backtest") else "",
+                "too few to judge" if n < 30 else ""]
+        return ", ".join(b for b in bits if b)
     tr = _load("live_tracker.json")
     if tr.get("rows"):
-        trows = "".join(f"<tr><td>T{x['tier']} {html.escape(x['id'])} {html.escape(x['name'])}</td><td>{x['closed']}</td><td>{'' if x.get('win_pct') is None else str(x['win_pct']) + '%'}</td>"
-                        f"<td>{_r(x.get('avg_r'))}</td><td>{_r(x.get('total_r'))}</td><td>{'' if x.get('eur') is None else '€' + format(x['eur'], ',.0f')}</td>"
-                        f"<td>{html.escape(str(x.get('vs_backtest') or '–'))}</td><td><b>{html.escape(x['status'])}</b></td></tr>" for x in tr["rows"])
-        sections.append("<h3 style='margin:14px 0 4px'>Profitability tracker: every promising strategy</h3><table border='1' cellpadding='4' "
-                        "style='border-collapse:collapse;font-size:13px'><tr><th>Strategy</th><th>Closed</th><th>Won</th><th>Avg</th><th>Total</th>"
-                        f"<th>€ at 0.5%</th><th>vs backtest</th><th>Status</th></tr>{trows}</table>")
+        sm = tr.get("summary") or {}
+        summ.append(f"{sm.get('closed_trades', 0)} virtual trades closed so far across {len(tr['rows'])} strategies.")
+        summ.append(f"The steady three (tier 1) together: {_r(sm.get('tier1_total_r'))} (€{sm.get('tier1_eur', 0):,.0f} at 0.5% risk).")
+        sections.append(section("Profitability tracker: every promising strategy", [
+            f"<b>{E(x['id'])} {E(x['name'])}</b> (tier {x['tier']}, holds {E(str(x.get('hold')))}): {E(stat_line(x))}. "
+            f"Status <b>{E(x['status'])}</b>" for x in tr["rows"]], "Tier 1 = the steadiest since 2010; tier 3 = watch only."))
     for title, name in (("Research strategies", "forward.json"), ("Your rulebook (U17, H1)", "my_forward.json"),
                         ("Held up on unseen data (turn of month, index trend)", "calendar_forward.json"),
                         ("New strategies (Turnaround Tuesday, Halloween, rotation)", "best_forward.json"),
@@ -164,24 +203,23 @@ def weekly(now: pd.Timestamp | None = None, force: bool = False, preview: str | 
         if not d:
             continue
         vt = pd.DataFrame(d.get("virtual_trades") or [])
-        rows = []
+        items = []
         for c in d.get("cells") or []:
             g = vt[vt["strategy"] == c["id"]] if len(vt) else vt
             wk = g[pd.to_datetime(g["exit_time"], utc=True) >= week_start] if len(g) else g
-            rows.append(f"<tr><td>{html.escape(c['id'])} {html.escape(c.get('name', ''))}</td><td>{len(wk)}</td><td>{_r(wk['net_r'].mean() if len(wk) else None)}</td>"
-                        f"<td>{c.get('closed', 0)}</td><td>{_r(c.get('avg_r'))}</td><td>{html.escape(str(c.get('vs_backtest') or '–'))}</td>"
-                        f"<td><b>{html.escape(str(c.get('status', '')))}</b></td></tr>")
-        sections.append(f"<h3 style='margin:14px 0 4px'>{html.escape(title)}</h3><table border='1' cellpadding='4' style='border-collapse:collapse;font-size:13px'>"
-                        "<tr><th>Strategy</th><th>Closed this week</th><th>Avg this week</th><th>Closed in all</th><th>Avg in all</th><th>vs backtest</th><th>Status</th></tr>"
-                        + "".join(rows) + "</table>")
+            week = f"{len(wk)} closed this week ({_r(wk['net_r'].mean())} average)" if len(wk) else "none closed this week"
+            items.append(f"<b>{E(c['id'])} {E(c.get('name', ''))}</b>: {E(week)}; {c.get('closed', 0)} closed in all"
+                         + (f" ({_r(c.get('avg_r'))} average)" if c.get("avg_r") is not None else "")
+                         + f". Status <b>{E(str(c.get('status', '')))}</b>")
+        sections.append(section(title, items))
     try:  # the news drift test lives in the online journal (table news_drift)
         from ..news.drift import summary
         from ..news.pipeline import _db
         dr = summary(_db())
-        cell = lambda x: f"{x['trades']} trades, won {x['won_pct']}%, {_r(x['avg_r'])}" if x else "no trades yet"
-        sections.append(f"<h3 style='margin:14px 0 4px'>News drift test (from {dr['start']})</h3><p style='font-size:13px'>Drift: "
-                        f"{html.escape(cell(dr.get('H1_drift')))} · Fade: {html.escape(cell(dr.get('H2_fade')))} · {dr['skipped']} items skipped. "
-                        f"{html.escape(dr['note'])}</p>")
+        cell = lambda x: f"{x['trades']} trades, won {x['won_pct']}%, {_r(x['avg_r'])} a trade" if x else "no trades yet"  # noqa: E731
+        sections.append(section(f"News drift test (from {dr['start']})", [f"<b>Drift</b> (with the first 15 minutes): {E(cell(dr.get('H1_drift')))}",
+                                                                          f"<b>Fade</b> (against it): {E(cell(dr.get('H2_fade')))}",
+                                                                          f"{dr['skipped']} items skipped (too small a move, or outside hours)"]))
     except Exception:  # noqa: BLE001
         pass
     flags = []
@@ -189,17 +227,16 @@ def weekly(now: pd.Timestamp | None = None, force: bool = False, preview: str | 
         for c in _load(name).get("cells") or []:
             if c.get("status") in ("VALIDATED", "AVOID") or c.get("vs_backtest") == "worse":
                 flags.append(f"{c['id']}: {c.get('status')}{' (worse than its backtest)' if c.get('vs_backtest') == 'worse' else ''}")
-    body = ("<p>Every virtual strategy's week and total, from the nightly runs. Under 30 closed trades a figure is too few to judge; "
-            "VALIDATED is a flag for you, never an automatic switch.</p>"
-            + (f"<p><b>Promotions / downgrades / drifting:</b> {html.escape('; '.join(flags))}</p>" if flags else "<p>No promotions, downgrades or drift this week.</p>")
-            + "".join(sections))
-    mail = {"subject": f"Weekly virtual-trade report, week of {week_start:%d %b}", "html": _wrap("Weekly virtual-trade report", body), "images": []}
+    summ.append(("Flags this week: " + "; ".join(flags)) if flags else "No promotions, downgrades or drift this week.")
+    html_ = page("Weekly virtual-trade report", [E(x) for x in summ], sections,
+                 ["virtual", "closed", "R", "after_costs", "win_rate", "avg_r", "eur", "too_few", "testing", "vs_backtest", "drift"])
+    mail = {"subject": f"Weekly virtual-trade report, week of {week_start:%d %b}", "html": html_, "images": []}
     return _deliver(mail, key, preview, log)
 
 
 def _deliver(mail: dict, key: str, preview: str | None, log) -> bool:
     if preview:
-        Path(preview).write_text(mail["html"])
+        Path(preview).write_text("<!doctype html><meta charset=\"utf-8\">" + mail["html"])
         log(f"preview written to {preview}: {mail['subject']}")
         return True
     from . import emails

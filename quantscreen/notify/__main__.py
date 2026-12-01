@@ -142,21 +142,26 @@ def engine_alert(cards: list) -> dict:
     import html as _h
 
     from ..engine.decision import edge_text
-    rows = []
+    from .layout import page, section
+    secs = []
     for c in cards:
         t = c.get("targets") or [{}, {}]
         e = c.get("edge") or {}
         cs = c.get("conviction_score")
-        conv = f" · conviction {cs}/100" if cs is not None else ""
-        rows.append(f"<div style='border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0'><b>{_h.escape(c['action'])} {_h.escape(c['ticker'])}</b> "
-                    f"· {_h.escape(c.get('setup') or '')}{conv}<br>"
-                    f"Entry {_h.escape(str(c['entry']['type']))} {c['entry']['zone'][0]}–{c['entry']['zone'][1]}, valid until {_h.escape(c['entry']['valid_until'])}<br>"
-                    f"Stop {c['stop']['price']} ({_h.escape(c['stop']['reason'])})<br>Target 1 {t[0].get('price')} ({t[0].get('R')}R after costs), target 2 {t[1].get('price')}<br>"
-                    f"Measured edge: {_h.escape(c.get('edge_text') or edge_text(e))}<br>"
-                    f"{_h.escape(c.get('time_stop') or '')}<br><i>{_h.escape(c.get('plain_english') or '')}</i></div>")
+        secs.append(section(f"{c['action']} {c['ticker']} · {c.get('setup') or ''}", [
+            f"<b>Entry</b>: {_h.escape(str(c['entry']['type']))} order, {c['entry']['zone'][0]}–{c['entry']['zone'][1]}, valid until "
+            f"{_h.escape(c['entry']['valid_until'])}",
+            f"<b>Stop</b>: {c['stop']['price']} ({_h.escape(c['stop']['reason'])}): if hit, you lose 1R",
+            f"<b>Target 1</b>: {t[0].get('price')} ({t[0].get('R')}R after costs): take half, move the stop to entry",
+            f"<b>Target 2</b>: {t[1].get('price')}",
+            f"<b>Measured edge</b>: {_h.escape(c.get('edge_text') or edge_text(e))}",
+            f"<b>Conviction</b>: {cs}/100 (from measured, proven edge only)" if cs is not None else "",
+            f"<b>Time stop</b>: {_h.escape(c.get('time_stop') or '')}" if c.get("time_stop") else "",
+            f"<b>In plain words</b>: {_h.escape(c.get('plain_english') or '')}"]))
     return {"subject": f"Edge alert: {', '.join(c['action'] + ' ' + c['ticker'] for c in cards)}",
-            "html": "<h2>Decision engine: proven setups</h2>" + "".join(rows) +
-                    "<p style='color:#666'>Rule-based engine; not financial advice. CFDs are leveraged and most retail CFD accounts lose money.</p>",
+            "html": page("Decision engine: proven setups", [f"{len(cards)} setup{'s' if len(cards) != 1 else ''} with a proven out-of-sample edge.",
+                                                            "CFDs are leveraged and most retail CFD accounts lose money."], secs,
+                         ["R", "after_costs", "order_types", "targets", "proven", "avg_r", "interval"]),
             "images": []}
 
 
@@ -238,10 +243,15 @@ def main(argv=None) -> int:
     if a.cmd == "send-report":  # the scheduled briefs in GitHub Actions email their report (code-computed numbers only)
         import html as _h
         text = Path(a.file).read_text()
-        emails.send({"subject": a.subject, "images": [],
-                     "html": "<div style='font-family:Arial,sans-serif;max-width:760px'><pre style='white-space:pre-wrap;font-family:inherit'>"
-                             + _h.escape(text) + "</pre><p style='color:#666'>Numbers computed by code from the journal, forward test and "
-                             "backtests. Paper trading only; nothing here is approved unless it says so. Not financial advice.</p></div>"})
+        from .layout import md_html, page
+        html_ = page(a.subject, ["Numbers computed by code from the journal, the forward tests and the backtests.",
+                                 "Paper trading only; nothing here is approved unless it says so."], [md_html(text)],
+                     ["R", "after_costs", "win_rate", "avg_r", "virtual", "closed", "too_few", "testing", "events"])
+        if a.preview:
+            Path(a.preview).write_text("<!doctype html><meta charset=\"utf-8\">" + html_)
+            print(f"preview written to {a.preview}")
+            return 0
+        emails.send({"subject": a.subject, "images": [], "html": html_})
         print(f"sent: {a.subject}")
         return 0
     if a.cmd in ("settle", "results"):

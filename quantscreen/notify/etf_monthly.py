@@ -128,9 +128,6 @@ def build(et: dict, with_charts: bool = True) -> dict:
     hold = [r for r in rows if r["action"] == "HOLD"]
     lk = (et.get("record") or {}).get("locked_years") or {}
     dv = (et.get("record") or {}).get("development") or {}
-    td = "style='padding:4px 8px;border-bottom:1px solid #e5e7eb'"
-    table = "".join(f"<tr><td {td}><b>{E(r['market'])}</b></td><td {td}>{r['last_close']:.2f}</td><td {td}>{r['stop_if_bought_now']:.2f}</td>"
-                    f"<td {td}>{(1 - r['stop_if_bought_now'] / r['last_close']) * 100:.1f}%</td></tr>" for r in buy)
     me = et.get("month_end")
     pics = charts(et) if with_charts else []
     images = [(f"etf{i}", png) for i, (_, png) in enumerate(pics)]
@@ -144,32 +141,36 @@ def build(et: dict, with_charts: bool = True) -> dict:
     for j, (r, png) in enumerate(new):
         have[r["market"]] = f"buy{j}"
         images.append((f"buy{j}", png))
-    buy_html = ("<h3>Charts of this month's buys</h3><p style='color:#6b7280'>Every ETF that turned to Buy at the month-end, strongest "
-                "12-month trend first. The order is not a probability.</p>" +
-                "".join(f"<p><img src='cid:{have[r['market']]}' alt='{E(r['market'])} chart' style='max-width:100%'></p>"
-                        for r in buys_sorted if r["market"] in have)) if with_charts and buys_sorted else ""
-    top_html = ("<h3>Top 10 strongest trends you could own now (charts)</h3><p style='color:#6b7280'>Ranked by the gain over the last 12 "
-                "months among the ETFs that qualify (Buy or Keep holding). This is a ranking by trend strength, not a probability of "
-                "winning: whether the strongest trends do better than the rest is untested.</p>" +
-                "".join(f"<p><img src='cid:etf{i}' alt='{E(r['market'])} chart' style='max-width:100%'></p>" for i, (r, _) in enumerate(pics))) if pics else ""
-    body = f"""<h2>Monthly ETF trend (Invest) · <span style="background:#fef3c7;padding:2px 6px;border-radius:4px">{E(et['label'])}</span></h2>
-<p>Month-end <b>{E(str(me))}</b>. {len(buy)} to buy, {len(sell)} to sell, {len(hold)} to keep.</p>
-<h3>Buy ({len(buy)})</h3>
-{"<table style='border-collapse:collapse;font-size:14px'><tr><th align=left>ETF</th><th align=left>Last close</th><th align=left>Stop</th><th align=left>Stop distance</th></tr>" + table + "</table>" if buy else "<p>None this month.</p>"}
-{buy_html}
-{top_html}
-<h3>Sell ({len(sell)})</h3><p>{E(', '.join(r['market'] for r in sell)) or 'None this month.'}</p>
-<h3>Keep holding ({len(hold)})</h3><p style="color:#374151">{E(', '.join(r['market'] for r in hold)) or 'None.'}</p>
-<h3>What to do (Trading 212 Invest, real shares)</h3>
-<ol><li>Sell the ETFs in <b>Sell</b> that you own.</li>
-<li>Buy the ETFs in <b>Buy</b> that you don't own, at the open, and set the stop shown (5 times the ETF's average daily range below).</li>
-<li>Keep everything in <b>Keep holding</b>. Spread your money evenly and keep each position small: this rule is on TRIAL.</li></ol>
-<h3>Its record</h3>
-<p>Locked 2024-2026 test: {lk.get('trades', 0)} trades, won {lk.get('won_pct', 0):.0f}%, {lk.get('net_r', 0):+.2f}R a trade after costs
-(95% range {lk.get('ci95', [0, 0])[0]:+.2f} to {lk.get('ci95', [0, 0])[1]:+.2f}). Development {E(str(dv.get('from', '')))} to {E(str(dv.get('to', '')))}:
-{dv.get('trades', 0)} walk-forward trades, {dv.get('net_r', 0):+.2f}R a trade. Most trades are small; the money comes from a few long trends.</p>
-<p style="color:#6b7280">{E(et['how'])} {E(et['why_label'])}. {E(et['note'])} Prices are the last close before this email; you will
-fill at a different price. Not financial advice.</p>"""
+    from .layout import page, section
+    img = lambda cid, name: f"<p><img src='cid:{cid}' alt='{E(name)} chart' style='max-width:100%'></p>"  # noqa: E731
+    buy_items = [f"<b>{E(r['market'])}</b>: last close {r['last_close']:.2f}, stop {r['stop_if_bought_now']:.2f} "
+                 f"({(1 - r['stop_if_bought_now'] / r['last_close']) * 100:.1f}% below)"
+                 + (f", up {r['gain_12m_pct']:+.1f}% over 12 months" if r.get("gain_12m_pct") is not None else "") for r in buy]
+    lo, hi = (lk.get("ci95") or [0, 0])[:2]
+    secs = [section(f"Buy ({len(buy)})", buy_items or ["None this month."]),
+            ("<div style='font-size:13px;color:#4b5563'>Charts of this month's buys, strongest 12-month trend first (the order is not a probability):</div>"
+             + "".join(img(have[r["market"]], r["market"]) for r in buys_sorted if r["market"] in have)) if with_charts and buys_sorted else "",
+            section(f"Sell ({len(sell)})", [E(", ".join(r["market"] for r in sell)) or "None this month."], "Sell these if you own them."),
+            section(f"Keep holding ({len(hold)})", [E(", ".join(r["market"] for r in hold)) or "None."]),
+            ("<div style='font-weight:700;font-size:15px;margin:14px 0 2px'>Top 10 strongest trends you could own now</div><div style='font-size:13px;"
+             "color:#4b5563'>Ranked by 12-month gain among ETFs that qualify; whether the strongest do better than the rest is untested.</div>"
+             + "".join(img(f"etf{i}", r["market"]) for i, (r, _) in enumerate(pics))) if pics else "",
+            section("What to do (Trading 212 Invest, real shares)", [
+                "Sell the ETFs under <b>Sell</b> that you own.",
+                "Buy the ETFs under <b>Buy</b> that you don't own, at the open, and set the stop shown (5 × the ETF's average daily range below).",
+                "Keep everything under <b>Keep holding</b>.",
+                "Spread your money evenly and keep each position small: this rule is on TRIAL."]),
+            section("Its track record", [
+                f"<b>Locked 2024-2026 test</b> (one look): {lk.get('trades', 0)} trades, won {lk.get('won_pct', 0):.0f}%, "
+                f"{lk.get('net_r', 0):+.2f}R a trade after costs (95% range {lo:+.2f} to {hi:+.2f})",
+                f"<b>Development</b> {E(str(dv.get('from', '')))} to {E(str(dv.get('to', '')))}: {dv.get('trades', 0)} walk-forward trades, "
+                f"{dv.get('net_r', 0):+.2f}R a trade",
+                "<b>How it behaves</b>: most trades are small; the money comes from a few long trends",
+                "<b>Caveat</b>: today's ETF list (survivorship bias); prices are the last close, so you will fill at a different price"],
+                E(f"{et['how']} {et['why_label']}. {et['note']}"))]
+    body = page(f"Monthly ETF trend (Invest) · {et['label']}",
+                [f"Month-end <b>{E(str(me))}</b>.", f"<b>{len(buy)}</b> to buy, <b>{len(sell)}</b> to sell, <b>{len(hold)}</b> to keep."],
+                secs, ["etf_trend", "R", "after_costs", "win_rate", "avg_r", "atr_stop", "interval"])
     return {"subject": f"ETF trend (Invest, {et['label']}): {len(buy)} to buy, {len(sell)} to sell · month-end {me}", "html": body, "images": images}
 
 
