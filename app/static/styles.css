@@ -565,3 +565,4 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .sl-platform { background: rgba(37, 99, 235, .10); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
 .sl-plan { background: rgba(37, 99, 235, .10); border: 1px solid rgba(37, 99, 235, .35); border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
 .sl-plan ol { margin: 4px 0 0 18px; padding: 0; }
+.sl-alert { background: var(--bull-bg); color: var(--bull); border-radius: 6px; padding: 6px 10px; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }

@@ -16,6 +16,7 @@ function slCard(s, i) {
   const mk = s.history_market ? `<div class="small muted">On ${esc(s.symbol)} alone: ${esc(`${s.history_market.trades} trades, won ${s.history_market.won_pct}%, ${s.history_market.avg_r >= 0 ? "+" : ""}${s.history_market.avg_r}R a trade`)}.</div>` : "";
   return `<div class="card sl-card sl-${tone}">
     ${String(s.status || "").startsWith("armed") ? `<div class="sl-armed">WAIT FOR TRIGGER: not a trade yet. Enter only if ${esc(s.condition || "its trigger happens")}; if it doesn't, there is no trade.</div>` : ""}
+    ${s.alert ? `<div class="sl-alert">QUALITY SETUP: ${esc(s.alert_why || "")}</div>` : ""}
     ${s.late ? `<div class="sl-late">${esc(s.late_text)}</div>` : ""}
     ${s.matches_yours ? `<div class="sl-yours-badge">Matches your winning trades</div>` : ""}
     <div class="sl-head"><span class="sl-side ${s.side === "LONG" ? "long" : "short"}">${esc(s.side)}</span>
@@ -35,6 +36,7 @@ function slCard(s, i) {
     ${s.how ? `<div class="small muted">${esc(s.how)}</div>` : ""}
     ${s.bias_text ? `<div class="small muted">${esc(s.bias_text)}</div>` : ""}
     ${s.invalidation ? `<div class="small muted">Invalidated by: ${esc(String(s.invalidation))}.</div>` : ""}
+    ${(s.quality || []).length ? `<details class="sl-ctx"><summary class="small"><b>Quality: ${s.quality_passed} of 8 checks</b>${s.alert ? "" : ` (${esc(s.alert_why || "")})`}</summary><ul class="small">${s.quality.map((q) => `<li>${q.ok ? "✔" : "✘"} ${esc(q.check)}</li>`).join("")}</ul></details>` : ""}
     ${slContext(s.context)}
     ${s.plan && !s.late ? `<div class="sl-plan small"><b>THE PLAN</b> (${esc(s.plan.type)} order, prices on ${esc(s.plan.where)}):<ol>${s.plan.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
     ${s.platform ? `<div class="sl-platform small"><b>On your Trading 212 platform (approx.):</b> entry ${num(s.platform.entry, 2)} · stop ${num(s.platform.stop, 2)} · T1 ${num(s.platform.t1, 2)}${isNum(s.platform.t2) ? ` · T2 ${num(s.platform.t2, 2)}` : ""} <span class="muted">(${esc(s.platform_note || "")})</span></div>` : ""}
@@ -64,10 +66,10 @@ async function loadSetupList() {
     SL.charts.forEach((c) => { try { c.remove(); } catch { /* gone */ } });
     SL.charts = [];
     const rows = d.setups || [];
-    const pos = rows.filter((s) => (s.verdict_rank ?? 4) <= 1).length;
+    const pos = rows.filter((s) => s.alert).length;
     const quiet = (d.no_setup || []).length ? `<p class="small muted">No setup right now on ${esc(d.no_setup.join(", "))}.</p>` : "";
     el.innerHTML = `<div class="card"><div class="card-h"><h2>Every setup now, with its history</h2><span class="small muted">${d.built ? `checked ${esc(d.built)} UK${d.saved_age_min != null ? ` (${d.saved_age_min} min ago)` : ""}` : ""}</span></div>
-      <p class="small">${rows.length} setup${rows.length === 1 ? "" : "s"} · <b>${pos} with a positive history</b>. Best history first. The win rate is how often past trades of the same rule won; it describes the past and is not a forecast. Under 30 past trades is too few to judge. Paper / demo until a rule is proven.</p>
+      <p class="small">${rows.length} setup${rows.length === 1 ? "" : "s"} · <b>${pos} pass the quality checks</b> (only these are e-mailed). Best history first. The win rate is how often past trades of the same rule won; it describes the past and is not a forecast. Under 30 past trades is too few to judge. Paper / demo until a rule is proven.</p>
       ${quiet}${(d.lessons || []).length ? `<div class="sl-lessons small"><b>Your lessons so far</b> (from your journal, updated with every trade you log):<ul>${d.lessons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
       <p class="small muted">${esc(d.intraday_note || d.note || "")}</p></div>
       <div class="sl-list">${rows.map(slCard).join("")}</div>`;

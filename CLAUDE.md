@@ -388,6 +388,11 @@ upcoming event risk.
   labelled, ranked last, never alerted). Tag each logged trade honestly (entered before the retest / late entry, chased / closed on
   invalidation / practice account). These are working rules from few trades: they filter alerts only; a change to a strategy's own entries
   still needs pre-registration and a test.
+  Quality over quantity (user's call, 1 Dec 2026): `setuplist.quality` runs 8 checks on every setup (positive 30+ trade record; not losing
+  live; the user's record not negative; spread <= 0.15R; final target >= 1.5R after costs; not late / missed; no high-impact release
+  within 30 min; fresh data). Only `alert` setups (checks 4-8 pass AND a strong system record, or the user's own record on the setup is
+  3+ trades with 2+ wins and it isn't losing live) are e-mailed or posted; every order plan carries the size for config/user_plan.json's
+  risk_eur. Zero alerts is a valid answer.
 - Phase 4: 26 new readings (`edge/newfactors.py`, pre-registered `validation/phase4_factors.json`) judged by the factor audit: none
   passes. Paper setups (`edge/papers.py`, `setups/intraday/`): eod_momentum fails; noise_boundary_momentum QQQ +0.204R dev (not proven),
   fails on SPY and stocks; its forward test `validation/forward_noise_boundary.json` (from 23 Nov). Point-in-time Nasdaq-100 membership

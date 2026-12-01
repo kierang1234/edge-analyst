@@ -134,7 +134,7 @@ def engine_setups(markets=ENGINE_MARKETS, log=print) -> list:
                         "entry": pl["entry"], "stop": pl["stop"], "t1": pl["t1"], "t2": pl["t2"], "r_t1": pl["r_t1"], "r_t2": pl["r_t2"],
                         "valid_until": pl.get("valid_until"), "engine_action": pl.get("action"), "history": hist, "history_all": pooled, "live": live_rec,
                         "stale": bool(stale), "chart": {"tf": "15m", "bars": chart}, "invalidation": card.get("invalidation") if pl["status"] == "now" else "the trigger never happens before it expires, or price reaches the stop",
-                        "price": card.get("price")})
+                        "price": card.get("price"), "cost_r": card.get("cost_R") if pl["status"] == "now" else None})
     return out
 
 
@@ -238,7 +238,7 @@ def live_setups(scan_out: dict | None = None, log=print) -> list:
                      "r_t2": round(2 - cost_r, 2) if cost_r is not None else 2.0, "cfd_levels": c or None, "valid_until": s.get("valid_until"),
                      "history": hist, "history_market": mine, "history_all": pooled, "with_bias": s.get("with_bias"),
                      "bias_text": s.get("bias_text"), "chart": {"tf": "15m", "bars": bars_cache[s["market"]]},
-                     "invalidation": "no fill before it expires, or the stop", "price": s.get("last_close")})
+                     "invalidation": "no fill before it expires, or the stop", "price": s.get("last_close"), "cost_r": cost_r})
     return rows
 
 
@@ -297,7 +297,7 @@ def retest_setups(bars_cache: dict | None = None, log=print) -> list:
                         "how": ("The level broke on a 15m close, price came back to it and closed back on the break side (the retest held). "
                                 "Enter at the next bar's open; stop beyond the retest bar; half at 1R, the rest at 2R; flat by the close."),
                         "history": h, "history_all": rec.get("all"), "invalidation": "a 15m close back through the level, or the stop",
-                        "chart": {"tf": "15m", "bars": _bars_list(df)}, "price": entry})
+                        "chart": {"tf": "15m", "bars": _bars_list(df)}, "price": entry, "cost_r": cost_r})
     return out
 
 
@@ -682,11 +682,46 @@ def attach_yours(s: dict, yours: dict) -> None:
                               f"({e['avg_r']:+.2f}R a trade). Wait for the retest to hold.")
 
 
+# ---------------------------------------------------------------- quality (user's call, 1 Dec 2026: "focus on quality of setups, not quantity")
+MAX_COST_R, MIN_TARGET_R = 0.15, 1.5
+
+
+def quality(s: dict) -> None:
+    """Eight checks. alert = checks 4-8 all pass AND (1 and 2: a strong system record, OR the user's own record on this setup is 3+
+    trades with 2+ wins, positive, and the setup isn't losing live). Only alerted setups are e-mailed or posted; the rest stay on the site."""
+    h, lv, y = s.get("history") or {}, s.get("live") or {}, s.get("yours") or {}
+    live_ok = not ((lv.get("trades") or 0) >= 30 and (lv.get("avg_r") or 0) < 0)
+    cost = s.get("cost_r")
+    if cost is None and s.get("r_t1") is not None and s.get("plan"):
+        cost = None
+    ev = (s.get("context") or {}).get("events") or []
+    checks = [
+        ("positive track record (30+ past trades, made money)", s.get("verdict_rank", 4) <= 1),
+        ("not losing in live forward testing", live_ok),
+        ("your record on this setup isn't negative", not y or y.get("avg_r", 0) >= 0),
+        (f"costs small (spread under {MAX_COST_R}R of the stop)", cost is None or cost <= MAX_COST_R),
+        (f"the final target pays at least {MIN_TARGET_R:g}R after costs",
+         (s.get("r_t2") if s.get("r_t2") is not None else s.get("r_t1")) is not None
+         and (s.get("r_t2") if s.get("r_t2") is not None else s["r_t1"]) >= MIN_TARGET_R),
+        ("not late or missed", not s.get("late")),
+        ("no high-impact release in the next 30 minutes", not any("SOON" in str(x) for x in ev)),
+        ("fresh data", not s.get("stale")),
+    ]
+    s["quality"] = [{"check": c, "ok": bool(ok)} for c, ok in checks]
+    s["quality_passed"] = sum(1 for _, ok in checks if ok)
+    must = all(ok for _, ok in checks[3:])
+    system = checks[0][1] and checks[1][1]
+    personal = (y.get("trades") or 0) >= 3 and (y.get("won") or 0) >= 2 and (y.get("avg_r") or 0) > 0 and live_ok
+    s["alert"] = bool(must and (system or personal))
+    s["alert_why"] = ("strong system record" if must and system else "your own record on this setup" if must and personal else
+                      "fails: " + "; ".join(c for c, ok in checks if not ok))
+
+
 # ---------------------------------------------------------------- assemble
 def _rank(s: dict) -> tuple:
     h = s.get("history") or {}
     y = (s.get("yours") or {}).get("avg_r")
-    return (1 if s.get("late") else 0, s.get("verdict_rank", verdict(h)[0]), 0 if s.get("matches_yours") else 1, -(y if y is not None else 0),
+    return (0 if s.get("alert") else 1, -(s.get("quality_passed") or 0), 1 if s.get("late") else 0, s.get("verdict_rank", verdict(h)[0]), 0 if s.get("matches_yours") else 1, -(y if y is not None else 0),
             -(h.get("avg_r") or -9), 0 if s.get("market") in FAV else 1)
 
 
@@ -736,6 +771,8 @@ def build(scan_out: dict | None = None, log=print) -> dict:
             s["context"] = context_for(s, now)
         except Exception as e:
             s["context"] = {"error": f"{type(e).__name__}"}
+    for s in rows:
+        quality(s)
     rows.sort(key=_rank)
     have = {s["market"] for s in rows}
     quiet = [m for m in FAV if m not in have]
@@ -933,6 +970,7 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
 {('<div style="background:#eff6ff;border-radius:8px;padding:6px 10px;margin:6px 0"><div style="font-weight:700">THE PLAN (' + E(s['plan']['type']) + ' order, prices on ' + E(s['plan']['where']) + ')</div>' + _ul([E(x) for x in s['plan']['steps']]) + '</div>') if s.get('plan') and not s.get('late') else ''}
 <div style="font-weight:700;margin-top:6px">The trade</div>{_ul(trade)}
 {('<div style="font-weight:700;color:#7c3aed">Your record with this setup</div>' + _ul([E(s['yours_text'])] + ([('<b>' + E(s['yours_caution']) + '</b>')] if s.get('yours_caution') else []))) if s.get('yours_text') or s.get('yours_caution') else ''}
+<div style="font-weight:700">Quality: {s.get('quality_passed', 0)} of 8 checks ({E(str(s.get('alert_why') or ''))})</div>{_ul([('&#10004; ' if q['ok'] else '&#10008; ') + E(q['check']) for q in s.get('quality') or []])}
 <div style="font-weight:700">Its track record</div>{_ul(record)}
 <div style="font-weight:700">What else is going on</div>{ctx_html(s)}{img}</div>""")
     best = [s for s in new if s.get("verdict_rank", 4) <= 1]
@@ -956,8 +994,7 @@ def alert(out: dict, log=print) -> int:
     if now.dayofweek >= 5 or not (7 <= now.hour <= 20):
         return 0
     # only good opportunities (user's call, 1 Dec 2026): a positive history (30+ trades) that isn't losing live; the rest stay on the site
-    new = [s for s in out["setups"] if (s.get("verdict_rank", 4) <= 1 or s.get("matches_yours")) and not s.get("stale")
-           and not s.get("late") and not was_sent(s["key"])]  # matches of the user's winners too; never a LATE setup
+    new = [s for s in out["setups"] if s.get("alert") and not was_sent(s["key"])]  # quality first (8 checks): setuplist.quality
     if not new:
         return 0
     new = new[:10]

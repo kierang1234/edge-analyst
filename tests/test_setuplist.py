@@ -83,3 +83,17 @@ def test_order_plan_limit_and_size(monkeypatch):
     assert pl["type"] == "Limit" and pl["entry"] == 3626.62 and "your Trading 212 platform" in pl["where"]
     assert abs(pl["units"] - 50 / (8.68 * 0.9)) < 0.01  # EUR 50 at risk over 8.68 points
     assert any("LIMIT order at 3,626.62" in x for x in pl["steps"]) and any("Cancel" in x for x in pl["steps"])
+
+
+def test_quality_gate():
+    base = {"verdict_rank": 1, "live": {"trades": 40, "avg_r": 0.05}, "cost_r": 0.05, "r_t1": 0.95, "r_t2": 1.9, "context": {"events": []}}
+    s = dict(base); S.quality(s)
+    assert s["alert"] and s["quality_passed"] == 8 and s["alert_why"] == "strong system record"
+    t = dict(base, cost_r=0.3); S.quality(t)  # tight stop: the spread is 0.3R
+    assert not t["alert"] and "costs small" in t["alert_why"]
+    u = dict(base, verdict_rank=3, live={"trades": 40, "avg_r": -0.2}, yours={"trades": 2, "won": 2, "avg_r": 2.3}); S.quality(u)
+    assert not u["alert"]  # losing live and only 2 personal trades
+    v = dict(base, verdict_rank=3, live={"trades": 10, "avg_r": -0.2}, yours={"trades": 3, "won": 2, "avg_r": 0.8}); S.quality(v)
+    assert v["alert"] and v["alert_why"] == "your own record on this setup"
+    w = dict(base, context={"events": ["JOLTS (Tue 10:00 ET) · SOON"]}); S.quality(w)
+    assert not w["alert"]
