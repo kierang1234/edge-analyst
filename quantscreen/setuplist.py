@@ -58,7 +58,8 @@ def history_line(h: dict | None) -> str:
     tot = f", total {h['total_r']:+.0f}R" if h.get("total_r") is not None else ""
     cst = (f" ({h['gross_r']:+.3f}R before costs, costs {h['cost_r']:.3f}R a trade)" if h.get("gross_r") is not None and h.get("cost_r") is not None
            else "")
-    return f"{h['trades']:,} past trades{span}: {won}, {h['avg_r']:+.3f}R a trade after costs{cst}{tot} ({h.get('sample', 'backtest')})."
+    yrs = f"; positive in {h['positive_years']} years" if h.get("positive_years") else ""
+    return f"{h['trades']:,} past trades{span}: {won}, {h['avg_r']:+.3f}R a trade after costs{cst}{tot}{yrs} ({h.get('sample', 'backtest')})."
 
 
 # ---------------------------------------------------------------- engine
