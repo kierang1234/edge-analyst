@@ -562,3 +562,4 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .sl-card:has(.sl-late) { opacity: 0.75; }
 .sl-lessons { background: var(--bear-bg); border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
 .sl-lessons ul { margin: 4px 0 0 18px; padding: 0; }
+.sl-platform { background: rgba(37, 99, 235, .10); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }

@@ -36,6 +36,7 @@ function slCard(s, i) {
     ${s.bias_text ? `<div class="small muted">${esc(s.bias_text)}</div>` : ""}
     ${s.invalidation ? `<div class="small muted">Invalidated by: ${esc(String(s.invalidation))}.</div>` : ""}
     ${slContext(s.context)}
+    ${s.platform ? `<div class="sl-platform small"><b>On your Trading 212 platform (approx.):</b> entry ${num(s.platform.entry, 2)} · stop ${num(s.platform.stop, 2)} · T1 ${num(s.platform.t1, 2)}${isNum(s.platform.t2) ? ` · T2 ${num(s.platform.t2, 2)}` : ""} <span class="muted">(${esc(s.platform_note || "")})</span></div>` : ""}
     ${(s.chart?.bars || []).length && isNum(s.entry) ? `<div class="sl-chart" id="slChart${i}"></div>` : ""}
   </div>`;
 }

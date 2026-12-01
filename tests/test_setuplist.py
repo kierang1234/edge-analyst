@@ -50,7 +50,7 @@ def test_cfd_record_leaves_out_stocks(tmp_path, monkeypatch):
 def test_late_setups_and_lessons():
     """1 Dec 2026: a setup whose price is already 0.25R+ past its entry toward the target is LATE (never alerted); a mistake tag with
     3+ losing trades becomes a lesson."""
-    yours = {"_tag:late entry, chased": {"trades": 3, "won": 0, "total_r": -1.24, "avg_r": -0.41, "markets": ["GOLD"]},
+    yours = {"_tag:late entry (chased)": {"trades": 3, "won": 0, "total_r": -1.24, "avg_r": -0.41, "markets": ["GOLD"]},
              "_on_plan": {"trades": 5, "won": 5, "total_r": 6.68, "avg_r": 1.34, "markets": ["OIL"]}}
     s = {"side": "SHORT", "status": "now", "entry": 100.0, "stop": 101.0, "price": 99.6}  # 0.4R past the entry toward the target
     S.mark_late(s, yours)
@@ -62,4 +62,4 @@ def test_late_setups_and_lessons():
     S.mark_late(armed, yours)
     assert not armed.get("late")
     ls = S.lessons(yours)
-    assert any("late entry, chased" in x for x in ls) and any("on plan" in x for x in ls)
+    assert any("late entry (chased)" in x for x in ls) and any("on plan" in x for x in ls)

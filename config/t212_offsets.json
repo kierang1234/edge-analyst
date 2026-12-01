@@ -1,0 +1,6 @@
+{
+ "note": "Trading 212 CFD price minus the futures price the setups are computed on, measured from the user's own fills (the 1-minute futures bar's mid at each fill time). Re-measured by `python -m quantscreen.setuplist calibrate` and by the 15-minute job once an hour. Approximate: the gap moves with interest rates and contract rolls.",
+ "GOLD": {"vs": "GC=F", "offset": -26.0, "fills": 2, "measured": "2026-11-30 / 2026-12-01"},
+ "SILVER": {"vs": "SI=F", "offset": -0.17, "fills": 1, "measured": "2026-12-01"},
+ "OIL": {"vs": "CL=F", "offset": 0.0, "fills": 10, "measured": "2026-11-30 / 2026-12-01"}
+}

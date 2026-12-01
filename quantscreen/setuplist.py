@@ -440,11 +440,71 @@ def context_for(s: dict, now: pd.Timestamp) -> dict:
             "filings": filings_for(sym or s.get("symbol"), s["market"], now.tz_convert("America/New_York").normalize().tz_localize(None)),
             "backdrop": backdrop_line()}
 
+# ---------------------------------------------------------------- Trading 212 prices (user's report, 1 Dec 2026: an e-mailed gold setup
+# was about 26 points above the platform's gold: the setups run on futures, Trading 212's gold and silver are spot)
+OFFSET_FILE = ROOT / "config" / "t212_offsets.json"
+PLATFORM_KEY = {"GOLD": "GOLD", "Gold": "GOLD", "SILVER": "SILVER", "Silver": "SILVER", "OIL": "OIL", "Oil (WTI)": "OIL"}
+
+
+def offsets() -> dict:
+    try:
+        return {k: v for k, v in json.loads(OFFSET_FILE.read_text()).items() if isinstance(v, dict)}
+    except Exception:
+        return {}
+
+
+def add_platform(s: dict, off: dict) -> None:
+    """Levels on the user's Trading 212 CFD: the futures-level price (engine setups, or the ETF's level scaled by the futures ratio) plus
+    the measured offset. Only for markets with a measured offset."""
+    k = PLATFORM_KEY.get(s.get("market"))
+    o = off.get(k) if k else None
+    if not o or s.get("entry") is None:
+        return
+    base = s.get("cfd_levels") or ({"entry": s["entry"], "stop": s["stop"], "t1": s["t1"], "t2": s.get("t2")} if s.get("source") == "engine" else None)
+    if not base:
+        return
+    s["platform"] = {kk: (round(v + o["offset"], 2) if v is not None else None) for kk, v in base.items()}
+    s["platform_note"] = f"Trading 212 {k.lower()} is about {o['offset']:+g} from the futures (measured from your fills, {o['measured']}); approximate"
+
+
+def calibrate(log=print) -> dict:
+    """Re-measure the offsets from the user's journal fills (1-minute futures bars, last 7 days); keeps older values when there are no fills."""
+    import statistics
+    import yfinance as yf
+    from .journal import Journal
+    from .journal.explain import is_mine
+    cur = offsets()
+    out = dict(cur)
+    rows = [p for p in Journal().plans(limit=100000, light=True) if is_mine(p) and p.get("status") == "settled"]
+    for k, o in cur.items():
+        h = yf.Ticker(o["vs"]).history(period="7d", interval="1m", prepost=True)
+        if h.empty:
+            continue
+        h.index = h.index.tz_convert("UTC")
+        diffs, days = [], set()
+        for p in rows:
+            if p.get("market") != k:
+                continue
+            for t, px in ((p.get("trigger_utc"), p.get("fill_price")), (p.get("exit_utc"), p.get("exit_price"))):
+                if not t or px is None:
+                    continue
+                ts = pd.Timestamp(int(t), unit="s", tz="UTC").floor("1min")
+                if ts in h.index and (h.loc[ts, "High"] - h.loc[ts, "Low"]) <= 0.002 * h.loc[ts, "Close"]:  # quiet bars only
+                    diffs.append(float(px) - float((h.loc[ts, "High"] + h.loc[ts, "Low"]) / 2))
+                    days.add(str(ts.date()))
+        if diffs:
+            out[k] = {**o, "offset": round(statistics.median(diffs), 2), "fills": len(diffs), "measured": " / ".join(sorted(days))}
+    payload = {"note": json.loads(OFFSET_FILE.read_text()).get("note", "")} if OFFSET_FILE.exists() else {}
+    OFFSET_FILE.write_text(json.dumps({**payload, **out}, indent=1))
+    log(f"t212 offsets: {({k: v['offset'] for k, v in out.items()})}")
+    return out
+
+
 # ---------------------------------------------------------------- the user's own record (user's request, 1 Dec 2026)
 # "use the setups I send you of winning trades to find good future setups with the same strategy": every trade the user logs from a
 # screenshot carries the setup it matched; a setup found again is compared with the user's own results on it.
 SAME_AS = {"X1501": "level_break_retest_reentry"}  # the user's break-and-retest rule = buying the held retest
-OFF_PLAN = ("entered before the retest", "late entry, chased")  # journal tags for entries away from the setup's level
+OFF_PLAN = ("entered before the retest", "late entry (chased)")  # journal tags for entries away from the setup's level
 LATE_R = 0.25  # a setup whose price is already this many R past its entry, toward the target, is LATE (user's lesson, 1 Dec 2026)
 
 
@@ -467,7 +527,7 @@ def mark_late(s: dict, yours: dict) -> None:
     setup is already filled: the user's late / early entries have all lost so far. Late setups are labelled and never alerted."""
     px, e, st = s.get("price"), s.get("entry"), s.get("stop")
     status = str(s.get("status") or "")
-    if status.startswith("armed") or px is None or e is None or st is None or not abs(e - st):
+    if status.startswith("armed") or status.startswith("waiting") or px is None or e is None or st is None or not abs(e - st):
         late = status.startswith("filled")
         dist = None
     else:
@@ -476,7 +536,7 @@ def mark_late(s: dict, yours: dict) -> None:
         late = dist > LATE_R or status.startswith("filled")
     if late:
         s["late"] = True
-        d = yours.get("_tag:late entry, chased") or {}
+        d = yours.get("_tag:late entry (chased)") or {}
         rec = f" Your late entries: {d['trades']} trades, won {d['won']}, {d['total_r']:+.2f}R." if d.get("trades") else ""
         s["late_text"] = ((f"LATE: price is already {dist:.2f}R past the entry toward the target. Skip it, or wait for a fresh setup."
                            if dist is not None else "LATE: this setup has already filled. Skip it, or wait for a fresh setup.") + rec)
@@ -573,7 +633,9 @@ def build(scan_out: dict | None = None, log=print) -> dict:
         if h.get("avg_r") is not None:
             s["potential"] += f"{'; ' if s['potential'] else ''}average result {h['avg_r']:+.2f}R a trade"
     yours = your_record()
+    off = offsets()
     for s in rows:
+        add_platform(s, off)
         attach_yours(s, yours)
         mark_late(s, yours)
     now = pd.Timestamp.now(tz="UTC")
@@ -742,12 +804,17 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
         live = "LIVE NOW" if s.get("status") == "now" else str(s.get("status") or "").upper()
         status_line = (f"<b style='color:#b45309'>Status: ARMED, NOT A TRADE YET.</b> Enter only if: <b>{E(str(s.get('condition') or 'its trigger happens'))}</b>. "
                        "If that doesn't happen, there is no trade: don't enter early." if armed else f"<b>Status</b>: {E(live)}")
+        pl = s.get("platform")
         trade = [status_line,
-                 f"<b>Entry</b>: {E(_order_words(s))}" if s.get("entry") is not None else f"<b>Trigger</b>: {E(str(s.get('order') or ''))}",
+                 (f"<b style='color:#1d4ed8'>On your Trading 212 platform (approx.)</b>: entry {pl['entry']:,.2f}, stop {pl['stop']:,.2f}, "
+                  f"T1 {pl['t1']:,.2f}" + (f", T2 {pl['t2']:,.2f}" if pl.get("t2") is not None else "") + f" <span style='color:#6b7280'>({E(s['platform_note'])})</span>")
+                 if pl else "",
+                 (f"<b>Entry</b> ({E(str(s.get('symbol')))} price the rule runs on): {E(_order_words(s))}" if s.get("source") == "live scanner" and s.get("symbol") != s.get("market")
+                  else f"<b>Entry</b>: {E(_order_words(s))}") if s.get("entry") is not None else f"<b>Trigger</b>: {E(str(s.get('order') or ''))}",
                  f"<b>Stop</b>: {s['stop']:,.2f} (if hit, you lose 1R)" if s.get("stop") is not None else "",
                  (f"<b>Target 1</b>: {s['t1']:,.2f}" + (f" (+{s['r_t1']:.2f}R after costs)" if s.get("r_t1") is not None else "")) if s.get("t1") is not None else "",
                  (f"<b>Target 2</b>: {s['t2']:,.2f}" + (f" (+{s['r_t2']:.2f}R after costs)" if s.get("r_t2") is not None else "")) if s.get("t2") is not None else "",
-                 (f"<b>On the {E(s['market'])} CFD</b> (approx., converted from {E(str(s.get('symbol')))}): entry {c['entry']:,.2f}, stop {c['stop']:,.2f}, "
+                 (f"<b>At the futures / index level</b> (converted from {E(str(s.get('symbol')))}): entry {c['entry']:,.2f}, stop {c['stop']:,.2f}, "
                   f"T1 {c['t1']:,.2f}, T2 {c['t2']:,.2f}") if c else "",
                  f"<b>Valid until</b>: {E(str(s['valid_until']))}" if s.get("valid_until") else "",
                  f"<b>Cancel if</b>: {E(_inval(s))}" if _inval(s) else "",
@@ -817,6 +884,11 @@ def run(log=print) -> dict:
         L.save_scan(scan_out, log)
     except Exception as e:
         log(f"live scan failed: {type(e).__name__}: {str(e)[:80]}")
+    if pd.Timestamp.now(tz="UTC").minute < 15:
+        try:
+            calibrate(log)
+        except Exception as e:
+            log(f"t212 offsets not re-measured: {type(e).__name__}")
     out = build(scan_out, log)
     save(out, log)
     sent = 0
@@ -831,7 +903,9 @@ def run(log=print) -> dict:
 
 if __name__ == "__main__":
     import sys
-    if "--preview" in sys.argv:
+    if "calibrate" in sys.argv:
+        calibrate()
+    elif "--preview" in sys.argv:
         o = build()
         f = sys.argv[sys.argv.index("--preview") + 1]
         m = email([s for s in o["setups"] if s.get("source") != "research (daily)"][:10], inline=True)
