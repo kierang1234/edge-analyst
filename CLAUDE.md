@@ -375,7 +375,11 @@ upcoming event risk.
   engine replayed on cfd_proxies (SPY QQQ DIA IWM GLD SLV USO UNG, 15m + derived 1h, 2016-03 to 2026-11, `backtests/edge/cfd_run.json`):
   6925 trades, -0.204R after costs (-0.097R before), 0 of 11 years positive; every setup negative, most before costs too (level break
   retest 1849 trades -0.133R; the earlier +0.092R over 70 QQQ trades did not hold). Most losing intraday
-  setups lose BEFORE costs too; say so rather than blaming costs. Every card shows before-cost, cost and after-cost R.
+  setups lose BEFORE costs too; say so rather than blaming costs.
+  Root cause (1 Dec 2026, `research/rootcause.py` -> research/results/2026-12-01-rootcause/ROOTCAUSE.md, backtests/research/rootcause.json;
+  diagnosis of the same 6925 trades): after the fill price moves AGAINST the trade (-0.04 ATR at +4 bars, t -3.0; random entries +0.01),
+  mostly shorts (-0.08 ATR, t -3.8) and range reversion (-0.12 ATR, t -3.5); longs ~0. No stop x target cell is positive, nor the opposite
+  side after costs. Tight stops (<0.9 ATR) lose most (-0.35R, 30% won). Costs (0.107R) are about half the loss. Never pick a new rule from it. Every card shows before-cost, cost and after-cost R.
   Live engine on the CFDs (user's call, 1 Dec 2026): `engine.decision.edge_for(..., cfd=True)` judges a setup on CFD markets by its
   CFD-only record and its CFD-only live cards (`tracker.live_edge` by_group), same rules (AVOID: 100+ trades averaging <= 0, or 30+ live
   cards with the last 30 below 0; proven: 100+ with the interval above 0). Stocks keep config/edge.json. The setup list shows each engine
