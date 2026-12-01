@@ -41,6 +41,8 @@ def load_edge(path: Path = EDGE, merge_live: bool = True) -> dict:
             for k, v in live_edge().items():
                 row = dict(e["setups"].get(k) or {})
                 row.update(live_trades=v["live_trades"], live_avg_r=v["live_avg_r"], live_last_30_r=v["last_30_avg_r"])
+                cv = (v.get("by_group") or {}).get("cfd") or {}
+                row.update(live_cfd_trades=cv.get("live_trades"), live_cfd_avg_r=cv.get("live_avg_r"), live_cfd_last_30_r=cv.get("last_30_avg_r"))
                 if v.get("status") == "avoid":
                     row["status"] = "avoid"
                 e["setups"][k] = row
@@ -111,8 +113,39 @@ def targets(cand: dict, lv: dict, p: dict) -> list:
 
 
 # ---------------------------------------------------------------- edge and conviction
-def edge_for(setup_id: str, edge: dict) -> dict:
+_CFD_REC: dict = {}
+
+
+def cfd_record() -> dict:
+    """backtests/edge/cfd_record.json: each setup's out-of-sample record on the index / commodity / FX CFDs only (user's call, 1 Dec 2026:
+    config/edge.json pools a replay that is 96% single stocks, whose 0.27% spread costs ~0.15R a trade vs ~0.04R on the CFDs)."""
+    f = Path(__file__).resolve().parents[2] / "backtests" / "edge" / "cfd_record.json"
+    try:
+        mt = f.stat().st_mtime
+    except OSError:
+        return {}
+    if _CFD_REC.get("mt") != mt:
+        _CFD_REC.update(mt=mt, d=(json.loads(f.read_text()).get("setups") or {}))
+    return _CFD_REC["d"]
+
+
+def edge_for(setup_id: str, edge: dict, cfd: bool = False) -> dict:
+    """cfd: the market is an index / commodity / FX CFD: judge the setup on its CFD-only record and CFD-only live cards (same rules:
+    AVOID needs 100+ trades with an average at or below zero; proven needs 100+ with the 95% interval above zero)."""
     e = (edge.get("setups") or {}).get(setup_id) or {}
+    r = cfd_record().get(setup_id) if cfd else None
+    if cfd and r:
+        n, avg = r.get("trades") or 0, r.get("avg_r")
+        lo, hi = (r.get("ci95") or [None, None])[:2]
+        why = ([] if n >= 100 else [f"{n} out-of-sample trades on the CFDs (needs 100)"]) + \
+              ([] if (lo is not None and lo > 0) else [f"95% interval on expectancy [{lo}, {hi}] includes zero or less"])
+        lt, la = e.get("live_cfd_trades"), e.get("live_cfd_avg_r")
+        status = "avoid" if (n >= 100 and (avg or 0) <= 0) or ((lt or 0) >= 30 and (e.get("live_cfd_last_30_r") or 0) < 0) else \
+            ("proven" if not why else "untested")
+        return {"backtest_trades": n, "win_rate": (r.get("won_pct") or 0) / 100, "avg_R": avg, "profit_factor": None, "ci_low": lo,
+                "ci_high": hi, "gross_R": r.get("gross_r"), "cost_R": r.get("cost_r"), "live_trades": lt, "live_avg_R": la,
+                "source": "backtests/edge/cfd_record.json (CFD markets only)", "status": status, "r_per_month": None, "trades_per_month": None,
+                "from": r.get("from"), "to": r.get("to"), "drawdown_12m_p95_pct": None, "why_not": why or None, "scope": "CFD markets only"}
     return {"backtest_trades": e.get("oos_trades"), "win_rate": e.get("oos_win_rate"), "avg_R": e.get("oos_avg_r"),
             "profit_factor": e.get("oos_profit_factor"), "ci_low": e.get("oos_ci_low"), "live_trades": e.get("live_trades"),
             "live_avg_R": e.get("live_avg_r"), "source": e.get("run_id") or "untested",
@@ -313,7 +346,7 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
 
     side = pick["side"]
     sid = pick["id"] + ("_reentry" if pick.get("reentry") else "")
-    e = edge_for(sid + ("_ct" if pick["counter_trend"] else ""), edge)
+    e = edge_for(sid + ("_ct" if pick["counter_trend"] else ""), edge, cfd=not snap.get("is_stock"))
     if assume_edge:
         e = {**e, "backtest_trades": 1000, "avg_R": 1.0, "ci_low": 1.0, "live_trades": 0, "status": "assumed for the backtest"}
     tg = targets(pick, lv, p)
@@ -369,8 +402,15 @@ def decide(snap: dict, params: dict | None = None, edge: dict | None = None, set
             if dv < p["rules"]["min_dollar_volume"]:
                 avoid.append(f"thin liquidity: ${dv / 1e6:.0f}M a day on average")
     if negative(e):
-        avoid.append(f"{pick['name']} has negative measured expectancy ({e.get('avg_R')}R over {e.get('backtest_trades')} backtest trades"
-                     + (f", {e.get('live_avg_R')}R over {e.get('live_trades')} live" if e.get("live_trades") else "") + ")")
+        live_neg = (e.get("live_trades") or 0) >= 30 and (e.get("live_avg_R") or 0) < 0
+        bt_neg = (e.get("backtest_trades") or 0) >= 100 and (e.get("avg_R") or 0) <= 0
+        where = f" ({e['scope']})" if e.get("scope") else ""
+        if live_neg and not bt_neg:
+            avoid.append(f"{pick['name']} is losing in live forward testing{where}: {e.get('live_avg_R')}R a trade over {e.get('live_trades')} "
+                         f"settled cards (its backtest: {e.get('avg_R')}R over {e.get('backtest_trades')} trades)")
+        else:
+            avoid.append(f"{pick['name']} has negative measured expectancy{where} ({e.get('avg_R')}R over {e.get('backtest_trades')} backtest trades"
+                         + (f", {e.get('live_avg_R')}R over {e.get('live_trades')} live" if e.get("live_trades") else "") + ")")
 
     if avoid:
         action = "AVOID"

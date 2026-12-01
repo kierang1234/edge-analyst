@@ -40,12 +40,14 @@ def build(run_id: str | None = None) -> dict:
     f = (ROOT / "reports" / run_id / "trades.csv") if run_id else runs[-1]
     t = pd.read_csv(f)
     t = t[t["filled"].astype(str) == "True"]
+    ct = t["counter_trend"].astype(str).isin(["True", "true", "1"]) if "counter_trend" in t else False
+    t = t.assign(key=t["setup_id"].astype(str) + np.where(ct, "_ct", ""))  # the engine keys counter-trend setups as <id>_ct
     c = t[t["symbol"].isin(CFD)]
     stocks = t[~t["symbol"].isin(CFD)]
     out = {"run_id": f.parent.name, "built": str(pd.Timestamp.now(tz="UTC"))[:16],
            "sample": "out-of-sample replay of the live engine, index / commodity / FX markets only",
            "overall": _rec(c), "stocks_overall": _rec(stocks),
-           "setups": {k: _rec(g) for k, g in c.groupby("setup_id")},
+           "setups": {k: _rec(g) for k, g in c.groupby("key")},
            "note": "Same replay as config/edge.json with single stocks left out (their 0.27% CFD spread costs ~0.15R a trade). "
                    "Mostly QQQ (US100 proxy); small samples: under 30 trades is too few to judge."}
     OUT.write_text(json.dumps(out, indent=1))

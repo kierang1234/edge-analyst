@@ -373,6 +373,10 @@ upcoming event risk.
   pay ~0.15R (0.27% spread). config/edge.json pools the engine's replay, which is 96% stocks: engine setups on the CFDs are judged on
   `backtests/edge/cfd_record.json` (`python -m quantscreen.edge.cfd_record` after each full engine run on the Mac). Most losing intraday
   setups lose BEFORE costs too; say so rather than blaming costs. Every card shows before-cost, cost and after-cost R.
+  Live engine on the CFDs (user's call, 1 Dec 2026): `engine.decision.edge_for(..., cfd=True)` judges a setup on CFD markets by its
+  CFD-only record and its CFD-only live cards (`tracker.live_edge` by_group), same rules (AVOID: 100+ trades averaging <= 0, or 30+ live
+  cards with the last 30 below 0; proven: 100+ with the interval above 0). Stocks keep config/edge.json. The setup list shows each engine
+  setup's live forward record and lets a losing live record (30+ cards) override a positive backtest in the verdict.
 - Phase 4: 26 new readings (`edge/newfactors.py`, pre-registered `validation/phase4_factors.json`) judged by the factor audit: none
   passes. Paper setups (`edge/papers.py`, `setups/intraday/`): eod_momentum fails; noise_boundary_momentum QQQ +0.204R dev (not proven),
   fails on SPY and stocks; its forward test `validation/forward_noise_boundary.json` (from 23 Nov). Point-in-time Nasdaq-100 membership

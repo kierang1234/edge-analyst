@@ -199,6 +199,13 @@ def live_edge(ttl_s: int = 600, wait: bool = False) -> dict:
     out = {}
     try:
         t = _settled()
+        from .cfd_record import CFD
+
+        def part(g):
+            r = g["net_r"].dropna()
+            last = r.iloc[-ROLLING:]
+            return {"live_trades": int(len(r)), "live_avg_r": round(float(r.mean()), 3) if len(r) else None,
+                    "last_30_avg_r": round(float(last.mean()), 3) if len(last) else None}
         for k, g in (t.groupby("setup_id") if len(t) else []):
             r = g["net_r"].dropna()
             last = r.iloc[-ROLLING:]
@@ -208,7 +215,9 @@ def live_edge(ttl_s: int = 600, wait: bool = False) -> dict:
                       "last_30_avg_r": round(float(last.mean()), 3) if len(last) else None, "demote_below": p5,
                       "status": "avoid" if len(r) >= ROLLING and (float(last.mean()) < 0 or below) else None,
                       "why": (f"last {ROLLING} average {float(last.mean()):+.3f}R is below the backtest's 5th percentile ({p5:+.3f}R)" if below else
-                              f"lost money over the last {ROLLING}" if len(r) >= ROLLING and float(last.mean()) < 0 else None)}
+                              f"lost money over the last {ROLLING}" if len(r) >= ROLLING and float(last.mean()) < 0 else None),
+                      # 1 Dec 2026: CFD-market cards apart from single stocks (the engine judges CFD markets on these)
+                      "by_group": {"cfd": part(g[g["symbol"].isin(CFD)]), "stock": part(g[~g["symbol"].isin(CFD)])}}
     except Exception:
         pass
     _LIVE.update(t=time.time(), data=out)

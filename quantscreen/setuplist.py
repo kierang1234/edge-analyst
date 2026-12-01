@@ -123,13 +123,16 @@ def engine_setups(markets=ENGINE_MARKETS, log=print) -> list:
                       "from": e.get("from"), "to": e.get("to"), "sample": "out-of-sample replay, all markets incl. single stocks (96% stocks)"}
             cr = _cfd_record().get(str(pl["setup_id"]))  # 1 Dec 2026: the CFD markets' own record (stocks' 0.27% spread left out)
             hist = ({**cr, "sample": "out-of-sample replay of the live engine on index / commodity / FX CFDs only"} if cr else pooled)
+            from .engine.decision import edge_for
+            ec = edge_for(str(pl["setup_id"]), edge, cfd=True)  # live forward cards on the CFD markets (edge/tracker.py)
+            live_rec = {"trades": ec.get("live_trades"), "avg_r": ec.get("live_avg_R")} if ec.get("live_trades") else None
             name = str(pl["setup_id"]).replace("_", " ")
             out.append({"key": f"eng:{m}:{pl['setup_id']}:{pl['side']}:{pd.Timestamp.now(tz='America/New_York').date()}",
                         "source": "engine", "strategy": pl["setup_id"], "name": name[:1].upper() + name[1:], "market": m, "symbol": card.get("ticker"),
                         "side": (pl["side"] or "").upper(), "timeframe": "15m trigger (1h structure, daily bias)", "status": pl["status"],
                         "condition": pl.get("condition"), "order": f"{(pl['side'] or '').upper()} {pl['entry_type'] or ''} at {pl['entry']:,.2f}".strip(),
                         "entry": pl["entry"], "stop": pl["stop"], "t1": pl["t1"], "t2": pl["t2"], "r_t1": pl["r_t1"], "r_t2": pl["r_t2"],
-                        "valid_until": pl.get("valid_until"), "engine_action": pl.get("action"), "history": hist, "history_all": pooled,
+                        "valid_until": pl.get("valid_until"), "engine_action": pl.get("action"), "history": hist, "history_all": pooled, "live": live_rec,
                         "stale": bool(stale), "chart": {"tf": "15m", "bars": chart}, "invalidation": card.get("invalidation") if pl["status"] == "now" else "the trigger never happens before it expires, or price reaches the stop",
                         "price": card.get("price")})
     return out
@@ -395,6 +398,12 @@ def build(scan_out: dict | None = None, log=print) -> dict:
             log(f"setuplist {name} failed: {type(e).__name__}: {str(e)[:100]}")
     for s in rows:
         rank, words = verdict(s.get("history"))
+        lv = s.get("live") or {}
+        if (lv.get("trades") or 0) >= 30 and lv.get("avg_r") is not None:
+            if lv["avg_r"] < -0.02:
+                rank, words = 3, f"losing in live forward testing ({lv['trades']} cards, {lv['avg_r']:+.2f}R a trade), whatever its backtest says"
+            elif rank <= 1 and lv["avg_r"] <= 0.02:
+                rank, words = 2, f"backtest positive, but about break-even live ({lv['trades']} cards, {lv['avg_r']:+.2f}R)"
         s["verdict"], s["verdict_rank"] = words, rank
         s["history_text"] = history_line(s.get("history"))
         h = s.get("history") or {}
@@ -592,6 +601,8 @@ def email(new: list, inline: bool = False) -> dict:
                    "(stock CFDs cost far more)") if s.get("history_all") and s["history_all"].get("trades") and s.get("source") == "engine"
                   and s["history_all"].get("avg_r") is not None else "",
                   (f"<b>On {E(str(s.get('symbol')))} alone</b>: {hm['trades']} trades, won {hm['won_pct']:.0f}%, {hm['avg_r']:+.3f}R a trade") if hm else "",
+                  (f"<b>Live forward record</b> (cards the engine logged and settled since mid-November, CFD markets): {s['live']['trades']} trades, "
+                   f"{s['live']['avg_r']:+.3f}R a trade (overlapping cards: one setup can count several times)") if (s.get("live") or {}).get("trades") else "",
                   f"<b>Verdict</b>: <span style='color:{tone};font-weight:700'>{E(s['verdict'])}</span>"]
         rows.append(f"""<div style="border:1px solid #d1d5db;border-left:6px solid {tone};border-radius:8px;padding:10px 12px;margin:12px 0">
 <div style="font-size:16px"><b>{i + 1}. {'WAIT FOR TRIGGER: ' if str(s.get('status') or '').startswith('armed') else ''}{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} <span style="color:#6b7280">({E(s['strategy'])})</span></div>
