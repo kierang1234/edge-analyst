@@ -393,6 +393,12 @@ upcoming event risk.
   within 30 min; fresh data). Only `alert` setups (checks 4-8 pass AND a strong system record, or the user's own record on the setup is
   3+ trades with 2+ wins and it isn't losing live) are e-mailed or posted; every order plan carries the size for config/user_plan.json's
   risk_eur. Zero alerts is a valid answer.
+  Every promising strategy needs more than 30 backtest trades (user's rule, 1 Dec 2026), alerts' personal route included.
+- Round 16 (1 Dec 2026, the user's own method): sweep + BOS + limit at the FVG's 50% equilibrium with Stoch RSI / volume / discount and quick
+  exits (X1601-X1603, setups/search/, exits quick1r / quick1_5r in walkforward.TARGETS). X1603 (15m, stop >= 0.5 ATR, pick volume+discount|
+  quick1r) was the best intraday walk-forward so far (148 trades 2018-2023, +0.154R, 95% interval above 0, strict not) and got one look at
+  2024-2026 by the user's call (protocol amendment 3): FAILED (61 trades, -0.065R, interval -0.30 to +0.16). Never look again. Virtual only
+  from 2 Dec (validation/forward_x1603.json, live scanner strategy X1603, judged at 100); the 5m version loses after costs.
 - Phase 4: 26 new readings (`edge/newfactors.py`, pre-registered `validation/phase4_factors.json`) judged by the factor audit: none
   passes. Paper setups (`edge/papers.py`, `setups/intraday/`): eod_momentum fails; noise_boundary_momentum QQQ +0.204R dev (not proven),
   fails on SPY and stocks; its forward test `validation/forward_noise_boundary.json` (from 23 Nov). Point-in-time Nasdaq-100 membership

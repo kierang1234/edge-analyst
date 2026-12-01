@@ -47,6 +47,13 @@ def strategies() -> list:
     for c in json.loads((ROOT / "validation" / "forward_all.json").read_text())["cells"]:
         if c["group"] == "cfd_proxies" and c.get("timeframe") == "15m" and c["strategy"] not in cells:
             cells[c["strategy"]] = (c["spec_file"], c["variant"], c.get("development"))
+    fx = ROOT / "validation" / "forward_x1603.json"  # the user's sweep + FVG model (strategy search round 16), virtual from 2 Dec 2026
+    if fx.exists():
+        pre = json.loads(fx.read_text())
+        wf = pre["records"]["development_walk_forward"]
+        cells["X1603"] = ("setups/search/X1603_v1.json", pre["variant"].split(" ")[0],
+                          {"trades": wf["trades"], "net_r": wf["net_r"], "from": wf["from"], "to": wf["to"],
+                           "locked_years": pre["records"]["locked_years_one_look"]})
     out = []
     for sid, (f, variant, rec) in cells.items():
         if sid in gone:
@@ -54,7 +61,7 @@ def strategies() -> list:
         spec = json.loads((ROOT / f).read_text())
         if spec["base"]["timeframe"] != "15m":
             continue
-        for v in dict.fromkeys([variant, EVERY_SIGNAL]):
+        for v in ([variant] if sid == "X1603" else dict.fromkeys([variant, EVERY_SIGNAL])):
             out.append({"id": sid, "name": spec["name"], "variant": v, "spec": spec, "record": rec if v == variant else None,
                         "every_signal": v == EVERY_SIGNAL and v != variant})
     return out
@@ -141,7 +148,8 @@ def setups_for(sym: str, df: pd.DataFrame, strat: dict, now: pd.Timestamp) -> li
             continue
         sgn = od["side"]
         market = od.get("type") == "market" or "entry" not in od  # S32/S34 enter at the next bar's open (28 Nov 2026)
-        min_dist = 0.25 * float(a[i]) if not np.isnan(a[i]) else 0.0  # the book's minimum stop distance (S24 on)
+        floor = float(strat["spec"].get("min_stop_atr") or 0.25)  # X1603: 0.5 ATR (strategy search round 16)
+        min_dist = floor * float(a[i]) if not np.isnan(a[i]) else 0.0  # the book's minimum stop distance (S24 on)
         if market:
             entry = float(df["Open"].iloc[i + 1]) if i + 1 < len(df) else float(df["Close"].iloc[i])  # estimate until that bar opens
             dist = max(float(od.get("stop_dist") or 0.0), min_dist)
@@ -152,7 +160,13 @@ def setups_for(sym: str, df: pd.DataFrame, strat: dict, now: pd.Timestamp) -> li
         risk = abs(entry - stop)
         if not risk:
             continue
-        t1, t2 = entry + sgn * risk, entry + sgn * 2 * risk
+        exit_kind = strat["variant"].split("|")[1] if "|" in strat["variant"] else "base"
+        if exit_kind == "quick1r":
+            t1, t2 = entry + sgn * risk, None  # all out at 1R
+        elif exit_kind == "quick1_5r":
+            t1, t2 = entry + sgn * 1.5 * risk, None
+        else:
+            t1, t2 = entry + sgn * risk, entry + sgn * 2 * risk
         after = df.iloc[i + 1:]
         status = "enter at market now" if market else "waiting for the limit"
         touched = pd.Series(True, index=after.index[:1]) if market and len(after) else \
@@ -161,13 +175,14 @@ def setups_for(sym: str, df: pd.DataFrame, strat: dict, now: pd.Timestamp) -> li
             j = int(np.argmax(touched.to_numpy()))
             rest = after.iloc[j:]
             hit_stop = ((rest["Low"] <= stop) if sgn > 0 else (rest["High"] >= stop)).any()
-            hit_t2 = ((rest["High"] >= t2) if sgn > 0 else (rest["Low"] <= t2)).any()
+            tgt = t2 if t2 is not None else t1
+            hit_t2 = ((rest["High"] >= tgt) if sgn > 0 else (rest["Low"] <= tgt)).any()
             status = "filled · stopped out" if hit_stop else "filled · target 2 hit" if hit_t2 else "filled · open"
         elif not market and len(df) - 1 >= od["valid_until"]:
             status = "expired (no fill)"
         out.append({"strategy": strat["id"], "name": strat["name"], "market": sym, "cfd": MARKETS[sym][0], "side": "LONG" if sgn > 0 else "SHORT",
                     "signal_bar": str(df.index[i].tz_convert("Europe/London"))[:16], "entry": round(entry, 4), "stop": round(stop, 4),
-                    "t1": round(t1, 4), "t2": round(t2, 4), "valid_until": str(df.index[min(od["valid_until"], len(df) - 1)].tz_convert("Europe/London"))[:16]
+                    "t1": round(t1, 4), "t2": round(t2, 4) if t2 is not None else None, "valid_until": str(df.index[min(od["valid_until"], len(df) - 1)].tz_convert("Europe/London"))[:16]
                     if od["valid_until"] < len(df) else f"{od['valid_until'] - (len(df) - 1)} more 15m bars (and by 20:00 UK)",
                     "status": status, "last_close": round(float(df["Close"].iloc[-1]), 4), "variant": strat["variant"],
                     "record": strat["record"], "every_signal": bool(strat.get("every_signal")),
@@ -222,7 +237,7 @@ def scan(now: pd.Timestamp | None = None, ttl: int = 300) -> dict:
                                   "key": f["key"].replace(":base:", ":bias:", 1)})
             r = _ratio(sym, float(df["Close"].iloc[-1]))
             for f in found:
-                f["cfd_levels"] = {k: round(f[k] * r, 2) for k in ("entry", "stop", "t1", "t2")} if r else None
+                f["cfd_levels"] = {k: (round(f[k] * r, 2) if f.get(k) is not None else None) for k in ("entry", "stop", "t1", "t2")} if r else None
         for f in found:
             f.update(order_words(f), record_text=record_words(f), bias_text=bias_words(f))
         rows += found
@@ -393,11 +408,11 @@ def email(new: list) -> dict:
     for s in new:
         c = s.get("cfd_levels") or {}
         rec = s.get("record") or {}
-        cfd = (f"<b>{E(s['cfd'])} CFD (approx.)</b>: limit {c['entry']:,.2f} · stop {c['stop']:,.2f} · T1 {c['t1']:,.2f} · T2 {c['t2']:,.2f}<br>") if c else ""
+        cfd = (f"<b>{E(s['cfd'])} CFD (approx.)</b>: limit {c['entry']:,.2f} · stop {c['stop']:,.2f} · T1 {c['t1']:,.2f}" + (f" · T2 {c['t2']:,.2f}" if c.get('t2') is not None else "") + "<br>") if c else ""
         rows.append(f"""<div style="border:1px solid #d1d5db;border-radius:8px;padding:10px;margin:8px 0">
 <b>{E(s.get('order') or s['side'])} {E(s['cfd'])}</b> · <b>{E(s['strategy'])}</b> {E(s['name'])} · <span style="background:#fef3c7;padding:1px 5px;border-radius:4px">TRIAL, paper</span><br>
 <b>{E(s.get('how') or '')}</b><br>
-{cfd}{E(s['market'])} (the ETF the test uses): limit {s['entry']:.2f} · stop {s['stop']:.2f} · T1 (1R, half) {s['t1']:.2f} · T2 (2R, rest) {s['t2']:.2f}<br>
+{cfd}{E(s['market'])} (the ETF the test uses): limit {s['entry']:.2f} · stop {s['stop']:.2f} · T1 {s['t1']:.2f}{f" · T2 {s['t2']:.2f}" if s.get('t2') is not None else " (all out)"}<br>
 {E(bias_words(s))}<br>
 Signal bar {E(s['signal_bar'])} UK · valid until {E(str(s['valid_until']))} · status: {E(s['status'])} · last close {s['last_close']:.2f}<br>
 <span style="color:#6b7280">{E(record_words(s))}
@@ -452,9 +467,9 @@ def plan_fields(s: dict) -> dict:
     return dict(created_utc=s["signal_utc"], source=SOURCE, setup_id=f"live.{s['strategy']}{'.base' if s.get('every_signal') else '.bias' if s.get('bias_variant') else ''}", market=s["market"], price_feed=s["market"],
                 price_shift=0.0, timeframe="15m", horizon="day", settle_tf="15m", direction="long" if sgn > 0 else "short", entry_type=s.get("entry_type", "limit"),
                 entry=s["entry"], stop=s["stop"], tp1=s["t1"], tp2=s["t2"], cost_points=round(cost, 6), cost_confirmed=confirmed,
-                planned_r=round(1.5 - cost / risk, 3) if risk else None,
+                planned_r=round((1.5 if s.get("t2") is not None else abs(s["t1"] - s["entry"]) / risk) - cost / risk, 3) if risk else None,
                 trigger_window_bars=1 if s.get("entry_type") == "market" else s["fill_window_bars"], max_hold_bars=40,
-                verdict="TRIAL", snapshot=snap, taken=0, off_system=0, card_id="live:" + s["key"], exit_by_utc=s["exit_by_utc"], scale_half=1,
+                verdict="TRIAL", snapshot=snap, taken=0, off_system=0, card_id="live:" + s["key"], exit_by_utc=s["exit_by_utc"], scale_half=1 if s.get("t2") is not None else 0,
                 planned_entry=s["entry"], planned_stop=s["stop"], planned_tp1=s["t1"],
                 notes=f"Virtual paper trade, logged automatically by the live scanner ({s['strategy']} {s['name']}, TRIAL, not proven). "
                       f"{s['market']} is the ETF the test uses for the {s['cfd']} CFD.")

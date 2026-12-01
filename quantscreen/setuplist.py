@@ -213,6 +213,11 @@ def live_setups(scan_out: dict | None = None, log=print) -> list:
         mine, pooled = book_history(s["strategy"], variant, s["market"])
         wf = _wf_record(s["strategy"]) if not (s.get("every_signal") or s.get("bias_variant")) else None
         hist = wf or pooled
+        if s["strategy"] == "X1603":  # the user's sweep + FVG model: its out-of-sample record is the one look at 2024-2026 (failed)
+            ly = ((s.get("record") or {}).get("locked_years")) or {}
+            hist = {"trades": ly.get("trades"), "won_pct": ly.get("won_pct"), "avg_r": ly.get("net_r"), "ci95": ly.get("ci95"),
+                    "from": ly.get("from"), "to": ly.get("to"),
+                    "sample": "one look at 2024-2026, never used to build it (failed); development walk-forward 2018-2023 was +0.154R over 148"}
         if s["market"] not in bars_cache:
             try:
                 bars_cache[s["market"]] = _bars_list(L.bars(s["market"]))
@@ -234,8 +239,8 @@ def live_setups(scan_out: dict | None = None, log=print) -> list:
         rows.append({"key": "live:" + s["key"], "source": "live scanner", "strategy": s["strategy"], "name": f"{s['name']} ({label})",
                      "market": s["cfd"], "symbol": s["market"], "side": s["side"], "timeframe": "15m, same day (flat by 21:00 UK)",
                      "status": s["status"], "order": s.get("order"), "how": s.get("how"), "entry": s["entry"], "stop": s["stop"],
-                     "t1": s["t1"], "t2": s["t2"], "r_t1": round(1 - cost_r, 2) if cost_r is not None else 1.0,
-                     "r_t2": round(2 - cost_r, 2) if cost_r is not None else 2.0, "cfd_levels": c or None, "valid_until": s.get("valid_until"),
+                     "t1": s["t1"], "t2": s.get("t2"), "r_t1": round(abs(s["t1"] - s["entry"]) / risk - (cost_r or 0), 2) if risk else None,
+                     "r_t2": (round(2 - cost_r, 2) if cost_r is not None else 2.0) if s.get("t2") is not None else None, "cfd_levels": c or None, "valid_until": s.get("valid_until"),
                      "history": hist, "history_market": mine, "history_all": pooled, "with_bias": s.get("with_bias"),
                      "bias_text": s.get("bias_text"), "chart": {"tf": "15m", "bars": bars_cache[s["market"]]},
                      "invalidation": "no fill before it expires, or the stop", "price": s.get("last_close"), "cost_r": cost_r})
