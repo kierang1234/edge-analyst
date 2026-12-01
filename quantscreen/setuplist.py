@@ -561,7 +561,21 @@ def order_plan(s: dict) -> dict | None:
     risk_pts = abs(lv["entry"] - lv["stop"])
     ccy = (cfg.get("currency") or {}).get(s.get("market"), "USD")
     per = _eur_per(ccy)
-    units = round(cfg["risk_eur"] / (risk_pts * per), 4) if per and risk_pts else None
+    converted = bool(s.get("platform") or s.get("cfd_levels")) or s.get("symbol") in (None, s.get("market")) or s.get("source") == "engine"
+    units = round(cfg["risk_eur"] / (risk_pts * per), 4) if per and risk_pts and converted else None
+    if not converted and s.get("price"):  # an ETF level with no CFD conversion: distances as % of price, never ETF units as CFD units
+        px = float(s["price"])
+        pct = lambda v: f"{(v / px - 1) * 100:+.2f}% from the current price"  # noqa: E731
+        return {"type": "Limit" if "limit" in str(s.get("order") or "").lower() else "Market", "side": "BUY" if s.get("side") == "LONG" else "SELL",
+                "where": f"{s.get('symbol')} only (no {s.get('market')} conversion right now): apply the % moves to your live {s.get('market')} price",
+                "entry": lv["entry"], "stop": lv["stop"], "t1": lv.get("t1"), "t2": lv.get("t2"), "units": None, "risk_eur": cfg["risk_eur"],
+                "risk_points": round(risk_pts, 4),
+                "steps": [f"Entry: {pct(lv['entry'])} (on {s.get('symbol')}: {lv['entry']:,.2f}).", f"Stop: {pct(lv['stop'])}.",
+                          f"T1: {pct(lv['t1'])}" + (f", T2: {pct(lv['t2'])}." if lv.get("t2") is not None else "."),
+                          f"Size: risk is {abs(lv['entry'] - lv['stop']) / lv['entry'] * 100:.2f}% of the price; units = EUR {cfg['risk_eur']:.0f} / "
+                          f"(that % x your {s.get('market')} price x EUR per {ccy}).",
+                          f"Cancel it if it hasn't filled by {s['valid_until']}." if s.get("valid_until") else "",
+                          "No trade if the price never comes: don't enter early or chase."]}
     act = "BUY" if buy else "SELL"
     when = (f"WAIT. Only if {s.get('condition')}. Then place a {act} STOP order at {lv['entry']:,.2f}." if status.startswith("armed") else
             f"Place a {act} LIMIT order at {lv['entry']:,.2f} now. It fills only if price comes to it." if typ == "Limit" else
