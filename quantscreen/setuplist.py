@@ -795,6 +795,16 @@ def build(scan_out: dict | None = None, log=print) -> dict:
             s["context"] = {"error": f"{type(e).__name__}"}
     for s in rows:
         quality(s)
+        h = s.get("history") or {}
+        lo = (h.get("ci95") or [None])[0]
+        oos = "in-sample" not in str(h.get("sample") or "")
+        s["significance"] = ("historically significant (out-of-sample, 30+ trades, 95% range above zero)"
+                             if (h.get("trades") or 0) >= 30 and oos and lo is not None and lo > 0 and (h.get("avg_r") or 0) > 0 else
+                             "positive, not significant" if (h.get("avg_r") or 0) > 0 and (h.get("trades") or 0) >= 30 else
+                             "not significant" if (h.get("trades") or 0) >= 30 else "too few past trades")
+        s["significant"] = s["significance"].startswith("historically significant")
+        y = s.get("yours") or {}
+        s["worked_for_you"] = (f"worked for you: won {y['won']} of {y['trades']} ({y['avg_r']:+.2f}R a trade)" if y.get("trades") else "not traded by you yet")
     rows.sort(key=_rank)
     have = {s["market"] for s in rows}
     quiet = [m for m in FAV if m not in have]
@@ -1023,6 +1033,11 @@ def alert(out: dict, log=print) -> int:
     emails.send(email(new, lessons_now=out.get("lessons")))
     for s in new:
         mark(s["key"])
+        try:  # every quality alert becomes a virtual trade of its own plan (alerts_book.py, user's request 1 Dec 2026)
+            from .alerts_book import log_alert
+            log_alert(s)
+        except Exception as e:
+            log(f"virtual alert trade not logged: {type(e).__name__}")
     log(f"setuplist: e-mailed {len(new)}")
     return len(new)
 
@@ -1048,6 +1063,11 @@ def run(log=print) -> dict:
         sent = alert(out, log)
     except Exception as e:
         log(f"setuplist email failed: {type(e).__name__}: {str(e)[:80]}")
+    try:  # settle the virtual alert trades, review every close (alerts and the user's own), rebuild the playbook; e-mail it after 21:15 UTC
+        from .alerts_book import daily
+        daily(log)
+    except Exception as e:
+        log(f"trade review failed: {type(e).__name__}: {str(e)[:80]}")
     log(f"setuplist: {len(out['setups'])} setups ({sum(1 for s in out['setups'] if s['verdict_rank'] <= 1)} with a positive history), "
         f"{sent} e-mailed, {out['took_s']}s")
     return out

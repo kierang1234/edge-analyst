@@ -1112,6 +1112,13 @@ def setuplist_view():
     return for_site()
 
 
+@app.get("/api/playbook")
+def playbook_view():
+    """Virtual alert trades and the user's trades, reviewed after they close; findings per strategy (quantscreen/alerts_book.py)."""
+    from quantscreen.alerts_book import load_playbook
+    return load_playbook() or {"strategies": [], "reviews": [], "note": "No reviews yet: the 15-minute job builds them as trades close."}
+
+
 @app.get("/api/live_setups")
 def live_setups():
     """Today's live paper setups from every same-day 15m strategy under test on 18 markets (TRIAL): the hourly job's saved scan."""
