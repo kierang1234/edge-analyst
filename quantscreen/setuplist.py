@@ -523,7 +523,7 @@ def calibrate(log=print) -> dict:
 # "use the setups I send you of winning trades to find good future setups with the same strategy": every trade the user logs from a
 # screenshot carries the setup it matched; a setup found again is compared with the user's own results on it.
 SAME_AS = {"X1501": "level_break_retest_reentry"}  # the user's break-and-retest rule = buying the held retest
-OFF_PLAN = ("entered before the retest", "late entry (chased)")  # journal tags for entries away from the setup's level
+OFF_PLAN = ("entered before the retest", "late entry (chased)", "entered before the limit filled")  # journal tags for entries away from the setup's level
 LATE_R = 0.25  # a setup whose price is already this many R past its entry, toward the target, is LATE (user's lesson, 1 Dec 2026)
 
 
