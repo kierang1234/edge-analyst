@@ -413,6 +413,9 @@ upcoming event risk.
   Best in-sample: X1701 compression|trail (quiet prior day: NR7 / inside day) +0.049R net / +0.112R gross over 1665. Its one-look replication
   on 17 unseen markets (`research/replicate_bigmove.json` / `.py`, backtests/research/replicate_bigmove.json) FAILED: 3299 trades -0.258R net,
   +0.050R gross (the us100_cfd_est cost row is too big in R on low-priced ETFs such as TLT / EEM / FXI: read gross there). Never re-run.
+  Virtual from 2 Dec (user's call: 'track it'): `validation/forward_x1701.json` (X1701 compression|trail, cfd_proxies, Yahoo 15m), run nightly
+  inside `book signals --save` (`live._scoreboard` -> signals.json scoreboard.x1701; its trades join scoreboard.virtual_trades, so the
+  journal gets them as fwd.X1701.cfd_proxies); frozen trades; judged once at 100 trades and 20 signal days. No callouts (trailing exit).
   The user's 12 trades (journal): winners entered at the setup's price, paid in minutes; 6 of 7 losers broke the entry rule (early / late).
 - Phase 4: 26 new readings (`edge/newfactors.py`, pre-registered `validation/phase4_factors.json`) judged by the factor audit: none
   passes. Paper setups (`edge/papers.py`, `setups/intraday/`): eod_momentum fails; noise_boundary_momentum QQQ +0.204R dev (not proven),

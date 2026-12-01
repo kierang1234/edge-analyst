@@ -15,6 +15,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 PREREG = ROOT / "validation" / "forward_book.json"
+X1701 = ROOT / "validation" / "forward_x1701.json"  # round 17: opening drive after a quiet day, virtual from 2 Dec 2026
 ALL = ROOT / "validation" / "forward_all.json"  # every book strategy (user's request, 23 Nov 2026), scored by scoreboard.py
 TRIGGER = 100
 WARM = {"1d": 500, "15m": 60, "1h": 120, "5m": 30, "4h": 120}  # calendar days of bars before the start, for indicators

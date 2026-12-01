@@ -1,0 +1,25 @@
+{
+ "id": "forward_x1701_v1",
+ "written": "2026-12-01, after round 17 and its one-look replication (failed net, +0.05R gross) and before any forward data; the user's call: 'Yes, track it'",
+ "forward_start": "2026-12-02",
+ "counts": "closed trades whose signal bar opens on or after forward_start, simulated with the book's engine on bars as they arrive (completed bars, next-bar fills, stop first, trailing stop from earlier bars only, flat by the session close, costs). Earlier bars are indicator warm-up only.",
+ "freeze_closed_trades": true,
+ "judge_min_signal_days": 20,
+ "cells": [
+  {
+   "strategy": "X1701",
+   "name": "Opening drive after a quiet day, with the daily trend, trailing stop",
+   "timeframe": "15m",
+   "group": "cfd_proxies",
+   "variant": "compression|trail",
+   "spec_file": "setups/search/X1701_v1.json",
+   "record_before": {
+    "trades": 1665, "from": "2016-01", "to": "2023-12", "net_r": 0.0489, "gross_r": 0.112, "trades_per_month": 17.7,
+    "sample": "in-sample (whole development period, picked from 32 variants with hindsight; no walk-forward record)",
+    "replication": {"trades": 3299, "net_r": -0.2579, "gross_r": 0.0496, "verdict": "fails", "file": "backtests/research/replicate_bigmove.json"}
+   },
+   "forward_bars": "Yahoo 15m bars of the same 8 ETFs, kept by the nightly refresh (the GitHub job has no Alpaca keys); a labelled change of feed, not of the rule"
+  }
+ ],
+ "judge": "progress only under 30 closed trades; judged once at 100 closed trades and 20 signal days: day-blocked 95% interval above 0 and the drawdown limit (forward.judge). Virtual only: never a trade call before that, and not after unless it passes."
+}
