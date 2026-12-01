@@ -214,6 +214,9 @@ def orders_for(df: pd.DataFrame, cfg: dict) -> list:
     if rule == "bos_liquidity":  # strategy search round 5: the user's break-of-structure + volume -> liquidity rule
         from .bos_liq import orders
         return orders(df, cfg)
+    if rule == "level_retest":  # strategy search round 15: the user's key-level break and retest (quantscreen/bt/retest.py)
+        from .retest import orders
+        return orders(df, cfg)
     if rule == "ict":  # strategy book S24-S29 (quantscreen/bt/ict.py)
         from .ict import orders
         return orders(df, cfg)

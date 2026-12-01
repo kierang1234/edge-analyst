@@ -1,0 +1,45 @@
+{
+ "id": "user_level_retest_15m",
+ "timeframe": "15m",
+ "hypothesis": "The user's trades (journal, 23 Nov - 1 Dec 2026): after a key level breaks (prior-day high/low, or the first 30 minutes' high/low), the first retest that holds is bought (sold) in the break's direction in the New York morning; profit at 1-2R.",
+ "direction": "both",
+ "entry": {
+  "rule": "level_retest",
+  "levels": [
+   "pd",
+   "or30"
+  ],
+  "window": [
+   "09:45",
+   "12:00"
+  ],
+  "entry_until": "12:30",
+  "retest_bars": 6,
+  "touch_atr": 0.25,
+  "fail_atr": 0.25,
+  "stop_atr_buffer": 0.1
+ },
+ "stop": {
+  "rule": "retest_low",
+  "atr_buffer": 0.1
+ },
+ "targets": [
+  {
+   "r": 1,
+   "size": 0.5
+  },
+  {
+   "r": 2,
+   "size": 0.5
+  }
+ ],
+ "exit": {
+  "session_close": true
+ },
+ "universe": "cfd_proxies",
+ "costs": [
+  "us100_cfd_est"
+ ],
+ "version": 1,
+ "written": "2026-12-01, before any run (the user's request: find the strategy behind their profitable trades, add it to the book, scan for it)"
+}

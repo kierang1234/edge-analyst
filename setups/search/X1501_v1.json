@@ -1,0 +1,41 @@
+{
+ "id": "X1501",
+ "version": 1,
+ "name": "The user's key-level break and retest (CFD proxies, 15m)",
+ "written": "2026-12-01, before any run (strategy search round 15; development data only, bars before 2024-01-01)",
+ "round": 15,
+ "how_it_works": "Built from the user's journal (7 trades, 23 Nov - 1 Dec 2026): the winners came after a key level broke, price came back to it and held, and the user entered in the break's direction in the New York morning, taking profit at 1-2.5R; the two losers were an entry before any retest and a flip with no setup. Rule (quantscreen/bt/retest.py): the first 15m close beyond the prior session's high/low or the first 30 minutes' high/low between 09:45 and 12:00 New York; within 6 bars a bar trades back to within 0.25 ATR of the level and closes on the break side (the retest held): market entry at the next bar's open, stop 0.1 ATR beyond the retest bar (0.25 ATR minimum), 1R half / 2R half, flat by the close. A close 0.25 ATR back through the level first cancels it. Seven trades cannot establish a rule: this is a hypothesis judged like every other one (development walk-forward, strict interval at 1 - 0.05/N; one look at 2024-2026 only if it is a finalist).",
+ "base": {
+  "file": "setups/intraday/user_level_retest_15m.json",
+  "config_hash": "927062976f0a",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "min_stop_atr": 0.25,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)",
+   "filters": [
+    "rvol_1_5",
+    "vix_below_25"
+   ]
+  }
+ },
+ "exits": {
+  "base": null,
+  "half1_close": null
+ }
+}
