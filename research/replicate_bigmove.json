@@ -1,0 +1,15 @@
+{
+ "id": "replicate_bigmove_v1",
+ "written": "2026-12-01, after round 17's development run and BEFORE this replication was run",
+ "why": "Round 17 (research/search/round17.json): no cell had a walk-forward record (the per-fold pick never had a training lower bound above 0), but on the whole development period X1701's variant compression|trail was positive before and after costs on 1665 trades (+0.112R gross, +0.049R net; in-sample, picked with hindsight from 32 variants of two cells). The filter 'compression' (prior session an NR7 or an inside day) was the common thread of the best cells of both X1701 and X1702. This checks whether it is real or luck on markets NEVER used for this rule, on the same development years, with the variant frozen.",
+ "rule": "setups/search/X1701_v1.json, variant compression|trail, unchanged (opening-range breakout with the daily trend after a quiet prior day; stop >= 0.3 daily ATR; trailing 0.5 daily ATR; flat by the close)",
+ "markets": ["EWG", "EWU", "EWJ", "EEM", "FXI", "EWZ", "XLE", "XLK", "TLT", "BNO", "CPER", "PPLT", "PALL", "UGA", "CORN", "WEAT", "SOYB"],
+ "period": "bars before 2024-01-01 (development years; the locked 2024-2026 years are not read)",
+ "costs": "us100_cfd_est, the same cost row as the original 8 markets (index-CFD spread; commodity CFDs cost more, so gross R is reported too)",
+ "verdict_rules": {
+  "replicates": "net R > 0 AND the day-blocked 95% interval above 0",
+  "consistent": "net R > 0, interval includes 0",
+  "fails": "net R <= 0"
+ },
+ "one_look": "Run once. Not re-run, not re-picked. Whatever it says, the next step for a pass is a forward (virtual) test from the next session, not a trade call."
+}
