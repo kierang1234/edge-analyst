@@ -32,13 +32,21 @@ def _rec(g: pd.DataFrame) -> dict:
     return {"trades": int(len(g)), "won_pct": round(float((r > 0).mean() * 100), 1), "gross_r": round(float(g["gross_r"].mean()), 4),
             "cost_r": round(float(g["cost_r"].mean()), 4), "avg_r": round(float(r.mean()), 4),
             "ci95": [None if lo is None else round(lo, 4), None if hi is None else round(hi, 4)],
-            "from": str(d.min().date()), "to": str(d.max().date()), "markets": sorted(g["symbol"].unique().tolist())}
+            "from": str(d.min().date()), "to": str(d.max().date()), "markets": sorted(g["symbol"].unique().tolist()),
+            # steadiness (1 Dec 2026): an edge that came from one year or one market is not the same as a steady one
+            "by_year": {int(y): {"trades": int(len(x)), "avg_r": round(float(x["net_r"].mean()), 3)} for y, x in g.groupby(d.dt.year)},
+            "by_market": {str(m): {"trades": int(len(x)), "avg_r": round(float(x["net_r"].mean()), 3), "won_pct": round(float((x["net_r"] > 0).mean() * 100), 1)}
+                          for m, x in g.groupby("symbol")},
+            "positive_years": f"{sum(1 for _, x in g.groupby(d.dt.year) if x['net_r'].mean() > 0)} of {d.dt.year.nunique()}"}
 
 
-def build(run_id: str | None = None) -> dict:
+def build(run_id: str | None = None, extra: list | None = None) -> dict:
+    """run_id: the replay to read (default the latest). extra: more runs pooled in (e.g. the long CFD-proxy replay with the full run)."""
     runs = sorted((ROOT / "reports").glob("*/trades.csv"))
     f = (ROOT / "reports" / run_id / "trades.csv") if run_id else runs[-1]
-    t = pd.read_csv(f)
+    t = pd.concat([pd.read_csv(f)] + [pd.read_csv(ROOT / "reports" / r / "trades.csv") for r in (extra or [])], ignore_index=True)
+    if extra and "as_of" in t.columns:  # the same decision in two pooled runs counts once
+        t = t.drop_duplicates(subset=["as_of", "symbol", "setup_id", "side"])
     t = t[t["filled"].astype(str) == "True"]
     ct = t["counter_trend"].astype(str).isin(["True", "true", "1"]) if "counter_trend" in t else False
     t = t.assign(key=t["setup_id"].astype(str) + np.where(ct, "_ct", ""))  # the engine keys counter-trend setups as <id>_ct
