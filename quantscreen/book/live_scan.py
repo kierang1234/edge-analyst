@@ -252,10 +252,12 @@ def every_15(now: pd.Timestamp | None = None, log=print) -> dict:
     setup into the journal as a virtual trade. The previous weekday's catch-up scan runs once an hour (minute < 15)."""
     now = now or pd.Timestamp.now(tz="UTC")
     out = {"alerts": 0}
-    try:
-        out["alerts"] = alert(now=now, log=log)
+    try:  # 1 Dec 2026 (user's call): one list of every setup with its history (quantscreen/setuplist.py) replaces the paper-setup email
+        from ..setuplist import run as setuplist_run
+        if now.dayofweek < 5 and 7 <= now.hour <= 21:
+            setuplist_run(log=log)
     except Exception as e:
-        log(f"live setups failed: {type(e).__name__}: {str(e)[:80]}")
+        log(f"setup list failed: {type(e).__name__}: {str(e)[:80]}")
     try:
         out["paper"] = paper(now=now, log=log, catch_up=now.minute < 15)
     except Exception as e:

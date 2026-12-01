@@ -52,6 +52,7 @@ function showScanView() {
   $("#scanSub").textContent = c.sub;
   $("#scanTickers").placeholder = state.mode === "trade" ? "Optional: your own list, e.g. US100, GOLD, EURUSD" : "Optional: your own list, e.g. NVDA, AMD, TSLA";
   renderHorizonChips();
+  if (typeof loadSetupList === "function") loadSetupList();  // every setup now, with its history (setuplist.js)
 }
 
 function closeScan() {

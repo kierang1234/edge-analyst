@@ -1,0 +1,70 @@
+"use strict";
+// "Every setup now, with its history" (user's call, 1 Dec 2026): the 15-minute GitHub job's saved list (/api/setuplist).
+// Each card: market, side, rule, chart with entry / stop / targets, how often past trades of the rule won, the R to the targets after
+// costs, the rule's average result, how many past trades that is, and whether the history made or lost money. Nothing is hidden for
+// losing; nothing is called proven unless it is. Relies on $, esc, num, isNum, cssVar, candleChart (app.js).
+
+const SL = { charts: [] };
+const SL_TONE = ["good", "ok", "meh", "bad", "muted"];
+
+function slCard(s, i) {
+  const h = s.history || {};
+  const tone = SL_TONE[s.verdict_rank ?? 4];
+  const c = s.cfd_levels;
+  const lv = isNum(s.entry) ? `<div class="small mono">Entry ${num(s.entry, 2)} · stop ${num(s.stop, 2)} · T1 ${num(s.t1, 2)}${isNum(s.t2) ? ` · T2 ${num(s.t2, 2)}` : ""}${s.symbol && s.symbol !== s.market ? ` (${esc(s.symbol)})` : ""}</div>` : "";
+  const cfd = c ? `<div class="small mono">${esc(s.market)} CFD (approx.): entry ${num(c.entry, 2)} · stop ${num(c.stop, 2)} · T1 ${num(c.t1, 2)} · T2 ${num(c.t2, 2)}</div>` : "";
+  const mk = s.history_market ? `<div class="small muted">On ${esc(s.symbol)} alone: ${esc(`${s.history_market.trades} trades, won ${s.history_market.won_pct}%, ${s.history_market.avg_r >= 0 ? "+" : ""}${s.history_market.avg_r}R a trade`)}.</div>` : "";
+  return `<div class="card sl-card sl-${tone}">
+    <div class="sl-head"><span class="sl-side ${s.side === "LONG" ? "long" : "short"}">${esc(s.side)}</span>
+      <div><b>${esc(s.market)}</b> · <b>${esc(s.strategy)}</b> ${esc(s.name)}<div class="small muted">${esc(s.timeframe)} · ${esc(s.source)} · ${esc(s.status || "")}${s.stale ? " · data delayed" : ""}</div></div></div>
+    <div class="sl-stats">
+      <div><div class="k">Past win rate</div><div class="v">${isNum(h.won_pct) ? `${num(h.won_pct, 0)}%` : "untested"}</div><div class="sub">${isNum(h.trades) ? `${Number(h.trades).toLocaleString()} past trades` : ""}</div></div>
+      <div><div class="k">R to targets (after costs)</div><div class="v">${isNum(s.r_t1) ? `${num(s.r_t1, 2)}R` : "—"}${isNum(s.r_t2) ? ` / ${num(s.r_t2, 2)}R` : ""}</div><div class="sub">${isNum(s.r_t1) ? (isNum(s.r_t2) ? "T1 / T2" : "T1") : "rule exit"}</div></div>
+      <div><div class="k">Average result</div><div class="v ${isNum(h.avg_r) ? (h.avg_r > 0 ? "age-ok" : "age-bad") : ""}">${isNum(h.avg_r) ? `${h.avg_r > 0 ? "+" : ""}${num(h.avg_r, 3)}R` : "—"}</div><div class="sub">a trade, historically</div></div>
+    </div>
+    <div class="small"><b class="sl-verdict">History: ${esc(s.verdict)}.</b> ${esc(s.history_text)}</div>
+    ${mk}
+    <div class="small"><b>${esc(s.order || "")}</b>${s.condition ? ` · ${esc(s.condition)}` : ""}</div>${lv}${cfd}
+    ${s.how ? `<div class="small muted">${esc(s.how)}</div>` : ""}
+    ${s.bias_text ? `<div class="small muted">${esc(s.bias_text)}</div>` : ""}
+    ${s.invalidation ? `<div class="small muted">Invalidated by: ${esc(String(s.invalidation))}.</div>` : ""}
+    ${(s.chart?.bars || []).length && isNum(s.entry) ? `<div class="sl-chart" id="slChart${i}"></div>` : ""}
+  </div>`;
+}
+
+async function loadSetupList() {
+  const el = $("#setupList");
+  if (!el) return;
+  try {
+    const r = await fetch("/api/setuplist");
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || `Setup list unavailable (${r.status})`);
+    SL.charts.forEach((c) => { try { c.remove(); } catch { /* gone */ } });
+    SL.charts = [];
+    const rows = d.setups || [];
+    const pos = rows.filter((s) => (s.verdict_rank ?? 4) <= 1).length;
+    const quiet = (d.no_setup || []).length ? `<p class="small muted">No setup right now on ${esc(d.no_setup.join(", "))}.</p>` : "";
+    el.innerHTML = `<div class="card"><div class="card-h"><h2>Every setup now, with its history</h2><span class="small muted">${d.built ? `checked ${esc(d.built)} UK${d.saved_age_min != null ? ` (${d.saved_age_min} min ago)` : ""}` : ""}</span></div>
+      <p class="small">${rows.length} setup${rows.length === 1 ? "" : "s"} · <b>${pos} with a positive history</b>. Best history first. The win rate is how often past trades of the same rule won; it describes the past and is not a forecast. Under 30 past trades is too few to judge. Paper / demo until a rule is proven.</p>
+      ${quiet}<p class="small muted">${esc(d.intraday_note || d.note || "")}</p></div>
+      <div class="sl-list">${rows.map(slCard).join("")}</div>`;
+    rows.forEach((s, i) => {
+      const box = $(`#slChart${i}`);
+      if (!box) return;
+      const lines = [
+        { price: s.entry, color: cssVar("--accent"), title: "Entry", style: 2 },
+        { price: s.stop, color: cssVar("--bear"), title: "Stop", style: 2 },
+        { price: s.t1, color: cssVar("--bull"), title: "T1", style: 2 },
+        { price: s.t2, color: cssVar("--bull"), title: "T2", style: 2 },
+      ].filter((l) => isNum(l.price));
+      const ch = candleChart(box, s.chart.bars, { intraday: true, lines, ema50: false, visible: 80, fit: lines.map((l) => l.price) });
+      if (ch) SL.charts.push(ch);
+    });
+  } catch (e) {
+    el.innerHTML = `<div class="card"><p class="small age-bad">${esc(e.message)}</p></div>`;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {  // loaded when the Scan view opens (showScanView), refreshed while it's open
+  setInterval(() => { if (!$("#scanView")?.hidden) loadSetupList(); }, 5 * 60 * 1000);
+});

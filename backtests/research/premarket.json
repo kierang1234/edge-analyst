@@ -1,0 +1,273 @@
+{
+ "built": "2026-12-01 12:05",
+ "data_to": "2026-11-30",
+ "for_session": "2026-12-01",
+ "markets": [
+  {
+   "market": "US100",
+   "setups": [],
+   "positions": [],
+   "watch": [
+    {
+     "id": "E20",
+     "name": "Index dip-buy",
+     "tier": 1,
+     "timeframe": "daily (signal on the close, in at the next open)",
+     "side": "long",
+     "etf": "QQQ",
+     "data_to": "2026-11-30",
+     "trigger": "off: QQQ (658.15) is below its 200-day line (683.46), so there is no uptrend to buy a dip in",
+     "possible": false,
+     "fires_below_etf": 577.5,
+     "above_etf": 683.46,
+     "fires_below_cfd": 23748.8,
+     "above_cfd": 28106.3,
+     "entry": "buy at the next session's open after that close",
+     "stop": "2.5 ATR(14) below the fill (ATR 22.20 on QQQ)",
+     "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
+     "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
+     "rsi2_now": 81.8,
+     "last_close": 658.15,
+     "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
+    }
+   ]
+  },
+  {
+   "market": "US500",
+   "setups": [],
+   "positions": [
+    {
+     "id": "TREND",
+     "name": "Monthly index trend",
+     "tier": 2,
+     "side": "long",
+     "status": "in: above its 210-day average and its level a year ago at the last month-end",
+     "exit": "out after the first month-end that fails either test; 5 ATR stop",
+     "evidence": "unseen international data +0.93R over 407 trades; most of it before 2010 (-0.20R 2010-19). Not proven."
+    }
+   ],
+   "watch": [
+    {
+     "id": "E20",
+     "name": "Index dip-buy",
+     "tier": 1,
+     "timeframe": "daily (signal on the close, in at the next open)",
+     "side": "long",
+     "etf": "SPY",
+     "data_to": "2026-11-30",
+     "trigger": "can't fire next session: a close low enough for RSI(2) under 10 (677.96) would also break the 200-day line (731.54)",
+     "possible": false,
+     "fires_below_etf": 677.96,
+     "above_etf": 731.54,
+     "fires_below_cfd": 6794.0,
+     "above_cfd": 7330.9,
+     "entry": "buy at the next session's open after that close",
+     "stop": "2.5 ATR(14) below the fill (ATR 16.20 on SPY)",
+     "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
+     "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
+     "rsi2_now": 85.7,
+     "last_close": 732.92,
+     "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
+    }
+   ]
+  },
+  {
+   "market": "GOLD",
+   "setups": [],
+   "positions": [],
+   "watch": [],
+   "no_edge": "No tested strategy has an edge on gold. The dip-buy on commodity futures was break-even (93 trades, 0.00R a trade, research/results/weekly/leaderboard.csv); trend on commodity CFDs lost after financing (B4); the ICT models failed on new markets (REPLICATION.md). The Decision Card's live read is shown, but nothing measured backs a gold trade."
+  },
+  {
+   "market": "OIL",
+   "setups": [],
+   "positions": [],
+   "watch": [],
+   "no_edge": "No tested strategy has an edge on oil: the same commodity results as gold (dip-buy break-even, trend lost after financing and roll gaps, ICT models failed on new markets)."
+  },
+  {
+   "market": "DE40",
+   "setups": [],
+   "positions": [
+    {
+     "id": "B3",
+     "name": "Index momentum rotation",
+     "tier": 1,
+     "side": "long",
+     "status": "held after the 2026-11-30 month-end (top 3 by 1-year return, above the 210-day line)",
+     "exit": "out at the next open after a month-end it drops out of the top 3; 5 ATR stop",
+     "evidence": "unseen data +0.36R a trade (CFD) over 286 trades, interval +0.14 to +0.62, positive every decade. Not proven."
+    },
+    {
+     "id": "TREND",
+     "name": "Monthly index trend",
+     "tier": 2,
+     "side": "long",
+     "status": "in: above its 210-day average and its level a year ago at the last month-end",
+     "exit": "out after the first month-end that fails either test; 5 ATR stop",
+     "evidence": "unseen international data +0.93R over 407 trades; most of it before 2010 (-0.20R 2010-19). Not proven."
+    }
+   ],
+   "watch": []
+  },
+  {
+   "market": "US30",
+   "setups": [],
+   "positions": [
+    {
+     "id": "B3",
+     "name": "Index momentum rotation",
+     "tier": 1,
+     "side": "long",
+     "status": "held after the 2026-11-30 month-end (top 3 by 1-year return, above the 210-day line)",
+     "exit": "out at the next open after a month-end it drops out of the top 3; 5 ATR stop",
+     "evidence": "unseen data +0.36R a trade (CFD) over 286 trades, interval +0.14 to +0.62, positive every decade. Not proven."
+    },
+    {
+     "id": "TREND",
+     "name": "Monthly index trend",
+     "tier": 2,
+     "side": "long",
+     "status": "in: above its 210-day average and its level a year ago at the last month-end",
+     "exit": "out after the first month-end that fails either test; 5 ATR stop",
+     "evidence": "unseen international data +0.93R over 407 trades; most of it before 2010 (-0.20R 2010-19). Not proven."
+    }
+   ],
+   "watch": [
+    {
+     "id": "E20",
+     "name": "Index dip-buy",
+     "tier": 1,
+     "timeframe": "daily (signal on the close, in at the next open)",
+     "side": "long",
+     "etf": "DIA",
+     "data_to": "2026-11-30",
+     "trigger": "can't fire next session: a close low enough for RSI(2) under 10 (485.46) would also break the 200-day line (505.09)",
+     "possible": false,
+     "fires_below_etf": 485.46,
+     "above_etf": 505.09,
+     "fires_below_cfd": 48623.2,
+     "above_cfd": 50589.4,
+     "entry": "buy at the next session's open after that close",
+     "stop": "2.5 ATR(14) below the fill (ATR 8.81 on DIA)",
+     "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
+     "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
+     "rsi2_now": 87.3,
+     "last_close": 507.43,
+     "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
+    }
+   ]
+  },
+  {
+   "market": "US2000",
+   "setups": [],
+   "positions": [],
+   "watch": [
+    {
+     "id": "E20",
+     "name": "Index dip-buy",
+     "tier": 1,
+     "timeframe": "daily (signal on the close, in at the next open)",
+     "side": "long",
+     "etf": "IWM",
+     "data_to": "2026-11-30",
+     "trigger": "off: IWM (273.60) is below its 200-day line (278.95), so there is no uptrend to buy a dip in",
+     "possible": false,
+     "fires_below_etf": 257.46,
+     "above_etf": 278.95,
+     "fires_below_cfd": 2589.0,
+     "above_cfd": 2805.1,
+     "entry": "buy at the next session's open after that close",
+     "stop": "2.5 ATR(14) below the fill (ATR 5.78 on IWM)",
+     "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
+     "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
+     "rsi2_now": 86.9,
+     "last_close": 273.6,
+     "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
+    }
+   ]
+  },
+  {
+   "market": "UK100",
+   "setups": [],
+   "positions": [
+    {
+     "id": "B3",
+     "name": "Index momentum rotation",
+     "tier": 1,
+     "side": "long",
+     "status": "held after the 2026-11-30 month-end (top 3 by 1-year return, above the 210-day line)",
+     "exit": "out at the next open after a month-end it drops out of the top 3; 5 ATR stop",
+     "evidence": "unseen data +0.36R a trade (CFD) over 286 trades, interval +0.14 to +0.62, positive every decade. Not proven."
+    },
+    {
+     "id": "TREND",
+     "name": "Monthly index trend",
+     "tier": 2,
+     "side": "long",
+     "status": "in: above its 210-day average and its level a year ago at the last month-end",
+     "exit": "out after the first month-end that fails either test; 5 ATR stop",
+     "evidence": "unseen international data +0.93R over 407 trades; most of it before 2010 (-0.20R 2010-19). Not proven."
+    }
+   ],
+   "watch": []
+  },
+  {
+   "market": "JP225",
+   "setups": [],
+   "positions": [],
+   "watch": []
+  },
+  {
+   "market": "EU50",
+   "setups": [],
+   "positions": [],
+   "watch": []
+  }
+ ],
+ "upcoming": [
+  {
+   "strategy": "E24",
+   "symbol": "QQQ, SPY, DIA, IWM",
+   "side": "long",
+   "entry": "the open of 2026-12-30",
+   "exit": "the close of 2027-01-06 (trading day 3)",
+   "stop": "3 ATR(14) from the fill"
+  }
+ ],
+ "rotation": {
+  "month_end": "2026-11-30",
+  "hold": [
+   "^FTSE",
+   "^DJI",
+   "^GDAXI"
+  ],
+  "ranking": {
+   "^N225": 16.0,
+   "^FTSE": 10.8,
+   "^RUT": 7.5,
+   "^STOXX50E": 6.7,
+   "^GSPC": 6.7,
+   "^DJI": 5.8,
+   "^GDAXI": 5.4,
+   "^NDX": 5.0
+  },
+  "above_210d": {
+   "^GSPC": false,
+   "^NDX": false,
+   "^DJI": true,
+   "^RUT": false,
+   "^GDAXI": true,
+   "^FTSE": true,
+   "^N225": false,
+   "^STOXX50E": false
+  },
+  "hold_cfd": [
+   "UK100",
+   "US30",
+   "DE40"
+  ]
+ },
+ "label": "PROMISING, not proven: virtual (paper) trades in the forward test. Levels come from completed daily closes; CFD levels are scaled from the ETF (approximate). Evidence, not advice.",
+ "intraday_note": "No intraday or same-day strategy passed after Trading 212 costs (every ICT model, U1-U19, opening range, VWAP, gap fades). The Decision Card below each market is the engine's live read: WAIT/AVOID unless proven."
+}

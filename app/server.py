@@ -1105,6 +1105,13 @@ def strategy_book_forward():
     return jsonable(f)
 
 
+@app.get("/api/setuplist")
+def setuplist_view():
+    """Every setup found now with its history (win rate, average R, trades, dates): the 15-minute GitHub job's saved list."""
+    from quantscreen.setuplist import for_site
+    return for_site()
+
+
 @app.get("/api/live_setups")
 def live_setups():
     """Today's live paper setups from every same-day 15m strategy under test on 18 markets (TRIAL): the hourly job's saved scan."""

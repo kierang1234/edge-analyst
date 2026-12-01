@@ -362,6 +362,13 @@ upcoming event risk.
 ## v2 upgrade Phases 4-6 (21 Nov 2026)
 - Proven-only trade calls (user's call, `quantscreen/proof.py`): LONG/SHORT/BUY/SELL only from a setup meeting `engine/decision.proven`;
   Scan cards say WAIT / Watch and emails send WATCH ONLY otherwise. Never loosen this without the user asking.
+  Setup list (user's call, 1 Dec 2026: "don't ignore the ones that aren't always working; tell me the likelihood of profit, the R and how
+  many times it worked"): `quantscreen/setuplist.py` lists EVERY setup found now (engine setups and armed plans on the CFDs, the live
+  scanner's rules, research next-session triggers from `research/premarket.py`), each with its history from a results file (trades, win %,
+  average R after costs, dates, sample type), the R to its targets after costs, a chart, and a plain verdict (made money / not proven /
+  break-even / lost money / too few). Losing setups are listed, never hidden, and never called proven. Built by the 15-minute job
+  (scan.yml, weekdays 07:00-21:30 UTC), saved to the journal (live_scan id 'setuplist'), shown on the Scan page (`/api/setuplist`,
+  `app/static/setuplist.js`) and e-mailed when new (with charts; replaces the paper-setup email). A past win rate is not a forecast.
 - Phase 4: 26 new readings (`edge/newfactors.py`, pre-registered `validation/phase4_factors.json`) judged by the factor audit: none
   passes. Paper setups (`edge/papers.py`, `setups/intraday/`): eod_momentum fails; noise_boundary_momentum QQQ +0.204R dev (not proven),
   fails on SPY and stocks; its forward test `validation/forward_noise_boundary.json` (from 23 Nov). Point-in-time Nasdaq-100 membership

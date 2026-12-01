@@ -1,0 +1,409 @@
+"""Every setup on now, with its history (user's call, 1 Dec 2026: "don't ignore the ones that aren't always working: give me the
+likelihood of profit, how much R, and how many times it worked on historical data", on the Scan page and in the emails).
+
+build() gathers the setups the system finds right now from three places and attaches to each the history its results file holds:
+- the decision engine (quantscreen/engine) on the CFD markets: its named setup or armed if/then plan, with the setup's out-of-sample
+  replay record (config/edge.json: trades, win rate, average R after costs, dates);
+- the live scanner (book/live_scan: ICT models and the other day-trade rules on the ETF proxies): that variant's whole-history record
+  on that market and on all 18 markets (backtests/book/site_trades/ledger_markets.csv.gz, in-sample), plus the walk-forward record
+  when it is the frozen variant (backtests/book/book.json);
+- the research strategies' next-session triggers (research/premarket.py -> backtests/research/premarket.json).
+Nothing is filtered out for losing: each card says plainly whether its history made or lost money. A past win rate is a description
+of past trades, not a forecast; under 30 past trades is too few to judge. Paper / virtual until a strategy is proven.
+
+Runs in GitHub Actions (.github/workflows/scan.yml, every 15 minutes on weekdays from 07:00 UTC) and is saved to the online journal
+(table live_scan, id 'setuplist'); the website only reads it (Render is too small to scan).
+"""
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+ENGINE_MARKETS = ["US100", "US500", "GOLD", "OIL", "DE40", "US30", "US2000", "UK100", "SILVER", "EURUSD", "GBPUSD", "USDJPY"]
+FAV = ["US100", "US500", "GOLD", "OIL", "DE40"]
+CHART_BARS = 90
+SAVE_ID = "setuplist"
+
+
+# ---------------------------------------------------------------- history wording
+def verdict(h: dict | None) -> tuple:
+    """-> (rank, words): how the setup's history reads. rank sorts the list (lower first)."""
+    if not h or not h.get("trades"):
+        return 4, "no history: untested"
+    n, r = h["trades"], h.get("avg_r")
+    if n < 30:
+        return 3, f"only {n} past trades: too few to judge"
+    if r is None:
+        return 4, "no average on file"
+    lo = (h.get("ci95") or [None])[0]
+    if r > 0 and lo is not None and lo > 0:
+        return 0, "made money on average (95% interval above zero)"
+    if r > 0.02:
+        return 1, "made money on average, but not proven (the interval includes zero)"
+    if r >= -0.02:
+        return 2, "about break-even after costs"
+    return 3, "lost money on average after costs"
+
+
+def history_line(h: dict | None) -> str:
+    if not h or not h.get("trades"):
+        return "No past trades on file for this rule: untested."
+    span = f" ({h['from']} to {h['to']})" if h.get("from") else ""
+    won = f"won {h['won_pct']:.0f}%" if h.get("won_pct") is not None else "win rate not on file"
+    tot = f", total {h['total_r']:+.0f}R" if h.get("total_r") is not None else ""
+    return f"{h['trades']:,} past trades{span}: {won}, {h['avg_r']:+.3f}R a trade after costs{tot} ({h.get('sample', 'backtest')})."
+
+
+# ---------------------------------------------------------------- engine
+def _bars_list(df: pd.DataFrame, n: int = CHART_BARS) -> list:
+    d = df.iloc[-n:]
+    return [{"t": int(ts.timestamp()), "o": round(float(r.Open), 4), "h": round(float(r.High), 4), "l": round(float(r.Low), 4),
+             "c": round(float(r.Close), 4), "v": float(r.Volume) if "Volume" in d and pd.notna(r.Volume) else 0.0} for ts, r in d.iterrows()]
+
+
+def engine_setups(markets=ENGINE_MARKETS, log=print) -> list:
+    from app.pack import jsonable
+    from .engine.decision import decide, load_edge, load_params
+    from .engine.snapshot import build_snapshot
+    p, edge = load_params(), load_edge()
+    out = []
+    for m in markets:
+        try:
+            snap = build_snapshot(m, "trade")
+            card = jsonable(decide(snap, p, edge, None))
+        except Exception as e:  # one market failing must not stop the rest
+            log(f"setuplist engine {m}: {type(e).__name__}: {str(e)[:80]}")
+            continue
+        b15 = snap["bars"].get("15m")
+        chart = _bars_list(b15) if b15 is not None and len(b15) else []
+        stale = (card.get("data") or {}).get("stale")
+        plans = []
+        if card.get("setup_id") and card.get("entry") and card.get("stop") and card.get("targets"):
+            t = card["targets"]
+            plans.append({"setup_id": card["setup_id"], "side": card.get("side"), "entry": card["entry"].get("price"),
+                          "entry_type": card["entry"].get("type"), "valid_until": card["entry"].get("valid_until"),
+                          "stop": card["stop"].get("price"), "t1": t[0]["price"], "t2": t[-1]["price"] if len(t) > 1 else None,
+                          "r_t1": card.get("risk_reward_t1"), "r_t2": card.get("risk_reward"), "status": "now",
+                          "action": card.get("action"), "edge": card.get("edge") or {}})
+        for a in card.get("armed") or []:  # if/then plans: they trigger only if price does what they say
+            try:
+                e, st, t1 = float(a["entry"]), float(a["stop"]), float(a["target_1"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            risk = abs(e - st)
+            cost = float(card.get("cost_points") or 0.0)
+            ed = (edge.get("setups") or {}).get(a.get("setup_id")) or {}
+            plans.append({"setup_id": a.get("setup_id"), "side": a.get("side"), "entry": e, "entry_type": a.get("entry_type") or "stop",
+                          "valid_until": a.get("valid_until"), "stop": st, "t1": t1, "t2": None,
+                          "r_t1": round((abs(t1 - e) - cost) / risk, 2) if risk else None, "r_t2": None, "status": "armed (if/then)",
+                          "condition": a.get("if") or a.get("trigger") or a.get("why"),
+                          "edge": {"backtest_trades": ed.get("oos_trades"), "win_rate": ed.get("oos_win_rate"), "avg_R": ed.get("oos_avg_r"),
+                                   "ci_low": ed.get("oos_ci_low"), "ci_high": ed.get("oos_ci_high"), "from": ed.get("oos_from"), "to": ed.get("oos_to")}})
+        for pl in plans:
+            e = pl["edge"]
+            hist = {"trades": e.get("backtest_trades"), "won_pct": round(e["win_rate"] * 100, 1) if e.get("win_rate") is not None else None,
+                    "avg_r": e.get("avg_R"), "ci95": [e.get("ci_low"), e.get("ci_high")] if e.get("ci_low") is not None else None,
+                    "from": e.get("from"), "to": e.get("to"), "sample": "out-of-sample replay of the live engine, all its markets pooled"}
+            name = str(pl["setup_id"]).replace("_", " ")
+            out.append({"key": f"eng:{m}:{pl['setup_id']}:{pl['side']}:{pd.Timestamp.now(tz='America/New_York').date()}",
+                        "source": "engine", "strategy": pl["setup_id"], "name": name[:1].upper() + name[1:], "market": m, "symbol": card.get("ticker"),
+                        "side": (pl["side"] or "").upper(), "timeframe": "15m trigger (1h structure, daily bias)", "status": pl["status"],
+                        "condition": pl.get("condition"), "order": f"{(pl['side'] or '').upper()} {pl['entry_type'] or ''} at {pl['entry']:,.2f}".strip(),
+                        "entry": pl["entry"], "stop": pl["stop"], "t1": pl["t1"], "t2": pl["t2"], "r_t1": pl["r_t1"], "r_t2": pl["r_t2"],
+                        "valid_until": pl.get("valid_until"), "engine_action": pl.get("action"), "history": hist,
+                        "stale": bool(stale), "chart": {"tf": "15m", "bars": chart}, "invalidation": card.get("invalidation"),
+                        "price": card.get("price")})
+    return out
+
+
+# ---------------------------------------------------------------- live scanner (ICT and other day-trade rules)
+_LEDGER: dict = {}
+
+
+def _ledger() -> pd.DataFrame:
+    if "df" not in _LEDGER:
+        f = ROOT / "backtests" / "book" / "site_trades" / "ledger_markets.csv.gz"
+        _LEDGER["df"] = pd.read_csv(f) if f.exists() else pd.DataFrame()
+    return _LEDGER["df"]
+
+
+def book_history(strategy: str, variant: str, symbol: str) -> tuple:
+    """-> (this market's record, all markets' record) for one variant of a book strategy on the CFD proxies (whole history, in-sample)."""
+    d = _ledger()
+    if d.empty:
+        return None, None
+    g = d[(d["strategy"] == strategy) & (d["group"] == "cfd_proxies") & (d["variant"] == variant)]
+    if g.empty:
+        return None, None
+
+    def rec(x, scope):
+        n = int(x["trades"].sum())
+        if not n:
+            return None
+        return {"trades": n, "won_pct": round(float((x["won_pct"] * x["trades"]).sum() / n), 1), "avg_r": round(float(x["total_r"].sum() / n), 4),
+                "total_r": round(float(x["total_r"].sum()), 1), "from": str(x["first"].min())[:10], "to": str(x["last"].max())[:10],
+                "sample": f"whole history, {scope}, in-sample"}
+    one = g[g["symbol"] == symbol]
+    return (rec(one, f"{symbol} only") if len(one) else None), rec(g, f"all {g['symbol'].nunique()} markets")
+
+
+def _wf_record(strategy: str) -> dict | None:
+    f = ROOT / "backtests" / "book" / "book.json"
+    if not f.exists():
+        return None
+    for c in json.loads(f.read_text()).get("cells", []):
+        if c.get("strategy") == strategy and c.get("group") == "cfd_proxies":
+            r = c.get("record") or {}
+            return {"trades": r.get("trades"), "won_pct": r.get("won_pct"), "avg_r": r.get("net_r"), "ci95": r.get("ci95"), "from": r.get("from"),
+                    "to": r.get("to"), "sample": "out-of-sample walk-forward"} if r.get("trades") else None
+    return None
+
+
+def live_setups(scan_out: dict | None = None, log=print) -> list:
+    from .book import live_scan as L
+    out = scan_out or L.scan(ttl=0)
+    rows = []
+    bars_cache: dict = {}
+    for s in out.get("setups", []):
+        if s["status"] not in ("waiting for the limit", "enter at market now", "filled · open"):
+            continue  # expired, stopped or done: not a setup you can take now
+        variant = "base" if s.get("bias_variant") or s.get("every_signal") else s["variant"]
+        mine, pooled = book_history(s["strategy"], variant, s["market"])
+        wf = _wf_record(s["strategy"]) if not (s.get("every_signal") or s.get("bias_variant")) else None
+        hist = wf or pooled
+        if s["market"] not in bars_cache:
+            try:
+                bars_cache[s["market"]] = _bars_list(L.bars(s["market"]))
+            except Exception:
+                bars_cache[s["market"]] = []
+        c = s.get("cfd_levels") or {}
+        risk = abs(s["entry"] - s["stop"])
+        cost_r = None
+        try:  # the trade is the CFD: its spread as a share of price, applied to the ETF's levels
+            from .data.costs import load_costs, round_trip
+            key = s["cfd"] if (c and s["cfd"].upper() in load_costs()) else s["market"]
+            px = c["entry"] if key == s["cfd"] else s["entry"]
+            cost_r = round(round_trip(key, px) / px * s["entry"] / risk, 3) if risk else None
+        except Exception:
+            pass
+        label = s["variant"] if not s.get("bias_variant") else "every signal, daily and hourly bias agreeing"
+        rows.append({"key": "live:" + s["key"], "source": "live scanner", "strategy": s["strategy"], "name": f"{s['name']} ({label})",
+                     "market": s["cfd"], "symbol": s["market"], "side": s["side"], "timeframe": "15m, same day (flat by 21:00 UK)",
+                     "status": s["status"], "order": s.get("order"), "how": s.get("how"), "entry": s["entry"], "stop": s["stop"],
+                     "t1": s["t1"], "t2": s["t2"], "r_t1": round(1 - cost_r, 2) if cost_r is not None else 1.0,
+                     "r_t2": round(2 - cost_r, 2) if cost_r is not None else 2.0, "cfd_levels": c or None, "valid_until": s.get("valid_until"),
+                     "history": hist, "history_market": mine, "history_all": pooled, "with_bias": s.get("with_bias"),
+                     "bias_text": s.get("bias_text"), "chart": {"tf": "15m", "bars": bars_cache[s["market"]]},
+                     "invalidation": "no fill before it expires, or the stop", "price": s.get("last_close")})
+    return rows
+
+
+# ---------------------------------------------------------------- research daily triggers
+def research_setups() -> list:
+    f = ROOT / "backtests" / "research" / "premarket.json"
+    if not f.exists():
+        return []
+    d = json.loads(f.read_text())
+    fwd = ROOT / "backtests" / "research" / "forward.json"
+    bt = {c["id"]: c.get("backtest") or {} for c in (json.loads(fwd.read_text()).get("cells") or [])} if fwd.exists() else {}
+    rep = ROOT / "backtests" / "research" / "replication_new.json"
+    n3 = ((json.loads(rep.read_text()).get("results") or {}).get("N3") or {}).get("international") if rep.exists() else None
+    out = []
+    for m in d.get("markets", []):
+        for s in m.get("setups", []):
+            if s["id"] == "E20":
+                b = bt.get("E20") or {}
+                hist = {"trades": b.get("trades"), "won_pct": b.get("win_pct"), "avg_r": b.get("avg_r"), "sample": "walk-forward, US index ETFs"}
+            elif s["id"] == "N3" and n3:
+                hist = {"trades": n3["trades"], "won_pct": n3["win_pct"], "avg_r": n3["avg_r"], "ci95": n3.get("ci95"), "from": n3.get("from"),
+                        "to": n3.get("to"), "sample": "unseen data, 15 international indices"}
+            else:
+                hist = None
+            out.append({"key": f"res:{s['id']}:{m['market']}:{d.get('for_session')}", "source": "research (daily)", "strategy": s["id"],
+                        "name": s["name"], "market": m["market"], "side": "LONG", "timeframe": s["timeframe"], "status": "trigger for the next close",
+                        "order": s["trigger"], "how": f"{s['entry']}. Stop {s['stop']}. {s['targets']}.", "entry": None, "stop": None, "t1": None,
+                        "t2": None, "r_t1": None, "r_t2": None, "history": hist, "invalidation": s.get("invalidation"),
+                        "potential": "no fixed target: the average result per trade is the measure", "chart": None})
+    return out
+
+
+# ---------------------------------------------------------------- assemble
+def _rank(s: dict) -> tuple:
+    v, _ = verdict(s.get("history"))
+    h = s.get("history") or {}
+    return (v, -(h.get("avg_r") or -9), 0 if s.get("market") in FAV else 1)
+
+
+def build(scan_out: dict | None = None, log=print) -> dict:
+    t0 = time.time()
+    rows = []
+    for name, fn in (("engine", lambda: engine_setups(log=log)), ("live", lambda: live_setups(scan_out, log)), ("research", research_setups)):
+        try:
+            rows += fn()
+        except Exception as e:
+            log(f"setuplist {name} failed: {type(e).__name__}: {str(e)[:100]}")
+    for s in rows:
+        rank, words = verdict(s.get("history"))
+        s["verdict"], s["verdict_rank"] = words, rank
+        s["history_text"] = history_line(s.get("history"))
+        h = s.get("history") or {}
+        s["likelihood"] = (f"won {h['won_pct']:.0f}% of {h['trades']:,} past trades" if h.get("won_pct") is not None and h.get("trades") else "untested")
+        s["potential"] = s.get("potential") or (
+            f"T1 {s['r_t1']:+.2f}R, T2 {s['r_t2']:+.2f}R after costs" if s.get("r_t2") is not None and s.get("r_t1") is not None
+            else f"T1 {s['r_t1']:+.2f}R after costs" if s.get("r_t1") is not None else "")
+        if h.get("avg_r") is not None:
+            s["potential"] += f"{'; ' if s['potential'] else ''}average result {h['avg_r']:+.2f}R a trade"
+    rows.sort(key=_rank)
+    have = {s["market"] for s in rows}
+    quiet = [m for m in FAV if m not in have]
+    out = {"built": str(pd.Timestamp.now(tz="Europe/London"))[:16], "built_utc": int(time.time()), "setups": rows, "took_s": round(time.time() - t0),
+           "no_setup": quiet,
+           "note": "Every setup found now, with what its history says. A past win rate describes past trades; it is not a forecast. Under 30 "
+                   "past trades is too few to judge. Nothing here is proven unless it says so: paper / demo until it is. Evidence, not advice.",
+           "intraday_note": "No intraday or same-day rule has passed after Trading 212 costs so far; they're listed so you can see them with their numbers."}
+    return out
+
+
+def save(out: dict, log=print) -> bool:
+    from .book.live_scan import _db
+    try:
+        c = _db()
+        if c is None:
+            return False
+        with c:
+            c.execute("INSERT INTO live_scan (id, built_utc, body) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET built_utc = EXCLUDED.built_utc, "
+                      "body = EXCLUDED.body", (SAVE_ID, int(time.time()), json.dumps(out, default=str)))
+        return True
+    except Exception as e:
+        log(f"setuplist not saved: {type(e).__name__}")
+        return False
+
+
+def load() -> dict | None:
+    from .book.live_scan import _db
+    try:
+        c = _db()
+        if c is None:
+            return None
+        with c:
+            rows = c.execute("SELECT built_utc, body FROM live_scan WHERE id = ?", (SAVE_ID,)).fetchall()
+        if not rows:
+            return None
+        r = rows[0]
+        built, body = (r["built_utc"], r["body"]) if isinstance(r, dict) else (r[0], r[1])
+        out = json.loads(body)
+        out["saved_age_min"] = round((time.time() - int(built)) / 60)
+        return out
+    except Exception:
+        return None
+
+
+_SITE: dict = {"t": 0.0, "d": None}
+
+
+def for_site() -> dict:
+    """The website reads the saved list (cached a minute); it never scans."""
+    if _SITE["d"] is not None and time.time() - _SITE["t"] < 60:
+        return _SITE["d"]
+    d = load() or {"setups": [], "note": "No saved list yet: the 15-minute scan (GitHub Actions, weekdays from 07:00 UTC) saves the first one."}
+    _SITE.update(t=time.time(), d=d)
+    return d
+
+
+# ---------------------------------------------------------------- email
+def email(new: list, inline: bool = False) -> dict:
+    """inline: charts as data URIs (a preview file opened in a browser); otherwise attached by cid for the real email."""
+    import html
+    from .notify.draw import chart_png
+    E = html.escape
+    rows, images = [], []
+    for i, s in enumerate(new):
+        img = ""
+        bars = (s.get("chart") or {}).get("bars") or []
+        if bars and s.get("entry"):
+            try:
+                png = chart_png({"plan": {"entry": s["entry"], "stop": s["stop"], "tp1": s["t1"], "tp2": s.get("t2")}}, bars,
+                                {"ob": [], "fvg": [], "liq": [], "marks": []}, f"{s['market']} 15m · {s['strategy']} {s['side']}")
+                cid = f"setup{i}"
+                if inline:
+                    import base64
+                    src = "data:image/png;base64," + base64.b64encode(png).decode()
+                else:
+                    images.append((cid, png))
+                    src = f"cid:{cid}"
+                img = f'<img src="{src}" style="width:100%;max-width:640px;border-radius:6px;margin-top:6px">'
+            except Exception:
+                img = ""
+        tone = {0: "#16a34a", 1: "#65a30d", 2: "#ca8a04", 3: "#dc2626", 4: "#6b7280"}[s.get("verdict_rank", 4)]
+        c = s.get("cfd_levels") or {}
+        lv = (f"Entry {s['entry']:,.2f} · stop {s['stop']:,.2f} · T1 {s['t1']:,.2f}" + (f" · T2 {s['t2']:,.2f}" if s.get("t2") else "")) if s.get("entry") else ""
+        cfd = f"<br>{E(s['market'])} CFD (approx.): entry {c['entry']:,.2f} · stop {c['stop']:,.2f} · T1 {c['t1']:,.2f} · T2 {c['t2']:,.2f}" if c else ""
+        rows.append(f"""<div style="border:1px solid #d1d5db;border-left:5px solid {tone};border-radius:8px;padding:10px;margin:10px 0">
+<b style="font-size:15px">{E(s['side'])} {E(s['market'])}</b> · <b>{E(s['strategy'])}</b> {E(s['name'])} · {E(s['timeframe'])}<br>
+<b style="color:{tone}">{E(s['likelihood'])} · {E(s['potential'])}</b><br>
+<span style="color:{tone}">History: {E(s['verdict'])}.</span> {E(s['history_text'])}<br>
+{E(s.get('order') or '')} · status: {E(s.get('status') or '')}{(' · ' + E(str(s['condition']))) if s.get('condition') else ''}<br>
+{E(lv)}{cfd}<br>
+<span style="color:#6b7280">{E(s.get('how') or '')} Invalidated by: {E(str(s.get('invalidation') or ''))}.</span>{img}</div>""")
+    best = [s for s in new if s.get("verdict_rank", 4) <= 1]
+    subj = f"{len(new)} setup{'s' if len(new) != 1 else ''} now" + (f", {len(best)} with a positive history" if best else ", none with a positive history")
+    head = ("<h2>Setups found now, with their history</h2><p>Every setup the system sees, best history first. The win rate is how often "
+            "past trades of the same rule won; it describes the past and is not a forecast. Paper / demo until a rule is proven. "
+            "Under 30 past trades is too few to judge.</p>")
+    return {"subject": subj, "html": head + "".join(rows), "images": images}
+
+
+def alert(out: dict, log=print) -> int:
+    """E-mail setups not sent before (weekdays 07:00-20:59 UTC), best history first, up to 10 per email."""
+    from .notify import emails
+    from .notify.etf_monthly import mark, was_sent
+    now = pd.Timestamp.now(tz="UTC")
+    if now.dayofweek >= 5 or not (7 <= now.hour <= 20):
+        return 0
+    new = [s for s in out["setups"] if s.get("source") != "research (daily)" and not s.get("stale") and not was_sent(s["key"])]
+    if not new:
+        return 0
+    new = new[:10]
+    emails.send(email(new))
+    for s in new:
+        mark(s["key"])
+    log(f"setuplist: e-mailed {len(new)}")
+    return len(new)
+
+
+def run(log=print) -> dict:
+    """The 15-minute job: build, save for the site, e-mail what's new."""
+    from .book import live_scan as L
+    scan_out = None
+    try:
+        scan_out = L.scan(ttl=0)
+        L.save_scan(scan_out, log)
+    except Exception as e:
+        log(f"live scan failed: {type(e).__name__}: {str(e)[:80]}")
+    out = build(scan_out, log)
+    save(out, log)
+    sent = 0
+    try:
+        sent = alert(out, log)
+    except Exception as e:
+        log(f"setuplist email failed: {type(e).__name__}: {str(e)[:80]}")
+    log(f"setuplist: {len(out['setups'])} setups ({sum(1 for s in out['setups'] if s['verdict_rank'] <= 1)} with a positive history), "
+        f"{sent} e-mailed, {out['took_s']}s")
+    return out
+
+
+if __name__ == "__main__":
+    import sys
+    if "--preview" in sys.argv:
+        o = build()
+        f = sys.argv[sys.argv.index("--preview") + 1]
+        m = email([s for s in o["setups"] if s.get("source") != "research (daily)"][:10], inline=True)
+        Path(f).write_text(m["html"])
+        print(f"{len(o['setups'])} setups; preview {f}")
+    else:
+        run()

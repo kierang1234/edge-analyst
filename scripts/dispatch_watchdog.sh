@@ -24,5 +24,5 @@ check() {  # workflow, max age in minutes, start minute UTC, end minute UTC, ext
   elif (( DRY )); then echo "$wf ok (last run $age min ago)"; fi
 }
 check news.yml 8 360 1320
-check scan.yml 17 780 1290
+check scan.yml 17 420 1290
 check emails.yml 70 360 1320 -f mode=due
