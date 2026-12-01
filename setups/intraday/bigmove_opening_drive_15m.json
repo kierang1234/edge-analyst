@@ -1,0 +1,21 @@
+{
+ "id": "bigmove_opening_drive_15m",
+ "timeframe": "15m",
+ "hypothesis": "Catch the day's big move (user's request, 1 Dec 2026), fixing the root causes found in research/rootcause.py: trade only WITH the daily trend (the engine's counter-trend shorts were squeezed), a wide stop well outside 15-minute noise (tight stops lost most), and hold to the close or trail so the big move pays for the many small losses. Opening range = 09:30-10:00 New York. Up trend (prior close above its 20-day average): the first 15m bar between 10:00 and 13:00 that CLOSES above the range high is the signal (a close below the range low first cancels the day); buy at the next bar's open. Down trend: the mirror, short. Stop at the opening range's midpoint, but never closer than 0.3 daily ATR(14) from the signal close. Flat by the session close.",
+ "direction": "both",
+ "entry": {
+  "rule": "bigmove",
+  "kind": "opening_drive",
+  "or_end": "10:00",
+  "window": ["10:00", "13:00"],
+  "min_stop_datr": 0.3,
+  "trail_datr": 0.5
+ },
+ "stop": {"rule": "or_mid", "min_stop_datr": 0.3},
+ "targets": [],
+ "exit": {"session_close": true},
+ "universe": "cfd_proxies",
+ "costs": ["us100_cfd_est"],
+ "version": 1,
+ "written": "2026-12-01, before any run (strategy search round 17: big moves of the day, from the root-cause study)"
+}

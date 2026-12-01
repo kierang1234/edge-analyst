@@ -1,0 +1,22 @@
+{
+ "id": "bigmove_midday_trend_15m",
+ "timeframe": "15m",
+ "hypothesis": "Catch the second half of a trend day (user's request, 1 Dec 2026; root-cause fixes as in bigmove_opening_drive_15m). Signal: the 15m bar that closes at 12:00 New York. Up trend (prior close above its 20-day average) AND that close is at least 0.5 daily ATR(14) above the session open AND in the top 25% of the day's range so far AND above the session VWAP: buy at the next bar's open. Down trend: the mirror, short. Stop at the midpoint of the day's range so far, never closer than 0.3 daily ATR from the signal close. Flat by the session close.",
+ "direction": "both",
+ "entry": {
+  "rule": "bigmove",
+  "kind": "midday_trend",
+  "signal_close": "12:00",
+  "min_move_datr": 0.5,
+  "top_frac": 0.25,
+  "min_stop_datr": 0.3,
+  "trail_datr": 0.5
+ },
+ "stop": {"rule": "day_mid", "min_stop_datr": 0.3},
+ "targets": [],
+ "exit": {"session_close": true},
+ "universe": "cfd_proxies",
+ "costs": ["us100_cfd_est"],
+ "version": 1,
+ "written": "2026-12-01, before any run (strategy search round 17: big moves of the day, from the root-cause study)"
+}

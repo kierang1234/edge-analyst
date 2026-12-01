@@ -1,0 +1,42 @@
+{
+ "id": "X1701",
+ "version": 1,
+ "name": "Big-move opening drive with the daily trend, wide stop, hold or trail (15m, CFD proxies)",
+ "written": "2026-12-01, before any run (strategy search round 17; development data only, bars before 2024-01-01)",
+ "how_it_works": "Round 17 (user's request: catch the big moves of the day; built from the root-cause study research/rootcause.py). Fixes: with the daily trend only; stop >= 0.3 daily ATR (outside 15m noise, spread small in R); hold to the close or trail 0.5 daily ATR so big days pay. Menu filters (rule-made flags, all known by the signal bar): rvol_open = the 09:30-10:00 volume >= 1.5x its average over the previous 20 sessions; compression = the prior session was an NR7 or an inside day; wide_or = the 09:30-10:00 range >= 0.35 daily ATR. Exits: close_only (hold to the close) or trail (0.5 daily ATR trailing stop from the best price of earlier bars). Earlier wide-stop day trades (round 1: X101 ORB, X102 prior-day break, X103 gap-and-go, X105 VWAP trend; long only, fixed 1R/2R or close) were about 0 before costs; new here: both sides with the trend, the compression / opening-volume / wide-range day filters, the midday trend-day entry and the trailing exit. Development data only (bars before 2024-01-01); one look at 2024-2026 only for a finalist.",
+ "base": {
+  "file": "setups/intraday/bigmove_opening_drive_15m.json",
+  "config_hash": "9a9e2d1e172f",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "round": 17,
+ "same_day": true,
+ "min_stop_atr": 0.25,
+ "exits": {
+  "close_only": null,
+  "trail": null
+ },
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars, T212 spreads)",
+   "filters": [
+    "rvol_open",
+    "compression",
+    "wide_or"
+   ]
+  }
+ }
+}
