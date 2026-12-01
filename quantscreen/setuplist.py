@@ -781,7 +781,7 @@ def quality(s: dict) -> None:
 def _rank(s: dict) -> tuple:
     h = s.get("history") or {}
     y = (s.get("yours") or {}).get("avg_r")
-    return (0 if s.get("alert") else 1, -(s.get("quality_passed") or 0), 1 if s.get("late") else 0, s.get("verdict_rank", verdict(h)[0]), 0 if s.get("matches_yours") else 1, -(y if y is not None else 0),
+    return ({"green": 0, "orange": 1, "red": 2}.get(s.get("colour"), 1), 0 if s.get("alert") else 1, -(s.get("quality_passed") or 0), 1 if s.get("late") else 0, s.get("verdict_rank", verdict(h)[0]), 0 if s.get("matches_yours") else 1, -(y if y is not None else 0),
             -(h.get("avg_r") or -9), 0 if s.get("market") in FAV else 1)
 
 
@@ -843,6 +843,13 @@ def build(scan_out: dict | None = None, log=print) -> dict:
                              "positive, not significant" if (h.get("avg_r") or 0) > 0 and (h.get("trades") or 0) >= 30 else
                              "not significant" if (h.get("trades") or 0) >= 30 else "too few past trades")
         s["significant"] = s["significance"].startswith("historically significant")
+        # traffic light (user's request, 1 Dec 2026): green = passes every quality check; red = a losing record, losing live, a losing
+        # personal record, or late / missed; orange = everything else (no negative evidence, but not proven or too thin)
+        lv = s.get("live") or {}
+        losing_live = (lv.get("trades") or 0) >= 30 and (lv.get("avg_r") or 0) < 0
+        s["colour"] = ("green" if s.get("alert") else
+                       "red" if s.get("late") or s.get("verdict_rank", 4) == 3 and "too few" not in str(s.get("verdict")) or losing_live
+                       or (s.get("yours") or {}).get("avg_r", 0) < 0 else "orange")
         y = s.get("yours") or {}
         s["worked_for_you"] = (f"worked for you: won {y['won']} of {y['trades']} ({y['avg_r']:+.2f}R a trade)" if y.get("trades") else "not traded by you yet")
     rows.sort(key=_rank)

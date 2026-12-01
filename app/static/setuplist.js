@@ -14,7 +14,8 @@ function slCard(s, i) {
   const lv = isNum(s.entry) ? `<div class="small mono">Entry ${num(s.entry, 2)} · stop ${num(s.stop, 2)} · T1 ${num(s.t1, 2)}${isNum(s.t2) ? ` · T2 ${num(s.t2, 2)}` : ""}${s.symbol && s.symbol !== s.market ? ` (${esc(s.symbol)})` : ""}</div>` : "";
   const cfd = c ? `<div class="small mono">${esc(s.market)} CFD (approx.): entry ${num(c.entry, 2)} · stop ${num(c.stop, 2)} · T1 ${num(c.t1, 2)} · T2 ${num(c.t2, 2)}</div>` : "";
   const mk = s.history_market ? `<div class="small muted">On ${esc(s.symbol)} alone: ${esc(`${s.history_market.trades} trades, won ${s.history_market.won_pct}%, ${s.history_market.avg_r >= 0 ? "+" : ""}${s.history_market.avg_r}R a trade`)}.</div>` : "";
-  return `<div class="card sl-card sl-${tone}">
+  return `<div class="card sl-card sl-${tone} sl-c-${s.colour || "orange"}">
+    <div class="sl-light ${s.colour || "orange"}">${{ green: "GREEN: passes every quality check", orange: "ORANGE: watch (not proven or too few trades)", red: "RED: skip (losing record, losing live, or late)" }[s.colour || "orange"]}</div>
     ${String(s.status || "").startsWith("armed") ? `<div class="sl-armed">WAIT FOR TRIGGER: not a trade yet. Enter only if ${esc(s.condition || "its trigger happens")}; if it doesn't, there is no trade.</div>` : ""}
     <div class="sl-badges"><span class="sl-badge ${s.significant ? "sig" : "nosig"}">${esc(s.significance || "")}</span>
       <span class="sl-badge ${(s.yours || {}).avg_r > 0 ? "you-good" : (s.yours ? "you-bad" : "")}">${esc(s.worked_for_you || "")}</span></div>
@@ -68,7 +69,11 @@ async function loadSetupList() {
     SL.charts.forEach((c) => { try { c.remove(); } catch { /* gone */ } });
     SL.charts = [];
     // user's request (1 Dec 2026): highest past win rate first (a past rate, not a forecast); untested last
-    const rows = (d.setups || []).slice().sort((a, b) => ((b.history || {}).won_pct ?? -1) - ((a.history || {}).won_pct ?? -1)
+    // green (passes every quality check) first, then orange (not proven / thin), then red (losing, late or missed); within each, the
+    // highest past win rate first (a past rate, not a forecast)
+    const ORDER = { green: 0, orange: 1, red: 2 };
+    const rows = (d.setups || []).slice().sort((a, b) => ((ORDER[a.colour] ?? 1) - (ORDER[b.colour] ?? 1))
+      || (((b.history || {}).won_pct ?? -1) - ((a.history || {}).won_pct ?? -1))
       || (((b.history || {}).avg_r ?? -9) - ((a.history || {}).avg_r ?? -9)));
     const pos = rows.filter((s) => s.alert).length;
     const quiet = (d.no_setup || []).length ? `<p class="small muted">No setup right now on ${esc(d.no_setup.join(", "))}.</p>` : "";
