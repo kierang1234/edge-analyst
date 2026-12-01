@@ -27,7 +27,8 @@ INSIDER_RULES = ("spring", "rsi2_snapback", "vwap_reclaim_filing", "gap_down_dem
 
 TARGETS = {"wide": [{"r": 2, "size": 0.5}, {"r": 4, "size": 0.5}], "close_only": [],
            "half1_close": [{"r": 1, "size": 0.5}],
-           "fvg_eq": []}  # search round 12: the whole position at the order's fvg_eq_ahead price (ICT rules), else no trade  # search round 7: half at 1R, the rest held to the stop or the New York close
+           "fvg_eq": [],
+           "quick1r": [{"r": 1, "size": 1.0}], "quick1_5r": [{"r": 1.5, "size": 1.0}]}  # search round 16 (1 Dec 2026): the user's quick exits  # search round 12: the whole position at the order's fvg_eq_ahead price (ICT rules), else no trade  # search round 7: half at 1R, the rest held to the stop or the New York close
 
 
 # ---------------------------------------------------------------- the book

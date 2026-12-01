@@ -1,0 +1,43 @@
+{
+ "id": "X1602",
+ "version": 1,
+ "name": "The user's sweep + FVG equilibrium model, quick exits (5m, stop at least 1 ATR, CFD proxies)",
+ "written": "2026-12-01, before any run (strategy search round 16; development data only, bars before 2024-01-01)",
+ "round": 16,
+ "how_it_works": "The user's own method (chat, 1 Dec 2026): a liquidity sweep, then the equilibrium (50% point) of the fair value gap / imbalance left by the move, confirmed by Stochastic RSI and volume, a quick trade. The engine's S24/S45 rule (bt/ict.py: sweep of a confirmed swing or the prior-day low, a break of structure within 8 bars, a limit at the FVG's 50% point, stop beyond the sweep) is that model; the menu is the user's confirmations (stoch_rsi, volume, discount = entry in the lower half of the sweep-to-break range) and quick exits (all at 1R, all at 1.5R, or the base half 1R / half 2R). What earlier tests did not try: a stop floor so the spread stays small in R (the tight sweep stops were why the ICT models lost after costs). Development data only (bars before 2024-01-01); one look at 2024-2026 only for a finalist.",
+ "base": {
+  "file": "setups/intraday/ict_fvg_5m.json",
+  "config_hash": "221ace74550a",
+  "timeframe": "5m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "min_stop_atr": 1.0,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars, T212 spreads)",
+   "filters": [
+    "stoch_rsi",
+    "volume",
+    "discount"
+   ]
+  }
+ },
+ "exits": {
+  "base": null,
+  "quick1r": null,
+  "quick1_5r": null
+ }
+}
