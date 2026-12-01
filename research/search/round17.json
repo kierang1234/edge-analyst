@@ -1,0 +1,421 @@
+{
+ "round": 17,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 68,
+ "strict_level": 0.99926,
+ "built": "2026-12-01 23:48",
+ "cells": [
+  {
+   "id": "X1701",
+   "name": "Big-move opening drive with the daily trend, wide stop, hold or trail (15m, CFD proxies)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base|close_only": {
+     "trades": 7344,
+     "net_r": -0.0224,
+     "gross_r": 0.0403
+    },
+    "base|trail": {
+     "trades": 7344,
+     "net_r": -0.0204,
+     "gross_r": 0.0423
+    },
+    "compression+wide_or|close_only": {
+     "trades": 564,
+     "net_r": 0.0176,
+     "gross_r": 0.0794
+    },
+    "compression+wide_or|trail": {
+     "trades": 564,
+     "net_r": 0.0276,
+     "gross_r": 0.0894
+    },
+    "compression|close_only": {
+     "trades": 1665,
+     "net_r": 0.0361,
+     "gross_r": 0.0991
+    },
+    "compression|trail": {
+     "trades": 1665,
+     "net_r": 0.0489,
+     "gross_r": 0.112
+    },
+    "rvol_open+compression+wide_or|close_only": {
+     "trades": 103,
+     "net_r": 0.087,
+     "gross_r": 0.1496
+    },
+    "rvol_open+compression+wide_or|trail": {
+     "trades": 103,
+     "net_r": 0.0834,
+     "gross_r": 0.146
+    },
+    "rvol_open+compression|close_only": {
+     "trades": 159,
+     "net_r": 0.0862,
+     "gross_r": 0.1507
+    },
+    "rvol_open+compression|trail": {
+     "trades": 159,
+     "net_r": 0.0935,
+     "gross_r": 0.1581
+    },
+    "rvol_open+wide_or|close_only": {
+     "trades": 596,
+     "net_r": -0.1244,
+     "gross_r": -0.0685
+    },
+    "rvol_open+wide_or|trail": {
+     "trades": 596,
+     "net_r": -0.1026,
+     "gross_r": -0.0467
+    },
+    "rvol_open|close_only": {
+     "trades": 908,
+     "net_r": -0.0889,
+     "gross_r": -0.0301
+    },
+    "rvol_open|trail": {
+     "trades": 908,
+     "net_r": -0.0716,
+     "gross_r": -0.0127
+    },
+    "wide_or|close_only": {
+     "trades": 2776,
+     "net_r": -0.0299,
+     "gross_r": 0.0294
+    },
+    "wide_or|trail": {
+     "trades": 2776,
+     "net_r": -0.0217,
+     "gross_r": 0.0376
+    }
+   }
+  },
+  {
+   "id": "X1702",
+   "name": "Big-move midday trend-day continuation with the daily trend, wide stop, hold or trail (15m, CFD proxies)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 33,
+    "from": "2017-01-10",
+    "to": "2017-09-29",
+    "net_r": -0.2408,
+    "gross_r": -0.16,
+    "won_pct": 36.4,
+    "ci95": [
+     -0.4492,
+     -0.0079
+    ],
+    "ci_strict": [
+     -0.5654,
+     0.1444
+    ],
+    "trades_per_month": 3.84
+   },
+   "random_pctl": 20.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {
+    "DIA": {
+     "trades": 6,
+     "from": "2017-01-10",
+     "to": "2017-07-03",
+     "net_r": -0.35,
+     "gross_r": -0.2799,
+     "won_pct": 16.7,
+     "ci95": [
+      -0.759,
+      0.1319
+     ],
+     "ci_strict": [
+      -0.759,
+      0.1319
+     ],
+     "trades_per_month": 1.05
+    },
+    "GLD": {
+     "trades": 2,
+     "from": "2017-04-03",
+     "to": "2017-07-07",
+     "net_r": -0.5474,
+     "gross_r": -0.4323,
+     "won_pct": 50.0,
+     "ci95": [
+      -1.1171,
+      0.0224
+     ],
+     "ci_strict": [
+      -1.1171,
+      0.0224
+     ],
+     "trades_per_month": 0.64
+    },
+    "IWM": {
+     "trades": 6,
+     "from": "2017-01-19",
+     "to": "2017-07-19",
+     "net_r": 0.2037,
+     "gross_r": 0.272,
+     "won_pct": 66.7,
+     "ci95": [
+      -0.2963,
+      0.7486
+     ],
+     "ci_strict": [
+      -0.2963,
+      0.7486
+     ],
+     "trades_per_month": 1.01
+    },
+    "QQQ": {
+     "trades": 2,
+     "from": "2017-08-24",
+     "to": "2017-09-25",
+     "net_r": -0.699,
+     "gross_r": -0.6386,
+     "won_pct": 0.0,
+     "ci95": [
+      -1.0609,
+      -0.3371
+     ],
+     "ci_strict": [
+      -1.0609,
+      -0.3371
+     ],
+     "trades_per_month": 1.9
+    },
+    "SLV": {
+     "trades": 5,
+     "from": "2017-02-21",
+     "to": "2017-07-07",
+     "net_r": -0.6715,
+     "gross_r": -0.5464,
+     "won_pct": 20.0,
+     "ci95": [
+      -0.9806,
+      -0.2578
+     ],
+     "ci_strict": [
+      -0.9806,
+      -0.2578
+     ],
+     "trades_per_month": 1.13
+    },
+    "SPY": {
+     "trades": 4,
+     "from": "2017-01-10",
+     "to": "2017-09-29",
+     "net_r": -0.2358,
+     "gross_r": -0.1605,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.7233,
+      0.2517
+     ],
+     "ci_strict": [
+      -0.7233,
+      0.2517
+     ],
+     "trades_per_month": 0.47
+    },
+    "UNG": {
+     "trades": 4,
+     "from": "2017-02-21",
+     "to": "2017-08-21",
+     "net_r": 0.05,
+     "gross_r": 0.1185,
+     "won_pct": 25.0,
+     "ci95": [
+      -0.6935,
+      1.1589
+     ],
+     "ci_strict": [
+      -0.6935,
+      1.1589
+     ],
+     "trades_per_month": 0.68
+    },
+    "USO": {
+     "trades": 4,
+     "from": "2017-02-23",
+     "to": "2017-08-28",
+     "net_r": -0.1184,
+     "gross_r": -0.0479,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.5063,
+      0.3047
+     ],
+     "ci_strict": [
+      -0.5063,
+      0.3047
+     ],
+     "trades_per_month": 0.66
+    }
+   },
+   "all_history_dev": {
+    "base|close_only": {
+     "trades": 1327,
+     "net_r": 0.0149,
+     "gross_r": 0.0696
+    },
+    "base|trail": {
+     "trades": 1327,
+     "net_r": 0.0003,
+     "gross_r": 0.055
+    },
+    "compression+wide_or|close_only": {
+     "trades": 191,
+     "net_r": 0.0408,
+     "gross_r": 0.0953
+    },
+    "compression+wide_or|trail": {
+     "trades": 191,
+     "net_r": 0.0417,
+     "gross_r": 0.0962
+    },
+    "compression|close_only": {
+     "trades": 334,
+     "net_r": 0.0338,
+     "gross_r": 0.0891
+    },
+    "compression|trail": {
+     "trades": 334,
+     "net_r": 0.0371,
+     "gross_r": 0.0924
+    },
+    "rvol_open+compression+wide_or|close_only": {
+     "trades": 51,
+     "net_r": -0.0288,
+     "gross_r": 0.0306
+    },
+    "rvol_open+compression+wide_or|trail": {
+     "trades": 51,
+     "net_r": -0.0522,
+     "gross_r": 0.0072
+    },
+    "rvol_open+compression|close_only": {
+     "trades": 57,
+     "net_r": 0.0236,
+     "gross_r": 0.085
+    },
+    "rvol_open+compression|trail": {
+     "trades": 57,
+     "net_r": 0.0184,
+     "gross_r": 0.0797
+    },
+    "rvol_open+wide_or|close_only": {
+     "trades": 207,
+     "net_r": -0.0528,
+     "gross_r": 0.0028
+    },
+    "rvol_open+wide_or|trail": {
+     "trades": 207,
+     "net_r": -0.0411,
+     "gross_r": 0.0146
+    },
+    "rvol_open|close_only": {
+     "trades": 246,
+     "net_r": 0.0029,
+     "gross_r": 0.0605
+    },
+    "rvol_open|trail": {
+     "trades": 246,
+     "net_r": 0.0149,
+     "gross_r": 0.0726
+    },
+    "wide_or|close_only": {
+     "trades": 821,
+     "net_r": 0.0238,
+     "gross_r": 0.0771
+    },
+    "wide_or|trail": {
+     "trades": 821,
+     "net_r": 0.0092,
+     "gross_r": 0.0624
+    }
+   }
+  },
+  {
+   "id": "X1703",
+   "name": "The user's key-level break and retest with the user's own trade management: cut a trade not in profit after 2 bars, quick target (15m, CFD proxies)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base|cut2_1r": {
+     "trades": 10894,
+     "net_r": -0.2564,
+     "gross_r": -0.0529
+    },
+    "base|cut2_2r": {
+     "trades": 10764,
+     "net_r": -0.2144,
+     "gross_r": -0.0112
+    },
+    "rvol_1_5+vix_below_25|cut2_1r": {
+     "trades": 1660,
+     "net_r": -0.229,
+     "gross_r": -0.0665
+    },
+    "rvol_1_5+vix_below_25|cut2_2r": {
+     "trades": 1653,
+     "net_r": -0.208,
+     "gross_r": -0.0457
+    },
+    "rvol_1_5|cut2_1r": {
+     "trades": 2093,
+     "net_r": -0.1963,
+     "gross_r": -0.0488
+    },
+    "rvol_1_5|cut2_2r": {
+     "trades": 2084,
+     "net_r": -0.1833,
+     "gross_r": -0.0359
+    },
+    "vix_below_25|cut2_1r": {
+     "trades": 8996,
+     "net_r": -0.2763,
+     "gross_r": -0.0555
+    },
+    "vix_below_25|cut2_2r": {
+     "trades": 8888,
+     "net_r": -0.2307,
+     "gross_r": -0.0101
+    }
+   }
+  }
+ ]
+}

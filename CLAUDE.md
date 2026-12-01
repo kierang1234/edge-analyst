@@ -406,6 +406,14 @@ upcoming event risk.
   quick1r) was the best intraday walk-forward so far (148 trades 2018-2023, +0.154R, 95% interval above 0, strict not) and got one look at
   2024-2026 by the user's call (protocol amendment 3): FAILED (61 trades, -0.065R, interval -0.30 to +0.16). Never look again. Virtual only
   from 2 Dec (validation/forward_x1603.json, live scanner strategy X1603, judged at 100); the 5m version loses after costs.
+- Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
+  X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
+  = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).
+  No walk-forward record for X1701/X1703 (training never positive); X1702 33 trades -0.24R. X1703's cut made it worse (-0.26R vs -0.22R).
+  Best in-sample: X1701 compression|trail (quiet prior day: NR7 / inside day) +0.049R net / +0.112R gross over 1665. Its one-look replication
+  on 17 unseen markets (`research/replicate_bigmove.json` / `.py`, backtests/research/replicate_bigmove.json) FAILED: 3299 trades -0.258R net,
+  +0.050R gross (the us100_cfd_est cost row is too big in R on low-priced ETFs such as TLT / EEM / FXI: read gross there). Never re-run.
+  The user's 12 trades (journal): winners entered at the setup's price, paid in minutes; 6 of 7 losers broke the entry rule (early / late).
 - Phase 4: 26 new readings (`edge/newfactors.py`, pre-registered `validation/phase4_factors.json`) judged by the factor audit: none
   passes. Paper setups (`edge/papers.py`, `setups/intraday/`): eod_momentum fails; noise_boundary_momentum QQQ +0.204R dev (not proven),
   fails on SPY and stocks; its forward test `validation/forward_noise_boundary.json` (from 23 Nov). Point-in-time Nasdaq-100 membership
