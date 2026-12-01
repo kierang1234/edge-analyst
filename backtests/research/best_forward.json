@@ -1,5 +1,5 @@
 {
- "built": "2026-11-30 12:28",
+ "built": "2026-12-01 00:54",
  "prereg": "research/forward_best.json",
  "start": "2026-12-01",
  "cells": [
@@ -36,36 +36,36 @@
  ],
  "open": [],
  "rotation": {
-  "month_end": "2026-10-30",
+  "month_end": "2026-11-30",
   "hold": [
-   "^N225",
-   "^RUT",
-   "^NDX"
+   "^FTSE",
+   "^DJI",
+   "^GDAXI"
   ],
   "ranking": {
-   "^N225": 24.5,
-   "^RUT": 14.4,
-   "^NDX": 11.2,
-   "^GSPC": 10.7,
-   "^FTSE": 8.4,
-   "^DJI": 8.0,
-   "^GDAXI": 7.2,
-   "^STOXX50E": 7.1
+   "^N225": 16.0,
+   "^FTSE": 10.8,
+   "^RUT": 7.5,
+   "^STOXX50E": 6.7,
+   "^GSPC": 6.7,
+   "^DJI": 5.8,
+   "^GDAXI": 5.4,
+   "^NDX": 5.0
   },
   "above_210d": {
-   "^GSPC": true,
-   "^NDX": true,
+   "^GSPC": false,
+   "^NDX": false,
    "^DJI": true,
-   "^RUT": true,
+   "^RUT": false,
    "^GDAXI": true,
    "^FTSE": true,
-   "^N225": true,
-   "^STOXX50E": true
+   "^N225": false,
+   "^STOXX50E": false
   },
   "hold_cfd": [
-   "JP225",
-   "US2000",
-   "US100"
+   "UK100",
+   "US30",
+   "DE40"
   ]
  },
  "virtual_trades": []
