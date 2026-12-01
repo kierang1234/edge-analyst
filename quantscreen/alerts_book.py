@@ -144,6 +144,15 @@ def review(p: dict, bars: pd.DataFrame | None = None) -> dict | None:
         if mae_held < 0.35 and res > 0:
             F.append(f"The stop could have been tighter: price only went {mae_held:.2f}R against before the exit (a {mae_held + 0.1:.2f}R stop "
                      f"would have made this about {res / max(mae_held + 0.1, 0.2):.1f}R).")
+    if res < 0 and "stop" not in reason and len(later):  # closed by hand at a loss before the stop: was the cut right?
+        after_fav, after_adv = fav(later), adv(later)
+        if after_adv >= 1.0:
+            F.append(f"GOOD CUT: closed at {res:+.2f}R; price later went on to the stop ({after_adv:.2f}R against), so cutting early saved "
+                     f"about {1 + res:.2f}R.")
+        elif after_fav >= r_t1:
+            F.append(f"CUT TOO SOON (this time): closed at {res:+.2f}R, then price reached T1 ({r_t1:.2f}R) without hitting the stop.")
+        else:
+            F.append(f"Closed at {res:+.2f}R; afterwards price neither hit the stop nor reached T1 (best {after_fav:.2f}R): no clear signal.")
     left = mfe_day - max(res, 0)
     if res > 0 and left >= 0.5:
         F.append(f"EXITED EARLY (this time): price kept going to {mfe_day:.2f}R; {left:.2f}R was left after the exit"
@@ -165,7 +174,9 @@ def _db():
     from .book.live_scan import _db as d
     c = d()
     if c is not None:
-        c.execute("CREATE TABLE IF NOT EXISTS trade_review (plan_id BIGINT PRIMARY KEY, built_utc BIGINT, body TEXT)")
+        with c:
+            c.execute("CREATE TABLE IF NOT EXISTS trade_review (plan_id BIGINT PRIMARY KEY, built_utc BIGINT, body TEXT)")
+        c = d()
     return c
 
 
@@ -201,9 +212,10 @@ def review_all(journal=None, log=print) -> list:
             continue
         have[p["id"]] = rv
         new += 1
-        if c is not None:
-            with c:
-                c.execute("INSERT INTO trade_review (plan_id, built_utc, body) VALUES (?, ?, ?) ON CONFLICT (plan_id) DO NOTHING",
+        w = _db()  # a fresh connection per write: the journal's connection closes when its block ends
+        if w is not None:
+            with w:
+                w.execute("INSERT INTO trade_review (plan_id, built_utc, body) VALUES (?, ?, ?) ON CONFLICT (plan_id) DO NOTHING",
                           (p["id"], int(time.time()), json.dumps(rv, default=str)))
     if new:
         log(f"trade reviews: {new} new")
