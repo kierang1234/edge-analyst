@@ -240,3 +240,39 @@ answer is "no trade".
     noisy to separate from zero.
 - **What the lab is working on:** waiting for forward trades (the wide test starts Monday) and the stale-trade question above.
   Nothing is proven. For every strategy the answer is still **"no trade"**.
+
+## 2026-12-01 (Tue), covering Mon 30 Nov
+
+- **This Mac's network failed for most of tonight's run.** The scanner rebuild for 30 Nov 21:00 UTC hung and was stopped after 20
+  minutes. `/api/book/paper` and `/api/live_setups` on the website didn't answer, and those calls were stopped after 10 minutes.
+  `gh run list` for the live-scan workflow failed with "connection reset by peer". I didn't try the journal database, because this
+  Mac's network blocks port 5432. **So tonight there is no check of the live-scanner virtual trades: not checked, not "none".**
+  The next run should check 30 Nov and 1 Dec together.
+- **Hourly emails job (30 Nov), from the one listing that came back:**
+  - Scheduled runs: 07:31, 15:14 and 21:07 UTC.
+  - The Mac's watchdog started two more runs, at 10:35 and 11:51.
+  - All 5 succeeded. No run started in the 08-09, 12-14 or 16-20 UTC hours, so GitHub skipped scheduled runs again.
+  - The watchdog started nothing after 11:51 for emails. Its log also has a gap from 18:32 to 20:40 (news). It looks like the Mac
+    was asleep or offline.
+  - The live scan has its own 15-minute workflow, but its runs couldn't be listed.
+- **Scoreboard** (built 2026-11-30 12:20 UTC, 12 h old, inside the 30 h limit). This was a manual run, so it doesn't include Monday's
+  session. Tonight's nightly book job was still running at 00:36 UTC. 109 cells: KEPT 0, STILL IN 1, TESTING 106, DROPPED 2.
+  - **Changed since the 28 Nov entry:**
+    - **S6 opening-range breakout, commodities_1h: DROPPED.** It reached 30 trades on 27 Nov with an average of -0.31R. It now has
+      34 trades averaging -0.295R. All of them come from 1 signal day.
+    - **S8 failed breakout, etfs_1h: STILL IN.** 37 trades, average +0.089R, 4 signal days. This is progress, not evidence; it is
+      judged once at 100 trades and 20 signal days.
+  - S19 stocks stays DROPPED (661 trades). Next largest: S6 etfs_1h 29 (-0.025R so far) and S26 nasdaq_stocks 19. Everything else is
+    under 30: too few to judge.
+- **Forward test** (`forward_book`, built 2026-11-30 12:19): S1 stocks has 2 of 100 trades. Every other cell has 0.
+- **Wide forward test** (built 2026-11-30 12:24, starts 2026-11-30): 2178 tests, all TESTING, 0 trades so far, none KEPT. Its
+  first session (Monday) goes in with tonight's nightly build.
+- **Refinement round: none tonight (no ledger cell used; the ledger stays at 61, strict bar 1 - 0.05/61).** The user's queue is
+  empty, and the focus rule allows only ICT refinements. The S43 family on the CFD proxies already has 16 failed cells in the ledger
+  (X700-X704, X801-X804, X901-X904, X1001, X1201, X1401). X702 was the only finalist, and it failed its one locked look (18 trades,
+  interval includes 0). The other way to try a new idea would be to copy the X1401 stop floor onto S25 or S26. That would mean
+  picking from earlier in-sample results, which is fishing, and every try raises the bar. The rules say not to repeat a family that
+  has failed several times, so I held the round.
+  - **For the user:** the ICT family looks used up on the CFD proxies. Widening the focus would let rounds resume, for example to
+    the daily index calendar and rotation families that held up on unseen data (research/REPLICATION.md, BEST_STRATEGIES.md).
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
