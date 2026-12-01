@@ -1172,7 +1172,8 @@ def build_setups(cards: list, failed: list, session: str, fetch=None, live=None,
             subject = f"Edge {session}: {c0['market']} {c0['action']} [{c0['setup_id']} {c0['strategy']}]" + (f" + {len(book_calls) - 1} more" if len(book_calls) > 1 else "")
     sent = [c for c in picks if c["check"].get("plan")]
     return {"subject": subject, "html": _page(f"Trades that passed: {session}", note, "".join(parts), E(journal_record() + " " + track.record_line())),
-            "images": images, "sent": [track.row(c, now) for c in sent]}
+            "images": images, "sent": [track.row(c, now) for c in sent],
+            "has_trade": bool(sent) or bool(book_calls)}  # 1 Dec 2026 (user's call): only e-mailed when it holds a trade worth taking
 
 
 # ---------------------------------------------------------------- big-mover watch
@@ -1314,7 +1315,8 @@ def build_movers(movers: list, cards: dict, scanned: int) -> dict:
     if not parts:
         intro += "<br><br><b>No trade: nothing passed every step in the surge's direction.</b>" + near_misses(checked)
     subject = f"Edge big-mover watch: {parts and movers[0]['symbol']} + {len(parts) - 1} more" if parts else "Edge big-mover watch: no trade, nothing passed every step"
-    return {"subject": subject, "html": _page("Big-mover watch: New York session", intro, "".join(parts), ""), "images": images}
+    return {"subject": subject, "html": _page("Big-mover watch: New York session", intro, "".join(parts), ""), "images": images,
+            "has_trade": bool(parts)}
 
 
 # ---------------------------------------------------------------- sending

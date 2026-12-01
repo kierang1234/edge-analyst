@@ -624,13 +624,15 @@ def email(new: list, inline: bool = False) -> dict:
 
 
 def alert(out: dict, log=print) -> int:
-    """E-mail setups not sent before (weekdays 07:00-20:59 UTC), best history first, up to 10 per email."""
+    """E-mail GOOD setups not sent before (weekdays 07:00-20:59 UTC): a positive history on 30+ trades that isn't losing in live forward
+    testing (verdict rank 0-1). Everything else is on the Scan page only. Best history first, up to 10 per email."""
     from .notify import emails
     from .notify.etf_monthly import mark, was_sent
     now = pd.Timestamp.now(tz="UTC")
     if now.dayofweek >= 5 or not (7 <= now.hour <= 20):
         return 0
-    new = [s for s in out["setups"] if s.get("source") != "research (daily)" and not s.get("stale") and not was_sent(s["key"])]
+    # only good opportunities (user's call, 1 Dec 2026): a positive history (30+ trades) that isn't losing live; the rest stay on the site
+    new = [s for s in out["setups"] if s.get("verdict_rank", 4) <= 1 and not s.get("stale") and not was_sent(s["key"])]
     if not new:
         return 0
     new = new[:10]

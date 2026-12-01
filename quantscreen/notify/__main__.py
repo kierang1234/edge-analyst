@@ -111,6 +111,13 @@ def deliver(build, preview: str | None) -> int:
         Path(preview).write_text(h)
         print(f"{mail['subject']} | {len(mail['images'])} charts | wrote {preview}")
         return 0
+    if not mail.get("has_trade", True):  # user's call, 1 Dec 2026: no e-mail for watch-only / no-trade results (the site still shows them)
+        print(f"{datetime.now():%Y-%m-%d %H:%M} nothing worth sending (no trade): {mail['subject']}")
+        try:
+            track.settle()
+        except Exception:
+            pass
+        return 0
     emails.send(mail)
     print(f"{datetime.now():%Y-%m-%d %H:%M} sent: {mail['subject']}")
     try:
