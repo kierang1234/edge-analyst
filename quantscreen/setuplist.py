@@ -223,6 +223,65 @@ def live_setups(scan_out: dict | None = None, log=print) -> list:
     return rows
 
 
+# ---------------------------------------------------------------- the user's own pattern (X1501)
+RETEST_MARKETS = ("QQQ", "SPY", "GLD", "USO", "DIA", "IWM", "SLV")
+
+
+def retest_setups(bars_cache: dict | None = None, log=print) -> list:
+    """X1501, the user's key-level break and retest (quantscreen/bt/retest.py, strategy search round 15), on the ETF proxies' completed
+    15m bars: a signal on the last one or two closed bars today. Shown with its tested record (development 2016-2023, every signal),
+    which is negative after costs and about break-even before them; never e-mailed unless that changes (alert() needs rank 0-1)."""
+    from .book import live_scan as L
+    from .bt.retest import orders
+    cfg = json.loads((ROOT / "setups" / "intraday" / "user_level_retest_15m.json").read_text())
+    f = ROOT / "backtests" / "book" / "x1501_record.json"
+    rec = json.loads(f.read_text()) if f.exists() else {}
+    now = pd.Timestamp.now(tz="UTC")
+    today = now.tz_convert("America/New_York").date()
+    out = []
+    for sym in RETEST_MARKETS:
+        try:
+            df = L.bars(sym)
+        except Exception as e:
+            log(f"retest {sym}: {type(e).__name__}")
+            continue
+        if len(df) < 60:
+            continue
+        for od in orders(df, cfg):
+            i = od["i"]
+            if df.index[i].tz_convert("America/New_York").date() != today or i < len(df) - 2:
+                continue
+            sgn, a = od["side"], od["atr"]
+            entry = float(df["Close"].iloc[-1])
+            stop = min(od["stop"], entry - 0.25 * a) if sgn > 0 else max(od["stop"], entry + 0.25 * a)
+            risk = abs(entry - stop)
+            if not risk:
+                continue
+            t1, t2 = entry + sgn * risk, entry + 2 * sgn * risk
+            r = L._ratio(sym, entry)
+            c = {k: round(v * r, 2) for k, v in (("entry", entry), ("stop", stop), ("t1", t1), ("t2", t2))} if r else None
+            cost_r = None
+            try:
+                from .data.costs import round_trip
+                cost_r = round(round_trip(sym, entry) / risk, 3)
+            except Exception:
+                pass
+            h = {**((rec.get("by_market") or {}).get(sym) or {}), "sample": f"development 2016-2023 on {sym}, every signal, in-sample"}
+            side = "LONG" if sgn > 0 else "SHORT"
+            out.append({"key": f"x1501:{sym}:{df.index[i].isoformat()}:{sgn}", "source": "your pattern", "strategy": "X1501",
+                        "name": f"Your key-level break and retest ({'prior-day' if od.get('level') == 'pdh' else 'first 30 minutes'} level)",
+                        "market": L.MARKETS[sym][0], "symbol": sym, "side": side, "timeframe": "15m, same day (flat by 21:00 UK)",
+                        "status": "enter at market now" if i == len(df) - 1 else "signalled one bar ago",
+                        "order": f"{side} at market, about {entry:.2f} ({sym})", "entry": round(entry, 4), "stop": round(stop, 4),
+                        "t1": round(t1, 4), "t2": round(t2, 4), "r_t1": round(1 - cost_r, 2) if cost_r is not None else 1.0,
+                        "r_t2": round(2 - cost_r, 2) if cost_r is not None else 2.0, "cfd_levels": c,
+                        "how": ("The level broke on a 15m close, price came back to it and closed back on the break side (the retest held). "
+                                "Enter at the next bar's open; stop beyond the retest bar; half at 1R, the rest at 2R; flat by the close."),
+                        "history": h, "history_all": rec.get("all"), "invalidation": "a 15m close back through the level, or the stop",
+                        "chart": {"tf": "15m", "bars": _bars_list(df)}, "price": entry})
+    return out
+
+
 # ---------------------------------------------------------------- research daily triggers
 def research_setups() -> list:
     f = ROOT / "backtests" / "research" / "premarket.json"
@@ -391,7 +450,8 @@ def _rank(s: dict) -> tuple:
 def build(scan_out: dict | None = None, log=print) -> dict:
     t0 = time.time()
     rows = []
-    for name, fn in (("engine", lambda: engine_setups(log=log)), ("live", lambda: live_setups(scan_out, log)), ("research", research_setups)):
+    for name, fn in (("engine", lambda: engine_setups(log=log)), ("live", lambda: live_setups(scan_out, log)),
+                     ("your pattern", lambda: retest_setups(log=log)), ("research", research_setups)):
         try:
             rows += fn()
         except Exception as e:

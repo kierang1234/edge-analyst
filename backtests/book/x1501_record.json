@@ -1,0 +1,136 @@
+{
+ "id": "X1501",
+ "name": "The user's key-level break and retest (CFD proxies, 15m)",
+ "variant": "base (no filters, 1R half / 2R half)",
+ "sample": "development 2016-2023, in-sample, every signal",
+ "verdict": "not a finalist (no variant positive on earlier years in any walk-forward fold): no one-look test at 2024-2026",
+ "all": {
+  "trades": 10712,
+  "won_pct": 36.2,
+  "gross_r": -0.0216,
+  "cost_r": 0.2034,
+  "avg_r": -0.2249,
+  "ci95": [
+   -0.2493,
+   -0.1998
+  ],
+  "from": "2016-01-05",
+  "to": "2023-12-29",
+  "median_stop_atr": 0.65
+ },
+ "by_market": {
+  "DIA": {
+   "trades": 1342,
+   "won_pct": 35.9,
+   "gross_r": -0.0223,
+   "cost_r": 0.1705,
+   "avg_r": -0.1928,
+   "ci95": [
+    -0.2551,
+    -0.1313
+   ],
+   "from": "2016-01-05",
+   "to": "2023-12-29",
+   "median_stop_atr": 0.62
+  },
+  "GLD": {
+   "trades": 1266,
+   "won_pct": 38.1,
+   "gross_r": 0.0132,
+   "cost_r": 0.323,
+   "avg_r": -0.3098,
+   "ci95": [
+    -0.3702,
+    -0.2514
+   ],
+   "from": "2016-01-06",
+   "to": "2023-12-29",
+   "median_stop_atr": 0.64
+  },
+  "IWM": {
+   "trades": 1337,
+   "won_pct": 36.9,
+   "gross_r": 0.0002,
+   "cost_r": 0.1764,
+   "avg_r": -0.1762,
+   "ci95": [
+    -0.2361,
+    -0.1163
+   ],
+   "from": "2016-01-08",
+   "to": "2023-12-29",
+   "median_stop_atr": 0.69
+  },
+  "QQQ": {
+   "trades": 1373,
+   "won_pct": 35.8,
+   "gross_r": -0.0222,
+   "cost_r": 0.1129,
+   "avg_r": -0.1351,
+   "ci95": [
+    -0.1938,
+    -0.0764
+   ],
+   "from": "2016-01-06",
+   "to": "2023-12-27",
+   "median_stop_atr": 0.64
+  },
+  "SLV": {
+   "trades": 1223,
+   "won_pct": 36.1,
+   "gross_r": -0.0149,
+   "cost_r": 0.3746,
+   "avg_r": -0.3896,
+   "ci95": [
+    -0.4504,
+    -0.3287
+   ],
+   "from": "2016-01-05",
+   "to": "2023-12-22",
+   "median_stop_atr": 0.64
+  },
+  "SPY": {
+   "trades": 1425,
+   "won_pct": 34.7,
+   "gross_r": -0.0349,
+   "cost_r": 0.1174,
+   "avg_r": -0.1524,
+   "ci95": [
+    -0.2095,
+    -0.0919
+   ],
+   "from": "2016-01-07",
+   "to": "2023-12-26",
+   "median_stop_atr": 0.61
+  },
+  "UNG": {
+   "trades": 1346,
+   "won_pct": 35.7,
+   "gross_r": -0.038,
+   "cost_r": 0.169,
+   "avg_r": -0.207,
+   "ci95": [
+    -0.2678,
+    -0.1474
+   ],
+   "from": "2016-01-07",
+   "to": "2023-12-29",
+   "median_stop_atr": 0.67
+  },
+  "USO": {
+   "trades": 1400,
+   "won_pct": 36.7,
+   "gross_r": -0.0489,
+   "cost_r": 0.212,
+   "avg_r": -0.2609,
+   "ci95": [
+    -0.3203,
+    -0.2029
+   ],
+   "from": "2016-01-06",
+   "to": "2023-12-29",
+   "median_stop_atr": 0.74
+  }
+ },
+ "note": "About break-even BEFORE costs: the pattern alone has no edge. Its tight stops (about 0.6 x 15m ATR) make the spread large in R."
+}

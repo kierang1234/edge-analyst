@@ -1,0 +1,70 @@
+{
+ "round": 15,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 62,
+ "strict_level": 0.99919,
+ "built": "2026-12-01 14:15",
+ "cells": [
+  {
+   "id": "X1501",
+   "name": "The user's key-level break and retest (CFD proxies, 15m)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 10712,
+     "net_r": -0.2249,
+     "gross_r": -0.0216
+    },
+    "base|half1_close": {
+     "trades": 10550,
+     "net_r": -0.1919,
+     "gross_r": 0.0115
+    },
+    "rvol_1_5": {
+     "trades": 2080,
+     "net_r": -0.1872,
+     "gross_r": -0.04
+    },
+    "rvol_1_5+vix_below_25": {
+     "trades": 1650,
+     "net_r": -0.213,
+     "gross_r": -0.051
+    },
+    "rvol_1_5+vix_below_25|half1_close": {
+     "trades": 1643,
+     "net_r": -0.1937,
+     "gross_r": -0.0316
+    },
+    "rvol_1_5|half1_close": {
+     "trades": 2071,
+     "net_r": -0.1756,
+     "gross_r": -0.0284
+    },
+    "vix_below_25": {
+     "trades": 8846,
+     "net_r": -0.2417,
+     "gross_r": -0.021
+    },
+    "vix_below_25|half1_close": {
+     "trades": 8709,
+     "net_r": -0.2072,
+     "gross_r": 0.0137
+    }
+   }
+  }
+ ]
+}

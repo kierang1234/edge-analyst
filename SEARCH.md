@@ -54,6 +54,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X1401 | S43 with a wider stop floor (1 ATR minimum), limit entry unchanged (CFD proxies) | cfd_proxies | 187 | 47.6 | +0.162 | +0.066 | -0.090 to +0.218 | -0.192 to +0.306 | 100.0 | no |
 
+## Round 15 (62 cells in the search so far; strict level 0.99919)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X1501 | The user's key-level break and retest (CFD proxies, 15m) | cfd_proxies | 0 | | | | | | | no |
+
 ## Round 2 (27 cells in the search so far; strict level 0.99815)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
