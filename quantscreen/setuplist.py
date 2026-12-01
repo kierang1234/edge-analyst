@@ -404,6 +404,10 @@ def build(scan_out: dict | None = None, log=print) -> dict:
                 rank, words = 3, f"losing in live forward testing ({lv['trades']} cards, {lv['avg_r']:+.2f}R a trade), whatever its backtest says"
             elif rank <= 1 and lv["avg_r"] <= 0.02:
                 rank, words = 2, f"backtest positive, but about break-even live ({lv['trades']} cards, {lv['avg_r']:+.2f}R)"
+            elif rank >= 2 and lv["avg_r"] <= 0.02:
+                rank, words = 2, f"about break-even in live forward testing ({lv['trades']} cards, {lv['avg_r']:+.2f}R a trade)"
+            elif rank >= 2:
+                rank, words = 1, f"positive in live forward testing ({lv['trades']} cards, {lv['avg_r']:+.2f}R a trade), not proven"
         s["verdict"], s["verdict_rank"] = words, rank
         s["history_text"] = history_line(s.get("history"))
         h = s.get("history") or {}
