@@ -137,6 +137,12 @@ def run_orders(df: pd.DataFrame, orders: list, targets: list, symbol: str = "", 
             if remaining <= 1e-9:
                 reason, exit_bar = f"tp{len(tps)}", b
                 break
+            if od.get("cut_bars") and b == j + od["cut_bars"] - 1 and b < end and sgn * (c[b] - fill) <= 0:
+                # search round 17 (the user's management): not in profit at the close of the cut_bars-th bar -> out at that close
+                gross += remaining * sgn * (c[b] - fill) / risk
+                legs.append(("cut", b, c[b], remaining))
+                remaining, reason, exit_bar = 0.0, "cut", b
+                break
             best = max(best, fav)
         if remaining > 1e-9:
             gross += remaining * sgn * (c[end] - fill) / risk
