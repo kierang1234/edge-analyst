@@ -116,7 +116,7 @@ def engine_setups(markets=ENGINE_MARKETS, log=print) -> list:
                         "condition": pl.get("condition"), "order": f"{(pl['side'] or '').upper()} {pl['entry_type'] or ''} at {pl['entry']:,.2f}".strip(),
                         "entry": pl["entry"], "stop": pl["stop"], "t1": pl["t1"], "t2": pl["t2"], "r_t1": pl["r_t1"], "r_t2": pl["r_t2"],
                         "valid_until": pl.get("valid_until"), "engine_action": pl.get("action"), "history": hist,
-                        "stale": bool(stale), "chart": {"tf": "15m", "bars": chart}, "invalidation": card.get("invalidation"),
+                        "stale": bool(stale), "chart": {"tf": "15m", "bars": chart}, "invalidation": card.get("invalidation") if pl["status"] == "now" else "the trigger never happens before it expires, or price reaches the stop",
                         "price": card.get("price")})
     return out
 
@@ -451,6 +451,16 @@ def for_site() -> dict:
 
 
 # ---------------------------------------------------------------- email
+def _inval(s: dict) -> str:
+    v = s.get("invalidation")
+    if isinstance(v, dict):
+        v = v.get("text") or v.get("why") or ""
+    v = str(v or "").strip()
+    if not v and s.get("status", "").startswith("armed"):
+        return "the trigger never happens before it expires, or price reaches the stop"
+    return v
+
+
 def ctx_html(s: dict) -> str:
     import html
     E = html.escape
@@ -499,7 +509,7 @@ def email(new: list, inline: bool = False) -> dict:
 <span style="color:{tone}">History: {E(s['verdict'])}.</span> {E(s['history_text'])}<br>
 {E(s.get('order') or '')} · status: {E(s.get('status') or '')}{(' · ' + E(str(s['condition']))) if s.get('condition') else ''}<br>
 {E(lv)}{cfd}<br>
-<span style="color:#6b7280">{E(s.get('how') or '')} Invalidated by: {E(str(s.get('invalidation') or ''))}.</span>{ctx_html(s)}{img}</div>""")
+<span style="color:#6b7280">{E(s.get('how') or '')}{(' Invalidated by: ' + E(_inval(s)) + '.') if _inval(s) else ''}</span>{ctx_html(s)}{img}</div>""")
     best = [s for s in new if s.get("verdict_rank", 4) <= 1]
     subj = f"{len(new)} setup{'s' if len(new) != 1 else ''} now" + (f", {len(best)} with a positive history" if best else ", none with a positive history")
     head = ("<h2>Setups found now, with their history</h2><p>Every setup the system sees, best history first. The win rate is how often "
@@ -553,7 +563,7 @@ if __name__ == "__main__":
         o = build()
         f = sys.argv[sys.argv.index("--preview") + 1]
         m = email([s for s in o["setups"] if s.get("source") != "research (daily)"][:10], inline=True)
-        Path(f).write_text(m["html"])
+        Path(f).write_text('<!doctype html><meta charset="utf-8"><body style="font-family:system-ui,sans-serif;max-width:760px">' + m["html"])
         print(f"{len(o['setups'])} setups; preview {f}")
     else:
         run()
