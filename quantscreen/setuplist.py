@@ -184,6 +184,23 @@ def _wf_record(strategy: str) -> dict | None:
     return None
 
 
+INDEX_VIA = {"Germany 40": "^GDAXI", "UK 100": "^FTSE"}
+
+
+def _index_levels(s: dict, index: str) -> dict | None:
+    """The ETF's levels as index points, scaled by the live index / ETF ratio, only while the index is trading (its last bar under 40
+    minutes old). Approximate: EWG / EWU are priced in dollars, so the currency moves them too."""
+    try:
+        import yfinance as yf
+        g = yf.Ticker(index).history(period="1d", interval="5m")["Close"].dropna()
+        if g.empty or (pd.Timestamp.now(tz="UTC") - g.index[-1].tz_convert("UTC")) > pd.Timedelta(minutes=40):
+            return None
+        r = float(g.iloc[-1]) / float(s.get("last_close") or s["entry"])
+        return {k: round(s[k] * r, 1) for k in ("entry", "stop", "t1", "t2")}
+    except Exception:
+        return None
+
+
 def live_setups(scan_out: dict | None = None, log=print) -> list:
     from .book import live_scan as L
     out = scan_out or L.scan(ttl=0)
@@ -202,6 +219,8 @@ def live_setups(scan_out: dict | None = None, log=print) -> list:
             except Exception:
                 bars_cache[s["market"]] = []
         c = s.get("cfd_levels") or {}
+        if not c and s["market"] in INDEX_VIA:  # 1 Dec 2026: EWG / EWU setups had no index level (a stale-price estimate was wrong)
+            c = _index_levels(s, INDEX_VIA[s["market"]]) or {}
         risk = abs(s["entry"] - s["stop"])
         cost_r = None
         try:  # the trade is the CFD: its spread as a share of price, applied to the ETF's levels
