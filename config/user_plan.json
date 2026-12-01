@@ -1,0 +1,8 @@
+{
+ "note": "Order plans on every setup (user's request, 1 Dec 2026: 'give me solid plans'). Size = risk_eur / (stop distance x the CFD's value per point in EUR). Change risk_eur to the amount you are willing to lose at the stop on one trade.",
+ "risk_eur": 50.0,
+ "account_eur": 10000.0,
+ "currency": {"GOLD": "USD", "SILVER": "USD", "OIL": "USD", "US100": "USD", "US500": "USD", "US30": "USD", "US2000": "USD", "EURUSD": "USD",
+              "GBPUSD": "USD", "USDJPY": "JPY", "DE40": "EUR", "Germany 40": "EUR", "UK100": "GBP", "UK 100": "GBP", "Gold": "USD", "Silver": "USD",
+              "Oil (WTI)": "USD"}
+}

@@ -519,6 +519,67 @@ def calibrate(log=print) -> dict:
     return out
 
 
+# ---------------------------------------------------------------- order plans (user's request, 1 Dec 2026: "give me solid plans")
+PLAN_FILE = ROOT / "config" / "user_plan.json"
+_FX: dict = {}
+
+
+def _eur_per(ccy: str) -> float | None:
+    """EUR value of one unit of the quote currency (Yahoo, cached for the build)."""
+    if ccy == "EUR":
+        return 1.0
+    if ccy not in _FX:
+        try:
+            import yfinance as yf
+            pair = {"USD": "EURUSD=X", "GBP": "EURGBP=X", "JPY": "EURJPY=X"}[ccy]
+            _FX[ccy] = 1.0 / float(yf.Ticker(pair).history(period="5d", interval="1d")["Close"].dropna().iloc[-1])
+        except Exception:
+            _FX[ccy] = None
+    return _FX[ccy]
+
+
+def order_plan(s: dict) -> dict | None:
+    """The trade as Trading 212 steps: order type, price on the platform (else the index / futures level, labelled), stop, two take-profits
+    (half each), size for the set euro risk, when to place it, when to cancel, when to skip. Never an order by itself: the user places it."""
+    if s.get("entry") is None or s.get("stop") is None:
+        return None
+    cfg = json.loads(PLAN_FILE.read_text()) if PLAN_FILE.exists() else {"risk_eur": 50.0, "currency": {}}
+    lv = s.get("platform") or s.get("cfd_levels")
+    where = "your Trading 212 platform (approx.)" if s.get("platform") else "the index / futures level (approx.; check your live price)" if lv else \
+        f"{s.get('symbol')} (the market the rule runs on; no CFD conversion)"
+    lv = lv or {"entry": s["entry"], "stop": s["stop"], "t1": s.get("t1"), "t2": s.get("t2")}
+    side = s.get("side")
+    buy = side == "LONG"
+    status = str(s.get("status") or "")
+    et = str(s.get("order") or "").lower()
+    if "limit" in et:
+        typ = "Limit"
+    elif status.startswith("armed") or ("stop" in et and "market" not in et):
+        typ = "Stop"
+    else:
+        typ = "Market"
+    risk_pts = abs(lv["entry"] - lv["stop"])
+    ccy = (cfg.get("currency") or {}).get(s.get("market"), "USD")
+    per = _eur_per(ccy)
+    units = round(cfg["risk_eur"] / (risk_pts * per), 4) if per and risk_pts else None
+    act = "BUY" if buy else "SELL"
+    when = (f"WAIT. Only if {s.get('condition')}. Then place a {act} STOP order at {lv['entry']:,.2f}." if status.startswith("armed") else
+            f"Place a {act} LIMIT order at {lv['entry']:,.2f} now. It fills only if price comes to it." if typ == "Limit" else
+            f"{act} at market now, about {lv['entry']:,.2f}. Skip it if price is already more than {0.25 * risk_pts:,.2f} past that toward the target.")
+    steps = [when,
+             f"Stop loss: {lv['stop']:,.2f}.",
+             (f"Take profit: half the size at T1 {lv['t1']:,.2f}, the other half at T2 {lv['t2']:,.2f} (two orders), or all at T1 {lv['t1']:,.2f}."
+              if lv.get("t2") is not None and lv.get("t1") is not None else f"Take profit: T1 {lv['t1']:,.2f}." if lv.get("t1") is not None else
+              "Take profit: no fixed target; exit by the rule."),
+             (f"Size: {units} units = about EUR {cfg['risk_eur']:.0f} lost if the stop is hit ({risk_pts:,.2f} points of risk)." if units else
+              f"Size: risk {risk_pts:,.2f} points a unit; choose units so a stop-out is an amount you accept."),
+             f"Cancel it if it hasn't filled by {s['valid_until']}." if s.get("valid_until") and typ != "Market" else "",
+             "Flat by 21:00 UK (the strategies are same-day)." if "same day" in str(s.get("timeframe") or "") or s.get("source") in ("engine", "live scanner", "your pattern") else "",
+             "No trade if the trigger or the price never comes: don't enter early or chase (your journal: off-plan entries 0 won so far)."]
+    return {"type": typ, "side": act, "where": where, "entry": lv["entry"], "stop": lv["stop"], "t1": lv.get("t1"), "t2": lv.get("t2"),
+            "units": units, "risk_eur": cfg["risk_eur"], "risk_points": round(risk_pts, 4), "steps": [x for x in steps if x]}
+
+
 # ---------------------------------------------------------------- the user's own record (user's request, 1 Dec 2026)
 # "use the setups I send you of winning trades to find good future setups with the same strategy": every trade the user logs from a
 # screenshot carries the setup it matched; a setup found again is compared with the user's own results on it.
@@ -665,6 +726,10 @@ def build(scan_out: dict | None = None, log=print) -> dict:
         add_platform(s, off)
         attach_yours(s, yours)
         mark_late(s, yours)
+        try:
+            s["plan"] = order_plan(s)
+        except Exception as e:
+            log(f"plan {s.get('key')}: {type(e).__name__}")
     now = pd.Timestamp.now(tz="UTC")
     for s in rows:  # what else is going on: events, news, filings, backdrop
         try:
@@ -865,6 +930,7 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
 <div style="font-size:16px">{'<span style="background:#7c3aed;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-right:6px">MATCHES YOUR WINNING TRADES</span>' if s.get('matches_yours') else ''}<b>{i + 1}. {'WAIT FOR TRIGGER: ' if str(s.get('status') or '').startswith('armed') else ''}{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} <span style="color:#6b7280">({E(s['strategy'])})</span></div>
 <div style="color:{tone};font-weight:700;margin:2px 0 4px">{E(s['likelihood'])} · {E(s['potential'])}</div>
 {('<div style="color:#dc2626;font-weight:700;margin:4px 0">' + E(s['late_text']) + '</div>') if s.get('late') else ''}
+{('<div style="background:#eff6ff;border-radius:8px;padding:6px 10px;margin:6px 0"><div style="font-weight:700">THE PLAN (' + E(s['plan']['type']) + ' order, prices on ' + E(s['plan']['where']) + ')</div>' + _ul([E(x) for x in s['plan']['steps']]) + '</div>') if s.get('plan') and not s.get('late') else ''}
 <div style="font-weight:700;margin-top:6px">The trade</div>{_ul(trade)}
 {('<div style="font-weight:700;color:#7c3aed">Your record with this setup</div>' + _ul([E(s['yours_text'])] + ([('<b>' + E(s['yours_caution']) + '</b>')] if s.get('yours_caution') else []))) if s.get('yours_text') or s.get('yours_caution') else ''}
 <div style="font-weight:700">Its track record</div>{_ul(record)}

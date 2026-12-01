@@ -72,3 +72,14 @@ def test_waiting_limit_past_t1_is_missed():
     w = {"side": "SHORT", "status": "waiting for the limit", "entry": 274.12, "stop": 274.92, "t1": 273.31, "price": 273.9}
     S.mark_late(w, {})
     assert not w.get("late")
+
+
+def test_order_plan_limit_and_size(monkeypatch):
+    monkeypatch.setattr(S, "_eur_per", lambda ccy: 0.9)
+    s = {"side": "LONG", "status": "waiting for the limit", "order": "BUY LIMIT", "entry": 332.98, "stop": 332.19, "t1": 333.77, "t2": 334.57,
+         "market": "Gold", "symbol": "GLD", "source": "live scanner", "timeframe": "15m, same day", "valid_until": "15:45",
+         "platform": {"entry": 3626.62, "stop": 3617.94, "t1": 3635.30, "t2": 3643.98}}
+    pl = S.order_plan(s)
+    assert pl["type"] == "Limit" and pl["entry"] == 3626.62 and "your Trading 212 platform" in pl["where"]
+    assert abs(pl["units"] - 50 / (8.68 * 0.9)) < 0.01  # EUR 50 at risk over 8.68 points
+    assert any("LIMIT order at 3,626.62" in x for x in pl["steps"]) and any("Cancel" in x for x in pl["steps"])
