@@ -451,6 +451,47 @@ def for_site() -> dict:
 
 
 # ---------------------------------------------------------------- email
+KEY = [  # "How to read this email" (user's request, 1 Dec 2026: clear bullet points that say what everything means)
+    ("R", "your risk on the trade: the distance from entry to stop. +2R = you made twice what you risked; -1R = the stop was hit."),
+    ("After costs", "Trading 212's spread (and overnight fee where it applies) is already taken off."),
+    ("Past win rate", "how often past trades of this exact rule made money. It describes the past; it is not a forecast."),
+    ("Average result", "the average R per past trade after costs. Above 0 = the rule made money over time; below 0 = it lost. "
+                       "This matters more than the win rate."),
+    ("Verdict", "made money (proven: its 95% range is above zero) / made money but not proven / break-even / lost money / "
+                "too few trades (under 30 is too few to judge)."),
+    ("Status", "LIVE NOW = the setup's conditions were met on the last closed 15-minute candle. ARMED = only if the trigger "
+               "written on the card happens first."),
+    ("Order types", "stop order = you're in only if price moves through the entry; limit order = only if price comes back to it; "
+                    "market = enter now."),
+    ("Targets", "T1 = first target (the engine takes half off and moves the stop to entry); T2 = second target for the rest."),
+    ("Context", "scheduled events and news can move price fast; insider = company directors buying or selling their own shares "
+                "(Form 4); Congress = members' disclosed trades (filed up to 45 days late); contracts = US government awards. "
+                "All dated by when they became public."),
+    ("Paper only", "nothing here is proven yet: use a demo account or log it in the journal. Evidence, not advice."),
+]
+
+
+def _in_ten(pct) -> str:
+    return f"about {round(pct / 10)} in 10 past trades made money" if pct is not None else ""
+
+
+def _ul(items: list) -> str:
+    items = [x for x in items if x]
+    return "<ul style='margin:4px 0 8px 18px;padding:0'>" + "".join(f"<li style='margin:2px 0'>{x}</li>" for x in items) + "</ul>"
+
+
+def _order_words(s: dict) -> str:
+    t = str((s.get("order") or "")).lower()
+    e = f"{s['entry']:,.2f}" if s.get("entry") is not None else ""
+    if "limit" in t:
+        return f"limit order at {e}: you're in only if price comes back to it"
+    if "market" in t:
+        return f"at market, about {e}: enter now"
+    if e:
+        return f"stop order at {e}: you're in only if price trades through it"
+    return ""
+
+
 def _inval(s: dict) -> str:
     v = s.get("invalidation")
     if isinstance(v, dict):
@@ -465,23 +506,28 @@ def ctx_html(s: dict) -> str:
     import html
     E = html.escape
     c = s.get("context") or {}
-    parts = []
-    for key, label in (("events", "Events in the trade's window"), ("news", "News (last 24h)"), ("filings", "Insider / Congress / contracts")):
-        if c.get(key):
-            parts.append(f"<b>{label}:</b><ul style='margin:2px 0 4px 18px;padding:0'>" + "".join(f"<li>{E(x)}</li>" for x in c[key]) + "</ul>")
-        elif key in ("events", "news"):
-            parts.append(f"<b>{label}:</b> none found.<br>")
+    ev = "; ".join(c.get("events") or []) or "none in the trade's window"
+    nw = "; ".join(c.get("news") or []) or "none in the last 24 hours"
+    items = [f"<b>Scheduled events</b> (can move price fast): {E(ev)}", f"<b>News</b>: {E(nw)}"]
+    items += [f"<b>Filings</b>: {E(x)}" for x in (c.get("filings") or [])]
     if c.get("backdrop"):
-        parts.append(f"<b>Backdrop:</b> {E(c['backdrop'])}<br>")
-    return f"<div style='font-size:13px;margin-top:6px;background:#f9fafb;padding:6px 8px;border-radius:6px'>{''.join(parts)}</div>" if parts else ""
+        items.append(f"<b>Market backdrop</b> (trend, fear gauge VIX, yields, dollar): {E(c['backdrop'])}")
+    return _ul(items)
+
+
+def _key_html() -> str:
+    import html
+    return ("<details open><summary style='font-weight:700;cursor:pointer'>How to read this email</summary>"
+            + _ul([f"<b>{html.escape(k)}</b>: {html.escape(v)}" for k, v in KEY]) + "</details>")
 
 
 def email(new: list, inline: bool = False) -> dict:
-    """inline: charts as data URIs (a preview file opened in a browser); otherwise attached by cid for the real email."""
+    """Bullet points with what each number means (1 Dec 2026). inline: charts as data URIs for a preview file; else attached by cid."""
     import html
     from .notify.draw import chart_png
     E = html.escape
     rows, images = [], []
+    tone_of = {0: "#16a34a", 1: "#65a30d", 2: "#ca8a04", 3: "#dc2626", 4: "#6b7280"}
     for i, s in enumerate(new):
         img = ""
         bars = (s.get("chart") or {}).get("bars") or []
@@ -496,25 +542,44 @@ def email(new: list, inline: bool = False) -> dict:
                 else:
                     images.append((cid, png))
                     src = f"cid:{cid}"
-                img = f'<img src="{src}" style="width:100%;max-width:640px;border-radius:6px;margin-top:6px">'
+                img = (f'<div style="font-size:12px;color:#6b7280">Chart: last 15-minute candles; blue = entry, red = stop, green = targets.</div>'
+                       f'<img src="{src}" style="width:100%;max-width:640px;border-radius:6px;margin-top:4px">')
             except Exception:
                 img = ""
-        tone = {0: "#16a34a", 1: "#65a30d", 2: "#ca8a04", 3: "#dc2626", 4: "#6b7280"}[s.get("verdict_rank", 4)]
+        tone = tone_of[s.get("verdict_rank", 4)]
+        h = s.get("history") or {}
         c = s.get("cfd_levels") or {}
-        lv = (f"Entry {s['entry']:,.2f} · stop {s['stop']:,.2f} · T1 {s['t1']:,.2f}" + (f" · T2 {s['t2']:,.2f}" if s.get("t2") else "")) if s.get("entry") else ""
-        cfd = f"<br>{E(s['market'])} CFD (approx.): entry {c['entry']:,.2f} · stop {c['stop']:,.2f} · T1 {c['t1']:,.2f} · T2 {c['t2']:,.2f}" if c else ""
-        rows.append(f"""<div style="border:1px solid #d1d5db;border-left:5px solid {tone};border-radius:8px;padding:10px;margin:10px 0">
-<b style="font-size:15px">{E(s['side'])} {E(s['market'])}</b> · <b>{E(s['strategy'])}</b> {E(s['name'])} · {E(s['timeframe'])}<br>
-<b style="color:{tone}">{E(s['likelihood'])} · {E(s['potential'])}</b><br>
-<span style="color:{tone}">History: {E(s['verdict'])}.</span> {E(s['history_text'])}<br>
-{E(s.get('order') or '')} · status: {E(s.get('status') or '')}{(' · ' + E(str(s['condition']))) if s.get('condition') else ''}<br>
-{E(lv)}{cfd}<br>
-<span style="color:#6b7280">{E(s.get('how') or '')}{(' Invalidated by: ' + E(_inval(s)) + '.') if _inval(s) else ''}</span>{ctx_html(s)}{img}</div>""")
+        live = "LIVE NOW" if s.get("status") == "now" else str(s.get("status") or "").upper()
+        trade = [f"<b>Status</b>: {E(live)}" + (f" (only if: {E(str(s['condition']))})" if s.get("condition") else ""),
+                 f"<b>Entry</b>: {E(_order_words(s))}" if s.get("entry") is not None else f"<b>Trigger</b>: {E(str(s.get('order') or ''))}",
+                 f"<b>Stop</b>: {s['stop']:,.2f} (if hit, you lose 1R)" if s.get("stop") is not None else "",
+                 (f"<b>Target 1</b>: {s['t1']:,.2f}" + (f" (+{s['r_t1']:.2f}R after costs)" if s.get("r_t1") is not None else "")) if s.get("t1") is not None else "",
+                 (f"<b>Target 2</b>: {s['t2']:,.2f}" + (f" (+{s['r_t2']:.2f}R after costs)" if s.get("r_t2") is not None else "")) if s.get("t2") is not None else "",
+                 (f"<b>On the {E(s['market'])} CFD</b> (approx., converted from {E(str(s.get('symbol')))}): entry {c['entry']:,.2f}, stop {c['stop']:,.2f}, "
+                  f"T1 {c['t1']:,.2f}, T2 {c['t2']:,.2f}") if c else "",
+                 f"<b>Valid until</b>: {E(str(s['valid_until']))}" if s.get("valid_until") else "",
+                 f"<b>Cancel if</b>: {E(_inval(s))}" if _inval(s) else "",
+                 f"<b>In plain words</b>: {E(str(s['how']))}" if s.get("how") and s.get("source") != "engine" else "",
+                 f"<b>Timeframe</b>: {E(s['timeframe'])}"]
+        hm = s.get("history_market")
+        record = [f"<b>Past win rate</b>: {h['won_pct']:.0f}% of {h['trades']:,} past trades ({_in_ten(h['won_pct'])})" if h.get("won_pct") is not None and h.get("trades") else "<b>Past win rate</b>: untested",
+                  f"<b>Average result</b>: {h['avg_r']:+.3f}R a trade after costs ("
+                  + ("made money over time" if h["avg_r"] > 0 else "lost money over time") + ")" if h.get("avg_r") is not None else "",
+                  f"<b>Tested on</b>: {E(str(h.get('from')))} to {E(str(h.get('to')))}, {E(str(h.get('sample', '')))}" if h.get("from") else (f"<b>Tested on</b>: {E(str(h.get('sample')))}" if h.get("sample") else ""),
+                  (f"<b>On {E(str(s.get('symbol')))} alone</b>: {hm['trades']} trades, won {hm['won_pct']:.0f}%, {hm['avg_r']:+.3f}R a trade") if hm else "",
+                  f"<b>Verdict</b>: <span style='color:{tone};font-weight:700'>{E(s['verdict'])}</span>"]
+        rows.append(f"""<div style="border:1px solid #d1d5db;border-left:6px solid {tone};border-radius:8px;padding:10px 12px;margin:12px 0">
+<div style="font-size:16px"><b>{i + 1}. {E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} <span style="color:#6b7280">({E(s['strategy'])})</span></div>
+<div style="color:{tone};font-weight:700;margin:2px 0 4px">{E(s['likelihood'])} · {E(s['potential'])}</div>
+<div style="font-weight:700;margin-top:6px">The trade</div>{_ul(trade)}
+<div style="font-weight:700">Its track record</div>{_ul(record)}
+<div style="font-weight:700">What else is going on</div>{ctx_html(s)}{img}</div>""")
     best = [s for s in new if s.get("verdict_rank", 4) <= 1]
     subj = f"{len(new)} setup{'s' if len(new) != 1 else ''} now" + (f", {len(best)} with a positive history" if best else ", none with a positive history")
-    head = ("<h2>Setups found now, with their history</h2><p>Every setup the system sees, best history first. The win rate is how often "
-            "past trades of the same rule won; it describes the past and is not a forecast. Paper / demo until a rule is proven. "
-            "Under 30 past trades is too few to judge.</p>")
+    summary = _ul([f"<b>{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])}: {E(s['likelihood'])}, "
+                   f"<span style='color:{tone_of[s.get('verdict_rank', 4)]}'>{E(s['verdict'])}</span>" for s in new])
+    head = (f"<h2 style='margin:0 0 6px'>Setups found now</h2><div>{len(new)} new setup{'s' if len(new) != 1 else ''}, best track record first. "
+            f"<b>{len(best)} with a positive history.</b></div>{summary}{_key_html()}")
     return {"subject": subj, "html": head + "".join(rows), "images": images}
 
 
