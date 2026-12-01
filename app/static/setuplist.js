@@ -16,6 +16,7 @@ function slCard(s, i) {
   const mk = s.history_market ? `<div class="small muted">On ${esc(s.symbol)} alone: ${esc(`${s.history_market.trades} trades, won ${s.history_market.won_pct}%, ${s.history_market.avg_r >= 0 ? "+" : ""}${s.history_market.avg_r}R a trade`)}.</div>` : "";
   return `<div class="card sl-card sl-${tone}">
     ${String(s.status || "").startsWith("armed") ? `<div class="sl-armed">WAIT FOR TRIGGER: not a trade yet. Enter only if ${esc(s.condition || "its trigger happens")}; if it doesn't, there is no trade.</div>` : ""}
+    ${s.late ? `<div class="sl-late">${esc(s.late_text)}</div>` : ""}
     ${s.matches_yours ? `<div class="sl-yours-badge">Matches your winning trades</div>` : ""}
     <div class="sl-head"><span class="sl-side ${s.side === "LONG" ? "long" : "short"}">${esc(s.side)}</span>
       <div><b>${esc(s.market)}</b> · <b>${esc(s.strategy)}</b> ${esc(s.name)}<div class="small muted">${esc(s.timeframe)} · ${esc(s.source)} · ${esc(s.status || "")}${s.stale ? " · data delayed" : ""}</div></div></div>
@@ -65,7 +66,8 @@ async function loadSetupList() {
     const quiet = (d.no_setup || []).length ? `<p class="small muted">No setup right now on ${esc(d.no_setup.join(", "))}.</p>` : "";
     el.innerHTML = `<div class="card"><div class="card-h"><h2>Every setup now, with its history</h2><span class="small muted">${d.built ? `checked ${esc(d.built)} UK${d.saved_age_min != null ? ` (${d.saved_age_min} min ago)` : ""}` : ""}</span></div>
       <p class="small">${rows.length} setup${rows.length === 1 ? "" : "s"} · <b>${pos} with a positive history</b>. Best history first. The win rate is how often past trades of the same rule won; it describes the past and is not a forecast. Under 30 past trades is too few to judge. Paper / demo until a rule is proven.</p>
-      ${quiet}<p class="small muted">${esc(d.intraday_note || d.note || "")}</p></div>
+      ${quiet}${(d.lessons || []).length ? `<div class="sl-lessons small"><b>Your lessons so far</b> (from your journal, updated with every trade you log):<ul>${d.lessons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+      <p class="small muted">${esc(d.intraday_note || d.note || "")}</p></div>
       <div class="sl-list">${rows.map(slCard).join("")}</div>`;
     rows.forEach((s, i) => {
       const box = $(`#slChart${i}`);

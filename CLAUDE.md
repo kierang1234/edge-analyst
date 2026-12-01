@@ -382,6 +382,12 @@ upcoming event risk.
   `setuplist.your_record()` builds the user's record per setup; cards show it, setups matching a positive personal record are flagged
   MATCHES YOUR WINNING TRADES and e-mailed (labelled "far too few to judge" under 30), and break-and-retest cards carry the user's early-entry
   caution. Ask before saving each trade; never commit the user's trades (journal only).
+  Learning loop (user's request, 1 Dec 2026: "keep fixing future setups with the more wins and mistakes I make"): every run recomputes the
+  user's record per setup and per mistake tag (`setuplist.your_record`); a tag with 3+ losing trades becomes a lesson shown in emails and on
+  the Scan page (`lessons`); a setup whose price is already 0.25R+ past its entry toward the target, or already filled, is LATE (`mark_late`:
+  labelled, ranked last, never alerted). Tag each logged trade honestly (entered before the retest / late entry, chased / closed on
+  invalidation / practice account). These are working rules from few trades: they filter alerts only; a change to a strategy's own entries
+  still needs pre-registration and a test.
 - Phase 4: 26 new readings (`edge/newfactors.py`, pre-registered `validation/phase4_factors.json`) judged by the factor audit: none
   passes. Paper setups (`edge/papers.py`, `setups/intraday/`): eod_momentum fails; noise_boundary_momentum QQQ +0.204R dev (not proven),
   fails on SPY and stocks; its forward test `validation/forward_noise_boundary.json` (from 23 Nov). Point-in-time Nasdaq-100 membership

@@ -444,6 +444,42 @@ def context_for(s: dict, now: pd.Timestamp) -> dict:
 # "use the setups I send you of winning trades to find good future setups with the same strategy": every trade the user logs from a
 # screenshot carries the setup it matched; a setup found again is compared with the user's own results on it.
 SAME_AS = {"X1501": "level_break_retest_reentry"}  # the user's break-and-retest rule = buying the held retest
+OFF_PLAN = ("entered before the retest", "late entry, chased")  # journal tags for entries away from the setup's level
+LATE_R = 0.25  # a setup whose price is already this many R past its entry, toward the target, is LATE (user's lesson, 1 Dec 2026)
+
+
+def lessons(yours: dict) -> list:
+    """The user's lessons, recomputed from the journal every run: each mistake tag with 3+ trades and a losing average, plus the on-plan
+    record. Working rules from few trades, not proven; they only label and filter alerts, never the strategies' own trades."""
+    out = []
+    on = yours.get("_on_plan")
+    for k, d in sorted(yours.items()):
+        if not k.startswith("_tag:") or d["trades"] < 3 or d["avg_r"] >= 0:
+            continue
+        out.append(f"'{k[5:]}': {d['trades']} trades, won {d['won']}, {d['total_r']:+.2f}R in total")
+    if on and out:
+        out.append(f"on plan (at the setup's level): {on['trades']} trades, won {on['won']}, {on['total_r']:+.2f}R")
+    return out
+
+
+def mark_late(s: dict, yours: dict) -> None:
+    """A setup is LATE when price has already gone more than LATE_R of its risk past the entry toward the target, or a live-scanner
+    setup is already filled: the user's late / early entries have all lost so far. Late setups are labelled and never alerted."""
+    px, e, st = s.get("price"), s.get("entry"), s.get("stop")
+    status = str(s.get("status") or "")
+    if status.startswith("armed") or px is None or e is None or st is None or not abs(e - st):
+        late = status.startswith("filled")
+        dist = None
+    else:
+        sgn = 1 if s.get("side") == "LONG" else -1
+        dist = sgn * (float(px) - float(e)) / abs(float(e) - float(st))
+        late = dist > LATE_R or status.startswith("filled")
+    if late:
+        s["late"] = True
+        d = yours.get("_tag:late entry, chased") or {}
+        rec = f" Your late entries: {d['trades']} trades, won {d['won']}, {d['total_r']:+.2f}R." if d.get("trades") else ""
+        s["late_text"] = ((f"LATE: price is already {dist:.2f}R past the entry toward the target. Skip it, or wait for a fresh setup."
+                           if dist is not None else "LATE: this setup has already filled. Skip it, or wait for a fresh setup.") + rec)
 EARLY_TAG = "entered before the retest"
 _YOURS: dict = {}
 
@@ -469,6 +505,11 @@ def your_record() -> dict:
             add(key, p)
             if EARLY_TAG in str(p.get("mistakes") or ""):
                 add("_early", p)
+            tags = [x.strip() for x in str(p.get("mistakes") or "").split(",") if x.strip()]
+            for tg in tags:
+                add("_tag:" + tg, p)
+            if not any(tg in OFF_PLAN for tg in tags) and key != "discretionary":
+                add("_on_plan", p)
         for d in out.values():
             d["avg_r"] = round(d["total_r"] / d["trades"], 3)
             d["total_r"] = round(d["total_r"], 2)
@@ -496,7 +537,9 @@ def attach_yours(s: dict, yours: dict) -> None:
 # ---------------------------------------------------------------- assemble
 def _rank(s: dict) -> tuple:
     h = s.get("history") or {}
-    return (s.get("verdict_rank", verdict(h)[0]), 0 if s.get("matches_yours") else 1, -(h.get("avg_r") or -9), 0 if s.get("market") in FAV else 1)
+    y = (s.get("yours") or {}).get("avg_r")
+    return (1 if s.get("late") else 0, s.get("verdict_rank", verdict(h)[0]), 0 if s.get("matches_yours") else 1, -(y if y is not None else 0),
+            -(h.get("avg_r") or -9), 0 if s.get("market") in FAV else 1)
 
 
 def build(scan_out: dict | None = None, log=print) -> dict:
@@ -532,6 +575,7 @@ def build(scan_out: dict | None = None, log=print) -> dict:
     yours = your_record()
     for s in rows:
         attach_yours(s, yours)
+        mark_late(s, yours)
     now = pd.Timestamp.now(tz="UTC")
     for s in rows:  # what else is going on: events, news, filings, backdrop
         try:
@@ -542,7 +586,7 @@ def build(scan_out: dict | None = None, log=print) -> dict:
     have = {s["market"] for s in rows}
     quiet = [m for m in FAV if m not in have]
     out = {"built": str(pd.Timestamp.now(tz="Europe/London"))[:16], "built_utc": int(time.time()), "setups": rows, "took_s": round(time.time() - t0),
-           "no_setup": quiet,
+           "no_setup": quiet, "lessons": lessons(yours),
            "note": "Every setup found now, with what its history says. A past win rate describes past trades; it is not a forecast. Under 30 "
                    "past trades is too few to judge. Nothing here is proven unless it says so: paper / demo until it is. Evidence, not advice.",
            "intraday_note": "No intraday or same-day rule has passed after Trading 212 costs so far; they're listed so you can see them with their numbers."}
@@ -666,7 +710,7 @@ def _key_html() -> str:
             + _ul([f"<b>{html.escape(k)}</b>: {html.escape(v)}" for k, v in KEY]) + "</details>")
 
 
-def email(new: list, inline: bool = False) -> dict:
+def email(new: list, inline: bool = False, lessons_now: list | None = None) -> dict:
     """Bullet points with what each number means (1 Dec 2026). inline: charts as data URIs for a preview file; else attached by cid."""
     import html
     from .notify.draw import chart_png
@@ -726,6 +770,7 @@ def email(new: list, inline: bool = False) -> dict:
         rows.append(f"""<div style="border:1px solid #d1d5db;border-left:6px solid {tone};border-radius:8px;padding:10px 12px;margin:12px 0">
 <div style="font-size:16px">{'<span style="background:#7c3aed;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-right:6px">MATCHES YOUR WINNING TRADES</span>' if s.get('matches_yours') else ''}<b>{i + 1}. {'WAIT FOR TRIGGER: ' if str(s.get('status') or '').startswith('armed') else ''}{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} <span style="color:#6b7280">({E(s['strategy'])})</span></div>
 <div style="color:{tone};font-weight:700;margin:2px 0 4px">{E(s['likelihood'])} · {E(s['potential'])}</div>
+{('<div style="color:#dc2626;font-weight:700;margin:4px 0">' + E(s['late_text']) + '</div>') if s.get('late') else ''}
 <div style="font-weight:700;margin-top:6px">The trade</div>{_ul(trade)}
 {('<div style="font-weight:700;color:#7c3aed">Your record with this setup</div>' + _ul([E(s['yours_text'])] + ([('<b>' + E(s['yours_caution']) + '</b>')] if s.get('yours_caution') else []))) if s.get('yours_text') or s.get('yours_caution') else ''}
 <div style="font-weight:700">Its track record</div>{_ul(record)}
@@ -735,7 +780,10 @@ def email(new: list, inline: bool = False) -> dict:
     summary = _ul([f"<b>{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])}: {E(s['likelihood'])}, "
                    f"<span style='color:{tone_of[s.get('verdict_rank', 4)]}'>{E(s['verdict'])}</span>" for s in new])
     head = (f"<h2 style='margin:0 0 6px'>Setups found now</h2><div>{len(new)} new setup{'s' if len(new) != 1 else ''}, best track record first. "
-            f"<b>{len(best)} with a positive history.</b></div>{summary}{_key_html()}")
+            f"<b>{len(best)} with a positive history.</b></div>{summary}"
+            + (("<div style='background:#fef2f2;border-radius:8px;padding:8px 12px;margin:8px 0'><b>Your lessons so far</b> (from your journal; "
+                "updated with every trade you log)" + _ul([E(x) for x in lessons_now]) + "</div>") if lessons_now else "")
+            + _key_html())
     return {"subject": subj, "html": head + "".join(rows), "images": images}
 
 
@@ -749,11 +797,11 @@ def alert(out: dict, log=print) -> int:
         return 0
     # only good opportunities (user's call, 1 Dec 2026): a positive history (30+ trades) that isn't losing live; the rest stay on the site
     new = [s for s in out["setups"] if (s.get("verdict_rank", 4) <= 1 or s.get("matches_yours")) and not s.get("stale")
-           and not was_sent(s["key"])]  # 1 Dec 2026: setups that match the user's winning trades are e-mailed too, labelled
+           and not s.get("late") and not was_sent(s["key"])]  # matches of the user's winners too; never a LATE setup
     if not new:
         return 0
     new = new[:10]
-    emails.send(email(new))
+    emails.send(email(new, lessons_now=out.get("lessons")))
     for s in new:
         mark(s["key"])
     log(f"setuplist: e-mailed {len(new)}")
