@@ -1,0 +1,12 @@
+{
+ "id": "forward_x1603_v1",
+ "written": "2026-12-01, after its one look at 2024-2026 (failed: 61 trades, -0.065R, 95% interval -0.30 to +0.16) and before any forward data; the user's call: 'test and trade it'",
+ "start": "2026-12-02",
+ "strategy": "X1603: the user's sweep + FVG equilibrium model (setups/search/X1603_v1.json, base rule setups/intraday/ict_fvg_15m.json pinned by hash)",
+ "variant": "volume+discount|quick1r (frozen: the walk-forward's current pick; all out at 1R; stop at least 0.5 ATR)",
+ "markets": "SPY QQQ DIA IWM GLD SLV USO UNG (the live scanner's 15m Yahoo bars; CFD levels scaled from the ETF)",
+ "how": "the live scanner finds each signal and the paper journal logs it as a virtual trade (source paper, setup_id live.X1603), filled only if the limit is reached in its window, all out at 1R or the stop, flat by the New York close, Trading 212 CFD costs",
+ "judge": "progress only under 30 closed trades; judged once at 100 closed trades: mean net R > 0 and the day-blocked 95% interval above 0. Its alerts stay off unless that passes.",
+ "records": {"development_walk_forward": {"trades": 148, "net_r": 0.1536, "won_pct": 61.5, "ci95": [0.0211, 0.2769], "from": "2018-01-17", "to": "2023-12-27"},
+             "locked_years_one_look": {"trades": 61, "net_r": -0.0648, "won_pct": 45.9, "ci95": [-0.3015, 0.1639], "from": "2024-01-01", "to": "2026-11-21", "pass": false}}
+}

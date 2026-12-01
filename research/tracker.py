@@ -34,7 +34,8 @@ TRACKED = [
     ("B2", "Options-expiry week", 3, "1 week", "more_forward.json", ["B2"], 0.022, 6007, "+0.02 to +0.05R"),
     ("B1", "Pre-holiday (2 days)", 3, "2 days", "more_forward.json", ["B1"], 0.016, 1066, "+0.016R since 1993"),
     ("H1", "U17 + SMT confirmation (your rulebook)", 3, "intraday", "my_forward.json", ["H1"], 0.005, 3405, "+0.005R (break-even)"),
-    ("S1-S4", "Stock strategies S1-S4 (book)", 3, "days", "signals.json", ["S1", "S2", "S3", "S4"], 0.03, 0, "+0.03 to +0.09R (survivorship)"),
+    ("S1-S4", "Stock strategies S1-S4 (book)", 3, "days", "signals.json", ["S1", "S2", "S3", "S4"], 0.03, 146462,
+     "walk-forward on stocks: S1 117,513 trades +0.028R, S2 25,574 +0.032R, S3 1,102 +0.056R, S4 2,273 +0.091R (today's members: survivorship)"),
 ]
 
 

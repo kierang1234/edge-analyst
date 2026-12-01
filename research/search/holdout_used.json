@@ -25,5 +25,12 @@
   "variant": "volume+htf_bias+killzone",
   "at": "2026-11-22 22:04",
   "exception": false
+ },
+ {
+  "id": "X1603",
+  "group": "cfd_proxies",
+  "variant": "volume+discount|quick1r",
+  "at": "2026-12-01 19:20",
+  "exception": true
  }
 ]

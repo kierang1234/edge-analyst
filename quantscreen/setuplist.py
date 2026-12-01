@@ -733,7 +733,8 @@ def quality(s: dict) -> None:
     s["quality_passed"] = sum(1 for _, ok in checks if ok)
     must = all(ok for _, ok in checks[3:])
     system = checks[0][1] and checks[1][1]
-    personal = (y.get("trades") or 0) >= 3 and (y.get("won") or 0) >= 2 and (y.get("avg_r") or 0) > 0 and live_ok
+    # user's rule (1 Dec 2026): nothing is promising without more than 30 backtest trades, the personal route included
+    personal = (y.get("trades") or 0) >= 3 and (y.get("won") or 0) >= 2 and (y.get("avg_r") or 0) > 0 and live_ok and (h.get("trades") or 0) > 30
     s["alert"] = bool(must and (system or personal))
     s["alert_why"] = ("strong system record" if must and system else "your own record on this setup" if must and personal else
                       "fails: " + "; ".join(c for c, ok in checks if not ok))

@@ -93,8 +93,11 @@ def test_quality_gate():
     assert not t["alert"] and "costs small" in t["alert_why"]
     u = dict(base, verdict_rank=3, live={"trades": 40, "avg_r": -0.2}, yours={"trades": 2, "won": 2, "avg_r": 2.3}); S.quality(u)
     assert not u["alert"]  # losing live and only 2 personal trades
-    v = dict(base, verdict_rank=3, live={"trades": 10, "avg_r": -0.2}, yours={"trades": 3, "won": 2, "avg_r": 0.8}); S.quality(v)
+    v = dict(base, verdict_rank=3, live={"trades": 10, "avg_r": -0.2}, yours={"trades": 3, "won": 2, "avg_r": 0.8},
+             history={"trades": 40, "avg_r": -0.01}); S.quality(v)
     assert v["alert"] and v["alert_why"] == "your own record on this setup"
+    thin = dict(v, history={"trades": 16, "avg_r": 0.5}); S.quality(thin)
+    assert not thin["alert"]  # 30+ backtest trades needed, the personal route included
     w = dict(base, context={"events": ["JOLTS (Tue 10:00 ET) · SOON"]}); S.quality(w)
     assert not w["alert"]
 
