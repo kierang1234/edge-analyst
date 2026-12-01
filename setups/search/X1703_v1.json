@@ -1,0 +1,41 @@
+{
+ "id": "X1703",
+ "version": 1,
+ "name": "The user's key-level break and retest with the user's own trade management: cut a trade not in profit after 2 bars, quick target (15m, CFD proxies)",
+ "written": "2026-12-01, before any run (strategy search round 17; development data only, bars before 2024-01-01)",
+ "round": 17,
+ "how_it_works": "From the user's 12 settled journal trades (23 Nov - 1 Dec 2026), not from any backtest: the 5 winners paid within minutes (1.2R, 2.7R, 1.9R, 0.6R, 0.2R) and the 7 losers were cut by hand at about half the stop (-0.29 to -0.88R, average -0.51R), never a full -1R; the system's own trades instead sit until the stop or the close (root-cause study: 45% end at the full stop, 46% at the time stop). Same entry rule as X1501 (setups/intraday/user_level_retest_15m.json, unchanged): only the management changes. Exits: cut2_1r = if the 2nd bar after the fill closes with the trade not in profit, exit at that close; otherwise all at 1R, the stop or the session close. cut2_2r = the same with all at 2R. Filters as X1501 (rvol_1_5, vix_below_25). Development data only; one look at 2024-2026 only for a finalist.",
+ "base": {
+  "file": "setups/intraday/user_level_retest_15m.json",
+  "config_hash": "927062976f0a",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "min_stop_atr": 0.25,
+ "groups": {
+  "cfd_proxies": {
+   "markets": [
+    "SPY",
+    "QQQ",
+    "DIA",
+    "IWM",
+    "GLD",
+    "SLV",
+    "USO",
+    "UNG"
+   ],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)",
+   "filters": [
+    "rvol_1_5",
+    "vix_below_25"
+   ]
+  }
+ },
+ "exits": {
+  "cut2_1r": null,
+  "cut2_2r": null
+ }
+}
