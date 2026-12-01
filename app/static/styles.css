@@ -555,3 +555,4 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .sl-ctx { margin-top: 6px; background: var(--surface-2); border-radius: 8px; padding: 6px 10px; }
 .sl-ctx ul { margin: 2px 0 6px 18px; padding: 0; }
 .sl-ctx summary { cursor: pointer; }
+.sl-armed { background: #fef3c7; color: #92400e; border-radius: 6px; padding: 6px 10px; font-weight: 600; font-size: 0.85rem; margin-bottom: 8px; }

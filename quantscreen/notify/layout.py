@@ -17,8 +17,8 @@ GLOSSARY = {
              "the win rate.",
     "verdict": "made money (proven: its 95% range is above zero) / made money but not proven / break-even / lost money / too few trades "
                "(under 30 is too few to judge).",
-    "status_live": "LIVE NOW = the setup's conditions were met on the last closed 15-minute candle. ARMED = only if the trigger written "
-                   "on the card happens first.",
+    "status_live": "LIVE NOW = the setup's conditions were met on the last closed 15-minute candle. ARMED / WAIT FOR TRIGGER = NOT a "
+                   "trade yet: enter only if the trigger written on the card happens; if it doesn't, there is no trade.",
     "order_types": "stop order = you're in only if price moves through the entry; limit order = only if price comes back to it; "
                    "market = enter now.",
     "targets": "T1 = first target (take half off and move the stop to entry); T2 = second target for the rest.",

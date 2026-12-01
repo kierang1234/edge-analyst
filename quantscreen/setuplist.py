@@ -476,8 +476,8 @@ KEY = [  # "How to read this email" (user's request, 1 Dec 2026: clear bullet po
                        "This matters more than the win rate."),
     ("Verdict", "made money (proven: its 95% range is above zero) / made money but not proven / break-even / lost money / "
                 "too few trades (under 30 is too few to judge)."),
-    ("Status", "LIVE NOW = the setup's conditions were met on the last closed 15-minute candle. ARMED = only if the trigger "
-               "written on the card happens first."),
+    ("Status", "LIVE NOW = the setup's conditions were met on the last closed 15-minute candle. ARMED / WAIT FOR TRIGGER = NOT a trade "
+               "yet: enter only if the trigger written on the card happens; if it doesn't, there is no trade."),
     ("Order types", "stop order = you're in only if price moves through the entry; limit order = only if price comes back to it; "
                     "market = enter now."),
     ("Targets", "T1 = first target (the engine takes half off and moves the stop to entry); T2 = second target for the rest."),
@@ -566,8 +566,11 @@ def email(new: list, inline: bool = False) -> dict:
         tone = tone_of[s.get("verdict_rank", 4)]
         h = s.get("history") or {}
         c = s.get("cfd_levels") or {}
+        armed = str(s.get("status") or "").startswith("armed")
         live = "LIVE NOW" if s.get("status") == "now" else str(s.get("status") or "").upper()
-        trade = [f"<b>Status</b>: {E(live)}" + (f" (only if: {E(str(s['condition']))})" if s.get("condition") else ""),
+        status_line = (f"<b style='color:#b45309'>Status: ARMED, NOT A TRADE YET.</b> Enter only if: <b>{E(str(s.get('condition') or 'its trigger happens'))}</b>. "
+                       "If that doesn't happen, there is no trade: don't enter early." if armed else f"<b>Status</b>: {E(live)}")
+        trade = [status_line,
                  f"<b>Entry</b>: {E(_order_words(s))}" if s.get("entry") is not None else f"<b>Trigger</b>: {E(str(s.get('order') or ''))}",
                  f"<b>Stop</b>: {s['stop']:,.2f} (if hit, you lose 1R)" if s.get("stop") is not None else "",
                  (f"<b>Target 1</b>: {s['t1']:,.2f}" + (f" (+{s['r_t1']:.2f}R after costs)" if s.get("r_t1") is not None else "")) if s.get("t1") is not None else "",
@@ -591,7 +594,7 @@ def email(new: list, inline: bool = False) -> dict:
                   (f"<b>On {E(str(s.get('symbol')))} alone</b>: {hm['trades']} trades, won {hm['won_pct']:.0f}%, {hm['avg_r']:+.3f}R a trade") if hm else "",
                   f"<b>Verdict</b>: <span style='color:{tone};font-weight:700'>{E(s['verdict'])}</span>"]
         rows.append(f"""<div style="border:1px solid #d1d5db;border-left:6px solid {tone};border-radius:8px;padding:10px 12px;margin:12px 0">
-<div style="font-size:16px"><b>{i + 1}. {E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} <span style="color:#6b7280">({E(s['strategy'])})</span></div>
+<div style="font-size:16px"><b>{i + 1}. {'WAIT FOR TRIGGER: ' if str(s.get('status') or '').startswith('armed') else ''}{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} <span style="color:#6b7280">({E(s['strategy'])})</span></div>
 <div style="color:{tone};font-weight:700;margin:2px 0 4px">{E(s['likelihood'])} · {E(s['potential'])}</div>
 <div style="font-weight:700;margin-top:6px">The trade</div>{_ul(trade)}
 <div style="font-weight:700">Its track record</div>{_ul(record)}

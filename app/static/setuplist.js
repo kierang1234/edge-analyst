@@ -15,6 +15,7 @@ function slCard(s, i) {
   const cfd = c ? `<div class="small mono">${esc(s.market)} CFD (approx.): entry ${num(c.entry, 2)} · stop ${num(c.stop, 2)} · T1 ${num(c.t1, 2)} · T2 ${num(c.t2, 2)}</div>` : "";
   const mk = s.history_market ? `<div class="small muted">On ${esc(s.symbol)} alone: ${esc(`${s.history_market.trades} trades, won ${s.history_market.won_pct}%, ${s.history_market.avg_r >= 0 ? "+" : ""}${s.history_market.avg_r}R a trade`)}.</div>` : "";
   return `<div class="card sl-card sl-${tone}">
+    ${String(s.status || "").startsWith("armed") ? `<div class="sl-armed">WAIT FOR TRIGGER: not a trade yet. Enter only if ${esc(s.condition || "its trigger happens")}; if it doesn't, there is no trade.</div>` : ""}
     <div class="sl-head"><span class="sl-side ${s.side === "LONG" ? "long" : "short"}">${esc(s.side)}</span>
       <div><b>${esc(s.market)}</b> · <b>${esc(s.strategy)}</b> ${esc(s.name)}<div class="small muted">${esc(s.timeframe)} · ${esc(s.source)} · ${esc(s.status || "")}${s.stale ? " · data delayed" : ""}</div></div></div>
     <div class="sl-stats">
