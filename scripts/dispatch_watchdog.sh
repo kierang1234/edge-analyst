@@ -26,3 +26,6 @@ check() {  # workflow, max age in minutes, start minute UTC, end minute UTC, ext
 check news.yml 8 360 1320
 check scan.yml 17 420 1290
 check emails.yml 70 360 1320 -f mode=due
+# nightly strategy book (signals, scoreboard, virtual trades; 23:15 UTC Mon-Fri): GitHub skipped it on 1 Dec 2026. Tue-Fri mornings
+# 00:30-10:00 UTC, start it if the last run is over 20 hours old (Monday mornings follow Friday's run, so they're skipped).
+(( dow != 1 )) && check book.yml 1200 30 600
