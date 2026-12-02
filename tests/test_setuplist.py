@@ -86,7 +86,7 @@ def test_order_plan_limit_and_size(monkeypatch):
 
 
 def test_quality_gate():
-    base = {"verdict_rank": 1, "live": {"trades": 40, "avg_r": 0.05}, "cost_r": 0.05, "r_t1": 0.95, "r_t2": 1.9, "context": {"events": []}}
+    base = {"verdict_rank": 1, "history": {"trades": 120, "avg_r": 0.1, "sample": "out-of-sample"}, "live": {"trades": 40, "avg_r": 0.05}, "cost_r": 0.05, "r_t1": 0.95, "r_t2": 1.9, "context": {"events": []}}
     s = dict(base); S.quality(s)
     assert s["alert"] and s["quality_passed"] == 8 and s["alert_why"] == "strong system record"
     t = dict(base, cost_r=0.3); S.quality(t)  # tight stop: the spread is 0.3R
@@ -148,3 +148,11 @@ def test_family_labels_daily_held_up_and_intraday_losers():
     f = family({"source": "engine", "history": {"trades": 1849, "avg_r": -0.133}})
     assert f[0] == "intraday_lost" and "1,849" in f[2] and "not a trade" in f[2]
     assert family({"source": "live scanner", "history": {"trades": 12, "avg_r": -0.4}})[0] == "intraday"
+
+
+def test_losing_record_never_green_from_a_positive_live_sample():
+    from quantscreen.setuplist import quality
+    s = {"source": "engine", "history": {"trades": 326, "avg_r": -0.25, "sample": "out-of-sample replay"}, "live": {"trades": 51, "avg_r": 0.11},
+         "verdict_rank": 1, "r_t1": 1.0, "r_t2": 2.0, "cost_r": 0.05, "yours": {"trades": 2, "won": 2, "avg_r": 2.3}}
+    quality(s)
+    assert not s["quality"][0]["ok"] and not s["alert"]

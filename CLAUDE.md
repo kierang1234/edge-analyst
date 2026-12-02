@@ -405,6 +405,8 @@ upcoming event risk.
   every setup: DAILY STRATEGY: HELD UP ON UNSEEN DATA (research daily N3 / E20, `HELD_UP`), INTRADAY: LOST MONEY IN TESTING (30+ past trades
   averaging below 0), INTRADAY: NOT PROVEN. Shown on Scan cards (`.sl-family`), email cards and summaries; counts in out['families'].
   Labels only: checks, colours, alerts and virtual trades are unchanged.
+  Fix (2 Dec 2026): quality check 1 reads the RECORD (30+ out-of-sample trades, avg_r > 0), not the verdict: a positive live sample had
+  lifted a -0.25R / 326-trade record's verdict and it went green and was e-mailed once (US30 level_break_retest_reentry, 11:07 UTC).
 - Round 16 (1 Dec 2026, the user's own method): sweep + BOS + limit at the FVG's 50% equilibrium with Stoch RSI / volume / discount and quick
   exits (X1601-X1603, setups/search/, exits quick1r / quick1_5r in walkforward.TARGETS). X1603 (15m, stop >= 0.5 ATR, pick volume+discount|
   quick1r) was the best intraday walk-forward so far (148 trades 2018-2023, +0.154R, 95% interval above 0, strict not) and got one look at

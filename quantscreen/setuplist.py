@@ -750,7 +750,9 @@ def quality(s: dict) -> None:
     ev = (s.get("context") or {}).get("events") or []
     sample = str(h.get("sample") or "")
     failed_rep = s.get("source") == "live scanner" and s.get("symbol") in REPLICATION_FAILED
-    proof_ok = s.get("verdict_rank", 4) <= 1 and "in-sample" not in sample and not failed_rep
+    # the RECORD itself, not the verdict (2 Dec 2026 fix: a +0.11R sample of 51 overlapping live cards had lifted the verdict of a
+    # 326-trade -0.25R record to "positive", and this check read the verdict, so a losing setup went green)
+    proof_ok = ((h.get("trades") or 0) >= 30 and (h.get("avg_r") or 0) > 0 and "in-sample" not in sample and not failed_rep)
     checks = [
         ("positive OUT-OF-SAMPLE track record (30+ trades), and not failed on this market" + (": its replication on new markets failed here"
          if failed_rep else ": that record is in-sample (the years it was built on)" if "in-sample" in sample and s.get("verdict_rank", 4) <= 1 else ""),
