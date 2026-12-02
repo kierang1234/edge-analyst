@@ -276,3 +276,59 @@ answer is "no trade".
   - **For the user:** the ICT family looks used up on the CFD proxies. Widening the focus would let rounds resume, for example to
     the daily index calendar and rotation families that held up on unseen data (research/REPLICATION.md, BEST_STRATEGIES.md).
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-02 (Wed), covering Mon 30 Nov and Tue 1 Dec
+
+- **Virtual trades (live scanner, journal source `paper`, read straight from the journal tonight; the website's `/api/book/paper` timed
+  out twice).** 115 setups logged: 37 on 30 Nov and 78 on 1 Dec. Every one is settled. 87 were never filled (limit not reached) and
+  28 filled. There are no duplicate card ids. Every filled trade's stop, entry and T1 are on the right side, and every net R is at or
+  below its gross R (cost subtracted).
+  - **30 Nov, 10 filled, +1.91R in total:** S34 UGA short +1.44 (T2); S26 PPLT short +1.03; S43.base GLD long +0.43; S25.base WEAT
+    short +0.27; S26.base GLD short +0.26; X702.base SLV long +0.07; S25.base GLD long -0.36; S26.base DIA long -0.68; S43.base SLV
+    long -0.70; S26.base SLV long -0.85.
+  - **1 Dec, 18 filled, -9.24R in total:** X702.base IWM long +1.07 (T2); S34 EWG short +0.14; then 16 losers. Seven were full stops
+    of about -1.1R: S25.base IWM long, S25.base SLV short, S26.base GLD long, S26.base SLV short, S43.base GLD long, S44.base GLD
+    long, X702.base GLD long. The rest were small losses after T1 or at the time exit.
+  - Almost all of these are the `base` (every-signal, untested) variants: 26 of 28 filled. Only 2 were frozen variants (S34 twice).
+    No `.bias` copy was logged on either day.
+  - Under 30 per strategy, so these are far too few to judge. Progress, not evidence.
+- **Plumbing.**
+  - **Bug found and fixed:** the website's saved live scan (journal table `live_scan`, row `latest`, written 1 Dec 23:53 UTC) held
+    two fake "X702 QQQ LONG 1.0 / stop 0.9" setups. They came from the unit test `test_live_scan_alerts_once_per_setup`. On this Mac,
+    .env's DATABASE_URL let that test's `alert()` call `save_scan()` against the online journal.
+  - **The fix:** `tests/conftest.py` now blanks DATABASE_URL for every test, so the Mac runs tests the way CI does. The test also
+    stubs `save_scan`, and a new test checks that nothing under test can reach the online journal. Full suite: 465 passed, 2 skipped.
+  - No strategy, setup, pre-registration or cost changed. The journal's virtual trades were not affected; they use the plans table,
+    not `live_scan`. The site keeps showing the fake row until the next 15-minute scan rewrites it (weekdays from 07:00 UTC).
+  - I couldn't cross-check the journal against the scanner itself: the rebuild of the 30 Nov / 1 Dec scans hung on this Mac's network
+    again and was stopped after about 10 minutes. **Not checked, not "none".**
+  - GitHub, 1 Dec:
+    - Live scan (scan.yml): about every 20 minutes from 12:08 to 21:25 UTC, all successful. Almost all were started by the Mac's
+      watchdog; the scheduled runs fired only at 03:39 and 09:41.
+    - Emails (emails.yml): scheduled at 05:49, then watchdog runs about hourly from 11:48 to 21:59, all successful. No run from 06 to
+      11 UTC.
+    - 30 Nov: as in the last entry.
+    - Fetching the run logs (`gh run view --log`) hung and was stopped, so I couldn't grep them for failures.
+  - One oddity, not investigated: S32.base BNO long shows a stop exit with gross 0.0R. A gap fill exactly at the stop would give
+    that, but it should be checked.
+- **Scoreboard** (built 2026-12-01 00:41 UTC, 24 h old, inside the 30 h limit; tonight's nightly book job hadn't committed by 00:50
+  UTC, so 1 Dec's session isn't in it). 109 cells: KEPT 0, STILL IN 1, TESTING 106, DROPPED 2.
+  - S8 failed breakout etfs_1h: STILL IN, 41 trades, +0.096R so far, 5 signal days.
+  - S6 etfs_1h: 29 trades, -0.025R. S26 nasdaq_stocks: 21 trades, -0.251R.
+  - S6 commodities_1h stays DROPPED (34 trades) and S19 stocks stays DROPPED (713 trades).
+  - No status changed. Progress, not evidence.
+- **Forward test** (`forward_book`, built 2026-12-01 00:40): S1 stocks has 2 of 100 trades; every other cell has 0. X1701's virtual
+  forward test starts today (2 Dec).
+- **Wide forward test** (built 2026-12-01 00:47, first session 30 Nov): 2178 tests, 728 trades over 184 variants. TESTING 2174,
+  DROPPED 4. The compact summary doesn't name the 4; a variant is dropped only after 30+ trades averaging below 0. No variant is
+  STILL IN and none is KEPT.
+- **Refinement round: held again (no ledger cell used; the ledger stays at 68 cells, strict bar 1 - 0.05/68).**
+  - Every same-day family tried on the CFD proxies has failed:
+    - ICT: 17 cells. X702 and X1603 both failed their one locked look.
+    - Big moves (round 17): X1701 failed its replication.
+    - Plain day trades: rounds 1, 5, 6 and 11.
+  - The root-cause study shows the engine's intraday rules lose before costs. Its own note says not to pick a new rule from it.
+  - The daily index families that held up on unseen data (turn of month, dip-buy, rotation, Turnaround Tuesday) are already in the
+    research harness, with their own forward tests. Running them again here would be a second look at the same data.
+  - A new idea tonight would be fishing, and it would raise the bar for every later idea. The user's queue is empty.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.

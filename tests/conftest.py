@@ -32,3 +32,12 @@ def make_sessions(days: int, start: str = "2026-03-02", tf_min: int = 15, vol_sc
 @pytest.fixture
 def sessions():
     return make_sessions
+
+
+@pytest.fixture(autouse=True)
+def _no_online_journal(monkeypatch):
+    """Tests never touch the online journal (2 Dec 2026: on the Mac, .env's DATABASE_URL let
+    test_live_scan_alerts_once_per_setup overwrite the website's saved live scan with its fake X702 setups).
+    An empty value wins over .env (load_dotenv only fills missing keys), so the Mac runs like CI. A test that
+    needs Postgres sets its own URL."""
+    monkeypatch.setenv("DATABASE_URL", "")

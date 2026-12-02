@@ -191,6 +191,8 @@ def test_live_scan_alerts_once_per_setup(monkeypatch, tmp_path):
     s = {"strategy": "X702", "name": "n", "market": "QQQ", "cfd": "US100", "side": "LONG", "signal_bar": "x", "entry": 1.0, "stop": 0.9, "t1": 1.1,
          "t2": 1.2, "valid_until": "y", "status": "waiting for the limit", "last_close": 1.05, "variant": "v", "record": {}, "key": "k1", "cfd_levels": None}
     monkeypatch.setattr(L, "scan", lambda now=None, ttl=0: {"setups": [s, dict(s, key="k2", status="expired (no fill)")]})
+    saved = []
+    monkeypatch.setattr(L, "save_scan", lambda out, log=print: saved.append(out) or True)  # never the online journal's saved scan
     sent = []
     import quantscreen.notify.emails as em
     monkeypatch.setattr(em, "send", lambda m: sent.append(m))
@@ -198,6 +200,14 @@ def test_live_scan_alerts_once_per_setup(monkeypatch, tmp_path):
     assert L.alert(now=mon, log=lambda *_: None) == 1 and "X702 LONG US100" in sent[0]["subject"]
     assert L.alert(now=mon, log=lambda *_: None) == 0  # once per setup
     assert L.alert(now=pd.Timestamp("2026-11-22 15:05", tz="UTC"), log=lambda *_: None) == 0  # weekend
+    assert len(saved) == 2
+
+
+def test_tests_never_reach_the_online_journal():
+    """conftest blanks DATABASE_URL, so nothing under test can write to the live journal (it overwrote the site's live scan once)."""
+    from quantscreen.journal.db import database_url
+    from quantscreen.book import live_scan as L
+    assert database_url() is None and L._db() is None
 
 
 def test_min_risk_atr_only_removes_small_stop_setups():
