@@ -332,3 +332,4 @@ answer is "no trade".
     research harness, with their own forward tests. Running them again here would be a second look at the same data.
   - A new idea tonight would be fishing, and it would raise the bar for every later idea. The user's queue is empty.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+- **Deploy:** `python -m app.deploy` gave no answer within about 5 minutes and was stopped, so the website may not show tonight's notes until the next deploy (or Manual Deploy on Render).
