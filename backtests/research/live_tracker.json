@@ -1,5 +1,5 @@
 {
- "built": "2026-12-02 11:30",
+ "built": "2026-12-02 18:59",
  "account_eur": 10000.0,
  "risk_pct": 0.5,
  "rows": [
@@ -179,19 +179,19 @@
    "backtest_avg_r": 0.005,
    "backtest_trades": 3405,
    "evidence": "+0.005R (break-even)",
-   "closed": 4,
-   "win_pct": 25.0,
-   "avg_r": -0.5422,
-   "total_r": -2.169,
-   "eur": -108.44,
-   "max_dd_r": 3.245,
-   "losing_run_now": 0,
-   "last20_avg_r": -0.5422,
+   "closed": 6,
+   "win_pct": 16.7,
+   "avg_r": -0.5739,
+   "total_r": -3.444,
+   "eur": -172.18,
+   "max_dd_r": 3.444,
+   "losing_run_now": 2,
+   "last20_avg_r": -0.5739,
    "first": "2026-11-30",
-   "last": "2026-12-01",
+   "last": "2026-12-02",
    "vs_backtest": "in line",
    "status": "TESTING",
-   "note": "4 closed: too few to judge (30 needed)"
+   "note": "6 closed: too few to judge (30 needed)"
   },
   {
    "id": "S1-S4",
@@ -217,7 +217,7 @@
   }
  ],
  "summary": {
-  "closed_trades": 13,
+  "closed_trades": 15,
   "tier1_total_r": 0,
   "tier1_eur": 0.0
  },
