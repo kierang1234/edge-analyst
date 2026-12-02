@@ -1,5 +1,5 @@
 {
- "built": "2026-12-01 00:54",
+ "built": "2026-12-02 11:29",
  "prereg": "research/forward_best.json",
  "start": "2026-12-01",
  "cells": [
@@ -27,14 +27,45 @@
    "id": "B3",
    "name": "Index momentum rotation (top 3)",
    "closed": 0,
-   "open": 0,
+   "open": 3,
    "win_pct": null,
    "avg_r": null,
    "status": "TESTING",
    "hold": "Long hold (months)"
   }
  ],
- "open": [],
+ "open": [
+  {
+   "strategy": "B3",
+   "market": "US30",
+   "fill_time": "2026-12-01",
+   "fill": 50771.17,
+   "stop": 46374.25,
+   "mark_r": 0.037,
+   "nights": 0,
+   "financing_r": 0.0
+  },
+  {
+   "strategy": "B3",
+   "market": "DE40",
+   "fill_time": "2026-12-01",
+   "fill": 25558.6,
+   "stop": 23531.62,
+   "mark_r": 0.0,
+   "nights": 0,
+   "financing_r": 0.0
+  },
+  {
+   "strategy": "B3",
+   "market": "UK100",
+   "fill_time": "2026-12-01",
+   "fill": 10694.3,
+   "stop": 10115.48,
+   "mark_r": 0.157,
+   "nights": 0,
+   "financing_r": 0.0
+  }
+ ],
  "rotation": {
   "month_end": "2026-11-30",
   "hold": [
@@ -43,13 +74,13 @@
    "^GDAXI"
   ],
   "ranking": {
-   "^N225": 16.0,
+   "^N225": 18.7,
    "^FTSE": 10.8,
    "^RUT": 7.5,
    "^STOXX50E": 6.7,
    "^GSPC": 6.7,
    "^DJI": 5.8,
-   "^GDAXI": 5.4,
+   "^GDAXI": 5.2,
    "^NDX": 5.0
   },
   "above_210d": {
