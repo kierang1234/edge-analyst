@@ -401,6 +401,10 @@ upcoming event risk.
   3+ trades with 2+ wins and it isn't losing live) are e-mailed or posted; every order plan carries the size for config/user_plan.json's
   risk_eur. Zero alerts is a valid answer.
   Every promising strategy needs more than 30 backtest trades (user's rule, 1 Dec 2026), alerts' personal route included.
+  Two families, labelled (user's call, 2 Dec 2026: 'keep both, label clearly'): `setuplist.family` sets family / family_label / family_note on
+  every setup: DAILY STRATEGY: HELD UP ON UNSEEN DATA (research daily N3 / E20, `HELD_UP`), INTRADAY: LOST MONEY IN TESTING (30+ past trades
+  averaging below 0), INTRADAY: NOT PROVEN. Shown on Scan cards (`.sl-family`), email cards and summaries; counts in out['families'].
+  Labels only: checks, colours, alerts and virtual trades are unchanged.
 - Round 16 (1 Dec 2026, the user's own method): sweep + BOS + limit at the FVG's 50% equilibrium with Stoch RSI / volume / discount and quick
   exits (X1601-X1603, setups/search/, exits quick1r / quick1_5r in walkforward.TARGETS). X1603 (15m, stop >= 0.5 ATR, pick volume+discount|
   quick1r) was the best intraday walk-forward so far (148 trades 2018-2023, +0.154R, 95% interval above 0, strict not) and got one look at

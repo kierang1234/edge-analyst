@@ -779,6 +779,29 @@ def quality(s: dict) -> None:
 
 
 # ---------------------------------------------------------------- assemble
+# Two families, labelled on every card and e-mail (user's call, 2 Dec 2026: "keep both, label clearly"). Daily strategies that held up on
+# unseen data (research/REPLICATION.md, BEST_STRATEGIES.md) vs intraday setups, none of which has passed after costs (10-year replay
+# run 20261201-2159, root cause research/rootcause.py). The label changes nothing in the checks, colours or alerts.
+HELD_UP = {"N3": "Turnaround Tuesday held up on 15 international indices it was never tuned on (it failed on US 1962-92)",
+           "E20": "the dip-buy held up on international indices it was never tuned on (it failed on US 1963-92)"}
+
+
+def family(s: dict) -> tuple:
+    """(family, label, note) for a setup."""
+    h = s.get("history") or {}
+    if s.get("source") == "research (daily)":
+        if s.get("strategy") in HELD_UP:
+            return ("daily_held_up", "DAILY STRATEGY: HELD UP ON UNSEEN DATA",
+                    HELD_UP[s["strategy"]] + ". Small edge, mostly from before 2010, not yet proven in live trading.")
+        return ("daily", "DAILY STRATEGY: NOT PROVEN", "A daily rule without an unseen-data record.")
+    n, avg = h.get("trades") or 0, h.get("avg_r")
+    if n >= 30 and avg is not None and avg < 0:
+        return ("intraday_lost", "INTRADAY: LOST MONEY IN TESTING",
+                f"{n:,} past trades averaged {avg:+.2f}R after costs. Shown for information and virtual tracking: not a trade.")
+    return ("intraday", "INTRADAY: NOT PROVEN",
+            "No intraday rule has passed after Trading 212 costs so far (10-year test: every engine setup lost). Virtual tracking only.")
+
+
 def _rank(s: dict) -> tuple:
     h = s.get("history") or {}
     y = (s.get("yours") or {}).get("avg_r")
@@ -853,11 +876,13 @@ def build(scan_out: dict | None = None, log=print) -> dict:
                        or (s.get("yours") or {}).get("avg_r", 0) < 0 else "orange")
         y = s.get("yours") or {}
         s["worked_for_you"] = (f"worked for you: won {y['won']} of {y['trades']} ({y['avg_r']:+.2f}R a trade)" if y.get("trades") else "not traded by you yet")
+        s["family"], s["family_label"], s["family_note"] = family(s)
     rows.sort(key=_rank)
     have = {s["market"] for s in rows}
     quiet = [m for m in FAV if m not in have]
     out = {"built": str(pd.Timestamp.now(tz="Europe/London"))[:16], "built_utc": int(time.time()), "setups": rows, "took_s": round(time.time() - t0),
            "no_setup": quiet, "lessons": lessons(yours),
+           "families": {f: sum(1 for s in rows if s.get("family") == f) for f in ("daily_held_up", "daily", "intraday_lost", "intraday")},
            "note": "Every setup found now, with what its history says. A past win rate describes past trades; it is not a forecast. Under 30 "
                    "past trades is too few to judge. Nothing here is proven unless it says so: paper / demo until it is. Evidence, not advice.",
            "intraday_note": "No intraday or same-day rule has passed after Trading 212 costs so far; they're listed so you can see them with their numbers."}
@@ -1045,6 +1070,7 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
                   f"<b>Verdict</b>: <span style='color:{tone};font-weight:700'>{E(s['verdict'])}</span>"]
         rows.append(f"""<div style="border:1px solid #d1d5db;border-left:6px solid {tone};border-radius:8px;padding:10px 12px;margin:12px 0">
 <div style="font-size:16px">{'<span style="background:#7c3aed;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-right:6px">MATCHES YOUR WINNING TRADES</span>' if s.get('matches_yours') else ''}<b>{i + 1}. {'WAIT FOR TRIGGER: ' if str(s.get('status') or '').startswith('armed') else ''}{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} <span style="color:#6b7280">({E(s['strategy'])})</span></div>
+<div style="margin:4px 0;font-size:12px;font-weight:700;color:{'#166534' if s.get('family') == 'daily_held_up' else '#991b1b' if s.get('family') == 'intraday_lost' else '#92400e'}">{E(s.get('family_label') or '')}<span style="font-weight:400;color:#374151"> · {E(s.get('family_note') or '')}</span></div>
 <div style="color:{tone};font-weight:700;margin:2px 0 4px">{E(s['likelihood'])} · {E(s['potential'])}</div>
 {('<div style="color:#dc2626;font-weight:700;margin:4px 0">' + E(s['late_text']) + '</div>') if s.get('late') else ''}
 {('<div style="background:#eff6ff;border-radius:8px;padding:6px 10px;margin:6px 0"><div style="font-weight:700">THE PLAN (' + E(s['plan']['type']) + ' order, prices on ' + E(s['plan']['where']) + ')</div>' + _ul([E(x) for x in s['plan']['steps']]) + '</div>') if s.get('plan') and not s.get('late') else ''}
@@ -1055,7 +1081,7 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
 <div style="font-weight:700">What else is going on</div>{ctx_html(s)}{img}</div>""")
     best = [s for s in new if s.get("verdict_rank", 4) <= 1]
     subj = f"{len(new)} setup{'s' if len(new) != 1 else ''} now" + (f", {len(best)} with a positive history" if best else ", none with a positive history")
-    summary = _ul([f"<b>{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])}: {E(s['likelihood'])}, "
+    summary = _ul([f"<b>{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} [{E(s.get('family_label') or '')}]: {E(s['likelihood'])}, "
                    f"<span style='color:{tone_of[s.get('verdict_rank', 4)]}'>{E(s['verdict'])}</span>" for s in new])
     head = (f"<h2 style='margin:0 0 6px'>Setups found now</h2><div>{len(new)} new setup{'s' if len(new) != 1 else ''}, best track record first. "
             f"<b>{len(best)} with a positive history.</b></div>{summary}"

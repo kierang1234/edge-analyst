@@ -139,3 +139,12 @@ def test_trigger_email_when_followed_setup_goes_live(monkeypatch):
     live = {"key": key, "status": "now", "side": "LONG", "market": "OIL", "name": "x", "plan": {"steps": ["BUY at market now"]}}
     assert S.trigger_alerts({"setups": [live]}) == 1 and sent[0]["subject"].startswith("TAKE IT NOW")
     assert S.trigger_alerts({"setups": [live]}) == 0  # once only
+
+
+def test_family_labels_daily_held_up_and_intraday_losers():
+    from quantscreen.setuplist import family
+    assert family({"source": "research (daily)", "strategy": "N3"})[0] == "daily_held_up"
+    assert family({"source": "research (daily)", "strategy": "E99"})[0] == "daily"
+    f = family({"source": "engine", "history": {"trades": 1849, "avg_r": -0.133}})
+    assert f[0] == "intraday_lost" and "1,849" in f[2] and "not a trade" in f[2]
+    assert family({"source": "live scanner", "history": {"trades": 12, "avg_r": -0.4}})[0] == "intraday"

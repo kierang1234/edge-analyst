@@ -16,6 +16,7 @@ function slCard(s, i) {
   const mk = s.history_market ? `<div class="small muted">On ${esc(s.symbol)} alone: ${esc(`${s.history_market.trades} trades, won ${s.history_market.won_pct}%, ${s.history_market.avg_r >= 0 ? "+" : ""}${s.history_market.avg_r}R a trade`)}.</div>` : "";
   return `<div class="card sl-card sl-${tone} sl-c-${s.colour || "orange"}">
     <div class="sl-light ${s.colour || "orange"}">${{ green: "GREEN: passes every quality check", orange: "ORANGE: watch (not proven or too few trades)", red: "RED: skip (losing record, losing live, or late)" }[s.colour || "orange"]}</div>
+    ${s.family_label ? `<div class="sl-family ${esc(s.family || "")}"><b>${esc(s.family_label)}</b> · ${esc(s.family_note || "")}</div>` : ""}
     ${String(s.status || "").startsWith("armed") ? `<div class="sl-armed">WAIT FOR TRIGGER: not a trade yet. Enter only if ${esc(s.condition || "its trigger happens")}; if it doesn't, there is no trade.</div>` : ""}
     <div class="sl-badges"><span class="sl-badge ${s.significant ? "sig" : "nosig"}">${esc(s.significance || "")}</span>
       <span class="sl-badge ${(s.yours || {}).avg_r > 0 ? "you-good" : (s.yours ? "you-bad" : "")}">${esc(s.worked_for_you || "")}</span></div>
@@ -81,6 +82,7 @@ async function loadSetupList() {
     el.innerHTML = `<div class="card"><div class="card-h"><h2>Every setup now, with its history</h2><span class="small muted">${d.built ? `checked ${esc(d.built)} UK${d.saved_age_min != null ? ` (${d.saved_age_min} min ago)` : ""}` : ""}</span></div>
       <p class="small">${rows.length} setup${rows.length === 1 ? "" : "s"} · <b>${pos} pass the quality checks</b> (only these are e-mailed). Sorted by past win rate, highest first: how often past trades of the same rule won (not a forecast; read it with the average R beside it). Under 30 past trades is too few to judge. Paper / demo until a rule is proven.</p>
       ${quiet}${(d.lessons || []).length ? `<div class="sl-lessons small"><b>Your lessons so far</b> (from your journal, updated with every trade you log):<ul>${d.lessons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+      ${d.families ? `<p class="small"><b>Two kinds of setup, labelled on every card:</b> ${d.families.daily_held_up || 0} daily strategy setup${(d.families.daily_held_up || 0) === 1 ? "" : "s"} that held up on unseen data (green label) · ${(d.families.intraday_lost || 0) + (d.families.intraday || 0)} intraday setup${((d.families.intraday_lost || 0) + (d.families.intraday || 0)) === 1 ? "" : "s"} (${d.families.intraday_lost || 0} from rules that lost money in testing, red label). No intraday rule has passed after costs: they're shown for information and virtual tracking.</p>` : ""}
       <p class="small muted">${esc(d.intraday_note || d.note || "")}</p></div>
       <div class="sl-list">${rows.map(slCard).join("")}</div><div id="playbookCard"></div>`;
     loadPlaybook();
