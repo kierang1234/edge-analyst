@@ -1,38 +1,38 @@
 {
- "built": "2026-12-02 18:59",
+ "built": "2026-12-03 22:54",
  "prereg": "research/forward_rulebook.json",
  "start": "2026-11-30",
- "data_to": "2026-12-02 18:50:00+00:00",
+ "data_to": "2026-12-03 20:55:00+00:00",
  "cells": [
   {
    "id": "U17",
    "name": "15m opening range breakout",
-   "closed": 6,
+   "closed": 8,
    "backtest_avg_r": 0.0056,
-   "win_pct": 16.7,
-   "avg_r": -0.5739,
+   "win_pct": 37.5,
+   "avg_r": -0.1989,
    "ci95": [
     null,
     null
    ],
-   "last20": -0.5739,
-   "last50": -0.5739,
+   "last20": -0.1989,
+   "last50": -0.1989,
    "vs_backtest": "in line",
    "status": "TESTING"
   },
   {
    "id": "H1",
    "name": "U17 + SMT confirmation",
-   "closed": 6,
+   "closed": 8,
    "backtest_avg_r": 0.0071,
-   "win_pct": 16.7,
-   "avg_r": -0.5739,
+   "win_pct": 37.5,
+   "avg_r": -0.1989,
    "ci95": [
     null,
     null
    ],
-   "last20": -0.5739,
-   "last50": -0.5739,
+   "last20": -0.1989,
+   "last50": -0.1989,
    "vs_backtest": "in line",
    "status": "TESTING"
   }
@@ -156,7 +156,7 @@
    "stop": 736.7525024414062,
    "exit_time": "2026-12-02 18:50:00+00:00",
    "exit_reason": "time",
-   "net_r": -0.24327818582737123
+   "net_r": -0.2432781858273712
   },
   {
    "strategy": "H1",
@@ -180,7 +180,55 @@
    "stop": 736.7525024414062,
    "exit_time": "2026-12-02 18:50:00+00:00",
    "exit_reason": "time",
-   "net_r": -0.24327818582737123
+   "net_r": -0.2432781858273712
+  },
+  {
+   "strategy": "U17",
+   "market": "QQQ",
+   "side": 1,
+   "signal_time": "2026-12-03 14:55:00+00:00",
+   "fill_time": "2026-12-03 15:05:00+00:00",
+   "fill": 667.510009765625,
+   "stop": 663.4199829101562,
+   "exit_time": "2026-12-03 20:40:00+00:00",
+   "exit_reason": "time",
+   "net_r": 0.9084684482578517
+  },
+  {
+   "strategy": "U17",
+   "market": "SPY",
+   "side": 1,
+   "signal_time": "2026-12-03 14:55:00+00:00",
+   "fill_time": "2026-12-03 15:05:00+00:00",
+   "fill": 735.760009765625,
+   "stop": 732.97998046875,
+   "exit_time": "2026-12-03 20:40:00+00:00",
+   "exit_reason": "time",
+   "net_r": 0.9440239483621674
+  },
+  {
+   "strategy": "H1",
+   "market": "QQQ",
+   "side": 1,
+   "signal_time": "2026-12-03 14:55:00+00:00",
+   "fill_time": "2026-12-03 15:05:00+00:00",
+   "fill": 667.510009765625,
+   "stop": 663.4199829101562,
+   "exit_time": "2026-12-03 20:40:00+00:00",
+   "exit_reason": "time",
+   "net_r": 0.9084684482578517
+  },
+  {
+   "strategy": "H1",
+   "market": "SPY",
+   "side": 1,
+   "signal_time": "2026-12-03 14:55:00+00:00",
+   "fill_time": "2026-12-03 15:05:00+00:00",
+   "fill": 735.760009765625,
+   "stop": 732.97998046875,
+   "exit_time": "2026-12-03 20:40:00+00:00",
+   "exit_reason": "time",
+   "net_r": 0.9440239483621674
   }
  ],
  "virtual_trades": [
@@ -348,8 +396,8 @@
    "exit_time": "2026-12-02 18:50:00+00:00",
    "fill": 740.5999755859375,
    "stop": 736.7525024414062,
-   "net_r": -0.24327818582737123,
-   "gross_r": -0.21311293367387407,
+   "net_r": -0.2432781858273712,
+   "gross_r": -0.213112933673874,
    "exit_reason": "time",
    "timeframe": "5m",
    "prefix": "rb"
@@ -382,8 +430,76 @@
    "exit_time": "2026-12-02 18:50:00+00:00",
    "fill": 740.5999755859375,
    "stop": 736.7525024414062,
-   "net_r": -0.24327818582737123,
-   "gross_r": -0.21311293367387407,
+   "net_r": -0.2432781858273712,
+   "gross_r": -0.213112933673874,
+   "exit_reason": "time",
+   "timeframe": "5m",
+   "prefix": "rb"
+  },
+  {
+   "strategy": "U17",
+   "group": "rulebook",
+   "name": "15m opening range breakout",
+   "symbol": "QQQ",
+   "side": 1,
+   "signal_time": "2026-12-03 14:55:00+00:00",
+   "fill_time": "2026-12-03 15:05:00+00:00",
+   "exit_time": "2026-12-03 20:40:00+00:00",
+   "fill": 667.510009765625,
+   "stop": 663.4199829101562,
+   "net_r": 0.9084684482578517,
+   "gross_r": 0.9315336288072108,
+   "exit_reason": "time",
+   "timeframe": "5m",
+   "prefix": "rb"
+  },
+  {
+   "strategy": "U17",
+   "group": "rulebook",
+   "name": "15m opening range breakout",
+   "symbol": "SPY",
+   "side": 1,
+   "signal_time": "2026-12-03 14:55:00+00:00",
+   "fill_time": "2026-12-03 15:05:00+00:00",
+   "exit_time": "2026-12-03 20:40:00+00:00",
+   "fill": 735.760009765625,
+   "stop": 732.97998046875,
+   "net_r": 0.9440239483621674,
+   "gross_r": 0.9855976113111443,
+   "exit_reason": "time",
+   "timeframe": "5m",
+   "prefix": "rb"
+  },
+  {
+   "strategy": "H1",
+   "group": "rulebook",
+   "name": "U17 + SMT confirmation",
+   "symbol": "QQQ",
+   "side": 1,
+   "signal_time": "2026-12-03 14:55:00+00:00",
+   "fill_time": "2026-12-03 15:05:00+00:00",
+   "exit_time": "2026-12-03 20:40:00+00:00",
+   "fill": 667.510009765625,
+   "stop": 663.4199829101562,
+   "net_r": 0.9084684482578517,
+   "gross_r": 0.9315336288072108,
+   "exit_reason": "time",
+   "timeframe": "5m",
+   "prefix": "rb"
+  },
+  {
+   "strategy": "H1",
+   "group": "rulebook",
+   "name": "U17 + SMT confirmation",
+   "symbol": "SPY",
+   "side": 1,
+   "signal_time": "2026-12-03 14:55:00+00:00",
+   "fill_time": "2026-12-03 15:05:00+00:00",
+   "exit_time": "2026-12-03 20:40:00+00:00",
+   "fill": 735.760009765625,
+   "stop": 732.97998046875,
+   "net_r": 0.9440239483621674,
+   "gross_r": 0.9855976113111443,
    "exit_reason": "time",
    "timeframe": "5m",
    "prefix": "rb"

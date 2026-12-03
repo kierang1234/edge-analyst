@@ -1,5 +1,5 @@
 {
- "built": "2026-12-02 18:59",
+ "built": "2026-12-03 22:55",
  "account_eur": 10000.0,
  "risk_pct": 0.5,
  "rows": [
@@ -179,19 +179,19 @@
    "backtest_avg_r": 0.005,
    "backtest_trades": 3405,
    "evidence": "+0.005R (break-even)",
-   "closed": 6,
-   "win_pct": 16.7,
-   "avg_r": -0.5739,
-   "total_r": -3.444,
-   "eur": -172.18,
+   "closed": 8,
+   "win_pct": 37.5,
+   "avg_r": -0.1989,
+   "total_r": -1.591,
+   "eur": -79.56,
    "max_dd_r": 3.444,
-   "losing_run_now": 2,
-   "last20_avg_r": -0.5739,
+   "losing_run_now": 0,
+   "last20_avg_r": -0.1989,
    "first": "2026-11-30",
-   "last": "2026-12-02",
+   "last": "2026-12-03",
    "vs_backtest": "in line",
    "status": "TESTING",
-   "note": "6 closed: too few to judge (30 needed)"
+   "note": "8 closed: too few to judge (30 needed)"
   },
   {
    "id": "S1-S4",
@@ -201,23 +201,27 @@
    "backtest_avg_r": 0.03,
    "backtest_trades": 146462,
    "evidence": "walk-forward on stocks: S1 117,513 trades +0.028R, S2 25,574 +0.032R, S3 1,102 +0.056R, S4 2,273 +0.091R (today's members: survivorship)",
-   "closed": 9,
+   "closed": 21,
    "win_pct": 0.0,
-   "avg_r": -1.0469,
-   "total_r": -9.422,
-   "eur": -471.12,
-   "max_dd_r": 9.422,
-   "losing_run_now": 9,
-   "last20_avg_r": -1.0469,
+   "avg_r": -1.1883,
+   "total_r": -24.954,
+   "eur": -1247.68,
+   "max_dd_r": 24.954,
+   "losing_run_now": 21,
+   "last20_avg_r": -1.1956,
    "first": "2026-11-25",
-   "last": "2026-12-01",
+   "last": "2026-12-03",
+   "ci95": [
+    -1.3377,
+    -1.0768
+   ],
    "vs_backtest": "worse",
    "status": "TESTING",
-   "note": "9 closed: too few to judge (30 needed)"
+   "note": "21 closed: too few to judge (30 needed)"
   }
  ],
  "summary": {
-  "closed_trades": 15,
+  "closed_trades": 29,
   "tier1_total_r": 0,
   "tier1_eur": 0.0
  },
