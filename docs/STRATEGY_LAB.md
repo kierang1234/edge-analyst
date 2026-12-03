@@ -333,3 +333,27 @@ answer is "no trade".
   - A new idea tonight would be fishing, and it would raise the bar for every later idea. The user's queue is empty.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
 - **Deploy:** `python -m app.deploy` gave no answer within about 5 minutes and was stopped, so the website may not show tonight's notes until the next deploy (or Manual Deploy on Render).
+
+## 2026-12-03 (Thu), covering Wed 2 Dec
+
+- **Network problem on the Mac tonight (01:00 UTC).** The online journal (port 5432) was unreachable, the website's
+  `/api/book/paper` gave no answer twice (2 min each, a minute apart), and `gh` couldn't reach api.github.com. So:
+  - **Live-scanner virtual trades for 2 Dec: not read.** Not checked, not "none". GitHub Actions still settles them hourly.
+  - **Plumbing check (scanner vs journal, emails/scan run logs): not done.** The S32.base BNO 0.0R stop exit from the last entry is still open.
+- **Scoreboard** (signals.json built 2026-12-02 18:50 UTC, 6 h old, inside the 30 h limit, but it was built mid-session, so most of
+  2 Dec's session isn't in it). 109 cells: KEPT 0, STILL IN 0, TESTING 105, DROPPED 4.
+  - **Changed today:** S8 failed breakout etfs_1h DROPPED (dropped at trade 47 on 2 Dec, average -0.022R; 50 trades now, -0.055R).
+    It was the only STILL IN cell. S6 etfs_1h DROPPED (30 trades, -0.033R, on 1 Dec).
+  - Still dropped: S6 commodities_1h (34), S19 stocks (766; failed its 100-trade judgement on 24 Nov).
+  - Largest TESTING cells: S26 nasdaq_stocks 24 trades -0.218R; S20 stocks 20 trades +0.113R; S34 nasdaq_stocks 18 trades -0.718R;
+    S19 etfs 17 trades +0.297R. All under 30: too few to judge.
+- **Forward closed trades (scoreboard.virtual_trades, every forward_all cell):** 86 closed on 1 Dec (-22.55R in total) and 15 on
+  2 Dec (-5.44R). Most were S19 stocks (51, -7.44R), S8 etfs_1h (9, -6.70R) and S30 stocks (6, -7.42R). Progress, not evidence.
+- **Forward test** (`forward_book`): S1 stocks 7 of 100, ETF trend 4, X702 cfd_proxies 1, the rest 0. X1701 (from 2 Dec): 0 trades.
+- **Wide forward test** (built 2026-12-02 18:54): 2178 tests, 3092 trades over 426 variants. TESTING 2152, DROPPED 26,
+  STILL IN 0, KEPT 0. No variant is above 3 trades on the "best so far" list.
+- **Refinement round: held (ledger unchanged at 68 cells, strict bar 1 - 0.05/68).** Same reason as 1 and 2 Dec: the user's queue is
+  empty, the focus is ICT refinements only, and every ICT cell on the CFD proxies has failed (X702 and X1603 their locked looks;
+  replication on new markets failed). A new idea tonight would be fishing and would raise the bar for every later idea.
+  - **For the user:** widening the focus (e.g. the daily index families that held up on unseen data) would let rounds resume.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
