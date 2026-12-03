@@ -357,3 +357,4 @@ answer is "no trade".
   replication on new markets failed). A new idea tonight would be fishing and would raise the bar for every later idea.
   - **For the user:** widening the focus (e.g. the daily index families that held up on unseen data) would let rounds resume.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+- **Deploy:** `python -m app.deploy` gave no answer within about 5 minutes (same network problem) and was stopped. The site will show these notes after the next deploy (or Manual Deploy on Render).
