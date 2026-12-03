@@ -411,7 +411,8 @@ upcoming event risk.
   as numbered Trading 212 steps (price check / skip limit, 2 positions of half size, stop on both, TP1 / TP2, distances from the fill,
   max loss, leave it, close by `close_time_uk()`), `ticket_html` puts it at the top of each card. `quantscreen/notify/reminders.py`:
   follow-ups ONLY for cards the user says they're in. When the user says in chat they took an e-mailed trade, run
-  `.venv/bin/python -m quantscreen.notify.reminders take MARKET [--fill X]` (marks the alert plan taken = 1, e-mails TRACKING with
+  `.venv/bin/python -m quantscreen.notify.reminders take CODE|MARKET [--fill X]` (every card carries a tracking code, `setuplist.track_code`,
+  e-mailed and on the Scan page, e.g. US500-K7QM; codes resolve over the last 3 days) (marks the alert plan taken = 1, e-mails TRACKING with
   status + a calendar alarm for the close-out); the 15-minute job then e-mails T1 / T2 / stop / filled / not filled / closing time
   (completed 15m bars on the card's levels; events over 45 min old are not sent). When they say they closed: `... reminders done MARKET`,
   then log the trade from their screenshot and review it against the card.

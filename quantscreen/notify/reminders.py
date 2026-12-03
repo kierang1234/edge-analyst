@@ -95,7 +95,7 @@ def due(plans: list, bars_for, now: pd.Timestamp, was_sent) -> list:
         except Exception:
             continue
         m, side = p["market"], ("BUY" if p["direction"] == "long" else "SELL")
-        name = f"{side} {m}"
+        name = f"[{code_of(p)}] {side} {m}"
         f = lambda v: f"{float(v):,.2f}"  # noqa: E731
         two = p.get("tp2") is not None
         items = []
@@ -206,8 +206,19 @@ def calendar_ics(setups: list, now: pd.Timestamp | None = None) -> bytes | None:
             + "\r\n").encode()
 
 
+def code_of(p: dict) -> str:
+    from ..setuplist import track_code
+    return track_code({"key": str(p.get("card_id") or "")[len("alert:"):], "market": p.get("market")})
+
+
 def _find(j, market: str, now: pd.Timestamp) -> dict | None:
-    """Today's most recent e-mailed card for this market (names like 'US500', 'oil', 'Oil (WTI)')."""
+    """The e-mailed card with this tracking code (e.g. US500-K7QM, last 3 days), else today's most recent card for a market name
+    ('US500', 'oil', 'Oil (WTI)')."""
+    c = market.strip().upper()
+    if "-" in c and len(c.rsplit("-", 1)[1]) == 4:
+        rows = [p for p in j.plans("source = ? AND created_utc > ?", ("alert", int(now.timestamp()) - 3 * 86400), limit=1000)
+                if code_of(p) == c]
+        return max(rows, key=lambda p: p["created_utc"]) if rows else None
     m = market.lower().replace(" ", "")
     rows = [p for p in j.plans("source = ? AND created_utc > ?", ("alert", int(now.timestamp()) - LOOKBACK_S), limit=200)
             if m in str(p["market"]).lower().replace(" ", "") or str(p["market"]).lower().replace(" ", "").startswith(m)]
@@ -246,7 +257,7 @@ def take(market: str, fill: float | None = None, log=print, now: pd.Timestamp | 
     j = Journal()
     p = _find(j, market, now)
     if not p:
-        log(f"no e-mailed card for {market} in the last 20 hours")
+        log(f"no e-mailed card for {market} (codes: last 3 days; market names: last 20 hours)")
         return None
     if send:
         j.update_plan(p["id"], taken=1)
@@ -274,7 +285,7 @@ def take(market: str, fill: float | None = None, log=print, now: pd.Timestamp | 
             + (ticket_html(pl) if pl.get("steps") else "")
             + "<div style='font-size:13px;color:#6b7280'>From now on you'll get an email when T1, T2 or the stop is reached and 30 minutes "
               "before the close-out. Tell Claude when you close it (a screenshot) to log and review it.</div>")
-    mail = {"subject": f"TRACKING: {side} {p['market']} (you're in)", "images": [],
+    mail = {"subject": f"TRACKING {code_of(p)}: {side} {p['market']} (you're in)", "images": [],
             "html": page(f"Tracking your {side} {p['market']}", [], [body], ["R"])}
     ics = calendar_ics([{"key": p["id"], "market": p["market"], "plan": {**pl, "side": side, "close_uk": _uk(pd.Timestamp(int(p["exit_by_utc"]), unit="s", tz="UTC"))
                                                                                           if p.get("exit_by_utc") else None}}], now)
@@ -307,4 +318,4 @@ if __name__ == "__main__":
     elif a[:1] == ["done"] and len(a) >= 2:
         done(a[1])
     else:
-        print("usage: python -m quantscreen.notify.reminders take MARKET [--fill X] [--dry-run] | done MARKET")
+        print("usage: python -m quantscreen.notify.reminders take CODE|MARKET [--fill X] [--dry-run] | done CODE|MARKET")

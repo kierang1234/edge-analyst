@@ -70,3 +70,17 @@ def test_ticket_steps_and_calendar(monkeypatch):
     ics = R.calendar_ics([{**s, "plan": pl}], now=pd.Timestamp("2026-12-03 11:30", tz="UTC")).decode()
     assert "BEGIN:VALARM" in ics and "DTSTART:20261203T204500Z" in ics and "Close SELL US500 by 21:00 UK" in ics
     assert "ORDER TICKET" in S.ticket_html(pl)
+
+
+def test_tracking_code_is_stable_and_findable():
+    s = {"key": "eng:US500:level_break_retest_reentry:short:2026-12-03", "market": "US500"}
+    c = S.track_code(s)
+    assert c == S.track_code(dict(s)) and c.startswith("US500-") and len(c) == 10
+    assert S.track_code({"key": "x", "market": "Oil (WTI)"}).startswith("OIL-")
+    p = _plan(card_id="alert:" + s["key"])
+    assert R.code_of(p) == c
+
+    class J:
+        def plans(self, *a, **k):
+            return [p, _plan(id=8, card_id="alert:other")]
+    assert R._find(J(), c.lower(), pd.Timestamp("2026-12-03 15:00", tz="UTC"))["id"] == 7

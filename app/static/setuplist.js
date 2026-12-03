@@ -43,7 +43,7 @@ function slCard(s, i) {
     ${(s.quality || []).length ? `<details class="sl-ctx"><summary class="small"><b>Quality: ${s.quality_passed} of 8 checks</b>${s.alert ? "" : ` (${esc(s.alert_why || "")})`}</summary><ul class="small">${s.quality.map((q) => `<li>${q.ok ? "✔" : "✘"} ${esc(q.check)}</li>`).join("")}</ul></details>` : ""}
     ${slContext(s.context)}
     ${/^(armed|waiting)/.test(String(s.status || "")) && !s.late ? `<button type="button" class="btn small-btn sl-watch" data-key="${esc(s.key)}">Email me when to take it</button>` : ""}
-    ${s.plan && !s.late ? `<div class="sl-plan small"><b>ORDER TICKET: do these in order</b> (${esc(s.plan.type)} order, prices on ${esc(s.plan.where)})${s.plan.headline ? `<div class="mono"><b>${esc(s.plan.headline)}</b></div>` : ""}<ol>${s.plan.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
+    ${s.plan && !s.late ? `<div class="sl-plan small"><b>ORDER TICKET: do these in order</b>${s.code ? ` <b class="mono">CODE ${esc(s.code)}</b>` : ""} (${esc(s.plan.type)} order, prices on ${esc(s.plan.where)})${s.plan.headline ? `<div class="mono"><b>${esc(s.plan.headline)}</b></div>` : ""}<ol>${s.plan.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
     ${s.platform ? `<div class="sl-platform small"><b>On your Trading 212 platform (approx.):</b> entry ${num(s.platform.entry, 2)} · stop ${num(s.platform.stop, 2)} · T1 ${num(s.platform.t1, 2)}${isNum(s.platform.t2) ? ` · T2 ${num(s.platform.t2, 2)}` : ""} <span class="muted">(${esc(s.platform_note || "")})</span></div>` : ""}
     ${(s.chart?.bars || []).length && isNum(s.entry) ? `<div class="sl-chart" id="slChart${i}"></div>` : ""}
   </div>`;

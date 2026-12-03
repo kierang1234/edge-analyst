@@ -616,6 +616,17 @@ def order_plan(s: dict) -> dict | None:
     return _ticket(s, lv, act, typ, units, cfg["risk_eur"], risk_pts, where, status)
 
 
+def track_code(s: dict) -> str:
+    """A short tracking code for a card (user's request, 3 Dec 2026: 'a tracking code for all the trades you send me so I can just give
+    you the code'): market + 4 characters from the card's key, e.g. US500-K7QM. The same card always gets the same code."""
+    import hashlib
+    alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I/L
+    h = int(hashlib.sha1(str(s.get("key") or "").encode()).hexdigest(), 16)
+    tail = "".join(alphabet[(h >> (5 * i)) % len(alphabet)] for i in range(4))
+    m = "".join(ch for ch in str(s.get("market") or "").split("(")[0].upper() if ch.isalnum()) or "X"
+    return f"{m}-{tail}"
+
+
 def close_time_uk(now: pd.Timestamp | None = None) -> str:
     """The same-day close-out (16:00 New York) in UK time, e.g. '21:00' (20:00 for a few weeks a year when the clocks differ)."""
     now = now or pd.Timestamp.now(tz="UTC")
@@ -890,10 +901,13 @@ def build(scan_out: dict | None = None, log=print) -> dict:
         add_platform(s, off)
         attach_yours(s, yours)
         mark_late(s, yours)
+        s["code"] = track_code(s)
         try:
             pl = order_plan(s)
             if pl or not s.get("plan"):  # keep a daily strategy's own plan (no fixed entry price)
                 s["plan"] = pl
+            if s.get("plan"):
+                s["plan"]["code"] = s["code"]
         except Exception as e:
             log(f"plan {s.get('key')}: {type(e).__name__}")
     now = pd.Timestamp.now(tz="UTC")
@@ -1016,11 +1030,13 @@ def ticket_html(pl: dict) -> str:
     E = html.escape
     steps = "".join(f"<li style='margin:4px 0'>{E(x)}</li>" for x in pl.get("steps") or [] if x)
     return ("<div style='background:#eff6ff;border:2px solid #1d4ed8;border-radius:8px;padding:8px 12px;margin:8px 0'>"
-            "<div style='font-weight:800;color:#1d4ed8;font-size:15px'>ORDER TICKET: do these in order</div>"
+            "<div style='font-weight:800;color:#1d4ed8;font-size:15px'>ORDER TICKET: do these in order"
+            + (f" <span style='background:#1d4ed8;color:#fff;border-radius:6px;padding:1px 8px;margin-left:6px'>CODE {E(pl['code'])}</span>" if pl.get("code") else "")
+            + "</div>"
             + (f"<div style='font-family:Menlo,Consolas,monospace;font-weight:700;margin:4px 0'>{E(pl['headline'])}</div>" if pl.get("headline") else "")
             + f"<ol style='margin:4px 0 4px 20px;padding:0'>{steps}</ol>"
             + f"<div style='font-size:12px;color:#6b7280'>Prices on {E(str(pl.get('where') or ''))}. Your take-profit and stop orders on Trading 212 "
-              "close the trade the moment a level is hit. If you take it, tell Claude: you'll get follow-up emails (T1, T2, stop, closing time; "
+              "close the trade the moment a level is hit. If you take it, give Claude the code" + (f" ({E(pl['code'])})" if pl.get("code") else "") + ": you'll get follow-up emails (T1, T2, stop, closing time; "
               "up to about 20 minutes after the event, a check, not the trigger).</div></div>")
 
 
@@ -1128,7 +1144,7 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
                    f"{s['live']['avg_r']:+.3f}R a trade (overlapping cards: one setup can count several times)") if (s.get("live") or {}).get("trades") else "",
                   f"<b>Verdict</b>: <span style='color:{tone};font-weight:700'>{E(s['verdict'])}</span>"]
         rows.append(f"""<div style="border:1px solid #d1d5db;border-left:6px solid {tone};border-radius:8px;padding:10px 12px;margin:12px 0">
-<div style="font-size:16px">{'<span style="background:#7c3aed;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-right:6px">MATCHES YOUR WINNING TRADES</span>' if s.get('matches_yours') else ''}<b>{i + 1}. {'WAIT FOR TRIGGER: ' if str(s.get('status') or '').startswith('armed') else ''}{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} <span style="color:#6b7280">({E(s['strategy'])})</span></div>
+<div style="font-size:16px">{'<span style="background:#7c3aed;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;margin-right:6px">MATCHES YOUR WINNING TRADES</span>' if s.get('matches_yours') else ''}<b>{i + 1}. {('[' + E(s['code']) + '] ') if s.get('code') else ''}{'WAIT FOR TRIGGER: ' if str(s.get('status') or '').startswith('armed') else ''}{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} <span style="color:#6b7280">({E(s['strategy'])})</span></div>
 <div style="margin:4px 0;font-size:12px;font-weight:700;color:{'#166534' if s.get('family') == 'daily_held_up' else '#991b1b' if s.get('family') == 'intraday_lost' else '#92400e'}">{E(s.get('family_label') or '')}<span style="font-weight:400;color:#374151"> · {E(s.get('family_note') or '')}</span></div>
 <div style="color:{tone};font-weight:700;margin:2px 0 4px">{E(s['likelihood'])} · {E(s['potential'])}</div>
 {('<div style="color:#dc2626;font-weight:700;margin:4px 0">' + E(s['late_text']) + '</div>') if s.get('late') else ''}
