@@ -3,12 +3,13 @@
 
 The user tells Claude in chat which e-mailed trade they took; Claude runs `python -m quantscreen.notify.reminders take MARKET [--fill X]`,
 which marks that card's journal plan taken = 1 and e-mails TRACKING now (the ticket, where price is against the plan, a calendar alarm for
-the close-out). From then on the 15-minute job e-mails each event below for that trade only. When the user says they closed, the trade is
+the close-out). From then on the 5-minute news job (news.yml, `reminders tick`; the 15-minute job too) e-mails each event below for that
+trade only, a status line once an hour, and a heads-up before a high-impact release. When the user says they closed, the trade is
 logged from their screenshot as usual (journal, source manual) and reviewed; `python -m quantscreen.notify.reminders done MARKET` stops
 the follow-ups.
 
 Each setup the setup list e-mails is also a virtual trade in the journal (source 'alert', alerts_book.log_alert) with the card's own
-entry, stop, T1, T2 and close-out time. The 15-minute job (setuplist.run) calls run(): it reads completed 15m bars of each of today's
+entry, stop, T1, T2 and close-out time. run() reads completed 5-minute bars of each of today's
 alert plans and e-mails what the plan says to do, once per event:
 
 - FILLED: the entry was reached (limit / stop orders), with the ticket again.
@@ -18,7 +19,7 @@ alert plans and e-mails what the plan says to do, once per event:
 - CLOSING TIME: 30 minutes before the same-day close-out, if the plan is still open: close what's left.
 - NOT FILLED: a limit / stop order whose window has passed: cancel it.
 
-Levels are the card's (completed bars, stop first on a bar touching both), so a reminder can arrive up to ~20 minutes after the event;
+Levels are the card's (completed bars, stop first on a bar touching both), so a reminder can arrive up to ~10 minutes after the event;
 the take-profit and stop orders on Trading 212 do the real work. Also: calendar_ics() builds a reminder file (.ics) attached to each setup
 email, so the phone itself alarms before the close-out.
 """
@@ -32,13 +33,14 @@ BAR_S = 15 * 60
 STALE_S = 45 * 60  # an event whose bar closed longer ago than this isn't e-mailed (it's past acting on)
 
 
-def events(plan: dict, df: pd.DataFrame) -> dict:
+def events(plan: dict, df: pd.DataFrame, bar_s: int = BAR_S) -> dict:
     """{'filled': ts, 't1': ts, 't2': ts, 'stop': ts, 'done': bool} from completed 15m bars (UTC bar-open index). Bars after the
     signal only; market orders fill on the first one; limit / stop orders within trigger_window_bars; stop first."""
     out: dict = {}
     t0 = pd.Timestamp(int(plan["created_utc"]), unit="s", tz="UTC")
     cap = pd.Timestamp(int(plan["exit_by_utc"]), unit="s", tz="UTC") if plan.get("exit_by_utc") else None
-    d = df[df.index >= t0.floor("15min") + pd.Timedelta(seconds=BAR_S) * (0 if t0 == t0.floor("15min") else 1)]
+    fl = t0.floor(f"{bar_s}s")
+    d = df[df.index >= fl + pd.Timedelta(seconds=bar_s) * (0 if t0 == fl else 1)]
     if cap is not None:
         d = d[d.index < cap]
     if d.empty:
@@ -47,7 +49,7 @@ def events(plan: dict, df: pd.DataFrame) -> dict:
     e, st, t1 = float(plan["entry"]), float(plan["stop"]), float(plan["tp1"])
     t2 = float(plan["tp2"]) if plan.get("tp2") is not None else None
     typ = plan.get("entry_type") or "market"
-    win = int(plan.get("trigger_window_bars") or 1)
+    win = int(plan.get("trigger_window_bars") or 1) * max(1, BAR_S // bar_s)  # the window is in 15m bars
     start = None
     for k, (ts, b) in enumerate(d.iterrows()):
         if typ == "market":
@@ -86,12 +88,13 @@ def _uk(ts) -> str:
     return pd.Timestamp(ts).tz_convert("Europe/London").strftime("%H:%M")
 
 
-def due(plans: list, bars_for, now: pd.Timestamp, was_sent) -> list:
+def due(plans: list, bars_for, now: pd.Timestamp, was_sent, bar_s: int = BAR_S, events_for=None) -> list:
     """[(sent key, plan, kind, text)] for every event not e-mailed before. bars_for(plan) -> completed 15m bars on the plan's levels."""
     rows = []
     for p in plans:
         try:
-            ev = events(p, bars_for(p))
+            df = bars_for(p)
+            ev = events(p, df, bar_s)
         except Exception:
             continue
         m, side = p["market"], ("BUY" if p["direction"] == "long" else "SELL")
@@ -118,13 +121,27 @@ def due(plans: list, bars_for, now: pd.Timestamp, was_sent) -> list:
         if (cap and ev.get("filled") and not ev.get("done") and int(cap) - CLOSE_WARN_S <= now.timestamp() < int(cap) + BAR_S):
             items.append(("close", f"{name}: CLOSING TIME. Close anything still open by {_uk(pd.Timestamp(int(cap), unit='s', tz='UTC'))} UK "
                           "(same-day trade: no overnight hold)."))
+        live = ev.get("filled") and not ev.get("done") and (not cap or now.timestamp() < int(cap))
+        if live and now.minute < 5 and len(df):  # once an hour while in the trade: where it stands
+            last = float(df["Close"].iloc[-1])
+            risk = abs(float(p["entry"]) - float(p["stop"]))
+            sg = 1 if p["direction"] == "long" else -1
+            items.append((f"status{now.hour}", f"{name}: STILL OPEN, {sg * (last - float(p['entry'])) / risk:+.2f}R on the card's entry "
+                          f"(last 5-minute close {f(last)}): {abs(last - float(p['stop'])):,.2f} points from the stop, "
+                          + (f"{abs(float(p['tp1']) - last):,.2f} from T1." if not ev.get("t1") else f"{abs(float(p['tp2']) - last):,.2f} from T2.")
+                          + " The plan says: hold until a stop, target or the close-out."))
+        if live and events_for is not None:
+            for e in events_for(p["market"], now):
+                if "SOON" in e:
+                    items.append(("news" + str(abs(hash(e)) % 10 ** 6), f"{name}: HEADS UP, high-impact release within 30 minutes: {e}. Price can jump "
+                                  "through the stop or a target. The plan has no news exit (none was tested): keep the stop in place."))
         at = {"t1": ev.get("t1"), "t2": ev.get("t2"), "stop": ev.get("stop"), "filled": ev.get("filled"), "expired": ev.get("expired")}
         for kind, text in sorted(items, key=lambda it: at.get(it[0]) or now):  # in the order they happened
             key = f"rem:{kind}:{p['id']}"
             if was_sent(key):
                 continue
             t = at.get(kind)
-            if t is not None and t + pd.Timedelta(seconds=BAR_S) < now - pd.Timedelta(seconds=STALE_S):
+            if t is not None and t + pd.Timedelta(seconds=bar_s) < now - pd.Timedelta(seconds=STALE_S):
                 rows.append((key, p, "stale", text))  # too old to act on (e.g. the first run): recorded as sent, not e-mailed
                 continue
             rows.append((key, p, kind, text))
@@ -134,22 +151,31 @@ def due(plans: list, bars_for, now: pd.Timestamp, was_sent) -> list:
 def email(rows: list) -> dict:
     import html
     E = html.escape
-    colour = {"t1": "#16a34a", "t2": "#16a34a", "stop": "#dc2626", "close": "#b45309", "expired": "#6b7280", "filled": "#1d4ed8"}
+    kind_of = lambda k: "status" if k.startswith("status") else "news" if k.startswith("news") else k  # noqa: E731
+    colour = {"status": "#1d4ed8", "news": "#b45309", "t1": "#16a34a", "t2": "#16a34a", "stop": "#dc2626", "close": "#b45309", "expired": "#6b7280", "filled": "#1d4ed8"}
     word = {"t1": "T1 reached: close half", "t2": "T2 reached: all out", "stop": "stop hit", "close": "close by the close-out",
-            "expired": "not filled: cancel", "filled": "filled"}
-    body = "".join(f"<div style='border-left:6px solid {colour[k]};padding:6px 10px;margin:8px 0;font-size:15px'>{E(t)}</div>"
+            "expired": "not filled: cancel", "filled": "filled", "status": "still open", "news": "news risk"}
+    body = "".join(f"<div style='border-left:6px solid {colour[kind_of(k)]};padding:6px 10px;margin:8px 0;font-size:15px'>{E(t)}</div>"
                    for _, _, k, t in rows)
-    subj = "TRADE UPDATE: " + "; ".join(f"{('BUY' if p['direction'] == 'long' else 'SELL')} {p['market']} {word[k]}" for _, p, k, _ in rows)
+    subj = "TRADE UPDATE: " + "; ".join(f"{('BUY' if p['direction'] == 'long' else 'SELL')} {p['market']} {word[kind_of(k)]}" for _, p, k, _ in rows)
     from .layout import page
     return {"subject": subj[:180], "images": [],
-            "html": page("Trade update", ["What the plan says to do now, for setups you were e-mailed today (card levels, completed 15-minute "
+            "html": page("Trade update", ["What the plan says to do now, for setups you were e-mailed today (card levels, completed 5-minute "
                                           "bars). Your take-profit and stop orders on Trading 212 normally did this already: this is a check."],
                          [body], ["R"])}
 
 
+def bars5(feed: str, shift: float, now: pd.Timestamp | None = None) -> pd.DataFrame:
+    """Completed 5-minute bars (last 5 days) on the plan's levels: the 5-minute news job checks the trades the user is in."""
+    from ..providers import YahooProvider
+    now = now or pd.Timestamp.now(tz="UTC")
+    df = YahooProvider(feed).prices("5d", "5m")[["Open", "High", "Low", "Close"]].dropna()
+    df.index = df.index.tz_convert("UTC")
+    return df[df.index + pd.Timedelta(minutes=5) <= now] + shift
+
+
 def run(log=print, now: pd.Timestamp | None = None) -> int:
     from ..journal import Journal
-    from ..journal.settle import _bars
     from . import emails
     from .etf_monthly import mark, was_sent
     now = now or pd.Timestamp.now(tz="UTC")
@@ -165,9 +191,10 @@ def run(log=print, now: pd.Timestamp | None = None) -> int:
     def bars_for(p):
         k = (p["price_feed"], float(p.get("price_shift") or 0.0))
         if k not in cache:
-            cache[k] = _bars(k[0], "15m", k[1])
+            cache[k] = bars5(k[0], k[1], now)
         return cache[k]
-    rows = due(plans, bars_for, now, was_sent)
+    from ..setuplist import events_for
+    rows = due(plans, bars_for, now, was_sent, bar_s=300, events_for=events_for)
     for key, _, kind, _ in rows:
         if kind == "stale":
             mark(key)
@@ -233,7 +260,7 @@ def status_text(p: dict, ev: dict, last: float | None) -> list:
     out = []
     if last is not None and risk:
         r = sgn * (last - e) / risk
-        out.append(f"Last completed 15-minute close {f(last)}: {r:+.2f}R on the card's entry {f(e)}; "
+        out.append(f"Last completed 5-minute close {f(last)}: {r:+.2f}R on the card's entry {f(e)}; "
                    f"{abs(last - st):,.2f} points from the stop {f(st)}, {abs(t1 - last):,.2f} from T1 {f(t1)}.")
     for k, w in (("t1", f"T1 {f(t1)} already reached ({{}} UK bar): position 1 should be closed."),
                  ("t2", "T2 already reached ({} UK bar): the plan is finished."), ("stop", "The stop was already hit ({} UK bar): the plan is finished.")):
@@ -249,7 +276,6 @@ def take(market: str, fill: float | None = None, log=print, now: pd.Timestamp | 
     import html
     import json
     from ..journal import Journal
-    from ..journal.settle import _bars
     from . import emails
     from .etf_monthly import mark
     from .layout import page
@@ -261,8 +287,8 @@ def take(market: str, fill: float | None = None, log=print, now: pd.Timestamp | 
         return None
     if send:
         j.update_plan(p["id"], taken=1)
-    df = _bars(p["price_feed"], "15m", float(p.get("price_shift") or 0.0))
-    ev = events(p, df)
+    df = bars5(p["price_feed"], float(p.get("price_shift") or 0.0), now)
+    ev = events(p, df, 300)
     for k in ("t1", "t2", "stop", "filled", "expired"):  # already happened: in this email, not again as a follow-up
         if ev.get(k) and send:
             mark(f"rem:{k}:{p['id']}")
@@ -315,7 +341,9 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["take"] and len(a) >= 2:
         take(a[1], float(a[a.index("--fill") + 1]) if "--fill" in a else None, send="--dry-run" not in a)
+    elif a[:1] == ["tick"]:
+        run()
     elif a[:1] == ["done"] and len(a) >= 2:
         done(a[1])
     else:
-        print("usage: python -m quantscreen.notify.reminders take CODE|MARKET [--fill X] [--dry-run] | done CODE|MARKET")
+        print("usage: python -m quantscreen.notify.reminders take CODE|MARKET [--fill X] [--dry-run] | done CODE|MARKET | tick")

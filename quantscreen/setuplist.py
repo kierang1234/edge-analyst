@@ -1037,7 +1037,7 @@ def ticket_html(pl: dict) -> str:
             + f"<ol style='margin:4px 0 4px 20px;padding:0'>{steps}</ol>"
             + f"<div style='font-size:12px;color:#6b7280'>Prices on {E(str(pl.get('where') or ''))}. Your take-profit and stop orders on Trading 212 "
               "close the trade the moment a level is hit. If you take it, give Claude the code" + (f" ({E(pl['code'])})" if pl.get("code") else "") + ": you'll get follow-up emails (T1, T2, stop, closing time; "
-              "up to about 20 minutes after the event, a check, not the trigger).</div></div>")
+              "up to about 10 minutes after the event, a check, not the trigger).</div></div>")
 
 
 def _order_words(s: dict) -> str:

@@ -413,8 +413,9 @@ upcoming event risk.
   follow-ups ONLY for cards the user says they're in. When the user says in chat they took an e-mailed trade, run
   `.venv/bin/python -m quantscreen.notify.reminders take CODE|MARKET [--fill X]` (every card carries a tracking code, `setuplist.track_code`,
   e-mailed and on the Scan page, e.g. US500-K7QM; codes resolve over the last 3 days) (marks the alert plan taken = 1, e-mails TRACKING with
-  status + a calendar alarm for the close-out); the 15-minute job then e-mails T1 / T2 / stop / filled / not filled / closing time
-  (completed 15m bars on the card's levels; events over 45 min old are not sent). When they say they closed: `... reminders done MARKET`,
+  status + a calendar alarm for the close-out); the 5-minute news job (`reminders tick`) then e-mails T1 / T2 / stop / filled / not filled /
+  closing time, a status line hourly and a heads-up before a high-impact release (completed 5m bars on the card's levels; events over 45 min
+  old are not sent). Exits are the plan's only: no discretionary 'hop out' calls (the user's early-cut rule X1703 tested worse). When they say they closed: `... reminders done MARKET`,
   then log the trade from their screenshot and review it against the card.
 - Round 16 (1 Dec 2026, the user's own method): sweep + BOS + limit at the FVG's 50% equilibrium with Stoch RSI / volume / discount and quick
   exits (X1601-X1603, setups/search/, exits quick1r / quick1_5r in walkforward.TARGETS). X1603 (15m, stop >= 0.5 ATR, pick volume+discount|

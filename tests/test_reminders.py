@@ -46,7 +46,7 @@ def test_due_sends_each_event_once_and_close_warning():
 
 def test_old_events_are_not_emailed():
     df = _bars([(100, 100, 100, 100), (100, 100.4, 97.9, 98.5), (98.5, 99, 98.2, 98.6)])
-    rows = R.due([_plan()], lambda p: df, pd.Timestamp("2026-12-03 15:00", tz="UTC"), lambda k: False)
+    rows = R.due([_plan()], lambda p: df, pd.Timestamp("2026-12-03 15:10", tz="UTC"), lambda k: False)
     assert [k for _, _, k, _ in rows] == ["stale"]  # T1 at 11:30: hours old, recorded as sent but not e-mailed
 
 
@@ -84,3 +84,18 @@ def test_tracking_code_is_stable_and_findable():
         def plans(self, *a, **k):
             return [p, _plan(id=8, card_id="alert:other")]
     assert R._find(J(), c.lower(), pd.Timestamp("2026-12-03 15:00", tz="UTC"))["id"] == 7
+
+
+def test_hourly_status_and_news_heads_up_while_in():
+    df = _bars([(100, 100, 100, 100), (100, 100.4, 99.5, 99.6), (99.6, 99.8, 99.4, 99.5)])
+    now = pd.Timestamp("2026-12-03 13:02", tz="UTC")
+    rows = R.due([_plan()], lambda p: df, now, lambda k: False,
+                 events_for=lambda m, n: ["CPI (Thu 08:30 ET) · SOON", "Fed speech (Thu 14:00 ET)"])
+    kinds = [k for _, _, k, _ in rows]
+    assert "status13" in kinds and sum(k.startswith("news") for k in kinds) == 1
+    st = [t for _, _, k, t in rows if k == "status13"][0]
+    assert "STILL OPEN, +0.25R" in st and "hold until a stop, target or the close-out" in st
+    assert "news risk" in R.email(rows)["subject"]
+    # not in the trade (stopped) -> no status
+    df2 = _bars([(100, 100, 100, 100), (100, 102.5, 99.5, 102)])
+    assert not [k for _, _, k, _ in R.due([_plan()], lambda p: df2, now, lambda k: False) if k.startswith("status")]
