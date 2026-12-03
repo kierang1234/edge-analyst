@@ -613,21 +613,64 @@ def order_plan(s: dict) -> dict | None:
                           f"Cancel it if it hasn't filled by {s['valid_until']}." if s.get("valid_until") else "",
                           "No trade if the price never comes: don't enter early or chase."]}
     act = "BUY" if buy else "SELL"
-    when = (f"WAIT. Only if {s.get('condition')}. Then place a {act} STOP order at {lv['entry']:,.2f}." if status.startswith("armed") else
-            f"Place a {act} LIMIT order at {lv['entry']:,.2f} now. It fills only if price comes to it." if typ == "Limit" else
-            f"{act} at market now, about {lv['entry']:,.2f}. Skip it if price is already more than {0.25 * risk_pts:,.2f} past that toward the target.")
-    steps = [when,
-             f"Stop loss: {lv['stop']:,.2f}.",
-             (f"Take profit: half the size at T1 {lv['t1']:,.2f}, the other half at T2 {lv['t2']:,.2f} (two orders), or all at T1 {lv['t1']:,.2f}."
-              if lv.get("t2") is not None and lv.get("t1") is not None else f"Take profit: T1 {lv['t1']:,.2f}." if lv.get("t1") is not None else
-              "Take profit: no fixed target; exit by the rule."),
-             (f"Size: {units} units = about EUR {cfg['risk_eur']:.0f} lost if the stop is hit ({risk_pts:,.2f} points of risk)." if units else
-              f"Size: risk {risk_pts:,.2f} points a unit; choose units so a stop-out is an amount you accept."),
-             f"Cancel it if it hasn't filled by {s['valid_until']}." if s.get("valid_until") and typ != "Market" else "",
-             "Flat by 21:00 UK (the strategies are same-day)." if "same day" in str(s.get("timeframe") or "") or s.get("source") in ("engine", "live scanner", "your pattern") else "",
-             "No trade if the trigger or the price never comes: don't enter early or chase (your journal: off-plan entries 0 won so far)."]
-    return {"type": typ, "side": act, "where": where, "entry": lv["entry"], "stop": lv["stop"], "t1": lv.get("t1"), "t2": lv.get("t2"),
-            "units": units, "risk_eur": cfg["risk_eur"], "risk_points": round(risk_pts, 4), "steps": [x for x in steps if x]}
+    return _ticket(s, lv, act, typ, units, cfg["risk_eur"], risk_pts, where, status)
+
+
+def close_time_uk(now: pd.Timestamp | None = None) -> str:
+    """The same-day close-out (16:00 New York) in UK time, e.g. '21:00' (20:00 for a few weeks a year when the clocks differ)."""
+    now = now or pd.Timestamp.now(tz="UTC")
+    ny = now.tz_convert("America/New_York").normalize() + pd.Timedelta(hours=16)
+    return ny.tz_convert("Europe/London").strftime("%H:%M")
+
+
+def _ticket(s: dict, lv: dict, act: str, typ: str, units, risk_eur: float, risk_pts: float, where: str, status: str) -> dict:
+    """The order ticket (user's request, 3 Dec 2026: 'make the instructions for the trade plan more clear'): numbered steps in the order
+    they're done on Trading 212. Two positions of half the size each (one take-profit per position on the platform), the same stop on both,
+    distances in points so a different fill keeps the plan, the close-out time in UK time, and what not to do."""
+    buy = act == "BUY"
+    sd = "below" if buy else "above"
+    td = "above" if buy else "below"
+    e, st, t1, t2 = lv["entry"], lv["stop"], lv.get("t1"), lv.get("t2")
+    f = lambda v: f"{v:,.2f}"  # noqa: E731
+    skip = round(0.25 * risk_pts, 2)
+    same_day = "same day" in str(s.get("timeframe") or "") or s.get("source") in ("engine", "live scanner", "your pattern")
+    close_uk = close_time_uk()
+    two = t2 is not None and t1 is not None
+    half = round(units / 2, 4) if units else None
+    steps = []
+    if status.startswith("armed"):
+        steps.append(f"WAIT. Do nothing until {s.get('condition')}. Then place a {act} STOP order at {f(e)}. If that never happens, there's no trade.")
+    elif typ == "Limit":
+        steps.append(f"Place a {act} LIMIT order at {f(e)}. You're in only if price comes to it.")
+    else:
+        lim = e + skip if buy else e - skip
+        steps.append(f"CHECK the price first (entry about {f(e)}): {act} only if {s.get('market')} is at or {'below' if buy else 'above'} {f(lim)}. "
+                     f"Past {f(lim)} it's too late: skip it, don't chase.")
+    if two:
+        steps.append(f"OPEN 2 positions, {act}, {half} units each ({units} units in total)." if half else
+                     f"OPEN 2 positions, {act}, half your size each.")
+        steps.append(f"STOP LOSS on BOTH positions: {f(st)} ({risk_pts:,.2f} points {sd} the entry).")
+        steps.append(f"TAKE PROFIT: position 1 at T1 {f(t1)} ({abs(t1 - e):,.2f} points {td}), position 2 at T2 {f(t2)} "
+                     f"({abs(t2 - e):,.2f} points {td}). Set both on the order screen before you confirm.")
+    else:
+        steps.append(f"OPEN 1 position, {act}, {units} units." if units else f"OPEN 1 position, {act}.")
+        steps.append(f"STOP LOSS: {f(st)} ({risk_pts:,.2f} points {sd} the entry).")
+        steps.append(f"TAKE PROFIT: T1 {f(t1)} ({abs(t1 - e):,.2f} points {td})." if t1 is not None else "TAKE PROFIT: none fixed; exit by the rule.")
+    steps.append(f"If your fill is not {f(e)}, keep the same DISTANCES from your fill: stop {risk_pts:,.2f} points {sd}"
+                 + (f", T1 {abs(t1 - e):,.2f} {td}" if t1 is not None else "") + (f", T2 {abs(t2 - e):,.2f} {td}" if two else "") + ".")
+    steps.append(f"MAX LOSS: about EUR {risk_eur:.0f} if the stop is hit" + (" (both positions together)." if two else ".")
+                 + " Don't size up." if units else "Choose units so a stop-out is an amount you accept; don't size up.")
+    steps.append("Then LEAVE IT: don't move the stop further away, don't add, don't close early because it's red.")
+    if same_day:
+        steps.append(f"CLOSE anything still open by {close_uk} UK today (it's a same-day trade: no overnight holds).")
+    if s.get("valid_until") and typ != "Market":
+        steps.append(f"Not filled by {s['valid_until']}: CANCEL the order.")
+    head = (f"{act} {s.get('market')}" + (f" · 2 x {half} units" if two and half else f" · {units} units" if units else "")
+            + f" · stop {f(st)}" + (f" · TP {f(t1)}" if t1 is not None else "") + (f" / {f(t2)}" if two else "")
+            + (f" · close by {close_uk} UK" if same_day else ""))
+    return {"type": typ, "side": act, "where": where, "entry": e, "stop": st, "t1": t1, "t2": t2, "units": units, "half_units": half,
+            "risk_eur": risk_eur, "risk_points": round(risk_pts, 4), "close_uk": close_uk if same_day else None, "headline": head,
+            "steps": steps}
 
 
 # ---------------------------------------------------------------- the user's own record (user's request, 1 Dec 2026)
@@ -967,6 +1010,20 @@ def _ul(items: list) -> str:
     return "<ul style='margin:4px 0 8px 18px;padding:0'>" + "".join(f"<li style='margin:2px 0'>{x}</li>" for x in items) + "</ul>"
 
 
+def ticket_html(pl: dict) -> str:
+    """The order ticket box at the top of each card: a one-line summary, then numbered steps (3 Dec 2026)."""
+    import html
+    E = html.escape
+    steps = "".join(f"<li style='margin:4px 0'>{E(x)}</li>" for x in pl.get("steps") or [] if x)
+    return ("<div style='background:#eff6ff;border:2px solid #1d4ed8;border-radius:8px;padding:8px 12px;margin:8px 0'>"
+            "<div style='font-weight:800;color:#1d4ed8;font-size:15px'>ORDER TICKET: do these in order</div>"
+            + (f"<div style='font-family:Menlo,Consolas,monospace;font-weight:700;margin:4px 0'>{E(pl['headline'])}</div>" if pl.get("headline") else "")
+            + f"<ol style='margin:4px 0 4px 20px;padding:0'>{steps}</ol>"
+            + f"<div style='font-size:12px;color:#6b7280'>Prices on {E(str(pl.get('where') or ''))}. Your take-profit and stop orders on Trading 212 "
+              "close the trade the moment a level is hit. If you take it, tell Claude: you'll get follow-up emails (T1, T2, stop, closing time; "
+              "up to about 20 minutes after the event, a check, not the trigger).</div></div>")
+
+
 def _order_words(s: dict) -> str:
     t = str((s.get("order") or "")).lower()
     e = f"{s['entry']:,.2f}" if s.get("entry") is not None else ""
@@ -1075,7 +1132,7 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
 <div style="margin:4px 0;font-size:12px;font-weight:700;color:{'#166534' if s.get('family') == 'daily_held_up' else '#991b1b' if s.get('family') == 'intraday_lost' else '#92400e'}">{E(s.get('family_label') or '')}<span style="font-weight:400;color:#374151"> · {E(s.get('family_note') or '')}</span></div>
 <div style="color:{tone};font-weight:700;margin:2px 0 4px">{E(s['likelihood'])} · {E(s['potential'])}</div>
 {('<div style="color:#dc2626;font-weight:700;margin:4px 0">' + E(s['late_text']) + '</div>') if s.get('late') else ''}
-{('<div style="background:#eff6ff;border-radius:8px;padding:6px 10px;margin:6px 0"><div style="font-weight:700">THE PLAN (' + E(s['plan']['type']) + ' order, prices on ' + E(s['plan']['where']) + ')</div>' + _ul([E(x) for x in s['plan']['steps']]) + '</div>') if s.get('plan') and not s.get('late') else ''}
+{ticket_html(s['plan']) if s.get('plan') and not s.get('late') else ''}
 <div style="font-weight:700;margin-top:6px">The trade</div>{_ul(trade)}
 {('<div style="font-weight:700;color:#7c3aed">Your record with this setup</div>' + _ul([E(s['yours_text'])] + ([('<b>' + E(s['yours_caution']) + '</b>')] if s.get('yours_caution') else []))) if s.get('yours_text') or s.get('yours_caution') else ''}
 <div style="font-weight:700">Quality: {s.get('quality_passed', 0)} of 8 checks ({E(str(s.get('alert_why') or ''))})</div>{_ul([('&#10004; ' if q['ok'] else '&#10008; ') + E(q['check']) for q in s.get('quality') or []])}
@@ -1106,7 +1163,8 @@ def alert(out: dict, log=print) -> int:
     if not new:
         return 0
     new = new[:10]
-    emails.send(email(new, lessons_now=out.get("lessons")))
+    mail = email(new, lessons_now=out.get("lessons"))
+    emails.send(mail)
     for s in new:
         mark(s["key"])
         try:  # every quality alert becomes a virtual trade of its own plan (alerts_book.py, user's request 1 Dec 2026)
@@ -1192,7 +1250,7 @@ def trigger_alerts(out: dict, log=print) -> int:
         rows.append(f"""<div style="border:1px solid #d1d5db;border-left:6px solid {'#dc2626' if late else '#16a34a'};border-radius:8px;padding:10px 12px;margin:12px 0">
 <div style="font-size:17px;font-weight:700;color:{'#dc2626' if late else '#16a34a'}">{head}: {E(s['side'])} {E(s['market'])} · {E(s.get('name') or '')}</div>
 <div>{E(s.get('late_text') or 'The trigger happened on the last completed 15-minute candle. Check your live price against the entry before placing it.')}</div>
-{('<div style="font-weight:700;margin-top:6px">The plan now</div><ul>' + ''.join(f'<li>{E(x)}</li>' for x in steps) + '</ul>') if steps and not late else ''}
+{ticket_html(s['plan']) if steps and not late else ''}
 <div style="color:#6b7280;font-size:13px">{E(s.get('likelihood') or '')} · {E(s.get('verdict') or '')}{(' · ' + E(s['yours_text'])) if s.get('yours_text') else ''}</div></div>""")
     take = [s for s in fired if not s.get("late")]
     subj = (f"TAKE IT NOW: {', '.join(s['side'] + ' ' + s['market'] for s in take)}" if take else
@@ -1238,6 +1296,11 @@ def run(log=print) -> dict:
         daily(log)
     except Exception as e:
         log(f"trade review failed: {type(e).__name__}: {str(e)[:80]}")
+    try:  # follow-ups for today's e-mailed setups: filled, T1 (close half), T2, stop, closing time, not filled (3 Dec 2026)
+        from .notify.reminders import run as reminders_run
+        reminders_run(log)
+    except Exception as e:
+        log(f"trade reminders failed: {type(e).__name__}: {str(e)[:80]}")
     log(f"setuplist: {len(out['setups'])} setups ({sum(1 for s in out['setups'] if s['verdict_rank'] <= 1)} with a positive history), "
         f"{sent} e-mailed, {out['took_s']}s")
     return out

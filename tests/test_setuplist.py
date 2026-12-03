@@ -82,7 +82,7 @@ def test_order_plan_limit_and_size(monkeypatch):
     pl = S.order_plan(s)
     assert pl["type"] == "Limit" and pl["entry"] == 3626.62 and "your Trading 212 platform" in pl["where"]
     assert abs(pl["units"] - 50 / (8.68 * 0.9)) < 0.01  # EUR 50 at risk over 8.68 points
-    assert any("LIMIT order at 3,626.62" in x for x in pl["steps"]) and any("Cancel" in x for x in pl["steps"])
+    assert any("LIMIT order at 3,626.62" in x for x in pl["steps"]) and any("cancel" in x.lower() for x in pl["steps"])
 
 
 def test_quality_gate():

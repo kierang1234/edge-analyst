@@ -407,6 +407,14 @@ upcoming event risk.
   Labels only: checks, colours, alerts and virtual trades are unchanged.
   Fix (2 Dec 2026): quality check 1 reads the RECORD (30+ out-of-sample trades, avg_r > 0), not the verdict: a positive live sample had
   lifted a -0.25R / 326-trade record's verdict and it went green and was e-mailed once (US30 level_break_retest_reentry, 11:07 UTC).
+- Order ticket and trade tracking (3 Dec 2026, user's requests after 3 losses taken off-plan): `setuplist._ticket` writes every card's plan
+  as numbered Trading 212 steps (price check / skip limit, 2 positions of half size, stop on both, TP1 / TP2, distances from the fill,
+  max loss, leave it, close by `close_time_uk()`), `ticket_html` puts it at the top of each card. `quantscreen/notify/reminders.py`:
+  follow-ups ONLY for cards the user says they're in. When the user says in chat they took an e-mailed trade, run
+  `.venv/bin/python -m quantscreen.notify.reminders take MARKET [--fill X]` (marks the alert plan taken = 1, e-mails TRACKING with
+  status + a calendar alarm for the close-out); the 15-minute job then e-mails T1 / T2 / stop / filled / not filled / closing time
+  (completed 15m bars on the card's levels; events over 45 min old are not sent). When they say they closed: `... reminders done MARKET`,
+  then log the trade from their screenshot and review it against the card.
 - Round 16 (1 Dec 2026, the user's own method): sweep + BOS + limit at the FVG's 50% equilibrium with Stoch RSI / volume / discount and quick
   exits (X1601-X1603, setups/search/, exits quick1r / quick1_5r in walkforward.TARGETS). X1603 (15m, stop >= 0.5 ATR, pick volume+discount|
   quick1r) was the best intraday walk-forward so far (148 trades 2018-2023, +0.154R, 95% interval above 0, strict not) and got one look at

@@ -1338,6 +1338,8 @@ def send(mail: dict) -> None:
     body = msg.get_payload()[1]
     for cid, png in mail["images"]:
         body.add_related(png, "image", "png", cid=f"<{cid}>", filename=f"{cid}.png")
+    for name, data, maintype, subtype in mail.get("attachments") or []:  # e.g. the trade reminders' calendar file (3 Dec 2026)
+        msg.add_attachment(data, maintype=maintype, subtype=subtype, filename=name)
     for attempt in range(4):  # the Mac's network drops now and then (DNS failures in data/email.log): retry for ~3 minutes
         try:
             with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
