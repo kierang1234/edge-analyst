@@ -27,7 +27,7 @@ Why not PASS: no walk-forward trades (no variant was positive on its training ye
 | 2025-01-01 to 2025-07-01 | sits out | None |
 | 2025-07-01 to 2026-01-01 | sits out | None |
 | 2026-01-01 to 2026-07-01 | sits out | None |
-| 2026-07-01 to 2026-11-28 | sits out | None |
+| 2026-07-01 to 2026-12-05 | sits out | None |
 
 Today's pick (from all trades so far): sits out.
 
@@ -35,11 +35,11 @@ Today's pick (from all trades so far): sits out.
 
 | variant | L | every | trend | trades | avg_r | win_pct |
 |---|---|---|---|---|---|---|
-| L14_30m_off | 14 | 30 | off | 6684 | -0.3056 | 32.3 |
-| L14_30m_on | 14 | 30 | on | 3376 | -0.275 | 32.8 |
-| L14_60m_off | 14 | 60 | off | 5555 | -0.3224 | 36.5 |
-| L14_60m_on | 14 | 60 | on | 2791 | -0.279 | 37.4 |
-| L20_30m_off | 20 | 30 | off | 6517 | -0.3142 | 32.3 |
-| L20_30m_on | 20 | 30 | on | 3286 | -0.2613 | 32.7 |
-| L20_60m_off | 20 | 60 | off | 5406 | -0.3146 | 36.6 |
-| L20_60m_on | 20 | 60 | on | 2723 | -0.272 | 37.3 |
+| L14_30m_off | 14 | 30 | off | 6690 | -0.3048 | 32.3 |
+| L14_30m_on | 14 | 30 | on | 3378 | -0.2757 | 32.8 |
+| L14_60m_off | 14 | 60 | off | 5560 | -0.321 | 36.5 |
+| L14_60m_on | 14 | 60 | on | 2793 | -0.2799 | 37.3 |
+| L20_30m_off | 20 | 30 | off | 6523 | -0.314 | 32.3 |
+| L20_30m_on | 20 | 30 | on | 3289 | -0.2636 | 32.7 |
+| L20_60m_off | 20 | 60 | off | 5412 | -0.3143 | 36.5 |
+| L20_60m_on | 20 | 60 | on | 2726 | -0.2748 | 37.3 |

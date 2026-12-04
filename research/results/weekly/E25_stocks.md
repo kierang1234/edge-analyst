@@ -28,7 +28,7 @@ Why not PASS: no walk-forward trades (no variant was positive on its training ye
 | 2023-01-01 to 2024-01-01 | sits out | None |
 | 2024-01-01 to 2025-01-01 | sits out | None |
 | 2025-01-01 to 2026-01-01 | sits out | None |
-| 2026-01-01 to 2026-11-28 | sits out | None |
+| 2026-01-01 to 2026-12-02 | sits out | None |
 
 Today's pick (from all trades so far): sits out.
 
@@ -38,9 +38,9 @@ Today's pick (from all trades so far): sits out.
 |---|---|---|---|---|---|---|
 | g3_h2_both | 0.03 | 2 | both | 1820 | -0.0252 | 47.2 |
 | g3_h2_long | 0.03 | 2 | long | 988 | -0.0446 | 44.9 |
-| g3_h5_both | 0.03 | 5 | both | 1777 | -0.0476 | 47.5 |
+| g3_h5_both | 0.03 | 5 | both | 1780 | -0.0484 | 47.5 |
 | g3_h5_long | 0.03 | 5 | long | 969 | -0.0454 | 47.4 |
 | g5_h2_both | 0.05 | 2 | both | 1033 | -0.0078 | 49.3 |
 | g5_h2_long | 0.05 | 2 | long | 544 | -0.0488 | 43.9 |
-| g5_h5_both | 0.05 | 5 | both | 1016 | -0.0426 | 47.0 |
+| g5_h5_both | 0.05 | 5 | both | 1019 | -0.0441 | 47.0 |
 | g5_h5_long | 0.05 | 5 | long | 537 | -0.0666 | 45.4 |

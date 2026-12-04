@@ -4,14 +4,14 @@ Brief S20, tier 1. Timeframe 1d (end-of-day data). Markets: QQQ, SPY, DIA, IWM.
 
 **Status: PROMISING**. Holding period: Multi-day (up to 5 days).
 
-Why not PASS: deflated Sharpe 0.205 < 0.95 after 444 trials.
+Why not PASS: deflated Sharpe 0.194 < 0.95 after 514 trials.
 
 ## Walk-forward record (out of sample, after Trading 212 costs)
 
 - 548 trades, 2008-01-02 to 2026-11-17, 2.42 a month
 - won 66.8%, +0.068R a trade (before spread and financing +0.088R; at 1.5x costs +0.058R; perfect fill None)
 - 95% day-blocked interval [0.0068, 0.1275], profit factor 1.377, max drawdown 7.71R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 2.4%, longest losing run 7
-- deflated Sharpe (monthly R) 0.2055 over 444 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0511, 0.1867]; random entries {'reps': 200, 'random_mean': 0.0119, 'random_p95': 0.0592, 'pctl': 95.5}; flipped signal -0.1334R; buy-and-hold over the same exposure {'strategy_pct': 122.02, 'buy_hold_pct': 72.83, 'beats': True}
+- deflated Sharpe (monthly R) 0.194 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0522, 0.1878]; random entries {'reps': 200, 'random_mean': 0.0112, 'random_p95': 0.0572, 'pctl': 96.5}; flipped signal -0.1334R; buy-and-hold over the same exposure {'strategy_pct': 122.02, 'buy_hold_pct': 72.87, 'beats': True}
 - hold: median 96.0 h, max 192.0 h, 99.1% held overnight
 
 ## By market

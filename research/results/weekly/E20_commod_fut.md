@@ -4,14 +4,14 @@ Brief S20, tier 1. Timeframe 1d (end-of-day data). Markets: GC=F, CL=F.
 
 **Status: FAIL**. Holding period: Intraday.
 
-Why not PASS: loses after costs (+0.000R a trade); 93 trades (< 100); 95% interval includes zero; deflated Sharpe 0.001 < 0.95 after 444 trials; profit factor 1.0 < 1.2; not positive at 1.5x costs (-0.0054); random-entry percentile 61.5 < 95; does not beat buy-and-hold over the same exposure (-3.12% vs 3.05%).
+Why not PASS: loses after costs (+0.000R a trade); 93 trades (< 100); 95% interval includes zero; deflated Sharpe 0.001 < 0.95 after 514 trials; profit factor 1.0 < 1.2; not positive at 1.5x costs (-0.0054); random-entry percentile 61.5 < 95; does not beat buy-and-hold over the same exposure (-3.12% vs 3.08%).
 
 ## Walk-forward record (out of sample, after Trading 212 costs)
 
 - 93 trades, 2010-01-12 to 2026-11-04, 0.46 a month
 - won 45.2%, +0.000R a trade (before spread and financing +0.011R; at 1.5x costs -0.005R; perfect fill None)
 - 95% day-blocked interval [-0.0526, 0.0497], profit factor 1.0, max drawdown 1.59R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 0.6%, longest losing run 5
-- deflated Sharpe (monthly R) 0.0013 over 444 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.1007, 0.1008]; random entries {'reps': 200, 'random_mean': -0.0065, 'random_p95': 0.0393, 'pctl': 61.5}; flipped signal -0.0554R; buy-and-hold over the same exposure {'strategy_pct': -3.12, 'buy_hold_pct': 3.05, 'beats': False}
+- deflated Sharpe (monthly R) 0.0011 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.1017, 0.1017]; random entries {'reps': 200, 'random_mean': -0.0081, 'random_p95': 0.0352, 'pctl': 61.5}; flipped signal -0.0554R; buy-and-hold over the same exposure {'strategy_pct': -3.12, 'buy_hold_pct': 3.08, 'beats': False}
 - hold: median 0.0 h, max 0.0 h, 0.0% held overnight
 
 ## By market

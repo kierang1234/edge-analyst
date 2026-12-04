@@ -4,22 +4,22 @@ Brief S48, tier 2. Timeframe 1d (end-of-day data). Markets: SPY, QQQ.
 
 **Status: PROMISING**. Holding period: Multi-day (up to 3 days).
 
-Why not PASS: 95% interval includes zero; deflated Sharpe 0.014 < 0.95 after 444 trials; random-entry percentile 91.0 < 95.
+Why not PASS: 95% interval includes zero; deflated Sharpe 0.019 < 0.95 after 514 trials; random-entry percentile 93.0 < 95.
 
 ## Walk-forward record (out of sample, after Trading 212 costs)
 
-- 152 trades, 2018-01-26 to 2026-10-27, 1.45 a month
-- won 55.9%, +0.051R a trade (before spread and financing +0.072R; at 1.5x costs +0.040R; perfect fill None)
-- 95% day-blocked interval [-0.0698, 0.1711], profit factor 1.254, max drawdown 4.91R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 2.0%, longest losing run 6
-- deflated Sharpe (monthly R) 0.0145 over 444 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.1865, 0.2881]; random entries {'reps': 200, 'random_mean': -0.0304, 'random_p95': 0.0682, 'pctl': 91.0}; flipped signal -0.1273R; buy-and-hold over the same exposure {'strategy_pct': 37.33, 'buy_hold_pct': 17.71, 'beats': True}
+- 154 trades, 2018-01-26 to 2026-11-24, 1.45 a month
+- won 56.5%, +0.061R a trade (before spread and financing +0.082R; at 1.5x costs +0.050R; perfect fill None)
+- 95% day-blocked interval [-0.0672, 0.1863], profit factor 1.308, max drawdown 4.91R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 2.0%, longest losing run 6
+- deflated Sharpe (monthly R) 0.0194 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.191, 0.3129]; random entries {'reps': 200, 'random_mean': -0.0288, 'random_p95': 0.069, 'pctl': 93.0}; flipped signal -0.1308R; buy-and-hold over the same exposure {'strategy_pct': 48.1, 'buy_hold_pct': 17.95, 'beats': True}
 - hold: median 48.0 h, max 120.0 h, 98.7% held overnight
 
 ## By market
 
 | | trades | won | avg R |
 |---|---|---|---|
-| QQQ | 76 | 53.9% | +0.028 |
-| SPY | 76 | 57.9% | +0.074 |
+| QQQ | 77 | 54.5% | +0.038 |
+| SPY | 77 | 58.4% | +0.083 |
 
 ## By year
 
@@ -33,7 +33,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.014 < 0.95 after 444
 | 2023 | 18 | 27.8% | -0.158 |
 | 2024 | 16 | 62.5% | +0.308 |
 | 2025 | 10 | 80.0% | +0.158 |
-| 2026 | 12 | 33.3% | -0.199 |
+| 2026 | 14 | 42.9% | -0.052 |
 
 ## By regime
 
@@ -41,7 +41,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.014 < 0.95 after 444
 |---|---|---|---|
 | ? ? | 52 | 51.9% | +0.067 |
 | QQQ<200d VIX<20 | 2 | 100.0% | +0.215 |
-| QQQ<200d VIX>=20 | 18 | 77.8% | +0.198 |
+| QQQ<200d VIX>=20 | 20 | 80.0% | +0.261 |
 | QQQ>200d VIX<20 | 62 | 50.0% | -0.077 |
 | QQQ>200d VIX>=20 | 18 | 61.1% | +0.278 |
 
@@ -49,17 +49,17 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.014 < 0.95 after 444
 
 | | trades | won | avg R |
 |---|---|---|---|
-| 19 | 58 | 60.3% | +0.125 |
+| 19 | 60 | 61.7% | +0.148 |
 | 20 | 94 | 53.2% | +0.005 |
 
 ## Filters on the record (each a counted trial)
 
 | filter | trades | won | avg R | change | 95% interval |
 |---|---|---|---|---|---|
-| trend200 | 34 | 55.9% | -0.103 | -0.153 | [-0.4191, 0.1992] |
-| vix_term | 32 | 65.6% | +0.032 | -0.019 | [-0.3136, 0.333] |
-| vix_level | 128 | 52.3% | +0.024 | -0.026 | [-0.1069, 0.1615] |
-| events | 136 | 55.9% | +0.050 | -0.001 | [-0.0718, 0.173] |
+| trend200 | 34 | 55.9% | -0.103 | -0.164 | [-0.4191, 0.1992] |
+| vix_term | 32 | 65.6% | +0.032 | -0.029 | [-0.3136, 0.333] |
+| vix_level | 128 | 52.3% | +0.024 | -0.037 | [-0.1069, 0.1615] |
+| events | 138 | 56.5% | +0.061 | +0.000 | [-0.0652, 0.1806] |
 
 ## Walk-forward picks
 
@@ -83,7 +83,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.014 < 0.95 after 444
 | 2023-01-01 to 2024-01-01 | m2 | 0.015 |
 | 2024-01-01 to 2025-01-01 | m2 | 0.0067 |
 | 2025-01-01 to 2026-01-01 | m2 | 0.0135 |
-| 2026-01-01 to 2026-10-31 | m2 | 0.0183 |
+| 2026-01-01 to 2026-12-01 | m2 | 0.0183 |
 
 Today's pick (from all trades so far): m2.
 
@@ -91,5 +91,5 @@ Today's pick (from all trades so far): m2.
 
 | variant | m | trades | avg_r | win_pct |
 |---|---|---|---|---|
-| m0 | 0.0 | 582 | 0.0152 | 52.6 |
-| m2 | 0.02 | 408 | 0.0661 | 57.1 |
+| m0 | 0.0 | 584 | 0.018 | 52.7 |
+| m2 | 0.02 | 410 | 0.0699 | 57.3 |
