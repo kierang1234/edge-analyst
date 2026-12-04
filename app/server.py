@@ -1010,6 +1010,16 @@ def strategy_lab():
             "updated": int(f.stat().st_mtime)}
 
 
+@app.get("/api/book/ladder")
+def strategy_ladder():
+    """Test ladder: every strategy that showed +R in any test, each independent test it faced, and its verdict (quantscreen/book/ladder.py)."""
+    import json as _json
+    from quantscreen.book.ladder import build
+    from quantscreen.book.live import cached_signals
+    tf = Path(__file__).resolve().parents[1] / "backtests" / "research" / "live_tracker.json"
+    return jsonable(build(cached_signals(), _json.loads(tf.read_text()) if tf.exists() else None))
+
+
 _PLUS_R: dict = {}
 
 

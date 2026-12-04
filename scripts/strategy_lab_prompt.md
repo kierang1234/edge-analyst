@@ -26,6 +26,11 @@ EVERY RUN (the daily update):
      (or `quantscreen.book.plus_r.build` on signals.json + backtests/research/live_tracker.json). Every entry starts with the top 10 by
      total R with trades, signal days and the label (too few to judge / progress, not evidence / at its judging point). Leaders under 100
      trades are luck until judged: say so.
+   - Test ladder (user's request, 4 Dec 2026: "a set of consistent strategies that bring positive R"): `quantscreen.book.ladder.build`
+     (`/api/book/ladder`): every strategy that showed +R, each independent test it faced, and its verdict. THE GOAL of every refinement
+     round is to grow the CONSISTENT set honestly. When a new strategy has finished its tests (walk-forward, then unseen markets / earlier
+     years / locked years, each one look), add it to `ladder.LADDER` pointing at its results files (never typed numbers), with a test.
+     A strategy enters the core set only through the verdict rules in ladder.py; never edit those rules after seeing a result.
 1b. Check the plumbing (the virtual trades must be complete and right before anyone reads them):
    - The previous session's scanner setups: `.venv/bin/python -c "from quantscreen.book.live_scan import scan; import json,pandas as pd;
      n=pd.Timestamp.now(tz='America/New_York'); day=n.normalize().tz_localize(None) if (n.dayofweek<5 and n.hour>=16) else n.normalize().tz_localize(None)-pd.offsets.BDay(1);

@@ -467,6 +467,11 @@ upcoming event risk.
   +R leaderboard: `quantscreen/book/plus_r.py` (book scoreboard, X1701, lab files, research tracker, live scanner live.*; fwd.* copies
   skipped), `/api/book/plus_r` (cached 10 min), top card on the Strategies page. Labels: under 30 trades or under 20 signal days "too
   few to judge", under 100 "progress, not evidence". Never call a leader proven before its own judgement.
+- Test ladder (4 Dec 2026, user's request: "all the strategies that brought positive R ... fully tested multiple times ... a set of
+  consistent strategies"): `quantscreen/book/ladder.py` (`LADDER`: each strategy's tests pointing at results files; PASS / POSITIVE /
+  FAIL per test; verdict CONSISTENT / HELD UP, FADED SINCE 2010 / PROMISING, NOT CONFIRMED / FAILED ON UNSEEN DATA; "barely positive
+  since 2010" caveat under +0.02R), `/api/book/ladder`, top card on the Strategies page. First build: CONSISTENT = ETF-TREND (3 of 3),
+  E24, N4, C2 (2 of 3 each; E24 and C2 only ~+0.002R a trade since 2010). Only the core set is a candidate for callouts.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

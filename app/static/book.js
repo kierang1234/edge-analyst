@@ -172,6 +172,33 @@ async function loadLab(where) {
   } catch (e) { el.innerHTML = ""; }
 }
 
+function ladderCard(d) {
+  if (!d || !d.rows) return "";
+  const gcls = { PASS: "up", POSITIVE: "neutral", FAIL: "down", MISSING: "neutral" };
+  const vcls = { CONSISTENT: "up", "HELD UP, FADED SINCE 2010": "neutral", "PROMISING, NOT CONFIRMED": "neutral", "FAILED ON UNSEEN DATA": "down" };
+  const chip = (t, c) => `<span class="dc-action ${c}" style="font-size:11px;padding:1px 6px">${esc(t)}</span>`;
+  const test = (t) => `<li>${chip(t.grade, gcls[t.grade])} ${esc(t.test)}${t.trades ? `: <b>${t.trades}</b> trades, <b>${rTxt(t.avg_r, 3)}</b> a trade${t.ci95 ? ` (95% range ${rTxt(t.ci95[0], 3)} to ${rTxt(t.ci95[1], 3)})` : ""}${t.from ? `, ${esc(String(t.from).slice(0, 4))}-${esc(String(t.to || "").slice(0, 4))}` : ""}` : ": no result file"}</li>`;
+  const row = (r) => `<details class="small" ${r.verdict === "CONSISTENT" ? "open" : ""}><summary>${chip(r.verdict, vcls[r.verdict])} <b>${esc(r.id)}</b> ${esc(r.name)} · ${esc(r.markets)} · ${esc(r.hold)} · passed <b>${r.passes} of ${r.of}</b> tests${r.caveat ? ` · <span class="muted">${esc(r.caveat)}</span>` : ""}</summary>
+    <ul>${r.tests.map(test).join("")}
+    ${r.since_2010 ? `<li>Since 2010: ${r.since_2010.trades} trades, ${rTxt(r.since_2010.avg_r, 3)} a trade</li>` : ""}
+    <li>Live virtual trades: ${r.live ? `${r.live.trades}${r.live.trades ? `, ${rTxt(r.live.total_r, 2)} in all` : ""} (${esc(r.live.label)})` : "not tracked"}</li>
+    <li class="muted">Costs: ${esc(r.cost)}</li></ul></details>`;
+  const c = d.counts || {};
+  return `<div class="card" id="ladderCard"><div class="card-h"><h2>Test ladder: every strategy that showed +R, and every test it faced</h2></div>
+    <p class="small"><b>${c.CONSISTENT || 0} consistent · ${c["HELD UP, FADED SINCE 2010"] || 0} faded since 2010 · ${c["PROMISING, NOT CONFIRMED"] || 0} not confirmed · ${c["FAILED ON UNSEEN DATA"] || 0} failed on unseen data.</b>
+      Core set: <b>${d.core.length ? d.core.map(esc).join(", ") : "none"}</b>.</p>
+    <p class="small muted">${esc(d.rules)} ${esc(d.note)}</p>${d.rows.map(row).join("")}</div>`;
+}
+
+async function loadLadder(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/book/ladder");
+    el.innerHTML = r.ok ? ladderCard(await r.json()) : "";
+  } catch (e) { el.innerHTML = ""; }
+}
+
 function plusRCard(d) {
   if (!d) return "";
   const row = (r) => `<tr><td><b>${esc(r.strategy)}</b> ${esc(r.name || "")}</td><td class="small">${esc(r.source)}${r.group ? ` · ${esc(r.group)}` : ""}</td>
@@ -272,7 +299,8 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="plusRBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="ladderBook"></div><div id="plusRBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    loadLadder("#ladderBook");
     loadPlusR("#plusRBook");
     loadTracker("#trackerBook");
     loadCalendar("#calendarBook");
