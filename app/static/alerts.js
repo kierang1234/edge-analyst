@@ -56,7 +56,7 @@ async function alDevices() {
   if (!localStorage.getItem(AL.key)) { ul.innerHTML = `<li class="muted">Type the alert code to see your devices.</li>`; return; }
   try {
     const r = await fetch("/api/push/devices", { headers: alHeaders() });
-    if (r.status === 401) { ul.innerHTML = `<li class="muted">Wrong alert code: check it letter by letter (it starts with a lowercase r).</li>`; return; }
+    if ((r.status === 401 || r.status === 403)) { ul.innerHTML = `<li class="muted">Wrong alert code: check it letter by letter (it starts with a lowercase r).</li>`; return; }
     const d = await r.json();
     ul.innerHTML = d.devices.length ? d.devices.map((x) => `<li><b>${esc(x.label || "Device")}</b> · added ${new Date(x.created_utc * 1000).toLocaleDateString()}${x.last_ok_utc ? ` · last alert ${new Date(x.last_ok_utc * 1000).toLocaleString()}` : ""}${x.last_error ? ` · <span class="muted">last error ${esc(x.last_error)}</span>` : ""}
       <button type="button" class="btn" data-rm="${esc(x.id)}">Remove</button></li>`).join("") : `<li class="muted">None yet.</li>`;
@@ -88,7 +88,7 @@ async function alEnable() {
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: alB64(k.key) });
     const r = await fetch("/subscribe", { method: "POST", headers: alHeaders(), body: JSON.stringify({ subscription: sub.toJSON(), label: localStorage.getItem(AL.labelKey) || alDevice() }) });
-    if (r.status === 401) { alMsg("Wrong alert code: check it letter by letter (it starts with a lowercase r)."); return; }
+    if ((r.status === 401 || r.status === 403)) { alMsg("Wrong alert code: check it letter by letter (it starts with a lowercase r)."); return; }
     if (!r.ok) { alMsg("Couldn't save this device."); return; }
     alMsg("Alerts are on for this device. Tap “Send test notification” to check.");
   } catch (e) { alMsg(`Couldn't enable alerts: ${e.message || e}`); }
@@ -113,7 +113,7 @@ async function alTest() {
   alMsg("Sending…");
   try {
     const r = await fetch("/test-push", { method: "POST", headers: alHeaders() });
-    if (r.status === 401) { alMsg("Wrong alert code: check it letter by letter (it starts with a lowercase r)."); return; }
+    if ((r.status === 401 || r.status === 403)) { alMsg("Wrong alert code: check it letter by letter (it starts with a lowercase r)."); return; }
     const d = await r.json();
     alMsg(d.sent ? `Sent to ${d.sent} device${d.sent > 1 ? "s" : ""}${d.failed ? ` (${d.failed} failed)` : ""}${d.removed ? `; removed ${d.removed} expired` : ""}.` : `Nothing sent: ${d.skipped || "every device failed"}.`);
   } catch (e) { alMsg("Couldn't send the test."); }

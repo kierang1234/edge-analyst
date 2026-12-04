@@ -52,7 +52,7 @@ const _fetch = window.fetch.bind(window);
 window.fetch = async (...args) => {
   const r = await _fetch(...args);
   const url = String(args[0]);
-  if (r.status === 401 && url.startsWith("/api/") && !url.startsWith("/api/journal")) {
+  if (r.status === 401 && url.startsWith("/api/") && !url.startsWith("/api/journal") && !url.startsWith("/api/push")) {
     location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
   }
   return r;

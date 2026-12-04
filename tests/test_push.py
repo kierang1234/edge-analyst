@@ -97,8 +97,8 @@ def test_endpoints_need_the_secret(local):
     from app.server import app
     c = TestClient(app)
     assert c.get("/api/push/key").json()["key"] == local
-    assert c.post("/subscribe", json={"subscription": _client_sub("x"), "label": "iPhone"}).status_code == 401
-    assert c.post("/subscribe", json={"subscription": _client_sub("x"), "label": "iPhone"}, headers={"X-Push-Secret": "nope"}).status_code == 401
+    assert c.post("/subscribe", json={"subscription": _client_sub("x"), "label": "iPhone"}).status_code == 403
+    assert c.post("/subscribe", json={"subscription": _client_sub("x"), "label": "iPhone"}, headers={"X-Push-Secret": "nope"}).status_code == 403
     r = c.post("/subscribe", json={"subscription": _client_sub("x"), "label": "iPhone"}, headers={"X-Push-Secret": "s3cret"})
     assert r.status_code == 200
     assert [d["label"] for d in c.get("/api/push/devices", headers={"X-Push-Secret": "s3cret"}).json()["devices"]] == ["iPhone"]

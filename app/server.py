@@ -210,7 +210,7 @@ def sw():
 def _push_auth(request: Request):
     from quantscreen.notify import push
     if not push.secret_ok(request.headers.get("x-push-secret")):
-        raise HTTPException(401, "Wrong or missing alert secret (Settings > Alerts).")
+        raise HTTPException(403, "Wrong or missing alert code (Alerts).")  # 403, not 401: a 401 sends the page to the site login
     return push
 
 
