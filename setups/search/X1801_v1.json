@@ -1,0 +1,23 @@
+{
+ "id": "X1801",
+ "version": 1,
+ "name": "Decision engine signals with stable entries and larger stops (15m, CFD proxies)",
+ "written": "2026-12-04, before any run (strategy search round 18; development data only, bars before 2024-01-01)",
+ "round": 18,
+ "requested_by": "the user, 4 Dec 2026: 'make more stable entries and larger stops'",
+ "runner": "research/search/stable_entry.py (the generic run.py replays bt rules; this family replays the live decision engine's own cards)",
+ "how_it_works": "Signals: every LONG / SHORT Decision Card the live engine (engine_params v2, assume_edge, the same code as the 1 Dec cfd_proxies replay run 20261201-2159) gives on the 8 CFD proxies, unchanged. Only the entry and the stop change. ENTRY as_is = the card's own order (market with the 1-bar retail delay, stop or limit valid 2 bars, as config/objective.json). ENTRY stable = no order on the signal bar; the NEXT 15m bar must close beyond the card's entry level in the trade's direction (long: close above it) but not more than 0.25R past it (else price has run: no trade); then a limit at the level, valid 4 bars, cancelled before a fill if a bar closes more than 0.25R past the level. STOP as_is = the card's stop and its targets. STOP atr1 / atr1_5 = the further of the card's stop and 1.0 / 1.5 ATR(14, 15m) from the entry level; targets 1R and 2R of that wider risk. Management unchanged in every variant (half at target 1, stop to breakeven, rest at target 2, the card's time stop before the New York close, stop first on a bar touching both, 0.05 ATR stop slippage, data/costs.csv round trip). One trade at a time per market and variant. Why: the engine replay lost -0.204R a trade on these markets (6925 trades); stops under 0.9 ATR lost most and price drifts against the fill; that diagnosis is an idea only, never evidence. Round 1 of the search found wide-stop day trades had no edge before costs: if this repeats it, the report says so.",
+ "menu": {"entry": ["as_is", "stable"], "stop": ["as_is", "atr1", "atr1_5"]},
+ "variants": 6,
+ "stable_entry": {"confirm_bars": 1, "valid_bars": 4, "max_run_r": 0.25},
+ "walk_forward": "quantscreen.book.walkforward.folds(intraday) + walk: each fold's variant picked only from trades closed before it (lower 95% bound, 30+ trades, sit out if none positive); stitched record judged by the protocol (100+ trades, strict day-blocked interval above 0 at 1 - 0.05/N, beat 90% of random entries).",
+ "groups": {
+  "cfd_proxies": {
+   "markets": ["SPY", "QQQ", "DIA", "IWM", "GLD", "SLV", "USO", "UNG"],
+   "provider": "alpaca (15m SIP) + derived 1h, as the replay",
+   "cost": "data/costs.csv rows of the proxies (replay.simulate's round_trip)",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies)"
+  }
+ },
+ "report": "gross R, cost R and net R separately, by variant and in the walk-forward record"
+}
