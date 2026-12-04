@@ -435,6 +435,11 @@ upcoming event risk.
   Labels only: checks, colours, alerts and virtual trades are unchanged.
   Fix (2 Dec 2026): quality check 1 reads the RECORD (30+ out-of-sample trades, avg_r > 0), not the verdict: a positive live sample had
   lifted a -0.25R / 326-trade record's verdict and it went green and was e-mailed once (US30 level_break_retest_reentry, 11:07 UTC).
+- Audit of the week (4 Dec 2026, user's request): markets without a cost row are charged by asset class (`data/costs.py cost_row`:
+  INDEX_DEFAULT / FX_DEFAULT / COMMODITY_DEFAULT estimates, else STOCK); 632 journal plans were recosted (notes say so). Correlated
+  setups in one email carry "SAME BET: take one" (`setuplist.same_bets`). The user's record per setup counts ON-PLAN trades only
+  (user's call: `setuplist.on_plan`: no mistake tag, entry not past T1; all trades under '<key>|all'), so the personal alert route
+  needs 3+ on-plan trades with 2+ wins.
 - Order ticket and trade tracking (3 Dec 2026, user's requests after 3 losses taken off-plan): `setuplist._ticket` writes every card's plan
   as numbered Trading 212 steps (price check / skip limit, 2 positions of half size, stop on both, TP1 / TP2, distances from the fill,
   max loss, leave it, close by `close_time_uk()`), `ticket_html` puts it at the top of each card. `quantscreen/notify/reminders.py`:

@@ -164,3 +164,11 @@ def test_same_bet_groups_correlated_setups():
          {"market": "US500", "side": "LONG"}, {"market": "GOLD", "side": "LONG"}]
     assert same_bets(s) == [("US indices", "SHORT", ["US100", "US2000"])]
     assert "take one" in same_bet_text(s)[0].lower()
+
+
+def test_on_plan_only():
+    from quantscreen.setuplist import on_plan
+    assert on_plan({"mistakes": None, "direction": "long", "entry": 85.0, "tp1": 85.6})
+    assert on_plan({"mistakes": "closed on invalidation,practice account", "direction": "short", "entry": 10, "tp1": 9})
+    assert not on_plan({"mistakes": "oversized (2x risk)", "direction": "long", "entry": 1, "tp1": 2})
+    assert not on_plan({"mistakes": "", "direction": "long", "entry": 85.03, "tp1": 85.0})  # entered past its own T1

@@ -736,6 +736,24 @@ EARLY_TAG = "entered before the retest"
 _YOURS: dict = {}
 
 
+NOT_MISTAKES = ("closed on invalidation", "practice account")  # tags that describe the trade, not a break from the plan
+
+
+def on_plan(p: dict) -> bool:
+    """Taken as the card planned: no mistake tag (late / early entry, oversized, no stop, held overnight, past the skip limit...) and
+    the entry not already past Target 1 (4 Dec 2026 audit: two 'winning' oil longs were entered above their own T1)."""
+    tags = [x.strip() for x in str(p.get("mistakes") or "").split(",") if x.strip()]
+    if any(t not in NOT_MISTAKES for t in tags):
+        return False
+    try:
+        e, t1 = float(p["entry"]), float(p["tp1"])
+        if (p.get("direction") == "long" and e >= t1) or (p.get("direction") == "short" and e <= t1):
+            return False
+    except (KeyError, TypeError, ValueError):
+        pass
+    return True
+
+
 def your_record() -> dict:
     """{setup key: {trades, won, avg_r, total_r, markets}} from the user's settled journal trades (sources manual / import), plus
     '_early' for trades tagged 'entered before the retest'. Cached 10 minutes; empty without the online journal."""
@@ -754,7 +772,10 @@ def your_record() -> dict:
             d["markets"].add(str(p.get("market")))
         for p in rows:
             key = str(p.get("setup_id") or "").replace("engine.", "").replace("live.", "")
-            add(key, p)
+            # on-plan only (user's call, 4 Dec 2026): a setup's record counts trades taken as planned; every trade is kept under '<key>|all'
+            add(key + "|all", p)
+            if on_plan(p):
+                add(key, p)
             if EARLY_TAG in str(p.get("mistakes") or ""):
                 add("_early", p)
             tags = [x.strip() for x in str(p.get("mistakes") or "").split(",") if x.strip()]
@@ -775,11 +796,16 @@ def your_record() -> dict:
 def attach_yours(s: dict, yours: dict) -> None:
     key = SAME_AS.get(s.get("strategy"), s.get("strategy"))
     y = yours.get(str(key))
+    al = yours.get(str(key) + "|all")
     if y:
         s["yours"] = y
-        s["yours_text"] = (f"You've traded this setup {y['trades']} time{'s' if y['trades'] != 1 else ''} ({', '.join(y['markets'])}): won {y['won']}, "
-                           f"{y['avg_r']:+.2f}R a trade, {y['total_r']:+.2f}R in total. Far too few to judge (30 needed).")
+        s["yours_text"] = (f"You've taken this setup as planned {y['trades']} time{'s' if y['trades'] != 1 else ''} ({', '.join(y['markets'])}): won {y['won']}, "
+                           f"{y['avg_r']:+.2f}R a trade, {y['total_r']:+.2f}R in total. Far too few to judge (30 needed)."
+                           + (f" Counting off-plan trades too: {al['trades']}, {al['avg_r']:+.2f}R a trade." if al and al["trades"] != y["trades"] else ""))
         s["matches_yours"] = y["avg_r"] > 0
+    elif al:
+        s["yours_text"] = (f"You've traded this setup {al['trades']} time{'s' if al['trades'] != 1 else ''}, none as planned "
+                           f"({al['avg_r']:+.2f}R a trade off plan): no on-plan record yet.")
     e = yours.get("_early")
     if e and str(s.get("strategy")) in ("level_break_retest", "X1501", "level_break_retest_reentry"):
         s["yours_caution"] = (f"Your record: entering on the break BEFORE the retest held lost {e['trades'] - e['won']} of {e['trades']} "
