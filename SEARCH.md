@@ -76,6 +76,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X1702 | Big-move midday trend-day continuation with the daily trend, wide stop, hold or trail (15m, CFD proxies) | cfd_proxies | 33 | 36.4 | -0.160 | -0.241 | -0.449 to -0.008 | -0.565 to +0.144 | 20.0 | no |
 | X1703 | The user's key-level break and retest with the user's own trade management: cut a trade not in profit after 2 bars, quick target (15m, CFD proxies) | cfd_proxies | 0 | | | | | | | no |
 
+## Round 18 (69 cells in the search so far; strict level 0.99928)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X1801 | Decision engine signals with stable entries and larger stops (15m, CFD proxies) | cfd_proxies | 0 | | | | | | | no |
+
 ## Round 2 (27 cells in the search so far; strict level 0.99815)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

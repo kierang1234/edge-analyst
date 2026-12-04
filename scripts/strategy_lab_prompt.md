@@ -61,7 +61,9 @@ strict bar, so prefer fewer, better ideas, and never repeat a family the ledger 
       ANSWERED 27 Nov 2026: the user will use Trading 212 only. Its costs (CFD 0.27%, Invest about 0.31% round trip, long only) are far
       above S43's 0.071% break-even on stocks, so no venue in scope can make the stock version pay: close round 13 without running it
       (no ledger cells), note why in the study file, and don't re-open it unless the user names another venue.
-   c. (4 Dec 2026) "Stable entries, larger stops" (the user's words: "make more stable entries and larger stops"). Engine replay
+   c. DONE 4 Dec 2026 (round 18, X1801, research/search/round18.json: both changes cut the loss, -0.211R -> -0.105R net, but every one of the
+      6 variants loses BEFORE costs too (gross -0.03 to -0.10R), so the walk-forward sat out every fold; no finalist. Do not re-run.) Was:
+      "Stable entries, larger stops" (the user's words: "make more stable entries and larger stops"). Engine replay
       (backtests/edge/cfd_record.json, research ROOTCAUSE.md) shows tight stops (< 0.9 ATR) lose most and price drifts against the fill
       after the signal; the 8-week monitor (4 Dec) lost -0.30R a trade with the retail fill delay vs -0.14R with a perfect fill.
       Pre-register ONE family on the 8 CFD proxies, development years only (before 2024-01-01), the decision engine's own signals

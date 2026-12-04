@@ -5,7 +5,7 @@ times the 1 Dec replay (reports/20261201-2159/calls.csv.gz) logged them, then si
 entry as_is / stable x stop as_is / atr1 / atr1_5. Same fill and cost code as the replay (edge.replay.simulate).
 
 python research/search/stable_entry.py [--workers 7] [--only SPY]
-Writes research/search/round18.json, X1801_trades.csv.gz (gitignored? no: small, committed), appends the cell to ledger.csv, rewrites SEARCH.md.
+Writes research/search/round18.json, X1801_trades.csv.gz (committed), appends the cell to ledger.csv, rewrites SEARCH.md.
 """
 from __future__ import annotations
 
