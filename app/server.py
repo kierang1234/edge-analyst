@@ -1092,6 +1092,9 @@ def valuation_view(symbol: str, growth: float = 8.0, years: int = 5, fade: Optio
     try:
         return jsonable(valuation(sym, growth, years, fade, terminal, rf, erp, discount_pct=discount))
     except Exception as e:
+        if "RateLimit" in type(e).__name__:
+            return {"error": "Yahoo is refusing fundamentals requests from the website's server right now (rate limit). Try later, or run "
+                             "it on the Mac's local site (http://localhost:8000), where it works."}
         return {"error": f"Valuation unavailable ({type(e).__name__})."}
 
 
