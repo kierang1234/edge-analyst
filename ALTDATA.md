@@ -1,17 +1,17 @@
-# Alternative data (2026-11-30 08:43)
+# Alternative data (2026-12-04 06:59)
 
 Public information only. Nothing here is a trading signal: a pattern becomes one only after a pre-registered setup passes on it (`EVENTS.md`, `VALIDATION.md`). The stock list is today's Nasdaq-100 members (survivorship bias).
 
 | Feed | Rows | Public dates | Notes |
 |---|---|---|---|
-| events | 2988 | 2002-02-28 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
+| events | 2988 | 2002-03-05 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
 | insider | 70374 | 2006-01-03 to 2026-09-30 | SEC Form 4, open-market purchases (P) and sales (S) only. Public date = filing date. Mega-cap insiders rarely buy on the open market, so purchases are few. |
-| congress | 5246 | 2014-01-07 to 2026-11-24 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
-| contracts | 14466 | 2007-10-06 to 2026-12-28 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
+| congress | 5285 | 2014-01-07 to 2026-12-02 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
+| contracts | 14519 | 2007-10-06 to 2026-12-28 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
 
 ## Fetches
 
-17314 fetches logged, 3909 failed.
+17972 fetches logged, 3909 failed.
 
 | Feed | Item | Error |
 |---|---|---|
