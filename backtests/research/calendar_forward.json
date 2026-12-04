@@ -1,5 +1,5 @@
 {
- "built": "2026-12-03 22:54",
+ "built": "2026-12-04 12:20",
  "prereg": "research/forward_calendar.json",
  "start": "2026-11-30",
  "cells": [
@@ -116,20 +116,20 @@
   },
   "UK100": {
    "trend_condition_now": "above",
-   "last_close": 10926.52,
+   "last_close": 10926.5,
    "data_to": "2026-12-03",
    "next_turn_of_month_entry": "2026-12-30"
   },
   "JP225": {
    "trend_condition_now": "below",
-   "last_close": 60632.73,
-   "data_to": "2026-12-02",
+   "last_close": 61609.9,
+   "data_to": "2026-12-03",
    "next_turn_of_month_entry": "2026-12-30"
   },
   "EU50": {
    "trend_condition_now": "above",
-   "last_close": 6210.59,
-   "data_to": "2026-12-02",
+   "last_close": 6221.01,
+   "data_to": "2026-12-03",
    "next_turn_of_month_entry": "2026-12-30"
   }
  },
