@@ -134,5 +134,5 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#alEnable")?.addEventListener("click", alEnable);
   $("#alDisable")?.addEventListener("click", alDisable);
   $("#alTest")?.addEventListener("click", alTest);
-  $("#alSecret")?.addEventListener("change", () => { alSave(); alDevices(); });
+  $("#alSecret")?.addEventListener("change", () => { alSave(); alDevices(); alMsg("Secret saved on this device. Now tap “Enable alerts on this device”."); });
 });
