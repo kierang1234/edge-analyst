@@ -1010,6 +1010,36 @@ def strategy_lab():
             "updated": int(f.stat().st_mtime)}
 
 
+_PLUS_R: dict = {}
+
+
+@app.get("/api/book/plus_r")
+def strategy_plus_r():
+    """What is bringing +R: every virtually traded strategy ranked by total R (book scoreboard, lab and X1701 forward files, research
+    tracker, live scanner). Cached 10 minutes. Progress only: nothing here is proven."""
+    import json as _json
+    import time as _t
+    if _PLUS_R.get("at", 0) > _t.time() - 600:
+        return _PLUS_R["out"]
+    from quantscreen.book.live import cached_signals
+    from quantscreen.book.plus_r import build
+    root = Path(__file__).resolve().parents[1]
+    tf = root / "backtests" / "research" / "live_tracker.json"
+    tracker = _json.loads(tf.read_text()) if tf.exists() else None
+    paper = None
+    try:
+        from quantscreen import journal as J
+        if J.enabled():
+            from quantscreen.book.live_scan import paper_summary
+            paper = paper_summary(J.Journal())
+    except Exception:
+        paper = None  # the journal is optional here; the forward files still rank
+    out = jsonable(build(cached_signals(), tracker, paper))
+    out["journal"] = paper is not None
+    _PLUS_R.update(at=_t.time(), out=out)
+    return out
+
+
 @app.get("/api/book/scoreboard")
 def strategy_book_scoreboard():
     """Every strategy virtually traded from 23 Nov 2026 and kept or dropped by fixed rules (validation/forward_all.json)."""

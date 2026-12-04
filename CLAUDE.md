@@ -459,6 +459,14 @@ upcoming event risk.
   cards on cfd_proxies 2016-2023 re-simulated with entry as-is / stable (next 15m close beyond the level, then a limit back at it, 4 bars,
   cancelled at 0.25R run) x stop as-is / 1 ATR / 1.5 ATR (targets 1R/2R). Best: stable + 1.5 ATR, 1711 trades -0.105R net (as-is -0.211R
   over 4820). All 6 lose before costs too (gross -0.03 to -0.10R): the walk-forward sat out every fold, no finalist. Never re-run.
+- Autonomous search, widened (4 Dec 2026, user's request: "keep trying to find and create and test new strategies ... test them a lot
+  of times ... tell me what is bringing +R"): the nightly lab (`scripts/strategy_lab_prompt.md`) may try NEW families (ICT-only focus
+  lifted), only ideas that can reach 300+ development walk-forward trades, on new mechanisms. Every cell with 100+ walk-forward trades
+  and positive net R (finalist or not) joins live virtual trading via its own `validation/forward_lab_r<round>.json` (written before any
+  forward data); `book/live.py _scoreboard` runs every forward_lab_*.json nightly (signals.json scoreboard.lab), trades go to the journal.
+  +R leaderboard: `quantscreen/book/plus_r.py` (book scoreboard, X1701, lab files, research tracker, live scanner live.*; fwd.* copies
+  skipped), `/api/book/plus_r` (cached 10 min), top card on the Strategies page. Labels: under 30 trades or under 20 signal days "too
+  few to judge", under 100 "progress, not evidence". Never call a leader proven before its own judgement.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

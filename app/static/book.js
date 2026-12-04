@@ -172,6 +172,28 @@ async function loadLab(where) {
   } catch (e) { el.innerHTML = ""; }
 }
 
+function plusRCard(d) {
+  if (!d) return "";
+  const row = (r) => `<tr><td><b>${esc(r.strategy)}</b> ${esc(r.name || "")}</td><td class="small">${esc(r.source)}${r.group ? ` · ${esc(r.group)}` : ""}</td>
+    <td class="mono">${r.trades}</td><td class="mono">${rTxt(r.total_r, 2)}</td><td class="mono">${r.avg_r == null ? "–" : rTxt(r.avg_r, 3)}</td>
+    <td class="mono">${r.won_pct == null ? "–" : r.won_pct + "%"}</td><td class="small muted">${esc(r.label)}${r.status ? ` · ${esc(r.status)}` : ""}</td></tr>`;
+  const head = `<thead><tr><th>Strategy</th><th>Where</th><th>Trades</th><th>Total R</th><th>Avg R</th><th>Won</th><th></th></tr></thead>`;
+  return `<div class="card" id="plusRCard"><div class="card-h"><h2>What's bringing +R (virtual trades)</h2>
+      <span class="small muted">${d.with_trades} of ${d.strategies} strategies have closed trades · ${d.trades_all} trades, ${rTxt(d.total_r_all, 1)} in all</span></div>
+    <p class="small muted">${esc(d.note)}${d.journal ? "" : " The live scanner's journal wasn't reachable, so its rows are missing."}</p>
+    ${d.plus_r.length ? `<div class="table-wrap"><table class="small">${head}<tbody>${d.plus_r.slice(0, 40).map(row).join("")}</tbody></table></div>` : `<p class="small">Nothing is ahead yet.</p>`}
+    ${d.minus_r.length ? `<details class="small"><summary>Behind or flat (${d.minus_r.length})</summary><div class="table-wrap"><table class="small">${head}<tbody>${d.minus_r.map(row).join("")}</tbody></table></div></details>` : ""}</div>`;
+}
+
+async function loadPlusR(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/book/plus_r");
+    el.innerHTML = r.ok ? plusRCard(await r.json()) : "";
+  } catch (e) { el.innerHTML = ""; }
+}
+
 async function loadScoreboard(where) {
   const el = $(where);
   if (!el) return;
@@ -250,7 +272,8 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="plusRBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    loadPlusR("#plusRBook");
     loadTracker("#trackerBook");
     loadCalendar("#calendarBook");
     if (typeof loadRulebook === "function") loadRulebook("#rulebookBook");

@@ -308,8 +308,18 @@ def _scoreboard(store, fwd_book: dict | None) -> dict | None:
                    for c in rx["cells"] for t in c.pop("trades", [])]
         except Exception as e:
             rx = {"error": f"{type(e).__name__}: {str(e)[:80]}"}
+        lab = {}
+        for f in sorted((ROOT / "validation").glob("forward_lab_*.json")):  # strategy-lab forward files (4 Dec 2026): each its own start
+            try:
+                rl = run(now=now, prereg=f, paper_log=False, trade_rows=True)
+                vt += [{**t, "strategy": c["strategy"], "group": c["group"], "name": c.get("name"), "timeframe": c.get("timeframe")}
+                       for c in rl["cells"] for t in c.pop("trades", [])]
+            except Exception as e:
+                rl = {"error": f"{type(e).__name__}: {str(e)[:80]}"}
+            lab[f.stem] = rl
         sb["virtual_trades"] = vt  # copied into the journal by the hourly job (live_scan.import_forward)
         sb["x1701"] = rx
+        sb["lab"] = lab
         return sb
     except Exception as e:
         import traceback

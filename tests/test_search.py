@@ -1,3 +1,4 @@
+from pathlib import Path
 """Strategy search (research/search): wide-stop rules use only earlier bars; stops come from earlier sessions' daily ATR."""
 import json
 
@@ -62,7 +63,11 @@ def test_search_specs_are_pinned():
     from quantscreen.book.walkforward import base_cfg
     import glob
     for f in glob.glob("setups/search/X*_v*.json"):
-        base_cfg(json.load(open(f)))
+        s = json.load(open(f))
+        if "base" not in s:  # round 18 on: a study with its own runner (X1801 replays the live engine, pinned by engine_params' version)
+            assert Path(s["runner"].split()[0]).exists(), f
+            continue
+        base_cfg(s)
 
 
 def test_calendar_days_and_monthly_trend():

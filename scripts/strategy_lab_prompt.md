@@ -22,6 +22,10 @@ EVERY RUN (the daily update):
      GitHub Actions settles them every hour. This Mac's network may block the database (port 5432): then read the same summary from
      the website instead: `curl -s -m 120 https://edge-analyst.onrender.com/api/book/paper` (retry once after a minute if the site is
      waking up; if it still doesn't answer, say so and move on: never wait more than 5 minutes in all for any one website or GitHub call). Under 30 trades write "too few to judge".
+   - +R leaderboard (user's request, 4 Dec 2026: "tell me what is bringing +R"): `curl -s -m 120 https://edge-analyst.onrender.com/api/book/plus_r`
+     (or `quantscreen.book.plus_r.build` on signals.json + backtests/research/live_tracker.json). Every entry starts with the top 10 by
+     total R with trades, signal days and the label (too few to judge / progress, not evidence / at its judging point). Leaders under 100
+     trades are luck until judged: say so.
 1b. Check the plumbing (the virtual trades must be complete and right before anyone reads them):
    - The previous session's scanner setups: `.venv/bin/python -c "from quantscreen.book.live_scan import scan; import json,pandas as pd;
      n=pd.Timestamp.now(tz='America/New_York'); day=n.normalize().tz_localize(None) if (n.dayofweek<5 and n.hour>=16) else n.normalize().tz_localize(None)-pd.offsets.BDay(1);
@@ -73,16 +77,34 @@ strict bar, so prefer fewer, better ideas, and never repeat a family the ledger 
       a fixed menu of (entry: as-is / stable) x (stop: as-is / 1.0 ATR / 1.5 ATR) <= 6 variants, picked on the first 60% only as the
       protocol says. Report gross R, cost R and net R separately. Round 1 found wide-stop day trades had no edge before costs:
       if this repeats that, say so plainly. Its prompt is a diagnosis of losing trades, so treat it as an idea, never as evidence.
-   FOCUS (user's call, 25 Nov 2026): until the queue is empty, ideas are ICT-model refinements and ways to trade them (markets, venues,
-   execution), never new families. Don't re-test markets REPLICATION.md already failed.
+   FOCUS (user's call, 4 Dec 2026, replacing the 25 Nov ICT-only focus: "keep trying to find and create and test new strategies
+   autonomously ... and make sure you test them a lot of times"): NEW FAMILIES ARE ALLOWED. Never hold a round only because the queue
+   is empty. Rules for choosing:
+   - LOTS OF TRADES: only ideas whose development walk-forward can reach 300+ trades (many markets, frequent signals, or long daily
+     history: the 15 international indices, US indices 1950 on, the 180 ETFs, commodities, S&P 1500 stocks). An idea that can't reach
+     100 walk-forward trades on development data is not run at all: a small sample can't prove anything however many times it is re-run.
+   - NEW MECHANISMS, not new knobs on a failed one: the ledger shows what failed (every intraday ICT / sweep / FVG / engine variant on the
+     CFD proxies, wide-stop day trades, turn of month and pre-holiday day trades). Prefer daily and multi-day rules on index / commodity /
+     ETF CFDs (cheapest costs), building on mechanisms that held up on unseen data (dip-buy E20, Turnaround Tuesday N3, momentum rotation
+     B3, monthly trend): e.g. cross-market versions, regime conditions written BEFORE looking, different holding periods, other asset
+     classes. Sources of ideas: published, well-known anomalies (cite them in the setup file), never forward trades that happened to win.
+   - Re-running a cell, or re-picking a variant after seeing results, is never "more testing": it raises the bar and proves nothing.
+     More testing means more INDEPENDENT trades: more markets, more years, and live virtual trades.
+   Don't re-test markets REPLICATION.md already failed.
 4. Run them through the strategy search protocol (research/search/protocol.json, research/search/run.py): write the new
    setups/search/X*.json and configs and commit them BEFORE running; development data only (before 2024-01-01); every cell is logged in
    research/search/ledger.csv so the strict bar (1 - 0.05/N) rises with each try. Finalist: 100+ walk-forward trades, strict interval
    above 0 after costs, >90th percentile of random entries. Run long commands in the foreground with generous timeouts.
-5. A finalist gets its ONE look at the locked years (research/search/holdout.py; never a second look). If it passes, pre-register it as
-   a new forward cell (new validation/forward_*.json, start = the next weekday, frozen variant, the same keep/drop rules as
-   validation/forward_all.json), wire it into the nightly forward run / scoreboard if code is needed (with tests), and if it is a
-   same-day strategy on the CFD proxies add it to quantscreen/book/live_scan.py IDS. Never change an existing cell.
+5. A finalist gets its ONE look at the locked years (research/search/holdout.py; never a second look).
+5b. LIVE VIRTUAL TRADING of every promising idea (user's call, 4 Dec 2026): a cell whose development walk-forward record has 100+ trades
+   and a positive net R after costs (finalist or not), and a finalist that passed its locked look, joins live virtual trading. Write
+   validation/forward_lab_r<round>.json BEFORE any forward data (copy the shape of validation/forward_x1701.json: id, written,
+   forward_start = the next weekday, freeze_closed_trades true, judge_min_signal_days 20, cells with strategy / name / timeframe /
+   group / frozen variant = the walk-forward's current pick / spec_file / record_before with its development numbers and labels).
+   The nightly book job runs every validation/forward_lab_*.json automatically (book/live.py _scoreboard) and its trades flow into the
+   journal and the +R leaderboard; no code is needed. Never edit a forward file after its start: a change is a new file. Each joins as
+   VIRTUAL ONLY, judged once at 100 trades and 20 signal days; never a trade call before that. If it is a same-day strategy on the CFD
+   proxies, it may also be added to quantscreen/book/live_scan.py IDS (with tests). Never change an existing cell.
 6. Record the round in docs/STRATEGY_LAB.md: ideas, trades, dates, in/out-of-sample labels, results, what joined the forward test.
 
 FINISH: run `.venv/bin/python -m pytest tests -q` if any code changed; commit each working stage (end commit messages with
