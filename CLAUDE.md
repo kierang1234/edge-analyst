@@ -303,6 +303,9 @@ upcoming event risk.
   (gitignored) holds the Render lines. Endpoints: `/api/push/key`, `/subscribe`, `/unsubscribe`, `/test-push`, `/api/push/devices`
   (X-Push-Secret header). UI: Alerts button > dialog (`app/static/alerts.js`).
 - Alerts run in GitHub Actions (public repo: free standard runners), not on Render, so Render's free spin-down doesn't stop them.
+- Push endpoints refuse with 403, never 401: app.js sends any /api/ 401 to the site login page (that loop confused the user on
+  4 Dec 2026). The field is "Alert code" (plain text, no autocapitalise) so iPhone password autofill leaves it alone. Set up and
+  tested on the user's iPhone and Mac (4 Dec 2026).
 
 ## TradingAgents port (4 Dec 2026, user's call: "port the free parts", no paid Tauric key)
 - From TradingAgents 1.0.1 (Tauric Research, Apache-2.0; licence in `licenses/TradingAgents-LICENSE.txt`, credit in each file's header):
