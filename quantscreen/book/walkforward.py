@@ -462,6 +462,7 @@ def refresh(log=print, pause: float = 0.6) -> int:
     jobs = [("SPY", "1d"), ("^VIX", "1d")] + [(s, "1d") for s in etf_markets()]  # the monthly ETF trend rule's 180 ETFs
     for spec in load_book():
         tf = spec["base"]["timeframe"]
+        tf = "1h" if tf == "4h" else tf  # 4h bars are built from stored 1h bars (four_hour); there is no 4h feed (KeyError before 4 Dec 2026)
         for g in spec["groups"].values():
             jobs += [(s, tf) for s in markets(g)]
     for s, tf in dict.fromkeys(jobs):
