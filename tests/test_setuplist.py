@@ -156,3 +156,11 @@ def test_losing_record_never_green_from_a_positive_live_sample():
          "verdict_rank": 1, "r_t1": 1.0, "r_t2": 2.0, "cost_r": 0.05, "yours": {"trades": 2, "won": 2, "avg_r": 2.3}}
     quality(s)
     assert not s["quality"][0]["ok"] and not s["alert"]
+
+
+def test_same_bet_groups_correlated_setups():
+    from quantscreen.setuplist import same_bets, same_bet_text
+    s = [{"market": "US100", "side": "SHORT"}, {"market": "US2000", "side": "SHORT"}, {"market": "Oil (WTI)", "side": "SHORT"},
+         {"market": "US500", "side": "LONG"}, {"market": "GOLD", "side": "LONG"}]
+    assert same_bets(s) == [("US indices", "SHORT", ["US100", "US2000"])]
+    assert "take one" in same_bet_text(s)[0].lower()

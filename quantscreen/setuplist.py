@@ -1081,6 +1081,34 @@ def _key_html() -> str:
             + _ul([f"<b>{html.escape(k)}</b>: {html.escape(v)}" for k, v in KEY]) + "</details>")
 
 
+# ---------------------------------------------------------------- same bet (4 Dec 2026 audit: 4 index/oil shorts e-mailed within 21 min)
+# Markets that move together: daily-return correlation 0.77-0.94 over the last year for the US index CFDs (risk board, 4 Dec 2026),
+# 0.82 gold/silver, 0.75 DE40/UK100; Brent and WTI are the same oil. Same side in one group = one bigger position, not separate trades.
+SAME_BET = {"US indices": {"US100", "US500", "US30", "US2000", "QQQ", "SPY", "DIA", "IWM"},
+            "oil": {"OIL", "BRENT", "OIL (WTI)", "OIL (BRENT)", "USO", "BNO", "UGA"},
+            "gold and silver": {"GOLD", "SILVER", "GLD", "SLV"}, "European indices": {"DE40", "UK100", "FR40", "EU50", "EWG", "EWU"}}
+
+
+def same_bets(setups: list) -> list:
+    """[(group, side, [markets])] where 2+ setups take the same side in one group of markets that move together."""
+    out = []
+    for g, members in SAME_BET.items():
+        for side in ("LONG", "SHORT"):
+            hit = []
+            for x in setups:
+                names = {str(x.get("market") or "").upper(), str(x.get("symbol") or "").upper()}
+                if x.get("side") == side and names & members and x.get("market") not in hit:
+                    hit.append(x.get("market"))
+            if len(hit) >= 2:
+                out.append((g, side, hit))
+    return out
+
+
+def same_bet_text(setups: list) -> list:
+    return [f"SAME BET: {side} {', '.join(m)} ({g} move together): together they are ONE bigger position. Take one, or split your "
+            f"normal risk between them." for g, side, m in same_bets(setups)]
+
+
 def email(new: list, inline: bool = False, lessons_now: list | None = None) -> dict:
     """Bullet points with what each number means (1 Dec 2026). inline: charts as data URIs for a preview file; else attached by cid."""
     import html
@@ -1160,6 +1188,8 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
                    f"<span style='color:{tone_of[s.get('verdict_rank', 4)]}'>{E(s['verdict'])}</span>" for s in new])
     head = (f"<h2 style='margin:0 0 6px'>Setups found now</h2><div>{len(new)} new setup{'s' if len(new) != 1 else ''}, best track record first. "
             f"<b>{len(best)} with a positive history.</b></div>{summary}"
+            + "".join(f"<div style='background:#fff7ed;border-left:6px solid #ea580c;border-radius:8px;padding:8px 12px;margin:8px 0'><b>{E(t)}</b></div>"
+                      for t in same_bet_text(new))
             + (("<div style='background:#fef2f2;border-radius:8px;padding:8px 12px;margin:8px 0'><b>Your lessons so far</b> (from your journal; "
                 "updated with every trade you log)" + _ul([E(x) for x in lessons_now]) + "</div>") if lessons_now else "")
             + _key_html())

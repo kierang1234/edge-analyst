@@ -45,9 +45,28 @@ def _load(path: str) -> dict:
     return out
 
 
+_KIND_ROW = {"index": "INDEX_DEFAULT", "fx": "FX_DEFAULT", "commodity": "COMMODITY_DEFAULT"}
+
+
+@lru_cache(maxsize=512)
+def _kind(market: str) -> str | None:
+    try:
+        from ..instruments import resolve
+        return resolve(market).get("kind")
+    except Exception:
+        return None
+
+
 def cost_row(market: str) -> dict:
+    """The market's own row; else its asset class's default (index / FX / commodity, estimates); else the stock CFD row.
+    Fix 4 Dec 2026: every market without a row used to get the STOCK row (0.31%), so FX pairs, smaller indices and soft
+    commodities were charged 6-30x their real spread (USDCAD 1.4R, Dollar Index 2.2R on one trade)."""
     t = load_costs()
-    return t.get(market.upper()) or t["STOCK"]
+    m = market.upper()
+    if m in t:
+        return t[m]
+    row = _KIND_ROW.get(_kind(m) or "")
+    return t.get(row) if row and row in t else t["STOCK"]
 
 
 def round_trip(market: str, price: float) -> float:

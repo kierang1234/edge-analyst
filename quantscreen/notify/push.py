@@ -256,5 +256,12 @@ def setup_push(setups: list, lead: str = "setup", url: str = "/?m=trade") -> dic
                                   f"TP {_n(tp)}" if tp is not None else "", f"{float(r):.1f}R" if r is not None else "", s.get("code") or ""] if x)
     if len(setups) > 1:
         body += f" (+{len(setups) - 1} more)"
+        try:
+            from ..setuplist import same_bets
+            sb = same_bets(setups)
+            if sb:
+                body += " · SAME BET: " + "; ".join(f"{side} {'/'.join(m)}" for _, side, m in sb) + ": take one"
+        except Exception:
+            pass
     return {"title": f"{s.get('market')} {s.get('side')} {lead}", "body": body or (s.get("name") or ""), "url": url,
             "tag": f"{lead}:" + ",".join(sorted(str(x.get('key') or x.get('code')) for x in setups))[:56]}
