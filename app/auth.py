@@ -61,7 +61,7 @@ def _locked(ip: str) -> bool:
 LOGIN_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Edge Analyst</title>
 <meta name="theme-color" content="#0b1220"><link rel="apple-touch-icon" href="/static/icon-180.png">
-<link rel="icon" href="/static/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/static/icon-192.png"><link rel="manifest" href="/static/manifest.json">
 <style>
 :root{--bg:#f4f6fa;--s:#fff;--b:#dde2ea;--t:#0f172a;--m:#5b6577;--a:#2563eb;--e:#b91c1c;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1220;--s:#111a2e;--b:#24324f;--t:#e6ebf5;--m:#8e9bb5;--a:#3b82f6;--e:#f87171;color-scheme:dark}}

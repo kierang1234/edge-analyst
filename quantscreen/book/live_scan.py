@@ -437,7 +437,10 @@ def alert(now: pd.Timestamp | None = None, log=print) -> int:
     if not new:
         log(f"live setups: none new ({len(out['setups'])} today)")
         return 0
-    emails.send(email(new))
+    mail = email(new)
+    from ..notify.push import setup_push
+    mail["push"] = setup_push(new, "setup (virtual, untested)")
+    emails.send(mail)
     for s in new:
         mark("live:" + s["key"])
     log(f"live setups: sent {len(new)}")

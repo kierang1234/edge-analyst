@@ -159,7 +159,10 @@ def email(rows: list) -> dict:
                    for _, _, k, t in rows)
     subj = "TRADE UPDATE: " + "; ".join(f"{('BUY' if p['direction'] == 'long' else 'SELL')} {p['market']} {word[kind_of(k)]}" for _, p, k, _ in rows)
     from .layout import page
-    return {"subject": subj[:180], "images": [],
+    first = rows[0]
+    push = {"title": f"{'BUY' if first[1]['direction'] == 'long' else 'SELL'} {first[1]['market']}: {word[kind_of(first[2])]}",
+            "body": first[3] + (f" (+{len(rows) - 1} more)" if len(rows) > 1 else ""), "tag": "rem:" + ",".join(k for k, *_ in rows)[:60]}
+    return {"subject": subj[:180], "images": [], "push": push,
             "html": page("Trade update", ["What the plan says to do now, for setups you were e-mailed today (card levels, completed 5-minute "
                                           "bars). Your take-profit and stop orders on Trading 212 normally did this already: this is a check."],
                          [body], ["R"])}
@@ -318,6 +321,7 @@ def take(market: str, fill: float | None = None, log=print, now: pd.Timestamp | 
             + "<div style='font-size:13px;color:#6b7280'>From now on you'll get an email when T1, T2 or the stop is reached and 30 minutes "
               "before the close-out. Tell Claude when you close it (a screenshot) to log and review it.</div>")
     mail = {"subject": f"TRACKING {code_of(p)}: {side} {p['market']} (you're in)", "images": [],
+            "push": {"title": f"Tracking {side} {p['market']}", "body": " ".join(lines)[:180], "tag": f"track:{p['id']}"},
             "html": page(f"Tracking your {side} {p['market']}", [], [body], ["R"])}
     ics = calendar_ics([{"key": p["id"], "market": p["market"], "plan": {**pl, "side": side, "close_uk": _uk(pd.Timestamp(int(p["exit_by_utc"]), unit="s", tz="UTC"))
                                                                                           if p.get("exit_by_utc") else None}}], now)

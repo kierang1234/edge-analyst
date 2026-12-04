@@ -198,12 +198,60 @@ def index():
 
 @app.get("/manifest.webmanifest")
 def manifest():
-    return FileResponse(STATIC / "manifest.webmanifest", media_type="application/manifest+json")
+    return FileResponse(STATIC / "manifest.json", media_type="application/manifest+json")
 
 
 @app.get("/sw.js")
 def sw():
-    return FileResponse(STATIC / "sw.js", media_type="application/javascript")
+    return FileResponse(STATIC / "sw.js", media_type="application/javascript", headers={"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"})
+
+
+# ---------------------------------------------------------------- push notifications (installed app on iPhone + Mac, 4 Dec 2026)
+def _push_auth(request: Request):
+    from quantscreen.notify import push
+    if not push.secret_ok(request.headers.get("x-push-secret")):
+        raise HTTPException(401, "Wrong or missing alert secret (Settings > Alerts).")
+    return push
+
+
+@app.get("/api/push/key")
+def push_key():
+    from quantscreen.notify import push
+    return {"key": push.public_key(), "configured": push.configured()}
+
+
+@app.post("/subscribe")
+async def push_subscribe(request: Request):
+    push = _push_auth(request)
+    b = await request.json()
+    try:
+        i = push.add(b.get("subscription") or {}, str(b.get("label") or "Device"))
+    except ValueError:
+        raise HTTPException(400, "That isn't a push subscription.")
+    return {"ok": True, "id": i}
+
+
+@app.post("/unsubscribe")
+async def push_unsubscribe(request: Request):
+    push = _push_auth(request)
+    b = await request.json()
+    i = b.get("id") or (push.sub_id(b["endpoint"]) if b.get("endpoint") else None)
+    return {"ok": bool(i) and push.remove(str(i))}
+
+
+@app.post("/test-push")
+def push_test(request: Request):
+    push = _push_auth(request)
+    import time as _t
+    r = push.send_push("Edge Analyst test", f"Alerts are working on this device ({_t.strftime('%H:%M:%S', _t.gmtime())} UTC).",
+                       "/?m=trade", tag=f"test:{int(_t.time())}", dedupe=False)
+    return {"ok": r["sent"] > 0, **r}
+
+
+@app.get("/api/push/devices")
+def push_devices(request: Request):
+    push = _push_auth(request)
+    return {"devices": push.devices()}
 
 
 # Content-Security-Policy (Phase 9): your AI key lives in this browser's storage, so only these sources may run code or

@@ -37,6 +37,9 @@ jobs:
       QS_EMAIL_FROM: ${{ secrets.QS_EMAIL_FROM }}
       QS_EMAIL_TO: ${{ secrets.QS_EMAIL_TO }}
       QS_EMAIL_APP_PASSWORD: ${{ secrets.QS_EMAIL_APP_PASSWORD }}
+      VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       QS_CACHE: ${{ github.workspace }}/.cache
     steps:

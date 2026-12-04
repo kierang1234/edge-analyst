@@ -351,7 +351,9 @@ def send_alerts(db, alerts: list, log=print) -> int:
                  "The price reaction (+5m, +15m, +1h, close) is recorded on the site's News card."],
                 secs, ["news_impact", "reaction", "drift"])
     emails.send({"subject": f"News: {alerts[0]['category']} · {', '.join(alerts[0]['tickers'] or alerts[0]['markets'])}"
-                            + (f" (+{len(alerts) - 1} more)" if len(alerts) > 1 else ""), "html": body, "images": []})
+                            + (f" (+{len(alerts) - 1} more)" if len(alerts) > 1 else ""), "html": body, "images": [],
+                 "push": {"title": f"News: {', '.join(alerts[0]['markets'] or alerts[0]['tickers'])}", "body": alerts[0]["title"],
+                          "tag": "news:" + ",".join(str(a["id"]) for a in alerts)[:58]}})
     with db:
         db.executemany("UPDATE news_items SET alerted = 1 WHERE id = ?", [(a["id"],) for a in alerts])
     return len(alerts)

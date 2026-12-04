@@ -1180,6 +1180,8 @@ def alert(out: dict, log=print) -> int:
         return 0
     new = new[:10]
     mail = email(new, lessons_now=out.get("lessons"))
+    from .notify.push import setup_push
+    mail["push"] = setup_push(new, "setup")
     emails.send(mail)
     for s in new:
         mark(s["key"])
@@ -1275,7 +1277,8 @@ def trigger_alerts(out: dict, log=print) -> int:
     emails.send({"subject": subj, "html": page("Your armed setup triggered", [
         "A setup you were sent while it was waiting (or asked to watch) has now triggered.",
         "Place it only at the plan's prices; if price is already past the entry, it's late: skip it."], rows, ["R", "order_types", "targets"]),
-        "images": []})
+        "images": [], "push": {**__import__("quantscreen.notify.push", fromlist=["setup_push"]).setup_push(take or fired, "TAKE IT NOW" if take else "late: skip"),
+                               "title": subj}})
     for s in fired:
         mark("trig:" + s["key"])
     log(f"trigger e-mails: {len(fired)}")

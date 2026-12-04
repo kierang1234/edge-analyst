@@ -1345,13 +1345,18 @@ def send(mail: dict) -> None:
             with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
                 s.login(sender, pw)
                 s.send_message(msg)
-            return
+            break
         except smtplib.SMTPAuthenticationError:
             raise  # a wrong app password won't fix itself
         except (OSError, smtplib.SMTPException):
             if attempt == 3:
                 raise
             time.sleep(60)
+    try:  # the same alert as a push notification on the installed app (iPhone + Mac, 4 Dec 2026); never breaks the email
+        from .push import for_mail
+        for_mail(mail)
+    except Exception:
+        pass
 
 
 def session_label(now: datetime) -> str:

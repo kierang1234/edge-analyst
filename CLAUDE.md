@@ -291,6 +291,19 @@ upcoming event risk.
   UTC walk-forward + signals; commits to main and deploys. Universes: `us_broad` (S&P 500/400/600 + Nasdaq-100 today's members,
   `data/sp500.py fetch_broad`), `commodities` (18 Yahoo futures), `us_filings` (us_large_frozen + Nasdaq-100).
 
+## Installed app and push alerts (4 Dec 2026, user's request; free only)
+- The site is a PWA (`app/static/manifest.json`, id "/", start_url "/?m=trade"; `/sw.js` with Service-Worker-Allowed: /; no caching of
+  /api data). iPhone: Safari > Share > Add to Home Screen (iOS 16.4+); Mac: Safari > File > Add to Dock (or Chrome's install).
+- Push: `quantscreen/notify/push.py` (`send_push(title, body, url, tag)`, standard Web Push / VAPID via pywebpush, no Apple developer
+  account). `emails.send` pushes after every email it sends (`mail["push"]` = lock-screen title/body/tag, else the subject); a push
+  error never breaks the email. Subscriptions: table `push_subs` in the online journal (Neon, free, no expiry); 404/410 deletes one;
+  table `push_sent` dedupes a tag for 6 h (atomic, so overlapping jobs can't double-push).
+- Keys only in env: VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / VAPID_SUBJECT (GitHub Actions secrets, Render env, .env.local) and
+  PUSH_SECRET (Render + .env.local; the user types it once per device in Alerts). Never print or commit them. `.env.render-push`
+  (gitignored) holds the Render lines. Endpoints: `/api/push/key`, `/subscribe`, `/unsubscribe`, `/test-push`, `/api/push/devices`
+  (X-Push-Secret header). UI: Alerts button > dialog (`app/static/alerts.js`).
+- Alerts run in GitHub Actions (public repo: free standard runners), not on Render, so Render's free spin-down doesn't stop them.
+
 ## TradingAgents port (4 Dec 2026, user's call: "port the free parts", no paid Tauric key)
 - From TradingAgents 1.0.1 (Tauric Research, Apache-2.0; licence in `licenses/TradingAgents-LICENSE.txt`, credit in each file's header):
   `quantscreen/riskmath.py` (risk / VaR / drawdown / beta / correlation / portfolio risk, Ledoit-Wolf, capped min-variance, risk parity,

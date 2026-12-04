@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Edge Analyst">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/static/manifest.json">
 <link rel="apple-touch-icon" href="/static/icon-180.png">
 <link rel="icon" href="/static/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +28,7 @@
     <button type="button" role="tab" data-mode="trade" aria-selected="false">Trade</button>
   </div>
   <button type="button" id="riskBtn" class="ai-status" title="Account size, risk per trade and daily limits">Risk</button>
+  <button type="button" id="alertsBtn" class="ai-status" title="Push notifications on this device" aria-haspopup="dialog">Alerts</button>
   <button type="button" id="aiStatus" class="ai-status" title="AI settings" aria-haspopup="dialog">AI</button>
 </header>
 
@@ -540,6 +541,26 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" hidden></div>
+<dialog id="alertsDialog" class="dialog" aria-labelledby="alertsTitle">
+  <form method="dialog" id="alertsForm" class="risk-form">
+    <h2 id="alertsTitle">Alerts on this device</h2>
+    <p class="small muted">Push notifications for the same alerts you get by email (setups, triggers, trades you're in, high-impact news). Free web push: no App Store, no account.</p>
+    <p class="small"><b>Status:</b> <span id="alStatus">checking…</span></p>
+    <div class="small" id="alInstall" hidden></div>
+    <label>Alert secret (entered once on each device) <input name="secret" type="password" autocomplete="off" id="alSecret"></label>
+    <label>This device's name <input name="label" id="alLabel" maxlength="40"></label>
+    <div class="risk-actions al-actions">
+      <button type="button" class="btn primary" id="alEnable">Enable alerts on this device</button>
+      <button type="button" class="btn" id="alTest">Send test notification</button>
+      <button type="button" class="btn" id="alDisable">Disable alerts on this device</button>
+    </div>
+    <p class="small" id="alMsg" role="status"></p>
+    <h3 class="small">Devices getting alerts</h3>
+    <ul class="small" id="alDevices"></ul>
+    <p class="small muted">If nothing shows: check Focus / Do Not Disturb, and on the Mac System Settings &gt; Notifications &gt; Edge Analyst.</p>
+    <div class="risk-actions"><button class="btn" value="cancel">Close</button></div>
+  </form>
+</dialog>
 <dialog id="riskDialog" class="dialog">
   <form method="dialog" id="riskForm" class="risk-form">
     <h2>Risk settings</h2>
@@ -578,6 +599,7 @@
 <script src="/static/book.js"></script>
 <script src="/static/setuplist.js"></script>
 <script src="/static/riskboard.js"></script>
+<script src="/static/alerts.js"></script>
 <script src="/static/rulebook.js"></script>
 <script src="/static/report.js"></script>
 <script src="/static/app.js"></script>
