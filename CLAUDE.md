@@ -579,7 +579,7 @@ upcoming event risk.
   News card (`/api/news` -> drift) and in the Saturday report. Judged once at 100 trades.
 - Server job watchdog (4 Dec 2026, user's request; GitHub's timer barely fires and the Mac sleeps): `app/dispatch.py` on Render, every
   5 minutes while the server is awake (weekdays ~07:00-21:15 UTC), same rules as the Mac script. Needs GH_DISPATCH_TOKEN in Render env
-  (fine-grained token, this repo only, Actions read/write; never print it). `/api/watchdog` shows on/off and recent starts.
+  (fine-grained token, this repo only, Actions read/write; never print it). `/api/watchdog` shows on/off and recent starts. Token set and working since 4 Dec 2026 21:16 UTC.
 - Trading 212 notice (4 Dec 2026): US STOCK pre-market moves to 21:00 ET from Mon 7 Dec 02:00 UTC (extended hours). It does not apply
   to CFDs; regular hours and the CFD close are unchanged, so scans, sessions and close-outs are unchanged.
 - Scheduler watchdog (30 Nov 2026, user's request; GitHub skipped most scheduled runs that morning): Mac launchd
