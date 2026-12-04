@@ -61,6 +61,16 @@ strict bar, so prefer fewer, better ideas, and never repeat a family the ledger 
       ANSWERED 27 Nov 2026: the user will use Trading 212 only. Its costs (CFD 0.27%, Invest about 0.31% round trip, long only) are far
       above S43's 0.071% break-even on stocks, so no venue in scope can make the stock version pay: close round 13 without running it
       (no ledger cells), note why in the study file, and don't re-open it unless the user names another venue.
+   c. (4 Dec 2026) "Stable entries, larger stops" (the user's words: "make more stable entries and larger stops"). Engine replay
+      (backtests/edge/cfd_record.json, research ROOTCAUSE.md) shows tight stops (< 0.9 ATR) lose most and price drifts against the fill
+      after the signal; the 8-week monitor (4 Dec) lost -0.30R a trade with the retail fill delay vs -0.14R with a perfect fill.
+      Pre-register ONE family on the 8 CFD proxies, development years only (before 2024-01-01), the decision engine's own signals
+      unchanged: (i) STABLE ENTRY = a limit at the setup's level placed only after the NEXT 15m bar closes beyond it in the trade's
+      direction (a confirmed hold), cancelled if not filled within 4 bars or if price has run 0.25R past the level; (ii) LARGER STOP =
+      the further of the structural stop and 1.0 / 1.5 ATR(14, 15m), targets 1R / 2R of that wider risk, flat by the New York close;
+      a fixed menu of (entry: as-is / stable) x (stop: as-is / 1.0 ATR / 1.5 ATR) <= 6 variants, picked on the first 60% only as the
+      protocol says. Report gross R, cost R and net R separately. Round 1 found wide-stop day trades had no edge before costs:
+      if this repeats that, say so plainly. Its prompt is a diagnosis of losing trades, so treat it as an idea, never as evidence.
    FOCUS (user's call, 25 Nov 2026): until the queue is empty, ideas are ICT-model refinements and ways to trade them (markets, venues,
    execution), never new families. Don't re-test markets REPLICATION.md already failed.
 4. Run them through the strategy search protocol (research/search/protocol.json, research/search/run.py): write the new
