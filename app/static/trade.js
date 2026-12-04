@@ -126,6 +126,7 @@ function renderTrade(p, { keepChart = false, followup = false } = {}) {
   renderContext("#tContext", p);
   if (!same) {
     loadBigMoney();
+    if (typeof loadRiskBoard === "function") loadRiskBoard();
     loadNews(p.symbol || p.ticker || "");
   }
   $("#brokerClear").hidden = !p.broker_offset;

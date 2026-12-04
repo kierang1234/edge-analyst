@@ -306,6 +306,12 @@ def take(market: str, fill: float | None = None, log=print, now: pd.Timestamp | 
         sd, td = (-1, 1) if p["direction"] == "long" else (1, -1)
         lines.insert(0, f"Your fill {fill:,.2f}. Same distances from it: stop {fill + sd * risk:,.2f}, T1 {fill + td * abs(float(p['tp1']) - float(p['entry'])):,.2f}"
                      + (f", T2 {fill + td * abs(float(p['tp2']) - float(p['entry'])):,.2f}" if p.get("tp2") is not None else "") + ".")
+    try:  # other trades the user is in that move with or against this one (riskboard, ported TradingAgents maths)
+        from ..riskboard import tracked_trades, warning_lines
+        others = [t for t in tracked_trades(now) if not (t["market"] == p["market"] and t["side"] == (1 if p["direction"] == "long" else -1))]
+        lines += warning_lines(p["market"], 1 if p["direction"] == "long" else -1, others)
+    except Exception:
+        pass
     from ..setuplist import ticket_html
     body = ("<div style='font-size:15px'><ul>" + "".join(f"<li>{E(x)}</li>" for x in lines) + "</ul></div>"
             + (ticket_html(pl) if pl.get("steps") else "")

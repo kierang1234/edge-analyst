@@ -1058,6 +1058,43 @@ def bigmoney():
         return {"ok": False, "note": f"Big money data unavailable ({type(e).__name__})."}
 
 
+@app.get("/api/riskboard")
+def riskboard_view():
+    """Risk board (TradingAgents' free risk maths, ported): per-market volatility / VaR / drawdown / beta, correlations, in-sample
+    weights, and the combined risk of the trades the user said they're in. Descriptive only."""
+    from quantscreen.riskboard import board
+    try:
+        return jsonable(board(with_trades=True))
+    except Exception as e:
+        return {"ok": False, "note": f"Risk board unavailable ({type(e).__name__})."}
+
+
+@app.get("/api/predictions")
+def predictions_view():
+    """Polymarket crowd odds on open macro markets (public gamma API, no key), cached 30 minutes. Context only."""
+    from quantscreen.altdata.polymarket import board
+    try:
+        return jsonable({"ok": True, **board()})
+    except Exception as e:
+        return {"ok": False, "note": f"Prediction markets unavailable ({type(e).__name__})."}
+
+
+@app.get("/api/valuation")
+def valuation_view(symbol: str, growth: float = 8.0, years: int = 5, fade: Optional[float] = None, terminal: float = 2.5,
+                   rf: float = 4.0, erp: float = 5.0, discount: Optional[float] = None):
+    """DCF what-if on Yahoo's free figures with the user's assumptions (ported from TradingAgents). Untested; not a trade call."""
+    from quantscreen.valuation_dcf import valuation
+    sym = symbol.strip().upper()
+    if not sym or len(sym) > 12 or not all(ch.isalnum() or ch in ".-^=" for ch in sym):
+        raise HTTPException(400, "Give a stock symbol, e.g. AAPL.")
+    if not (1 <= years <= 15):
+        raise HTTPException(400, "Years must be 1 to 15.")
+    try:
+        return jsonable(valuation(sym, growth, years, fade, terminal, rf, erp, discount_pct=discount))
+    except Exception as e:
+        return {"error": f"Valuation unavailable ({type(e).__name__})."}
+
+
 @app.post("/api/smc/rulebook")
 async def smc_rulebook(request: Request):
     """Chart overlay: the rulebook's building blocks (docs/strategy-rulebook.md Part B) on the candles sent (the ones on screen)."""

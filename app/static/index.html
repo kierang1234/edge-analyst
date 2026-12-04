@@ -213,6 +213,12 @@
     <div class="card"><div class="card-h"><h2>Market context</h2><span class="small muted" id="tClock"></span></div><div id="tContext"></div></div>
     <div class="card"><div class="card-h"><h2>News and catalysts</h2><span class="small muted">first seen · price reaction</span></div><div id="tNews"></div></div>
     <div class="card"><div class="card-h"><h2>Big money</h2><span class="small muted" id="tBigAsOf"></span></div><div id="tBigMoney"></div></div>
+    <div class="card"><div class="card-h"><h2>Risk board</h2><span class="small muted" id="tRiskAsOf"></span></div><div id="tRiskBoard"></div>
+      <h3 class="small">Crowd odds (Polymarket)</h3><div id="tPredictions"></div>
+      <h3 class="small">DCF what-if (stocks)</h3>
+      <form id="tValForm" class="small"><input name="symbol" placeholder="AAPL" size="7" required aria-label="Stock symbol">
+        growth <input name="growth" value="8" size="3" aria-label="Growth % a year">% for <input name="years" value="5" size="2" aria-label="Years"> yrs,
+        terminal <input name="terminal" value="2.5" size="3" aria-label="Terminal growth %">% <button type="submit">Value</button></form><div id="tValOut"></div></div>
 
     <div class="card live-card" data-live="trade">
       <div class="card-h"><h2>Live status</h2><span class="live-age small"></span></div>
@@ -571,6 +577,7 @@
 <script src="/static/factorlab.js"></script>
 <script src="/static/book.js"></script>
 <script src="/static/setuplist.js"></script>
+<script src="/static/riskboard.js"></script>
 <script src="/static/rulebook.js"></script>
 <script src="/static/report.js"></script>
 <script src="/static/app.js"></script>

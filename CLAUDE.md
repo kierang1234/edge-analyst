@@ -291,6 +291,18 @@ upcoming event risk.
   UTC walk-forward + signals; commits to main and deploys. Universes: `us_broad` (S&P 500/400/600 + Nasdaq-100 today's members,
   `data/sp500.py fetch_broad`), `commodities` (18 Yahoo futures), `us_filings` (us_large_frozen + Nasdaq-100).
 
+## TradingAgents port (4 Dec 2026, user's call: "port the free parts", no paid Tauric key)
+- From TradingAgents 1.0.1 (Tauric Research, Apache-2.0; licence in `licenses/TradingAgents-LICENSE.txt`, credit in each file's header):
+  `quantscreen/riskmath.py` (risk / VaR / drawdown / beta / correlation / portfolio risk, Ledoit-Wolf, capped min-variance, risk parity,
+  plus `combined_trade_risk` for open trades), `quantscreen/valuation_dcf.py` (WACC + DCF on Yahoo's free fundamentals: today's figures,
+  a what-if, untested), `quantscreen/altdata/polymarket.py` (gamma-api public search, no key, open markets only, cached 30 min).
+- `quantscreen/riskboard.py`: the CFD markets' risk table, correlations, in-sample weights and the combined risk of tracked trades
+  (taken = 1). `/api/riskboard`, `/api/predictions`, `/api/valuation`; "Risk board" card on the trade dashboard (`app/static/riskboard.js`,
+  inside Details). The TRACKING email lists other tracked trades that move with or against the new one (|corr| >= 0.7).
+- Descriptive / context only: nothing here changes a card, a gate or an alert. Not ported (needs the paid Tauric API): statements,
+  filings, news, technicals, ownership, screening. Free equivalents already here: SEC Form 4 / altdata, news/, Yahoo bars.
+- yfinance's `download` shares one global result table: parallel downloads can add each other's tickers. Keep only your own columns.
+
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every
   commit's email rewritten to the GitHub no-reply address (force-push; backup bundle kept off-repo). Commit only with
