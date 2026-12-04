@@ -148,6 +148,18 @@ def _keep_warm():
                         pass
             _t.sleep(240)
     threading.Thread(target=loop, daemon=True, name="keep-warm").start()
+    try:  # job watchdog: start overdue GitHub jobs while the Mac is asleep (4 Dec 2026; needs GH_DISPATCH_TOKEN)
+        from app import dispatch
+        dispatch.start()
+    except Exception:
+        pass
+
+
+@app.get("/api/watchdog")
+def watchdog_view():
+    """Is the server's job watchdog on, and what has it started lately (no token shown)."""
+    from app import dispatch
+    return {"on": bool(os.environ.get("GH_DISPATCH_TOKEN")), "recent": dispatch.LOG[-20:]}
 
 
 app.middleware("http")(rate_limit)

@@ -577,6 +577,11 @@ upcoming event risk.
   item from 30 Nov (00:00-15:00 NY, weekdays) -> one virtual trade in the direction of the first 15 minutes (skip under 0.05%), entry at the
   +15m open, 0.3% stop, exit at the 15:55 NY close; H2 fade = the same trades reversed. Settled inside the 5-minute news job; shown on the
   News card (`/api/news` -> drift) and in the Saturday report. Judged once at 100 trades.
+- Server job watchdog (4 Dec 2026, user's request; GitHub's timer barely fires and the Mac sleeps): `app/dispatch.py` on Render, every
+  5 minutes while the server is awake (weekdays ~07:00-21:15 UTC), same rules as the Mac script. Needs GH_DISPATCH_TOKEN in Render env
+  (fine-grained token, this repo only, Actions read/write; never print it). `/api/watchdog` shows on/off and recent starts.
+- Trading 212 notice (4 Dec 2026): US STOCK pre-market moves to 21:00 ET from Mon 7 Dec 02:00 UTC (extended hours). It does not apply
+  to CFDs; regular hours and the CFD close are unchanged, so scans, sessions and close-outs are unchanged.
 - Scheduler watchdog (30 Nov 2026, user's request; GitHub skipped most scheduled runs that morning): Mac launchd
   `com.edgeanalyst.dispatch-watchdog` (every 5 min, `scripts/dispatch_watchdog.sh`, plist in scripts/) starts news.yml (if no run for 8 min,
   06:00-22:00 UTC), scan.yml (17 min, 13:00-21:30) and emails.yml (`-f mode=due`, 70 min) with the Mac's gh login, weekdays only, skipping
