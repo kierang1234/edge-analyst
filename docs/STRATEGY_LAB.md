@@ -358,3 +358,56 @@ answer is "no trade".
   - **For the user:** widening the focus (e.g. the daily index families that held up on unseen data) would let rounds resume.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
 - **Deploy:** `python -m app.deploy` started a deploy of 858e9cb (this entry), but it did not confirm the site was live within about 5 minutes, so I stopped waiting. Not confirmed live. If the Strategy lab card lacks this entry, press Manual Deploy on Render.
+
+## 2026-12-04 (Fri), covering Thu 3 Dec
+
+- **Virtual trades from the live scanner** (journal source `paper`, read from the website's `/api/book/paper`).
+  - 38 setups logged on 3 Dec, 9 filled, 29 never reached their limit. Filled total: **-2.31R**.
+  - Winners: S44.base QQQ long +0.95 (T1, then time exit); S26.base QQQ long +0.95 (T1, then time exit); S34 QQQ short +0.83 (T1,
+    then time exit).
+  - Losers: S32.base QQQ long -0.23 (stop); S34 WEAT long -0.28 (T1, then stop); S34 QQQ short -1.01, -1.01, -1.01 (three stops);
+    S34 SOYB long -1.50 (stop).
+  - S34 (frozen variant) had 6 fills for -3.97R. The `base` (every-signal, untested) variants had 3 fills for +1.67R.
+  - No `.bias` copy was logged: none of the 38 setups had the daily and hourly bias agreeing.
+  - Since 30 Nov: 45 filled live-scanner trades, -12.09R (-0.27R a trade). No single strategy has 30 yet (most: S26.base, 11).
+    Too few to judge; progress, not evidence.
+- **Plumbing: clean tonight.**
+  - I rebuilt the 3 Dec scan on this Mac: 38 setups. Each appears exactly once in the journal, with the same market, side, entry,
+    stop and signal time. None is missing and there are no extras.
+  - The 9 settled trades check out:
+    - Stops and T1s are on the right side of the entry.
+    - Net R is at or below gross R on every trade (cost subtracted).
+    - The time exits are the New York close.
+  - The S32.base BNO 0.0R stop from 1 Dec is explained, not a bug. In `settle.py` a market entry fills at the next bar's open. If
+    that open is at or past the stop, the trade fills and stops on the same bar at the fill price: 0R gross, cost only (-0.10R).
+    The other S32 stops under 1R (e.g. QQQ -0.21R on 3 Dec) have the same cause: the open was nearer the stop than the planned
+    entry, and R is measured against the planned risk.
+  - GitHub, 3 Dec: every run succeeded.
+    - emails.yml: 9 runs.
+    - scan.yml: 14 runs, with gaps from 13:11 to 16:31 UTC and from 17:49 to 20:04 UTC. Most runs were started by the Mac's
+      watchdog; the scheduled runs fired only twice. The gaps cost no virtual trades, because each scan covers the whole session and
+      the rebuild matched the journal.
+    - book.yml: one nightly run at 22:05.
+    - The last scan's log: "paper trades: 0 logged, 0 settled, 4 open", failed 0.
+- **Scoreboard** (built 2026-12-03 22:46 UTC, fresh). 109 cells: KEPT 0, STILL IN 0, TESTING 105, DROPPED 4. **No status changed
+  today.**
+  - Dropped: S19 stocks (897), S8 etfs_1h (57), S6 commodities_1h (34), S6 etfs_1h (32).
+  - Largest TESTING cells: S20 stocks 29 trades (+0.099R so far); S26 nasdaq_stocks 27 (-0.223R); S30 stocks 23 (-1.26R);
+    S34 nasdaq_stocks 22 (-0.653R).
+  - S20 reaches 30 trades with its next close. If its average is below 0 then, it is dropped.
+  - Forward closed trades (every forward_all cell), 3 Dec: 129 trades, -27.96R in total. S19 stocks 68 trades +2.14R; S1 stocks 8
+    trades -10.79R; S30 stocks 6 trades -9.13R. Progress, not evidence.
+- **Forward test** (`forward_book`, built 22:45): S1 stocks 19 of 100 trades; ETF trend 4; X702 cfd_proxies 1; the others 0.
+  X1701 (from 2 Dec): 2 trades. All far too few to judge.
+- **Wide forward test** (built 22:50): 2178 tests, 5907 trades over 540 variants. TESTING 2136, DROPPED 42 (up from 26), STILL IN 0,
+  KEPT 0. No variant has reached 30 trades without being dropped; the "best so far" list tops out at 3 trades.
+- **Refinement round: held (ledger unchanged at 68 cells, strict bar 1 - 0.05/68).** The reason is the same as on 1-3 Dec:
+  - The user's queue is empty.
+  - The focus is still ICT refinements only.
+  - Every ICT and same-day cell on the CFD proxies has failed, either its locked look (X702, X1603) or its replication (S43/S25/S26
+    on new markets, X1701).
+  - A new idea would be fishing, and it would raise the bar for every later idea.
+  - **For the user:** widening the focus (for example, to the daily index families that held up on unseen data) would let rounds
+    resume.
+- **Data:** none stale. The bar data and signals were built tonight.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
