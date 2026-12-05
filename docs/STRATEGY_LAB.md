@@ -411,3 +411,59 @@ answer is "no trade".
     resume.
 - **Data:** none stale. The bar data and signals were built tonight.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-05 (Sat), covering Fri 4 Dec
+
+- **Virtual trades from the live scanner** (journal source `paper`, read from the website's `/api/book/paper`):
+  - 52 setups logged on 4 Dec; 6 filled; 46 never reached their limit. Filled total: **-3.32R**.
+  - Winner: S26.base DIA short +1.44 (T1, then T2).
+  - Losers:
+    - S34 DIA long: -1.09, -1.08 and -1.07 (three stops).
+    - S34 WEAT long: -1.31 (stop).
+    - S32.base EWG long: -0.21. The open was at or past the stop, so the trade filled and stopped on the same bar. That is 0R gross, so the loss is the cost only (explained on 4 Dec).
+  - 13 `.bias` copies were logged: every-signal setups whose daily and hourly bias agreed (IWM long, BNO short, WEAT short).
+  - Since 30 Nov there have been 51 filled live-scanner trades, -15.41R in total (-0.30R a trade). S34 has the most: 13 trades, -5.88R. Every strategy is under 30, so these are too few to judge: progress, not evidence.
+- **Plumbing: clean.**
+  - I rebuilt the 4 Dec scan on this Mac: 52 setups. Each appears exactly once in the journal, with the same setup id, market, side, entry and stop. None is missing and there are no extras.
+  - The settled trades check out:
+    - Half comes off at T1 and the rest at T2 (DIA +1.5R gross).
+    - The stop is taken first.
+    - Net R is below gross R on every trade (cost subtracted).
+  - GitHub, 4 Dec: every run succeeded.
+    - emails.yml: 10 runs.
+    - scan.yml: 16 runs, of which 13 were started by the watchdog and 3 by the schedule. Gaps from 15:38 to 17:17 and from 17:17 to 20:56 UTC cost nothing, because the rebuild matched the journal.
+    - The last scan's log: "paper trades: 1 logged, 1 settled, 0 open", failed 0.
+- **Scoreboard** (built 2026-12-05 04:56 UTC, fresh). 109 cells: KEPT 0, STILL IN 1, TESTING 104, DROPPED 4.
+  - **Changed:** S20 day-trade tight-base breakout (stocks) went from TESTING to **STILL IN**. It has 32 trades, +0.06R a trade so far, over 7 signal days. It is dropped if its average falls below 0. Progress, not evidence.
+  - Still dropped: S19 stocks (992), S8 etfs_1h (58), S6 commodities_1h (34), S6 etfs_1h (34).
+  - Next to reach 30: S26 nasdaq_stocks (29 trades, -0.26R a trade so far).
+  - Forward closed trades (every forward_all cell) on 4 Dec: 122 trades, -32.14R. S19 stocks accounts for 89 of them (-13.35R).
+- **Forward test** (`forward_book`): S1 stocks has 20 of its 100 trades; ETF trend 4; X702 1; the others 0. X1701 has 1 trade (+0.47R). All far too few to judge.
+- **Wide forward test** (built 05:00): 2178 tests, 7637 trades over 559 variants. TESTING 2130, DROPPED 48 (up from 42), STILL IN 0, KEPT 0. No variant has reached 30 trades without being dropped.
+- **+R leaderboard** (website): 52 of 134 strategies have trades. 15 are +R and 37 are -R; the total is -110.45R over 1580 trades.
+  - The leader is S19 stocks: +80.39R over 992 trades. It comes from only 8 signal days, and it already failed its 100-trade judgement.
+  - Every other leader has under 30 trades: luck until judged.
+
+### Refinement round 19 (backtests resume under the widened focus)
+
+- **Idea (X1901):** research E20's frozen dip-buy rule, unchanged, on 180 US-listed ETFs it was never tested on. These are X203's 40 plus X401's 140, held as Invest shares, long only.
+  - E20 is the rule frozen for live use: RSI(2) under 10 above the 200-day average, 2.5 ATR stop, out at the open after a close above the previous high, at most 5 days.
+  - Why: E20 held up on unseen international indices. The idea is a cross-market version of a mechanism that held up, chosen on published anomalies (short-term reversal; Connors RSI(2)), not on forward trades.
+  - Registered and committed before the run (6e331b8). The menu has 4 variants (SPY trend / VIX under 25 filters).
+  - New code: `bt/wide.dip_buy_e20`, plus an engine option to exit at the next open when the rule's exit signal fires, with tests.
+- **Result** (development data, in-sample, 1996-2023, every variant over the whole history):
+  - +0.057R a trade before costs and **-0.107R after costs** over 22,899 trades. The cost is 0.164R a trade.
+  - The filters change nothing: -0.106 to -0.115R net.
+  - The walk-forward sat out every fold, because no variant was positive on earlier data. No record, no finalist, nothing joins live virtual trading.
+  - The break-even cost is about 0.11% round trip, against Trading 212 Invest's 0.31%.
+  - This matches E20's own story: a small real edge before costs that only cheap index CFDs might keep. E20 on the index CFDs is already virtually traded.
+- **Ledger:** 70 cells; the strict bar is now 1 - 0.05/70. Don't re-run X1901 or re-pick a variant from it.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- CONSISTENT (core set): ETF-TREND, E24, N4, C2.
+- Best: 1. B3 (worst lower 95% +0.137R), 2. N4 (+0.118R), 3. ETF-TREND (+0.098R), 4. B1 (+0.054R), 5. E24 (+0.039R),
+  6. C2 (+0.032R), 7. C3 (+0.018R), 8. TREND (-0.173R).
+- E24 and C2 are only about +0.002R a trade since 2010, and most of the turn-of-month and trend edge is from before 2010.
+- **Data:** none stale. The bars and signals were built tonight.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
