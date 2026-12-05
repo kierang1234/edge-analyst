@@ -1,0 +1,324 @@
+{
+ "round": 20,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 71,
+ "strict_level": 0.9993,
+ "built": "2026-12-05 11:39",
+ "cells": [
+  {
+   "id": "X2001",
+   "name": "The engine's re-entry cards traded the way the user's winning trades were: early New York session, quick target, out within 75 minutes (15m, CFD proxies)",
+   "group": "cfd_proxies",
+   "timeframe": "15m",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "picks": [
+    {
+     "from": "2016-10-01",
+     "to": "2017-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-01-01",
+     "to": "2017-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-04-01",
+     "to": "2017-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-07-01",
+     "to": "2017-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2017-10-01",
+     "to": "2018-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-01-01",
+     "to": "2018-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2018-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-07-01",
+     "to": "2018-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2018-10-01",
+     "to": "2019-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-01-01",
+     "to": "2019-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-04-01",
+     "to": "2019-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-07-01",
+     "to": "2019-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2019-10-01",
+     "to": "2020-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-01-01",
+     "to": "2020-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-04-01",
+     "to": "2020-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-07-01",
+     "to": "2020-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2020-10-01",
+     "to": "2021-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-01-01",
+     "to": "2021-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-04-01",
+     "to": "2021-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-07-01",
+     "to": "2021-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2021-10-01",
+     "to": "2022-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-01-01",
+     "to": "2022-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-04-01",
+     "to": "2022-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-07-01",
+     "to": "2022-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2022-10-01",
+     "to": "2023-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-01-01",
+     "to": "2023-04-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-04-01",
+     "to": "2023-07-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-07-01",
+     "to": "2023-10-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2023-10-01",
+     "to": "2024-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    }
+   ],
+   "by_market": {},
+   "all_history_dev": {
+    "reentry_all|any|as_is": {
+     "trades": 3023,
+     "gross_r": -0.0883,
+     "cost_r": 0.1273,
+     "net_r": -0.2156,
+     "won_pct": 38.0
+    },
+    "reentry_all|any|quick1_5r_75m": {
+     "trades": 3298,
+     "gross_r": -0.0414,
+     "cost_r": 0.1288,
+     "net_r": -0.1702,
+     "won_pct": 41.6
+    },
+    "reentry_all|any|quick1r_75m": {
+     "trades": 3229,
+     "gross_r": -0.0272,
+     "cost_r": 0.1311,
+     "net_r": -0.1583,
+     "won_pct": 46.1
+    },
+    "reentry_all|us_open|as_is": {
+     "trades": 785,
+     "gross_r": -0.0118,
+     "cost_r": 0.0947,
+     "net_r": -0.1065,
+     "won_pct": 40.5
+    },
+    "reentry_all|us_open|quick1_5r_75m": {
+     "trades": 765,
+     "gross_r": 0.0518,
+     "cost_r": 0.0958,
+     "net_r": -0.0439,
+     "won_pct": 45.4
+    },
+    "reentry_all|us_open|quick1r_75m": {
+     "trades": 731,
+     "gross_r": 0.045,
+     "cost_r": 0.0978,
+     "net_r": -0.0528,
+     "won_pct": 47.9
+    },
+    "user2|any|as_is": {
+     "trades": 1415,
+     "gross_r": -0.0594,
+     "cost_r": 0.1148,
+     "net_r": -0.1742,
+     "won_pct": 39.0
+    },
+    "user2|any|quick1_5r_75m": {
+     "trades": 1547,
+     "gross_r": -0.0404,
+     "cost_r": 0.1159,
+     "net_r": -0.1562,
+     "won_pct": 40.7
+    },
+    "user2|any|quick1r_75m": {
+     "trades": 1544,
+     "gross_r": -0.0241,
+     "cost_r": 0.1173,
+     "net_r": -0.1415,
+     "won_pct": 45.8
+    },
+    "user2|us_open|as_is": {
+     "trades": 272,
+     "gross_r": -0.0033,
+     "cost_r": 0.0982,
+     "net_r": -0.1015,
+     "won_pct": 39.3
+    },
+    "user2|us_open|quick1_5r_75m": {
+     "trades": 268,
+     "gross_r": 0.0065,
+     "cost_r": 0.0992,
+     "net_r": -0.0927,
+     "won_pct": 44.0
+    },
+    "user2|us_open|quick1r_75m": {
+     "trades": 259,
+     "gross_r": -0.0118,
+     "cost_r": 0.1025,
+     "net_r": -0.1143,
+     "won_pct": 45.2
+    }
+   },
+   "rebuild_check": {
+    "SPY": {
+     "calls": 1512,
+     "mismatch": 11
+    },
+    "QQQ": {
+     "calls": 1369,
+     "mismatch": 15
+    },
+    "DIA": {
+     "calls": 1383,
+     "mismatch": 9
+    },
+    "IWM": {
+     "calls": 1108,
+     "mismatch": 12
+    },
+    "GLD": {
+     "calls": 795,
+     "mismatch": 4
+    },
+    "SLV": {
+     "calls": 499,
+     "mismatch": 6
+    },
+    "USO": {
+     "calls": 978,
+     "mismatch": 5
+    },
+    "UNG": {
+     "calls": 889,
+     "mismatch": 11
+    }
+   }
+  }
+ ]
+}

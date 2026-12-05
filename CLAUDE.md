@@ -470,6 +470,13 @@ upcoming event risk.
   cards on cfd_proxies 2016-2023 re-simulated with entry as-is / stable (next 15m close beyond the level, then a limit back at it, 4 bars,
   cancelled at 0.25R run) x stop as-is / 1 ATR / 1.5 ATR (targets 1R/2R). Best: stable + 1.5 ATR, 1711 trades -0.105R net (as-is -0.211R
   over 4820). All 6 lose before costs too (gross -0.03 to -0.10R): the walk-forward sat out every fold, no finalist. Never re-run.
+- Round 20 (5 Dec 2026, user's request: "take the trades I've been successful with and keep testing those strategies"; X2001,
+  `research/search/user_winners.py`, round20.json, X2001_trades.csv.gz): the user's on-plan winners (3-4, far too few) were engine re-entry cards
+  in the first New York hours, paid within minutes. The engine's re-entry cards on cfd_proxies 2016-2023 narrowed to {the user's two setups,
+  every re-entry} x {09:30-11:30 New York, any time} x exit {as is, all at 1R / 1.5R or out after 75 min}: all 12 lose after costs
+  (-0.04 to -0.22R; best reentry_all|us_open|quick1_5r_75m 765 trades +0.052R gross, -0.044R net). The early window and quick exit roughly
+  halve the loss and lift gross just above 0, but the ~0.10R cost wins. Walk-forward sat out every fold: no record, no finalist, nothing
+  joins virtual trading. Never re-run. The user's setups stay virtually logged as engine cards (decision_cards) and live.* plans.
 - Autonomous search, widened (4 Dec 2026, user's request: "keep trying to find and create and test new strategies ... test them a lot
   of times ... tell me what is bringing +R"): the nightly lab (`scripts/strategy_lab_prompt.md`) may try NEW families (ICT-only focus
   lifted), only ideas that can reach 300+ development walk-forward trades, on new mechanisms. Every cell with 100+ walk-forward trades

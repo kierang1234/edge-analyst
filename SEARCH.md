@@ -101,6 +101,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X203 | Monthly trend: above the 10-month average and up on the year (Invest) | etfs | 420 | 36.9 | +0.411 | +0.367 | +0.073 to +0.703 | -0.079 to +0.942 | 96.0 | no |
 | X203 | Monthly trend: above the 10-month average and up on the year (Invest) | asset_classes | 130 | 35.4 | +0.448 | +0.403 | -0.019 to +0.853 | -0.254 to +1.068 | 80.0 | no |
 
+## Round 20 (71 cells in the search so far; strict level 0.9993)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X2001 | The engine's re-entry cards traded the way the user's winning trades were: early New York session, quick target, out within 75 minutes (15m, CFD proxies) | cfd_proxies | 0 | | | | | | | no |
+
 ## Round 3 (29 cells in the search so far; strict level 0.99828)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
