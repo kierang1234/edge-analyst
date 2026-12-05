@@ -242,3 +242,55 @@ def test_bias_copy_gets_its_own_setup_id_and_no_second_email():
          "fill_window_bars": 8, "exit_by_utc": 1795640400, "cost_profile": "us100_cfd_est", "key": "S43:bias:QQQ:t:1", "bias_variant": True}
     assert L.plan_fields(s)["setup_id"] == "live.S43.bias"
     assert "daily and hourly bias" in L.record_words(s)
+
+
+# --- fill window of a setup logged while its session is still forming (fix, 5 Dec 2026) ---------------------------------
+
+def _session_bars(n: int, day: str = "2026-12-04") -> pd.DataFrame:
+    idx = pd.date_range(pd.Timestamp(f"{day} 09:30", tz="America/New_York"), periods=n, freq="15min").tz_convert("UTC")
+    px = [100.0 + 0.1 * k for k in range(n)]
+    return pd.DataFrame({"Open": px, "High": [p + 0.2 for p in px], "Low": [p - 0.2 for p in px], "Close": px, "Volume": 1000.0}, index=idx)
+
+
+def _capped_orders(df, cfg):
+    """Like bt/ict.py: a limit valid for 8 bars, but never past the last bar present in its session."""
+    from quantscreen.bt.rules import day_info
+    d = day_info(df)
+    b = 4
+    return [{"i": b, "side": 1, "type": "limit", "entry": 99.0, "stop": 98.0, "valid_until": int(max(min(b + 8, d["last"][b]), b + 1)),
+             "exit_by": int(d["last"][b]), "max_bars": None, "flags": {}}]
+
+
+def _strat():
+    return {"id": "S43", "name": "test", "variant": "base", "spec": {"groups": {"cfd_proxies": {"cost": "x"}}}, "record": None,
+            "every_signal": True}
+
+
+def test_pad_session_runs_to_the_last_bar_of_the_session():
+    p = live_scan.pad_session(_session_bars(5))
+    assert len(p) == 26 and str(p.index[-1].tz_convert("America/New_York"))[11:16] == "15:45"
+    assert (p["Close"].iloc[5:] == p["Close"].iloc[4]).all() and (p["Volume"].iloc[5:] == 0).all()
+    assert len(live_scan.pad_session(_session_bars(26))) == 26  # a finished session is unchanged
+
+
+def test_setup_logged_right_after_its_signal_bar_keeps_the_full_fill_window(monkeypatch):
+    import quantscreen.bt.rules as R
+    import quantscreen.book.walkforward as WF
+    monkeypatch.setattr(R, "orders_for", _capped_orders)
+    monkeypatch.setattr(WF, "base_cfg", lambda spec: {})
+    now = pd.Timestamp("2026-12-04 15:00", tz="UTC")
+    early = live_scan.setups_for("QQQ", _session_bars(5), _strat(), now)  # only the signal bar exists so far
+    full = live_scan.setups_for("QQQ", _session_bars(26), _strat(), now)  # the whole session
+    assert early[0]["fill_window_bars"] == full[0]["fill_window_bars"] == 8
+    assert early[0]["status"] == "waiting for the limit"
+
+
+def test_a_touch_after_the_fill_window_is_not_a_fill(monkeypatch):
+    import quantscreen.bt.rules as R
+    import quantscreen.book.walkforward as WF
+    monkeypatch.setattr(R, "orders_for", _capped_orders)
+    monkeypatch.setattr(WF, "base_cfg", lambda spec: {})
+    df = _session_bars(26)
+    df.iloc[20, df.columns.get_loc("Low")] = 98.5  # touches the 99.0 limit 16 bars after the signal: outside its 8-bar window
+    s = live_scan.setups_for("QQQ", df, _strat(), pd.Timestamp("2026-12-04 21:00", tz="UTC"))[0]
+    assert s["status"] == "expired (no fill)"

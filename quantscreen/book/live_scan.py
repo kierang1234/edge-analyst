@@ -130,6 +130,27 @@ def bias_agrees(b: dict, side: str) -> bool:
     return all(v >= 2 for v in sc) if side == "LONG" else all(v <= -2 for v in sc)
 
 
+def pad_session(df: pd.DataFrame) -> pd.DataFrame:
+    """The bars plus flat placeholder 15m bars from the last bar to the end of its New York session (last bar 15:45).
+    Fix (5 Dec 2026, strategy lab): the rules cap a limit's fill window at the last bar PRESENT in the session, so a setup
+    logged right after its signal bar (the 15-minute job) went into the journal with a 1-bar window instead of the rule's
+    (up to 8 bars by the clock). Orders are read from the padded frame only for their window; every price still comes from
+    the real bars, and orders on placeholder bars are ignored. The placeholders carry no information (flat, zero volume),
+    and the rules use bars up to the signal only, so nothing about a signal changes."""
+    if df.empty:
+        return df
+    t = df.index[-1].tz_convert("America/New_York")
+    end = pd.Timestamp(f"{t.date().isoformat()} 15:45", tz="America/New_York")
+    if t >= end:
+        return df
+    idx = pd.date_range(t + pd.Timedelta(minutes=15), end, freq="15min").tz_convert("UTC")
+    px = float(df["Close"].iloc[-1])
+    pad = pd.DataFrame({"Open": px, "High": px, "Low": px, "Close": px, "Volume": 0.0}, index=idx)
+    out = pd.concat([df, pad[[c for c in df.columns if c in pad.columns]]])
+    out.attrs.update(df.attrs)
+    return out
+
+
 def setups_for(sym: str, df: pd.DataFrame, strat: dict, now: pd.Timestamp) -> list:
     from ..bt.rules import atr, orders_for
     from ..book.walkforward import base_cfg
@@ -140,8 +161,10 @@ def setups_for(sym: str, df: pd.DataFrame, strat: dict, now: pd.Timestamp) -> li
     need = [f for f in strat["variant"].split("|")[0].split("+") if f and f != "base"]
     today = now.tz_convert("America/New_York").date()
     out = []
-    for od in orders_for(df, cfg):
+    for od in orders_for(pad_session(df), cfg):
         i = od["i"]
+        if i >= len(df):  # a placeholder bar (pad_session)
+            continue
         if df.index[i].tz_convert("America/New_York").date() != today:
             continue
         if not all((od.get("flags") or {}).get(f) for f in need):
@@ -169,8 +192,9 @@ def setups_for(sym: str, df: pd.DataFrame, strat: dict, now: pd.Timestamp) -> li
             t1, t2 = entry + sgn * risk, entry + sgn * 2 * risk
         after = df.iloc[i + 1:]
         status = "enter at market now" if market else "waiting for the limit"
+        window = after.iloc[:max(1, od["valid_until"] - i)]  # a limit counts only inside its fill window (as the journal settles it)
         touched = pd.Series(True, index=after.index[:1]) if market and len(after) else \
-            (after["Low"] <= entry) if sgn > 0 else (after["High"] >= entry)
+            (window["Low"] <= entry) if sgn > 0 else (window["High"] >= entry)
         if len(touched) and touched.any():
             j = int(np.argmax(touched.to_numpy()))
             rest = after.iloc[j:]
