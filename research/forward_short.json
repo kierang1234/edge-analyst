@@ -1,0 +1,34 @@
+{
+ "id": "forward_short_v1",
+ "written": "2026-12-05 (Saturday), before any of its data: the first trade counted fills on or after 2026-12-07",
+ "start": "2026-12-07",
+ "why": "The user's request (5 Dec 2026): trial the short-term daily strategies that have worked, plus new ones the lab creates, automatically, until each is statistically significant (or clearly not). The existing forward tests trade them on 8 index CFDs (or US ETF proxies), which at their trade rates would take years to decades to reach significance. This trial runs the SAME frozen rules on every index market they were already tested on (4 US + 15 international cash indices), so independent trades arrive several times faster. Nothing is re-picked: every variant is the one frozen in an earlier pre-registration.",
+ "markets": {
+  "^GSPC": "US500", "^NDX": "US100", "^DJI": "US30", "^RUT": "US2000",
+  "^GDAXI": "DE40", "^FTSE": "UK100", "^N225": "JP225", "^STOXX50E": "EU50", "^FCHI": "FRA40", "^AXJO": "AUS200", "^HSI": "HK50",
+  "^GSPTSE": "Canada (TSX)", "^AEX": "NL25", "^IBEX": "ESP35", "^SSMI": "SWI20", "^KS11": "Korea (KOSPI)", "^BVSP": "Brazil (Bovespa)",
+  "^MXX": "Mexico (IPC)", "^NSEI": "India (Nifty 50)"
+ },
+ "markets_note": "Cash indices (Yahoo daily bars), each priced as its CFD by research/harness/costs.py: the T212 spread where data/costs.csv has the row, otherwise DE40's % spread (an estimate), and financing every night held. Trading 212 availability of the last 7 (Canada, Korea, Brazil, Mexico, India and some others) was not checked: they count as evidence for the rule, not as markets to trade.",
+ "cells": {
+  "E20": {"name": "Index dip-buy", "how": "research.replicate.daily_strategy (e20_dip_buy, frozen rsi2_10_2.5_pdh)", "hold": "1-5 days", "markets": "all"},
+  "E22": {"name": "Weekly trend, daily pullback", "how": "daily_strategy (e22_weekly_pullback, frozen rsi3_extreme5_long)", "hold": "<=5 days", "markets": "all"},
+  "E21a": {"name": "Daily trend, <=5 days", "how": "daily_strategy (e21a_trend_short, frozen mom252_week5)", "hold": "<=5 days", "markets": "all"},
+  "E24": {"name": "Turn of the month", "how": "daily_strategy (e24_turn_of_month, frozen second_last_day3)", "hold": "~4 days", "markets": "all"},
+  "N3": {"name": "Turnaround Tuesday", "how": "e63_turnaround_tuesday, frozen down_1pct_mon_close (forward_best_v1)", "hold": "1 day", "markets": "all"},
+  "B2": {"name": "Options-expiry week", "how": "research.batch2.opex_week(sym, trend=False) (forward_more_v1)", "hold": "1 week", "markets": "all"},
+  "C2": {"name": "52-week-high momentum", "how": "research.batch3.high52 (forward_more_v1)", "hold": "weeks", "markets": "all"},
+  "B1": {"name": "Pre-holiday (2 days)", "how": "research.batch2.pre_holiday(sym, '2d', 'SPY') (forward_more_v1)", "hold": "2 days", "markets": "US only (US holiday calendar)"}
+ },
+ "counts": "closed trades whose fill is on or after start, pooled across markets per strategy; trades are frozen once counted (backtests/research/forward/short_frozen.csv.gz)",
+ "significance": {
+  "checkpoints": [100, 200, 400, 800, 1600, 3200],
+  "between_checkpoints": "progress only: never a verdict, never called significant",
+  "interval": "day-blocked bootstrap (quantscreen.book.proof.day_ci, trades grouped by signal day, because indices move together) at confidence 1 - 0.05 / (strategies x checkpoints) = 1 - 0.05/48, so looking at every checkpoint of every strategy keeps the overall false-alarm rate at 5%",
+  "SIGNIFICANT": "at a checkpoint, the strict interval's lower bound is above 0R after costs. Sticky. A candidate for callouts only with the user's go-ahead; it still needs the test ladder's other rungs.",
+  "DROPPED": "at a checkpoint, the strict interval's upper bound is below 0R (clearly losing), or the average is below 0 at 400+ trades. Sticky.",
+  "TESTING": "otherwise; the next checkpoint is shown, with an estimated date from the strategy's own 2015-2026 backtest trade rate on these markets"
+ },
+ "more_cells": "New short-term daily strategies join through their own file research/forward_short_<id>.json with the same shape, a later start and their own frozen variant (written before any of their forward data, after passing the search protocol's development walk-forward). The runner reads every research/forward_short*.json; the strategies x checkpoints count in the confidence level uses all cells of all files.",
+ "status": "virtual only; never a trade call; the answer stays 'no trade' unless SIGNIFICANT and the user says so"
+}
