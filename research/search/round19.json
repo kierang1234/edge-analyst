@@ -1,0 +1,50 @@
+{
+ "round": 19,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 70,
+ "strict_level": 0.99929,
+ "built": "2026-12-05 10:24",
+ "cells": [
+  {
+   "id": "X1901",
+   "name": "Dip-buy in an uptrend on 180 ETFs (E20's frozen rule, Invest shares)",
+   "group": "etfs_180",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 22899,
+     "net_r": -0.1071,
+     "gross_r": 0.057
+    },
+    "market_trend": {
+     "trades": 20676,
+     "net_r": -0.1063,
+     "gross_r": 0.0608
+    },
+    "market_trend+vix_below_25": {
+     "trades": 18604,
+     "net_r": -0.115,
+     "gross_r": 0.0583
+    },
+    "vix_below_25": {
+     "trades": 19831,
+     "net_r": -0.1145,
+     "gross_r": 0.0556
+    }
+   }
+  }
+ ]
+}

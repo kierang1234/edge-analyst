@@ -82,6 +82,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X1801 | Decision engine signals with stable entries and larger stops (15m, CFD proxies) | cfd_proxies | 0 | | | | | | | no |
 
+## Round 19 (70 cells in the search so far; strict level 0.99929)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X1901 | Dip-buy in an uptrend on 180 ETFs (E20's frozen rule, Invest shares) | etfs_180 | 0 | | | | | | | no |
+
 ## Round 2 (27 cells in the search so far; strict level 0.99815)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
