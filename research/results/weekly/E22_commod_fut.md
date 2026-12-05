@@ -46,11 +46,11 @@ Today's pick (from all trades so far): sits out.
 | ema20_extreme5_long | ema20 | extreme5 | long | 341 | -0.0019 | 50.7 |
 | ema20_r2_both | ema20 | r2 | both | 532 | -0.0121 | 49.1 |
 | ema20_r2_long | ema20 | r2 | long | 341 | -0.0065 | 49.9 |
-| ema20_same_day_both | ema20 | same_day | both | 944 | -0.0166 | 49.5 |
+| ema20_same_day_both | ema20 | same_day | both | 944 | -0.0165 | 49.5 |
 | ema20_same_day_long | ema20 | same_day | long | 602 | -0.0155 | 50.3 |
 | rsi3_extreme5_both | rsi3 | extreme5 | both | 322 | 0.0141 | 50.0 |
 | rsi3_extreme5_long | rsi3 | extreme5 | long | 204 | 0.015 | 48.5 |
 | rsi3_r2_both | rsi3 | r2 | both | 322 | 0.0097 | 49.7 |
 | rsi3_r2_long | rsi3 | r2 | long | 204 | 0.0077 | 48.0 |
-| rsi3_same_day_both | rsi3 | same_day | both | 424 | 0.002 | 48.1 |
+| rsi3_same_day_both | rsi3 | same_day | both | 424 | 0.0024 | 48.1 |
 | rsi3_same_day_long | rsi3 | same_day | long | 267 | 0.0045 | 47.9 |

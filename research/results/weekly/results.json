@@ -1,8 +1,8 @@
 {
- "built": "2026-12-04 23:09",
+ "built": "2026-12-05 11:02",
  "validation": "research/validation_v3.json",
  "trials": 514,
- "sr_var": 0.14907982750091286,
+ "sr_var": 0.14908360539183893,
  "cells": {
   "e19_noise_boundary_indices": {
    "id": "E19",
@@ -2240,7 +2240,7 @@
      "rule": "mom252",
      "hold": "week5",
      "trades": 1321,
-     "avg_r": -0.0332,
+     "avg_r": -0.0331,
      "win_pct": 48.3
     },
     {
@@ -2463,7 +2463,7 @@
      "rule": "mom126",
      "hold": "week5",
      "trades": 616,
-     "avg_r": -0.0188,
+     "avg_r": -0.0187,
      "win_pct": 47.7
     },
     {
@@ -2479,7 +2479,7 @@
      "rule": "mom252",
      "hold": "week5",
      "trades": 603,
-     "avg_r": -0.0588,
+     "avg_r": -0.0586,
      "win_pct": 44.1
     },
     {
@@ -2495,7 +2495,7 @@
      "rule": "sma100",
      "hold": "week5",
      "trades": 620,
-     "avg_r": -0.0489,
+     "avg_r": -0.0487,
      "win_pct": 46.8
     },
     {
@@ -2503,7 +2503,7 @@
      "rule": "sma200",
      "hold": "daily1",
      "trades": 2879,
-     "avg_r": -0.0142,
+     "avg_r": -0.0141,
      "win_pct": 18.6
     },
     {
@@ -2511,7 +2511,7 @@
      "rule": "sma200",
      "hold": "week5",
      "trades": 609,
-     "avg_r": -0.0444,
+     "avg_r": -0.0442,
      "win_pct": 47.1
     }
    ],
@@ -3989,7 +3989,7 @@
      "exit": "same_day",
      "dirs": "both",
      "trades": 944,
-     "avg_r": -0.0166,
+     "avg_r": -0.0165,
      "win_pct": 49.5
     },
     {
@@ -4043,7 +4043,7 @@
      "exit": "same_day",
      "dirs": "both",
      "trades": 424,
-     "avg_r": 0.002,
+     "avg_r": 0.0024,
      "win_pct": 48.1
     },
     {

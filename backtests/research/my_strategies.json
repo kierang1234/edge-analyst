@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04 23:11",
+ "built": "2026-12-05 11:03",
  "trials": 346,
  "summary": [
   "**0 of 19 pass, 1 are PROMISING, 18 fail** as written (Trading 212 costs, retail fill delay, stop slippage; 346 counted runs). Until a strategy passes and then proves itself in the virtual record, the answer for real money is **no trade**.",
