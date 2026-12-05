@@ -1,5 +1,5 @@
 {
- "built": "2026-12-05 14:24",
+ "built": "2026-12-05 19:53",
  "data_end": "2026-12-04",
  "proof_rule": "walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries",
  "strategies": [
@@ -12396,7 +12396,7 @@
     },
     "market_trend": {
      "trades": 3494,
-     "net_r": -1.1776
+     "net_r": -1.1775
     },
     "market_trend+rvol_1_5": {
      "trades": 667,
@@ -12420,7 +12420,7 @@
     },
     "market_trend+vix_below_25|wide": {
      "trades": 3415,
-     "net_r": -1.1791
+     "net_r": -1.179
     },
     "market_trend|wide": {
      "trades": 3494,
@@ -12487,7 +12487,7 @@
      "markets": 40,
      "won_pct": 14.8,
      "gross_r": -0.0258,
-     "net_r": -1.1776,
+     "net_r": -1.1775,
      "total_r": -4114.4,
      "ci95": [
       -1.2418,
@@ -12571,7 +12571,7 @@
      "markets": 40,
      "won_pct": 14.9,
      "gross_r": -0.0197,
-     "net_r": -1.1791,
+     "net_r": -1.179,
      "total_r": -4026.5,
      "ci95": [
       -1.242,
@@ -12790,7 +12790,7 @@
     },
     "market_trend+vix_below_25": {
      "trades": 355,
-     "net_r": -0.1231
+     "net_r": -0.123
     },
     "market_trend+vix_below_25+rvol_1_5": {
      "trades": 56,
@@ -12802,7 +12802,7 @@
     },
     "market_trend+vix_below_25|wide": {
      "trades": 355,
-     "net_r": -0.1376
+     "net_r": -0.1375
     },
     "market_trend|wide": {
      "trades": 358,
@@ -12818,7 +12818,7 @@
     },
     "vix_below_25": {
      "trades": 368,
-     "net_r": -0.1232
+     "net_r": -0.1231
     },
     "vix_below_25+rvol_1_5": {
      "trades": 56,
@@ -12845,7 +12845,7 @@
      "total_r": -47.7,
      "ci95": [
       -0.2062,
-      -0.0501
+      -0.05
      ]
     },
     "base|wide": {
@@ -12870,7 +12870,7 @@
      "won_pct": 41.1,
      "gross_r": -0.0675,
      "net_r": -0.1247,
-     "total_r": -44.7,
+     "total_r": -44.6,
      "ci95": [
       -0.2095,
       -0.0414
@@ -12911,7 +12911,7 @@
      "markets": 4,
      "won_pct": 41.4,
      "gross_r": -0.0655,
-     "net_r": -0.1231,
+     "net_r": -0.123,
      "total_r": -43.7,
      "ci95": [
       -0.2055,
@@ -12953,7 +12953,7 @@
      "markets": 4,
      "won_pct": 40.8,
      "gross_r": -0.08,
-     "net_r": -0.1376,
+     "net_r": -0.1375,
      "total_r": -48.8,
      "ci95": [
       -0.2228,
@@ -13009,7 +13009,7 @@
      "markets": 4,
      "won_pct": 41.0,
      "gross_r": -0.0665,
-     "net_r": -0.1232,
+     "net_r": -0.1231,
      "total_r": -45.3,
      "ci95": [
       -0.2193,
@@ -13050,7 +13050,7 @@
      "to": "2026-12-04",
      "markets": 4,
      "won_pct": 40.5,
-     "gross_r": -0.081,
+     "gross_r": -0.0809,
      "net_r": -0.1376,
      "total_r": -50.6,
      "ci95": [
@@ -13209,7 +13209,7 @@
      "total_r": -2060.1,
      "ci95": [
       -0.5239,
-      -0.4606
+      -0.4605
      ]
     },
     "base|wide": {
@@ -13237,7 +13237,7 @@
      "total_r": -1898.1,
      "ci95": [
       -0.5359,
-      -0.4714
+      -0.4715
      ]
     },
     "market_trend+rvol_1_5": {
@@ -13564,7 +13564,7 @@
     },
     "vix_below_25": {
      "trades": 12557,
-     "net_r": -0.6858
+     "net_r": -0.6857
     },
     "vix_below_25+rvol_1_5": {
      "trades": 1882,
@@ -13588,7 +13588,7 @@
      "won_pct": 25.7,
      "gross_r": -0.012,
      "net_r": -0.6724,
-     "total_r": -8981.0,
+     "total_r": -8980.9,
      "ci95": [
       -0.7007,
       -0.6456
@@ -13700,7 +13700,7 @@
      "won_pct": 24.7,
      "gross_r": -0.0061,
      "net_r": -0.6851,
-     "total_r": -8222.3,
+     "total_r": -8222.2,
      "ci95": [
       -0.7137,
       -0.6557
@@ -13755,7 +13755,7 @@
      "markets": 40,
      "won_pct": 25.3,
      "gross_r": -0.0129,
-     "net_r": -0.6858,
+     "net_r": -0.6857,
      "total_r": -8611.0,
      "ci95": [
       -0.7134,

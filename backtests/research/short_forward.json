@@ -1,10 +1,11 @@
 {
- "built": "2026-12-05 14:46",
+ "built": "2026-12-05 20:10",
  "preregs": [
   "forward_short_v1",
-  "forward_short_d1"
+  "forward_short_d1",
+  "forward_short_l10"
  ],
- "strategies": 9,
+ "strategies": 10,
  "checkpoints": [
   100,
   200,
@@ -13,8 +14,8 @@
   1600,
   3200
  ],
- "confidence": 0.99907,
- "z": 3.312,
+ "confidence": 0.99917,
+ "z": 3.341,
  "cells": [
   {
    "id": "E20",
@@ -39,7 +40,7 @@
     "sd_r": 0.578,
     "trades": 1775
    },
-   "trades_needed_if_backtest_edge_holds": 2797
+   "trades_needed_if_backtest_edge_holds": 2847
   },
   {
    "id": "E22",
@@ -64,7 +65,7 @@
     "sd_r": 0.862,
     "trades": 1238
    },
-   "trades_needed_if_backtest_edge_holds": 26019
+   "trades_needed_if_backtest_edge_holds": 26482
   },
   {
    "id": "E21a",
@@ -82,7 +83,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-02-11",
+   "next_checkpoint_est": "2027-02-12",
    "backtest": {
     "trades_per_year": 535.5,
     "avg_r": -0.0231,
@@ -114,7 +115,7 @@
     "sd_r": 0.598,
     "trades": 2717
    },
-   "trades_needed_if_backtest_edge_holds": 17436
+   "trades_needed_if_backtest_edge_holds": 17746
   },
   {
    "id": "N3",
@@ -132,14 +133,14 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-10-15",
+   "next_checkpoint_est": "2027-10-16",
    "backtest": {
     "trades_per_year": 116.2,
     "avg_r": 0.0314,
     "sd_r": 0.287,
     "trades": 1387
    },
-   "trades_needed_if_backtest_edge_holds": 917
+   "trades_needed_if_backtest_edge_holds": 933
   },
   {
    "id": "B2",
@@ -164,7 +165,7 @@
     "sd_r": 0.522,
     "trades": 2710
    },
-   "trades_needed_if_backtest_edge_holds": 14618
+   "trades_needed_if_backtest_edge_holds": 14879
   },
   {
    "id": "C2",
@@ -182,14 +183,14 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-12-19",
+   "next_checkpoint_est": "2027-12-20",
    "backtest": {
     "trades_per_year": 96.3,
     "avg_r": 0.0063,
     "sd_r": 0.588,
     "trades": 1149
    },
-   "trades_needed_if_backtest_edge_holds": 95562
+   "trades_needed_if_backtest_edge_holds": 97264
   },
   {
    "id": "B1",
@@ -214,7 +215,7 @@
     "sd_r": 0.29,
     "trades": 448
    },
-   "trades_needed_if_backtest_edge_holds": 607
+   "trades_needed_if_backtest_edge_holds": 618
   },
   {
    "id": "D1",
@@ -239,7 +240,32 @@
     "sd_r": 0.325,
     "trades": 1326
    },
-   "trades_needed_if_backtest_edge_holds": 4701
+   "trades_needed_if_backtest_edge_holds": 4785
+  },
+  {
+   "id": "L10",
+   "name": "RSI(2) dip in an uptrend",
+   "hold": "up to 5 days",
+   "prereg": "forward_short_l10",
+   "start": "2026-12-07",
+   "markets": 6,
+   "closed": 0,
+   "open": 0,
+   "total_r": null,
+   "avg_r_so_far": null,
+   "won_pct": null,
+   "signal_days": 0,
+   "status": "TESTING",
+   "looks": [],
+   "next_checkpoint": 100,
+   "next_checkpoint_est": "2030-12-29",
+   "backtest": {
+    "trades_per_year": 24.6,
+    "avg_r": 0.176,
+    "sd_r": 0.879,
+    "trades": 293
+   },
+   "trades_needed_if_backtest_edge_holds": 279
   }
  ],
  "virtual_trades": [],
