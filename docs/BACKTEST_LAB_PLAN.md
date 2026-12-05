@@ -100,3 +100,14 @@ Roughly 55 have been tested, about 50 are new and buildable on free data, and 4 
 - Already-tested strategies: carry their existing results into the lab's leaderboard, with the source file. They are not re-run.
 - Risk limits: keep the rulebook (0.5% per trade, 2 trades a day, −2R a day, −5R a week). `engine/risk.py` is unchanged.
 - Order: the price-only new strategies come first, on bars already stored. The new data loaders (Alpaca News, the IEX tape, FINRA, EDGAR 8-K / 13D, XBRL) come in a second stage. The options collector starts with them.
+
+## 5. Status (5 Dec 2026, evening)
+- Batch 1 has run: 41 cells and 152 variants. None is VALIDATED. L10 RSI(2) is PROMISING and is paper-traded in the short-term
+  trial. Details are in `research/RESULTS.md` and the run's `report.html`. The Strategies page has a "Backtest lab" card
+  (`/api/research/lab`).
+- Alerts are unchanged. Trade calls already need a proven setup, and nothing validated, so no new alert path was added.
+- Still to do:
+  - Stage 2 data loaders: Alpaca News, the IEX tape, FINRA short volume, EDGAR 8-K / 13D, XBRL fundamentals.
+  - The daily options-chain collector.
+  - Stage 3 overlays (regime, GARCH sizing, meta-labelling), which apply only to PROMISING strategies.
+  - A monthly re-run job.

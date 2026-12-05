@@ -48,6 +48,8 @@ def sim(sid: str, cell: dict, sym: str) -> pd.DataFrame:
     elif sid == "D1":
         from research.batch4 import pre_holiday_own
         t = pre_holiday_own(sym)
+    elif cell.get("lab"):  # a backtest-lab strategy (research/lab/strategies.py) with its frozen variant
+        t = lab_sim(cell["lab"], cell["variant"], sym)
     elif cell.get("module"):  # a later cell: a research/strategies plug-in with its frozen variant
         t = plugin(cell["module"], cell["variant"], sym)
     else:
@@ -79,6 +81,19 @@ def plugin(module: str, variant: str, sym: str) -> pd.DataFrame:
                 orders.append(o)
         rows = S.run(df, orders, sym, atr_col="atr")
     t = pd.DataFrame(rows)
+    return S.add_costs(t) if len(t) else t
+
+
+def lab_sim(lab_id: str, variant: str, sym: str) -> pd.DataFrame:
+    from research.harness import data as D
+    from research.harness import sim as S
+    from research.lab import strategies as L
+    st = next(x for x in L.STRATS if x["id"] == lab_id)
+    v = next(x for x in L.variants(st) if L.vid(x) == variant)
+    df = D.daily(sym)
+    if df.empty or len(df) < 300:
+        return pd.DataFrame()
+    t = pd.DataFrame(S.run(df, st["fn"](df, v, sym), sym, atr_col="atr"))
     return S.add_costs(t) if len(t) else t
 
 

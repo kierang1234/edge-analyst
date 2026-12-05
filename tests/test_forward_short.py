@@ -55,4 +55,4 @@ def test_every_trial_cell_has_a_simulator():
     known = {"E20", "E22", "E21a", "E24", "N3", "B2", "C2", "B1", "D1"}
     for p in preregs():
         for sid, cell in p["cells"].items():
-            assert sid in known or cell.get("module"), sid
+            assert sid in known or cell.get("module") or cell.get("lab"), sid

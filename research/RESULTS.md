@@ -126,3 +126,25 @@ Rule outcome: v4c chosen on part A, **not accepted** (27 part-B trades, under th
 v2 + v3. Every average is within about one standard error of zero (A se 0.07 to 0.34, B se 0.09 to 0.21). v4d and v4f look strong
 but on 12 and 7 trades. v4g is positive in both halves but by less than its error. None of this shows an edge; a variant worth
 following needs a forward test, not a re-pick from this table.
+
+## Backtest lab, batch 1 (5 Dec 2026): the 112-strategy brief's new price-only ideas
+
+Pre-registered in `research/lab/PREREG.md` (commit c5f5430) before any run. There are 41 strategy cells and 152 variants. Each
+cell's best in-sample variant was judged out-of-sample (intraday 2023 on, daily 2017 on) on the brief's ten fixed criteria
+(`research/lab/criteria.json`), using Trading 212 CFD costs. The run is `results/lab/20261205-1628_c5f5430/` (`report.html`,
+`leaderboard.csv`); the site's copy is `backtests/research/lab.json`.
+
+- **VALIDATED: none.**
+- **PROMISING: L10 RSI(2) dip in an uptrend** (indices, gold and oil, daily). Out-of-sample: 243 trades, +0.194R after costs
+  (+0.231R before), 95% interval +0.046 to +0.334, profit factor 1.69. It failed the FDR correction, the deflated Sharpe (0.51) and
+  the 60%-of-years check (37 of 62). It joins the short-term trial from 7 Dec (`research/forward_short_l10.json`), virtual only.
+- **Close, but rejected:**
+  - L48 MACD zero cross 1h: 736 trades, +0.130R; the interval includes 0 and it's positive in only 5 of 11 years.
+  - L100 turn of the quarter: 234 trades, +0.113R; the interval includes 0.
+  - L21 Williams %R(2): 402 trades, +0.098R.
+- **Every other intraday idea loses after costs.** Most lose before costs too: initial balance, opening drive, power hour,
+  EIA, gap reversal, EMA cross, Supertrend, engulfing/pin bars, value area, anchored VWAP, liquidity fade, inside bars, OBV,
+  volume climax. L26, the Williams volatility breakout, can't be judged on daily bars: its stop is the day's open, so the worst
+  case counts nearly every day as a loss.
+- **Too few trades:** L107 gold vs the dollar and real yields (28 trades, +0.257R), L60, L97, L66h, L66d.
+- Never re-run these on the same years. A refinement is a new id, pre-registered.

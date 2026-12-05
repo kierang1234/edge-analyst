@@ -232,6 +232,31 @@ async function loadShort(where) {
   } catch (e) { el.innerHTML = ""; }
 }
 
+function btLabCard(d) {
+  if (!d || !d.rows) return "";
+  const cls = { VALIDATED: "up", PROMISING: "neutral", "INSUFFICIENT SAMPLE": "neutral", REJECTED: "down" };
+  const ci = (c) => c && c[0] != null ? `${rTxt(c[0], 2)} to ${rTxt(c[1], 2)}` : "–";
+  const row = (x) => `<tr><td><span class="dc-action ${cls[x.status] || "neutral"}" style="font-size:11px;padding:1px 6px">${esc(x.status)}</span></td>
+    <td><b>${esc(x.strategy)}</b> ${esc(x.name)}<br><span class="muted">${esc(x.tf)} · ${esc(x.markets || "")}</span></td>
+    <td class="mono">${x.oos_trades ?? "–"}</td><td class="mono">${x.oos_avg_r == null ? "–" : rTxt(x.oos_avg_r, 3)}</td>
+    <td class="mono small">${ci(x.oos_ci95)}</td><td class="small muted">${esc(x.why || "")}</td></tr>`;
+  const car = (c) => `<li><b>#${esc(String(c.catalogue))} ${esc(c.name)}</b>: ${esc(c.verdict)}. <span class="muted">${esc(c.result)}</span></li>`;
+  return `<div class="card"><div class="card-h"><h2>Backtest lab: the 112-strategy brief</h2><span class="small muted">run ${esc(d.run)}</span></div>
+    <p class="small"><b>${esc(d.summary)}</b></p><p class="small muted">${esc(d.note)} Out-of-sample: intraday 2023 on, daily 2017 on; average R after Trading 212 costs.</p>
+    <div class="table-wrap"><table class="small"><thead><tr><th>Status</th><th>Strategy</th><th>OOS trades</th><th>Avg R</th><th>95% interval</th><th>Why</th></tr></thead>
+    <tbody>${d.rows.map(row).join("")}</tbody></table></div>
+    <details><summary class="small">Tested before, carried over (${d.carried.length})</summary><ul class="small">${d.carried.map(car).join("")}</ul></details></div>`;
+}
+
+async function loadBtLab(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/research/lab");
+    el.innerHTML = r.ok ? btLabCard(await r.json()) : "";
+  } catch (e) { el.innerHTML = ""; }
+}
+
 function plusRCard(d) {
   if (!d) return "";
   const row = (r) => `<tr><td><b>${esc(r.strategy)}</b> ${esc(r.name || "")}</td><td class="small">${esc(r.source)}${r.group ? ` · ${esc(r.group)}` : ""}</td>
@@ -332,10 +357,11 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="ladderBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="ladderBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="btLabBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
     loadLadder("#ladderBook");
     loadPlusR("#plusRBook");
     loadShort("#shortBook");
+    loadBtLab("#btLabBook");
     if (typeof loadDeskRecord === "function") loadDeskRecord("#deskBook");
     loadTracker("#trackerBook");
     loadCalendar("#calendarBook");

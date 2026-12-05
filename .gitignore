@@ -29,3 +29,4 @@ research/results/*/trades/*
 !research/results/*/trades/*_record.csv.gz
 research/results/*/rulebook/trades_*.csv.gz
 previews/
+results/lab/*/chosen_trades.csv.gz
