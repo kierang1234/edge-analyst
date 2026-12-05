@@ -37,3 +37,22 @@ def test_same_day_trades_widen_the_interval():
     same = np.repeat(r[:40], 10)  # 10 markets moving together on each day
     _, lo10, hi10 = clustered(same, _t(same, 10)["signal_time"].to_numpy(), 2.0)
     assert (hi10 - lo10) > (hi1 - lo1)
+
+
+def test_own_holidays_skip_data_gap_years():
+    import pandas as pd
+    from research.batch4 import gap_years, own_holidays
+    d = pd.bdate_range("2020-01-01", "2021-12-31")
+    d = d.drop(pd.Timestamp("2020-12-25"))  # one holiday in 2020
+    d = d.drop(d[(d.year == 2021) & d.month.isin([3, 4])])  # two months missing in 2021 = data gap
+    assert pd.Timestamp("2020-12-25") in own_holidays(d)
+    assert gap_years(d) == [2021]
+    assert not any(h.year == 2021 for h in own_holidays(d))
+
+
+def test_every_trial_cell_has_a_simulator():
+    from research.forward_short import preregs
+    known = {"E20", "E22", "E21a", "E24", "N3", "B2", "C2", "B1", "D1"}
+    for p in preregs():
+        for sid, cell in p["cells"].items():
+            assert sid in known or cell.get("module"), sid

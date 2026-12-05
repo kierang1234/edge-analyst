@@ -1,0 +1,325 @@
+{
+ "built": "2026-12-05 10:50",
+ "registry": "amendment 8",
+ "strategy": "D1_pre_holiday_own",
+ "results": {
+  "all years": {
+   "trades": 3808,
+   "win_pct": 57.0,
+   "avg_r": 0.0396,
+   "avg_r_stress": 0.0353,
+   "ci95": [
+    0.0249,
+    0.0537
+   ],
+   "markets_positive": 0.9333333333333333,
+   "from": "1979-08-01",
+   "to": "2026-11-19",
+   "max_losing_run": 8,
+   "by_market": {
+    "^AEX": {
+     "trades": 131,
+     "avg_r": 0.0321
+    },
+    "^AXJO": {
+     "trades": 162,
+     "avg_r": 0.024
+    },
+    "^BVSP": {
+     "trades": 350,
+     "avg_r": 0.0631
+    },
+    "^FCHI": {
+     "trades": 181,
+     "avg_r": 0.0468
+    },
+    "^FTSE": {
+     "trades": 264,
+     "avg_r": 0.0439
+    },
+    "^GDAXI": {
+     "trades": 143,
+     "avg_r": 0.0579
+    },
+    "^GSPTSE": {
+     "trades": 431,
+     "avg_r": 0.0906
+    },
+    "^HSI": {
+     "trades": 369,
+     "avg_r": 0.0402
+    },
+    "^IBEX": {
+     "trades": 165,
+     "avg_r": 0.0549
+    },
+    "^KS11": {
+     "trades": 289,
+     "avg_r": 0.0256
+    },
+    "^MXX": {
+     "trades": 287,
+     "avg_r": 0.0284
+    },
+    "^N225": {
+     "trades": 425,
+     "avg_r": -0.0126
+    },
+    "^NSEI": {
+     "trades": 260,
+     "avg_r": 0.009
+    },
+    "^SSMI": {
+     "trades": 223,
+     "avg_r": 0.0525
+    },
+    "^STOXX50E": {
+     "trades": 128,
+     "avg_r": 0.0393
+    }
+   },
+   "verdict": "replicates"
+  },
+  "before 2010": {
+   "trades": 1914,
+   "win_pct": 57.6,
+   "avg_r": 0.0562,
+   "avg_r_stress": 0.0521,
+   "ci95": [
+    0.0364,
+    0.0759
+   ],
+   "markets_positive": 0.9285714285714286,
+   "from": "1979-08-01",
+   "to": "2009-12-29",
+   "max_losing_run": 8,
+   "by_market": {
+    "^AEX": {
+     "trades": 75,
+     "avg_r": 0.0201
+    },
+    "^AXJO": {
+     "trades": 56,
+     "avg_r": 0.0409
+    },
+    "^BVSP": {
+     "trades": 178,
+     "avg_r": 0.0788
+    },
+    "^FCHI": {
+     "trades": 125,
+     "avg_r": 0.0512
+    },
+    "^FTSE": {
+     "trades": 161,
+     "avg_r": 0.0562
+    },
+    "^GDAXI": {
+     "trades": 76,
+     "avg_r": 0.0703
+    },
+    "^GSPTSE": {
+     "trades": 280,
+     "avg_r": 0.1083
+    },
+    "^HSI": {
+     "trades": 194,
+     "avg_r": 0.0659
+    },
+    "^IBEX": {
+     "trades": 105,
+     "avg_r": 0.0734
+    },
+    "^KS11": {
+     "trades": 124,
+     "avg_r": 0.0465
+    },
+    "^MXX": {
+     "trades": 140,
+     "avg_r": 0.0454
+    },
+    "^N225": {
+     "trades": 230,
+     "avg_r": -0.0197
+    },
+    "^NSEI": {
+     "trades": 33,
+     "avg_r": 0.0202
+    },
+    "^SSMI": {
+     "trades": 115,
+     "avg_r": 0.0722
+    },
+    "^STOXX50E": {
+     "trades": 22,
+     "avg_r": 0.0712
+    }
+   },
+   "verdict": "replicates"
+  },
+  "2010 on": {
+   "trades": 1894,
+   "win_pct": 56.3,
+   "avg_r": 0.0228,
+   "avg_r_stress": 0.0183,
+   "ci95": [
+    0.0003,
+    0.0441
+   ],
+   "markets_positive": 0.9333333333333333,
+   "from": "2010-01-06",
+   "to": "2026-11-19",
+   "max_losing_run": 8,
+   "by_market": {
+    "^AEX": {
+     "trades": 56,
+     "avg_r": 0.0482
+    },
+    "^AXJO": {
+     "trades": 106,
+     "avg_r": 0.015
+    },
+    "^BVSP": {
+     "trades": 172,
+     "avg_r": 0.0468
+    },
+    "^FCHI": {
+     "trades": 56,
+     "avg_r": 0.0369
+    },
+    "^FTSE": {
+     "trades": 103,
+     "avg_r": 0.0246
+    },
+    "^GDAXI": {
+     "trades": 67,
+     "avg_r": 0.0439
+    },
+    "^GSPTSE": {
+     "trades": 151,
+     "avg_r": 0.0577
+    },
+    "^HSI": {
+     "trades": 175,
+     "avg_r": 0.0117
+    },
+    "^IBEX": {
+     "trades": 60,
+     "avg_r": 0.0225
+    },
+    "^KS11": {
+     "trades": 165,
+     "avg_r": 0.0099
+    },
+    "^MXX": {
+     "trades": 147,
+     "avg_r": 0.0121
+    },
+    "^N225": {
+     "trades": 195,
+     "avg_r": -0.0043
+    },
+    "^NSEI": {
+     "trades": 227,
+     "avg_r": 0.0073
+    },
+    "^SSMI": {
+     "trades": 108,
+     "avg_r": 0.0316
+    },
+    "^STOXX50E": {
+     "trades": 106,
+     "avg_r": 0.0326
+    }
+   },
+   "verdict": "replicates"
+  },
+  "as shares (no financing)": {
+   "trades": 3808,
+   "win_pct": 57.2,
+   "avg_r": 0.0422,
+   "avg_r_stress": 0.0353,
+   "ci95": [
+    0.0276,
+    0.0564
+   ],
+   "markets_positive": 0.9333333333333333,
+   "from": "1979-08-01",
+   "to": "2026-11-19",
+   "max_losing_run": 8,
+   "by_market": {
+    "^AEX": {
+     "trades": 131,
+     "avg_r": 0.0349
+    },
+    "^AXJO": {
+     "trades": 162,
+     "avg_r": 0.0276
+    },
+    "^BVSP": {
+     "trades": 350,
+     "avg_r": 0.0648
+    },
+    "^FCHI": {
+     "trades": 181,
+     "avg_r": 0.049
+    },
+    "^FTSE": {
+     "trades": 264,
+     "avg_r": 0.0468
+    },
+    "^GDAXI": {
+     "trades": 143,
+     "avg_r": 0.0605
+    },
+    "^GSPTSE": {
+     "trades": 431,
+     "avg_r": 0.0945
+    },
+    "^HSI": {
+     "trades": 369,
+     "avg_r": 0.0425
+    },
+    "^IBEX": {
+     "trades": 165,
+     "avg_r": 0.0572
+    },
+    "^KS11": {
+     "trades": 289,
+     "avg_r": 0.0281
+    },
+    "^MXX": {
+     "trades": 287,
+     "avg_r": 0.0308
+    },
+    "^N225": {
+     "trades": 425,
+     "avg_r": -0.0102
+    },
+    "^NSEI": {
+     "trades": 260,
+     "avg_r": 0.012
+    },
+    "^SSMI": {
+     "trades": 223,
+     "avg_r": 0.0554
+    },
+    "^STOXX50E": {
+     "trades": 128,
+     "avg_r": 0.0416
+    }
+   },
+   "verdict": "replicates"
+  },
+  "gross (before costs)": {
+   "avg_r": 0.0481,
+   "trades": 3808
+  }
+ },
+ "gap_years_skipped": {
+  "^HSI": [
+   1988,
+   1989
+  ]
+ }
+}

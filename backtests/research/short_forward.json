@@ -1,9 +1,10 @@
 {
- "built": "2026-12-05 10:25",
+ "built": "2026-12-05 10:51",
  "preregs": [
-  "forward_short_v1"
+  "forward_short_v1",
+  "forward_short_d1"
  ],
- "strategies": 8,
+ "strategies": 9,
  "checkpoints": [
   100,
   200,
@@ -12,8 +13,8 @@
   1600,
   3200
  ],
- "confidence": 0.99896,
- "z": 3.279,
+ "confidence": 0.99907,
+ "z": 3.312,
  "cells": [
   {
    "id": "E20",
@@ -38,7 +39,7 @@
     "sd_r": 0.578,
     "trades": 1775
    },
-   "trades_needed_if_backtest_edge_holds": 2742
+   "trades_needed_if_backtest_edge_holds": 2797
   },
   {
    "id": "E22",
@@ -63,7 +64,7 @@
     "sd_r": 0.862,
     "trades": 1238
    },
-   "trades_needed_if_backtest_edge_holds": 25502
+   "trades_needed_if_backtest_edge_holds": 26019
   },
   {
    "id": "E21a",
@@ -113,7 +114,7 @@
     "sd_r": 0.598,
     "trades": 2717
    },
-   "trades_needed_if_backtest_edge_holds": 17089
+   "trades_needed_if_backtest_edge_holds": 17436
   },
   {
    "id": "N3",
@@ -138,7 +139,7 @@
     "sd_r": 0.287,
     "trades": 1387
    },
-   "trades_needed_if_backtest_edge_holds": 899
+   "trades_needed_if_backtest_edge_holds": 917
   },
   {
    "id": "B2",
@@ -163,7 +164,7 @@
     "sd_r": 0.522,
     "trades": 2710
    },
-   "trades_needed_if_backtest_edge_holds": 14328
+   "trades_needed_if_backtest_edge_holds": 14618
   },
   {
    "id": "C2",
@@ -188,7 +189,7 @@
     "sd_r": 0.588,
     "trades": 1149
    },
-   "trades_needed_if_backtest_edge_holds": 93662
+   "trades_needed_if_backtest_edge_holds": 95562
   },
   {
    "id": "B1",
@@ -213,7 +214,32 @@
     "sd_r": 0.29,
     "trades": 448
    },
-   "trades_needed_if_backtest_edge_holds": 595
+   "trades_needed_if_backtest_edge_holds": 607
+  },
+  {
+   "id": "D1",
+   "name": "Pre-holiday, own calendar (international)",
+   "hold": "2 days",
+   "prereg": "forward_short_d1",
+   "start": "2026-12-07",
+   "markets": 15,
+   "closed": 0,
+   "open": 0,
+   "total_r": null,
+   "avg_r_so_far": null,
+   "won_pct": null,
+   "signal_days": 0,
+   "status": "TESTING",
+   "looks": [],
+   "next_checkpoint": 100,
+   "next_checkpoint_est": "2027-10-30",
+   "backtest": {
+    "trades_per_year": 111.1,
+    "avg_r": 0.0157,
+    "sd_r": 0.325,
+    "trades": 1326
+   },
+   "trades_needed_if_backtest_edge_holds": 4701
   }
  ],
  "virtual_trades": [],

@@ -1,0 +1,50 @@
+{
+ "id": "forward_short_d1",
+ "written": "2026-12-05 (Saturday), after batch 4's one look (registry amendment 8) and before any of its forward data",
+ "start": "2026-12-07",
+ "why": "Registry amendment 8: if D1 (B1's frozen pre-holiday rule with each international index's own holidays) replicated on its one look, it joins the short-term trial. It did: 3808 trades, +0.040R after costs, day-clustered 95% interval +0.025 to +0.054, 14 of 15 markets positive (2010 on: +0.023R, interval +0.0003 to +0.044). backtests/research/batch4.json.",
+ "markets": {
+  "^GDAXI": "DE40",
+  "^FTSE": "UK100",
+  "^N225": "JP225",
+  "^STOXX50E": "EU50",
+  "^FCHI": "FRA40",
+  "^AXJO": "AUS200",
+  "^HSI": "HK50",
+  "^GSPTSE": "Canada (TSX)",
+  "^AEX": "NL25",
+  "^IBEX": "ESP35",
+  "^SSMI": "SWI20",
+  "^KS11": "Korea (KOSPI)",
+  "^BVSP": "Brazil (Bovespa)",
+  "^MXX": "Mexico (IPC)",
+  "^NSEI": "India (Nifty 50)"
+ },
+ "markets_note": "Cash indices (Yahoo daily bars), each priced as its CFD by research/harness/costs.py: the T212 spread where data/costs.csv has the row, otherwise DE40's % spread (an estimate), and financing every night held. Trading 212 availability of the last 7 (Canada, Korea, Brazil, Mexico, India and some others) was not checked: they count as evidence for the rule, not as markets to trade.",
+ "cells": {
+  "D1": {
+   "name": "Pre-holiday, own calendar (international)",
+   "how": "research.batch4.pre_holiday_own (B1 '2d' unchanged)",
+   "hold": "2 days",
+   "markets": "all"
+  }
+ },
+ "holidays_note": "Holidays are read from each market's own bar gaps, so a trade is counted once the holiday has passed (the bars after it exist). The result is the same as trading from the published exchange calendar; live callouts would need that calendar.",
+ "counts": "closed trades whose fill is on or after start, pooled across markets per strategy; trades are frozen once counted (backtests/research/forward/short_frozen.csv.gz)",
+ "significance": {
+  "checkpoints": [
+   100,
+   200,
+   400,
+   800,
+   1600,
+   3200
+  ],
+  "between_checkpoints": "progress only: never a verdict, never called significant",
+  "interval": "day-clustered normal interval (mean +/- z x the standard error from per-signal-day sums, the same as book.walkforward.lower_bound and the wide forward test; amended 5 Dec 2026 before any data: a bootstrap tail at this level rests on about 2 resamples) at confidence 1 - 0.05 / (strategies x checkpoints) = 1 - 0.05/48, so looking at every checkpoint of every strategy keeps the overall false-alarm rate at 5%",
+  "SIGNIFICANT": "at a checkpoint, the strict interval's lower bound is above 0R after costs. Sticky. A candidate for callouts only with the user's go-ahead; it still needs the test ladder's other rungs.",
+  "DROPPED": "at a checkpoint, the strict interval's upper bound is below 0R (clearly losing), or the average is below 0 at 400+ trades. Sticky.",
+  "TESTING": "otherwise; the next checkpoint is shown, with an estimated date from the strategy's own 2015-2026 backtest trade rate on these markets"
+ },
+ "status": "virtual only; never a trade call; the answer stays 'no trade' unless SIGNIFICANT and the user says so"
+}

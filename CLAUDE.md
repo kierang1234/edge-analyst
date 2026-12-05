@@ -482,6 +482,10 @@ upcoming event risk.
   verdict final. New daily strategies join via research/forward_short_<id>.json (lab step 5a). `/api/research/short`, Strategies-page card;
   journal setup `short.*`; +R leaderboard source. Backtest since 2015 on those markets: +0.006 to +0.039R a trade (E21a negative), so even
   at 19 markets the best case is ~8 years (N3) to centuries (C2): small edges can't be proven; the lab prioritises 0.1R+ ideas.
+  Batch 4 (registry amendment 8, `research/batch4.py` -> research/results/2026-12-05-batch4/BATCH4.md, backtests/research/batch4.json): B1's
+  frozen pre-holiday rule on the 15 international indices with each market's own holidays (bar gaps; years with 25+ gaps skipped), one look:
+  REPLICATES (3808 trades, +0.040R, 14/15 markets; 2010 on +0.023R, interval barely above 0). Joined the trial as D1
+  (`research/forward_short_d1.json`, from 2026-12-07; 9 cells). Never re-run. Ladder: B1's third test.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

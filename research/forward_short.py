@@ -45,6 +45,9 @@ def sim(sid: str, cell: dict, sym: str) -> pd.DataFrame:
         t = high52(sym)
     elif sid == "B1":
         t = pre_holiday(sym, "2d", "SPY") if sym in US else pd.DataFrame()
+    elif sid == "D1":
+        from research.batch4 import pre_holiday_own
+        t = pre_holiday_own(sym)
     elif cell.get("module"):  # a later cell: a research/strategies plug-in with its frozen variant
         t = plugin(cell["module"], cell["variant"], sym)
     else:
