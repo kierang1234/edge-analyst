@@ -114,6 +114,12 @@ def run_orders(df: pd.DataFrame, orders: list, targets: list, symbol: str = "", 
         trail = od.get("trail")  # optional trailing distance (price units): uses the best price of EARLIER bars only
         best = sgn * fill
         for b in range(j, end + 1):
+            if od.get("exit_open") is not None and b == od["exit_open"] and b > j:
+                # search round 19: the rule's exit signal was seen on the previous close; sold at this bar's open
+                gross += remaining * sgn * (o[b] - fill) / risk
+                legs.append(("signal", b, o[b], remaining))
+                remaining, reason, exit_bar = 0.0, "signal_exit", b
+                break
             first = o[b] if b > j else fill
             fav, adv = (h[b], l[b]) if sgn > 0 else (-l[b], -h[b])
             mfe = max(mfe, (fav - sgn * fill) / risk)

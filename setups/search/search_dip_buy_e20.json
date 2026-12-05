@@ -1,0 +1,26 @@
+{
+ "id": "search_dip_buy_e20",
+ "timeframe": "1d",
+ "hypothesis": "Short-term dip in a long-term uptrend reverts (research E20's frozen live variant rsi2_10_2.5_pdh, unchanged, on markets it was never tested on)",
+ "direction": "long",
+ "entry": {
+  "rule": "dip_buy_e20",
+  "rsi2_below": 10,
+  "stop_atr": 2.5,
+  "max_days": 5
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 2.5
+ },
+ "targets": [],
+ "exit": {
+  "max_bars": 5
+ },
+ "universe": "etfs",
+ "costs": [
+  "shares"
+ ],
+ "version": 1,
+ "written": "2026-12-05, before any run (strategy search round 19, strategy lab: E20's mechanism on 180 US-listed ETFs)"
+}

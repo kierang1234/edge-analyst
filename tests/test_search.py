@@ -281,3 +281,45 @@ def test_round12_specs_require_frozen_flags_and_market_entry():
         s = json.load(open(f"setups/search/{f}"))
         assert s["market_entry"] and "+".join(s["require_flags"]) == var and s["groups"]["cfd_proxies"]["filters"] == []
         assert set(s["exits"]) == {"base", "fvg_eq"}
+
+
+def _daily_bars(n=400, seed=3):
+    rng = np.random.default_rng(seed)
+    c = 100 * np.exp(np.cumsum(rng.normal(0.0008, 0.012, n)))
+    o = c * (1 + rng.normal(0, 0.003, n))
+    h = np.maximum(o, c) * (1 + np.abs(rng.normal(0, 0.004, n)))
+    lo = np.minimum(o, c) * (1 - np.abs(rng.normal(0, 0.004, n)))
+    idx = pd.date_range("2015-01-01", periods=n, freq="B", tz="UTC")
+    return pd.DataFrame({"Open": o, "High": h, "Low": lo, "Close": c, "Volume": 1e6}, index=idx)
+
+
+def test_dip_buy_e20_signals_use_past_bars_and_exit_after_the_signal():
+    """Round 19: signals on completed bars only; the exit open comes after a close above the previous high, inside the 5-bar hold."""
+    from quantscreen.bt.run import load_config
+    from quantscreen.bt.wide import orders
+    df = _daily_bars()
+    cfg = load_config("setups/search/search_dip_buy_e20.json")
+    full = orders(df, cfg)
+    assert full
+    c, h = df["Close"].to_numpy(), df["High"].to_numpy()
+    for o in full:
+        i = o["i"]
+        assert c[i] > df["Close"].iloc[i - 199:i + 1].mean()
+        assert o["max_bars"] == 5 and o["type"] == "market" and o["valid_until"] == i + 1
+        if "exit_open" in o:
+            k = o["exit_open"] - 1
+            assert i + 1 <= k <= i + 4 and c[k] > h[k - 1]
+            assert not any(c[m] > h[m - 1] for m in range(i + 1, k))
+    cut = full[len(full) // 2]["i"]
+    part = orders(df.iloc[:cut + 1], cfg)  # the signal itself never needs later bars
+    assert {o["i"] for o in full if o["i"] <= cut - 1} <= {o["i"] for o in part} | {cut}
+
+
+def test_engine_exit_open_sells_at_that_open():
+    from quantscreen.bt.engine import run_orders
+    df = _daily_bars(n=30)
+    o = df["Open"].to_numpy()
+    od = {"i": 5, "side": 1, "type": "market", "stop_dist": 1000.0, "valid_until": 6, "exit_by": None, "max_bars": 5, "exit_open": 8, "atr": 1.0}
+    t = run_orders(df, [od], [], "X", "X1901", ("shares",))[0]
+    assert t["exit_reason"] == "signal_exit" and t["exit_i"] == 8
+    assert abs(t["gross_r"] - (o[8] - t["fill"]) / t["risk"]) < 1e-9

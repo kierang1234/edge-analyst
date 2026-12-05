@@ -23,7 +23,11 @@ below the session before, and above its 200-session average of closes: buy at th
 bar), 1 daily ATR stop, out by that close.
 Invest (daily, shares, long only):
 - monthly_trend: checked at each month's last close: above the 210-day (10-month) average and up over 252 days. Buy when it turns
-  true; sell at the close after the first month-end where it is false; 5 ATR stop."""
+  true; sell at the close after the first month-end where it is false; 5 ATR stop.
+Round 19 (5 Dec 2026, strategy lab, before any run): dip_buy_e20 (daily, long only): research E20's frozen live variant
+(research/forward_research.json: rsi2_10_2.5_pdh) unchanged on markets it was never tested on. A close above its 200-day average
+with RSI(2) (Wilder) under 10: buy at the next open; stop 2.5 ATR(14); sell at the open after the first close above the previous
+day's high, else at the close of the 5th bar after the signal (same as the research harness, without its 0.05 ATR stop slippage)."""
 from __future__ import annotations
 
 import numpy as np
@@ -34,7 +38,7 @@ from .rules import _hm, atr, day_info, session_vwap
 
 INTRADAY = ("orb_trend", "pdh_break", "gap_go", "gap_fade", "vwap_trend")
 CALENDAR = ("tom_day", "preholiday_day", "down_day_reversal")
-DAILY = ("tsmom_200", "high52", "monthly_trend")
+DAILY = ("tsmom_200", "high52", "monthly_trend", "dip_buy_e20")
 
 
 def _sessions(df: pd.DataFrame, d: dict) -> dict:
@@ -176,7 +180,38 @@ def _monthly_trend(df: pd.DataFrame) -> list:
     return out
 
 
+def _rsi_wilder(c: np.ndarray, n: int) -> np.ndarray:
+    d = np.r_[np.nan, np.diff(c)]
+    up = pd.Series(np.where(d > 0, d, 0.0)).ewm(alpha=1 / n, adjust=False).mean()
+    dn = pd.Series(np.where(d < 0, -d, 0.0)).ewm(alpha=1 / n, adjust=False).mean()
+    return (100 - 100 / (1 + up / dn.replace(0, np.nan))).to_numpy()
+
+
+def _dip_buy_e20(df: pd.DataFrame, cfg: dict) -> list:
+    e = cfg["entry"]
+    c, h = df["Close"].to_numpy(float), df["High"].to_numpy(float)
+    a = atr(df)
+    sma = df["Close"].rolling(200, min_periods=200).mean().to_numpy()
+    r2 = _rsi_wilder(c, 2)
+    hold = int(e.get("max_days", 5))
+    out = []
+    for i in np.nonzero((c > sma) & (r2 < e.get("rsi2_below", 10)))[0]:
+        if np.isnan(a[i]) or i >= len(df) - 1:
+            continue
+        od = {"i": int(i), "side": 1, "type": "market", "stop_dist": float(e.get("stop_atr", 2.5)) * float(a[i]), "valid_until": int(i) + 1,
+              "exit_by": None, "max_bars": hold, "atr": float(a[i])}  # fill bar i+1; time exit at the close of bar i+hold
+        for k in range(i + 1, min(i + hold, len(df) - 1) + 1):
+            if c[k] > h[k - 1]:  # strength seen on bar k's close: sold at bar k+1's open (if that is before the time exit)
+                if k + 1 <= i + hold:
+                    od["exit_open"] = k + 1
+                break
+        out.append(od)
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "dip_buy_e20":
+        return _dip_buy_e20(df, cfg)
     if cfg["entry"]["rule"] in CALENDAR:
         return _calendar(df, cfg)
     if cfg["entry"]["rule"] == "monthly_trend":
