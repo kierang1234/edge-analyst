@@ -101,6 +101,16 @@ strict bar, so prefer fewer, better ideas, and never repeat a family the ledger 
    research/search/ledger.csv so the strict bar (1 - 0.05/N) rises with each try. Finalist: 100+ walk-forward trades, strict interval
    above 0 after costs, >90th percentile of random entries. Run long commands in the foreground with generous timeouts.
 5. A finalist gets its ONE look at the locked years (research/search/holdout.py; never a second look).
+5a. SHORT-TERM DAILY TRIAL (user's request, 5 Dec 2026: trial short-term daily strategies, existing and new, automatically until
+   statistically significant): research/forward_short.json runs 8 frozen daily strategies on 19 index markets, judged only at
+   checkpoints (100, 200, 400 ... trades) at a corrected level; `backtests/research/short_forward.json` (nightly). Report each cell's status,
+   closed trades and next checkpoint. A NEW short-term daily strategy (hold <= 2 weeks, research/strategies plug-in with grid/signals/
+   stops_targets/exits) whose development walk-forward has 100+ trades and positive net R joins it through its own
+   research/forward_short_<id>.json (same shape: start = the next weekday, cells {"<id>": {"name", "hold", "markets": "all", "module",
+   "variant": frozen pick}}, written and committed before any of its forward data); the runner picks it up automatically and the corrected
+   level tightens for every cell. The trial's backtest rates show why small edges can't be proven: with +0.01 to +0.04R a trade even 19
+   markets need decades. So PRIORITISE ideas with a larger edge per trade (0.1R+ after costs) on many markets; never shrink the checkpoints
+   or the correction to get a verdict sooner.
 5b. LIVE VIRTUAL TRADING of every promising idea (user's call, 4 Dec 2026): a cell whose development walk-forward record has 100+ trades
    and a positive net R after costs (finalist or not), and a finalist that passed its locked look, joins live virtual trading. Write
    validation/forward_lab_r<round>.json BEFORE any forward data (copy the shape of validation/forward_x1701.json: id, written,

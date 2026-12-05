@@ -24,7 +24,7 @@
  "significance": {
   "checkpoints": [100, 200, 400, 800, 1600, 3200],
   "between_checkpoints": "progress only: never a verdict, never called significant",
-  "interval": "day-blocked bootstrap (quantscreen.book.proof.day_ci, trades grouped by signal day, because indices move together) at confidence 1 - 0.05 / (strategies x checkpoints) = 1 - 0.05/48, so looking at every checkpoint of every strategy keeps the overall false-alarm rate at 5%",
+  "interval": "day-clustered normal interval (mean +/- z x the standard error from per-signal-day sums, the same as book.walkforward.lower_bound and the wide forward test; amended 5 Dec 2026 before any data: a bootstrap tail at this level rests on about 2 resamples) at confidence 1 - 0.05 / (strategies x checkpoints) = 1 - 0.05/48, so looking at every checkpoint of every strategy keeps the overall false-alarm rate at 5%",
   "SIGNIFICANT": "at a checkpoint, the strict interval's lower bound is above 0R after costs. Sticky. A candidate for callouts only with the user's go-ahead; it still needs the test ladder's other rungs.",
   "DROPPED": "at a checkpoint, the strict interval's upper bound is below 0R (clearly losing), or the average is below 0 at 400+ trades. Sticky.",
   "TESTING": "otherwise; the next checkpoint is shown, with an estimated date from the strategy's own 2015-2026 backtest trade rate on these markets"

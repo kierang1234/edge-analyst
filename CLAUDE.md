@@ -474,6 +474,14 @@ upcoming event risk.
   E24, N4, C2 (2 of 3 each; E24 and C2 only ~+0.002R a trade since 2010). Only the core set is a candidate for callouts.
   Ranked list (`ladder.best`: no failed unseen test, 1+ unseen PASS, ranked by the worst unseen 95% lower bound): `python -m quantscreen.book ladder`
   writes BEST_STRATEGIES.md; the lab rebuilds it nightly. First ranking: B3, N4, ETF-TREND, B1, E24, C2, C3, TREND.
+- Short-term daily trial (5 Dec 2026, user's request: trial short-term daily strategies, existing and new, until statistically
+  significant): `research/forward_short.json` (written before data; from 2026-12-07) E20, E22, E21a, E24, N3, B2, C2 (19 index markets: 4 US
+  + 15 international cash indices; 7 not checked on T212) and B1 (US only), frozen variants. `research/forward_short.py` (nightly in book.yml:
+  `python -m research.forward_short refresh`) -> backtests/research/short_forward.json + frozen trades; judged ONLY at 100/200/400/800/1600/3200
+  trades with a day-clustered interval at 1 - 0.05/(cells x 6): SIGNIFICANT (lower > 0), DROPPED (upper < 0, or average < 0 at 400+), first
+  verdict final. New daily strategies join via research/forward_short_<id>.json (lab step 5a). `/api/research/short`, Strategies-page card;
+  journal setup `short.*`; +R leaderboard source. Backtest since 2015 on those markets: +0.006 to +0.039R a trade (E21a negative), so even
+  at 19 markets the best case is ~8 years (N3) to centuries (C2): small edges can't be proven; the lab prioritises 0.1R+ ideas.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

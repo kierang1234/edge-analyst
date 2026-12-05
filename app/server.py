@@ -1010,6 +1010,18 @@ def strategy_lab():
             "updated": int(f.stat().st_mtime)}
 
 
+@app.get("/api/research/short")
+def research_short_trial():
+    """The short-term daily trial (research/forward_short*.json): frozen daily strategies on 19 index markets, judged only at checkpoints."""
+    import json as _json
+    f = Path(__file__).resolve().parents[1] / "backtests" / "research" / "short_forward.json"
+    if not f.exists():
+        raise HTTPException(404, "No short-term trial yet: the nightly job builds it.")
+    d = _json.loads(f.read_text())
+    d.pop("virtual_trades", None)
+    return d
+
+
 @app.get("/api/book/ladder")
 def strategy_ladder():
     """Test ladder: every strategy that showed +R in any test, each independent test it faced, and its verdict (quantscreen/book/ladder.py)."""
@@ -1044,7 +1056,8 @@ def strategy_plus_r():
             paper = paper_summary(J.Journal())
     except Exception:
         paper = None  # the journal is optional here; the forward files still rank
-    out = jsonable(build(cached_signals(), tracker, paper))
+    sf = root / "backtests" / "research" / "short_forward.json"
+    out = jsonable(build(cached_signals(), tracker, paper, _json.loads(sf.read_text()) if sf.exists() else None))
     out["journal"] = paper is not None
     _PLUS_R.update(at=_t.time(), out=out)
     return out

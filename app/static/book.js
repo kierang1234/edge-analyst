@@ -204,6 +204,34 @@ async function loadLadder(where) {
   } catch (e) { el.innerHTML = ""; }
 }
 
+function shortCard(d) {
+  if (!d || !d.cells) return "";
+  const cls = { SIGNIFICANT: "up", TESTING: "neutral", DROPPED: "down" };
+  const yrs = (c) => c.trades_needed_if_backtest_edge_holds && c.backtest && c.backtest.trades_per_year ? (c.trades_needed_if_backtest_edge_holds / c.backtest.trades_per_year).toFixed(c.trades_needed_if_backtest_edge_holds / c.backtest.trades_per_year < 10 ? 1 : 0) : null;
+  const row = (c) => `<tr><td><span class="dc-action ${cls[c.status] || "neutral"}" style="font-size:11px;padding:1px 6px">${esc(c.status)}</span></td>
+    <td><b>${esc(c.id)}</b> ${esc(c.name)}<br><span class="muted">${esc(c.hold)} · ${c.markets} markets</span></td>
+    <td class="mono">${c.closed}${c.open ? ` <span class="muted">(+${c.open} open)</span>` : ""}</td>
+    <td class="mono">${c.closed ? rTxt(c.total_r, 2) : "–"}${c.closed && c.next_checkpoint ? ' <span class="muted">(progress)</span>' : ""}</td>
+    <td class="mono">${c.next_checkpoint ? `${c.next_checkpoint} trades, ~${esc(c.next_checkpoint_est || "?")}` : "–"}</td>
+    <td class="small">${c.backtest && c.backtest.trades ? `${c.backtest.trades_per_year}/yr, ${rTxt(c.backtest.avg_r, 3)} a trade` : "–"}</td>
+    <td class="small">${c.trades_needed_if_backtest_edge_holds ? `~${c.trades_needed_if_backtest_edge_holds.toLocaleString()} trades (~${yrs(c)} years)` : "never: backtest average is not above 0"}</td></tr>`;
+  return `<div class="card" id="shortCard"><div class="card-h"><h2>Short-term daily trial: the road to significance</h2>
+      <span class="small muted">from ${esc((d.cells[0] || {}).start || "")} · updated ${esc(d.built)} UTC</span></div>
+    <p class="small">The short-term daily strategies that held up, frozen, virtually traded on ${(d.cells[0] || {}).markets || 19} index markets at once so evidence arrives faster. Judged only at ${d.checkpoints.join(", ")} trades, at ${(d.confidence * 100).toFixed(2)}% confidence (corrected for ${d.strategies} strategies × ${d.checkpoints.length} looks).</p>
+    <p class="small muted">${esc(d.note)} "Trades to prove it" assumes the 2015-2026 backtest edge is real and ignores same-day clustering: it is the best case.</p>
+    <div class="table-wrap"><table class="small"><thead><tr><th>Status</th><th>Strategy</th><th>Closed</th><th>Total R</th><th>Next checkpoint</th><th>Backtest since 2015</th><th>Trades to prove it</th></tr></thead>
+    <tbody>${d.cells.map(row).join("")}</tbody></table></div></div>`;
+}
+
+async function loadShort(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/research/short");
+    el.innerHTML = r.ok ? shortCard(await r.json()) : "";
+  } catch (e) { el.innerHTML = ""; }
+}
+
 function plusRCard(d) {
   if (!d) return "";
   const row = (r) => `<tr><td><b>${esc(r.strategy)}</b> ${esc(r.name || "")}</td><td class="small">${esc(r.source)}${r.group ? ` · ${esc(r.group)}` : ""}</td>
@@ -304,9 +332,10 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="ladderBook"></div><div id="plusRBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="ladderBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
     loadLadder("#ladderBook");
     loadPlusR("#plusRBook");
+    loadShort("#shortBook");
     loadTracker("#trackerBook");
     loadCalendar("#calendarBook");
     if (typeof loadRulebook === "function") loadRulebook("#rulebookBook");

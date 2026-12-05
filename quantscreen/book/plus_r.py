@@ -45,7 +45,7 @@ def _forward_cells(res: dict | None, source: str) -> list:
     return out
 
 
-def build(signals: dict | None, tracker: dict | None = None, paper: dict | None = None) -> dict:
+def build(signals: dict | None, tracker: dict | None = None, paper: dict | None = None, short: dict | None = None) -> dict:
     rows, built = [], {}
     sb = (signals or {}).get("scoreboard") or {}
     for r in sb.get("rows", []) or []:
@@ -64,6 +64,9 @@ def build(signals: dict | None, tracker: dict | None = None, paper: dict | None 
                 tot = t["avg_r"] * n
             won = round(t["win_pct"] / 100 * n) if t.get("win_pct") is not None and n else None
             rows.append(_row("research tracker", t.get("id"), t.get("hold"), t.get("name"), n, tot if n else None, won, t.get("status"), t.get("note")))
+    for c in ((short or {}).get("cells") or []):
+        rows.append(_row("short-term daily trial", c["id"], f"{c.get('markets')} index markets", c.get("name"), c.get("closed"), c.get("total_r"),
+                         round(c["won_pct"] / 100 * c["closed"]) if c.get("won_pct") is not None and c.get("closed") else None, c.get("status"), None, c.get("signal_days")))
     if paper:
         built["live_scanner"] = "journal"
         for sid, s in (paper.get("by_strategy") or {}).items():
