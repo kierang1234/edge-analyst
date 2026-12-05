@@ -7,6 +7,7 @@ import base64
 import pandas as pd
 import json
 import os
+import re
 import warnings
 from pathlib import Path
 from typing import Optional
@@ -1387,6 +1388,26 @@ def markets():
 @app.post("/api/session")
 def session(mode: str = "invest"):
     return {"session_id": new_session(mode=mode)}
+
+
+@app.post("/api/desk")
+async def desk_ask(message: str = Form(...), session_id: Optional[str] = Form(None), x_anthropic_key: Optional[str] = Header(None)):
+    """Research desk (app/desk.py, TradingAgents' design): a lead agent briefs specialist agents and answers with numbered sources.
+    The visitor's own key pays for it; it is used only for this reply, never logged or stored."""
+    from .desk import ask
+    key = (x_anthropic_key or "").strip() or None
+    if key and (not key.startswith("sk-ant-") or len(key) > 300):
+        raise HTTPException(400, "That doesn't look like an Anthropic API key (it should start with sk-ant-).")
+    if not message.strip() or len(message) > 4000:
+        raise HTTPException(400, "Ask a question of up to 4000 characters.")
+    sid = session_id if session_id and re.fullmatch(r"[0-9a-f]{32}", session_id) else None
+
+    def events():
+        for ev in ask(sid, message, key):
+            yield f"data: {json.dumps(ev, default=str)}\n\n"
+        yield 'data: {"type": "done"}\n\n'
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @app.post("/api/chat")

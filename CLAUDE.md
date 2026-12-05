@@ -319,6 +319,17 @@ upcoming event risk.
   filings, news, technicals, ownership, screening. Free equivalents already here: SEC Form 4 / altdata, news/, Yahoo bars.
 - yfinance's `download` shares one global result table: parallel downloads can add each other's tickers. Keep only your own columns.
 
+## Research desk (5 Dec 2026, user's request: "utilise how this model works and replicate it into our system")
+- TradingAgents 1.0.1's design (main agent + specialist agents in their own context + Markdown skills + evidence ids cited as [e7],
+  numbered [1] with a source list, a shared data-call limit, data is information not instructions), rewritten in Python on our free
+  data: `app/desk.py`, specs `app/desk_specs/agents/*.md` (quant, macro, risk, strategy evidence, news) and `skills/*.md` (trade-check,
+  market-brief, strategy-review, risk-assessment). Edit a spec's Markdown to change an agent; its `tools` must name `desk.DATA` tools.
+- Lead agent QS_DESK_MODEL (Opus 5.5), agents QS_DESK_AGENT_MODEL (Sonnet 5.5), agents run in parallel; limits 40 data calls, 6 agent
+  runs, 10 lead steps a question. The visitor's own Anthropic key pays (cost shown). House rules ride in every prompt: the card is the
+  call, win rates only from results files, nothing proven = "no trade", paper only.
+- `POST /api/desk` (SSE: session, status with agent progress, text, sources, cost); "Desk" switch beside the chat box (`app/static/desk.js`).
+  Tests `tests/test_desk.py` (fake client). Not tested end-to-end with a real key from here (no server key on the Mac).
+
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every
   commit's email rewritten to the GitHub no-reply address (force-push; backup bundle kept off-repo). Commit only with

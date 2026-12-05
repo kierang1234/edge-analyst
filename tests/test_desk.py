@@ -1,0 +1,124 @@
+"""Research desk (app/desk.py): specs load, citations are numbered from recorded results, and a question runs the lead agent,
+specialist agents in parallel and the shared limits, with a fake Claude (no network)."""
+from types import SimpleNamespace as NS
+
+import pytest
+
+from app import desk
+
+
+def test_specs_load_and_every_agent_tool_exists():
+    assert {"quant", "macro", "risk", "strategy", "news"} <= set(desk.AGENTS)
+    assert {"trade-check", "market-brief", "strategy-review", "risk-assessment"} <= set(desk.SKILLS)
+    for a in desk.AGENTS.values():
+        assert a["label"] and a["description"] and a["body"]
+        for t in a["tools"]:
+            assert t == "web_search" or t in desk.DATA, (a["name"], t)
+
+
+def test_parse_spec_front_matter():
+    meta, body = desk.parse_spec("---\nname: x\ntools: [a, b]\nsteps: 4\n---\nHello.")
+    assert meta == {"name": "x", "tools": ["a", "b"], "steps": 4} and body == "Hello."
+
+
+def test_citations_are_numbered_by_first_appearance():
+    ev = desk.Evidence()
+    for i in range(4):
+        ev.add("news", f"r{i}", {"i": i}, "src", "2026-12-05", "t")
+    text, src = desk.number_citations("A [e3]. B [e1, e3]. C [e2-e4]. D [e99].", ev)
+    assert text == "A [1]. B [1, 2]. C [1, 3, 4]. D."
+    assert [s["id"] for s in src] == ["e3", "e1", "e2", "e4"]
+
+
+def test_an_agent_report_lists_its_own_sources():
+    ev = desk.Evidence()
+    ev.add("returns_risk", "US100", {}, "Yahoo", "2026-12-04", "quant-1")
+    rep = ev.add("run_agent", "quant", "Vol is high [e1].", "Quant Research", "now", "quant-1")
+    rep["cites"] = ["e1"]
+    text, src = desk.number_citations("Risky [e2].", ev)
+    assert text == "Risky [1]." and [s["id"] for s in src] == ["e2", "e1"] and src[0]["text"] == "Quant Research report"
+
+
+def _resp(*blocks, stop="end_turn"):
+    return NS(content=list(blocks), stop_reason=stop, model="claude-sonnet-5-5",
+              usage=NS(input_tokens=1000, output_tokens=100, cache_creation_input_tokens=0, cache_read_input_tokens=0))
+
+
+def _txt(t):
+    return NS(type="text", text=t)
+
+
+def _use(i, name, inp):
+    return NS(type="tool_use", id=i, name=name, input=inp)
+
+
+class FakeClient:
+    def __init__(self):
+        self.calls = []
+        self.beta = NS(messages=NS(create=self.create))
+
+    def create(self, **kw):
+        sysmsg = kw["system"][0]["text"]
+        msgs = kw["messages"]
+        self.calls.append(kw)
+        last = msgs[-1]["content"]
+        answered = isinstance(last, list) and last and isinstance(last[0], dict) and last[0].get("type") == "tool_result"
+        if sysmsg.startswith("You are the lead analyst"):
+            if not answered:
+                return _resp(_use("m1", "run_agent", {"agent": "quant", "brief": "measure US100"}),
+                             _use("m2", "run_agent", {"agent": "strategy", "brief": "records"}), stop="tool_use")
+            ids = [r["content"].split("]")[0][1:] for r in last if isinstance(r, dict)]
+            return _resp(_txt(f"No trade: nothing is proven [{ids[1]}], and US100 is volatile [{ids[0]}]."))
+        if not answered:
+            tool = "returns_risk" if "Quant Research" in sysmsg else "strategy_records"
+            return _resp(_use("a1", tool, {"symbols": ["US100"]} if tool == "returns_risk" else {}), stop="tool_use")
+        rid = last[0]["content"].split("]")[0][1:]
+        return _resp(_txt(f"Finding [{rid}]."))
+
+
+@pytest.fixture
+def fake(monkeypatch):
+    fc = FakeClient()
+    monkeypatch.setattr(desk, "client", lambda key=None: fc)
+    monkeypatch.setattr("app.ai.ai_available", lambda: True)
+    data = dict(desk.DATA)
+    data["returns_risk"] = (lambda symbols, period="1y": ({"vol": 23.5}, "Yahoo daily bars, computed", "2026-12-04", "US100, 1y"),) + data["returns_risk"][1:]
+    data["strategy_records"] = (lambda: ({"proven": 0}, "Edge Analyst results files", "2026-12-05", "all strategies"),) + data["strategy_records"][1:]
+    monkeypatch.setattr(desk, "DATA", data)
+    desk.SESSIONS.clear()
+    return fc
+
+
+def test_a_question_runs_agents_and_answers_with_numbered_sources(fake):
+    evs = list(desk.ask(None, "Should I trade US100?", "sk-ant-test"))
+    kinds = [e["type"] for e in evs]
+    assert kinds[0] == "session" and "text" in kinds and "sources" in kinds and kinds[-1] == "cost"
+    text = next(e["text"] for e in evs if e["type"] == "text")
+    assert "[e" not in text and "[1]" in text and "[" in text
+    src = next(e["sources"] for e in evs if e["type"] == "sources")
+    labels = [s["text"] for s in src]
+    assert "Strategy Evidence report" in labels and "Quant Research report" in labels
+    assert any("returns_risk" in s for s in labels) and any("strategy_records" in s for s in labels)
+    cost = evs[-1]
+    assert cost["agents"] == 2 and cost["data_calls"] == 2 and cost["usd"] > 0
+    agent_calls = [c for c in fake.calls if not c["system"][0]["text"].startswith("You are the lead analyst")]
+    assert all(c["model"] == desk.AGENT_MODEL for c in agent_calls)
+    assert any(e.get("agent") == "quant" and e.get("done") for e in evs if e["type"] == "status")
+
+
+def test_the_session_keeps_its_evidence_for_follow_ups(fake):
+    sid = next(e for e in list(desk.ask(None, "q1", "sk-ant-test")) if e["type"] == "session")["session_id"]
+    list(desk.ask(sid, "q1", "sk-ant-test"))
+    assert len(desk.SESSIONS[sid]["ev"].records) == 8  # two questions x (2 data results + 2 reports)
+
+
+def test_the_data_call_limit_is_shared(fake, monkeypatch):
+    monkeypatch.setattr(desk, "MAX_DATA_CALLS", 1)
+    evs = list(desk.ask(None, "q", "sk-ant-test"))
+    assert evs[-1]["data_calls"] == 1
+
+
+def test_no_key_no_calls(monkeypatch):
+    monkeypatch.setattr("app.ai.ai_available", lambda: False)
+    evs = list(desk.ask(None, "q", None))
+    assert evs[0]["type"] == "error"

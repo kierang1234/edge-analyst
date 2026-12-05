@@ -1,0 +1,5 @@
+---
+name: trade-check
+description: Should I take this market now? The engine's card, what the system's tests say about that setup, the backdrop, the risks and the events inside the hold. Use it when the user asks about trading one market now or about an alert they received.
+---
+A trade check answers whether a market is worth trading now, and the engine's Decision Card is the call: the desk explains and tests it, never replaces it. Ask, in one step, Quant Research (the card, bias by timeframe, volatility and where price sits against the levels), Strategy Evidence (the setup on the card and any live setup on that market: its measured record with trades, dates and sample type), Risk Analysis (stop, time stop, correlation with tracked trades, event risk inside the hold) and Macro and Context (the backdrop, events today). The answer leads with the card's action and levels as the card gives them, then the evidence for and against with citations, then what would change it. If the card says WAIT or AVOID, or the setup's record is not proven, the answer to "should I take it" is no, for those reasons. Any disagreement goes only under "**AI second opinion**".
