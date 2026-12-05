@@ -329,6 +329,11 @@ upcoming event risk.
   call, win rates only from results files, nothing proven = "no trade", paper only.
 - `POST /api/desk` (SSE: session, status with agent progress, text, sources, cost); "Desk" switch beside the chat box (`app/static/desk.js`).
   Tests `tests/test_desk.py` (fake client). Not tested end-to-end with a real key from here (no server key on the Mac).
+- Memory (TradingAgents' decision memory): `quantscreen/deskmemory.py`, table desk_views (online journal, else data/desk_views.db). The
+  lead agent reads `past_views` before taking a view and records it with `record_view` (long / short / neutral = no trade); each is
+  settled 5 completed sessions later against US500 (entry = first close after the view), a plain lesson line per view, summary labelled
+  "too few to judge" under 30 settled directional views. AI opinions only: never the engine's call or a trade. Recorded ONLY for the
+  owner (requests carrying the alert code, X-Push-Secret, from desk.js) or on the Mac: the public site never logs visitors.
 
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every

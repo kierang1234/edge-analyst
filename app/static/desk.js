@@ -33,6 +33,8 @@
       fd.append("message", text + (typeof liveSummary === "function" ? liveSummary() : ""));
       if (state.deskSession) fd.append("session_id", state.deskSession);
       const headers = state.userKey ? { "X-Anthropic-Key": state.userKey } : {};
+      const owner = (typeof AL !== "undefined" && localStorage.getItem(AL.key)) || "";
+      if (owner) headers["X-Push-Secret"] = owner;  // your alert code: lets the desk record its views to your record (visitors' never are)
       const r = await fetch("/api/desk", { method: "POST", body: fd, headers });
       if (!r.ok) {
         const b = await r.json().catch(() => ({}));

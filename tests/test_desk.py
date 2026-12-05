@@ -122,3 +122,28 @@ def test_no_key_no_calls(monkeypatch):
     monkeypatch.setattr("app.ai.ai_available", lambda: False)
     evs = list(desk.ask(None, "q", None))
     assert evs[0]["type"] == "error"
+
+
+class RecordingClient(FakeClient):
+    def create(self, **kw):
+        msgs = kw["messages"]
+        last = msgs[-1]["content"]
+        if kw["system"][0]["text"].startswith("You are the lead analyst"):
+            self.calls.append(kw)
+            if isinstance(last, str):
+                return _resp(_use("r1", "record_view", {"market": "US100", "lean": "neutral", "horizon": "5 sessions", "thesis": "nothing proven"}),
+                             stop="tool_use")
+            self.result = last[0]["content"]
+            return _resp(_txt("No trade."))
+        return super().create(**kw)
+
+
+@pytest.mark.parametrize("owner", [True, False])
+def test_views_are_recorded_only_for_the_owner(fake, monkeypatch, owner):
+    rc = RecordingClient()
+    monkeypatch.setattr(desk, "client", lambda key=None: rc)
+    saved = []
+    monkeypatch.setattr("quantscreen.deskmemory.record", lambda *a, **k: saved.append(a) or {"market": "US100", "lean": "neutral", "id": "x"})
+    list(desk.ask(None, "US100?", "sk-ant-test", can_record=owner))
+    assert bool(saved) == owner
+    assert ("Recorded" in rc.result) == owner and (("never logged" in rc.result) == (not owner))

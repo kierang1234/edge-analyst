@@ -1391,7 +1391,8 @@ def session(mode: str = "invest"):
 
 
 @app.post("/api/desk")
-async def desk_ask(message: str = Form(...), session_id: Optional[str] = Form(None), x_anthropic_key: Optional[str] = Header(None)):
+async def desk_ask(message: str = Form(...), session_id: Optional[str] = Form(None), x_anthropic_key: Optional[str] = Header(None),
+                   x_push_secret: Optional[str] = Header(None)):
     """Research desk (app/desk.py, TradingAgents' design): a lead agent briefs specialist agents and answers with numbered sources.
     The visitor's own key pays for it; it is used only for this reply, never logged or stored."""
     from .desk import ask
@@ -1401,9 +1402,12 @@ async def desk_ask(message: str = Form(...), session_id: Optional[str] = Form(No
     if not message.strip() or len(message) > 4000:
         raise HTTPException(400, "Ask a question of up to 4000 characters.")
     sid = session_id if session_id and re.fullmatch(r"[0-9a-f]{32}", session_id) else None
+    from quantscreen.notify.push import secret_ok
+    # views are recorded only for the owner (the alert code their devices hold) or on the Mac; never an open site's visitors
+    can_record = secret_ok(x_push_secret) or not os.environ.get("RENDER")
 
     def events():
-        for ev in ask(sid, message, key):
+        for ev in ask(sid, message, key, can_record):
             yield f"data: {json.dumps(ev, default=str)}\n\n"
         yield 'data: {"type": "done"}\n\n'
 

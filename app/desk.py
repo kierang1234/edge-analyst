@@ -266,6 +266,11 @@ def t_valuation(symbol: str):
     return _j(valuation(str(symbol))), "DCF what-if on Yahoo's free fundamentals (untested, today's figures)", _now(), str(symbol)
 
 
+def t_past_views(market: str | None = None):
+    from quantscreen.deskmemory import memory
+    return _j(memory(market or None)), "Research desk memory (its own past views, settled 5 sessions later)", _now(), market or "all markets"
+
+
 def _schema(props: dict, req: list) -> dict:
     return {"type": "object", "properties": props, "required": req}
 
@@ -292,6 +297,8 @@ DATA = {
                          "strategy's tests with trades, dates and verdicts.", _schema({}, [])),
     "setups_now": (t_setups_now, "Setups found now, each with its measured history (trades, win %, average R after costs, dates, verdict).",
                    _schema({"market": {"type": "string"}}, [])),
+    "past_views": (t_past_views, "The desk's own earlier views (on one market or all), how each went 5 sessions later against US500, "
+                   "and its overall record. Read it before taking a view on a market.", _schema({"market": {"type": "string"}}, [])),
     "valuation": (t_valuation, "DCF what-if for a stock on Yahoo's free fundamentals (today's figures; untested).", _schema({"symbol": SYM}, ["symbol"])),
 }
 
@@ -339,6 +346,10 @@ def main_prompt() -> str:
         "its id, and the result ids it cites where a figure comes from them.",
         f"Agents (run_agent):\n{agents}",
         f"Skills (use_skill reads the playbook for a known kind of question; follow it):\n{skills}",
+        "Memory: past_views shows the views you took before and how each went 5 sessions later. Read it before taking a view on a "
+        "market, and say how your earlier views on it went (under 30 settled is too few to judge your skill). When your answer takes "
+        "a view on one market for the coming days (long, short, or neutral for no trade / wait), record it with record_view before "
+        "writing the answer. Your view is your opinion, never the engine's call.",
         "Write the answer for a trader reading on a phone: lead with the answer, short paragraphs or bullets, plain words.",
     ])
 
@@ -354,6 +365,12 @@ MAIN_TOOLS = [
                               "out, for which markets and period, and why it matters to the question."},
                               "results": {"type": "array", "items": {"type": "string"}, "description": "Ids of recorded results to hand on "
                                           "with the brief (information for the agent, so it doesn't fetch them again)."}}, ["agent", "brief"])},
+    {"name": "record_view", "description": "Record the view your answer takes on one market for the coming days, so it is settled 5 "
+     "sessions later and joins your record. 'neutral' covers no trade / wait. Call it before writing the answer.",
+     "input_schema": _schema({"market": {"type": "string"}, "lean": {"type": "string", "enum": ["long", "short", "neutral"]},
+                              "horizon": {"type": "string", "description": "e.g. 'next 5 sessions'"},
+                              "thesis": {"type": "string", "description": "One or two sentences: why, and what would change it."}},
+                             ["market", "lean", "horizon", "thesis"])},
     {"name": "use_skill", "description": "Read a skill's playbook for a known kind of question.",
      "input_schema": _schema({"name": {"type": "string", "enum": list(SKILLS)}}, ["name"])},
 ]
@@ -363,8 +380,8 @@ MAIN_TOOLS = [
 class Turn:
     """One question: a shared data-call budget, the spend of every response, and progress events for the page."""
 
-    def __init__(self, ev: Evidence, api_key: str | None):
-        self.ev, self.api_key = ev, api_key
+    def __init__(self, ev: Evidence, api_key: str | None, can_record: bool = False):
+        self.ev, self.api_key, self.can_record = ev, api_key, can_record
         self.calls = 0
         self.runs = 0
         self.spend: list = []
@@ -456,7 +473,7 @@ SESSIONS: "OrderedDict[str, dict]" = OrderedDict()
 MAX_SESSIONS = 200
 
 
-def ask(sid: str | None, question: str, api_key: str | None = None):
+def ask(sid: str | None, question: str, api_key: str | None = None, can_record: bool = False):
     """Yields page events: status (with agent progress), text (the answer, citations numbered), sources, cost, error."""
     from .ai import ai_available
     if not (api_key or ai_available()):
@@ -468,7 +485,7 @@ def ask(sid: str | None, question: str, api_key: str | None = None):
     while len(SESSIONS) > MAX_SESSIONS:
         SESSIONS.popitem(last=False)
     yield {"type": "session", "session_id": sid}
-    turn = Turn(sess["ev"], api_key)
+    turn = Turn(sess["ev"], api_key, can_record)
     msgs = sess["messages"]
     start = len(msgs)
     msgs.append({"role": "user", "content": question})
@@ -504,6 +521,17 @@ def ask(sid: str | None, question: str, api_key: str | None = None):
                         results[b.id] = ("The question's limit on agent runs is reached: answer from what you have.", True)
                     else:
                         futures[b.id] = pool.submit(run_agent, turn, inp["agent"], str(inp.get("brief", "")), inp.get("results"))
+                elif b.name == "record_view":
+                    if not turn.can_record:
+                        results[b.id] = ("Not recorded: this site is open to visitors, and visitors' activity is never logged. Answer as usual.", False)
+                    else:
+                        try:
+                            from quantscreen.deskmemory import record
+                            v = record(inp.get("market", ""), inp.get("lean", ""), inp.get("horizon", ""), inp.get("thesis", ""))
+                            yield {"type": "status", "text": f"Recorded the view: {v['market']} {v['lean']}"}
+                            results[b.id] = (f"Recorded: {v['market']} lean {v['lean']} (id {v['id']}); settled after 5 sessions.", False)
+                        except Exception as e:  # noqa: BLE001
+                            results[b.id] = (f"Not recorded: {type(e).__name__}: {str(e)[:120]}", True)
                 elif b.name == "use_skill":
                     sk = SKILLS.get(inp.get("name"))
                     yield {"type": "status", "text": f"Following the {inp.get('name')} playbook"}
