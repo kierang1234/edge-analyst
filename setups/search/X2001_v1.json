@@ -1,0 +1,24 @@
+{
+ "id": "X2001",
+ "version": 1,
+ "name": "The engine's re-entry cards traded the way the user's winning trades were: early New York session, quick target, out within 75 minutes (15m, CFD proxies)",
+ "written": "2026-12-05, before any run (strategy search round 20; development data only, bars before 2024-01-01)",
+ "round": 20,
+ "requested_by": "the user, 5 Dec 2026: 'just take the trades ive been successful with in the short term and use those strategies to keep testin'",
+ "runner": "research/search/user_winners.py (replays the live decision engine's own cards, as round 18)",
+ "where_the_idea_comes_from": "The user's settled journal trades (not committed: the repo is public). The on-plan winners were all Decision Card re-entry setups (level break retest re-entry, range reversion re-entry) on index / commodity CFDs, entered at the card's level between about 13:45 and 15:00 UK (the first New York hours), and paid at the target within 6 to 15 minutes. Only 3-4 on-plan winners: far too few to judge, so this is an idea, never evidence. Already tested and NOT repeated here: the user's sweep / BOS / FVG method (X1601-X1603, failed its locked years), the user's early-cut management (X1703, worse), and the engine's re-entry setups as they are (cfd_record: level_break_retest_reentry -0.25R over 326 trades).",
+ "how_it_works": "Signals: every LONG / SHORT Decision Card the live engine (engine_params v2, assume_edge, the same code and data as the 1 Dec cfd_proxies replay run 20261201-2159) gives on the 8 CFD proxies, rebuilt at the logged times, unchanged entry order and stop. The menu narrows them to the user's features and changes only the exit. SETUPS user2 = level_break_retest_reentry and range_reversion_reentry only (the two the user won with); reentry_all = every *_reentry setup. WINDOW us_open = cards made 09:30-11:30 New York (14:30-16:30 UK); any = all. EXIT as_is = the card's own management (half at target 1, breakeven, rest at target 2, the card's time stop); quick1r_75m = all out at 1R, else at the open of the first bar starting 75 minutes after the card (5 bars), or the card's time stop if earlier; quick1_5r_75m = the same with 1.5R. Stop first on a bar touching both, 0.05 ATR stop slippage, data/costs.csv round trip (replay.simulate). One trade at a time per market and variant.",
+ "menu": {"setups": ["user2", "reentry_all"], "window": ["us_open", "any"], "exit": ["as_is", "quick1r_75m", "quick1_5r_75m"]},
+ "variants": 12,
+ "walk_forward": "quantscreen.book.walkforward.folds(intraday) + walk: each fold's variant picked only from trades closed before it (lower 95% bound, 30+ trades, sit out if none positive); stitched record judged by the protocol (100+ trades, strict day-blocked interval above 0 at 1 - 0.05/N, beat 90% of the replay's random entries).",
+ "groups": {
+  "cfd_proxies": {
+   "markets": ["SPY", "QQQ", "DIA", "IWM", "GLD", "SLV", "USO", "UNG"],
+   "provider": "alpaca (15m SIP) + derived 1h, as the replay",
+   "cost": "data/costs.csv rows of the proxies (replay.simulate's round_trip)",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies)"
+  }
+ },
+ "if_positive": "a walk-forward record of 100+ trades with positive net R joins live virtual trading through validation/forward_lab_r20.json (written before any forward data); a finalist gets one look at 2024-01-01..2026-11-20 only with the user's go-ahead in chat.",
+ "report": "gross R, cost R and net R separately, by variant and in the walk-forward record"
+}
