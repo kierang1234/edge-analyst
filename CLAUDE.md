@@ -334,6 +334,11 @@ upcoming event risk.
   settled 5 completed sessions later against US500 (entry = first close after the view), a plain lesson line per view, summary labelled
   "too few to judge" under 30 settled directional views. AI opinions only: never the engine's call or a trade. Recorded ONLY for the
   owner (requests carrying the alert code, X-Push-Secret, from desk.js) or on the Mac: the public site never logs visitors.
+- Added 5 Dec 2026 (user's call, from TradingAgents): skills thesis-review (devil's advocate + pre-mortem; trade-check calls it when
+  the user is about to take a trade) and scenario-analysis (bull / base / bear in points and R); `calc` (`app/deskcalc.py`: AST-only
+  evaluator over 'e3:path' references, recorded and citable, outside the data-call limit; derived figures must come from it);
+  `your_record` (the user's on-plan record, mistake tags and lessons from setuplist; owner only, same gate as record_view) for the
+  lead agent and Risk Analysis.
 - `/api/desk/memory` (owner only, X-Push-Secret; 403 otherwise) feeds the Strategies-page card "Research desk: its views and how they went"; every Decision Card has an "Ask the desk" button (a trade check of that market).
 
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)

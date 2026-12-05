@@ -13,7 +13,8 @@ def test_specs_load_and_every_agent_tool_exists():
     for a in desk.AGENTS.values():
         assert a["label"] and a["description"] and a["body"]
         for t in a["tools"]:
-            assert t == "web_search" or t in desk.DATA, (a["name"], t)
+            assert t in ("web_search", "your_record", "calc") or t in desk.DATA, (a["name"], t)
+    assert {"thesis-review", "scenario-analysis"} <= set(desk.SKILLS)
 
 
 def test_parse_spec_front_matter():
@@ -147,3 +148,21 @@ def test_views_are_recorded_only_for_the_owner(fake, monkeypatch, owner):
     list(desk.ask(None, "US100?", "sk-ant-test", can_record=owner))
     assert bool(saved) == owner
     assert ("Recorded" in rc.result) == owner and (("never logged" in rc.result) == (not owner))
+
+
+def test_calc_records_a_cited_figure_from_a_result():
+    t = desk.Turn(desk.Evidence(), None)
+    t.ev.add("decision_card", "US100", {"decision": {"entry": 100.0, "stop": 98.0, "tp1": 104.0}}, "engine", "now", "x")
+    out, err = desk.run_data_tool(t, "calc", {"expression": "(t1 - entry) / (entry - stop)",
+                                               "values": {"t1": "e1:decision.tp1", "entry": "e1:decision.entry", "stop": "e1:decision.stop"}}, "x")
+    assert not err and '"value": 2.0' in out and "computed from e1" in out and t.calls == 0  # outside the data-call limit
+    assert desk.run_data_tool(t, "calc", {"expression": "__import__('os')", "values": {}}, "x")[1]
+
+
+def test_your_record_only_for_the_owner(monkeypatch):
+    monkeypatch.setattr("quantscreen.setuplist.your_record", lambda: {"x|all": {"trades": 2, "won": 1, "total_r": 0.5, "markets": {"OIL"}, "avg_r": 0.25},
+                                                                   "_tag:chased": {"trades": 3, "won": 0, "total_r": -1.5, "markets": {"OIL"}, "avg_r": -0.5}})
+    out, err = desk.run_data_tool(desk.Turn(desk.Evidence(), None, can_record=True), "your_record", {}, "x")
+    assert not err and "chased" in out and "OIL" in out
+    out, _ = desk.run_data_tool(desk.Turn(desk.Evidence(), None, can_record=False), "your_record", {}, "x")
+    assert "Not available" in out and "chased" not in out
