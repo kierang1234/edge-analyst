@@ -334,6 +334,7 @@ upcoming event risk.
   settled 5 completed sessions later against US500 (entry = first close after the view), a plain lesson line per view, summary labelled
   "too few to judge" under 30 settled directional views. AI opinions only: never the engine's call or a trade. Recorded ONLY for the
   owner (requests carrying the alert code, X-Push-Secret, from desk.js) or on the Mac: the public site never logs visitors.
+- `/api/desk/memory` (owner only, X-Push-Secret; 403 otherwise) feeds the Strategies-page card "Research desk: its views and how they went"; every Decision Card has an "Ask the desk" button (a trade check of that market).
 
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every

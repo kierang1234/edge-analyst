@@ -125,7 +125,8 @@ function renderDecision(sel, c) {
         <button class="btn small-btn" type="submit">Check</button>
       </form><div class="dc-pos-out small"></div></details>` : ""}
     <div class="dc-actions">${c.entry && c.mode === "trade" ? `<button type="button" class="btn small-btn ghost" data-log-card="${esc(sel)}">Log this trade in the journal</button>` : ""}
-      <button type="button" class="btn small-btn ghost" data-explain="${esc(c.ticker)}" data-mode="${esc(c.mode)}">Explain (AI)</button></div>
+      <button type="button" class="btn small-btn ghost" data-explain="${esc(c.ticker)}" data-mode="${esc(c.mode)}">Explain (AI)</button>
+      <button type="button" class="btn small-btn ghost" data-desk="${esc(c.ticker)}" title="Research desk: specialist agents check this card with sourced evidence (your Claude key)">Ask the desk</button></div>
     <div class="dc-explain"></div>
     ${c.error ? `<p class="small age-bad">${esc(c.error)}</p>` : ""}
     <p class="muted small">Rule-based engine, deterministic; no AI in the call. Not financial advice. CFDs are leveraged and most retail CFD accounts lose money.</p>`;

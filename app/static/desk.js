@@ -107,6 +107,36 @@
     }, true);
   }
 
+  // The desk's record (owner only): its past views and how each went 5 sessions later
+  async function loadDeskRecord(where) {
+    const el = document.querySelector(where);
+    if (!el) return;
+    const code = (typeof AL !== "undefined" && localStorage.getItem(AL.key)) || "";
+    if (!code) { el.innerHTML = ""; return; }
+    try {
+      const r = await fetch("/api/desk/memory", { headers: { "X-Push-Secret": code } });
+      if (!r.ok) { el.innerHTML = ""; return; }
+      const d = await r.json();
+      const s = d.summary || {};
+      const rec = s.settled_directional ? `${s.settled_directional} settled long/short views: ${s.right_pct}% went its way, average ${s.avg_signed_return_pct >= 0 ? "+" : ""}${s.avg_signed_return_pct}% over 5 sessions` : "no settled views yet";
+      el.innerHTML = `<div class="card"><div class="card-h"><h2>Research desk: its views and how they went</h2>
+        <span class="small muted">${s.recorded || 0} recorded · ${s.open || 0} waiting · ${s.neutral || 0} neutral</span></div>
+        <p class="small"><b>${esc(rec)}</b> <span class="muted">(${esc(s.label || "")})</span></p>
+        <p class="small muted">${esc(d.note || "")}</p>
+        ${(d.views || []).length ? `<ul class="small">${d.views.map((v) => `<li>${esc(v.lesson)}</li>`).join("")}</ul>` : `<p class="small muted">Ask the research desk about a market (Desk switch by the chat box) and its view is recorded here.</p>`}</div>`;
+    } catch (e) { el.innerHTML = ""; }
+  }
+
+  // "Ask the desk" on a Decision Card: a full trade check of that market
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-desk]");
+    if (!b) return;
+    e.preventDefault();
+    sendDesk(`Trade check for ${b.dataset.desk}: should I take it now? Follow the trade-check playbook.`);
+  });
+
+  window.loadDeskRecord = loadDeskRecord;
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
   window.sendDesk = sendDesk;
 })();

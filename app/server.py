@@ -1390,6 +1390,14 @@ def session(mode: str = "invest"):
     return {"session_id": new_session(mode=mode)}
 
 
+@app.get("/api/desk/memory")
+def desk_memory(request: Request, market: Optional[str] = None):
+    """The research desk's own past views and how each went 5 sessions later (owner only: the alert code, X-Push-Secret)."""
+    _push_auth(request)
+    from quantscreen.deskmemory import memory
+    return jsonable(memory(market))
+
+
 @app.post("/api/desk")
 async def desk_ask(message: str = Form(...), session_id: Optional[str] = Form(None), x_anthropic_key: Optional[str] = Header(None),
                    x_push_secret: Optional[str] = Header(None)):
