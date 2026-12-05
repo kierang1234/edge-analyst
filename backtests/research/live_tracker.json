@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04 12:20",
+ "built": "2026-12-05 05:05",
  "account_eur": 10000.0,
  "risk_pct": 0.5,
  "rows": [
@@ -143,7 +143,7 @@
    "backtest_avg_r": 0.204,
    "backtest_trades": 648,
    "evidence": "QQQ only +0.20R",
-   "closed": 0,
+   "closed": 2,
    "status": "TESTING",
    "note": "forward test since 2026-11-23 (weekly engine run); trade list in FORWARD.md"
   },
@@ -179,19 +179,23 @@
    "backtest_avg_r": 0.005,
    "backtest_trades": 3405,
    "evidence": "+0.005R (break-even)",
-   "closed": 8,
-   "win_pct": 37.5,
-   "avg_r": -0.1989,
-   "total_r": -1.591,
-   "eur": -79.56,
+   "closed": 10,
+   "win_pct": 50.0,
+   "avg_r": 0.1422,
+   "total_r": 1.422,
+   "eur": 71.09,
    "max_dd_r": 3.444,
    "losing_run_now": 0,
-   "last20_avg_r": -0.1989,
+   "last20_avg_r": 0.1422,
    "first": "2026-11-30",
-   "last": "2026-12-03",
+   "last": "2026-12-04",
+   "ci95": [
+    -0.6907,
+    0.9751
+   ],
    "vs_backtest": "in line",
    "status": "TESTING",
-   "note": "8 closed: too few to judge (30 needed)"
+   "note": "10 closed: too few to judge (30 needed)"
   },
   {
    "id": "S1-S4",
@@ -201,27 +205,27 @@
    "backtest_avg_r": 0.03,
    "backtest_trades": 146462,
    "evidence": "walk-forward on stocks: S1 117,513 trades +0.028R, S2 25,574 +0.032R, S3 1,102 +0.056R, S4 2,273 +0.091R (today's members: survivorship)",
-   "closed": 21,
+   "closed": 22,
    "win_pct": 0.0,
-   "avg_r": -1.1883,
-   "total_r": -24.954,
-   "eur": -1247.68,
-   "max_dd_r": 24.954,
-   "losing_run_now": 21,
-   "last20_avg_r": -1.1956,
+   "avg_r": -1.1816,
+   "total_r": -25.996,
+   "eur": -1299.81,
+   "max_dd_r": 25.996,
+   "losing_run_now": 22,
+   "last20_avg_r": -1.1957,
    "first": "2026-11-25",
-   "last": "2026-12-03",
+   "last": "2026-12-04",
    "ci95": [
-    -1.3377,
-    -1.0768
+    -1.3216,
+    -1.0747
    ],
    "vs_backtest": "worse",
    "status": "TESTING",
-   "note": "21 closed: too few to judge (30 needed)"
+   "note": "22 closed: too few to judge (30 needed)"
   }
  ],
  "summary": {
-  "closed_trades": 29,
+  "closed_trades": 34,
   "tier1_total_r": 0,
   "tier1_eur": 0.0
  },
