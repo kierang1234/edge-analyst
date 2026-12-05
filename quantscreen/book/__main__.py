@@ -1,4 +1,4 @@
-"""python -m quantscreen.book run [--end YYYY-MM-DD] [--only S1 S2] | report | signals [--save] | refresh | export S2 [--group stocks]"""
+"""python -m quantscreen.book run [--end YYYY-MM-DD] [--only S1 S2] | report | signals [--save] | refresh | ladder | export S2 [--group stocks]"""
 from __future__ import annotations
 
 import argparse
@@ -20,6 +20,7 @@ def main(argv=None) -> int:
     sub.add_parser("live", help="the 15-minute job: live callouts, the saved scan for the site, and virtual trades")
     sg = sub.add_parser("signals", help="today's book signals")
     sg.add_argument("--save", action="store_true", help="write backtests/book/signals.json (the website and emails read it)")
+    sub.add_parser("ladder", help="rebuild BEST_STRATEGIES.md: every +R strategy, each independent test, and the ranked best list")
     sub.add_parser("refresh", help="update the bars of every book market (polite, one request at a time)")
     e = sub.add_parser("export", help="trades CSV for replay (FX Replay / TradingView)")
     e.add_argument("strategy")
@@ -42,6 +43,15 @@ def main(argv=None) -> int:
         out = signals(save=a.save)
         print(json.dumps({"built": out["built"], "cards": len(out["cards"]), "calls": sum(c["action"] != "WATCH" for c in out["cards"]),
                           "errors": out["errors"]}) if a.save else json.dumps(out, indent=1, default=str))
+    elif a.cmd == "ladder":
+        from pathlib import Path
+        from .ladder import build, markdown
+        from .live import cached_signals
+        root = Path(__file__).resolve().parents[2]
+        tf = root / "backtests" / "research" / "live_tracker.json"
+        d = build(cached_signals(), json.loads(tf.read_text()) if tf.exists() else None)
+        (root / "BEST_STRATEGIES.md").write_text(markdown(d, str(pd.Timestamp.now(tz="UTC"))[:16] + " UTC"))
+        print(json.dumps({"counts": d["counts"], "core": d["core"], "best": [f"{b['rank']}. {b['id']} (worst lower 95% {b['worst_lower_95']:+.3f}R)" for b in d["best"]]}, indent=1))
     elif a.cmd == "refresh":
         from .walkforward import refresh
         print(refresh(), "new bars")

@@ -27,3 +27,21 @@ def test_builds_from_repo_files():
     d = build({}, {})
     assert d["rows"] and all(r["verdict"] for r in d["rows"])
     assert set(d["core"]) <= {r["id"] for r in d["rows"] if r["verdict"] == "CONSISTENT"}
+
+
+def test_best_ranks_cautiously():
+    from quantscreen.book.ladder import best
+
+    def R(i, v, tests):
+        return {"id": i, "name": i, "verdict": v, "hold": "d", "markets": "m", "cost": "CFD", "tests": tests, "since_2010": None, "live": None}
+
+    def U(g, lo, n=100, avg=0.1):
+        return {"kind": "unseen", "grade": g, "ci95": [lo, 1], "trades": n, "avg_r": avg}
+    rows = [R("A", "CONSISTENT", [U("PASS", 0.05), U("POSITIVE", -0.02)]),
+            R("B", "PROMISING, NOT CONFIRMED", [U("PASS", 0.03)]),
+            R("C", "FAILED ON UNSEEN DATA", [U("PASS", 0.5), U("FAIL", -0.3)]),
+            R("D", "PROMISING, NOT CONFIRMED", [U("POSITIVE", -0.01)]),
+            R("E", "CONSISTENT", [{"kind": "dev", "grade": "PASS", "ci95": [0.9, 1], "trades": 10, "avg_r": 1}, U("PASS", 0.04, 50)])]
+    b = best(rows)
+    assert [x["id"] for x in b] == ["E", "B", "A"]  # C failed unseen data, D has no unseen PASS; dev results don't count
+    assert b[2]["worst_lower_95"] == -0.02 and b[0]["rank"] == 1 and b[2]["unseen_trades"] == 200

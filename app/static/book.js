@@ -187,6 +187,11 @@ function ladderCard(d) {
   return `<div class="card" id="ladderCard"><div class="card-h"><h2>Test ladder: every strategy that showed +R, and every test it faced</h2></div>
     <p class="small"><b>${c.CONSISTENT || 0} consistent · ${c["HELD UP, FADED SINCE 2010"] || 0} faded since 2010 · ${c["PROMISING, NOT CONFIRMED"] || 0} not confirmed · ${c["FAILED ON UNSEEN DATA"] || 0} failed on unseen data.</b>
       Core set: <b>${d.core.length ? d.core.map(esc).join(", ") : "none"}</b>.</p>
+    ${(d.best || []).length ? `<h3 style="margin:10px 0 4px">Best strategies, ranked (most cautious reading first)</h3>
+    <p class="small muted">Only strategies that never failed on data they weren't built on, and passed at least one such test. Ranked by the worst 95% lower bound across those tests. R a trade isn't comparable across different holds.</p>
+    <div class="table-wrap"><table class="small"><thead><tr><th>#</th><th>Strategy</th><th>Hold</th><th>Unseen trades</th><th>Avg R</th><th>Worst lower 95%</th><th>Since 2010</th><th>Costs</th></tr></thead><tbody>
+    ${d.best.map((b) => `<tr><td>${b.rank}</td><td><b>${esc(b.id)}</b> ${esc(b.name)}<br>${chip(b.verdict, vcls[b.verdict])}</td><td>${esc(b.hold)}</td><td class="mono">${b.unseen_trades}</td><td class="mono">${rTxt(b.unseen_avg_r, 3)}</td><td class="mono">${rTxt(b.worst_lower_95, 3)}</td><td class="mono">${b.since_2010 == null ? "–" : rTxt(b.since_2010, 3)}</td><td class="small">${esc(b.cost)}</td></tr>`).join("")}
+    </tbody></table></div>` : ""}
     <p class="small muted">${esc(d.rules)} ${esc(d.note)}</p>${d.rows.map(row).join("")}</div>`;
 }
 

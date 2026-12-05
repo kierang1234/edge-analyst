@@ -276,7 +276,7 @@ upcoming event risk.
   re-tests S3, S5, S21, S23, S35-S39 and S24-S60 on a sliver. `report.carry_thin` keeps a cell's earlier result (marked `carried`)
   when a re-run has under 80% of its earlier trades; their full re-test needs the Mac's stores. Never quote a thin re-run.
 - Strategy lab (23 Nov 2026, user's request): Mac launchd job `com.edgeanalyst.strategy-lab` (plist in scripts/, installed in
-  ~/Library/LaunchAgents) runs `scripts/strategy_lab.sh` Tue-Sat 00:30 local: Claude Code headless (`claude -p`, auto mode) with
+  ~/Library/LaunchAgents) runs `scripts/strategy_lab.sh` every night 00:30 local (7 nights since 5 Dec 2026): Claude Code headless (`claude -p`, auto mode) with
   `scripts/strategy_lab_prompt.md`. Daily: settle virtual trades, append to docs/STRATEGY_LAB.md. Refinement round every run (user's call, 23 Nov
   2026; max 3 ideas, search protocol). Needs the Mac on and the `claude` CLI logged in, not the app. Log
   data/strategy_lab.log; once a day (data/strategy_lab.last); `--force` / `--dry-run`. The app task edge-strategy-lab is paused. Each run
@@ -472,6 +472,8 @@ upcoming event risk.
   FAIL per test; verdict CONSISTENT / HELD UP, FADED SINCE 2010 / PROMISING, NOT CONFIRMED / FAILED ON UNSEEN DATA; "barely positive
   since 2010" caveat under +0.02R), `/api/book/ladder`, top card on the Strategies page. First build: CONSISTENT = ETF-TREND (3 of 3),
   E24, N4, C2 (2 of 3 each; E24 and C2 only ~+0.002R a trade since 2010). Only the core set is a candidate for callouts.
+  Ranked list (`ladder.best`: no failed unseen test, 1+ unseen PASS, ranked by the worst unseen 95% lower bound): `python -m quantscreen.book ladder`
+  writes BEST_STRATEGIES.md; the lab rebuilds it nightly. First ranking: B3, N4, ETF-TREND, B1, E24, C2, C3, TREND.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

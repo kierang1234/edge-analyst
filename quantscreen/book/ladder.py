@@ -226,9 +226,61 @@ def build(signals: dict | None = None, tracker: dict | None = None) -> dict:
                      "since_2010": since, "passes": sum(t["grade"] == "PASS" for t in tests), "of": len(tests), "verdict": v, "caveat": caveat, "live": live})
     rows.sort(key=lambda r: (ORDER[r["verdict"]], -r["passes"]))
     core = [r["id"] for r in rows if r["verdict"] == "CONSISTENT"]
-    return {"rows": rows, "core": core, "counts": {k: sum(r["verdict"] == k for r in rows) for k in ORDER},
+    return {"rows": rows, "core": core, "best": best(rows), "counts": {k: sum(r["verdict"] == k for r in rows) for k in ORDER},
             "rules": ("PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; "
                       "FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the "
                       "locked years) and positive since 2010. Re-running the same data is not a new test."),
             "note": ("A strategy's history is not a forecast. Live virtual trades are progress until each strategy's own judgement at 100 "
                      "trades. Only the CONSISTENT set is a candidate for callouts.")}
+
+
+def best(rows: list) -> list:
+    """The ranked list (user's request, 4 Dec 2026: "generate a list of the best ones"). Only strategies that never failed on unseen data
+    and passed at least one unseen-data test. Ranked by the WORST 95% lower bound across their unseen / locked tests (the most cautious
+    reading: one weak test drags a strategy down), then by unseen trades. R a trade isn't comparable between a 1-day and a 6-month hold,
+    so the hold is shown beside it."""
+    out = []
+    for r in rows:
+        if r["verdict"] == "FAILED ON UNSEEN DATA":
+            continue
+        unseen = [t for t in r["tests"] if t["kind"] in ("unseen", "locked") and t["grade"] != "MISSING"]
+        if not any(t["grade"] == "PASS" for t in unseen):
+            continue
+        lows = [(t.get("ci95") or [None])[0] for t in unseen]
+        if any(lo is None for lo in lows):
+            continue
+        out.append({"id": r["id"], "name": r["name"], "verdict": r["verdict"], "hold": r["hold"], "markets": r["markets"], "cost": r["cost"],
+                    "worst_lower_95": round(min(lows), 4), "unseen_trades": sum(t["trades"] for t in unseen),
+                    "unseen_avg_r": round(sum(t["trades"] * t["avg_r"] for t in unseen) / sum(t["trades"] for t in unseen), 4),
+                    "since_2010": (r.get("since_2010") or {}).get("avg_r"), "caveat": r.get("caveat"), "live": r.get("live")})
+    out.sort(key=lambda b: (-b["worst_lower_95"], -b["unseen_trades"]))
+    for i, b in enumerate(out, 1):
+        b["rank"] = i
+    return out
+
+
+def markdown(d: dict, built: str) -> str:
+    """BEST_STRATEGIES.md: the ranked list and the full ladder, rebuilt from the results files (python -m quantscreen.book ladder)."""
+    L = ["# Best strategies (test ladder)", "", f"Built {built} by `python -m quantscreen.book ladder` from the results files. {d['rules']}", "",
+         d["note"], "", "## Ranked: never failed on unseen data, passed at least one unseen-data test", "",
+         "Ranked by the worst 95% lower bound across unseen-data tests (most cautious first). Average R is per trade after costs; holds differ.", "",
+         "| # | Strategy | Verdict | Hold | Unseen trades | Unseen avg R | Worst lower 95% | Since 2010 | Live virtual | Costs |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
+    for b in d["best"]:
+        lv = b["live"] or {}
+        since = "" if b["since_2010"] is None else f"{b['since_2010']:+.3f}R"
+        L.append(f"| {b['rank']} | {b['id']} {b['name']} | {b['verdict']} | {b['hold']} | {b['unseen_trades']} | {b['unseen_avg_r']:+.3f}R | "
+                 f"{b['worst_lower_95']:+.3f}R | {since} | {lv.get('trades', '-')} ({lv.get('label', 'not tracked')}) | {b['cost']} |")
+    if not d["best"]:
+        L.append("| | none | | | | | | | | |")
+    L += ["", "## Every strategy that showed +R, and every test", ""]
+    for r in d["rows"]:
+        L.append(f"### {r['id']} {r['name']}: {r['verdict']} ({r['passes']} of {r['of']} tests passed)" + (f"; {r['caveat']}" if r.get("caveat") else ""))
+        for t in r["tests"]:
+            L.append(f"- {t['grade']}: {t['test']}" + (f": {t['trades']} trades, {t['avg_r']:+.3f}R" + (f" (95% {t['ci95'][0]:+.3f} to {t['ci95'][1]:+.3f})" if t.get("ci95") else "") if t.get("trades") else ""))
+        if r.get("since_2010"):
+            L.append(f"- Since 2010: {r['since_2010']['trades']} trades, {r['since_2010']['avg_r']:+.3f}R")
+        lv = r.get("live")
+        L.append(f"- Live virtual: {lv['trades']} trades ({lv['label']})" if lv else "- Live virtual: not tracked")
+        L.append("")
+    return "\n".join(L) + "\n"

@@ -48,7 +48,7 @@ EVERY RUN (the daily update):
    count), what the lab is working on, and any data problem. Keep it short and plain. Forward numbers under 100 trades are progress,
    not evidence: label them so.
 
-REFINEMENT ROUND (EVERY run: the user wants a round every day, 23 Nov 2026. It uses development data only, so a missing journal or
+REFINEMENT ROUND (EVERY run, 7 nights a week since 5 Dec 2026 (user's request: "just keep running those backtests"); on Sunday and Monday nights there are no new market days, so skip the virtual-trade part of the daily update and do the round. It uses development data only, so a missing journal or
 virtual-trade summary never blocks it; only stale or missing bar data does. Every idea still counts in the ledger and raises the
 strict bar, so prefer fewer, better ideas, and never repeat a family the ledger shows has failed several times):
 3. Pick at most 3 ideas (1-2 is usually better). Base them on development data and mechanisms (the strongest not-dropped strategies on the user's markets:
@@ -112,7 +112,8 @@ strict bar, so prefer fewer, better ideas, and never repeat a family the ledger 
    proxies, it may also be added to quantscreen/book/live_scan.py IDS (with tests). Never change an existing cell.
 6. Record the round in docs/STRATEGY_LAB.md: ideas, trades, dates, in/out-of-sample labels, results, what joined the forward test.
 
-FINISH: run `.venv/bin/python -m pytest tests -q` if any code changed; commit each working stage (end commit messages with
+FINISH: rebuild the ranked list `.venv/bin/python -m quantscreen.book ladder` (writes BEST_STRATEGIES.md; commit it) and put its ranked
+"best" lines in the entry. Run `.venv/bin/python -m pytest tests -q` if any code changed; commit each working stage (end commit messages with
 "Co-Authored-By: Claude <noreply@anthropic.com>"); push to main. Then always redeploy the website so the Strategies page's "Strategy lab" card shows tonight's notes:
 `.venv/bin/python -m app.deploy` (it reads the hook from .env.local; never print it). If the deploy fails, note it in the log and stop.
 End with the day's STRATEGY_LAB.md entry as your final message.
