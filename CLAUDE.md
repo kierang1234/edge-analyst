@@ -672,3 +672,20 @@ upcoming event risk.
   € at 0.5% on €10k, max DD, losing run, last 20, 95% interval, vs backtest, status (TESTING <30; VALIDATED flag / AVOID from 30; judge at
   100). Nightly in book.yml after the other forward runs; `/api/research/tracker`; top card on the Strategies page; first table of the
   Saturday report.
+
+## Backtest lab (5 Dec 2026, user's 112-strategy brief; branch backtest-lab)
+- `docs/BACKTEST_LAB_PLAN.md` maps the brief against earlier tests. Already-tested ideas are carried over
+  (`research/lab/carried.csv`), never re-run (user's call). Risk limits stay the rulebook's (user's call).
+- Batch 1 (price-only, new):
+  - Rules and grids are in `research/lab/PREREG.md`; the ten fixed criteria in `research/lab/criteria.json`.
+  - Code: `research/lab/strategies.py` and `run.py` (`python -m research.lab.run`), then `report.py`, which writes `report.html`
+    and `backtests/research/lab.json`.
+  - Output goes to `results/lab/<stamp>_<commit>/` (chosen_trades is gitignored).
+  - The status uses CFD costs.
+  - Tests: `tests/test_lab.py` (no look-ahead for every strategy).
+- Result (run 20261205-1628): nothing VALIDATED. L10 RSI(2) is PROMISING and joins the short-term trial
+  (`research/forward_short_l10.json`, from 7 Dec; the `lab` cell type in `forward_short.sim`).
+- Site: `/api/research/lab` and the "Backtest lab" card on the Strategies page.
+- Never re-run a batch on the same years. A changed rule gets a new id and a new pre-registration.
+- FOMC dates: `research/lab/fomc_dates.csv` (federalreserve.gov).
+- Dukascopy's feed refused automated requests (503): don't use it.

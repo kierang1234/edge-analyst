@@ -1023,6 +1023,16 @@ def research_short_trial():
     return d
 
 
+@app.get("/api/research/lab")
+def research_backtest_lab():
+    """Backtest lab (research/lab): the brief's new strategies judged out-of-sample on ten fixed criteria, plus what was tested before."""
+    import json as _json
+    f = Path(__file__).resolve().parents[1] / "backtests" / "research" / "lab.json"
+    if not f.exists():
+        raise HTTPException(404, "No backtest lab run yet.")
+    return _json.loads(f.read_text())
+
+
 @app.get("/api/book/ladder")
 def strategy_ladder():
     """Test ladder: every strategy that showed +R in any test, each independent test it faced, and its verdict (quantscreen/book/ladder.py)."""

@@ -1,0 +1,15 @@
+{
+ "id": "forward_short_l10",
+ "written": "2026-12-05 (Saturday), after backtest lab batch 1 (research/lab/PREREG.md) and before any forward data",
+ "start": "2026-12-07",
+ "why": "Backtest lab batch 1: L10 RSI(2) was the only PROMISING strategy (out-of-sample 2017-2026: 243 trades, +0.194R after costs, day-blocked 95% interval +0.046 to +0.334, profit factor 1.69). It failed the FDR correction, the deflated Sharpe (0.51) and the 60%-of-years check (37 of 62). The brief says PROMISING strategies go to paper trading: this is that. Adding a cell makes the trial's bar stricter for every cell; no cell had forward data when this was written.",
+ "markets": {"^NDX": "US100", "^GSPC": "US500", "^GDAXI": "DE40", "GC=F": "Gold", "CL=F": "Oil", "QQQ": "US100 (ETF, same market as ^NDX: kept because the lab tested them pooled)"},
+ "markets_note": "Exactly the lab's daily6 group, priced as CFDs by research/harness/costs.py.",
+ "cells": {
+  "L10": {"name": "RSI(2) dip in an uptrend", "how": "research.lab.strategies L10, frozen variant t=5|side=long|stop=1.5", "lab": "L10",
+          "variant": "t=5|side=long|stop=1.5", "hold": "up to 5 days", "markets": "all"}
+ },
+ "counts": "closed trades whose fill is on or after start, pooled across markets; frozen once counted (backtests/research/forward/short_frozen.csv.gz)",
+ "significance": {"checkpoints": [100, 200, 400, 800, 1600, 3200], "rule": "the same as research/forward_short.json"},
+ "status": "virtual only; never a trade call; the answer stays 'no trade' unless SIGNIFICANT and the user says so"
+}

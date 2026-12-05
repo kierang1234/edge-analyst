@@ -1,0 +1,40 @@
+catalogue,name,verdict,result,source
+1,Opening range breakout,FAILED,"orb_1h Rejected (Prompt 5); U17 -0.039R over 10,857 trades; X101 failed",VALIDATION.md; research/results/2026-11-29/RULEBOOK_EXTENDED.md
+3,First half hour -> last half hour,FAILED,E23 and eod_momentum fail after costs,research/results/2026-11-29; research/RESULTS.md
+4,Noise-boundary momentum,FAILED ELSEWHERE,"E19 QQQ +0.204R in development, fails on SPY and stocks; forward test running",research/registry.md E19
+5,Gap and Go,FAILED,X103: no edge after costs,research/search/SEARCH.md
+7,Opening drive,FAILED,X1701 replication -0.258R over 3299 trades,backtests/research/replicate_bigmove.json
+8,VWAP trend continuation,FAILED,"S7, X105, engine vwap_reclaim: none proven",backtests/book/book.json; backtests/edge/cfd_record.json
+12,IBS,FAILED,N1 fails on unseen data,research/results/2026-11-30-new
+13,Double 7s,FAILED,N2 fails on unseen data,research/results/2026-11-30-new
+14,3 down days,FAILED,X1101 down-day reversal fails,research/search/SEARCH.md
+16,Turnaround Tuesday,HELD UP INTERNATIONALLY,"N3 +0.025R international, failed US 1962-92; in the short-term trial",research/results/2026-11-30-new/BEST_STRATEGIES.md
+17-18,Gap fades,FAILED,E31 and X104: no edge after costs,research/results/2026-11-29
+19,VWAP band reversion,FAILED,N6 fails,research/results/2026-11-30-new
+20,Oops,FAILED,C1 fails,research/results/2026-11-30-new/BATCH3.md
+22,Stoch RSI cross,FAILED,"S9, email checks v2/v3: none proven",backtests/book/book.json; research/RESULTS.md
+24,Volatility squeeze,FAILED,"E29, engine squeeze_breakout: none proven",research/results/2026-11-29
+25,NR7,FAILED,E28 fails; X1701 compression replication fails,research/results/2026-11-29
+29,VIX spike,FAILED,N5 fails,research/results/2026-11-30-new
+30,Turn of the month,HELD UP BEFORE 2010,"E24 international +0.078R over 6012, ~0 since 2010; in the short-term trial",research/results/2026-11-29/REPLICATION.md
+31,Overnight drift,FAILED (CFD),E32: CFD financing removes it,research/results/2026-11-29
+33,Pre-holiday,HELD UP INTERNATIONALLY,"D1 +0.040R over 3808 (14/15 markets); B1 weak in the US; both in the trial",research/results/2026-12-05-batch4/BATCH4.md
+34,Opex week,WEAK,B2 weak; E44 opex pin fails,research/results/2026-11-30-new
+36-43,ICT models (sweeps; Silver Bullet; Judas; OB; SMT; FVG; killzones),FAILED,"U1-U19, S24-S60, X7xx-X9xx, X1601-3: nothing passes; S43 replication -0.218R; X1603 one look -0.065R",research/results/2026-11-29/MY_STRATEGIES.md; REPLICATION.md; research/search/SEARCH.md
+44,20-EMA pullback,FAILED,"S1, engine trend_pullback: none proven",backtests/book/book.json
+45,HTF bias + LTF BOS,FAILED,"X501, X601, U16 fail",research/search/SEARCH.md
+51,52-week high,HELD UP BEFORE 2010,"C2 +0.063R international, faded since 2010; in the trial",research/results/2026-11-30-new/BATCH3.md
+52,RVOL breakout,FAILED,"original RVOL event study, E25: no edge",results/; research/results/2026-11-29
+55,Insider cluster buys,FAILED,"E40, E40b, S3, S21: nothing proven",backtests/book/book.json; research/results/2026-11-29
+59,Crude ORB,FAILED,ORB rules on USO (cfd_proxies) fail,backtests/book/book.json
+72,Government contracts,FAILED,S4 gov_contract_follow: nothing proven,backtests/book/book.json
+75,Congress buys,FAILED,"S5, congress_buy_follow (House only): nothing proven",backtests/book/book.json
+83,Cross-sectional ranking,MIXED,"B3 index rotation held up (+0.36R CFD); X106 stocks failed its locked years",research/results/2026-11-30-new
+84,Pairs,FAILED,C4 index pair reversion fails,research/results/2026-11-30-new/BATCH3.md
+87,Meta-labelling,FAILED,"E35, factor audit: no skill",research/results/2026-11-29; docs/FACTOR_AUDIT.md
+95,CTA trend,HELD UP BEFORE 2010,"monthly index trend replicated, negative since 2010; B4 commodities fails",research/results/2026-11-29/REPLICATION.md
+99,Month-end rebalancing,PROMISING IN DEVELOPMENT,E48: development walk-forward only,research/results/2026-11-29
+102,VIX term structure,CONTEXT ONLY,E47 and big-money filters: no help,research/results/2026-11-29/BIGMONEY.md
+105,Crude carry,CONTEXT ONLY,contango filter: no help,BIGMONEY.md
+111,Ensemble,FAILED,E34 replication fails,research/results/2026-11-29/REPLICATION.md
+112,Execution variants,FAILED,X1801: all 6 lose before costs,research/search/SEARCH.md

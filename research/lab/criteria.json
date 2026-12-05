@@ -1,0 +1,16 @@
+{
+  "written": "2026-12-05, before any batch 1 run",
+  "split": {"intraday_oos_from": "2023-01-01", "daily_oos_from": "2017-01-01", "end": "2026-11-30"},
+  "min_is_trades": 30,
+  "min_oos_trades": 100,
+  "min_oos_avg_r": 0.10,
+  "bootstrap_reps": 10000,
+  "fdr_q": 0.05,
+  "random_runs": 1000,
+  "dsr_min": 0.95,
+  "min_profit_factor": 1.2,
+  "neighbour_share": 0.70,
+  "year_share": 0.60,
+  "cost_stress_mult": 2.0,
+  "seed": 20261205
+}
