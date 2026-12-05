@@ -646,6 +646,8 @@ upcoming event risk.
   `com.edgeanalyst.dispatch-watchdog` (every 5 min, `scripts/dispatch_watchdog.sh`, plist in scripts/) starts news.yml (if no run for 8 min,
   06:00-22:00 UTC), scan.yml (17 min, 13:00-21:30) and emails.yml (`-f mode=due`, 70 min) with the Mac's gh login, weekdays only, skipping
   when a run is queued or in progress. Duplicates are harmless. Log data/watchdog.log; `--dry-run`. Only while the Mac is on.
+  Saturdays too (5 Dec 2026: GitHub skipped all three weekly jobs): edge.yml weekly after 07:30, schedules.yml weekly after 10:30, book.yml
+  weekly after 11:00 UTC, each when no run is newer than its slot.
 - New strategies (30 Nov 2026, registry amendments 5-6): N1-N6 (`research/strategies/e6*`), batch 2 (`research/batch2.py`); one-look
   replications `research/replicate_new.py` / batch2. Held up: N3 Turnaround Tuesday (+0.025R intl, failed US 1962-92), N4 Halloween (+0.66R
   intl, +1.22R US early), B3 index momentum rotation top 3 (+0.36R CFD, positive every decade). Failed: N1 IBS, N2 double seven, N5 VIX spike,
