@@ -655,3 +655,19 @@ Fixed rules, no grid unless stated. All are after Trading 212 costs and overnigh
     otherwise flat. Enter at the next open, exit at the next open after a month-end where the condition changes.
   - Stop: 5 ATR. Costs: an estimated 0.02% round trip, plus 2.5%/yr financing (estimate).
   - Whole-history test: the rule was never run on FX.
+
+## Amendment 8 (5 Dec 2026): batch 4, pre-holiday on the international indices (user's request: short-term daily strategies tested until significant), written before any run
+
+The short-term trial (`research/forward_short.json`) runs B1 pre-holiday on the 4 US indices only, because B1 reads NYSE holidays. This
+asks whether the same frozen rule works on each international index with its OWN exchange holidays; if so it can trade on 19 markets.
+
+- **D1 Pre-holiday, own calendar** (daily; the 15 international indices of `research.replicate.INTL`, cash indices priced as CFDs).
+  - The rule is B1's frozen variant "2d", unchanged: long from the open of the second-last trading day before a holiday to the close of
+    the last one; 3 ATR stop (`research.batch2.pre_holiday`).
+  - Holidays: weekdays missing from that market's own Yahoo history (exchange calendars are published in advance). A calendar year with
+    more than 25 missing weekdays is a data gap, not holidays, and is skipped for that market (only ^HSI 1988 today).
+  - Whole history of each market, ONE look (B1 never saw these markets). Trading 212 costs and financing, 1.5x cost stress,
+    day-clustered 95% interval, share of markets positive, by era (pre-2010 vs 2010 on).
+  - Verdict as `research.replicate.verdict`: replicates = average > 0, day-clustered lower bound > 0 and over half the markets positive.
+  - If, and only if, it replicates: it joins the short-term trial as `research/forward_short_d1.json` (cell D1 on the 15 markets, start =
+    the next weekday after the result, written before any of its forward data). Otherwise it is logged and never re-run or re-tuned.
