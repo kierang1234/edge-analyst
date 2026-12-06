@@ -1,0 +1,26 @@
+{
+ "id": "X2101",
+ "version": 1,
+ "name": "Momentum rotation, top 3 of 18 commodities (B3's frozen rule)",
+ "written": "2026-12-06, before any run (strategy search round 21, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 21,
+ "why": "Widened focus (user's call, 4 Dec 2026): cross-market versions of mechanisms that held up on unseen data. B3 (index momentum rotation, top 3 of 8 index CFDs) held up in its one look and was positive in every decade (research/results/2026-11-30-new/BEST_STRATEGIES.md); it is #1 in the ranked list. Its frozen live rule (research/forward_best.json: top 3) is applied UNCHANGED to the book's 18 commodity futures, none of which built it. Published basis: cross-sectional commodity momentum (Erb and Harvey 2006, 'The strategic and tactical value of commodity futures'; Miffre and Rallis 2007, 'Momentum strategies in commodity futures markets'; Asness, Moskowitz and Pedersen 2013, 'Value and momentum everywhere'). Different from B4 (time-series trend on the same commodities, which failed): this one ranks markets against each other and holds only the top 3. Caution written before the run: B4 failed on these markets; Yahoo continuous futures are not back-adjusted, so contract rolls show as price jumps (they affect the ranking, the ATR and the stop); the financing is the book's us100_cfd_est convention (US100's overnight rate), an estimate for commodity CFDs. Its prompt is a published anomaly, never a forward trade.",
+ "how_it_works": "Daily bars. At each month-end, rank the 18 commodities by 252-day return among those closing above their 210-day average; hold the top 3. A market entering the top 3 is bought at the next open (stop 5 ATR(14)); it is sold at the open after the first month-end where it is out of the top 3. A stopped-out market is not re-bought until it has left the top 3 and come back. Long only. Trading 212 commodity CFDs (spread from data/costs.csv by symbol, else COMMODITY_DEFAULT; overnight financing per night held).",
+ "base": {
+  "file": "setups/search/search_rotation_b3.json",
+  "config_hash": "cd2427dd9ea5",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "commodities": {
+   "markets": "commodities",
+   "cost": "us100_cfd_est",
+   "filters": [],
+   "t212": "gold, silver, platinum, palladium, copper, oil, Brent, natural gas, gasoline, heating oil, corn, wheat, soybeans, coffee, sugar, cocoa, cotton, cattle CFDs (Yahoo continuous futures; T212 availability of each not rechecked)"
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "1 variant: B3's frozen rule, no filters, no exit menu (nothing to pick). The walk-forward still trades a fold only when the rule's earlier record has a positive lower bound."
+}

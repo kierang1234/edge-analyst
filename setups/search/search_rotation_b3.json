@@ -1,0 +1,20 @@
+{
+ "id": "search_rotation_b3",
+ "timeframe": "1d",
+ "hypothesis": "Cross-sectional momentum: the strongest markets of a peer set over the past year, among those in an uptrend, keep outperforming for the next month (research B3's frozen top-3 rule, unchanged, on markets it was never tested on)",
+ "direction": "long",
+ "entry": {
+  "rule": "rotation_b3",
+  "top": 3,
+  "lookback": 252,
+  "trend_sma": 210,
+  "peers": ["GC=F", "SI=F", "PL=F", "PA=F", "HG=F", "CL=F", "BZ=F", "NG=F", "RB=F", "HO=F", "ZC=F", "ZW=F", "ZS=F", "KC=F", "SB=F", "CC=F", "CT=F", "LE=F"]
+ },
+ "stop": {"rule": "atr", "atr_mult": 5},
+ "targets": [],
+ "exit": {},
+ "universe": "commodities",
+ "costs": ["us100_cfd_est"],
+ "version": 1,
+ "written": "2026-12-06, before any run (strategy search round 21, strategy lab: B3's momentum rotation on 18 commodity futures)"
+}

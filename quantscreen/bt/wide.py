@@ -27,7 +27,13 @@ Invest (daily, shares, long only):
 Round 19 (5 Dec 2026, strategy lab, before any run): dip_buy_e20 (daily, long only): research E20's frozen live variant
 (research/forward_research.json: rsi2_10_2.5_pdh) unchanged on markets it was never tested on. A close above its 200-day average
 with RSI(2) (Wilder) under 10: buy at the next open; stop 2.5 ATR(14); sell at the open after the first close above the previous
-day's high, else at the close of the 5th bar after the signal (same as the research harness, without its 0.05 ATR stop slippage)."""
+day's high, else at the close of the 5th bar after the signal (same as the research harness, without its 0.05 ATR stop slippage).
+Round 21 (6 Dec 2026, strategy lab, before any run): rotation_b3 (daily, long only): research B3's frozen rule (forward_best.json:
+top 3) unchanged on a peer set named in the config. At each month-end (the last date of the month on the peers' combined calendar,
+the latest month excluded), rank the peers by 252-day return among those closing above their 210-day average, closes forward-filled
+over holidays, only closes up to that month-end; hold the top k. A market entering the top k is bought at its next open (stop 5 ATR);
+it is sold at the open after the first month-end where it is out of the top k. A market stopped out is not re-bought until it has
+left the top k and come back (as B3)."""
 from __future__ import annotations
 
 import numpy as np
@@ -38,7 +44,7 @@ from .rules import _hm, atr, day_info, session_vwap
 
 INTRADAY = ("orb_trend", "pdh_break", "gap_go", "gap_fade", "vwap_trend")
 CALENDAR = ("tom_day", "preholiday_day", "down_day_reversal")
-DAILY = ("tsmom_200", "high52", "monthly_trend", "dip_buy_e20")
+DAILY = ("tsmom_200", "high52", "monthly_trend", "dip_buy_e20", "rotation_b3")
 
 
 def _sessions(df: pd.DataFrame, d: dict) -> dict:
@@ -209,7 +215,62 @@ def _dip_buy_e20(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+_PEERS: dict = {}
+
+
+def _peer_closes(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """Daily closes of the rule's peers (columns), ending where this market's bars end. Tests pass them as cfg['_peer_closes']."""
+    if cfg.get("_peer_closes") is not None:
+        fr = cfg["_peer_closes"]
+    else:
+        from ..book.walkforward import _W, load_bars
+        peers = tuple(cfg["entry"]["peers"])
+        key = (peers, str(_W.get("end")), df.attrs.get("group"))
+        if key not in _PEERS:
+            _PEERS[key] = pd.concat({p: load_bars(p, "1d", df.attrs.get("group", ""))["Close"] for p in peers}, axis=1)
+        fr = _PEERS[key]
+    fr = fr.sort_index().ffill()
+    return fr[fr.index <= df.index.max()]
+
+
+def _rotation_b3(df: pd.DataFrame, cfg: dict) -> list:
+    e = cfg["entry"]
+    k_top = int(e.get("top", 3))
+    sym = df.attrs.get("symbol")
+    closes = _peer_closes(df, cfg)
+    if sym not in closes.columns:
+        return []
+    per = closes.index.tz_convert(None).to_period("M") if closes.index.tz is not None else closes.index.to_period("M")
+    me = closes.index[np.r_[per[1:] != per[:-1], False]]  # last date of each month on the combined calendar; the latest month left out
+    r252 = closes / closes.shift(252) - 1  # each row uses closes up to that date only
+    above = closes > closes.rolling(210, min_periods=210).mean()
+    a = atr(df)
+    idx = df.index
+    held, out, pending = False, [], None
+    for t in me:
+        r = r252.loc[t]
+        ok = above.loc[t] & r.notna()
+        top = set(r[ok].sort_values(ascending=False).index[:k_top])
+        i = int(np.searchsorted(idx.values, t.to_datetime64(), side="right") - 1)
+        if i < 0:
+            continue
+        if sym in top and not held:
+            held, pending = True, i
+        elif sym not in top and held:
+            held = False
+            if pending is not None and pending < len(df) - 1 and not np.isnan(a[pending]) and i + 1 < len(df):
+                out.append({"i": pending, "side": 1, "type": "market", "stop_dist": 5 * float(a[pending]), "valid_until": pending + 1,
+                            "exit_by": None, "max_bars": i - pending + 2, "exit_open": i + 1, "atr": float(a[pending])})
+            pending = None
+    if held and pending is not None and pending < len(df) - 1 and not np.isnan(a[pending]):  # still held: open at the end of the data
+        out.append({"i": pending, "side": 1, "type": "market", "stop_dist": 5 * float(a[pending]), "valid_until": pending + 1,
+                    "exit_by": None, "max_bars": None, "atr": float(a[pending])})
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "rotation_b3":
+        return _rotation_b3(df, cfg)
     if cfg["entry"]["rule"] == "dip_buy_e20":
         return _dip_buy_e20(df, cfg)
     if cfg["entry"]["rule"] in CALENDAR:
