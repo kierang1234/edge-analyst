@@ -690,7 +690,7 @@ upcoming event risk.
 - FOMC dates: `research/lab/fomc_dates.csv` (federalreserve.gov).
 - Dukascopy's feed refused automated requests (503): don't use it.
 
-## Free AI agent layer (6 Dec 2026, user's brief; branch agents-layer; phase 1 of 3)
+## Free AI agent layer (6 Dec 2026, user's brief; phases 1-2 of 3)
 - `quantscreen/agents/`: `evidence.py` (every number in code from closed bars: setup levels, R after costs, 1d/1h/15m trend / structure /
   Stoch RSI / volume vs 20, Asia + London levels only once each session has ended, context, freshness), `llm.py` (free models in order:
   Groq `GROQ_API_KEY` -> OpenRouter `:free` `OPENROUTER_API_KEY` (50 a day without credits) -> Ollama only when reachable; a 429 / 5xx
@@ -706,3 +706,11 @@ upcoming event risk.
 - CLI: `python -m quantscreen.agents test [--fake] | models | settle | report | outcome KEY R`. Setup guide: `AGENTS_SETUP.md`;
   keys: `.env.example` (never commit real keys). Tests: `tests/test_agents.py` (no network).
 - The main checkout's `.venv/bin/pip` points at an old scratch venv: install with `.venv/bin/python -m pip`.
+- Phase 2 (n8n, 6 Dec 2026): after `emails.send`, `setuplist.alert` POSTs the sent alerts to N8N_WEBHOOK_URL (`agents/n8n.py`: header
+  X-Edge-Secret = N8N_WEBHOOK_SECRET, 6 s, never raises, off without the URL; AI review in the payload only when the gate is live).
+  Workflow `n8n/edge-alerts.json` (webhook Header Auth -> Code node: Yahoo RSS headlines of the last 12 h for `news_ticker` -> ntfy.sh push to
+  $env.NTFY_TOPIC). n8n 2.50.7 from npm in ~/.edge-n8n (v3 is Docker-only; 2.x gets security fixes only), run on the Mac by
+  `scripts/n8n_start.sh [setup|test]` (+ optional launchd `scripts/com.edgeanalyst.n8n.plist`) with a Cloudflare quick tunnel whose new URL
+  it writes to the GitHub secret N8N_WEBHOOK_URL on every start. `publish:workflow` only takes effect while n8n is running. n8n never sends
+  e-mail (GitHub already does). Mac asleep = no ntfy push; e-mail and Web Push unaffected. NTFY_TOPIC and the two N8N_* values live in .env
+  (never print them).

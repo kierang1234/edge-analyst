@@ -250,3 +250,38 @@ def test_report_says_too_few_under_30_and_no_skill_when_unrelated():
     rep = report.summarise(_df(400, rng, link=2.0))
     assert "better results" in rep["verdict"] and rep["rank_corr_ci95"][0] > 0
     assert "do the agent scores" in report.text(rep).lower()
+
+
+# ---------------- phase 2: n8n webhook ----------------
+
+def test_n8n_post_is_off_without_a_url_and_never_raises(monkeypatch):
+    from quantscreen.agents import n8n
+    import requests
+    monkeypatch.delenv("N8N_WEBHOOK_URL", raising=False)
+    assert n8n.post([fake_setup()], log=lambda *a: None) is False
+    monkeypatch.setenv("N8N_WEBHOOK_URL", "https://example.invalid/webhook/edge-alert")
+    monkeypatch.setenv("N8N_WEBHOOK_SECRET", "s3")
+
+    def boom(*a, **k):
+        raise requests.ConnectionError("asleep")
+    assert n8n.post([fake_setup()], log=lambda *a: None, http=boom) is False
+    seen = {}
+
+    class Ok:
+        status_code = 200
+
+    def ok(url, json=None, headers=None, timeout=None):
+        seen.update(url=url, body=json, headers=headers, timeout=timeout)
+        return Ok()
+    assert n8n.post([fake_setup()], log=lambda *a: None, http=ok) is True
+    assert seen["headers"]["X-Edge-Secret"] == "s3" and seen["timeout"] <= 6
+    row = seen["body"]["setups"][0]
+    assert row["news_ticker"] == "^NDX" and row["entry"] == 21000.0
+
+
+def test_n8n_payload_hides_ai_reviews_in_shadow_mode():
+    from quantscreen.agents import n8n
+    s = {**fake_setup(), "agent": {"status": "reviewed", "score": 8, "verdict": "TAKE", "gate": {"label": "passed"}}}
+    assert n8n.payload([s], {"enabled": True, "shadow": True})["setups"][0]["ai"] is None
+    ai = n8n.payload([s], {"enabled": True, "shadow": False})["setups"][0]["ai"]
+    assert ai["score"] == 8 and ai["gate"] == "passed"

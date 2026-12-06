@@ -1269,6 +1269,11 @@ def alert(out: dict, log=print) -> int:
     from .notify.push import setup_push
     mail["push"] = setup_push(new, "setup")
     emails.send(mail)
+    try:  # phase 2: the user's n8n workflow on the Mac (news + ntfy push); an extra path, off unless N8N_WEBHOOK_URL is set
+        from .agents.n8n import post as n8n_post
+        n8n_post(new, log)
+    except Exception as e:
+        log(f"n8n skipped: {type(e).__name__}")
     for s in new:
         mark(s["key"])
         try:  # every quality alert becomes a virtual trade of its own plan (alerts_book.py, user's request 1 Dec 2026)

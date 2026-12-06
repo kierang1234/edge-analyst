@@ -4,7 +4,7 @@ Edge Analyst can ask free AI models to judge each setup before it's e-mailed to 
 hosting, no card. The app never places trades; the agents only read and score.
 
 - **Phase 1 (built): the strategy critic.** It runs inside the 15-minute GitHub Actions job that already sends your setup e-mails.
-- Phase 2 (next): n8n notifications.
+- **Phase 2 (built): n8n notifications.** It runs on your Mac and adds headlines and a push through ntfy to every alert.
 - Phase 3 (after that): a weekly Goose + Ollama report on your Mac.
 
 It starts in **shadow mode**: every new setup is reviewed and logged, and your e-mails stay exactly as they are. The gate only goes live
@@ -119,6 +119,97 @@ models have small context windows.
 
 ---
 
+## Phase 2: n8n notifications (on your Mac)
+
+### What happens
+1. GitHub Actions sends the e-mail and the Web Push first, exactly as before.
+2. Then it POSTs the same alerts to your n8n webhook (`quantscreen/agents/n8n.py`). This is one request with a 6-second limit. If your
+   Mac is asleep, nothing breaks: you already have the e-mail and the push.
+3. The n8n workflow (`n8n/edge-alerts.json`) does two things:
+   - it reads the last 12 hours of headlines for the market from Yahoo Finance's free RSS feed (US100 → ^NDX, GOLD → GC=F, stocks by
+     ticker);
+   - it sends one ntfy push per setup: the plan, the headlines, the tracking code, and the AI review if the gate is live.
+4. The webhook needs a secret header (`X-Edge-Secret`). Without it, n8n refuses the request, so a stranger who finds the URL can't
+   send you pushes.
+
+### Why n8n runs on your Mac, and the trade-off
+- No free host runs n8n all the time without a card. Oracle's and Google's free tiers both ask for a card. Render's free plan sleeps
+  and has no disk, so n8n would forget its workflow. n8n Cloud is paid.
+- So n8n runs on your Mac. GitHub Actions reaches it through a **Cloudflare quick tunnel**: free, no account, and `cloudflared` is
+  already installed.
+- A quick tunnel gets a new address every time it starts. `scripts/n8n_start.sh` stores the new address in the GitHub secret
+  `N8N_WEBHOOK_URL` each time it starts.
+- The trade-off: pushes through n8n arrive only while your Mac is on and the script is running. E-mail and Web Push don't depend on it.
+- Want a fixed address? A free ngrok account gives one static domain (`ngrok http --url=<your-domain> 5678`). A named Cloudflare
+  tunnel needs a domain you own.
+
+### A note on the n8n version
+n8n now ships version 3 as a Docker image only. The npm package used here (2.50) gets security fixes only. It works, and it's free, and
+it avoids installing Docker Desktop (several GB). If you'd rather use Docker, the workflow JSON imports the same way.
+
+### Why n8n doesn't send the e-mail
+The e-mail already goes out from GitHub Actions, so it works with the Mac off. n8n sending it as well would give you every e-mail twice.
+
+### Step 1: get the ntfy app (free, no account)
+- iPhone: install **ntfy** from the App Store.
+- Mac: open https://ntfy.sh/app in Safari, then File > Add to Dock, or use the iPhone app on an Apple-silicon Mac.
+
+### Step 2: one-time setup (Terminal, in the `edge-analyst` folder)
+```bash
+scripts/n8n_start.sh setup
+```
+
+This does three things:
+- it makes an unguessable ntfy topic and a webhook secret, and saves both in your `.env` (gitignored);
+- it imports the workflow and the secret into n8n;
+- it copies the secret into GitHub as `N8N_WEBHOOK_SECRET` (using your existing `gh` login).
+
+To see your topic name:
+
+```bash
+grep NTFY_TOPIC .env
+```
+
+In the ntfy app, tap **+** and subscribe to that exact topic. Anyone who knows the name could read your pushes, so don't share it.
+
+### Step 3: start it
+```bash
+scripts/n8n_start.sh
+```
+
+It starts n8n on http://localhost:5678 and the tunnel, and updates `N8N_WEBHOOK_URL` in GitHub. Keep the Terminal window open, or
+start it at login (Step 5). The first time you open http://localhost:5678, n8n asks you to create a local owner account; that
+account stays on your Mac.
+
+### Step 4: test it
+In a second Terminal window:
+
+```bash
+scripts/n8n_start.sh test
+```
+
+This sends a made-up alert, marked TEST, to your workflow. Your phone should buzz within a few seconds. In n8n (Executions) you can
+see each step.
+
+### Step 5 (optional): start it at login
+```bash
+cp scripts/com.edgeanalyst.n8n.plist ~/Library/LaunchAgents/
+launchctl load ~/Library/LaunchAgents/com.edgeanalyst.n8n.plist
+```
+
+To stop it:
+
+```bash
+launchctl unload ~/Library/LaunchAgents/com.edgeanalyst.n8n.plist
+```
+
+Logs go to `data/n8n.log`.
+
+### Turning it off
+Delete the GitHub secret `N8N_WEBHOOK_URL`. The e-mails and Web Push carry on unchanged.
+
+---
+
 ## Honest limits (phase 1)
 - **Rate limits.**
   - Each setup takes 3 requests (4 at most), up to 6 setups every 15 minutes.
@@ -131,4 +222,9 @@ models have small context windows.
   - Scores are not probabilities, and they're untested until `report` says otherwise.
 - **What the scores can't do.** Every intraday ICT model tested in this app lost money after costs. A critic can filter setups; it
   can't make a losing rule profitable. The report is the only judge.
-- **Your Mac.** Phase 1 runs in GitHub Actions, so it doesn't need your Mac on. Ollama is used only on the Mac.
+- **Your Mac.** Phase 1 runs in GitHub Actions, so it doesn't need your Mac on. Ollama is used only on the Mac. Phase 2's n8n pushes need
+  the Mac awake with `scripts/n8n_start.sh` running. A quick tunnel's address changes on every restart (the script updates GitHub), and
+  an alert sent during a restart misses n8n, though never the e-mail or the Web Push.
+- **ntfy.sh** is a free public service. Your topic name is the only thing protecting it, so keep it unguessable (the setup makes a random
+  one). Messages are kept on ntfy's servers for about 12 hours.
+- **Yahoo's RSS feed** is free and unofficial. If it changes, the push says "headlines unavailable" and still arrives.
