@@ -1,0 +1,120 @@
+{
+ "round": 25,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 80,
+ "strict_level": 0.99938,
+ "built": "2026-12-06 20:51",
+ "cells": [
+  {
+   "id": "X2501",
+   "name": "Channel breakout long hold on ETFs as Invest shares (X2401's rule unchanged)",
+   "group": "etfs",
+   "timeframe": "1d",
+   "record": {
+    "trades": 1785,
+    "from": "2010-01-04",
+    "to": "2023-11-28",
+    "net_r": 0.1446,
+    "gross_r": 0.2109,
+    "won_pct": 41.0,
+    "ci95": [
+     0.0445,
+     0.2437
+    ],
+    "ci_strict": [
+     -0.0121,
+     0.3348
+    ],
+    "trades_per_month": 10.69
+   },
+   "random_pctl": 98.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "base",
+    "train_lower_bound": 0.1029,
+    "trades": 0
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 2569,
+     "net_r": 0.1788,
+     "gross_r": 0.2421
+    },
+    "base|wide": {
+     "trades": 2730,
+     "net_r": 0.1472,
+     "gross_r": 0.2119
+    },
+    "market_trend": {
+     "trades": 2320,
+     "net_r": 0.1506,
+     "gross_r": 0.2169
+    },
+    "market_trend|wide": {
+     "trades": 2455,
+     "net_r": 0.1265,
+     "gross_r": 0.194
+    }
+   }
+  },
+  {
+   "id": "X2501",
+   "name": "Channel breakout long hold on ETFs as Invest shares (X2401's rule unchanged)",
+   "group": "etfs_wide",
+   "timeframe": "1d",
+   "record": {
+    "trades": 5990,
+    "from": "2010-01-04",
+    "to": "2023-11-27",
+    "net_r": 0.1818,
+    "gross_r": 0.3151,
+    "won_pct": 39.9,
+    "ci95": [
+     0.0716,
+     0.3078
+    ],
+    "ci_strict": [
+     0.0044,
+     0.4319
+    ],
+    "trades_per_month": 35.88
+   },
+   "random_pctl": 100.0,
+   "finalist": true,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "base",
+    "train_lower_bound": 0.1401,
+    "trades": 0
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 8031,
+     "net_r": 0.233,
+     "gross_r": 0.3547
+    },
+    "base|wide": {
+     "trades": 8764,
+     "net_r": 0.1433,
+     "gross_r": 0.2961
+    },
+    "market_trend": {
+     "trades": 7535,
+     "net_r": 0.1808,
+     "gross_r": 0.3083
+    },
+    "market_trend|wide": {
+     "trades": 8186,
+     "net_r": 0.0932,
+     "gross_r": 0.2492
+    }
+   }
+  }
+ ]
+}

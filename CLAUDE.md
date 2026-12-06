@@ -543,6 +543,10 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   +0.049R / -0.014R before costs, -0.029R / -0.078R after: the short hold loses most of the edge too. No gold CFD swing clears costs.
   Round 24 (X2401 / X2402, gold held long as Invest shares, no nightly fee): X2401 breakout + 4 ATR trail 48 walk-forward trades 2010-2023,
   +0.24R, interval includes 0, 89th pct: not a finalist (too few trades); X2402 monthly trend 18 trades, no record. No holdout look. Never re-run.
+  Round 25 (X2501: X2401's rule unchanged on the 180 ETFs as Invest shares): etfs_wide was a FINALIST (5990 walk-forward trades, +0.18R)
+  and PASSED its one look at 2024-2026 (1286 trades, +0.42R; +0.24R without the T-bill ETFs BIL/SHV/SHY/VCSH, whose tiny stops inflate R;
+  2025 alone +0.89R, 2024 and 2026 negative; no better than random holds, 53rd pct). Virtual from 7 Dec (`validation/forward_lab_r25.json`).
+  Never quote it as proven; always give the cash-ETF and one-year caveats.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

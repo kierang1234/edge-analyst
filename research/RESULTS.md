@@ -212,3 +212,20 @@ priced as the Trading 212 gold CFD: GOLD row spread + its overnight fee, profile
   - Removing the nightly fee turns the gold breakout from negative (round 22: -0.22R) to positive, but the sample is far too small for
     proof. No finalist, so no look at 2024-2026 (a gold rally that would flatter any long rule anyway). Nothing joins virtual trading.
     Ledger 78 cells. Never re-run.
+- **Round 25 (6 Dec 2026, 'keep going'; registered before the run, commit 8b4ee8c, noted as not independent):** X2501 = round 24's gold
+  breakout long hold, config unchanged (hash 5f88a1ed89b9: close above the 20-day high, buy next open, 3 ATR stop, 4 ATR trail, up to
+  252 bars), on the monthly trend's two ETF groups as Invest shares (0.31% round trip, no nightly fee); menu SPY-trend filter x exits.
+  - etfs (40): walk-forward 1785 trades 2010-2023, **+0.145R** after costs, 95% interval +0.04 to +0.24, strict interval includes 0,
+    98th percentile of random entries. Not a finalist.
+  - etfs_wide (140): walk-forward **5990 trades 2010-2023, +0.182R** (+0.315R before costs), 40% won, 95% interval +0.07 to +0.31,
+    strict interval +0.004 to +0.43, 100th percentile: **FINALIST**. Current pick 'base' (no filter, trail exit).
+  - **One look at 2024-01-01..2026-11-20 (holdout_X2501_etfs_wide.json): PASS** on the pre-registered test: 1286 closed trades,
+    +0.418R, 95% interval +0.18 to +0.68. Trades still open on 2026-11-20 not counted (protocol default).
+  - **Caveats found after the look (descriptive, not a new test):** BIL and SHV (T-bill ETFs; stops ~0.07% of price, so tiny price
+    drifts are huge in R) gave 216R of the 538R. Without the 4 cash-like ETFs (BIL SHV SHY VCSH): +0.238R over 1267 trades, interval
+    +0.06 to +0.45, still positive. By year (without them): 2024 -0.05R, **2025 +0.89R**, 2026 -0.07R: one year carries it. Random
+    entries on the same years did as well (53rd percentile): 2024-2026 rewarded holding almost anything. Development years without the
+    cash ETFs (whole history, base variant): +0.18R over 5907, but 6 of 14 years negative, including 2021, 2022 and 2023.
+  - Verdict: passes the protocol's bar, but it is a trend-following rule that pays in trending years (2020, 2025) and loses in
+    between; not shown to beat random holds on the locked years. Virtual trading from 7 Dec 2026 (`validation/forward_lab_r25.json`,
+    both cells, variant base, judged once at 100 closed trades and 20 signal days). Not a trade call. Ledger 80 cells. Never re-run.

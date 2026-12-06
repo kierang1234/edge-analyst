@@ -32,5 +32,12 @@
   "variant": "volume+discount|quick1r",
   "at": "2026-12-01 19:20",
   "exception": true
+ },
+ {
+  "id": "X2501",
+  "group": "etfs_wide",
+  "variant": "base",
+  "at": "2026-12-06 20:52",
+  "exception": false
  }
 ]
