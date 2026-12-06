@@ -13,3 +13,4 @@ python-multipart==0.0.20
 pypdf==5.9.0
 PyYAML==6.0.3
 pywebpush==2.1.2
+langgraph==0.6.11

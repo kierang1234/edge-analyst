@@ -30,3 +30,4 @@ research/results/*/trades/*
 research/results/*/rulebook/trades_*.csv.gz
 previews/
 results/lab/*/chosen_trades.csv.gz
+!.env.example

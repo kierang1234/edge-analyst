@@ -689,3 +689,20 @@ upcoming event risk.
 - Never re-run a batch on the same years. A changed rule gets a new id and a new pre-registration.
 - FOMC dates: `research/lab/fomc_dates.csv` (federalreserve.gov).
 - Dukascopy's feed refused automated requests (503): don't use it.
+
+## Free AI agent layer (6 Dec 2026, user's brief; branch agents-layer; phase 1 of 3)
+- `quantscreen/agents/`: `evidence.py` (every number in code from closed bars: setup levels, R after costs, 1d/1h/15m trend / structure /
+  Stoch RSI / volume vs 20, Asia + London levels only once each session has ended, context, freshness), `llm.py` (free models in order:
+  Groq `GROQ_API_KEY` -> OpenRouter `:free` `OPENROUTER_API_KEY` (50 a day without credits) -> Ollama only when reachable; a 429 / 5xx
+  drops that provider for the run, a 4xx drops the model, one JSON retry, `AGENTS_MAX_CALLS` budget), `graph.py` (LangGraph: critic ->
+  devil's advocate -> judge, pydantic-validated; no critic = 'unreviewed'), `gate.py` (score >= AGENTS_MIN_SCORE 7 AND R:R >= AGENTS_MIN_RR 2;
+  only ever removes alerts), `store.py` (table agent_reviews in the online journal, else data/agent_reviews.db; settled after 21:00 UTC with
+  `journal.settle.settle_plan`; a price basis 3%+ off the feed isn't settled), `report.py` (do scores predict R? under 30 filled: too
+  few; a bootstrap interval on the rank correlation that includes 0 = "do NOT predict"), `run.py` (hooked into `setuplist.run`).
+- Flags: AGENTS_ENABLED (off by default), AGENTS_SHADOW (on by default: log only, e-mails unchanged). GitHub repo variables feed scan.yml.
+  The user's call (6 Dec 2026): shadow first; switch the gate on only when the report shows the scores predict results.
+- The AI never changes a card's levels or the setup list's own alert rules; with the gate live it can only hold an alert back, and the
+  card shows a labelled "AI review" line (free-model opinion, untested as a predictor). Rules the critic reads: `strategy_rules.md`.
+- CLI: `python -m quantscreen.agents test [--fake] | models | settle | report | outcome KEY R`. Setup guide: `AGENTS_SETUP.md`;
+  keys: `.env.example` (never commit real keys). Tests: `tests/test_agents.py` (no network).
+- The main checkout's `.venv/bin/pip` points at an old scratch venv: install with `.venv/bin/python -m pip`.
