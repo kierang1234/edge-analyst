@@ -28,18 +28,39 @@ from research.lab import strategies as L  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 CRIT = json.loads((Path(__file__).with_name("criteria.json")).read_text())
 END = pd.Timestamp("2026-12-01", tz="UTC")
-N_TRIALS = sum(len(L.variants(s)) for s in L.STRATS)
+B1_TRIALS = sum(len(L.variants(s)) for s in L.STRATS)
+
+
+def strats(batch: int) -> list:
+    if batch == 1:
+        return L.STRATS
+    from research.lab import batch2
+    return batch2.STRATS
+
+
+def trials(batch: int) -> int:
+    """Every variant the lab has tried up to and including this batch (the FDR / deflated-Sharpe count)."""
+    return sum(sum(len(L.variants(s)) for s in strats(b)) for b in range(1, batch + 1))
+
+
+N_TRIALS = B1_TRIALS
 
 
 def oos_from(st) -> pd.Timestamp:
+    if st.get("oos"):
+        return pd.Timestamp(st["oos"], tz="UTC")
     return pd.Timestamp(CRIT["split"]["daily_oos_from" if st["tf"] == "1d" else "intraday_oos_from"], tz="UTC")
 
 
 def symbols(st) -> list:
+    if callable(st["syms"]):
+        return list(st["syms"]())
     return D.stocks() if st["syms"] == "stocks" else list(st["syms"])
 
 
 def frame(st, sym) -> pd.DataFrame:
+    if st.get("load"):
+        return st["load"](sym)
     if st["tf"] == "1d":
         return D.daily(sym)
     return D.intraday(sym, st["tf"], "alpaca")
@@ -69,7 +90,7 @@ def run_variant(st, v, frames: dict, delay_extra: bool = True) -> pd.DataFrame:
     t = t[t["signal_time"] < END].copy()
     SIM.add_costs(t)
     SIM.add_costs(t, mult=CRIT["cost_stress_mult"], fin_mult=CRIT["cost_stress_mult"], col="net_r_x2")
-    if st["syms"] == "stocks":
+    if st["syms"] == "stocks" or st.get("stocks"):
         SIM.add_costs(t, fin_mult=0.0, col="net_r_shares")  # Invest shares: spread only, no nightly fee
     if late:
         lt = pd.DataFrame(late)
@@ -77,7 +98,7 @@ def run_variant(st, v, frames: dict, delay_extra: bool = True) -> pd.DataFrame:
         lt = lt[lt["signal_time"] >= oos_from(st)]
         if not lt.empty:
             SIM.add_costs(lt)
-            t.attrs["oos_delay1_avg_r"] = round(float(lt["net_r"].mean()), 4)
+            t.attrs["late_r"] = list(lt["net_r"].to_numpy(float))
     t["variant"] = L.vid(v)
     return t
 
@@ -139,23 +160,54 @@ def walk_forward(all_t: pd.DataFrame, years: list) -> pd.DataFrame:
     return pd.concat(rec) if rec else pd.DataFrame(columns=all_t.columns)
 
 
-def cell(sid: str) -> dict:
-    st = next(s for s in L.STRATS if s["id"] == sid)
+def _merge(parts: list) -> pd.DataFrame:
+    parts = [x for x in parts if len(x)]
+    if not parts:
+        return pd.DataFrame()
+    t = pd.concat(parts, ignore_index=True)
+    late = [r for x in parts for r in x.attrs.get("late_r", [])]
+    if late:
+        t.attrs["oos_delay1_avg_r"] = round(float(np.mean(late)), 4)
+    return t
+
+
+def cell(job) -> dict:
+    batch, sid = job
+    st = next(s for s in strats(batch) if s["id"] == sid)
     t0 = time.time()
-    frames = {}
-    for s in symbols(st):
-        try:
-            f = frame(st, s)
-        except Exception:  # noqa: BLE001
-            continue
-        if f is not None and not f.empty:
-            frames[s] = f
     start = oos_from(st)
     seed = CRIT["seed"]
+    vs = L.variants(st)
+    frames, parts = {}, {L.vid(v): [] for v in vs}
+    if st["cross"]:  # cross-sectional rules need every market at once
+        for s in symbols(st):
+            try:
+                f = frame(st, s)
+            except Exception:  # noqa: BLE001
+                continue
+            if f is not None and not f.empty:
+                frames[s] = f
+        for v in vs:
+            parts[L.vid(v)].append(run_variant(st, v, frames))
+    else:  # one market at a time (100 stocks of 5m bars don't fit in memory at once); keep only OHLC for the random baseline
+        for s in symbols(st):
+            try:
+                f = frame(st, s)
+            except Exception:  # noqa: BLE001
+                continue
+            if f is None or f.empty:
+                continue
+            for v in vs:
+                parts[L.vid(v)].append(run_variant(st, v, {s: f}))
+            frames[s] = f[["Open", "High", "Low", "Close"]].copy()
+            if st["tf"] != "1d" and len(symbols(st)) > 12:
+                D.intraday.cache_clear()
     vrows, trades = [], {}
-    for v in L.variants(st):
-        t = run_variant(st, v, frames)
+    for v in vs:
+        t = _merge(parts[L.vid(v)])
         key = L.vid(v)
+        if len(t):
+            t["variant"] = key
         trades[key] = t
         if t.empty:
             vrows.append({"strategy": sid, "variant": key, "is_trades": 0, "oos_trades": 0, "p": 1.0})
@@ -177,13 +229,13 @@ def cell(sid: str) -> dict:
     vdf = pd.DataFrame(vrows)
     elig = vdf[(vdf["is_trades"] >= CRIT["min_is_trades"])]
     res = {"strategy": sid, "catalogue": st["cat"], "name": st["name"], "tf": st["tf"],
-           "markets": "stocks (today's members, survivorship-biased)" if st["syms"] == "stocks" else " ".join(frames),
+           "markets": st.get("markets") or ("stocks (today's members, survivorship-biased)" if st["syms"] == "stocks" else " ".join(frames)),
            "variants": len(vdf), "oos_from": str(start.date()), "seconds": round(time.time() - t0, 1)}
     if elig.empty or elig["is_avg_r"].isna().all():
         res.update({"status": "INSUFFICIENT SAMPLE", "why": "under 30 in-sample trades in every variant"})
         return {"res": res, "variants": vrows, "chosen": None}
     pick = elig.loc[elig["is_avg_r"].idxmax(), "variant"]
-    v = next(x for x in L.variants(st) if L.vid(x) == pick)
+    v = next(x for x in vs if L.vid(x) == pick)
     t = trades[pick]
     oos = t[t["signal_time"] >= start]
     r = oos["net_r"].to_numpy(float)
@@ -191,7 +243,7 @@ def cell(sid: str) -> dict:
     lo, hi = P.day_ci(r, days, reps=CRIT["bootstrap_reps"], seed=seed) if len(r) >= 10 else (None, None)
     win, loss = r[r > 0].sum(), -r[r <= 0].sum()
     pf = float(win / loss) if loss > 0 else None
-    dsr = P.deflated_sharpe(P.monthly(oos), N_TRIALS) if len(oos) else None
+    dsr = P.deflated_sharpe(P.monthly(oos), trials(batch)) if len(oos) else None
     years_all = sorted(t["signal_time"].dt.year.unique())
     wf = walk_forward(pd.concat(trades.values()) if trades else t, [y for y in years_all if y >= years_all[0] + 2])
     nb = L.neighbours(st, v)
@@ -299,15 +351,27 @@ def status(checks: dict) -> tuple:
     return "REJECTED", "; ".join(fails)
 
 
+def earlier_p(batch: int) -> np.ndarray:
+    """p-values of every variant in earlier batches (their latest run each)."""
+    out = []
+    for b in range(1, batch):
+        runs = sorted(p for p in (ROOT / "results" / "lab").glob("*") if (p / "meta.json").exists()
+                      and json.loads((p / "meta.json").read_text()).get("batch", 1) == b)
+        if runs:
+            out.append(pd.read_csv(runs[-1] / "all_variants.csv.gz")["p"].to_numpy(float))
+    return np.concatenate(out) if out else np.array([])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--out")
+    ap.add_argument("--batch", type=int, default=1)
     a = ap.parse_args()
-    ids = [s["id"] for s in L.STRATS if not a.only or s["id"] in a.only.split(",")]
+    ids = [(a.batch, s["id"]) for s in strats(a.batch) if not a.only or s["id"] in a.only.split(",")]
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
-    out = Path(a.out) if a.out else ROOT / "results" / "lab" / f"{time.strftime('%Y%m%d-%H%M')}_{commit}"
+    out = Path(a.out) if a.out else ROOT / "results" / "lab" / (f"{time.strftime('%Y%m%d-%H%M')}_{commit}" + ("" if a.batch == 1 else f"_b{a.batch}"))
     out.mkdir(parents=True, exist_ok=True)
     results = []
     with ProcessPoolExecutor(a.workers) as ex:
@@ -316,8 +380,11 @@ def main():
             x = r["res"]
             print(f"{x['strategy']:6} {x['name'][:40]:40} OOS {x.get('oos_trades', 0):5} trades avg {x.get('oos_avg_r')}  ({x['seconds']}s)", flush=True)
     allv = pd.DataFrame([v for r in results for v in r["variants"]])
-    allv["fdr_pass"] = bh(allv["p"].to_numpy(float), CRIT["fdr_q"])
-    allv["holm_pass"] = holm(allv["p"].to_numpy(float), CRIT["fdr_q"])
+    # the corrections run over every variant the lab has tried so far: earlier batches' p-values join this batch's
+    prev = earlier_p(a.batch)
+    p_all = np.r_[allv["p"].to_numpy(float), prev]
+    allv["fdr_pass"] = bh(p_all, CRIT["fdr_q"])[:len(allv)]
+    allv["holm_pass"] = holm(p_all, CRIT["fdr_q"])[:len(allv)]
     rows = []
     for r in results:
         x = r["res"]
@@ -337,11 +404,12 @@ def main():
         pd.concat(ch).to_csv(out / "chosen_trades.csv.gz", index=False)
     val = {"validated": [x for x in rows if x["status"] == "VALIDATED"], "promising": [x for x in rows if x["status"] == "PROMISING"]}
     (out / "validated_strategies.json").write_text(json.dumps(val, indent=1, default=_js))
-    meta = {"commit": commit, "batch": 1, "prereg": "research/lab/PREREG.md", "criteria": CRIT, "trials": N_TRIALS,
+    meta = {"commit": commit, "batch": a.batch, "prereg": "research/lab/PREREG.md" if a.batch == 1 else f"research/lab/PREREG{a.batch}.md",
+            "criteria": CRIT, "trials": trials(a.batch), "earlier_p_values": int(len(prev)),
             "strategies": len(rows), "counts": lb["status"].value_counts().to_dict(),
             "written": time.strftime("%Y-%m-%d %H:%M"), "results": [x for x in rows]}
     (out / "meta.json").write_text(json.dumps(meta, indent=1, default=_js))
-    print(f"\n{N_TRIALS} variants over {len(rows)} strategies -> {out}")
+    print(f"\n{trials(a.batch)} variants (all batches) over {len(rows)} strategies -> {out}")
     print(lb["status"].value_counts().to_string())
     return out
 

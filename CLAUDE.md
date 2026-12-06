@@ -689,3 +689,50 @@ upcoming event risk.
 - Never re-run a batch on the same years. A changed rule gets a new id and a new pre-registration.
 - FOMC dates: `research/lab/fomc_dates.csv` (federalreserve.gov).
 - Dukascopy's feed refused automated requests (503): don't use it.
+- Batch 2 (event, flow, cross-market; branch backtest-lab-2): rules in `research/lab/PREREG2.md` (with its erratum: 57 variants,
+  209 trials with batch 1), code `research/lab/batch2.py` (`python -m research.lab.run --batch 2`), tests `tests/test_lab_batch2.py`.
+  Data (gitignored `data/lab_*`, rebuildable): `research/lab/edgar.py` (8-K items + SC 13D by acceptance time UTC, XBRL 10-K quality by
+  filing date; contact UA, sec.gov only), `finra.py` (CNMS daily short volume, Aug 2018 on), `tape.py` (QQQ Alpaca SIP trades
+  2024-01-02..2026-11-30 -> 1-minute tick-rule features in data/tape.db; resumes, skips failed days), `batch2.feats()` cache
+  (data/lab_b2_feats.pkl). Simulator orders may set `after_exit_ok` (opt-in: back-to-back day trades); batch 1's L106 lacked it.
+- Batch 2 result (run 20261206-1659_b2, tape complete 2024-01-02..2026-11-30): nothing VALIDATED or PROMISING (10 rejected, 4 too few).
+  Closest: M62 CVD confirmation +0.127R / 204 trades from 2025 (interval includes 0, neighbours not positive), M89 breadth +0.064R / 296.
+  Not paper-traded. Tape timestamps are parsed as ISO8601 (whole-second stamps had made 248 days skip).
+- Options collector (`research/lab/options.py`): weekdays after the close in book.yml -> `backtests/options/<YYYY-MM>.csv.gz`
+  (QQQ, SPY + 10 large Nasdaq names, per expiry: IV, skew, volume, OI, net gamma estimate). Test only after 12 months, new prereg.
+
+## Free AI agent layer (6 Dec 2026, user's brief; phases 1-3)
+- `quantscreen/agents/`: `evidence.py` (every number in code from closed bars: setup levels, R after costs, 1d/1h/15m trend / structure /
+  Stoch RSI / volume vs 20, Asia + London levels only once each session has ended, context, freshness), `llm.py` (free models in order:
+  Groq `GROQ_API_KEY` -> OpenRouter `:free` `OPENROUTER_API_KEY` (50 a day without credits) -> Ollama only when reachable; a 429 / 5xx
+  drops that provider for the run, a 4xx drops the model, one JSON retry, `AGENTS_MAX_CALLS` budget), `graph.py` (LangGraph: critic ->
+  devil's advocate -> judge, pydantic-validated; no critic = 'unreviewed'), `gate.py` (score >= AGENTS_MIN_SCORE 7 AND R:R >= AGENTS_MIN_RR 2;
+  only ever removes alerts), `store.py` (table agent_reviews in the online journal, else data/agent_reviews.db; settled after 21:00 UTC with
+  `journal.settle.settle_plan`; a price basis 3%+ off the feed isn't settled), `report.py` (do scores predict R? under 30 filled: too
+  few; a bootstrap interval on the rank correlation that includes 0 = "do NOT predict"), `run.py` (hooked into `setuplist.run`).
+- Flags: AGENTS_ENABLED (off by default), AGENTS_SHADOW (on by default: log only, e-mails unchanged). GitHub repo variables feed scan.yml.
+  The user's call (6 Dec 2026): shadow first; switch the gate on only when the report shows the scores predict results.
+  Live since 6 Dec 2026 on OpenRouter only (secret OPENROUTER_API_KEY; repo vars AGENTS_ENABLED=1, AGENTS_SHADOW=1, AGENTS_MAX_PER_RUN=2 to
+  spread the 50 free requests a day). Groq answers 403 "Access denied" to the user's network AND mobile data, so it can't be signed up for.
+- The AI never changes a card's levels or the setup list's own alert rules; with the gate live it can only hold an alert back, and the
+  card shows a labelled "AI review" line (free-model opinion, untested as a predictor). Rules the critic reads: `strategy_rules.md`.
+- CLI: `python -m quantscreen.agents test [--fake] | models | settle | report | outcome KEY R`. Setup guide: `AGENTS_SETUP.md`;
+  keys: `.env.example` (never commit real keys). Tests: `tests/test_agents.py` (no network).
+- The main checkout's `.venv/bin/pip` points at an old scratch venv: install with `.venv/bin/python -m pip`.
+- Phase 2 (n8n, 6 Dec 2026): after `emails.send`, `setuplist.alert` POSTs the sent alerts to N8N_WEBHOOK_URL (`agents/n8n.py`: header
+  X-Edge-Secret = N8N_WEBHOOK_SECRET, 6 s, never raises, off without the URL; AI review in the payload only when the gate is live).
+  Workflow `n8n/edge-alerts.json` (webhook Header Auth -> Code node: Yahoo RSS headlines of the last 12 h for `news_ticker` -> ntfy.sh push to
+  $env.NTFY_TOPIC). n8n 2.50.7 from npm in ~/.edge-n8n (v3 is Docker-only; 2.x gets security fixes only), run on the Mac by
+  `scripts/n8n_start.sh [setup|test]` (+ optional launchd `scripts/com.edgeanalyst.n8n.plist`) with a Cloudflare quick tunnel whose new URL
+  it writes to the GitHub secret N8N_WEBHOOK_URL on every start. `publish:workflow` only takes effect while n8n is running. n8n never sends
+  e-mail (GitHub already does). Mac asleep = no ntfy push; e-mail and Web Push unaffected. NTFY_TOPIC and the two N8N_* values live in .env
+  (never print them).
+- Phase 3 (weekly report, 6 Dec 2026): `agents/weekly.py` computes the week's evidence (last completed Mon-Fri UTC: paper plans logged /
+  filled / closed, week and all-time R, by family, best / worst; agent reviews + report verdict, gate status from the logged reviews'
+  shadow flag since Render can't see GitHub's AGENTS_* vars; research tracker; +R leaders); `/api/agents/weekly` serves it (cached 10 min,
+  never the user's trades). `scripts/weekly_report.sh [--no-ai]` (launchd `scripts/com.edgeanalyst.weekly-report.plist`, Saturdays 12:30)
+  -> `python -m quantscreen.agents weekly` -> Goose (`brew install block-goose-cli`, 1.62) runs `recipes/weekly_report.yaml` (no tools) on
+  Ollama `edge-weekly` (qwen3:14b, num_ctx 16384: the 4096 default dropped the rules and the model invented figures) -> `check_numbers`
+  flags any number not in the evidence -> reports/weekly/<friday>.md + _evidence.json (gitignored). Code tables always follow the
+  write-up; the model's text is a draft. `check_units` flags R figures (keys ending _r) written without R (the model once wrote a
+  128R drawdown as "128.01"). Both launchd jobs (n8n at login, weekly report) installed and run once on 6 Dec 2026.

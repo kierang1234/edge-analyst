@@ -1135,6 +1135,26 @@ def same_bet_text(setups: list) -> list:
             f"normal risk between them." for g, side, m in same_bets(setups)]
 
 
+def _agent_html(s: dict) -> str:
+    """The AI critic's line on an alert card: only when the agent gate is live (AGENTS_ENABLED on, AGENTS_SHADOW off)."""
+    a = s.get("agent")
+    if not a:
+        return ""
+    try:
+        from .agents import config
+        c = config()
+        if not c["enabled"] or c["shadow"]:
+            return ""
+    except Exception:
+        return ""
+    if a.get("status") != "reviewed":
+        return '<div style="margin:6px 0;color:#9a6700"><b>AI review: unreviewed</b> (no free model answered in time)</div>'
+    flags = "; ".join((a.get("red_flags") or [])[:3])
+    return (f'<div style="margin:6px 0"><b>AI review: {E(str(a.get("verdict")))} {a.get("score")}/10</b> '
+            f'{E(str(a.get("summary") or ""))}{" Red flags: " + E(flags) + "." if flags else ""} '
+            f'<span style="color:#57606a">(free-model opinion, untested as a predictor)</span></div>')
+
+
 def email(new: list, inline: bool = False, lessons_now: list | None = None) -> dict:
     """Bullet points with what each number means (1 Dec 2026). inline: charts as data URIs for a preview file; else attached by cid."""
     import html
@@ -1205,7 +1225,7 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
 {ticket_html(s['plan']) if s.get('plan') and not s.get('late') else ''}
 <div style="font-weight:700;margin-top:6px">The trade</div>{_ul(trade)}
 {('<div style="font-weight:700;color:#7c3aed">Your record with this setup</div>' + _ul([E(s['yours_text'])] + ([('<b>' + E(s['yours_caution']) + '</b>')] if s.get('yours_caution') else []))) if s.get('yours_text') or s.get('yours_caution') else ''}
-<div style="font-weight:700">Quality: {s.get('quality_passed', 0)} of 8 checks ({E(str(s.get('alert_why') or ''))})</div>{_ul([('&#10004; ' if q['ok'] else '&#10008; ') + E(q['check']) for q in s.get('quality') or []])}
+{_agent_html(s)}<div style="font-weight:700">Quality: {s.get('quality_passed', 0)} of 8 checks ({E(str(s.get('alert_why') or ''))})</div>{_ul([('&#10004; ' if q['ok'] else '&#10008; ') + E(q['check']) for q in s.get('quality') or []])}
 <div style="font-weight:700">Its track record</div>{_ul(record)}
 <div style="font-weight:700">What else is going on</div>{ctx_html(s)}{img}</div>""")
     best = [s for s in new if s.get("verdict_rank", 4) <= 1]
@@ -1234,11 +1254,26 @@ def alert(out: dict, log=print) -> int:
     new = [s for s in out["setups"] if s.get("alert") and not was_sent(s["key"])]  # quality first (8 checks): setuplist.quality
     if not new:
         return 0
+    try:  # the AI critic's gate (quantscreen/agents): only when AGENTS_ENABLED and not AGENTS_SHADOW; it never adds an alert
+        from .agents import config as agents_config
+        from .agents.gate import filter_alerts
+        new, held = filter_alerts(new, agents_config())
+        for s in held:
+            log(f"setuplist: {s.get('market')} held back by the AI gate ({'; '.join((s['agent'].get('gate') or {}).get('why') or [])})")
+    except Exception as e:
+        log(f"agents gate skipped: {type(e).__name__}")
+    if not new:
+        return 0
     new = new[:10]
     mail = email(new, lessons_now=out.get("lessons"))
     from .notify.push import setup_push
     mail["push"] = setup_push(new, "setup")
     emails.send(mail)
+    try:  # phase 2: the user's n8n workflow on the Mac (news + ntfy push); an extra path, off unless N8N_WEBHOOK_URL is set
+        from .agents.n8n import post as n8n_post
+        n8n_post(new, log)
+    except Exception as e:
+        log(f"n8n skipped: {type(e).__name__}")
     for s in new:
         mark(s["key"])
         try:  # every quality alert becomes a virtual trade of its own plan (alerts_book.py, user's request 1 Dec 2026)
@@ -1356,6 +1391,13 @@ def run(log=print) -> dict:
         except Exception as e:
             log(f"t212 offsets not re-measured: {type(e).__name__}")
     out = build(scan_out, log)
+    try:  # the free AI critic (quantscreen/agents, off unless AGENTS_ENABLED): review new setups, settle old reviews
+        from .agents.run import review_setups, settle_reviews
+        review_setups(out, log)
+        if pd.Timestamp.now(tz="UTC").hour >= 21:
+            settle_reviews(log)
+    except Exception as e:
+        log(f"agents skipped: {type(e).__name__}: {str(e)[:80]}")
     save(out, log)
     sent = 0
     try:

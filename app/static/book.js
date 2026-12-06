@@ -237,14 +237,15 @@ function btLabCard(d) {
   const cls = { VALIDATED: "up", PROMISING: "neutral", "INSUFFICIENT SAMPLE": "neutral", REJECTED: "down" };
   const ci = (c) => c && c[0] != null ? `${rTxt(c[0], 2)} to ${rTxt(c[1], 2)}` : "–";
   const row = (x) => `<tr><td><span class="dc-action ${cls[x.status] || "neutral"}" style="font-size:11px;padding:1px 6px">${esc(x.status)}</span></td>
-    <td><b>${esc(x.strategy)}</b> ${esc(x.name)}<br><span class="muted">${esc(x.tf)} · ${esc(x.markets || "")}</span></td>
+    <td><b>${esc(x.strategy)}</b> ${esc(x.name)}<br><span class="muted">batch ${x.batch || 1} · ${esc(x.tf)} · ${esc(x.markets || "")}</span></td>
     <td class="mono">${x.oos_trades ?? "–"}</td><td class="mono">${x.oos_avg_r == null ? "–" : rTxt(x.oos_avg_r, 3)}</td>
     <td class="mono small">${ci(x.oos_ci95)}</td><td class="small muted">${esc(x.why || "")}</td></tr>`;
   const car = (c) => `<li><b>#${esc(String(c.catalogue))} ${esc(c.name)}</b>: ${esc(c.verdict)}. <span class="muted">${esc(c.result)}</span></li>`;
   return `<div class="card"><div class="card-h"><h2>Backtest lab: the 112-strategy brief</h2><span class="small muted">run ${esc(d.run)}</span></div>
-    <p class="small"><b>${esc(d.summary)}</b></p><p class="small muted">${esc(d.note)} Out-of-sample: intraday 2023 on, daily 2017 on; average R after Trading 212 costs.</p>
+    <p class="small"><b>${esc(d.summary)}</b></p><p class="small muted">${esc(d.note)} Out-of-sample: intraday 2023 on, daily 2017 on (FINRA short volume 2023 on, QQQ tape 2025 on); average R after Trading 212 costs.</p>
     <div class="table-wrap"><table class="small"><thead><tr><th>Status</th><th>Strategy</th><th>OOS trades</th><th>Avg R</th><th>95% interval</th><th>Why</th></tr></thead>
     <tbody>${d.rows.map(row).join("")}</tbody></table></div>
+    ${(d.not_run || []).length ? `<details><summary class="small">Not run yet, and why (${d.not_run.length})</summary><ul class="small">${d.not_run.map((n) => `<li><b>#${esc(n.catalogue)} ${esc(n.name)}</b>: ${esc(n.status)}. <span class="muted">${esc(n.why)}</span></li>`).join("")}</ul></details>` : ""}
     <details><summary class="small">Tested before, carried over (${d.carried.length})</summary><ul class="small">${d.carried.map(car).join("")}</ul></details></div>`;
 }
 
