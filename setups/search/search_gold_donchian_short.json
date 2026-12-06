@@ -1,0 +1,33 @@
+{
+ "id": "search_gold_donchian_short",
+ "timeframe": "1d",
+ "hypothesis": "Gold's channel breakouts carry a small push in the first days; held only 3 sessions (2 nights, 4 over a weekend) the gold CFD's overnight fee stays small",
+ "direction": "both",
+ "entry": {
+  "rule": "donchian_swing",
+  "channel": 20,
+  "stop_atr": 2,
+  "trail_atr": 3,
+  "max_days": 3,
+  "dollar_days": 20,
+  "dollar": "DX-Y.NYB",
+  "peers": [
+   "DX-Y.NYB"
+  ]
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 2
+ },
+ "targets": [],
+ "exit": {
+  "trail_atr": 3,
+  "max_days": 3
+ },
+ "universe": "gold",
+ "costs": [
+  "gold_cfd"
+ ],
+ "version": 1,
+ "written": "2026-12-06, before any run (strategy search round 23, user's request: a 2-3 night gold swing after round 22)"
+}

@@ -1,0 +1,31 @@
+{
+ "id": "search_gold_dollar_short",
+ "timeframe": "1d",
+ "hypothesis": "A week of gold strength with a falling dollar continues for the next few sessions; held 3 sessions to keep the CFD's overnight fee small",
+ "direction": "both",
+ "entry": {
+  "rule": "dollar_week",
+  "lookback": 10,
+  "trend_sma": 50,
+  "stop_atr": 2,
+  "hold_days": 3,
+  "dollar": "DX-Y.NYB",
+  "peers": [
+   "DX-Y.NYB"
+  ]
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 2
+ },
+ "targets": [],
+ "exit": {
+  "hold_days": 3
+ },
+ "universe": "gold",
+ "costs": [
+  "gold_cfd"
+ ],
+ "version": 1,
+ "written": "2026-12-06, before any run (strategy search round 23, user's request: a 2-3 night gold swing after round 22)"
+}

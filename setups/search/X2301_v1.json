@@ -1,0 +1,33 @@
+{
+ "id": "X2301",
+ "version": 1,
+ "name": "Gold channel breakout, 3-session hold (long and short)",
+ "same_day": false,
+ "round": 23,
+ "written": "2026-12-06, before any run (strategy search round 23, user's request 'test a 2-3 night gold swing'; development data only, bars before 2024-01-01)",
+ "why": "User's request (6 Dec 2026) after round 22: a gold swing closed within 2-3 nights, so the gold CFD's overnight fee (~0.017R a night long with a 2 ATR stop) stays small. Same entry as X2201 (20-day channel breakout), held 3 sessions. NOT independent of round 22: this idea came from round 22's whole-history figures (in-sample: +0.08R / +0.06R before costs, the overnight fee costing ~0.017R a night long). Round 22's edge may sit in the later days of its holds, so cutting the hold can lose it. Counted as new cells in the ledger, so the strict bar rises for every cell; the locked years 2024-2026 were a historic gold rally.",
+ "how_it_works": "Daily bars of gold. Long: a close above the highest high of the previous 20 sessions; buy at the next open; stop 2 ATR(14), trailing 3 ATR; out at the close of the 3rd bar (2 nights, 4 over a weekend). Short: the mirror. Filter dollar_weak (menu) as X2201. Trading 212 gold CFD spread and nightly fees.",
+ "base": {
+  "file": "setups/search/search_gold_donchian_short.json",
+  "config_hash": "07780a235814",
+  "timeframe": "1d",
+  "direction": "both"
+ },
+ "groups": {
+  "gold": {
+   "markets": [
+    "GC=F"
+   ],
+   "cost": "gold_cfd",
+   "filters": [
+    "dollar_weak"
+   ],
+   "t212": "Trading 212 Gold CFD (XAUUSD), priced on Yahoo's continuous COMEX gold future GC=F (a few dollars above spot; rolls not back-adjusted)"
+  }
+ },
+ "exits": {
+  "base": null,
+  "quick1r": null
+ },
+ "menu_note": "4 variants: dollar_weak on/off x exit base (3 sessions) or quick1r (all at 1R, else the 3rd close)."
+}
