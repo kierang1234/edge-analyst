@@ -1,6 +1,6 @@
 # Best strategies (test ladder)
 
-Built 2026-12-05 10:51 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
+Built 2026-12-06 06:31 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
 
 A strategy's history is not a forecast. Live virtual trades are progress until each strategy's own judgement at 100 trades. Only the CONSISTENT set is a candidate for callouts.
 
@@ -75,8 +75,12 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 - POSITIVE: Locked years 2024-2026, one look: 18 trades, +0.130R (95% -0.293 to +0.561)
 - Live virtual: 1 trades (too few to judge)
 
+### S2 Tight-base breakout (book): PROMISING, NOT CONFIRMED (1 of 1 tests passed)
+- PASS: Walk-forward 2017-2026, today's stocks: 25615 trades, +0.033R (95% +0.001 to +0.067)
+- Live virtual: 0 trades (too few to judge)
+
 ### S4 Government contract follow (book): PROMISING, NOT CONFIRMED (1 of 1 tests passed)
-- PASS: Walk-forward 2014-2026, filings stocks: 2057 trades, +0.080R (95% +0.017 to +0.141)
+- PASS: Walk-forward 2014-2026, filings stocks: 2281 trades, +0.091R (95% +0.029 to +0.153)
 - Live virtual: 0 trades (too few to judge)
 
 ### E22 Weekly trend, daily pullback: PROMISING, NOT CONFIRMED (0 of 3 tests passed)
@@ -98,10 +102,6 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 - POSITIVE: 15 international indices: 3822 trades, +0.029R (95% -0.009 to +0.064)
 - POSITIVE: US indices 1983-1992: 182 trades, +0.023R (95% -0.109 to +0.159)
 - Since 2010: 2672 trades, +0.016R
-- Live virtual: 0 trades (too few to judge)
-
-### S2 Tight-base breakout (book): PROMISING, NOT CONFIRMED (0 of 1 tests passed)
-- POSITIVE: Walk-forward 2017-2026, today's stocks: 495 trades, +0.082R (95% -0.029 to +0.198)
 - Live virtual: 0 trades (too few to judge)
 
 ### S3 Insider buy follow (book): PROMISING, NOT CONFIRMED (0 of 1 tests passed)
