@@ -1,0 +1,31 @@
+{
+ "id": "X2202",
+ "version": 1,
+ "name": "Gold weekly swing with a weakening dollar (long and short)",
+ "same_day": false,
+ "round": 22,
+ "written": "2026-12-06, before any run (strategy search round 22, user's request 'test a swing strategy on gold'; development data only, bars before 2024-01-01)",
+ "why": "User's request (6 Dec 2026): a swing strategy on gold, held about a week. Gold and the dollar index usually move in opposite directions; this tests whether a week of gold strength confirmed by dollar weakness (inside a 50-day uptrend) continues for one more week. Different from L107 (a 120-day regression on the dollar and real yields, which had too few trades). Caution written before the run: earlier daily rules on gold and oil futures failed (research 29 Nov: E20, E21a/b, E22, E28, E29d on commod_fut; B4 monthly trend on commodity CFDs; X2101 rotation); one market gives few trades, so 100+ walk-forward trades from 2010 may not be reached; the locked years (2024-2026) were a historic gold rally, which would flatter any long rule there; Yahoo continuous futures are not back-adjusted, so contract rolls show as small price jumps; overnight fees are T212's GOLD row (15%/yr long, 4.05%/yr short), large for multi-week holds.",
+ "how_it_works": "Daily bars of gold, checked on the last session of each week: gold above its 50-day average, higher than 10 sessions ago, and the dollar index (DX-Y.NYB, closes on or before that date) lower than 10 sessions ago: buy at the next open; stop 2 ATR(14); out at the close of the 5th bar. Short: the mirror (gold below its 50-day average and lower over 10 sessions, the dollar higher). Trading 212 gold CFD costs and nightly fees.",
+ "base": {
+  "file": "setups/search/search_gold_dollar_week.json",
+  "config_hash": "156b21a5afd1",
+  "timeframe": "1d",
+  "direction": "both"
+ },
+ "groups": {
+  "gold": {
+   "markets": [
+    "GC=F"
+   ],
+   "cost": "gold_cfd",
+   "filters": [],
+   "t212": "Trading 212 Gold CFD (XAUUSD), priced on Yahoo's continuous COMEX gold future GC=F (a few dollars above spot; rolls not back-adjusted)"
+  }
+ },
+ "exits": {
+  "base": null,
+  "quick1_5r": null
+ },
+ "menu_note": "2 variants: exit base (one week) or quick1_5r (all at 1.5R, else the week's end)."
+}

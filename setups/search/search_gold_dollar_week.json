@@ -1,0 +1,14 @@
+{
+ "id": "search_gold_dollar_week",
+ "timeframe": "1d",
+ "hypothesis": "Gold is priced in dollars: when gold is in an uptrend and rising while the dollar index falls (or the mirror for shorts), the move tends to continue for the next week",
+ "direction": "both",
+ "entry": {"rule": "dollar_week", "lookback": 10, "trend_sma": 50, "stop_atr": 2, "hold_days": 5, "dollar": "DX-Y.NYB", "peers": ["DX-Y.NYB"]},
+ "stop": {"rule": "atr", "atr_mult": 2},
+ "targets": [],
+ "exit": {"hold_days": 5},
+ "universe": "gold",
+ "costs": ["gold_cfd"],
+ "version": 1,
+ "written": "2026-12-06, before any run (strategy search round 22, user's request: test a swing strategy on gold)"
+}

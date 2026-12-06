@@ -1,0 +1,14 @@
+{
+ "id": "search_gold_donchian",
+ "timeframe": "1d",
+ "hypothesis": "Gold trends: a close beyond its 20-session channel starts a multi-week move that a 3 ATR trailing stop can ride (classic channel breakout, both sides)",
+ "direction": "both",
+ "entry": {"rule": "donchian_swing", "channel": 20, "stop_atr": 2, "trail_atr": 3, "max_days": 63, "dollar_days": 20, "dollar": "DX-Y.NYB", "peers": ["DX-Y.NYB"]},
+ "stop": {"rule": "atr", "atr_mult": 2},
+ "targets": [],
+ "exit": {"trail_atr": 3, "max_days": 63},
+ "universe": "gold",
+ "costs": ["gold_cfd"],
+ "version": 1,
+ "written": "2026-12-06, before any run (strategy search round 22, user's request: test a swing strategy on gold)"
+}

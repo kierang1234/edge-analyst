@@ -33,7 +33,14 @@ top 3) unchanged on a peer set named in the config. At each month-end (the last 
 the latest month excluded), rank the peers by 252-day return among those closing above their 210-day average, closes forward-filled
 over holidays, only closes up to that month-end; hold the top k. A market entering the top k is bought at its next open (stop 5 ATR);
 it is sold at the open after the first month-end where it is out of the top k. A market stopped out is not re-bought until it has
-left the top k and come back (as B3)."""
+left the top k and come back (as B3).
+Round 22 (6 Dec 2026, user's request "test a swing strategy on gold", before any run), daily, long and short (shorts mirrored):
+- donchian_swing: a close above the highest high of the previous `channel` sessions (20): buy at the next open; stop `stop_atr` (2)
+  ATR(14); trailing stop `trail_atr` (3) ATR from the best price of earlier bars; out at the close of bar `max_days` (63) at the
+  latest. Flag `dollar_weak`: the dollar index (DX-Y.NYB) closed lower over the last 20 sessions up to the signal date (for a short:
+  higher), from dollar closes dated on or before the signal bar.
+- dollar_week: on the last session of each week, gold above its 50-day average, up over 10 sessions, and the dollar index down over
+  10 sessions (shorts: the mirror): buy at the next open, stop `stop_atr` (2) ATR(14), out at the close of the 5th bar (one week)."""
 from __future__ import annotations
 
 import numpy as np
@@ -45,6 +52,7 @@ from .rules import _hm, atr, day_info, session_vwap
 INTRADAY = ("orb_trend", "pdh_break", "gap_go", "gap_fade", "vwap_trend")
 CALENDAR = ("tom_day", "preholiday_day", "down_day_reversal")
 DAILY = ("tsmom_200", "high52", "monthly_trend", "dip_buy_e20", "rotation_b3")
+SWING = ("donchian_swing", "dollar_week")
 
 
 def _sessions(df: pd.DataFrame, d: dict) -> dict:
@@ -218,6 +226,67 @@ def _dip_buy_e20(df: pd.DataFrame, cfg: dict) -> list:
 _PEERS: dict = {}
 
 
+def _dollar_change(df: pd.DataFrame, cfg: dict, n: int) -> np.ndarray:
+    """The dollar index's n-session change up to each bar's date (closes dated on or before it), aligned to df's bars."""
+    closes = _peer_closes(df, {**cfg, "entry": {**cfg["entry"], "peers": [cfg["entry"].get("dollar", "DX-Y.NYB")]}})
+    d = closes.iloc[:, 0].dropna()
+    chg = (d / d.shift(n) - 1)
+    days = (df.index.tz_convert(None) if df.index.tz is not None else df.index).normalize()
+    ci = (chg.index.tz_convert(None) if chg.index.tz is not None else chg.index).normalize()
+    s = pd.Series(chg.to_numpy(), index=ci)
+    s = s[~s.index.duplicated(keep="last")]
+    return s.reindex(s.index.union(days)).ffill().reindex(days).to_numpy(float)
+
+
+def _swing(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 22 gold swing rules, long side (shorts come from _both's mirror; df['_side'] says which)."""
+    e = cfg["entry"]
+    side = int(df.attrs.get("_side", 1))
+    c, h = df["Close"].to_numpy(float), df["High"].to_numpy(float)
+    a = atr(df)
+    out = []
+    if e["rule"] == "donchian_swing":
+        n = int(e.get("channel", 20))
+        top = pd.Series(h).shift(1).rolling(n, min_periods=n).max().to_numpy()
+        dchg = _dollar_change(df, cfg, int(e.get("dollar_days", 20)))
+        for i in np.nonzero(c > top)[0]:
+            if np.isnan(a[i]) or i >= len(df) - 1:
+                continue
+            out.append({"i": int(i), "side": 1, "type": "market", "stop_dist": float(e.get("stop_atr", 2)) * float(a[i]),
+                        "valid_until": int(i) + 1, "exit_by": None, "max_bars": int(e.get("max_days", 63)),
+                        "trail": float(e.get("trail_atr", 3)) * float(a[i]), "atr": float(a[i]),
+                        "flags": {"dollar_weak": bool(np.isfinite(dchg[i]) and dchg[i] * side < 0)}})
+    elif e["rule"] == "dollar_week":
+        k = int(e.get("lookback", 10))
+        sma = pd.Series(c).rolling(int(e.get("trend_sma", 50)), min_periods=int(e.get("trend_sma", 50))).mean().to_numpy()
+        up = c > np.r_[np.full(k, np.nan), c[:-k]]
+        dchg = _dollar_change(df, cfg, k)
+        idx = (df.index.tz_convert(None) if df.index.tz is not None else df.index)
+        wk = idx.to_period("W-FRI")
+        last = np.r_[wk[1:] != wk[:-1], False]  # last session of its week (the next bar is in a new week)
+        sig = last & (c > sma) & up & np.isfinite(dchg) & (dchg * side < 0)
+        for i in np.nonzero(sig)[0]:
+            if np.isnan(a[i]) or i >= len(df) - 1:
+                continue
+            out.append({"i": int(i), "side": 1, "type": "market", "stop_dist": float(e.get("stop_atr", 2)) * float(a[i]),
+                        "valid_until": int(i) + 1, "exit_by": None, "max_bars": int(e.get("hold_days", 5)), "atr": float(a[i])})
+    return out
+
+
+def _swing_both(df: pd.DataFrame, cfg: dict) -> list:
+    out = []
+    sides = {"long": (1,), "short": (-1,)}.get(cfg.get("direction"), (1, -1))
+    from .archetypes import _mirror
+    for sgn in sides:
+        m = _mirror(df, sgn)
+        m.attrs.update(df.attrs, _side=sgn)
+        for od in _swing(m, cfg):
+            if sgn < 0:
+                od["side"] = -1
+            out.append(od)
+    return sorted(out, key=lambda x: x["i"])
+
+
 def _peer_closes(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     """Daily closes of the rule's peers (columns), ending where this market's bars end. Tests pass them as cfg['_peer_closes']."""
     if cfg.get("_peer_closes") is not None:
@@ -269,6 +338,8 @@ def _rotation_b3(df: pd.DataFrame, cfg: dict) -> list:
 
 
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] in SWING:
+        return _swing_both(df, cfg)
     if cfg["entry"]["rule"] == "rotation_b3":
         return _rotation_b3(df, cfg)
     if cfg["entry"]["rule"] == "dip_buy_e20":
