@@ -1,0 +1,96 @@
+{
+ "id": "edgeAlerts000001",
+ "name": "Edge Analyst alerts (news + ntfy push)",
+ "active": false,
+ "settings": {
+  "executionOrder": "v1"
+ },
+ "nodes": [
+  {
+   "id": "a1",
+   "name": "Edge Analyst webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    0
+   ],
+   "webhookId": "edge-alert-hook",
+   "parameters": {
+    "httpMethod": "POST",
+    "path": "edge-alert",
+    "authentication": "headerAuth",
+    "responseMode": "onReceived",
+    "options": {}
+   },
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "edgeSecret000001",
+     "name": "Edge webhook secret"
+    }
+   }
+  },
+  {
+   "id": "a2",
+   "name": "Add headlines and format",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    260,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// Edge Analyst alert -> headlines (Yahoo Finance RSS, free) -> one ntfy message per setup. Analysis only: nothing here trades.\nconst body = $input.first().json.body || {};\nconst out = [];\nconst fmt = (x) => (x === null || x === undefined) ? '-' : Number(x).toLocaleString('en-GB', {maximumFractionDigits: 2});\nfor (const s of (body.setups || [])) {\n  let heads = [];\n  if (s.news_ticker) {\n    try {\n      const xml = await this.helpers.httpRequest({\n        url: 'https://feeds.finance.yahoo.com/rss/2.0/headline?s=' + encodeURIComponent(s.news_ticker) + '&region=US&lang=en-US',\n        headers: {'User-Agent': 'Mozilla/5.0 (personal alert workflow)'}, timeout: 8000, json: false});\n      const now = Date.now();\n      for (const it of String(xml).split('<item>').slice(1)) {\n        const t = ((it.match(/<title>([\\s\\S]*?)<\\/title>/) || [])[1] || '').replace(/<!\\[CDATA\\[|\\]\\]>/g, '').trim();\n        const d = Date.parse(((it.match(/<pubDate>([\\s\\S]*?)<\\/pubDate>/) || [])[1] || '').trim());\n        if (t && (isNaN(d) || now - d < 12 * 3600 * 1000)) heads.push(t);\n        if (heads.length >= 3) break;\n      }\n    } catch (e) { heads = ['(headlines unavailable)']; }\n  }\n  const side = String(s.side || '').toUpperCase();\n  const lines = [\n    `${s.order || side} \u00b7 stop ${fmt(s.stop)} \u00b7 T1 ${fmt(s.t1)} (${fmt(s.r_t1)}R) \u00b7 T2 ${fmt(s.t2)} (${fmt(s.r_t2)}R)`,\n    s.family_label ? String(s.family_label) : null,\n    s.ai ? `AI review: ${s.ai.status === 'reviewed' ? `${s.ai.verdict} ${s.ai.score}/10 - ${s.ai.summary || ''}` : 'unreviewed'}` : null,\n    heads.length ? 'News (last 12h, ' + s.news_ticker + '):\\n- ' + heads.join('\\n- ') : `No headlines in the last 12h (${s.news_ticker || 'no ticker'}).`,\n    s.code ? `Code ${s.code} \u00b7 valid until ${s.valid_until || '-'}` : null,\n    'Paper first. Not advice; past results are not forecasts.',\n  ].filter(Boolean);\n  out.push({json: {\n    topic: $env.NTFY_TOPIC,\n    title: `${side} ${s.market} \u00b7 ${s.name || s.strategy || 'setup'}`.slice(0, 120),\n    message: lines.join('\\n').slice(0, 3800),\n    tags: [side === 'LONG' || side === 'BUY' ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend'],\n    priority: 4,\n    click: body.site || 'https://edge-analyst.onrender.com/?m=trade',\n  }});\n}\nreturn out;"
+   }
+  },
+  {
+   "id": "a3",
+   "name": "ntfy push",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    520,
+    0
+   ],
+   "onError": "continueRegularOutput",
+   "parameters": {
+    "method": "POST",
+    "url": "https://ntfy.sh",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({topic: $json.topic, title: $json.title, message: $json.message, tags: $json.tags, priority: $json.priority, click: $json.click}) }}",
+    "options": {
+     "timeout": 10000
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Edge Analyst webhook": {
+   "main": [
+    [
+     {
+      "node": "Add headlines and format",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Add headlines and format": {
+   "main": [
+    [
+     {
+      "node": "ntfy push",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "pinData": {},
+ "meta": {
+  "note": "Import: n8n import:workflow --input=n8n/edge-alerts.json. Set NTFY_TOPIC in n8n's environment. The webhook's Header Auth credential checks X-Edge-Secret (N8N_WEBHOOK_SECRET)."
+ }
+}

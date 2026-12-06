@@ -30,6 +30,16 @@ jobs:
       VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       QS_CACHE: ${{ github.workspace }}/.cache
+      # free AI critic (quantscreen/agents): off unless the repo variable AGENTS_ENABLED is 1; AGENTS_SHADOW (default 1) logs only
+      AGENTS_ENABLED: ${{ vars.AGENTS_ENABLED }}
+      AGENTS_SHADOW: ${{ vars.AGENTS_SHADOW }}
+      AGENTS_MIN_SCORE: ${{ vars.AGENTS_MIN_SCORE }}
+      AGENTS_MIN_RR: ${{ vars.AGENTS_MIN_RR }}
+      AGENTS_MAX_PER_RUN: ${{ vars.AGENTS_MAX_PER_RUN }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      N8N_WEBHOOK_URL: ${{ secrets.N8N_WEBHOOK_URL }}
+      N8N_WEBHOOK_SECRET: ${{ secrets.N8N_WEBHOOK_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

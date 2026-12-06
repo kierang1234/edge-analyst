@@ -1,0 +1,5 @@
+# The weekly report's local model: qwen3:14b with a 16k context window. Ollama's default (4096 tokens) cut off the recipe's rules
+# and the evidence, and the model then ignored the layout and invented figures (tested 6 Dec 2026). Lower temperature: fewer flourishes.
+FROM qwen3:14b
+PARAMETER num_ctx 16384
+PARAMETER temperature 0.3
