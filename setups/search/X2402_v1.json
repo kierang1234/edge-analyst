@@ -1,0 +1,30 @@
+{
+ "id": "X2402",
+ "name": "Gold monthly trend (above the 10-month average and up on the year), Invest shares",
+ "version": 1,
+ "same_day": false,
+ "round": 24,
+ "written": "2026-12-06, before any run (strategy search round 24, user's request 'test the gold ETC long hold in Invest'; development data only, bars before 2024-01-01)",
+ "why": "User's request (6 Dec 2026): gold long hold in Invest. The monthly trend rule (X203/X401) unchanged, on gold alone. Caution written before the run: not independent of earlier tests: round 22's channel breakout on gold was +0.083R before costs in-sample (this is its long side, held longer, without the CFD's nightly fee), and GLD was one of X203's 40 ETFs (the monthly trend already had its one look at 2024-2026, pooled). One market gives few trades: 100+ walk-forward trades from 2010 are unlikely, so a finalist is unlikely. The locked years 2024-2026 were a historic gold rally that would flatter any long rule. Yahoo's continuous future GC=F is not back-adjusted (rolls show as small jumps). Costs: the 'shares' profile, 0.31% round trip (Trading 212 Invest gold ETC: spread plus 0.15% FX each way), no nightly fee.",
+ "how_it_works": "Checked at each month's last close: above the 210-day average and up over 252 days. Buy when it turns true; sell at the close after the first month-end where it is false; 5 ATR stop. Invest share costs.",
+ "base": {
+  "file": "setups/search/search_monthly_trend.json",
+  "config_hash": "2f68cd40352e",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "groups": {
+  "gold": {
+   "markets": [
+    "GC=F"
+   ],
+   "cost": "shares",
+   "filters": [],
+   "t212": "Trading 212 Invest: a physical gold ETC (e.g. iShares Physical Gold / Invesco Physical Gold), priced on Yahoo's continuous COMEX gold future GC=F"
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_note": "1 variant: the rule as in X203."
+}

@@ -1,0 +1,33 @@
+{
+ "id": "search_gold_breakout_invest",
+ "timeframe": "1d",
+ "hypothesis": "Gold's channel breakouts start multi-month moves; held as shares (a gold ETC in Trading 212 Invest) there is no nightly fee, so a long trailing hold can keep its edge",
+ "direction": "long",
+ "entry": {
+  "rule": "donchian_swing",
+  "channel": 20,
+  "stop_atr": 3,
+  "trail_atr": 4,
+  "max_days": 252,
+  "dollar_days": 20,
+  "dollar": "DX-Y.NYB",
+  "peers": [
+   "DX-Y.NYB"
+  ]
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 3
+ },
+ "targets": [],
+ "exit": {
+  "trail_atr": 4,
+  "max_days": 252
+ },
+ "universe": "gold",
+ "costs": [
+  "shares"
+ ],
+ "version": 1,
+ "written": "2026-12-06, before any run (strategy search round 24, user's request: gold held long as Invest shares, no nightly fee)"
+}
