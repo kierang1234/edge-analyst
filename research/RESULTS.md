@@ -181,3 +181,17 @@ fetched before the run, so the run saw the whole tape. Stocks are today's member
   neighbours didn't. It isn't paper-traded: only a PROMISING status joins the trial, and re-picking it from this run would be
   hindsight. A refined tape rule needs a new id, a new pre-registration and tape data after 30 Nov 2026.
 - Never re-run these on the same years.
+
+## Strategy search round 22 (6 Dec 2026): gold swing trades (user's request)
+Pre-registered before any run (commit 1ceec33): `setups/search/X2201_v1.json`, `X2202_v1.json`; gold only (GC=F, Yahoo daily,
+priced as the Trading 212 gold CFD: GOLD row spread + its overnight fee, profile `gold_cfd`). Development data only (bars before
+2024-01-01); the walk-forward picks each year's variant from earlier years only. Ledger now 74 cells.
+- **X2201 channel breakout swing** (20-day breakout, long and short, 2 ATR stop, 3 ATR trail, up to 63 bars; menu: dollar filter x
+  two exits): no walk-forward record (no variant was positive on its training years, so it sat out every fold). Whole development
+  history, in-sample: 182 trades, **+0.083R before costs, -0.224R after** (best variant -0.195R).
+- **X2202 weekly swing with a weakening dollar** (week's end: gold above its 50-day average and up over 10 sessions while the dollar
+  index fell; one-week hold; long and short): no walk-forward record. Whole history: 350 trades, **+0.057R before costs, -0.050R after**.
+- **Why they fail: the overnight fee, not the spread.** With a 2 ATR stop (~2.4% of price), T212's gold CFD costs about 0.008R for
+  the spread, then about 0.017R a night long (0.041%) and 0.005R short: 3 nights 0.06R, 7 nights 0.13R, 30 nights 0.52R (long).
+  A gold edge of +0.06 to +0.08R before costs survives only holds of about 3-4 nights on the CFD. No finalist, no locked-years look,
+  nothing joins virtual trading. Never re-run; a shorter-hold or cheaper-instrument version is a new registration.

@@ -536,6 +536,10 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   frozen pre-holiday rule on the 15 international indices with each market's own holidays (bar gaps; years with 25+ gaps skipped), one look:
   REPLICATES (3808 trades, +0.040R, 14/15 markets; 2010 on +0.023R, interval barely above 0). Joined the trial as D1
   (`research/forward_short_d1.json`, from 2026-12-07; 9 cells). Never re-run. Ladder: B1's third test.
+- Round 22 (6 Dec 2026, user's request "test a swing strategy on gold"; X2201 channel breakout, X2202 weekly swing with the dollar,
+  `bt/wide.py` donchian_swing / dollar_week, cost profile `gold_cfd`): no walk-forward record; whole history +0.083R / +0.057R before costs,
+  -0.224R / -0.050R after. The gold CFD's overnight fee (~0.017R a night long with a 2 ATR stop) is what kills gold swings: an edge this
+  size survives only ~3-4 nights. Never re-run (research/RESULTS.md).
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

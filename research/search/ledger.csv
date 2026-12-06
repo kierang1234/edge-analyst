@@ -71,3 +71,5 @@ round,id,group,trades,net_r,finalist
 19,X1901,etfs_180,0,,False
 20,X2001,cfd_proxies,0,,False
 21,X2101,commodities,36,-0.2524,False
+22,X2201,gold,0,,False
+22,X2202,gold,0,,False

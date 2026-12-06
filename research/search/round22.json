@@ -1,0 +1,80 @@
+{
+ "round": 22,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 74,
+ "strict_level": 0.99932,
+ "built": "2026-12-06 20:44",
+ "cells": [
+  {
+   "id": "X2201",
+   "name": "Gold channel breakout swing (20-day, 3 ATR trail, long and short)",
+   "group": "gold",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 182,
+     "net_r": -0.2239,
+     "gross_r": 0.0828
+    },
+    "base|wide": {
+     "trades": 192,
+     "net_r": -0.2024,
+     "gross_r": 0.0813
+    },
+    "dollar_weak": {
+     "trades": 146,
+     "net_r": -0.2252,
+     "gross_r": 0.0887
+    },
+    "dollar_weak|wide": {
+     "trades": 154,
+     "net_r": -0.1948,
+     "gross_r": 0.0974
+    }
+   }
+  },
+  {
+   "id": "X2202",
+   "name": "Gold weekly swing with a weakening dollar (long and short)",
+   "group": "gold",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 350,
+     "net_r": -0.0498,
+     "gross_r": 0.0567
+    },
+    "base|quick1_5r": {
+     "trades": 355,
+     "net_r": -0.0426,
+     "gross_r": 0.061
+    }
+   }
+  }
+ ]
+}
