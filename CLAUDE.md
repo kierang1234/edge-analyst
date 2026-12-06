@@ -701,6 +701,8 @@ upcoming event risk.
   few; a bootstrap interval on the rank correlation that includes 0 = "do NOT predict"), `run.py` (hooked into `setuplist.run`).
 - Flags: AGENTS_ENABLED (off by default), AGENTS_SHADOW (on by default: log only, e-mails unchanged). GitHub repo variables feed scan.yml.
   The user's call (6 Dec 2026): shadow first; switch the gate on only when the report shows the scores predict results.
+  Live since 6 Dec 2026 on OpenRouter only (secret OPENROUTER_API_KEY; repo vars AGENTS_ENABLED=1, AGENTS_SHADOW=1, AGENTS_MAX_PER_RUN=2 to
+  spread the 50 free requests a day). Groq answers 403 "Access denied" to the user's network AND mobile data, so it can't be signed up for.
 - The AI never changes a card's levels or the setup list's own alert rules; with the gate live it can only hold an alert back, and the
   card shows a labelled "AI review" line (free-model opinion, untested as a predictor). Rules the critic reads: `strategy_rules.md`.
 - CLI: `python -m quantscreen.agents test [--fake] | models | settle | report | outcome KEY R`. Setup guide: `AGENTS_SETUP.md`;
