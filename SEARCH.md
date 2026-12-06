@@ -107,6 +107,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X2001 | The engine's re-entry cards traded the way the user's winning trades were: early New York session, quick target, out within 75 minutes (15m, CFD proxies) | cfd_proxies | 0 | | | | | | | no |
 
+## Round 21 (72 cells in the search so far; strict level 0.99931)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X2101 | Momentum rotation, top 3 of 18 commodities (B3's frozen rule) | commodities | 36 | 33.3 | -0.176 | -0.252 | -0.502 to +0.037 | -0.670 to +0.235 | 11.0 | no |
+
 ## Round 3 (29 cells in the search so far; strict level 0.99828)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

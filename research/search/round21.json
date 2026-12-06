@@ -1,0 +1,297 @@
+{
+ "round": 21,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 72,
+ "strict_level": 0.99931,
+ "built": "2026-12-06 05:23",
+ "cells": [
+  {
+   "id": "X2101",
+   "name": "Momentum rotation, top 3 of 18 commodities (B3's frozen rule)",
+   "group": "commodities",
+   "timeframe": "1d",
+   "record": {
+    "trades": 36,
+    "from": "2010-02-26",
+    "to": "2012-12-31",
+    "net_r": -0.2524,
+    "gross_r": -0.1759,
+    "won_pct": 33.3,
+    "ci95": [
+     -0.5022,
+     0.0368
+    ],
+    "ci_strict": [
+     -0.6696,
+     0.235
+    ],
+    "trades_per_month": 1.05
+   },
+   "random_pctl": 11.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {
+    "BZ=F": {
+     "trades": 1,
+     "from": "2012-03-30",
+     "to": "2012-03-30",
+     "net_r": -1.0749,
+     "gross_r": -1.0,
+     "won_pct": 0.0,
+     "ci95": null,
+     "ci_strict": null,
+     "trades_per_month": 1.0
+    },
+    "CL=F": {
+     "trades": 3,
+     "from": "2010-04-30",
+     "to": "2012-02-29",
+     "net_r": -0.5186,
+     "gross_r": -0.4765,
+     "won_pct": 0.0,
+     "ci95": [
+      -1.0268,
+      -0.1478
+     ],
+     "ci_strict": [
+      -1.0268,
+      -0.1478
+     ],
+     "trades_per_month": 0.14
+    },
+    "CT=F": {
+     "trades": 2,
+     "from": "2010-02-26",
+     "to": "2010-05-28",
+     "net_r": 1.1327,
+     "gross_r": 1.3785,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.1432,
+      2.4087
+     ],
+     "ci_strict": [
+      -0.1432,
+      2.4087
+     ],
+     "trades_per_month": 0.67
+    },
+    "GC=F": {
+     "trades": 2,
+     "from": "2011-09-30",
+     "to": "2012-01-31",
+     "net_r": -0.7047,
+     "gross_r": -0.6104,
+     "won_pct": 0.0,
+     "ci95": [
+      -1.1232,
+      -0.2863
+     ],
+     "ci_strict": [
+      -1.1232,
+      -0.2863
+     ],
+     "trades_per_month": 0.49
+    },
+    "HG=F": {
+     "trades": 1,
+     "from": "2012-12-31",
+     "to": "2012-12-31",
+     "net_r": 0.3434,
+     "gross_r": 0.443,
+     "won_pct": 100.0,
+     "ci95": null,
+     "ci_strict": null,
+     "trades_per_month": 1.0
+    },
+    "HO=F": {
+     "trades": 3,
+     "from": "2010-04-30",
+     "to": "2012-03-30",
+     "net_r": -0.8454,
+     "gross_r": -0.7832,
+     "won_pct": 0.0,
+     "ci95": [
+      -1.08,
+      -0.4241
+     ],
+     "ci_strict": [
+      -1.08,
+      -0.4241
+     ],
+     "trades_per_month": 0.13
+    },
+    "KC=F": {
+     "trades": 3,
+     "from": "2010-06-30",
+     "to": "2011-04-29",
+     "net_r": -0.0098,
+     "gross_r": 0.0377,
+     "won_pct": 66.7,
+     "ci95": [
+      -1.0368,
+      0.5079
+     ],
+     "ci_strict": [
+      -1.0368,
+      0.5079
+     ],
+     "trades_per_month": 0.3
+    },
+    "LE=F": {
+     "trades": 1,
+     "from": "2011-09-30",
+     "to": "2011-09-30",
+     "net_r": -0.4421,
+     "gross_r": -0.1865,
+     "won_pct": 0.0,
+     "ci95": null,
+     "ci_strict": null,
+     "trades_per_month": 1.0
+    },
+    "NG=F": {
+     "trades": 1,
+     "from": "2012-12-31",
+     "to": "2012-12-31",
+     "net_r": 0.2447,
+     "gross_r": 0.3513,
+     "won_pct": 100.0,
+     "ci95": null,
+     "ci_strict": null,
+     "trades_per_month": 1.0
+    },
+    "PA=F": {
+     "trades": 2,
+     "from": "2011-07-07",
+     "to": "2012-11-30",
+     "net_r": 0.098,
+     "gross_r": 0.1329,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.0707,
+      0.2666
+     ],
+     "ci_strict": [
+      -0.0707,
+      0.2666
+     ],
+     "trades_per_month": 0.12
+    },
+    "PL=F": {
+     "trades": 1,
+     "from": "2010-05-27",
+     "to": "2010-05-27",
+     "net_r": -0.4436,
+     "gross_r": -0.406,
+     "won_pct": 0.0,
+     "ci95": null,
+     "ci_strict": null,
+     "trades_per_month": 1.0
+    },
+    "RB=F": {
+     "trades": 4,
+     "from": "2011-08-31",
+     "to": "2012-09-28",
+     "net_r": -0.3003,
+     "gross_r": -0.2546,
+     "won_pct": 25.0,
+     "ci95": [
+      -0.8297,
+      0.5705
+     ],
+     "ci_strict": [
+      -0.8297,
+      0.5705
+     ],
+     "trades_per_month": 0.31
+    },
+    "SB=F": {
+     "trades": 1,
+     "from": "2011-06-30",
+     "to": "2011-06-30",
+     "net_r": 0.669,
+     "gross_r": 0.6955,
+     "won_pct": 100.0,
+     "ci95": null,
+     "ci_strict": null,
+     "trades_per_month": 1.0
+    },
+    "SI=F": {
+     "trades": 2,
+     "from": "2010-11-30",
+     "to": "2011-02-28",
+     "net_r": -0.6425,
+     "gross_r": -0.5104,
+     "won_pct": 0.0,
+     "ci95": [
+      -1.2162,
+      -0.0688
+     ],
+     "ci_strict": [
+      -1.2162,
+      -0.0688
+     ],
+     "trades_per_month": 0.68
+    },
+    "ZC=F": {
+     "trades": 6,
+     "from": "2010-10-29",
+     "to": "2012-10-31",
+     "net_r": -0.3902,
+     "gross_r": -0.3418,
+     "won_pct": 33.3,
+     "ci95": [
+      -0.8026,
+      0.0997
+     ],
+     "ci_strict": [
+      -0.8026,
+      0.0997
+     ],
+     "trades_per_month": 0.25
+    },
+    "ZS=F": {
+     "trades": 1,
+     "from": "2012-04-30",
+     "to": "2012-04-30",
+     "net_r": -1.0514,
+     "gross_r": -1.0,
+     "won_pct": 0.0,
+     "ci95": null,
+     "ci_strict": null,
+     "trades_per_month": 1.0
+    },
+    "ZW=F": {
+     "trades": 2,
+     "from": "2010-09-30",
+     "to": "2012-06-29",
+     "net_r": 0.2831,
+     "gross_r": 0.3626,
+     "won_pct": 100.0,
+     "ci95": [
+      0.1931,
+      0.3731
+     ],
+     "ci_strict": [
+      0.1931,
+      0.3731
+     ],
+     "trades_per_month": 0.1
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 253,
+     "net_r": 0.1255,
+     "gross_r": 0.2221
+    }
+   }
+  }
+ ]
+}
