@@ -29,7 +29,9 @@ def run(df: pd.DataFrame, orders: list, symbol: str, delay: int = 0, flip: bool 
     out, busy = [], -1
     for od in sorted(orders, key=lambda x: x["i"]):
         i = od["i"]
-        if i <= busy or i >= n - 1:
+        # a signal on the bar a trade exits at its close may fill on the next bar only when the order says so (opt-in: back-to-back
+        # day trades, backtest lab batch 2); every other order keeps the old, stricter rule
+        if (i < busy or (i == busy and not od.get("after_exit_ok"))) or i >= n - 1:
             continue
         typ = od.get("type", "market")
         if typ == "limit":  # rulebook U2/U3: a resting limit at e, from bar i+1 to valid_until; cancelled if price reaches
