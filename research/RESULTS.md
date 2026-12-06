@@ -151,3 +151,33 @@ cell's best in-sample variant was judged out-of-sample (intraday 2023 on, daily 
 - Known flaw (found 6 Dec 2026 while building batch 2): the simulator skips a signal on the bar where the previous trade exits at
   its close, so L106's open-to-close seasonality trades counted every other day only (sample halved, not biased toward either
   side). L106 stays REJECTED and isn't re-run; batch 2 has an opt-in flag (`after_exit_ok`) for back-to-back day trades.
+
+## Backtest lab, batch 2 (6 Dec 2026): event, flow and cross-market ideas
+
+Pre-registered in `research/lab/PREREG2.md` (with its erratum) before any run: 14 strategies, 57 variants. The ten fixed criteria and
+the FDR / deflated-Sharpe corrections now count all 209 variants the lab has tried (batches 1 and 2). Each strategy's best in-sample
+variant was judged out-of-sample: daily 2017 on, intraday and FINRA 2023 on, QQQ tape 2025 on. Costs are Trading 212's CFD spreads. The
+run is `results/lab/20261206-1659_1e6a30b_b2/` (`report.html`, `leaderboard.csv`); the site's copy is `backtests/research/lab.json`.
+
+Data: EDGAR 8-K items and SC 13D filings by acceptance time (a filing after 09:30 New York counts from the next session), XBRL 10-K
+quality by filing date, FINRA daily short volume (Aug 2018 on), and the QQQ trade tape from Alpaca SIP (2 Jan 2024 to 30 Nov 2026, all
+731 sessions, reduced to 1-minute tick-rule features). A date-parsing bug had skipped 248 tape days; it was fixed and the days were
+fetched before the run, so the run saw the whole tape. Stocks are today's members (survivorship).
+
+- **VALIDATED: none. PROMISING: none.**
+- **Closest, still rejected:**
+  - M62 CVD confirmation on the QQQ tape (exit at the close): 204 trades from 2025, +0.127R after costs (+0.183R before); 95%
+    interval -0.118 to +0.397. It fails the FDR correction and the deflated Sharpe, and its neighbouring settings aren't positive,
+    so the best variant looks picked, not robust. Under two years of out-of-sample tape.
+  - M89 breadth (share of the Nasdaq-100 above VWAP): 296 trades, +0.064R (+0.121R before costs); the interval includes 0, profit
+    factor under 1.2, positive in 6 of 11 years.
+- **Loses after costs, most of it real:** M101 buyback-blackout regime (2140 trades, -0.036R, interval below 0), M68 FINRA short
+  volume (3555 trades, -0.050R, interval below 0; +0.009R before costs), M2 opening-range breakout on stocks in play (1637 trades,
+  -0.079R), M76 SC 13D (206, -0.047R, interval below 0), M53 post-earnings drift short hold (342, -0.076R), M90 mega-cap lead-lag
+  (152, -0.066R), M61 large-print imbalance (174, -0.114R), M56 relative strength on weak days (150, -0.330R).
+- **Too few trades (under 50 out-of-sample), all negative:** M54 earnings gap fade (19), M71 8-K item reaction (11), M74 FOMC statement
+  reaction (40, -0.756R), M63 absorption at key levels (49, -1.43R).
+- Order flow from the tape (M61, M62, M63) can't be judged on 2025-26 alone: M62 is the only one that stayed positive, and its
+  neighbours didn't. It isn't paper-traded: only a PROMISING status joins the trial, and re-picking it from this run would be
+  hindsight. A refined tape rule needs a new id, a new pre-registration and tape data after 30 Nov 2026.
+- Never re-run these on the same years.

@@ -695,5 +695,8 @@ upcoming event risk.
   filing date; contact UA, sec.gov only), `finra.py` (CNMS daily short volume, Aug 2018 on), `tape.py` (QQQ Alpaca SIP trades
   2024-01-02..2026-11-30 -> 1-minute tick-rule features in data/tape.db; resumes, skips failed days), `batch2.feats()` cache
   (data/lab_b2_feats.pkl). Simulator orders may set `after_exit_ok` (opt-in: back-to-back day trades); batch 1's L106 lacked it.
+- Batch 2 result (run 20261206-1659_b2, tape complete 2024-01-02..2026-11-30): nothing VALIDATED or PROMISING (10 rejected, 4 too few).
+  Closest: M62 CVD confirmation +0.127R / 204 trades from 2025 (interval includes 0, neighbours not positive), M89 breadth +0.064R / 296.
+  Not paper-traded. Tape timestamps are parsed as ISO8601 (whole-second stamps had made 248 days skip).
 - Options collector (`research/lab/options.py`): weekdays after the close in book.yml -> `backtests/options/<YYYY-MM>.csv.gz`
   (QQQ, SPY + 10 large Nasdaq names, per expiry: IV, skew, volume, OI, net gamma estimate). Test only after 12 months, new prereg.

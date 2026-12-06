@@ -90,7 +90,7 @@ def main(run: Path | None = None) -> Path:
     lead = (f"Batch {batch}: {meta['strategies']} new strategies, {meta['trials']} variants, judged on the ten fixed criteria "
             f"(research/lab/criteria.json). Validated: {counts.get('VALIDATED', 0)}. Promising: {counts.get('PROMISING', 0)}. "
             f"Too few trades: {counts.get('INSUFFICIENT SAMPLE', 0)}. Rejected: {counts.get('REJECTED', 0)}. "
-            (f"{len(carried)} more ideas from the brief were tested before and are carried over below, not re-run." if batch == 1 else
+            + (f"{len(carried)} more ideas from the brief were tested before and are carried over below, not re-run." if batch == 1 else
              f"Corrections count every variant the lab has tried ({meta['trials']}, batches 1-{batch})."))
     tr = []
     for x in rows:

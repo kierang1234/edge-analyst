@@ -1,0 +1,1420 @@
+{
+ "commit": "1e6a30b",
+ "batch": 2,
+ "prereg": "research/lab/PREREG2.md",
+ "criteria": {
+  "written": "2026-12-05, before any batch 1 run",
+  "split": {
+   "intraday_oos_from": "2023-01-01",
+   "daily_oos_from": "2017-01-01",
+   "end": "2026-11-30"
+  },
+  "min_is_trades": 30,
+  "min_oos_trades": 100,
+  "min_oos_avg_r": 0.1,
+  "bootstrap_reps": 10000,
+  "fdr_q": 0.05,
+  "random_runs": 1000,
+  "dsr_min": 0.95,
+  "min_profit_factor": 1.2,
+  "neighbour_share": 0.7,
+  "year_share": 0.6,
+  "cost_stress_mult": 2.0,
+  "seed": 20261205
+ },
+ "trials": 209,
+ "earlier_p_values": 152,
+ "strategies": 14,
+ "counts": {
+  "REJECTED": 10,
+  "INSUFFICIENT SAMPLE": 4
+ },
+ "written": "2026-12-06 17:00",
+ "results": [
+  {
+   "strategy": "M54",
+   "catalogue": "54",
+   "name": "Earnings gap fade",
+   "tf": "15m",
+   "markets": "stocks with Alpaca 15m bars (today's names: survivorship-biased)",
+   "variants": 4,
+   "oos_from": "2023-01-01",
+   "seconds": 64.1,
+   "variant": "g=5|stop=extreme",
+   "is_trades": 35,
+   "is_avg_r": -0.2969,
+   "oos_trades": 19,
+   "oos_avg_r": -0.1142,
+   "oos_median_r": 0.1804,
+   "oos_ci95": [
+    -0.6609,
+    0.3255
+   ],
+   "oos_win_pct": 68.4,
+   "oos_pf": 0.705,
+   "oos_avg_r_gross": 0.0836,
+   "oos_avg_r_x2": -0.312,
+   "oos_avg_r_shares": -0.1142,
+   "oos_delay1_avg_r": -0.0935,
+   "oos_max_dd_r": 5.18,
+   "oos_trades_per_month": 0.42,
+   "oos_hold_hours_median": 0.2,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": 0.0001,
+   "p": 1.0,
+   "walk_trades": 0,
+   "walk_avg_r": null,
+   "neighbours": "1/2 positive",
+   "years_positive": "3/11",
+   "drop_best_year_total_r": -14.27,
+   "by_year": {
+    "2016": -0.239,
+    "2017": -0.312,
+    "2018": -0.198,
+    "2019": 0.114,
+    "2020": -0.617,
+    "2021": -0.388,
+    "2022": -0.043,
+    "2023": 0.493,
+    "2024": 0.571,
+    "2025": -0.549,
+    "2026": -0.08
+   },
+   "by_side": {
+    "-1": {
+     "trades": 11,
+     "win_pct": 72.7,
+     "avg_r": -0.193
+    },
+    "1": {
+     "trades": 8,
+     "win_pct": 62.5,
+     "avg_r": -0.0059
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 16,
+     "avg_r": -0.2213
+    },
+    "QQQ below SMA200": {
+     "trades": 3,
+     "avg_r": 0.4572
+    },
+    "VIX < 20": {
+     "trades": 15,
+     "avg_r": -0.2846
+    },
+    "VIX 20-30": {
+     "trades": 3,
+     "avg_r": 0.3339
+    },
+    "VIX > 30": {
+     "trades": 1,
+     "avg_r": 1.0976
+    }
+   },
+   "checks": {
+    "1_trades": false,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": false,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "INSUFFICIENT SAMPLE",
+   "why": "under 100 out-of-sample trades; out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; neighbouring settings not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  },
+  {
+   "strategy": "M71",
+   "catalogue": "71",
+   "name": "8-K item reaction",
+   "tf": "15m",
+   "markets": "stocks with Alpaca 15m bars (today's names: survivorship-biased)",
+   "variants": 8,
+   "oos_from": "2023-01-01",
+   "seconds": 66.2,
+   "variant": "item=1.01|hold=2d",
+   "is_trades": 56,
+   "is_avg_r": -0.0454,
+   "oos_trades": 11,
+   "oos_avg_r": -0.2983,
+   "oos_median_r": -0.0916,
+   "oos_ci95": [
+    -0.5888,
+    -0.0271
+   ],
+   "oos_win_pct": 36.4,
+   "oos_pf": 0.142,
+   "oos_avg_r_gross": -0.1459,
+   "oos_avg_r_x2": -0.4508,
+   "oos_avg_r_shares": -0.2615,
+   "oos_delay1_avg_r": -0.2893,
+   "oos_max_dd_r": 3.28,
+   "oos_trades_per_month": 0.26,
+   "oos_hold_hours_median": 28.8,
+   "oos_overnight_pct": 100.0,
+   "oos_financing_r": 0.4,
+   "dsr": 0.0,
+   "p": 1.0,
+   "walk_trades": 13,
+   "walk_avg_r": -0.4356,
+   "neighbours": "1/2 positive",
+   "years_positive": "3/11",
+   "drop_best_year_total_r": -12.57,
+   "by_year": {
+    "2016": -0.573,
+    "2017": -0.177,
+    "2018": 0.613,
+    "2019": 0.038,
+    "2020": -0.504,
+    "2021": 0.369,
+    "2022": -0.393,
+    "2023": -0.486,
+    "2024": -0.713,
+    "2025": -0.065,
+    "2026": -0.142
+   },
+   "by_side": {
+    "-1": {
+     "trades": 5,
+     "win_pct": 40.0,
+     "avg_r": -0.1315
+    },
+    "1": {
+     "trades": 6,
+     "win_pct": 33.3,
+     "avg_r": -0.4373
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 10,
+     "avg_r": -0.2855
+    },
+    "QQQ below SMA200": {
+     "trades": 1,
+     "avg_r": -0.4261
+    },
+    "VIX < 20": {
+     "trades": 6,
+     "avg_r": -0.1975
+    },
+    "VIX 20-30": {
+     "trades": 5,
+     "avg_r": -0.4193
+    }
+   },
+   "checks": {
+    "1_trades": false,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": false,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "INSUFFICIENT SAMPLE",
+   "why": "under 100 out-of-sample trades; out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; neighbouring settings not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  },
+  {
+   "strategy": "M74",
+   "catalogue": "74",
+   "name": "FOMC statement reaction",
+   "tf": "15m",
+   "markets": "QQQ SPY DIA IWM",
+   "variants": 2,
+   "oos_from": "2023-01-01",
+   "seconds": 2.5,
+   "variant": "mode=fade",
+   "is_trades": 60,
+   "is_avg_r": -0.0457,
+   "oos_trades": 40,
+   "oos_avg_r": -0.7564,
+   "oos_median_r": -1.0878,
+   "oos_ci95": [
+    -1.0429,
+    -0.3376
+   ],
+   "oos_win_pct": 12.5,
+   "oos_pf": 0.217,
+   "oos_avg_r_gross": -0.6825,
+   "oos_avg_r_x2": -0.8304,
+   "oos_avg_r_shares": null,
+   "oos_delay1_avg_r": -0.7674,
+   "oos_max_dd_r": 30.26,
+   "oos_trades_per_month": 0.96,
+   "oos_hold_hours_median": 0.0,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": 0.0,
+   "p": 1.0,
+   "walk_trades": 31,
+   "walk_avg_r": -0.7583,
+   "neighbours": "1/1 positive",
+   "years_positive": "3/11",
+   "drop_best_year_total_r": -41.73,
+   "by_year": {
+    "2016": -0.207,
+    "2017": -0.8,
+    "2018": 0.624,
+    "2019": -0.897,
+    "2020": 0.569,
+    "2021": 0.234,
+    "2022": -0.274,
+    "2023": -0.92,
+    "2024": -1.097,
+    "2025": -0.913,
+    "2026": -0.102
+   },
+   "by_side": {
+    "-1": {
+     "trades": 17,
+     "win_pct": 17.6,
+     "avg_r": -0.5259
+    },
+    "1": {
+     "trades": 23,
+     "win_pct": 8.7,
+     "avg_r": -0.9268
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 40,
+     "avg_r": -0.7564
+    },
+    "VIX < 20": {
+     "trades": 35,
+     "avg_r": -0.987
+    },
+    "VIX 20-30": {
+     "trades": 5,
+     "avg_r": 0.8577
+    }
+   },
+   "checks": {
+    "1_trades": false,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": true,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "INSUFFICIENT SAMPLE",
+   "why": "under 100 out-of-sample trades; out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  },
+  {
+   "strategy": "M63",
+   "catalogue": "63",
+   "name": "Absorption at key levels",
+   "tf": "15m",
+   "markets": "QQQ SPY DIA IWM GLD SLV USO UNG",
+   "variants": 2,
+   "oos_from": "2023-01-01",
+   "seconds": 3.1,
+   "variant": "exit=eod",
+   "is_trades": 69,
+   "is_avg_r": -0.8315,
+   "oos_trades": 49,
+   "oos_avg_r": -1.4263,
+   "oos_median_r": -1.5475,
+   "oos_ci95": [
+    -1.8286,
+    -0.934
+   ],
+   "oos_win_pct": 14.3,
+   "oos_pf": 0.135,
+   "oos_avg_r_gross": -0.7892,
+   "oos_avg_r_x2": -2.0635,
+   "oos_avg_r_shares": null,
+   "oos_delay1_avg_r": -1.3326,
+   "oos_max_dd_r": 70.89,
+   "oos_trades_per_month": 1.07,
+   "oos_hold_hours_median": 0.0,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": 0.0,
+   "p": 1.0,
+   "walk_trades": 0,
+   "walk_avg_r": null,
+   "neighbours": "0/1 positive",
+   "years_positive": "0/11",
+   "drop_best_year_total_r": -126.11,
+   "by_year": {
+    "2016": -0.116,
+    "2017": -0.978,
+    "2018": -1.179,
+    "2019": -2.039,
+    "2020": -0.903,
+    "2021": -0.148,
+    "2022": -0.484,
+    "2023": -1.858,
+    "2024": -0.838,
+    "2025": -1.481,
+    "2026": -1.689
+   },
+   "by_side": {
+    "-1": {
+     "trades": 26,
+     "win_pct": 15.4,
+     "avg_r": -1.5267
+    },
+    "1": {
+     "trades": 23,
+     "win_pct": 13.0,
+     "avg_r": -1.3129
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 39,
+     "avg_r": -1.2637
+    },
+    "QQQ below SMA200": {
+     "trades": 10,
+     "avg_r": -2.0605
+    },
+    "VIX < 20": {
+     "trades": 31,
+     "avg_r": -1.2431
+    },
+    "VIX 20-30": {
+     "trades": 16,
+     "avg_r": -1.7551
+    },
+    "VIX > 30": {
+     "trades": 2,
+     "avg_r": -1.6358
+    }
+   },
+   "checks": {
+    "1_trades": false,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": false,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "INSUFFICIENT SAMPLE",
+   "why": "under 100 out-of-sample trades; out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; neighbouring settings not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  },
+  {
+   "strategy": "M62",
+   "catalogue": "62",
+   "name": "CVD divergence / confirmation (QQQ tape)",
+   "tf": "15m",
+   "markets": "QQQ, 2024-2026 tape only (short)",
+   "variants": 4,
+   "oos_from": "2025-01-01",
+   "seconds": 1.7,
+   "variant": "mode=confirm|exit=eod",
+   "is_trades": 118,
+   "is_avg_r": 0.4096,
+   "oos_trades": 204,
+   "oos_avg_r": 0.1271,
+   "oos_median_r": -1.0671,
+   "oos_ci95": [
+    -0.1183,
+    0.3973
+   ],
+   "oos_win_pct": 37.7,
+   "oos_pf": 1.211,
+   "oos_avg_r_gross": 0.183,
+   "oos_avg_r_x2": 0.0713,
+   "oos_avg_r_shares": null,
+   "oos_delay1_avg_r": 0.0974,
+   "oos_max_dd_r": 14.35,
+   "oos_trades_per_month": 8.93,
+   "oos_hold_hours_median": 1.5,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": null,
+   "p": 0.24393682756963875,
+   "walk_trades": 88,
+   "walk_avg_r": 0.166,
+   "neighbours": "1/2 positive",
+   "years_positive": "3/3",
+   "drop_best_year_total_r": 25.94,
+   "by_year": {
+    "2024": 0.41,
+    "2025": 0.098,
+    "2026": 0.166
+   },
+   "by_side": {
+    "-1": {
+     "trades": 138,
+     "win_pct": 36.2,
+     "avg_r": 0.1337
+    },
+    "1": {
+     "trades": 66,
+     "win_pct": 40.9,
+     "avg_r": 0.1135
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 169,
+     "avg_r": 0.1178
+    },
+    "QQQ below SMA200": {
+     "trades": 35,
+     "avg_r": 0.1724
+    },
+    "VIX < 20": {
+     "trades": 148,
+     "avg_r": 0.0576
+    },
+    "VIX 20-30": {
+     "trades": 45,
+     "avg_r": 0.3016
+    },
+    "VIX > 30": {
+     "trades": 11,
+     "avg_r": 0.3488
+    }
+   },
+   "checks": {
+    "1_trades": true,
+    "2_avg": true,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": true,
+    "7_walk": true,
+    "8_neighbours": false,
+    "9_years": true,
+    "10_costx2": true
+   },
+   "holm_pass": false,
+   "status": "REJECTED",
+   "why": "95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; neighbouring settings not positive"
+  },
+  {
+   "strategy": "M89",
+   "catalogue": "89",
+   "name": "Breadth (Nasdaq-100 above VWAP)",
+   "tf": "15m",
+   "markets": "QQQ",
+   "variants": 4,
+   "oos_from": "2023-01-01",
+   "seconds": 10.6,
+   "variant": "b=0.7|s=1",
+   "is_trades": 745,
+   "is_avg_r": 0.0686,
+   "oos_trades": 296,
+   "oos_avg_r": 0.064,
+   "oos_median_r": -1.0861,
+   "oos_ci95": [
+    -0.1303,
+    0.2667
+   ],
+   "oos_win_pct": 36.1,
+   "oos_pf": 1.095,
+   "oos_avg_r_gross": 0.1207,
+   "oos_avg_r_x2": 0.0073,
+   "oos_avg_r_shares": null,
+   "oos_delay1_avg_r": 0.0458,
+   "oos_max_dd_r": 41.96,
+   "oos_trades_per_month": 6.36,
+   "oos_hold_hours_median": 2.4,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": 0.0155,
+   "p": 0.4244862274803378,
+   "walk_trades": 859,
+   "walk_avg_r": 0.0553,
+   "neighbours": "2/2 positive",
+   "years_positive": "6/11",
+   "drop_best_year_total_r": 28.81,
+   "by_year": {
+    "2016": 0.1,
+    "2017": 0.16,
+    "2018": 0.024,
+    "2019": -0.031,
+    "2020": -0.038,
+    "2021": -0.082,
+    "2022": 0.29,
+    "2023": 0.278,
+    "2024": 0.258,
+    "2025": -0.058,
+    "2026": -0.541
+   },
+   "by_side": {
+    "-1": {
+     "trades": 137,
+     "win_pct": 34.3,
+     "avg_r": 0.0098
+    },
+    "1": {
+     "trades": 159,
+     "win_pct": 37.7,
+     "avg_r": 0.1107
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 255,
+     "avg_r": 0.0592
+    },
+    "QQQ below SMA200": {
+     "trades": 41,
+     "avg_r": 0.0938
+    },
+    "VIX < 20": {
+     "trades": 206,
+     "avg_r": 0.14
+    },
+    "VIX 20-30": {
+     "trades": 80,
+     "avg_r": -0.0867
+    },
+    "VIX > 30": {
+     "trades": 10,
+     "avg_r": -0.2977
+    }
+   },
+   "checks": {
+    "1_trades": true,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": true,
+    "8_neighbours": true,
+    "9_years": false,
+    "10_costx2": true
+   },
+   "holm_pass": false,
+   "status": "REJECTED",
+   "why": "out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; not positive in 60% of years (or relies on one year)"
+  },
+  {
+   "strategy": "M101",
+   "catalogue": "101",
+   "name": "Buyback-blackout regime",
+   "tf": "1d",
+   "markets": "QQQ SPY",
+   "variants": 2,
+   "oos_from": "2017-01-01",
+   "seconds": 1.0,
+   "variant": "x=0.3",
+   "is_trades": 2782,
+   "is_avg_r": -0.0372,
+   "oos_trades": 2140,
+   "oos_avg_r": -0.0357,
+   "oos_median_r": -0.0024,
+   "oos_ci95": [
+    -0.0703,
+    -0.0013
+   ],
+   "oos_win_pct": 49.9,
+   "oos_pf": 0.859,
+   "oos_avg_r_gross": -0.0165,
+   "oos_avg_r_x2": -0.0549,
+   "oos_avg_r_shares": null,
+   "oos_delay1_avg_r": null,
+   "oos_max_dd_r": 82.86,
+   "oos_trades_per_month": 18.23,
+   "oos_hold_hours_median": 0.0,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": 0.0,
+   "p": 1.0,
+   "walk_trades": 0,
+   "walk_avg_r": null,
+   "neighbours": "0/1 positive",
+   "years_positive": "6/22",
+   "drop_best_year_total_r": -190.56,
+   "by_year": {
+    "2005": -0.074,
+    "2006": -0.059,
+    "2007": -0.061,
+    "2008": -0.059,
+    "2009": -0.024,
+    "2010": 0.028,
+    "2011": -0.126,
+    "2012": 0.026,
+    "2013": -0.083,
+    "2014": 0.001,
+    "2015": -0.053,
+    "2016": 0.029,
+    "2017": -0.02,
+    "2018": -0.058,
+    "2019": -0.038,
+    "2020": 0.009,
+    "2021": -0.114,
+    "2022": -0.006,
+    "2023": 0.056,
+    "2024": -0.055,
+    "2025": -0.048,
+    "2026": -0.077
+   },
+   "by_side": {
+    "1": {
+     "trades": 2140,
+     "win_pct": 49.9,
+     "avg_r": -0.0357
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 1372,
+     "avg_r": -0.0405
+    },
+    "QQQ below SMA200": {
+     "trades": 272,
+     "avg_r": -0.0211
+    },
+    "VIX < 20": {
+     "trades": 1098,
+     "avg_r": -0.035
+    },
+    "VIX 20-30": {
+     "trades": 458,
+     "avg_r": -0.0421
+    },
+    "VIX > 30": {
+     "trades": 88,
+     "avg_r": -0.041
+    }
+   },
+   "checks": {
+    "1_trades": true,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": false,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "REJECTED",
+   "why": "out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; neighbouring settings not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  },
+  {
+   "strategy": "M76",
+   "catalogue": "76",
+   "name": "SC 13D filings",
+   "tf": "1d",
+   "markets": "us_large (346 stocks, today's liquid names: survivorship-biased)",
+   "variants": 3,
+   "oos_from": "2017-01-01",
+   "seconds": 11.6,
+   "variant": "hold=1",
+   "is_trades": 918,
+   "is_avg_r": -0.0344,
+   "oos_trades": 206,
+   "oos_avg_r": -0.0471,
+   "oos_median_r": -0.0499,
+   "oos_ci95": [
+    -0.0865,
+    -0.0075
+   ],
+   "oos_win_pct": 38.3,
+   "oos_pf": 0.649,
+   "oos_avg_r_gross": 0.0204,
+   "oos_avg_r_x2": -0.1146,
+   "oos_avg_r_shares": -0.0471,
+   "oos_delay1_avg_r": null,
+   "oos_max_dd_r": 11.02,
+   "oos_trades_per_month": 1.74,
+   "oos_hold_hours_median": 0.0,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": 0.0,
+   "p": 1.0,
+   "walk_trades": 399,
+   "walk_avg_r": -0.0601,
+   "neighbours": "0/1 positive",
+   "years_positive": "9/33",
+   "drop_best_year_total_r": -46.22,
+   "by_year": {
+    "1994": 0.166,
+    "1995": 0.188,
+    "1996": -0.069,
+    "1997": -0.031,
+    "1998": -0.002,
+    "1999": 0.005,
+    "2000": -0.009,
+    "2001": -0.054,
+    "2002": -0.065,
+    "2003": -0.054,
+    "2004": 0.04,
+    "2005": -0.135,
+    "2006": -0.15,
+    "2007": -0.17,
+    "2008": 0.045,
+    "2009": -0.027,
+    "2010": -0.132,
+    "2011": -0.06,
+    "2012": -0.071,
+    "2013": -0.035,
+    "2014": -0.081,
+    "2015": -0.022,
+    "2016": -0.021,
+    "2017": -0.131,
+    "2018": -0.143,
+    "2019": -0.054,
+    "2020": -0.066,
+    "2021": 0.023,
+    "2022": -0.049,
+    "2023": 0.078,
+    "2024": -0.011,
+    "2025": 0.066,
+    "2026": 0.016
+   },
+   "by_side": {
+    "1": {
+     "trades": 206,
+     "win_pct": 38.3,
+     "avg_r": -0.0471
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 125,
+     "avg_r": -0.0307
+    },
+    "QQQ below SMA200": {
+     "trades": 26,
+     "avg_r": -0.0434
+    },
+    "VIX < 20": {
+     "trades": 104,
+     "avg_r": -0.0465
+    },
+    "VIX 20-30": {
+     "trades": 39,
+     "avg_r": -0.0118
+    },
+    "VIX > 30": {
+     "trades": 8,
+     "avg_r": 0.0411
+    }
+   },
+   "checks": {
+    "1_trades": true,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": false,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "REJECTED",
+   "why": "out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; neighbouring settings not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  },
+  {
+   "strategy": "M68",
+   "catalogue": "68",
+   "name": "FINRA short-volume ratio",
+   "tf": "1d",
+   "markets": "stocks (today's members, survivorship-biased)",
+   "variants": 4,
+   "oos_from": "2023-01-01",
+   "seconds": 4.3,
+   "variant": "mode=follow|hold=1",
+   "is_trades": 2851,
+   "is_avg_r": -0.0546,
+   "oos_trades": 3555,
+   "oos_avg_r": -0.05,
+   "oos_median_r": -0.0599,
+   "oos_ci95": [
+    -0.0637,
+    -0.0365
+   ],
+   "oos_win_pct": 41.2,
+   "oos_pf": 0.664,
+   "oos_avg_r_gross": 0.0088,
+   "oos_avg_r_x2": -0.1088,
+   "oos_avg_r_shares": -0.05,
+   "oos_delay1_avg_r": null,
+   "oos_max_dd_r": 179.66,
+   "oos_trades_per_month": 75.83,
+   "oos_hold_hours_median": 0.0,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": 0.0,
+   "p": 1.0,
+   "walk_trades": 0,
+   "walk_avg_r": null,
+   "neighbours": "0/2 positive",
+   "years_positive": "0/8",
+   "drop_best_year_total_r": -313.88,
+   "by_year": {
+    "2019": -0.069,
+    "2020": -0.048,
+    "2021": -0.074,
+    "2022": -0.038,
+    "2023": -0.05,
+    "2024": -0.08,
+    "2025": -0.039,
+    "2026": -0.025
+   },
+   "by_side": {
+    "-1": {
+     "trades": 1927,
+     "win_pct": 38.8,
+     "avg_r": -0.0685
+    },
+    "1": {
+     "trades": 1628,
+     "win_pct": 44.1,
+     "avg_r": -0.0281
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 2516,
+     "avg_r": -0.0492
+    },
+    "QQQ below SMA200": {
+     "trades": 262,
+     "avg_r": -0.0231
+    },
+    "VIX < 20": {
+     "trades": 2301,
+     "avg_r": -0.0514
+    },
+    "VIX 20-30": {
+     "trades": 421,
+     "avg_r": -0.0443
+    },
+    "VIX > 30": {
+     "trades": 56,
+     "avg_r": 0.1273
+    }
+   },
+   "checks": {
+    "1_trades": true,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": false,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "REJECTED",
+   "why": "out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; neighbouring settings not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  },
+  {
+   "strategy": "M90",
+   "catalogue": "90",
+   "name": "Lead-lag (mega-caps lead QQQ)",
+   "tf": "5m",
+   "markets": "QQQ",
+   "variants": 4,
+   "oos_from": "2023-01-01",
+   "seconds": 10.0,
+   "variant": "z=3|hold=3",
+   "is_trades": 62,
+   "is_avg_r": 0.0463,
+   "oos_trades": 152,
+   "oos_avg_r": -0.0662,
+   "oos_median_r": -0.1229,
+   "oos_ci95": [
+    -0.22,
+    0.1
+   ],
+   "oos_win_pct": 42.1,
+   "oos_pf": 0.852,
+   "oos_avg_r_gross": 0.04,
+   "oos_avg_r_x2": -0.1725,
+   "oos_avg_r_shares": null,
+   "oos_delay1_avg_r": 0.0812,
+   "oos_max_dd_r": 14.15,
+   "oos_trades_per_month": 3.34,
+   "oos_hold_hours_median": 0.2,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": 0.0003,
+   "p": 1.0,
+   "walk_trades": 69,
+   "walk_avg_r": -0.1205,
+   "neighbours": "0/2 positive",
+   "years_positive": "2/7",
+   "drop_best_year_total_r": -16.69,
+   "by_year": {
+    "2020": -0.378,
+    "2021": 0.216,
+    "2022": -0.319,
+    "2023": -0.061,
+    "2024": -0.128,
+    "2025": -0.181,
+    "2026": 0.057
+   },
+   "by_side": {
+    "-1": {
+     "trades": 79,
+     "win_pct": 38.0,
+     "avg_r": -0.1239
+    },
+    "1": {
+     "trades": 73,
+     "win_pct": 46.6,
+     "avg_r": -0.0039
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 146,
+     "avg_r": -0.0689
+    },
+    "QQQ below SMA200": {
+     "trades": 6,
+     "avg_r": -0.0016
+    },
+    "VIX < 20": {
+     "trades": 135,
+     "avg_r": -0.0515
+    },
+    "VIX 20-30": {
+     "trades": 14,
+     "avg_r": -0.3248
+    },
+    "VIX > 30": {
+     "trades": 3,
+     "avg_r": 0.4766
+    }
+   },
+   "checks": {
+    "1_trades": true,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": false,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "REJECTED",
+   "why": "out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; neighbouring settings not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  },
+  {
+   "strategy": "M53",
+   "catalogue": "53",
+   "name": "PEAD short hold (earnings gap + strong close)",
+   "tf": "1d",
+   "markets": "us_large (346 stocks, today's liquid names: survivorship-biased)",
+   "variants": 8,
+   "oos_from": "2017-01-01",
+   "seconds": 50.2,
+   "variant": "g=5|hold=2|quality=on",
+   "is_trades": 120,
+   "is_avg_r": 0.0809,
+   "oos_trades": 342,
+   "oos_avg_r": -0.0762,
+   "oos_median_r": -0.0762,
+   "oos_ci95": [
+    -0.1852,
+    0.0243
+   ],
+   "oos_win_pct": 44.2,
+   "oos_pf": 0.753,
+   "oos_avg_r_gross": 0.0292,
+   "oos_avg_r_x2": -0.1817,
+   "oos_avg_r_shares": -0.0605,
+   "oos_delay1_avg_r": null,
+   "oos_max_dd_r": 26.48,
+   "oos_trades_per_month": 2.9,
+   "oos_hold_hours_median": 24.0,
+   "oos_overnight_pct": 93.9,
+   "oos_financing_r": 5.38,
+   "dsr": 0.0,
+   "p": 1.0,
+   "walk_trades": 403,
+   "walk_avg_r": -0.091,
+   "neighbours": "0/3 positive",
+   "years_positive": "11/17",
+   "drop_best_year_total_r": -24.61,
+   "by_year": {
+    "2010": 0.066,
+    "2011": 0.313,
+    "2012": 0.01,
+    "2013": 0.148,
+    "2014": 0.042,
+    "2015": -0.06,
+    "2016": 0.107,
+    "2017": -0.037,
+    "2018": 0.25,
+    "2019": -0.243,
+    "2020": 0.069,
+    "2021": 0.355,
+    "2022": -0.272,
+    "2023": 0.067,
+    "2024": -0.263,
+    "2025": 0.169,
+    "2026": -0.364
+   },
+   "by_side": {
+    "-1": {
+     "trades": 181,
+     "win_pct": 48.1,
+     "avg_r": -0.0396
+    },
+    "1": {
+     "trades": 161,
+     "win_pct": 39.8,
+     "avg_r": -0.1174
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 265,
+     "avg_r": -0.0562
+    },
+    "QQQ below SMA200": {
+     "trades": 64,
+     "avg_r": -0.1585
+    },
+    "VIX < 20": {
+     "trades": 225,
+     "avg_r": -0.0362
+    },
+    "VIX 20-30": {
+     "trades": 87,
+     "avg_r": -0.1627
+    },
+    "VIX > 30": {
+     "trades": 17,
+     "avg_r": -0.1607
+    }
+   },
+   "checks": {
+    "1_trades": true,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": false,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "REJECTED",
+   "why": "out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; neighbouring settings not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  },
+  {
+   "strategy": "M2",
+   "catalogue": "2",
+   "name": "ORB on stocks in play",
+   "tf": "5m",
+   "markets": "stocks with Alpaca 5m bars, 2020 on (today's names: survivorship-biased)",
+   "variants": 4,
+   "oos_from": "2023-01-01",
+   "seconds": 97.7,
+   "variant": "r=3|exit=eod",
+   "is_trades": 920,
+   "is_avg_r": -0.1811,
+   "oos_trades": 1637,
+   "oos_avg_r": -0.079,
+   "oos_median_r": -0.1481,
+   "oos_ci95": [
+    -0.137,
+    -0.019
+   ],
+   "oos_win_pct": 44.3,
+   "oos_pf": 0.828,
+   "oos_avg_r_gross": 0.0781,
+   "oos_avg_r_x2": -0.236,
+   "oos_avg_r_shares": -0.079,
+   "oos_delay1_avg_r": -0.079,
+   "oos_max_dd_r": 138.36,
+   "oos_trades_per_month": 35.16,
+   "oos_hold_hours_median": 6.0,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": 0.0,
+   "p": 1.0,
+   "walk_trades": 0,
+   "walk_avg_r": null,
+   "neighbours": "0/2 positive",
+   "years_positive": "0/7",
+   "drop_best_year_total_r": -279.59,
+   "by_year": {
+    "2020": -0.124,
+    "2021": -0.256,
+    "2022": -0.182,
+    "2023": -0.099,
+    "2024": -0.051,
+    "2025": -0.114,
+    "2026": -0.046
+   },
+   "by_side": {
+    "-1": {
+     "trades": 839,
+     "win_pct": 41.7,
+     "avg_r": -0.1495
+    },
+    "1": {
+     "trades": 798,
+     "win_pct": 47.0,
+     "avg_r": -0.0048
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 1494,
+     "avg_r": -0.0644
+    },
+    "QQQ below SMA200": {
+     "trades": 143,
+     "avg_r": -0.2314
+    },
+    "VIX < 20": {
+     "trades": 1315,
+     "avg_r": -0.0786
+    },
+    "VIX 20-30": {
+     "trades": 302,
+     "avg_r": -0.0846
+    },
+    "VIX > 30": {
+     "trades": 20,
+     "avg_r": -0.0185
+    }
+   },
+   "checks": {
+    "1_trades": true,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": false,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "REJECTED",
+   "why": "out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; neighbouring settings not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  },
+  {
+   "strategy": "M61",
+   "catalogue": "61",
+   "name": "Large-print imbalance (QQQ tape)",
+   "tf": "15m",
+   "markets": "QQQ, 2024-2026 tape only (short)",
+   "variants": 4,
+   "oos_from": "2025-01-01",
+   "seconds": 0.5,
+   "variant": "z=3|hold=2",
+   "is_trades": 77,
+   "is_avg_r": 0.006,
+   "oos_trades": 174,
+   "oos_avg_r": -0.1144,
+   "oos_median_r": -0.1059,
+   "oos_ci95": [
+    -0.1926,
+    -0.0369
+   ],
+   "oos_win_pct": 40.2,
+   "oos_pf": 0.581,
+   "oos_avg_r_gross": -0.0722,
+   "oos_avg_r_x2": -0.1566,
+   "oos_avg_r_shares": null,
+   "oos_delay1_avg_r": -0.0643,
+   "oos_max_dd_r": 23.35,
+   "oos_trades_per_month": 7.88,
+   "oos_hold_hours_median": 0.2,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": null,
+   "p": 1.0,
+   "walk_trades": 0,
+   "walk_avg_r": null,
+   "neighbours": "0/2 positive",
+   "years_positive": "1/3",
+   "drop_best_year_total_r": -19.91,
+   "by_year": {
+    "2024": 0.006,
+    "2025": -0.173,
+    "2026": -0.042
+   },
+   "by_side": {
+    "-1": {
+     "trades": 92,
+     "win_pct": 41.3,
+     "avg_r": -0.0779
+    },
+    "1": {
+     "trades": 82,
+     "win_pct": 39.0,
+     "avg_r": -0.1554
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 144,
+     "avg_r": -0.1281
+    },
+    "QQQ below SMA200": {
+     "trades": 30,
+     "avg_r": -0.0489
+    },
+    "VIX < 20": {
+     "trades": 127,
+     "avg_r": -0.129
+    },
+    "VIX 20-30": {
+     "trades": 37,
+     "avg_r": -0.0019
+    },
+    "VIX > 30": {
+     "trades": 10,
+     "avg_r": -0.3461
+    }
+   },
+   "checks": {
+    "1_trades": true,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": false,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "REJECTED",
+   "why": "out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; neighbouring settings not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  },
+  {
+   "strategy": "M56",
+   "catalogue": "56",
+   "name": "Relative strength on weak days",
+   "tf": "15m",
+   "markets": "stocks with Alpaca 15m bars (today's names: survivorship-biased)",
+   "variants": 4,
+   "oos_from": "2023-01-01",
+   "seconds": 77.7,
+   "variant": "n=3|exit=eod",
+   "is_trades": 230,
+   "is_avg_r": -0.274,
+   "oos_trades": 150,
+   "oos_avg_r": -0.3301,
+   "oos_median_r": -0.327,
+   "oos_ci95": [
+    -0.4595,
+    -0.1925
+   ],
+   "oos_win_pct": 34.0,
+   "oos_pf": 0.356,
+   "oos_avg_r_gross": -0.1362,
+   "oos_avg_r_x2": -0.5239,
+   "oos_avg_r_shares": -0.3301,
+   "oos_delay1_avg_r": -0.3848,
+   "oos_max_dd_r": 49.51,
+   "oos_trades_per_month": 3.22,
+   "oos_hold_hours_median": 4.5,
+   "oos_overnight_pct": 0.0,
+   "oos_financing_r": 0.0,
+   "dsr": 0.0,
+   "p": 1.0,
+   "walk_trades": 28,
+   "walk_avg_r": -0.8098,
+   "neighbours": "0/2 positive",
+   "years_positive": "2/11",
+   "drop_best_year_total_r": -119.11,
+   "by_year": {
+    "2016": 0.271,
+    "2017": -0.651,
+    "2018": -0.403,
+    "2019": 0.299,
+    "2020": -0.266,
+    "2021": -0.57,
+    "2022": -0.38,
+    "2023": -0.467,
+    "2024": -0.213,
+    "2025": -0.333,
+    "2026": -0.338
+   },
+   "by_side": {
+    "1": {
+     "trades": 150,
+     "win_pct": 34.0,
+     "avg_r": -0.3301
+    }
+   },
+   "regime": {
+    "QQQ above SMA200": {
+     "trades": 126,
+     "avg_r": -0.2942
+    },
+    "QQQ below SMA200": {
+     "trades": 24,
+     "avg_r": -0.5184
+    },
+    "VIX < 20": {
+     "trades": 111,
+     "avg_r": -0.306
+    },
+    "VIX 20-30": {
+     "trades": 32,
+     "avg_r": -0.3666
+    },
+    "VIX > 30": {
+     "trades": 7,
+     "avg_r": -0.5451
+    }
+   },
+   "checks": {
+    "1_trades": true,
+    "2_avg": false,
+    "3_ci": false,
+    "4_fdr": false,
+    "5_dsr": false,
+    "6_pf": false,
+    "7_walk": false,
+    "8_neighbours": false,
+    "9_years": false,
+    "10_costx2": false
+   },
+   "holm_pass": false,
+   "status": "REJECTED",
+   "why": "out-of-sample average under +0.10R; 95% interval includes 0; fails the FDR correction; deflated Sharpe 0.95 or less; profit factor under 1.2; walk-forward not positive; neighbouring settings not positive; not positive in 60% of years (or relies on one year); negative with costs doubled"
+  }
+ ]
+}
