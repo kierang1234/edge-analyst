@@ -1,6 +1,6 @@
 # Best strategies (test ladder)
 
-Built 2026-12-06 06:31 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
+Built 2026-12-06 20:58 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
 
 A strategy's history is not a forecast. Live virtual trades are progress until each strategy's own judgement at 100 trades. Only the CONSISTENT set is a candidate for callouts.
 
@@ -16,10 +16,21 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 | 4 | E24 Turn of the month | CONSISTENT | ~4 days | 6632 | +0.091R | +0.039R | +0.002R | 0 (too few to judge) | CFD |
 | 5 | C2 52-week-high momentum | CONSISTENT | weeks | 2401 | +0.074R | +0.032R | +0.002R | 0 (too few to judge) | CFD |
 | 6 | B1 Pre-holiday (2 days) | CONSISTENT | 2 days | 4269 | +0.046R | +0.025R | +0.050R | 0 (too few to judge) | CFD |
-| 7 | C3 Sector rotation | PROMISING, NOT CONFIRMED | months | 273 | +0.200R | +0.018R |  | 0 (too few to judge) | Invest shares only (as CFDs it loses) |
-| 8 | TREND Monthly index trend | HELD UP, FADED SINCE 2010 | months | 453 | +0.907R | -0.173R | -0.003R | 0 (too few to judge) | CFD |
+| 7 | X2501 Breakout long hold (20-day high, 4 ATR trail) | CONSISTENT | weeks to months | 5028 | +0.277R | +0.022R | +0.032R | - (not tracked) | Invest shares |
+| 8 | C3 Sector rotation | PROMISING, NOT CONFIRMED | months | 273 | +0.200R | +0.018R |  | 0 (too few to judge) | Invest shares only (as CFDs it loses) |
+| 9 | TREND Monthly index trend | HELD UP, FADED SINCE 2010 | months | 453 | +0.907R | -0.173R | -0.003R | 0 (too few to judge) | CFD |
 
 ## Every strategy that showed +R, and every test
+
+### X2501 Breakout long hold (20-day high, 4 ATR trail): CONSISTENT (6 of 6 tests passed); locked years: T-bill ETFs BIL/SHV inflate R (+0.24R without the cash-like ETFs) and 2025 alone carries them; no better than random holds there. Unseen indices and commodities: most of the gain is before 2010 (+0.03R a trade since)
+- PASS: Walk-forward, development 2010-2023 (40 ETFs): 1785 trades, +0.145R (95% +0.044 to +0.244)
+- PASS: Walk-forward, development 2010-2023 (140 ETFs): 5990 trades, +0.182R (95% +0.072 to +0.308)
+- PASS: Locked years 2024-2026, one look (140 ETFs): 1286 trades, +0.418R (95% +0.181 to +0.683)
+- PASS: 15 international indices 1979-2026 (one look): 1717 trades, +0.268R (95% +0.172 to +0.364)
+- PASS: US indices 1962-2009 (one look): 461 trades, +0.492R (95% +0.283 to +0.709)
+- PASS: 17 commodity futures 1998-2026 (one look): 1564 trades, +0.107R (95% +0.022 to +0.192)
+- Since 2010: 1794 trades, +0.032R
+- Live virtual: not tracked
 
 ### ETF-TREND Monthly ETF trend: CONSISTENT (3 of 3 tests passed)
 - PASS: Walk-forward, development (40 ETFs): 420 trades, +0.367R (95% +0.073 to +0.703)

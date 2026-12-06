@@ -547,6 +547,9 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   and PASSED its one look at 2024-2026 (1286 trades, +0.42R; +0.24R without the T-bill ETFs BIL/SHV/SHY/VCSH, whose tiny stops inflate R;
   2025 alone +0.89R, 2024 and 2026 negative; no better than random holds, 53rd pct). Virtual from 7 Dec (`validation/forward_lab_r25.json`).
   Never quote it as proven; always give the cash-ETF and one-year caveats.
+  Replication (one look, `research/replicate_x2501.json` / `.py` -> backtests/research/replicate_x2501.json): replicates on 15 international
+  indices (+0.27R/1717), US indices 1962-2009 (+0.49R/461) and 17 commodity futures (+0.11R/1564); since 2010 on those only ~+0.03R. Ladder
+  (`book/ladder.py`, kind "lab" reads scoreboard.lab; `since_parts`, `caveat`): CONSISTENT 6 of 6, with the caveats shown. Never re-run.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

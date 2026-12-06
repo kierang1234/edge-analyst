@@ -87,6 +87,18 @@ LADDER = [
                ("Walk-forward, development (140 new ETFs)", "unseen", "search", ("X401", "etfs_wide")),
                ("Locked years 2024-2026, one look (pooled)", "locked", "research/search/holdout_etf_trend_pooled.json", [])],
      "live": ("forward", "ETF-TREND")},
+    {"id": "X2501", "name": "Breakout long hold (20-day high, 4 ATR trail)", "markets": "180 ETFs (Invest)", "hold": "weeks to months", "cost": "Invest shares",
+     "tests": [("Walk-forward, development 2010-2023 (40 ETFs)", "dev", "search", ("X2501", "etfs")),
+               ("Walk-forward, development 2010-2023 (140 ETFs)", "dev", "search", ("X2501", "etfs_wide")),
+               ("Locked years 2024-2026, one look (140 ETFs)", "locked", "research/search/holdout_X2501_etfs_wide.json", []),
+               ("15 international indices 1979-2026 (one look)", "unseen", RB + "replicate_x2501.json", ["families", "intl_indices"]),
+               ("US indices 1962-2009 (one look)", "unseen", RB + "replicate_x2501.json", ["families", "us_early"]),
+               ("17 commodity futures 1998-2026 (one look)", "unseen", RB + "replicate_x2501.json", ["families", "commodities"])],
+     "since_parts": [(RB + "replicate_x2501.json", ["families", "intl_indices", "from_2010"]),
+                     (RB + "replicate_x2501.json", ["families", "commodities", "from_2010"])],
+     "caveat": ("locked years: T-bill ETFs BIL/SHV inflate R (+0.24R without the cash-like ETFs) and 2025 alone carries them; no better than "
+                "random holds there. Unseen indices and commodities: most of the gain is before 2010 (+0.03R a trade since)"),
+     "live": ("lab", ("forward_lab_r25", "X2501", "etfs_wide"))},
     {"id": "S43", "name": "ICT OTE (book)", "markets": "8 CFD proxies", "hold": "same day", "cost": "CFD",
      "tests": [("Walk-forward 2017-2026 (8 CFD proxies)", "dev", "book", ("S43", "cfd_proxies")),
                ("New CFD-proxy markets (one look)", "unseen", "backtests/replication/ict.json", ["results", "S43", "new_cfd_pooled", "all"])],
@@ -178,6 +190,12 @@ def _live(spec, signals: dict | None, tracker: dict | None) -> dict | None:
     if kind == "tracker":
         r = next((r for r in (tracker or {}).get("rows", []) if r["id"] == key), None)
         return {"trades": r.get("closed") or 0, "total_r": r.get("total_r"), "status": r.get("status")} if r else None
+    if kind == "lab":  # a strategy-lab / search forward file (validation/forward_lab_*.json), signals.json scoreboard.lab
+        stem, strat, grp = key
+        cells = ((((signals or {}).get("scoreboard") or {}).get("lab") or {}).get(stem) or {}).get("cells") or []
+        c = next((c for c in cells if c.get("strategy") == strat and c.get("group") == grp), None)
+        s = (c or {}).get("score") or {}
+        return {"trades": s.get("trades") or 0, "total_r": s.get("total_r"), "status": s.get("status")} if c else None
     if kind == "forward":
         c = next((c for c in ((signals or {}).get("forward") or {}).get("cells", []) if c.get("strategy") == key), None)
         s = (c or {}).get("score") or {}
@@ -213,12 +231,18 @@ def build(signals: dict | None = None, tracker: dict | None = None) -> dict:
             r = _result(src, path, cache)
             tests.append({"test": label, "kind": kind, "grade": grade(r), **(r or {})})
         since = _since_2010(*s["era"], cache) if s.get("era") else None
+        if s.get("since_parts"):  # 2010-on trades of the unseen-market tests, pooled (trade-weighted; no interval)
+            parts = [p for p in (_result(src, path, cache) for src, path in s["since_parts"]) if p]
+            n = sum(p["trades"] for p in parts)
+            since = {"trades": n, "avg_r": round(sum(p["trades"] * p["avg_r"] for p in parts) / n, 4), "ci95": None} if n else None
         if since:
             since["grade"] = grade(since) if since["avg_r"] <= 0 else "POSITIVE"
         v = verdict(tests, since)
         caveat = None
         if since and 0 < since["avg_r"] < WEAK_2010:
             caveat = f"barely positive since 2010 ({since['avg_r']:+.3f}R over {since['trades']} trades)"
+        if s.get("caveat"):
+            caveat = "; ".join(x for x in (caveat, s["caveat"]) if x)
         live = _live(s.get("live"), signals, tracker)
         if live:
             n = live["trades"]

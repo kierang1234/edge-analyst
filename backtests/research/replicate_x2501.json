@@ -1,0 +1,274 @@
+{
+ "plan": "replicate_x2501_v1",
+ "run_at": "2026-12-06 20:56",
+ "forced": false,
+ "families": {
+  "intl_indices": {
+   "trades": 1717,
+   "net_r": 0.2675,
+   "gross_r": 0.3481,
+   "won_pct": 40.9,
+   "ci95": [
+    0.1717,
+    0.364
+   ],
+   "from": "1979-08-13",
+   "to": "2026-11-05",
+   "positive_years": "30 of 48",
+   "random_pctl": 98.0,
+   "verdict": "replicates",
+   "before_2010": {
+    "trades": 885,
+    "net_r": 0.4961,
+    "gross_r": 0.5763,
+    "won_pct": 45.4,
+    "ci95": [
+     0.3539,
+     0.643
+    ],
+    "from": "1979-08-13",
+    "to": "2009-12-29",
+    "positive_years": "23 of 31"
+   },
+   "from_2010": {
+    "trades": 832,
+    "net_r": 0.0244,
+    "gross_r": 0.1054,
+    "won_pct": 36.1,
+    "ci95": [
+     -0.0947,
+     0.1463
+    ],
+    "from": "2010-01-04",
+    "to": "2026-11-05",
+    "positive_years": "7 of 17"
+   },
+   "by_market": {
+    "^AEX": {
+     "trades": 108,
+     "net_r": 0.26
+    },
+    "^AXJO": {
+     "trades": 89,
+     "net_r": 0.135
+    },
+    "^BVSP": {
+     "trades": 106,
+     "net_r": 0.957
+    },
+    "^FCHI": {
+     "trades": 117,
+     "net_r": 0.012
+    },
+    "^FTSE": {
+     "trades": 143,
+     "net_r": 0.158
+    },
+    "^GDAXI": {
+     "trades": 108,
+     "net_r": 0.167
+    },
+    "^GSPTSE": {
+     "trades": 185,
+     "net_r": 0.497
+    },
+    "^HSI": {
+     "trades": 144,
+     "net_r": 0.24
+    },
+    "^IBEX": {
+     "trades": 111,
+     "net_r": 0.208
+    },
+    "^KS11": {
+     "trades": 100,
+     "net_r": 0.378
+    },
+    "^MXX": {
+     "trades": 120,
+     "net_r": 0.437
+    },
+    "^N225": {
+     "trades": 139,
+     "net_r": 0.149
+    },
+    "^NSEI": {
+     "trades": 61,
+     "net_r": 0.254
+    },
+    "^SSMI": {
+     "trades": 115,
+     "net_r": 0.187
+    },
+    "^STOXX50E": {
+     "trades": 71,
+     "net_r": -0.307
+    }
+   }
+  },
+  "us_early": {
+   "trades": 461,
+   "net_r": 0.4917,
+   "gross_r": 0.5819,
+   "won_pct": 44.5,
+   "ci95": [
+    0.2829,
+    0.7085
+   ],
+   "from": "1962-02-07",
+   "to": "2009-02-06",
+   "positive_years": "30 of 46",
+   "random_pctl": 100.0,
+   "verdict": "replicates",
+   "before_2010": {
+    "trades": 461,
+    "net_r": 0.4917,
+    "gross_r": 0.5819,
+    "won_pct": 44.5,
+    "ci95": [
+     0.2829,
+     0.7085
+    ],
+    "from": "1962-02-07",
+    "to": "2009-02-06",
+    "positive_years": "30 of 46"
+   },
+   "from_2010": {
+    "trades": 0
+   },
+   "by_market": {
+    "^DJI": {
+     "trades": 53,
+     "net_r": 0.138
+    },
+    "^GSPC": {
+     "trades": 138,
+     "net_r": 0.207
+    },
+    "^IXIC": {
+     "trades": 96,
+     "net_r": 0.884
+    },
+    "^NDX": {
+     "trades": 93,
+     "net_r": 0.352
+    },
+    "^RUT": {
+     "trades": 81,
+     "net_r": 0.903
+    }
+   }
+  },
+  "commodities": {
+   "trades": 1564,
+   "net_r": 0.1067,
+   "gross_r": 0.1584,
+   "won_pct": 38.7,
+   "ci95": [
+    0.0218,
+    0.192
+   ],
+   "from": "1998-01-13",
+   "to": "2026-10-19",
+   "positive_years": "16 of 29",
+   "random_pctl": 88.0,
+   "verdict": "replicates",
+   "before_2010": {
+    "trades": 602,
+    "net_r": 0.2148,
+    "gross_r": 0.2723,
+    "won_pct": 41.9,
+    "ci95": [
+     0.0675,
+     0.375
+    ],
+    "from": "1998-01-13",
+    "to": "2009-12-31",
+    "positive_years": "7 of 12"
+   },
+   "from_2010": {
+    "trades": 962,
+    "net_r": 0.039,
+    "gross_r": 0.0871,
+    "won_pct": 36.8,
+    "ci95": [
+     -0.0588,
+     0.1439
+    ],
+    "from": "2010-01-04",
+    "to": "2026-10-19",
+    "positive_years": "9 of 17"
+   },
+   "by_market": {
+    "BZ=F": {
+     "trades": 61,
+     "net_r": 0.126
+    },
+    "CC=F": {
+     "trades": 100,
+     "net_r": 0.011
+    },
+    "CL=F": {
+     "trades": 83,
+     "net_r": 0.121
+    },
+    "CT=F": {
+     "trades": 88,
+     "net_r": 0.236
+    },
+    "HG=F": {
+     "trades": 109,
+     "net_r": 0.173
+    },
+    "HO=F": {
+     "trades": 89,
+     "net_r": 0.1
+    },
+    "KC=F": {
+     "trades": 116,
+     "net_r": -0.141
+    },
+    "LE=F": {
+     "trades": 75,
+     "net_r": 0.15
+    },
+    "NG=F": {
+     "trades": 93,
+     "net_r": 0.134
+    },
+    "PA=F": {
+     "trades": 59,
+     "net_r": 0.746
+    },
+    "PL=F": {
+     "trades": 69,
+     "net_r": -0.047
+    },
+    "RB=F": {
+     "trades": 97,
+     "net_r": 0.084
+    },
+    "SB=F": {
+     "trades": 96,
+     "net_r": 0.09
+    },
+    "SI=F": {
+     "trades": 98,
+     "net_r": 0.237
+    },
+    "ZC=F": {
+     "trades": 105,
+     "net_r": -0.005
+    },
+    "ZS=F": {
+     "trades": 109,
+     "net_r": 0.226
+    },
+    "ZW=F": {
+     "trades": 117,
+     "net_r": -0.109
+    }
+   }
+  }
+ }
+}

@@ -229,3 +229,15 @@ priced as the Trading 212 gold CFD: GOLD row spread + its overnight fee, profile
   - Verdict: passes the protocol's bar, but it is a trend-following rule that pays in trending years (2020, 2025) and loses in
     between; not shown to beat random holds on the locked years. Virtual trading from 7 Dec 2026 (`validation/forward_lab_r25.json`,
     both cells, variant base, judged once at 100 closed trades and 20 signal days). Not a trade call. Ledger 80 cells. Never re-run.
+- **X2501 replication on unseen markets (6 Dec 2026, one look; plan research/replicate_x2501.json committed before the run, ec152cd;
+  `research/replicate_x2501.py` -> backtests/research/replicate_x2501.json, research/results/2026-12-06-x2501/REPLICATE_X2501.md):**
+  the rule frozen (variant base), shares cost 0.31%, against random entries with the same markets and holding lengths.
+  - 15 international indices 1979-2026: 1717 trades, **+0.268R**, interval +0.17 to +0.36, 98th pct: replicates. Before 2010 +0.50R (885),
+    **2010 on +0.024R (832)**. 14 of 15 markets positive (STOXX50E -0.31R).
+  - US indices 1962-2009: 461 trades, **+0.492R**, interval +0.28 to +0.71, 100th pct: replicates (the 5 indices overlap heavily).
+  - 17 commodity futures 1998-2026 (gold left out): 1564 trades, **+0.107R**, interval +0.02 to +0.19, 88th pct: replicates by the
+    pre-registered rule (above the 50th). Before 2010 +0.21R (602), **2010 on +0.039R (962)**. Futures not back-adjusted.
+  - Reading: a real trend-following effect that holds across markets and decades, but like the other trend rules here (TREND, turn of
+    month) most of it is before 2010; on unseen markets since 2010 it is about +0.03R a trade, small next to cost errors. Its 2010-2026
+    ETF record (+0.15 to +0.18R) is better, partly from bond and cash ETFs. Ladder: X2501 CONSISTENT (6 of 6), 7th in BEST_STRATEGIES.md,
+    with the caveats on its row. Still no trade call: the forward test (from 7 Dec) is the judge.

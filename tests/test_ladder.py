@@ -45,3 +45,17 @@ def test_best_ranks_cautiously():
     b = best(rows)
     assert [x["id"] for x in b] == ["E", "B", "A"]  # C failed unseen data, D has no unseen PASS; dev results don't count
     assert b[2]["worst_lower_95"] == -0.02 and b[0]["rank"] == 1 and b[2]["unseen_trades"] == 200
+
+
+def test_live_reads_lab_forward_files():
+    from quantscreen.book.ladder import _live
+    sig = {"scoreboard": {"lab": {"forward_lab_r25": {"cells": [
+        {"strategy": "X2501", "group": "etfs_wide", "score": {"trades": 3, "total_r": 1.5, "status": "TESTING"}}]}}}}
+    assert _live(("lab", ("forward_lab_r25", "X2501", "etfs_wide")), sig, None) == {"trades": 3, "total_r": 1.5, "status": "TESTING"}
+    assert _live(("lab", ("forward_lab_r25", "X2501", "etfs")), sig, None) is None
+
+
+def test_x2501_since_2010_is_pooled_from_unseen_markets():
+    from quantscreen.book.ladder import build
+    r = next(r for r in build()["rows"] if r["id"] == "X2501")
+    assert r["since_2010"]["trades"] > 0 and r["caveat"]
