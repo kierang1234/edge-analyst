@@ -201,3 +201,14 @@ priced as the Trading 212 gold CFD: GOLD row spread + its overnight fee, profile
   before costs, -0.029R after (best variant -0.019R); X2302 504 trades, -0.014R before costs, -0.078R after. Shortening the hold
   cut the fee but also most of the edge: the gold swing's small gain before costs sits in the later days. No gold swing on the CFD
   clears costs. Ledger 76 cells. Never re-run.
+- **Round 24 (6 Dec 2026, user's request: gold held long in Trading 212 Invest, no nightly fee; registered before the run, commit
+  7b1beb0, noted as not independent of round 22 and X203):** costs 'shares' (0.31% round trip), no overnight fee, GC=F daily, 2010-2023.
+  - X2401 gold channel breakout, long only (20-day high close, 3 ATR stop, 4 ATR trail, up to 252 bars; menu dollar filter x exits):
+    walk-forward **48 trades 2010-01 to 2023-11, +0.24R after costs (+0.34R before), 46% won; 95% interval -0.13 to +0.63R, includes 0;
+    89th percentile of random entries**. Not a finalist (needs 100+ trades, strict interval above 0, above the 90th percentile).
+    Whole history in-sample: +0.38 to +0.47R over 66-83 trades per variant. About 0.3 trades a month: too few to prove anything.
+  - X2402 gold monthly trend (X203's rule on gold alone): 18 trades in the whole development history, +1.96R in-sample; no
+    walk-forward record (never 30 training trades, so it sat out every fold).
+  - Removing the nightly fee turns the gold breakout from negative (round 22: -0.22R) to positive, but the sample is far too small for
+    proof. No finalist, so no look at 2024-2026 (a gold rally that would flatter any long rule anyway). Nothing joins virtual trading.
+    Ledger 78 cells. Never re-run.

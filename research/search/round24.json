@@ -1,0 +1,108 @@
+{
+ "round": 24,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 78,
+ "strict_level": 0.99936,
+ "built": "2026-12-06 20:50",
+ "cells": [
+  {
+   "id": "X2401",
+   "name": "Gold channel breakout, long hold as Invest shares (3 ATR stop, 4 ATR trail, up to a year)",
+   "group": "gold",
+   "timeframe": "1d",
+   "record": {
+    "trades": 48,
+    "from": "2010-01-11",
+    "to": "2023-11-28",
+    "net_r": 0.2425,
+    "gross_r": 0.3351,
+    "won_pct": 45.8,
+    "ci95": [
+     -0.1284,
+     0.6281
+    ],
+    "ci_strict": [
+     -0.3481,
+     0.9116
+    ],
+    "trades_per_month": 0.29
+   },
+   "random_pctl": 89.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "base|wide",
+    "train_lower_bound": 0.1164,
+    "trades": 0
+   },
+   "by_market": {
+    "GC=F": {
+     "trades": 48,
+     "from": "2010-01-11",
+     "to": "2023-11-28",
+     "net_r": 0.2425,
+     "gross_r": 0.3351,
+     "won_pct": 45.8,
+     "ci95": [
+      -0.1284,
+      0.6281
+     ],
+     "ci_strict": [
+      -0.1284,
+      0.6281
+     ],
+     "trades_per_month": 0.29
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 80,
+     "net_r": 0.3762,
+     "gross_r": 0.4634
+    },
+    "base|wide": {
+     "trades": 83,
+     "net_r": 0.4319,
+     "gross_r": 0.519
+    },
+    "dollar_weak": {
+     "trades": 66,
+     "net_r": 0.3865,
+     "gross_r": 0.4768
+    },
+    "dollar_weak|wide": {
+     "trades": 68,
+     "net_r": 0.4667,
+     "gross_r": 0.5567
+    }
+   }
+  },
+  {
+   "id": "X2402",
+   "name": "Gold monthly trend (above the 10-month average and up on the year), Invest shares",
+   "group": "gold",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 18,
+     "net_r": 1.9587,
+     "gross_r": 2.0116
+    }
+   }
+  }
+ ]
+}

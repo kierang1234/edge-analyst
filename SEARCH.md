@@ -127,6 +127,13 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X2301 | Gold channel breakout, 3-session hold (long and short) | gold | 0 | | | | | | | no |
 | X2302 | Gold weekly signal with a weakening dollar, 3-session hold (long and short) | gold | 0 | | | | | | | no |
 
+## Round 24 (78 cells in the search so far; strict level 0.99936)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X2401 | Gold channel breakout, long hold as Invest shares (3 ATR stop, 4 ATR trail, up to a year) | gold | 48 | 45.8 | +0.335 | +0.242 | -0.128 to +0.628 | -0.348 to +0.912 | 89.0 | no |
+| X2402 | Gold monthly trend (above the 10-month average and up on the year), Invest shares | gold | 0 | | | | | | | no |
+
 ## Round 3 (29 cells in the search so far; strict level 0.99828)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

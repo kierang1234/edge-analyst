@@ -541,6 +541,8 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   -0.224R / -0.050R after. The gold CFD's overnight fee (~0.017R a night long with a 2 ATR stop) is what kills gold swings: an edge this
   size survives only ~3-4 nights. Never re-run (research/RESULTS.md). Round 23 (X2301 / X2302, the same signals held 3 sessions):
   +0.049R / -0.014R before costs, -0.029R / -0.078R after: the short hold loses most of the edge too. No gold CFD swing clears costs.
+  Round 24 (X2401 / X2402, gold held long as Invest shares, no nightly fee): X2401 breakout + 4 ATR trail 48 walk-forward trades 2010-2023,
+  +0.24R, interval includes 0, 89th pct: not a finalist (too few trades); X2402 monthly trend 18 trades, no record. No holdout look. Never re-run.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).
