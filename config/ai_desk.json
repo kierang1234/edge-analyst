@@ -1,0 +1,4 @@
+{
+  "markets": ["US100", "US500", "US30", "DE40", "UK100", "GOLD", "OIL"],
+  "note": "The daily AI desk's watchlist (quantscreen/agents/desk_daily.py). Add Trading 212 names or US stock tickers, e.g. NVDA. Each market takes about 2-3 minutes on the Mac."
+}

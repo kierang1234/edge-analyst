@@ -34,3 +34,6 @@ results/lab/*/chosen_trades.csv.gz
 # backtest lab batch 2 downloads (rebuildable: research/lab/edgar.py, finra.py, tape.py, batch2.feats)
 data/lab_*
 !.env.example
+
+# daily AI desk (Mac): latest payload (calls live in data/ai_desk.db)
+data/ai_desk_latest.json

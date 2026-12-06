@@ -358,7 +358,8 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="ladderBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="btLabBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="aiDeskBook"></div><div id="ladderBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="btLabBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    if (typeof loadAiDesk === "function") loadAiDesk("#aiDeskBook");
     loadLadder("#ladderBook");
     loadPlusR("#plusRBook");
     loadShort("#shortBook");

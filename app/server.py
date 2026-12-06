@@ -1095,6 +1095,78 @@ def agents_weekly():
     return out
 
 
+_AIDESK: dict = {}
+AIDESK_MAX_BYTES = 400_000
+
+
+def _aidesk_store():
+    from quantscreen.book.live_scan import _db
+    return _db()
+
+
+@app.post("/api/agents/desk/ingest")
+async def agents_desk_ingest(request: Request):
+    """The Mac's daily AI desk (quantscreen/agents/desk_daily.py) posts its latest calls and record here (owner only: X-Push-Secret).
+    Kept in the online journal (table live_scan, id 'ai_desk'); the site never runs the desk itself."""
+    _push_auth(request)
+    raw = await request.body()
+    if len(raw) > AIDESK_MAX_BYTES:
+        raise HTTPException(413, "Too large.")
+    try:
+        body = json.loads(raw)
+        assert isinstance(body, dict) and isinstance(body.get("latest"), list)
+    except Exception:
+        raise HTTPException(400, "Expected the desk's JSON payload.")
+    import time as _t
+    c = _aidesk_store()
+    if c is None:
+        _AIDESK.update(at=_t.time(), out=body)  # no online journal (the Mac): keep it in memory
+        return {"saved": "memory"}
+    with c:
+        c.execute("INSERT INTO live_scan (id, built_utc, body) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET built_utc = EXCLUDED.built_utc, "
+                  "body = EXCLUDED.body", ("ai_desk", int(_t.time()), json.dumps(body)))
+    _AIDESK.clear()
+    return {"saved": "journal"}
+
+
+@app.get("/api/agents/desk")
+def agents_desk():
+    """The daily AI desk's latest BUY / SELL / HOLD opinions and its settled record (untested AI opinion, never the system's call)."""
+    import time as _t
+    if _AIDESK.get("at", 0) > _t.time() - 300 and _AIDESK.get("out"):
+        return _AIDESK["out"]
+    c = _aidesk_store()
+    out = None
+    if c is not None:
+        with c:
+            r = c.execute("SELECT built_utc, body FROM live_scan WHERE id = ?", ("ai_desk",)).fetchone()
+        if r:
+            out = json.loads(r[1])
+            out["received_utc"] = int(r[0])
+    if out is None:
+        out = _AIDESK.get("out")
+    if out is None:
+        raise HTTPException(404, "No AI desk run yet: the Mac runs it on weekday evenings.")
+    _AIDESK.update(at=_t.time(), out=out)
+    return out
+
+
+@app.get("/api/agents/mytrades")
+def agents_mytrades(request: Request):
+    """Owner only (X-Push-Secret): the user's own settled trades, the few fields the Mac's pattern finder needs
+    (quantscreen/agents/yourtrades.py). Never public, never cached."""
+    _push_auth(request)
+    from quantscreen import journal
+    from quantscreen.journal.explain import is_mine
+    if not journal.enabled():
+        raise HTTPException(404, "No journal on this site.")
+    keep = ("id", "created_utc", "trigger_utc", "exit_utc", "market", "direction", "entry", "stop", "tp1", "tp2", "fill_price", "exit_price",
+            "realised_r", "gross_r", "setup_id", "timeframe", "mistakes", "source", "status", "exit_reason")
+    rows = [p for p in journal.Journal().plans(limit=100000, light=True) if is_mine(p) and p.get("status") == "settled"
+            and p.get("realised_r") is not None and p.get("source") != "paper"]
+    return {"trades": [{k: p.get(k) for k in keep} for p in rows]}
+
+
 @app.get("/api/book/scoreboard")
 def strategy_book_scoreboard():
     """Every strategy virtually traded from 23 Nov 2026 and kept or dropped by fixed rules (validation/forward_all.json)."""

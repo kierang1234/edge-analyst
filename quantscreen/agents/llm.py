@@ -43,6 +43,7 @@ class Budget:
 
 _dead: set = set()  # providers/models that failed this run
 _last: dict = {}
+last_bad: list = []  # the last reply that failed validation, and why
 
 
 def reset() -> None:
@@ -82,11 +83,23 @@ def _json_from(text: str) -> dict:
     return json.loads(m.group(0))
 
 
+class _Native:
+    """Ollama's own /api/chat reply, shaped like an OpenAI-style one for complete()."""
+    def __init__(self, r):
+        self.status_code, self.text, self._r = r.status_code, r.text[:300], r
+
+    def json(self):
+        return {"choices": [{"message": {"content": (self._r.json().get("message") or {}).get("content") or ""}}]}
+
+
 def _post(url, headers, model, messages, timeout, provider):
     gap = MIN_GAP.get(provider, 0) - (time.time() - _last.get(provider, 0))
     if gap > 0:
         time.sleep(gap)
     _last[provider] = time.time()
+    if url.endswith("/api/chat"):  # Ollama native: thinking off (qwen3 took ~8x longer with it on the Mac, 6 Dec 2026), JSON mode
+        body = {"model": model, "messages": messages, "stream": False, "think": False, "format": "json", "options": {"temperature": 0.2}}
+        return _Native(requests.post(url, json=body, timeout=timeout))
     body = {"model": model, "messages": messages, "temperature": 0.2, "response_format": {"type": "json_object"}}
     r = requests.post(url, headers={**headers, "Content-Type": "application/json"}, json=body, timeout=timeout)
     if r.status_code == 400 and "response_format" in r.text:  # a model without JSON mode: ask in the prompt only
@@ -126,6 +139,7 @@ def complete(messages: list, schema: type[BaseModel], budget: Budget, post=_post
                 return obj, f"{provider}:{model}"
             except (ValueError, KeyError, IndexError, TypeError, ValidationError) as e:
                 last_err = f"{provider}:{model} bad JSON ({type(e).__name__})"
+                last_bad[:] = [text[:3000], str(e)[:500]]  # for debugging a run (never contains a key)
                 if attempt == 0:
                     msgs = msgs + [{"role": "assistant", "content": text[:2000] or "(empty)"},
                                    {"role": "user", "content": "That was not valid JSON for the schema: " + str(e)[:300] +

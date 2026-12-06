@@ -5,7 +5,13 @@
                              outcome KEY R        record your real result (R after costs) on a reviewed setup
                              weekly [--local] [--model M] [--no-ai]
                                                   phase 3: last week's report in reports/weekly/ (figures from the site's
-                                                  /api/agents/weekly, or --local; write-up by Goose + Ollama; numbers checked)"""
+                                                  /api/agents/weekly, or --local; write-up by Goose + Ollama; numbers checked)
+                             desk [MARKET ...] [--no-publish]
+                                                  the daily AI desk: analysts -> bull / bear -> judge, BUY / SELL / HOLD per market
+                                                  (Ollama on this Mac); settles old calls, posts the latest to the website
+                             desk-report          the desk's settled record next to its baselines
+                             yourtrades           your logged trades: readings at entry, your patterns and how each did on history
+                                                  before your first trade (reports/yourtrades/, private)"""
 from __future__ import annotations
 
 import json
@@ -92,6 +98,17 @@ def main(argv):
         model = argv[argv.index("--model") + 1] if "--model" in argv else os.environ.get("AGENTS_WEEKLY_MODEL", "edge-weekly")
         writer = (lambda e, m: (_ for _ in ()).throw(RuntimeError("--no-ai"))) if "--no-ai" in argv else None
         print(weekly.write(ev, model, writer=writer))
+    elif cmd == "desk":
+        from . import desk_daily
+        mk = [a.upper() for a in argv[1:] if not a.startswith("--")] or None
+        desk_daily.run(mk, publish_site="--no-publish" not in argv)
+    elif cmd == "desk-report":
+        from . import desk_daily
+        desk_daily.settle()
+        print(json.dumps(desk_daily.scoreboard(desk_daily.rows()), indent=1))
+    elif cmd == "yourtrades":
+        from . import yourtrades
+        print(yourtrades.run())
     elif cmd == "outcome" and len(argv) >= 3:
         print("saved" if store.record_outcome(argv[1], float(argv[2])) else "no review with that key")
     else:

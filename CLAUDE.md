@@ -341,6 +341,27 @@ upcoming event risk.
   lead agent and Risk Analysis.
 - `/api/desk/memory` (owner only, X-Push-Secret; 403 otherwise) feeds the Strategies-page card "Research desk: its views and how they went"; every Decision Card has an "Ask the desk" button (a trade check of that market).
 
+## Daily AI desk and your-trades pattern finder (6 Dec 2026, user's request: "run like the TradingAgents system ... decide if a stock,
+index or commodity is a buy or sell"; and "if I log demo trades, figure out strategies that would have got those profits")
+- `quantscreen/agents/desk_daily.py`: per market, evidence in code (weekly / daily / hourly `tf_summary`, daily returns, 50/200-day and
+  52-week distance, ATR %, Decision Card, research tracker records, `context.market_context`, `emails.catalysts`: events, Forex Factory,
+  Yahoo headlines, filings, big money) -> 4 analysts (technical, macro, catalysts, system) -> bull and bear researchers -> judge:
+  BUY / SELL / HOLD for 5 sessions, conviction 1-5, reasons, risks, what would change its mind. 7 model calls, ~3 min a market.
+- User's calls (6 Dec 2026): an OPINION, tracked (never changes a card, gate, alert or strategy; the system's answer stays "no trade"),
+  on Ollama on the Mac (edge-weekly, native /api/chat with think off: qwen3 thinking took ~8x longer). Levels in code: reference =
+  last daily close, invalidation 1.5 daily ATR against the call. `weekly.check_numbers` flags numbers not in the evidence.
+- Stored in data/ai_desk.db (Mac), settled 5 completed sessions later close to close (deskmemory's rule) next to baselines on the
+  same dates (always long; the 50-day trend). Under 30 settled BUY/SELL calls: too few to judge. Watchlist `config/ai_desk.json`.
+- `python -m quantscreen.agents desk [MARKET ...] [--no-publish] | desk-report`; launchd `scripts/com.edgeanalyst.ai-desk.plist`
+  (weekdays 22:40 UK, `scripts/ai_desk.sh`, log data/ai_desk.log). Posts the payload to `/api/agents/desk/ingest` (X-Push-Secret ->
+  live_scan id 'ai_desk'); `/api/agents/desk` feeds the "AI desk" card at the top of the Strategies page (`app/static/aidesk.js`).
+- `quantscreen/agents/yourtrades.py` (`python -m quantscreen.agents yourtrades`, nightly after the desk): the user's settled trades
+  from `/api/agents/mytrades` (owner only, X-Push-Secret; never public), readings at entry from Yahoo bars with no look-ahead
+  (`features_1h`: hourly bars closed by then, daily bars completed by 21:00 UTC), grouped by reading, and each profitable pattern
+  (side + daily trend + hourly trend + session) traded mechanically on that market BEFORE the first logged trade with the trade's stop
+  (hourly ATRs) and T1 (R), stop first, 24-bar limit, costs. reports/yourtrades/ (gitignored, private). Under 30 trades far too
+  few; a positive pattern is a hypothesis for the search protocol and fresh data, never a strategy because the user's trades won.
+
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every
   commit's email rewritten to the GitHub no-reply address (force-push; backup bundle kept off-repo). Commit only with
