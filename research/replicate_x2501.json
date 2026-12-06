@@ -1,0 +1,19 @@
+{
+ "id": "replicate_x2501_v1",
+ "written": "2026-12-06, after round 25 (X2501 etfs_wide finalist; passed its one look at 2024-2026 with caveats: two T-bill ETFs inflated R, 2025 carried it, no better than random holds) and BEFORE this replication was run",
+ "why": "X2501's result rests on 180 US-listed ETFs and mostly on trending years. This checks the rule, frozen, on markets it never saw: if the breakout long hold is a real edge it should show up elsewhere; if it is luck or a 2010s/2025 US effect it should not.",
+ "rule": "setups/search/X2501_v1.json (config search_gold_breakout_invest.json, hash 5f88a1ed89b9), variant base (the current pick): close above the 20-day high, buy at the next open, 3 ATR stop, 4 ATR trail, out by the 252nd bar. Long only.",
+ "families": {
+  "intl_indices": {"markets": ["^AEX", "^AXJO", "^BVSP", "^FCHI", "^FTSE", "^GDAXI", "^GSPTSE", "^HSI", "^IBEX", "^KS11", "^MXX", "^N225", "^NSEI", "^SSMI", "^STOXX50E"], "period": "all stored history to 2026-11-20", "note": "never used for this rule; country ETFs among the 180 (e.g. EWG, EWJ) track some of them from 2010 on, so the 2010+ part is not fully independent"},
+  "us_early": {"markets": ["^GSPC", "^DJI", "^NDX", "^RUT", "^IXIC"], "period": "bars before 2010-01-01 (years the ETF test never used)", "note": "the five overlap each other heavily"},
+  "commodities": {"markets": ["CL=F", "BZ=F", "HO=F", "RB=F", "NG=F", "SI=F", "HG=F", "PL=F", "PA=F", "ZC=F", "ZS=F", "ZW=F", "KC=F", "CC=F", "SB=F", "CT=F", "LE=F"], "period": "all stored history to 2026-11-20", "note": "gold (GC=F) left out: round 24 used it. Commodity ETFs among the 180 track some of these from 2010 on. Continuous futures are not back-adjusted (rolls show as jumps)"}
+ },
+ "costs": "shares (0.31% round trip, the Invest cost used for the ETFs; an index or commodity ETF/ETC is the Invest instrument). No nightly fee.",
+ "verdict_rules": {
+  "replicates": "net R > 0 AND the day-blocked 95% interval above 0 AND above the 50th percentile of random entries (same markets, counts and holding lengths)",
+  "consistent": "net R > 0, but the interval includes 0 or random entries did as well",
+  "fails": "net R <= 0"
+ },
+ "reported_too": "each family's pre-2010 and 2010-on parts, positive years, and the result per market (descriptive only)",
+ "one_look": "Run once (refuses a second run). Not re-run, not re-picked. A pass does not make it a trade call: the forward test (validation/forward_lab_r25.json) is the judge."
+}
