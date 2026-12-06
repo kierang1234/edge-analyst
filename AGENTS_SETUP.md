@@ -5,7 +5,7 @@ hosting, no card. The app never places trades; the agents only read and score.
 
 - **Phase 1 (built): the strategy critic.** It runs inside the 15-minute GitHub Actions job that already sends your setup e-mails.
 - **Phase 2 (built): n8n notifications.** It runs on your Mac and adds headlines and a push through ntfy to every alert.
-- Phase 3 (after that): a weekly Goose + Ollama report on your Mac.
+- **Phase 3 (built): the weekly report.** Goose and a local Ollama model write it on your Mac every Saturday.
 
 It starts in **shadow mode**: every new setup is reviewed and logged, and your e-mails stay exactly as they are. The gate only goes live
 when you switch shadow mode off, and you should do that only once the report shows the scores actually predict results.
@@ -210,7 +210,78 @@ Delete the GitHub secret `N8N_WEBHOOK_URL`. The e-mails and Web Push carry on un
 
 ---
 
-## Honest limits (phase 1)
+## Phase 3: the weekly report (on your Mac)
+
+### What happens
+1. Code calculates the week's figures (`quantscreen/agents/weekly.py`). Your Mac can't reach the online database, so it reads them from
+   the website (`/api/agents/weekly`). The figures are:
+   - the virtual trades logged, filled and closed, and their R;
+   - the best and worst strategies of the week;
+   - the AI critic's reviews and its verdict on whether the scores predict results;
+   - the research tracker and the +R leaders.
+
+   Only the system's own plans are used, never your trades.
+2. Goose (free, open source) runs the recipe `recipes/weekly_report.yaml` on a local model (`edge-weekly` = qwen3:14b with a 16k
+   context). It writes five short sections in plain English. No tools, nothing sent anywhere: it all runs on your Mac.
+3. A **numbers check** looks for every number in the write-up among the figures. Any it can't find is listed in bold as the model's
+   mistake.
+4. Under the write-up, code adds the figures as tables, so the report is right even when the model isn't.
+5. The report is saved as `reports/weekly/<Friday's date>.md`, with the figures next to it as `<date>_evidence.json`. Both stay on your
+   Mac (gitignored).
+
+### Step 1: install (one time; already done on this Mac on 6 Dec 2026)
+```bash
+brew install block-goose-cli
+```
+```bash
+ollama pull qwen3:14b
+```
+The script makes the `edge-weekly` model from `recipes/ollama/edge-weekly.Modelfile` the first time it runs.
+
+### Step 2: run it
+```bash
+scripts/weekly_report.sh
+```
+It takes about 3–4 minutes on an M4. Then open the newest file in `reports/weekly/`. For the figures only, with no AI:
+
+```bash
+scripts/weekly_report.sh --no-ai
+```
+
+### Step 3 (optional): every Saturday at 12:30
+```bash
+cp scripts/com.edgeanalyst.weekly-report.plist ~/Library/LaunchAgents/
+```
+```bash
+launchctl load ~/Library/LaunchAgents/com.edgeanalyst.weekly-report.plist
+```
+It needs the Mac awake at that time. If it's asleep, launchd runs the job when the Mac wakes. Log: `data/weekly_report.log`.
+
+### What I saw when testing it (6 Dec 2026)
+- **Run 1** used Ollama's default 4096-token window. The model ignored the layout and turned R into percentages ("172%"). The
+  numbers check flagged 16 invented figures. That's why the `edge-weekly` model has a 16k window.
+- **Run 2** followed the layout, and every number was in the figures. It still made two meaning mistakes: a drawdown in R written as
+  "%", and a wrong gate status. The figures now carry their units in their names and a plain gate status.
+- So read the write-up as a draft. The tables under it are the record.
+
+---
+
+## Honest limits (all three phases)
+- **Nothing here finds an edge.** Every intraday model tested in this app lost money after costs. The agents describe, filter and
+  summarise; they don't change that. `VALIDATION.md` and the forward tests are still the only judges, and the answer stays "no trade".
+- **Free models make mistakes.** They make reasoning mistakes (phase 1) and meaning mistakes (phase 3), and they can ignore
+  instructions. The code makes every number, checks the model's numbers, and falls back to "unreviewed" or "figures only". It can't
+  check what a sentence means.
+- **Free tiers can change.** Groq's limits couldn't be checked automatically. OpenRouter's free tier is 50 requests a day. Yahoo's RSS
+  feed and ntfy.sh are free services with no promise. When one stops, the e-mails and Web Push carry on.
+- **Your Mac is part of it.** Phase 2 (pushes) and phase 3 (the report) need it awake. Phase 1 doesn't. The quick tunnel's address
+  changes on every restart.
+- **The gate is shadow-only until the evidence says otherwise.** It needs 30+ filled trades before it says anything, and an interval
+  above zero before it's worth switching on.
+- **Small samples.** Most figures in the weekly report rest on a handful of trades a strategy. The report labels them, but it's easy to
+  read a good week as a signal. It isn't.
+
+## Honest limits in detail (phases 1 and 2)
 - **Rate limits.**
   - Each setup takes 3 requests (4 at most), up to 6 setups every 15 minutes.
   - On a busy day that's roughly 100–200 requests, which should fit Groq's free daily allowance. Check the current numbers at

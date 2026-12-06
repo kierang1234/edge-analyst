@@ -2,7 +2,10 @@
                              models               which free models answer with your keys (lists Groq's model ids)
                              settle               settle reviews whose close-out has passed
                              report               do the scores predict results?
-                             outcome KEY R        record your real result (R after costs) on a reviewed setup"""
+                             outcome KEY R        record your real result (R after costs) on a reviewed setup
+                             weekly [--local] [--model M] [--no-ai]
+                                                  phase 3: last week's report in reports/weekly/ (figures from the site's
+                                                  /api/agents/weekly, or --local; write-up by Goose + Ollama; numbers checked)"""
 from __future__ import annotations
 
 import json
@@ -83,6 +86,12 @@ def main(argv):
         print(store.settle(), "settled")
     elif cmd == "report":
         print(report.text(report.summarise(store.load(), cfg["min_score"], cfg["min_rr"])))
+    elif cmd == "weekly":  # phase 3: weekly [--local] [--model M] [--no-ai]
+        from . import weekly
+        ev = weekly.evidence() if "--local" in argv else weekly.fetch()
+        model = argv[argv.index("--model") + 1] if "--model" in argv else os.environ.get("AGENTS_WEEKLY_MODEL", "edge-weekly")
+        writer = (lambda e, m: (_ for _ in ()).throw(RuntimeError("--no-ai"))) if "--no-ai" in argv else None
+        print(weekly.write(ev, model, writer=writer))
     elif cmd == "outcome" and len(argv) >= 3:
         print("saved" if store.record_outcome(argv[1], float(argv[2])) else "no review with that key")
     else:

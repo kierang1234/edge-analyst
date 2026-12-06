@@ -690,7 +690,7 @@ upcoming event risk.
 - FOMC dates: `research/lab/fomc_dates.csv` (federalreserve.gov).
 - Dukascopy's feed refused automated requests (503): don't use it.
 
-## Free AI agent layer (6 Dec 2026, user's brief; phases 1-2 of 3)
+## Free AI agent layer (6 Dec 2026, user's brief; phases 1-3)
 - `quantscreen/agents/`: `evidence.py` (every number in code from closed bars: setup levels, R after costs, 1d/1h/15m trend / structure /
   Stoch RSI / volume vs 20, Asia + London levels only once each session has ended, context, freshness), `llm.py` (free models in order:
   Groq `GROQ_API_KEY` -> OpenRouter `:free` `OPENROUTER_API_KEY` (50 a day without credits) -> Ollama only when reachable; a 429 / 5xx
@@ -714,3 +714,11 @@ upcoming event risk.
   it writes to the GitHub secret N8N_WEBHOOK_URL on every start. `publish:workflow` only takes effect while n8n is running. n8n never sends
   e-mail (GitHub already does). Mac asleep = no ntfy push; e-mail and Web Push unaffected. NTFY_TOPIC and the two N8N_* values live in .env
   (never print them).
+- Phase 3 (weekly report, 6 Dec 2026): `agents/weekly.py` computes the week's evidence (last completed Mon-Fri UTC: paper plans logged /
+  filled / closed, week and all-time R, by family, best / worst; agent reviews + report verdict, gate status from the logged reviews'
+  shadow flag since Render can't see GitHub's AGENTS_* vars; research tracker; +R leaders); `/api/agents/weekly` serves it (cached 10 min,
+  never the user's trades). `scripts/weekly_report.sh [--no-ai]` (launchd `scripts/com.edgeanalyst.weekly-report.plist`, Saturdays 12:30)
+  -> `python -m quantscreen.agents weekly` -> Goose (`brew install block-goose-cli`, 1.62) runs `recipes/weekly_report.yaml` (no tools) on
+  Ollama `edge-weekly` (qwen3:14b, num_ctx 16384: the 4096 default dropped the rules and the model invented figures) -> `check_numbers`
+  flags any number not in the evidence -> reports/weekly/<friday>.md + _evidence.json (gitignored). Code tables always follow the
+  write-up; the model's text is a draft.

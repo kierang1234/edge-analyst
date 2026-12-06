@@ -1074,6 +1074,27 @@ def strategy_plus_r():
     return out
 
 
+_WEEKLY: dict = {}
+
+
+@app.get("/api/agents/weekly")
+def agents_weekly():
+    """The weekly report's evidence (quantscreen/agents/weekly.py): last week's virtual trades, the AI critic's reviews and whether its
+    scores predict results, the research tracker and the +R leaders. System plans only; never the user's own trades. Cached 10 minutes.
+    The Mac's Goose + Ollama report reads it (scripts/weekly_report.sh), because the Mac can't reach the online journal."""
+    import time as _t
+    if _WEEKLY.get("at", 0) > _t.time() - 600:
+        return _WEEKLY["out"]
+    from quantscreen.agents.weekly import evidence
+    try:
+        leaders = (strategy_plus_r() or {}).get("plus_r") or []
+    except Exception:
+        leaders = []
+    out = jsonable(evidence(leaders=leaders))
+    _WEEKLY.update(at=_t.time(), out=out)
+    return out
+
+
 @app.get("/api/book/scoreboard")
 def strategy_book_scoreboard():
     """Every strategy virtually traded from 23 Nov 2026 and kept or dropped by fixed rules (validation/forward_all.json)."""

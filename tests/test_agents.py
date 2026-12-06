@@ -285,3 +285,69 @@ def test_n8n_payload_hides_ai_reviews_in_shadow_mode():
     assert n8n.payload([s], {"enabled": True, "shadow": True})["setups"][0]["ai"] is None
     ai = n8n.payload([s], {"enabled": True, "shadow": False})["setups"][0]["ai"]
     assert ai["score"] == 8 and ai["gate"] == "passed"
+
+
+# ---- phase 3: the weekly report ----------------------------------------------------------------------------------------------------
+
+def test_weekly_week_is_the_last_completed_monday_to_friday():
+    import datetime as dt
+    from quantscreen.agents.weekly import week_of
+    assert week_of(dt.date(2026, 12, 5)) == (dt.date(2026, 11, 30), dt.date(2026, 12, 4))   # Saturday
+    assert week_of(dt.date(2026, 12, 6)) == (dt.date(2026, 11, 30), dt.date(2026, 12, 4))   # Sunday
+    assert week_of(dt.date(2026, 12, 9)) == (dt.date(2026, 11, 30), dt.date(2026, 12, 4))   # Wednesday: the week before
+    assert week_of(dt.date(2026, 12, 4)) == (dt.date(2026, 11, 23), dt.date(2026, 11, 27))  # Friday: not over yet
+
+
+def test_weekly_paper_counts_only_trades_closed_inside_the_week():
+    import datetime as dt
+    from quantscreen.agents.weekly import _ts, paper_week
+    mon, fri = dt.date(2026, 11, 30), dt.date(2026, 12, 4)
+    inside, before, after = _ts(mon) + 3600, _ts(mon) - 3600, _ts(fri) + 86400 + 60
+    plans = [{"setup_id": "live.S43", "status": "settled", "triggered": 1, "realised_r": 2.0, "created_utc": inside, "exit_utc": inside},
+             {"setup_id": "live.S43", "status": "settled", "triggered": 1, "realised_r": -1.0, "created_utc": before, "exit_utc": inside},
+             {"setup_id": "fwd.S2.x", "status": "settled", "triggered": 1, "realised_r": -1.0, "created_utc": before, "exit_utc": before},
+             {"setup_id": "live.S25", "status": "settled", "triggered": 1, "realised_r": 5.0, "created_utc": after, "exit_utc": after},
+             {"setup_id": "live.S26", "status": "settled", "triggered": 0, "realised_r": None, "created_utc": inside,
+              "exit_reason": "not_triggered"}]
+    w = paper_week(plans, mon, fri)
+    assert w["closed_this_week"] == 2 and w["week"]["trades"] == 2 and w["week"]["total_r"] == 1.0
+    assert w["logged_this_week"] == 2 and w["not_filled_this_week"] == 1
+    assert w["all_time"]["trades"] == 4 and w["week_best"][0]["strategy"] == "live.S43"
+    assert set(w["week_by_family"]) == {"live"}
+
+
+def test_weekly_agents_section_never_includes_the_users_own_results():
+    import datetime as dt
+    import pandas as pd
+    from quantscreen.agents.weekly import _ts, agents_week
+    t = _ts(dt.date(2026, 12, 1))
+    df = pd.DataFrame([{"key": f"k{i}", "created_utc": t, "verdict": "WAIT", "gate_pass": 0, "score": 5, "rr": 2.0, "settled_utc": t,
+                        "triggered": 1, "result_r": 1.0, "mine_r": 1.5, "shadow": 1} for i in range(3)])
+    out = agents_week(df, dt.date(2026, 11, 30), dt.date(2026, 12, 4),
+                      {"enabled": True, "shadow": True, "min_score": 7, "min_rr": 2})
+    assert out["reviews_this_week"] == 3 and "your_trades" not in json.dumps(out) and out["gate"].startswith("SHADOW")
+
+
+def test_weekly_numbers_check_flags_invented_figures():
+    from quantscreen.agents.weekly import check_numbers
+    ev = {"paper": {"week": {"n": 107, "total_r": -3.41, "win_rate": 41.1}}, "week": {"start": "2026-11-30"}}
+    ok = "On 2026-11-30 the week had 107 trades, total -3.41R, won 41.1% (too few under 30).\n1. Watch costs."
+    assert check_numbers(ok, ev) == []
+    assert check_numbers("Won 41% of 107 trades, total -3.4R.", ev) == []          # rounding to fewer decimals is fine
+    assert check_numbers("Expectancy was 0.25R over 120 trades.", ev) == ["0.25", "120"]
+
+
+def test_weekly_report_survives_a_missing_model_and_keeps_code_tables(tmp_path):
+    from quantscreen.agents.weekly import write
+    ev = {"week": {"start": "2026-11-30", "end": "2026-12-04"}, "built_utc": "x",
+          "paper": {"week": {"trades": 2, "won_pct": 50.0, "avg_r": 0.5, "total_r": 1.0}, "all_time": {"trades": 4},
+                    "logged_this_week": 2, "closed_this_week": 2, "week_best": [], "week_worst": []},
+          "agents": {"error": "OperationalError"}, "leaders": {"error": "x"}}
+    def boom(e, m):
+        raise RuntimeError("goose not installed")
+    f = write(ev, "qwen3:14b", tmp_path, writer=boom)
+    t = f.read_text()
+    assert "wasn't available" in t and "too few to judge" in t and "AI critic: unavailable" in t
+    assert (tmp_path / "2026-12-04_evidence.json").exists()
+    f = write(ev, "m", tmp_path, writer=lambda e, m: "This week 2 trades closed, total 1.0R; 99 more needed.")
+    assert "NOT in the evidence** (99)" in f.read_text()
