@@ -121,3 +121,27 @@ Total: 56 variants in batch 2. With batch 1, 208 trials for the FDR and the defl
 Starting now: a daily snapshot of QQQ, SPY and the 10 largest Nasdaq-100 stocks' option chains (yfinance), expiries within 60 days
 and strikes within ±15%, summarised into `backtests/options/<YYYY-MM>.csv.gz` by the nightly job. The tests run once 12 months
 have accumulated, under a new pre-registration.
+
+## Erratum and readings (6 Dec 2026, written with the code, before any batch 2 run)
+- **Count.** The grids above add up to 57 variants, not 56 (8+4+8+3+2+4+4+4+4+4+2+2+4+4). The grids are the registration; the
+  total line was an arithmetic slip. The corrections count 152 + 57 = 209 trials.
+- **Readings where the text leaves a detail open** (marked "reading:" in `research/lab/batch2.py`):
+  - M54 "1 ATR" in a 15m rule is the 15m ATR, as in batch 1 (L64). Flat at 15:45 (the 15:30 bar's close), as every 15m rule.
+  - M71 "the first complete 15m bar that starts after the acceptance" = the first bar starting at or after the acceptance time.
+    Events after 15:00 ET are skipped.
+  - M101 denominator: the names with an item 2.02 filing within 120 days either side of the day (at least 10), so a stock with
+    no filings yet doesn't count as outside its blackout.
+  - M68 thresholds: the 95th / 5th percentile of the stock's previous 252 sessions' ratios (today's excluded).
+  - M2 direction: the first 5m bar's own direction (close above open = long). The gap size counts either way.
+  - M56 day-so-far RVOL: cumulative volume to the 10:45 bar's close against the average of the same over the previous 20
+    sessions. QQQ "down 1%" is measured from its own open to the 10:45 bar's close.
+  - M89 counts members with a 10:15 bar that day, and needs at least 20 of them.
+  - M90 z: the basket's bar return against the mean and standard deviation of the same bar time over the previous 20 sessions.
+    Holds end at 15:45 at the latest.
+  - M63 "near side": a bar that opened and closed below the level it touched is a failed push up (short); above, a failed push
+    down (long). The range test uses the previous bar's 15m ATR.
+  - M62 "after 10:00" = bars starting 10:00 or later. A "new session high" = a close above every earlier bar's high that session.
+  - M61 z uses the mean and standard deviation of net large-print volume over all 15m bars of the previous 20 sessions.
+- **Simulator.** Back-to-back day trades (M101, M68) use an opt-in flag (`after_exit_ok`), so a signal on the bar where the
+  previous trade exits at its close can fill on the next bar. Without it, every other day would be skipped, as happened to batch
+  1's L106 (rejected; its sample was halved, not biased toward any side). Every other order keeps the old rule.
