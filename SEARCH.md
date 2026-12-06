@@ -120,6 +120,13 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X2201 | Gold channel breakout swing (20-day, 3 ATR trail, long and short) | gold | 0 | | | | | | | no |
 | X2202 | Gold weekly swing with a weakening dollar (long and short) | gold | 0 | | | | | | | no |
 
+## Round 23 (76 cells in the search so far; strict level 0.99934)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X2301 | Gold channel breakout, 3-session hold (long and short) | gold | 0 | | | | | | | no |
+| X2302 | Gold weekly signal with a weakening dollar, 3-session hold (long and short) | gold | 0 | | | | | | | no |
+
 ## Round 3 (29 cells in the search so far; strict level 0.99828)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

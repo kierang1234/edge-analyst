@@ -1,0 +1,80 @@
+{
+ "round": 23,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 76,
+ "strict_level": 0.99934,
+ "built": "2026-12-06 20:47",
+ "cells": [
+  {
+   "id": "X2301",
+   "name": "Gold channel breakout, 3-session hold (long and short)",
+   "group": "gold",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 395,
+     "net_r": -0.029,
+     "gross_r": 0.0493
+    },
+    "base|quick1r": {
+     "trades": 398,
+     "net_r": -0.0187,
+     "gross_r": 0.0563
+    },
+    "dollar_weak": {
+     "trades": 296,
+     "net_r": -0.0479,
+     "gross_r": 0.0319
+    },
+    "dollar_weak|quick1r": {
+     "trades": 298,
+     "net_r": -0.0307,
+     "gross_r": 0.0472
+    }
+   }
+  },
+  {
+   "id": "X2302",
+   "name": "Gold weekly signal with a weakening dollar, 3-session hold (long and short)",
+   "group": "gold",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 504,
+     "net_r": -0.0777,
+     "gross_r": -0.0138
+    },
+    "base|quick1r": {
+     "trades": 507,
+     "net_r": -0.0871,
+     "gross_r": -0.0243
+    }
+   }
+  }
+ ]
+}

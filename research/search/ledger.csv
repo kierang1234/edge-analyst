@@ -73,3 +73,5 @@ round,id,group,trades,net_r,finalist
 21,X2101,commodities,36,-0.2524,False
 22,X2201,gold,0,,False
 22,X2202,gold,0,,False
+23,X2301,gold,0,,False
+23,X2302,gold,0,,False

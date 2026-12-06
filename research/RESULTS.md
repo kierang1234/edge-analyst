@@ -195,3 +195,9 @@ priced as the Trading 212 gold CFD: GOLD row spread + its overnight fee, profile
   the spread, then about 0.017R a night long (0.041%) and 0.005R short: 3 nights 0.06R, 7 nights 0.13R, 30 nights 0.52R (long).
   A gold edge of +0.06 to +0.08R before costs survives only holds of about 3-4 nights on the CFD. No finalist, no locked-years look,
   nothing joins virtual trading. Never re-run; a shorter-hold or cheaper-instrument version is a new registration.
+- **Round 23 (same day, user's request: a 2-3 night gold swing; registered before the run, commit 63278a8, noted as not independent of
+  round 22):** X2301 (the channel breakout held 3 sessions; menu dollar filter x exit 3 sessions / all at 1R) and X2302 (the weekly
+  dollar signal held 3 sessions): no walk-forward record (sat out every fold). Whole history, in-sample: X2301 395 trades, +0.049R
+  before costs, -0.029R after (best variant -0.019R); X2302 504 trades, -0.014R before costs, -0.078R after. Shortening the hold
+  cut the fee but also most of the edge: the gold swing's small gain before costs sits in the later days. No gold swing on the CFD
+  clears costs. Ledger 76 cells. Never re-run.
