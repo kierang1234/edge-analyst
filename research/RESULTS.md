@@ -148,3 +148,6 @@ cell's best in-sample variant was judged out-of-sample (intraday 2023 on, daily 
   case counts nearly every day as a loss.
 - **Too few trades:** L107 gold vs the dollar and real yields (28 trades, +0.257R), L60, L97, L66h, L66d.
 - Never re-run these on the same years. A refinement is a new id, pre-registered.
+- Known flaw (found 6 Dec 2026 while building batch 2): the simulator skips a signal on the bar where the previous trade exits at
+  its close, so L106's open-to-close seasonality trades counted every other day only (sample halved, not biased toward either
+  side). L106 stays REJECTED and isn't re-run; batch 2 has an opt-in flag (`after_exit_ok`) for back-to-back day trades.
