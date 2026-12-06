@@ -689,3 +689,11 @@ upcoming event risk.
 - Never re-run a batch on the same years. A changed rule gets a new id and a new pre-registration.
 - FOMC dates: `research/lab/fomc_dates.csv` (federalreserve.gov).
 - Dukascopy's feed refused automated requests (503): don't use it.
+- Batch 2 (event, flow, cross-market; branch backtest-lab-2): rules in `research/lab/PREREG2.md` (with its erratum: 57 variants,
+  209 trials with batch 1), code `research/lab/batch2.py` (`python -m research.lab.run --batch 2`), tests `tests/test_lab_batch2.py`.
+  Data (gitignored `data/lab_*`, rebuildable): `research/lab/edgar.py` (8-K items + SC 13D by acceptance time UTC, XBRL 10-K quality by
+  filing date; contact UA, sec.gov only), `finra.py` (CNMS daily short volume, Aug 2018 on), `tape.py` (QQQ Alpaca SIP trades
+  2024-01-02..2026-11-30 -> 1-minute tick-rule features in data/tape.db; resumes, skips failed days), `batch2.feats()` cache
+  (data/lab_b2_feats.pkl). Simulator orders may set `after_exit_ok` (opt-in: back-to-back day trades); batch 1's L106 lacked it.
+- Options collector (`research/lab/options.py`): weekdays after the close in book.yml -> `backtests/options/<YYYY-MM>.csv.gz`
+  (QQQ, SPY + 10 large Nasdaq names, per expiry: IV, skew, volume, OI, net gamma estimate). Test only after 12 months, new prereg.
