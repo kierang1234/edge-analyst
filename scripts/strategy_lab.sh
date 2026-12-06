@@ -16,5 +16,16 @@ if [[ "$1" == "--dry-run" ]]; then
 fi
 echo "$TODAY" > $STAMP
 echo "===== $(date) strategy lab start" >> $LOG
-claude -p "$(cat scripts/strategy_lab_prompt.md)" --permission-mode auto >> $LOG 2>&1
-echo "===== $(date) strategy lab end (exit $?)" >> $LOG
+RUNLOG=$(mktemp)
+# caffeinate: no idle sleep while it runs (6 Dec 2026: the Mac slept mid-run on battery and the run ended "Request timed out"
+# after committing round 21 but before pushing). A closed lid on battery can still sleep it: plug in for the night if you can.
+caffeinate -is claude -p "$(cat scripts/strategy_lab_prompt.md)" --permission-mode auto > $RUNLOG 2>&1
+RC=$?
+cat $RUNLOG >> $LOG
+if [[ $RC -ne 0 ]] || tail -5 $RUNLOG | grep -qiE "request timed out|api error|connection error|overloaded"; then
+  echo "===== $(date) cut off (exit $RC): resuming once to finish" >> $LOG
+  caffeinate -is claude -c -p "The previous strategy-lab run was cut off by a network or API error. Check git status and the log, then finish only the remaining steps of scripts/strategy_lab_prompt.md (results, docs/STRATEGY_LAB.md notes, commit, pull, push, deploy). Don't redo finished work or re-run any one-look test." --permission-mode auto >> $LOG 2>&1
+  RC=$?
+fi
+rm -f $RUNLOG
+echo "===== $(date) strategy lab end (exit $RC)" >> $LOG
