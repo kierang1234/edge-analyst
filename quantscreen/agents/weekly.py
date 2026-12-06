@@ -198,6 +198,43 @@ def check_numbers(text: str, ev: dict) -> list:
     return sorted(set(bad))
 
 
+def _r_values(obj) -> tuple:
+    """(values of keys ending in _r, every other number) in the evidence."""
+    r, other = set(), set()
+
+    def walk(x, key=""):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                walk(v, str(k))
+        elif isinstance(x, (list, tuple)):
+            for v in x:
+                walk(v, key)
+        elif isinstance(x, (int, float)) and not isinstance(x, bool):
+            (r if key.endswith("_r") else other).add(round(abs(float(x)), 3))
+        elif isinstance(x, str):
+            other.update(_numbers(x))
+    walk(obj)
+    return r, other
+
+
+def check_units(text: str, ev: dict) -> list:
+    """Numbers in the write-up that can only be an R figure (from a key ending in _r) but aren't followed by R."""
+    rvals, other = _r_values(ev)
+    bad = []
+    for m in _NUM.finditer(text):
+        tok = m.group()
+        try:
+            v = abs(float(tok.replace(",", "").replace("−", "-")))
+        except ValueError:
+            continue
+        tol = 0.5 * 10 ** -(len(tok.split(".")[1]) if "." in tok else 0) + 1e-9
+        is_r = any(abs(v - k) <= tol for k in rvals)
+        is_other = any(abs(v - k) <= tol for k in other)
+        if is_r and not is_other and not re.match(r"\s?R\b", text[m.end():m.end() + 3]):
+            bad.append(tok)
+    return sorted(set(bad))
+
+
 # ---- writing the report ------------------------------------------------------------------------------------------------------------
 
 RECIPE = ROOT / "recipes" / "weekly_report.yaml"
@@ -299,6 +336,10 @@ def write(ev: dict, model: str = "edge-weekly", out: Path = OUT, writer=None) ->
         check = (f"**Numbers check:** every number in the write-up is in the evidence." if not bad else
                  f"**Numbers check: {len(bad)} number(s) in the write-up are NOT in the evidence** ({', '.join(bad[:12])}). "
                  "Treat them as the model's mistakes; the tables below are calculated by code.")
+        units = check_units(text, ev)
+        if units:
+            check += (f" **Units check: {len(units)} R figure(s) written without R** ({', '.join(units[:12])}): they are multiples of "
+                      "the planned risk, not percentages or points.")
         body = [f"_Write-up by {model} on this Mac (Goose + Ollama). It is an opinion over the figures, not a forecast._", "", text, "",
                 check]
     except Exception as e:  # noqa: BLE001

@@ -734,4 +734,5 @@ upcoming event risk.
   -> `python -m quantscreen.agents weekly` -> Goose (`brew install block-goose-cli`, 1.62) runs `recipes/weekly_report.yaml` (no tools) on
   Ollama `edge-weekly` (qwen3:14b, num_ctx 16384: the 4096 default dropped the rules and the model invented figures) -> `check_numbers`
   flags any number not in the evidence -> reports/weekly/<friday>.md + _evidence.json (gitignored). Code tables always follow the
-  write-up; the model's text is a draft.
+  write-up; the model's text is a draft. `check_units` flags R figures (keys ending _r) written without R (the model once wrote a
+  128R drawdown as "128.01"). Both launchd jobs (n8n at login, weekly report) installed and run once on 6 Dec 2026.

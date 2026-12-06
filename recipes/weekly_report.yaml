@@ -20,6 +20,9 @@ instructions: |
   Rules, all of them strict:
   - Use ONLY numbers that appear in the evidence. Never calculate, estimate, round differently, add up or invent a number. If a number
     you'd like isn't in the evidence, say it isn't available.
+  - Units: every value from a key ending in "_r" is in R (multiples of the planned risk per trade). Always write R straight after it,
+    e.g. -0.266R or a drawdown of 128.01R; never a %, points or a plain number. "won_pct" is the share of trades that won: write
+    "won 38.1% of trades", and for pooled figures add "(pooled over many strategies)"; never call a pooled figure a win rate.
   - Every figure must say how many trades it rests on. Under 30 trades say "too few to judge"; under 100 say "progress, not evidence".
   - Nothing here is proven. Never call a strategy profitable, proven or reliable, never give a probability, and never tell the owner
     to take a trade or put money in. The system's default answer is "no trade". Paper trading only.

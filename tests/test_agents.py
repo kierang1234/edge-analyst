@@ -351,3 +351,10 @@ def test_weekly_report_survives_a_missing_model_and_keeps_code_tables(tmp_path):
     assert (tmp_path / "2026-12-04_evidence.json").exists()
     f = write(ev, "m", tmp_path, writer=lambda e, m: "This week 2 trades closed, total 1.0R; 99 more needed.")
     assert "NOT in the evidence** (99)" in f.read_text()
+
+
+def test_weekly_units_check_flags_r_figures_without_r():
+    from quantscreen.agents.weekly import check_units
+    ev = {"week": {"max_drawdown_r": 128.01, "avg_r": -0.266, "trades": 470, "won_pct": 38.1}}
+    assert check_units("a drawdown of 128.01 over 470 trades", ev) == ["128.01"]
+    assert check_units("a drawdown of 128.01R, average -0.266 R, won 38.1% of 470 trades", ev) == []
