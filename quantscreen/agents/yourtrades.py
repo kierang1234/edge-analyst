@@ -29,6 +29,7 @@ OUT = ROOT / "reports" / "yourtrades"
 SITE = "https://edge-analyst.onrender.com"
 MIN_N = 30
 HOLD_BARS = 24
+TARGETS = (1.0, 2.0)  # fixed exits for the history test
 PATTERN = ("side", "daily_trend", "hourly_trend", "session")
 LABELS = {
     "daily_trend": "daily trend (close vs 50-day average)",
@@ -260,16 +261,18 @@ def base_rate(t: dict, before: pd.Timestamp, cost_fn=None) -> dict:
     fp = t["fp"]
     hist = feats[feats.index < before]
     side = 1 if fp["side"] == "long" else -1
-    rs = simulate(hist, h, pattern_mask(hist, fp), side, fp.get("_stop_atr") or 1.0, fp.get("_r_t1") or 1.0,
-                  cost_fn or (lambda px: round_trip(t["market"], px)))
-    if not rs:
-        return {"available": True, "trades": 0}
-    a = np.array(rs)
-    boot = np.random.default_rng(7).choice(a, (2000, len(a))).mean(axis=1) if len(a) >= 10 else None
-    return {"available": True, "trades": int(len(a)), "won_pct": round(float((a > 0).mean() * 100), 1), "avg_r": round(float(a.mean()), 3),
-            "ci95": None if boot is None else [round(float(np.percentile(boot, 2.5)), 3), round(float(np.percentile(boot, 97.5)), 3)],
-            "from": str(hist.index[0].date()), "to": str(hist.index[-1].date()), "stop_atr": fp.get("_stop_atr"), "target_r": fp.get("_r_t1"),
-            "label": "history before your first logged trade, in-sample for nothing (your pattern was picked after it), costs included"}
+    out = {"available": True, "from": str(hist.index[0].date()), "to": str(hist.index[-1].date()), "stop_atr": fp.get("_stop_atr"),
+           "label": "history before your first logged trade, your stop distance, fixed 1R and 2R targets (the journal's first targets "
+                    "and your manual exits vary too much to replay), costs included"}
+    for tgt in TARGETS:
+        rs = simulate(hist, h, pattern_mask(hist, fp), side, fp.get("_stop_atr") or 1.0, tgt,
+                      cost_fn or (lambda px: round_trip(t["market"], px)))
+        a = np.array(rs)
+        boot = np.random.default_rng(7).choice(a, (2000, len(a))).mean(axis=1) if len(a) >= 10 else None
+        out[f"{tgt:g}R"] = {"trades": int(len(a)), "won_pct": round(float((a > 0).mean() * 100), 1) if len(a) else None,
+                            "avg_r": round(float(a.mean()), 3) if len(a) else None,
+                            "ci95": None if boot is None else [round(float(np.percentile(boot, 2.5)), 3), round(float(np.percentile(boot, 97.5)), 3)]}
+    return out
 
 
 def describe(fp: dict) -> str:
@@ -316,17 +319,26 @@ def markdown(rep: dict) -> str:
          f"{m['trades']} settled trades of yours, {m['with_readings']} with market readings at entry. **{m['label']}.**", "",
          "Private: built on this Mac from your journal; never committed or published.", ""]
     L += ["## Your patterns, and how each did on earlier history", "",
-          "| Market | Pattern | Your trades | Won | Your total R | History: trades | won % | avg R (net) | 95% range |",
-          "|---|---|---|---|---|---|---|---|---|"]
+          "| Market | Pattern | Your trades | Won | Your total R | History, 1R target | History, 2R target |",
+          "|---|---|---|---|---|---|---|"]
+
+    def cell(x):
+        if not x or not x.get("trades"):
+            return "no past trades"
+        ci = x.get("ci95")
+        return (f"{x['trades']} trades, {x['won_pct']}% won, {x['avg_r']:+.3f}R avg"
+                + (f" (95% {ci[0]:+.2f} to {ci[1]:+.2f})" if ci else " (too few for a range)"))
     for p in rep["patterns"]:
         h = p.get("history") or {}
-        hist = ("not tested (your total R isn't positive)" if not h else f"unavailable ({h.get('why')})" if not h.get("available")
-                else f"{h.get('trades', 0)} | {h.get('won_pct', '-')} | {h.get('avg_r', '-')} | {h.get('ci95') or 'too few'}")
-        if h and h.get("available") and not h.get("trades"):
-            hist = "0 | - | - | -"
+        if not h:
+            hist = "not tested (your total R isn't positive) | "
+        elif not h.get("available"):
+            hist = f"unavailable ({h.get('why')}) | "
+        else:
+            hist = f"{cell(h.get('1R'))} | {cell(h.get('2R'))}"
         L.append(f"| {p['market']} | {p['pattern']} | {p['your_trades']} | {p['your_won']} | {p['your_total_r']} | {hist} |")
     L += ["", "History = the same pattern traded mechanically on that market before your first logged trade, with your stop distance "
-              "(hourly ATRs) and first target (R), stop first, out after 24 hourly bars, Trading 212 costs. Positive history with a "
+              "(hourly ATRs) and a fixed 1R or 2R target, stop first, out after 24 hourly bars, Trading 212 costs. Positive history with a "
               "95% range above 0 = worth pre-registering as a new strategy; otherwise your result was the trade, not the pattern.", ""]
     L += ["## Your trades by reading at entry", ""]
     for key, g in m["by_reading"].items():
