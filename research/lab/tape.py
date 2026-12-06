@@ -85,7 +85,7 @@ def features(tr: pd.DataFrame) -> pd.DataFrame:
     sgn = pd.Series(np.where(d == 0, np.nan, d)).ffill().fillna(0).to_numpy()
     v = tr["s"].to_numpy(float)
     big = p * v >= LARGE_USD
-    m = pd.to_datetime(tr["t"], utc=True).dt.floor("min").dt.strftime("%Y-%m-%dT%H:%M")
+    m = pd.to_datetime(tr["t"], utc=True, format="ISO8601").dt.floor("min").dt.strftime("%Y-%m-%dT%H:%M")
     f = pd.DataFrame({"minute": m.to_numpy(), "buy": np.where(sgn > 0, v, 0), "sell": np.where(sgn < 0, v, 0),
                       "large_buy": np.where(big & (sgn > 0), v, 0), "large_sell": np.where(big & (sgn < 0), v, 0), "n": 1})
     return f.groupby("minute", as_index=False).sum()

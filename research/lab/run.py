@@ -371,7 +371,7 @@ def main():
     a = ap.parse_args()
     ids = [(a.batch, s["id"]) for s in strats(a.batch) if not a.only or s["id"] in a.only.split(",")]
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
-    out = Path(a.out) if a.out else ROOT / "results" / "lab" / f"{time.strftime('%Y%m%d-%H%M')}_{commit}" + ("" if a.batch == 1 else f"_b{a.batch}")
+    out = Path(a.out) if a.out else ROOT / "results" / "lab" / (f"{time.strftime('%Y%m%d-%H%M')}_{commit}" + ("" if a.batch == 1 else f"_b{a.batch}"))
     out.mkdir(parents=True, exist_ok=True)
     results = []
     with ProcessPoolExecutor(a.workers) as ex:
