@@ -1141,8 +1141,9 @@ def agents_desk():
         with c:
             r = c.execute("SELECT built_utc, body FROM live_scan WHERE id = ?", ("ai_desk",)).fetchone()
         if r:
-            out = json.loads(r[1])
-            out["received_utc"] = int(r[0])
+            built, body = (r["built_utc"], r["body"]) if isinstance(r, dict) else (r[0], r[1])  # Postgres rows are dicts
+            out = json.loads(body)
+            out["received_utc"] = int(built)
     if out is None:
         out = _AIDESK.get("out")
     if out is None:

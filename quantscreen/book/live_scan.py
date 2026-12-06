@@ -329,7 +329,8 @@ def load_scan() -> dict | None:
             rows = c.execute("SELECT built_utc, body FROM live_scan WHERE id = ?", ("latest",)).fetchall()
         if not rows:
             return None
-        built, body = rows[0][0], rows[0][1]
+        r = rows[0]
+        built, body = (r["built_utc"], r["body"]) if isinstance(r, dict) else (r[0], r[1])  # Postgres rows are dicts (dict_row)
         out = json.loads(body)
         out["saved_age_min"] = round((time.time() - int(built)) / 60)
         out["source"] = "the hourly scan (GitHub Actions, weekdays 13-21 UTC)"
