@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Edge Analyst · terminal mockups (sample data)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#050805;--surface:#0f1410;--surface-2:#141b15;--border:#1f3d26;
+  --text:#e6ffe9;--muted:#6b8f71;--bull:#00ff66;--bear:#ff3b3b;--neutral:#ffb000;--info:#5cc8ff;
+  --bull-f:rgba(0,255,102,.12);--bear-f:rgba(255,59,59,.12);--amb-f:rgba(255,176,0,.12);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:13px/1.45 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums slashed-zero}
+.n{font-variant-numeric:tabular-nums slashed-zero;text-align:right}
+.mut{color:var(--muted)} .up{color:var(--bull)} .dn{color:var(--bear)} .amb{color:var(--neutral)} .inf{color:var(--info)}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+button{font:inherit;color:inherit}
+/* effects */
+.fx .glow{text-shadow:0 0 6px rgba(0,255,102,.35)}
+.fx .glow.dn{text-shadow:0 0 6px rgba(255,59,59,.35)}
+.fx::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* mockup chrome (not part of the design) */
+.mock-nav{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#000;border-bottom:1px dashed var(--neutral)}
+.mock-nav b{color:var(--neutral)}
+.mock-nav button{background:none;border:1px solid var(--border);padding:4px 10px;cursor:pointer}
+.mock-nav button[aria-pressed=true]{border-color:var(--bull);color:var(--bull)}
+.screen{display:none}.screen.on{display:block}
+
+/* components */
+.tag{display:inline-block;padding:0 4px;font-weight:700;font-size:11px;letter-spacing:.04em;white-space:nowrap;border:1px solid currentColor}
+.tag.up{color:var(--bull)}.tag.dn{color:var(--bear)}.tag.amb{color:var(--neutral)}.tag.mut{color:var(--muted)}.tag.inf{color:var(--info)}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:2px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.ph{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--border);background:var(--surface-2);white-space:nowrap;overflow:hidden}
+.ph .p{color:var(--bull)} .ph .cmd{overflow:hidden;text-overflow:ellipsis}
+.ph .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.ph .col{background:none;border:0;color:var(--muted);cursor:pointer;padding:0 2px}
+.pb{padding:8px 10px;overflow:auto;min-height:0}
+table{border-collapse:collapse;width:100%}
+th{font-weight:500;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:3px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:3px 6px;border-bottom:1px solid rgba(31,61,38,.5);white-space:nowrap}
+th.n,td.n{text-align:right}
+tr.sel td{background:var(--surface-2)}
+.btn{background:none;border:1px solid var(--border);padding:6px 10px;min-height:32px;cursor:pointer}
+.btn.pri{border-color:var(--bull);color:var(--bull)}
+.bar{white-space:pre}
+
+/* top chrome */
+.tape{overflow:hidden;border-bottom:1px solid var(--border);background:#000;white-space:nowrap}
+.tape .t{display:inline-block;padding:4px 0;animation:tape 60s linear infinite}
+.tape:hover .t{animation-play-state:paused}
+.tape span{margin-right:28px}
+@keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+body:not(.fx) .tape .t{animation:none}
+.status{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:5px 12px;border-bottom:1px solid var(--border);background:var(--surface)}
+.sess{display:flex;gap:4px}
+.sess span{padding:0 6px;border:1px solid var(--border);color:var(--muted)}
+.sess span.on{border-color:var(--bull);color:var(--bull)}
+.cmdbar{display:flex;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--border)}
+.cmdbar .in{flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface-2);padding:5px 8px;min-width:0}
+.cmdbar .in .p{color:var(--bull)}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:var(--bull);vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.kbd{border:1px solid var(--border);padding:0 4px;color:var(--muted);font-size:11px}
+.brand{font-weight:700;white-space:nowrap}.brand .p{color:var(--bull)}
+
+/* dashboard grid */
+.grid{display:grid;gap:6px;padding:6px;height:calc(100vh - 150px);min-height:720px;
+  grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.5fr);
+  grid-template-rows:minmax(0,1.35fr) minmax(0,1fr) 150px;
+  grid-template-areas:"chart chart book" "watch risk news" "log log log"}
+.a-chart{grid-area:chart}.a-book{grid-area:book}.a-watch{grid-area:watch}.a-risk{grid-area:risk}.a-news{grid-area:news}.a-log{grid-area:log}
+.tfs{display:flex;gap:4px}
+.tfs button{background:none;border:1px solid var(--border);padding:0 6px;color:var(--muted);cursor:pointer}
+.tfs button.on{border-color:var(--bull);color:var(--bull)}
+.chartbox{flex:1;min-height:0;position:relative}
+.chartbox svg{position:absolute;inset:0;width:100%;height:100%}
+.log{font-size:12px;line-height:1.6}
+.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log .ts{color:var(--muted)}
+.new{animation:rise .15s ease-out,pulse 1.2s ease-out .15s 1}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,255,102,.5)}100%{box-shadow:0 0 0 8px rgba(0,255,102,0)}}
+.flash-up{background:var(--bull-f)}.flash-dn{background:var(--bear-f)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.sm{font-size:11px}
+
+/* alert card */
+.cardwrap{display:flex;flex-wrap:wrap;gap:24px;padding:16px;align-items:flex-start}
+.alert{width:min(560px,100%);border:1px solid var(--border);background:var(--surface)}
+.alert .hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.alert .sec{padding:8px 12px;border-bottom:1px solid var(--border)}
+.alert .sec:last-child{border-bottom:0}
+.lv{display:grid;grid-template-columns:7ch 1fr auto;gap:2px 10px}
+.chk div::before{content:"";}
+.phone{width:390px;max-width:100%;border:1px solid var(--border);border-radius:28px;padding:14px 10px 0;background:#000;position:relative}
+.phone .scr{height:760px;overflow:auto;display:flex;flex-direction:column}
+.tabbar{display:flex;border-top:1px solid var(--border);background:var(--surface);position:sticky;bottom:0;margin-top:auto}
+.tabbar button{flex:1;background:none;border:0;padding:10px 0 14px;color:var(--muted);font-size:11px}
+.tabbar button.on{color:var(--bull);box-shadow:inset 0 2px 0 var(--bull)}
+.note{max-width:900px;margin:12px 16px;padding:8px 12px;border:1px dashed var(--neutral);color:var(--neutral)}
+
+/* journal */
+.jgrid{display:grid;gap:6px;padding:6px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"stats curve" "table table"}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stat{border:1px solid var(--border);padding:6px 8px}
+.stat .v{font-size:18px;font-weight:700}
+
+/* responsive */
+@media (max-width:1100px){.grid{height:auto;grid-template-columns:1fr 1fr;grid-template-rows:420px auto auto auto 180px;
+  grid-template-areas:"chart chart" "book book" "watch risk" "news news" "log log"}}
+@media (max-width:700px){.grid{grid-template-columns:1fr;grid-template-areas:"chart" "book" "watch" "risk" "news" "log";grid-template-rows:340px auto auto auto auto 180px}
+  .jgrid{grid-template-columns:1fr;grid-template-areas:"stats" "curve" "table"}.stats{grid-template-columns:repeat(2,1fr)}
+  .hide-s{display:none}}
+</style>
+</head>
+<body class="fx">
+
+<nav class="mock-nav" aria-label="Mockup screens">
+  <b>MOCKUP · SAMPLE DATA ONLY</b>
+  <button data-s="dash" aria-pressed="true">1 · Dashboard</button>
+  <button data-s="card" aria-pressed="false">2 · Setup alert card</button>
+  <button data-s="journal" aria-pressed="false">3 · Journal</button>
+  <label style="margin-left:auto"><input type="checkbox" id="fx" checked> Effects (scanlines, glow, motion)</label>
+</nav>
+
+<!-- shared top chrome -->
+<div class="tape" aria-label="Ticker tape (sample, delayed)"><div class="t">
+  <span>US100 <b>26,679.7</b> <span class="dn">▼ −0.38%</span></span><span>NQ=F <b>26,742.5</b> <span class="dn">▼ −0.35%</span></span>
+  <span>US500 <b>6,912.4</b> <span class="dn">▼ −0.21%</span></span><span>VIX <b>21.67</b> <span class="up">▲ +4.10%</span></span>
+  <span>DXY <b>99.84</b> <span class="up">▲ +0.12%</span></span><span>OIL <b>61.92</b> <span class="dn">▼ −0.84%</span></span>
+  <span>GOLD <b>4,212.3</b> <span class="up">▲ +0.31%</span></span><span>DE40 <b>23,940</b> <span class="up">▲ +0.18%</span></span>
+  <span class="mut">· delayed 13 min ·</span>
+  <span>US100 <b>26,679.7</b> <span class="dn">▼ −0.38%</span></span><span>NQ=F <b>26,742.5</b> <span class="dn">▼ −0.35%</span></span>
+  <span>US500 <b>6,912.4</b> <span class="dn">▼ −0.21%</span></span><span>VIX <b>21.67</b> <span class="up">▲ +4.10%</span></span>
+  <span>DXY <b>99.84</b> <span class="up">▲ +0.12%</span></span><span>OIL <b>61.92</b> <span class="dn">▼ −0.84%</span></span>
+  <span>GOLD <b>4,212.3</b> <span class="up">▲ +0.31%</span></span><span>DE40 <b>23,940</b> <span class="up">▲ +0.18%</span></span>
+  <span class="mut">· delayed 13 min ·</span>
+</div></div>
+<div class="status">
+  <span class="brand"><span class="p">&gt;</span> edge_analyst<span class="cursor" aria-hidden="true"></span></span>
+  <span class="sess" aria-label="Sessions"><span>ASIA</span><span>LONDON</span><span class="on">[NEW YORK]</span></span>
+  <span>NYSE <span class="up">OPEN</span> <span class="mut">closes in</span> 3h 12m</span>
+  <span class="hide-s mut">NY <span style="color:var(--text)">12:48</span> · LDN <span style="color:var(--text)">17:48</span> · DUB <span style="color:var(--text)">17:48</span></span>
+  <span class="hide-s">ASIA H/L <span class="mut">26,811 / 26,604</span> · LDN H/L <span class="mut">26,790 / 26,655</span></span>
+  <span style="margin-left:auto" class="tag amb">[DATA DELAYED 13m]</span>
+</div>
+<div class="cmdbar">
+  <div class="in"><span class="p">&gt;</span><span class="mut">US100 15m · scan · journal · risk</span></div>
+  <span class="kbd">⌘K</span><button class="btn" aria-label="Keyboard shortcuts">[?]</button>
+  <button class="btn hide-s">[Risk]</button><button class="btn hide-s">[Alerts]</button><button class="btn hide-s">[AI off]</button>
+</div>
+
+<!-- 1 DASHBOARD -->
+<section class="screen on" id="s-dash">
+<div class="grid">
+  <div class="panel a-chart">
+    <div class="ph"><span class="p">&gt;</span><span class="cmd">chart US100 --tf 15m</span>
+      <span class="r"><span class="tfs"><button>[5m]</button><button class="on">[15m]</button><button>[1H]</button><button>[4H]</button><button>[1D]</button></span><button class="col" aria-label="Collapse">[−]</button></span></div>
+    <div class="chartbox"><svg id="chart" viewBox="0 0 900 400" preserveAspectRatio="none" role="img" aria-label="Sample candlestick chart with zones and levels"></svg></div>
+  </div>
+
+  <div class="panel a-book">
+    <div class="ph"><span class="p">&gt;</span><span class="cmd">setups --live --rank expectancy</span><span class="r"><span class="tag mut">[6]</span><button class="col">[−]</button></span></div>
+    <div class="pb"><table>
+      <thead><tr><th>Mkt</th><th>Side</th><th class="n">Entry</th><th class="n">Stop</th><th class="n">T1</th><th class="n">R:R</th><th>State</th></tr></thead>
+      <tbody>
+        <tr class="sel new"><td>US100</td><td class="up">▲ LONG</td><td class="n">26,718</td><td class="n dn">26,656</td><td class="n up">26,843</td><td class="n">0.96</td><td><span class="tag dn">[AVOID]</span></td></tr>
+        <tr><td>GOLD</td><td class="dn">▼ SHORT</td><td class="n">4,224</td><td class="n dn">4,241</td><td class="n up">4,190</td><td class="n">1.85</td><td><span class="tag amb">[WAIT]</span></td></tr>
+        <tr><td>US500</td><td class="up">▲ LONG</td><td class="n">6,905</td><td class="n dn">6,889</td><td class="n up">6,937</td><td class="n">1.71</td><td><span class="tag mut">[ARMED]</span></td></tr>
+        <tr><td>DE40</td><td class="dn">▼ SHORT</td><td class="n">23,980</td><td class="n dn">24,040</td><td class="n up">23,860</td><td class="n">1.66</td><td><span class="tag amb">[WATCH]</span></td></tr>
+        <tr><td>OIL</td><td class="dn">▼ SHORT</td><td class="n">62.10</td><td class="n dn">62.55</td><td class="n up">61.20</td><td class="n">1.62</td><td><span class="tag mut">[LATE]</span></td></tr>
+        <tr><td>US30</td><td class="up">▲ LONG</td><td class="n">47,810</td><td class="n dn">47,690</td><td class="n up">48,050</td><td class="n">1.58</td><td><span class="tag mut">[EXPIRED]</span></td></tr>
+      </tbody></table>
+      <p class="sm mut">R:R after costs. Nothing is proven: every row is paper only. <span class="up">[PROVEN]</span> would appear here only for a setup that passed.</p>
+    </div>
+  </div>
+
+  <div class="panel a-watch">
+    <div class="ph"><span class="p">&gt;</span><span class="cmd">watchlist --quotes</span><span class="r"><button class="col">[−]</button></span></div>
+    <div class="pb"><table>
+      <thead><tr><th>Ticker</th><th class="n">Last</th><th class="n">Chg%</th><th class="n">Vol/avg</th><th>Setup</th></tr></thead>
+      <tbody>
+        <tr><td>US100</td><td class="n flash-dn">26,679.7</td><td class="n dn">▼ −0.38</td><td class="n">1.3x</td><td><span class="tag dn">[AVOID]</span></td></tr>
+        <tr><td>US500</td><td class="n">6,912.4</td><td class="n dn">▼ −0.21</td><td class="n">1.1x</td><td><span class="tag mut">[ARMED]</span></td></tr>
+        <tr><td>GOLD</td><td class="n flash-up">4,212.3</td><td class="n up">▲ +0.31</td><td class="n">0.9x</td><td><span class="tag amb">[WAIT]</span></td></tr>
+        <tr><td>OIL</td><td class="n">61.92</td><td class="n dn">▼ −0.84</td><td class="n">1.6x</td><td><span class="tag mut">[LATE]</span></td></tr>
+        <tr><td>DE40</td><td class="n">23,940</td><td class="n up">▲ +0.18</td><td class="n">0.8x</td><td><span class="tag amb">[WATCH]</span></td></tr>
+        <tr><td>EURUSD</td><td class="n">1.0874</td><td class="n up">▲ +0.05</td><td class="n mut">n/a</td><td class="mut">—</td></tr>
+      </tbody></table></div>
+  </div>
+
+  <div class="panel a-risk">
+    <div class="ph"><span class="p">&gt;</span><span class="cmd">risk --monitor</span><span class="r"><span class="tag up">[WITHIN LIMITS]</span><button class="col">[−]</button></span></div>
+    <div class="pb">
+      <div class="lbl">Today · R used of −2R limit</div>
+      <div class="bar"><span class="up">[███░░░░░░░]</span> 30%  <span class="dn">−0.6R</span> / −2R</div>
+      <div class="lbl" style="margin-top:6px">Week · R used of −5R limit</div>
+      <div class="bar"><span class="amb">[██████░░░░]</span> 60%  <span class="dn">−3.0R</span> / −5R</div>
+      <div class="lbl" style="margin-top:6px">Trades today</div>
+      <div class="bar"><span class="amb">[█████░░░░░]</span> 1 / 2</div>
+      <table style="margin-top:8px"><thead><tr><th>Open</th><th>Side</th><th class="n">Unreal. R</th><th class="n">€</th></tr></thead>
+        <tbody><tr><td>US500</td><td class="up">▲ LONG</td><td class="n up glow">+0.42R</td><td class="n up">+€21</td></tr></tbody></table>
+      <div class="sm mut" style="margin-top:6px">Exposure by group: index CFDs 1 · commodities 0 · FX 0</div>
+    </div>
+  </div>
+
+  <div class="panel a-news">
+    <div class="ph"><span class="p">&gt;</span><span class="cmd">catalysts --next 48h</span><span class="r"><button class="col">[−]</button></span></div>
+    <div class="pb"><table><tbody>
+      <tr><td class="dn">!! HIGH</td><td>FOMC decision</td><td class="n dn">in 0h 42m</td></tr>
+      <tr><td class="amb">● MED</td><td>US CPI (Nov)</td><td class="n">in 19h 42m</td></tr>
+      <tr><td class="amb">● MED</td><td>ECB speech</td><td class="n">in 1d 02h</td></tr>
+      <tr><td class="mut">○ LOW</td><td>AVGO earnings</td><td class="n">in 1d 07h</td></tr>
+    </tbody></table>
+    <p class="sm dn">⚠ High-impact release inside 45 min: new entries wait.</p></div>
+  </div>
+
+  <div class="panel a-log">
+    <div class="ph"><span class="p">&gt;</span><span class="cmd">tail -f system.log</span><span class="r"><span class="tag up">[LIVE]</span><button class="col">[−]</button></span></div>
+    <div class="pb log" id="log" aria-live="polite">
+      <div><span class="ts">[12:31:02]</span> scan.yml run finished · 41 markets · 6 setups (0 proven) · next run 12:47</div>
+      <div><span class="ts">[12:31:03]</span> <span class="up">+</span> new setup US100 ▲ LONG liquidity_sweep_reclaim 15m · <span class="dn">[AVOID]</span> measured −0.285R over 528 trades</div>
+      <div><span class="ts">[12:31:03]</span> GOLD ▼ SHORT level_break_retest 15m · <span class="amb">[WAIT]</span> untested</div>
+      <div><span class="ts">[12:33:40]</span> news · Fed press release received · FOMC statement 18:00 UTC</div>
+      <div><span class="ts">[12:34:10]</span> data · US100 feed delayed 13 min · last closed 15m bar 12:15</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 2 ALERT CARD -->
+<section class="screen" id="s-card">
+<div class="note">Same card in two places: desktop panel (left) and iPhone with the bottom tab bar (right). Numbers are SAMPLE values shaped like the
+real Decision Card (US100 liquidity sweep and reclaim, which today reads AVOID).</div>
+<div class="cardwrap">
+  <article class="alert new" aria-label="Setup US100 long">
+    <div class="hd">
+      <span class="tag dn">[AVOID]</span><span class="tag up">[LONG ▲]</span><span class="tag amb">[PAPER ONLY]</span>
+      <b>US100</b><span class="mut">15m · liquidity_sweep_reclaim · engine v2</span>
+      <span style="margin-left:auto" class="mut sm">code US100-K7QM</span>
+    </div>
+    <div class="sec">
+      <div class="lbl">&gt; plan</div>
+      <div class="lv">
+        <span class="mut">ENTRY</span><span class="glow">26,718.36 – 26,725.23</span><span class="mut sm">stop order, valid to 08:02 ET</span>
+        <span class="dn">STOP</span><span class="dn glow">26,656.08</span><span class="dn sm">−62.3 pts · −1.0R</span>
+        <span class="up">T1</span><span class="up">26,842.90</span><span class="up sm">+124.5 pts · +1.0R*</span>
+        <span class="up">T2</span><span class="up">26,905.10</span><span class="up sm">+186.7 pts · +1.5R*</span>
+      </div>
+      <div class="sm mut" style="margin-top:4px">*after costs: R:R to T1 <b style="color:var(--text)">0.96</b> (cost 0.04R) · size 0.6 lots at €50 risk</div>
+    </div>
+    <div class="sec">
+      <div class="lbl">&gt; record --source results</div>
+      <div>528 out-of-sample trades · won 29% · <span class="dn">−0.285R</span> a trade after costs · 95% interval <span class="dn">−0.39</span> to <span class="dn">−0.18</span></div>
+      <div class="sm mut">CFD markets only · not proven · a past rate is not a forecast</div>
+    </div>
+    <div class="sec chk">
+      <div class="lbl">&gt; checks</div>
+      <div><span class="dn">[✗]</span> measured edge positive <span class="mut">(−0.285R over 528)</span></div>
+      <div><span class="dn">[✗]</span> with the trend <span class="mut">(counter-trend, untested that way)</span></div>
+      <div><span class="dn">[✗]</span> R:R to T1 ≥ 2.0 after costs <span class="mut">(0.96)</span></div>
+      <div><span class="up">[✓]</span> fresh data <span class="mut">(delayed 13 min, within limit)</span></div>
+      <div><span class="amb">[!]</span> FOMC in 42 min <span class="mut">(high impact)</span></div>
+    </div>
+    <div class="sec">
+      <div class="lbl">&gt; confluences</div>
+      <div class="sm">sweep of Asia low ✓ · 1H BOS up ✓ · 15m FVG ✓ · Stoch RSI up ✓ · volume 1.3x ✓ · daily bias down ✗</div>
+    </div>
+    <div class="sec sm"><span class="dn">INVALIDATED IF</span> a 15m close below 26,656.08 · <span class="mut">event risk:</span> FOMC 18:00 UTC, CPI tomorrow 13:30 UTC</div>
+    <div class="sec" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn">[ Track ]</button><button class="btn">[ Ask the desk ]</button><button class="btn">[ Chart ]</button></div>
+  </article>
+
+  <div class="phone" aria-label="iPhone view">
+    <div class="scr">
+      <div class="status" style="gap:4px 10px"><span class="brand"><span class="p">&gt;</span> edge<span class="cursor"></span></span><span class="sess"><span>LDN</span><span class="on">[NY]</span></span><span class="tag amb" style="margin-left:auto">[DELAYED]</span></div>
+      <div class="cmdbar"><div class="in"><span class="p">&gt;</span><span class="mut">US100 15m</span></div></div>
+      <div style="padding:8px">
+        <article class="alert" style="width:100%">
+          <div class="hd"><span class="tag dn">[AVOID]</span><span class="tag up">[LONG ▲]</span><b>US100</b><span class="mut sm">15m</span></div>
+          <div class="sec"><div class="lv" style="grid-template-columns:6ch 1fr">
+            <span class="mut">ENTRY</span><span>26,718.36</span><span class="dn">STOP</span><span class="dn">26,656.08 · −1.0R</span>
+            <span class="up">T1</span><span class="up">26,842.90 · +1.0R</span><span class="up">T2</span><span class="up">26,905.10 · +1.5R</span></div>
+            <div class="sm mut">R:R 0.96 after costs · 0.6 lots</div></div>
+          <div class="sec sm">528 trades · won 29% · <span class="dn">−0.285R</span> · not proven</div>
+          <div class="sec sm"><span class="dn">[✗]</span> edge <span class="dn">[✗]</span> trend <span class="dn">[✗]</span> R:R <span class="up">[✓]</span> data <span class="amb">[!]</span> FOMC 42m</div>
+        </article>
+        <div class="panel" style="margin-top:8px"><div class="ph"><span class="p">&gt;</span><span class="cmd">tail system.log</span></div>
+          <div class="pb log sm"><div><span class="ts">[12:31]</span> 6 setups · 0 proven</div><div><span class="ts">[12:34]</span> US100 delayed 13 min</div></div></div>
+      </div>
+      <nav class="tabbar" aria-label="Sections"><button class="on">SETUPS</button><button>CHART</button><button>RISK</button><button>JOURNAL</button><button>LOG</button></nav>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 3 JOURNAL -->
+<section class="screen" id="s-journal">
+<div class="jgrid">
+  <div class="panel" style="grid-area:stats">
+    <div class="ph"><span class="p">&gt;</span><span class="cmd">journal --stats --mine</span><span class="r"><span class="tag amb">[TOO FEW TO JUDGE]</span></span></div>
+    <div class="pb">
+      <div class="stats">
+        <div class="stat"><div class="lbl">Trades</div><div class="v">12</div></div>
+        <div class="stat"><div class="lbl">Won</div><div class="v">5 <span class="mut sm">/ 12</span></div></div>
+        <div class="stat"><div class="lbl">Total R</div><div class="v dn glow">−1.8R</div></div>
+        <div class="stat"><div class="lbl">P&amp;L</div><div class="v dn">−€90</div></div>
+      </div>
+      <p class="sm mut">Under 30 trades: far too few to judge. On-plan trades: 6 (won 4, +1.9R). Off-plan: 6 (won 1, −3.7R).</p>
+      <div class="lbl">Mistake tags</div>
+      <div class="sm"><span class="tag dn">[EARLY ENTRY ×3]</span> <span class="tag dn">[CHASED ×2]</span> <span class="tag amb">[CLOSED ON INVALIDATION ×1]</span></div>
+    </div>
+  </div>
+  <div class="panel" style="grid-area:curve">
+    <div class="ph"><span class="p">&gt;</span><span class="cmd">plot equity --unit R</span></div>
+    <div class="pb"><svg id="eq" viewBox="0 0 400 150" style="width:100%;height:150px" role="img" aria-label="Sample equity curve in R"></svg></div>
+  </div>
+  <div class="panel" style="grid-area:table">
+    <div class="ph"><span class="p">&gt;</span><span class="cmd">journal --list</span>
+      <span class="r"><button class="btn" style="min-height:24px;padding:0 8px">[Your trades]</button><button class="btn" style="min-height:24px;padding:0 8px;color:var(--muted)">[System plans]</button><button class="btn pri" style="min-height:24px;padding:0 8px">[+ Add]</button></span></div>
+    <div class="pb"><table>
+      <thead><tr><th>Date</th><th>Mkt</th><th>Side</th><th class="n">Entry</th><th class="n">Stop</th><th class="n">Exit</th><th class="n">R</th><th class="n hide-s">€</th><th class="hide-s">Setup</th><th>Tags</th></tr></thead>
+      <tbody>
+        <tr><td>04 Dec</td><td>US500</td><td class="up">▲ LONG</td><td class="n">6,881.2</td><td class="n dn">6,868.0</td><td class="n">6,894.4</td><td class="n up">▲ +1.00R</td><td class="n up hide-s">+€50</td><td class="hide-s mut">engine.reentry</td><td><span class="tag up">[WIN]</span></td></tr>
+        <tr><td>04 Dec</td><td>US100</td><td class="dn">▼ SHORT</td><td class="n">26,511</td><td class="n dn">26,560</td><td class="n">26,560</td><td class="n dn">▼ −1.00R</td><td class="n dn hide-s">−€50</td><td class="hide-s mut">discretionary</td><td><span class="tag dn">[LOSS]</span> <span class="tag dn">[EARLY]</span></td></tr>
+        <tr><td>03 Dec</td><td>GOLD</td><td class="up">▲ LONG</td><td class="n">4,180.5</td><td class="n dn">4,171.0</td><td class="n">4,190.0</td><td class="n up">▲ +1.00R</td><td class="n up hide-s">+€50</td><td class="hide-s mut">live.S43</td><td><span class="tag up">[WIN]</span></td></tr>
+        <tr><td>03 Dec</td><td>US30</td><td class="up">▲ LONG</td><td class="n">47,402</td><td class="n dn">47,330</td><td class="n">47,330</td><td class="n dn">▼ −1.00R</td><td class="n dn hide-s">−€50</td><td class="hide-s mut">engine.reentry</td><td><span class="tag dn">[LOSS]</span> <span class="tag dn">[CHASED]</span></td></tr>
+        <tr><td>02 Dec</td><td>US100</td><td class="up">▲ LONG</td><td class="n">26,204</td><td class="n dn">26,150</td><td class="n">26,231</td><td class="n up">▲ +0.50R</td><td class="n up hide-s">+€25</td><td class="hide-s mut">engine.reentry</td><td><span class="tag up">[WIN]</span></td></tr>
+      </tbody></table></div>
+  </div>
+</div>
+</section>
+
+<script>
+// mockup-only script: switch screens, effects toggle, sample chart drawing, log ticker
+const $=s=>document.querySelector(s);
+document.querySelectorAll('.mock-nav [data-s]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.mock-nav [data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));
+});
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#fx').checked=!rm; document.body.classList.toggle('fx',!rm);
+$('#fx').onchange=e=>document.body.classList.toggle('fx',e.target.checked);
+
+// sample candles (seeded, fixed)
+(function(){
+  const svg=$('#chart'),W=900,H=400,ns='http://www.w3.org/2000/svg';let s=7;const rnd=()=>((s=s*16807%2147483647)/2147483647);
+  const N=70,c=[];let p=26760;for(let i=0;i<N;i++){const o=p,cl=o+(rnd()-.5)*60+(26720-o)*.08-(i>30&&i<42?14:0)+(i>48?5:0),h=Math.max(o,cl)+rnd()*25,l=Math.min(o,cl)-rnd()*25;c.push({o,cl,h,l,v:.3+rnd()});p=cl}
+  const lo=Math.min(26580,...c.map(x=>x.l))-20,hi=Math.max(26870,...c.map(x=>x.h))+20,ch=300,y=v=>10+(hi-v)/(hi-lo)*ch,cw=(W-90)/N;
+  const el=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
+  for(let g=0;g<6;g++){const yy=10+g*ch/5;el('line',{x1:0,x2:W-80,y1:yy,y2:yy,stroke:'#1f3d26','stroke-width':.6})}
+  // zones
+  el('rect',{x:cw*34,y:y(26640),width:W-80-cw*34,height:y(26600)-y(26640),fill:'rgba(0,255,102,.10)'});
+  el('text',{x:cw*34+4,y:y(26640)+12,fill:'#6b8f71','font-size':10,'font-family':'JetBrains Mono, ui-monospace, Menlo, monospace'}).textContent='OB 1H (bull)';
+  el('rect',{x:cw*52,y:y(26770),width:W-80-cw*52,height:y(26740)-y(26770),fill:'rgba(255,176,0,.10)'});
+  el('text',{x:cw*52+4,y:y(26770)+12,fill:'#6b8f71','font-size':10,'font-family':'JetBrains Mono, ui-monospace, Menlo, monospace'}).textContent='FVG 15m';
+  el('line',{x1:0,x2:W-80,y1:y(26604),y2:y(26604),stroke:'#ff3b3b','stroke-dasharray':'2 4','stroke-width':.8});
+  el('text',{x:4,y:y(26604)-3,fill:'#6b8f71','font-size':10,'font-family':'JetBrains Mono, ui-monospace, Menlo, monospace'}).textContent='ASIA LOW (swept)';
+  c.forEach((k,i)=>{const x=i*cw+cw/2,up=k.cl>=k.o,col=up?'#00ff66':'#ff3b3b';
+    el('line',{x1:x,x2:x,y1:y(k.h),y2:y(k.l),stroke:col,'stroke-width':1});
+    el('rect',{x:x-cw*.32,y:y(Math.max(k.o,k.cl)),width:cw*.64,height:Math.max(1,Math.abs(y(k.o)-y(k.cl))),fill:up?'none':col,stroke:col,'stroke-width':1});
+    el('rect',{x:x-cw*.32,y:H-k.v*45,width:cw*.64,height:k.v*45,fill:up?'rgba(0,255,102,.35)':'rgba(255,59,59,.35)'});});
+  [['ENTRY',26718,'#e6ffe9'],['STOP −1R',26656,'#ff3b3b'],['T1 +1R',26843,'#00ff66']].forEach(([t,v,col])=>{
+    if(v<lo||v>hi)return;el('line',{x1:0,x2:W-80,y1:y(v),y2:y(v),stroke:col,'stroke-dasharray':'6 4','stroke-width':1});
+    el('rect',{x:W-80,y:y(v)-8,width:80,height:16,fill:'#0f1410',stroke:col,'stroke-width':.8});
+    el('text',{x:W-76,y:y(v)+4,fill:col,'font-size':10,'font-family':'JetBrains Mono, ui-monospace, Menlo, monospace'}).textContent=t+' '+v.toLocaleString()});
+})();
+// sample equity curve in R
+(function(){const svg=$('#eq'),ns='http://www.w3.org/2000/svg',r=[1,-1,1,-1,.5,-1,-1,1,-1,-.3,1,-1],eq=[0];r.forEach(v=>eq.push(eq.at(-1)+v));
+  const lo=Math.min(...eq)-.5,hi=Math.max(...eq)+.5,x=i=>10+i*(380/(eq.length-1)),y=v=>10+(hi-v)/(hi-lo)*120;
+  const z=document.createElementNS(ns,'line');Object.entries({x1:10,x2:390,y1:y(0),y2:y(0),stroke:'#1f3d26'}).forEach(([k,v])=>z.setAttribute(k,v));svg.appendChild(z);
+  const p=document.createElementNS(ns,'polyline');p.setAttribute('points',eq.map((v,i)=>x(i)+','+y(v)).join(' '));p.setAttribute('fill','none');p.setAttribute('stroke','#00ff66');p.setAttribute('stroke-width',1.5);svg.appendChild(p);
+  eq.forEach((v,i)=>{if(!i)return;const c=document.createElementNS(ns,'text');c.setAttribute('x',x(i)-4);c.setAttribute('y',y(v)+(r[i-1]>0?-6:14));c.setAttribute('font-size',10);c.setAttribute('font-family','JetBrains Mono, ui-monospace, Menlo, monospace');c.setAttribute('fill',r[i-1]>0?'#00ff66':'#ff3b3b');c.textContent=r[i-1]>0?'▲':'▼';svg.appendChild(c)});
+  const t=document.createElementNS(ns,'text');t.setAttribute('x',300);t.setAttribute('y',145);t.setAttribute('font-size',10);t.setAttribute('fill','#6b8f71');t.setAttribute('font-family','JetBrains Mono, ui-monospace, Menlo, monospace');t.textContent='12 trades · −1.8R';svg.appendChild(t)})();
+</script>
+</body>
+</html>
