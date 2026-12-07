@@ -248,3 +248,9 @@ priced as the Trading 212 gold CFD: GOLD row spread + its overnight fee, profile
   **currencies lose every era since 2010 (-0.25 to -0.35R)**. Against random entries on the same ETFs with the same holding lengths
   (2010 on), every class except currencies (1st percentile) is at the 95th-100th percentile: the breakout timing, not just holding, adds.
   Cash ETFs are an artefact (tiny stops). Never pick a class from this table: a class-filtered version would be a new rule needing fresh data.
+- **X2501 in the combined set (7 Dec 2026, descriptive; `research/portfolio_x2501.py` -> research/results/2026-12-06-x2501/PORTFOLIO_X2501.md,
+  backtests/research/portfolio_x2501.json):** on the 15 international indices with PORTFOLIO.md's sizing (0.5% a signal, split across the
+  day's markets). X2501 alone: +3.7%/yr since 1980 but **+0.6%/yr since 2010 with a 23% drawdown**. Added to the steady three (B3, E20, N3):
+  since 2010 +1.9%/yr (max DD 7.6%) becomes +2.5%/yr (max DD 26.6%): a little more return for over three times the drawdown. Its monthly
+  correlation with the others is near 0 (+0.55 with C2, the other momentum rule). On index markets since 2010 it does not earn its risk;
+  its post-2010 case rests on US stock ETFs (BREAKDOWN.md). Not added to any recommended set.

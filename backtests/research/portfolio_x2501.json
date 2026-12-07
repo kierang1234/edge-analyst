@@ -1,0 +1,154 @@
+{
+ "sets": {
+  "All held-up strategies without X2501": {
+   "trades": 6392,
+   "months": 563,
+   "r_per_year": 13.69,
+   "pct_per_year_at_0_5": 6.85,
+   "max_drawdown_pct": 16.3,
+   "losing_months_pct": 35.3,
+   "sharpe_monthly_annualised": 0.82
+  },
+  "All held-up strategies with X2501": {
+   "trades": 7645,
+   "months": 563,
+   "r_per_year": 21.14,
+   "pct_per_year_at_0_5": 10.57,
+   "max_drawdown_pct": 30.6,
+   "losing_months_pct": 38.5,
+   "sharpe_monthly_annualised": 0.93
+  },
+  "Steady three (B3, E20, N3)": {
+   "trades": 3655,
+   "months": 563,
+   "r_per_year": 3.55,
+   "pct_per_year_at_0_5": 1.78,
+   "max_drawdown_pct": 10.3,
+   "losing_months_pct": 39.1,
+   "sharpe_monthly_annualised": 0.54
+  },
+  "Steady three + X2501": {
+   "trades": 4908,
+   "months": 563,
+   "r_per_year": 11.0,
+   "pct_per_year_at_0_5": 5.5,
+   "max_drawdown_pct": 26.6,
+   "losing_months_pct": 43.2,
+   "sharpe_monthly_annualised": 0.77
+  },
+  "X2501 alone": {
+   "trades": 1253,
+   "months": 563,
+   "r_per_year": 7.45,
+   "pct_per_year_at_0_5": 3.72,
+   "max_drawdown_pct": 23.3,
+   "losing_months_pct": 38.9,
+   "sharpe_monthly_annualised": 0.61
+  }
+ },
+ "eras": {
+  "1980-2009": {
+   "All held-up strategies without X2501": {
+    "trades": 0,
+    "months": 360,
+    "r_per_year": 19.34,
+    "pct_per_year_at_0_5": 9.67,
+    "max_drawdown_pct": 8.4,
+    "losing_months_pct": 31.4,
+    "sharpe_monthly_annualised": 1.03
+   },
+   "All held-up strategies with X2501": {
+    "trades": 0,
+    "months": 360,
+    "r_per_year": 30.3,
+    "pct_per_year_at_0_5": 15.15,
+    "max_drawdown_pct": 20.6,
+    "losing_months_pct": 34.2,
+    "sharpe_monthly_annualised": 1.23
+   },
+   "Steady three (B3, E20, N3)": {
+    "trades": 0,
+    "months": 360,
+    "r_per_year": 3.38,
+    "pct_per_year_at_0_5": 1.69,
+    "max_drawdown_pct": 10.3,
+    "losing_months_pct": 38.9,
+    "sharpe_monthly_annualised": 0.51
+   },
+   "Steady three + X2501": {
+    "trades": 0,
+    "months": 360,
+    "r_per_year": 14.34,
+    "pct_per_year_at_0_5": 7.17,
+    "max_drawdown_pct": 24.2,
+    "losing_months_pct": 40.8,
+    "sharpe_monthly_annualised": 0.96
+   },
+   "X2501 alone": {
+    "trades": 0,
+    "months": 360,
+    "r_per_year": 10.96,
+    "pct_per_year_at_0_5": 5.48,
+    "max_drawdown_pct": 14.1,
+    "losing_months_pct": 34.4,
+    "sharpe_monthly_annualised": 0.86
+   }
+  },
+  "2010-2026": {
+   "All held-up strategies without X2501": {
+    "trades": 0,
+    "months": 203,
+    "r_per_year": 3.68,
+    "pct_per_year_at_0_5": 1.84,
+    "max_drawdown_pct": 16.3,
+    "losing_months_pct": 42.4,
+    "sharpe_monthly_annualised": 0.32
+   },
+   "All held-up strategies with X2501": {
+    "trades": 0,
+    "months": 203,
+    "r_per_year": 4.91,
+    "pct_per_year_at_0_5": 2.45,
+    "max_drawdown_pct": 30.6,
+    "losing_months_pct": 46.3,
+    "sharpe_monthly_annualised": 0.27
+   },
+   "Steady three (B3, E20, N3)": {
+    "trades": 0,
+    "months": 203,
+    "r_per_year": 3.86,
+    "pct_per_year_at_0_5": 1.93,
+    "max_drawdown_pct": 7.6,
+    "losing_months_pct": 39.4,
+    "sharpe_monthly_annualised": 0.58
+   },
+   "Steady three + X2501": {
+    "trades": 0,
+    "months": 203,
+    "r_per_year": 5.08,
+    "pct_per_year_at_0_5": 2.54,
+    "max_drawdown_pct": 26.6,
+    "losing_months_pct": 47.3,
+    "sharpe_monthly_annualised": 0.39
+   },
+   "X2501 alone": {
+    "trades": 0,
+    "months": 203,
+    "r_per_year": 1.22,
+    "pct_per_year_at_0_5": 0.61,
+    "max_drawdown_pct": 23.3,
+    "losing_months_pct": 46.8,
+    "sharpe_monthly_annualised": 0.11
+   }
+  }
+ },
+ "x2501_correlation_2000_on": {
+  "Turn of the month (E24)": 0.01,
+  "Monthly index trend": 0.02,
+  "Index dip-buy (E20)": 0.07,
+  "Halloween Nov-Apr (N4)": 0.08,
+  "Turnaround Tuesday (N3)": -0.12,
+  "Index momentum rotation (B3, top 3)": 0.14,
+  "52-week-high momentum (C2)": 0.55
+ }
+}
