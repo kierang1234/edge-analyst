@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .base import ET, check, et_time, roll_business
+from .base import ET, NYSE_BDAY, check, et_time, roll_business
 
 
 def parse_earnings(df: pd.DataFrame, sym: str) -> pd.DataFrame:
@@ -52,10 +52,11 @@ def parse_ratings(df: pd.DataFrame, sym: str) -> pd.DataFrame:
                           "Action": "action", "priceTargetAction": "pt_action", "currentPriceTarget": "pt_now",
                           "priorPriceTarget": "pt_prior"})
     d["date"] = pd.to_datetime(d["date"]).dt.tz_localize(None).dt.normalize()
-    d["public_utc"] = et_time(roll_business(d["date"], 1), "09:30").array
+    d["public_utc"] = et_time(roll_business(d["date"], 1, NYSE_BDAY), "09:30").array
     d["symbol"] = sym.upper()
     if "pt_now" in d and "pt_prior" in d:
-        d["pt_change_pct"] = (pd.to_numeric(d["pt_now"], errors="coerce") / pd.to_numeric(d["pt_prior"], errors="coerce") - 1) * 100
+        prior = pd.to_numeric(d["pt_prior"], errors="coerce")
+        d["pt_change_pct"] = (pd.to_numeric(d["pt_now"], errors="coerce") / prior.where(prior > 0) - 1) * 100  # no prior target: NaN
     return check(d)
 
 

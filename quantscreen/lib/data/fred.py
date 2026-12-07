@@ -8,7 +8,7 @@ import io
 
 import pandas as pd
 
-from .base import check, et_time, http_get, roll_business
+from .base import check, et_time, plain_get, roll_business
 
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}"
 
@@ -26,5 +26,5 @@ def parse(raw: bytes, sid: str) -> pd.DataFrame:
 
 
 def series(sid: str = "DFII10", get=None) -> pd.DataFrame:
-    get = get or (lambda u: http_get(u))
+    get = get or plain_get
     return parse(get(URL.format(sid=sid)), sid)

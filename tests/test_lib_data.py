@@ -102,6 +102,17 @@ def test_ratings_usable_next_business_day_open():
     df = yahoo_events.ratings("MSFT", fetch=lambda s: raw)
     assert df["public_utc"].iloc[0] == T("2026-12-07 14:30", tz="UTC")  # Fri -> Mon 09:30 New York
     assert df["pt_change_pct"].iloc[0] == pytest.approx(10)
+    raw.index = pd.DatetimeIndex([T("2026-11-10")], name="GradeDate")
+    raw["priorPriceTarget"] = 0.0
+    df = yahoo_events.ratings("MSFT", fetch=lambda s: raw)
+    assert df["public_utc"].iloc[0] == T("2026-11-11 14:30", tz="UTC")  # Veterans Day: NYSE open (federal holiday)
+    assert np.isnan(df["pt_change_pct"].iloc[0])
+
+
+def test_nyse_calendar():
+    from quantscreen.lib.data.base import NYSECalendar
+    h = set(NYSECalendar().holidays("2026-01-01", "2026-12-31").strftime("%m-%d"))
+    assert {"01-01", "04-03", "06-19", "07-03", "11-26", "12-25"} <= h and "10-12" not in h and "11-11" not in h
 
 
 def test_gdelt_seen_time():
