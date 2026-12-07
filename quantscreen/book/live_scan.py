@@ -339,6 +339,9 @@ def load_scan() -> dict | None:
         return None
 
 
+_SITE_CACHE: dict = {}
+
+
 def for_site() -> dict:
     """The website's live setups: the hourly job's saved scan when there is an online journal (never a scan on the server), else a
     background scan (the Mac without an online journal)."""
@@ -349,8 +352,11 @@ def for_site() -> dict:
         online = False
     if not online:
         return scan_background()
+    if _SITE_CACHE.get("d") is not None and time.time() - _SITE_CACHE["t"] < 60:  # one database read a minute, not one per visitor
+        return _SITE_CACHE["d"]
     saved = load_scan()
     if saved is not None:
+        _SITE_CACHE.update(t=time.time(), d=saved)
         return saved
     return {"setups": [], "label": "TRIAL (paper only)", "built": None,
             "note": "No saved scan yet: the hourly scan (GitHub Actions, weekdays 13:05-20:05 UTC) saves its first one on the next weekday."}

@@ -1,6 +1,6 @@
 // Minimal service worker so the app is installable; always goes to the network
 // (market data must be live), with the app shell as an offline fallback.
-const SHELL = "edge-shell-v4";
+const SHELL = "edge-shell-v5";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(["/", "/static/styles.css", "/static/terminal.css", "/static/app.js", "/static/icon-192.png"])));
   self.skipWaiting();
@@ -10,8 +10,10 @@ self.addEventListener("activate", (e) => e.waitUntil(
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
-  // cache: "no-cache" revalidates with the server every time, so a deploy shows up on the next load
-  e.respondWith(fetch(e.request, { cache: "no-cache" }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+  // Files whose URL carries their version (?v=<hash>, vendor/<name>-<version>) never change: let the browser cache serve them.
+  // Everything else (the page itself) is re-checked every time, so a deploy shows up on the next load.
+  const versioned = url.searchParams.has("v") || url.pathname.startsWith("/static/vendor/");
+  e.respondWith(fetch(e.request, versioned ? {} : { cache: "no-cache" }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
 
 // Push notifications (4 Dec 2026): the same alerts as the emails. The tag makes a repeated alert replace the old one.

@@ -469,10 +469,19 @@ async function loadBookSignals() {
 document.addEventListener("DOMContentLoaded", () => {
   $("#bookBtn")?.addEventListener("click", showBook);
   $("#bookClose")?.addEventListener("click", () => { $("#bookView").hidden = true; });
-  loadBookSignals();
-  setInterval(loadBookSignals, 10 * 60 * 1000);
-  loadLiveSetups();
-  setInterval(loadLiveSetups, 5 * 60 * 1000);
+  // Both cards live on the Scan page: load them when it opens (and refresh while it's open), not on every page load
+  // (/api/book/signals is ~650 KB).
+  const scanView = $("#scanView"), last = { sig: 0, live: 0 };
+  const scanOpen = () => scanView && !scanView.hidden && !document.hidden;
+  const refresh = () => {
+    if (!scanOpen()) return;
+    const now = Date.now();
+    if (now - last.sig > 10 * 60 * 1000) { last.sig = now; loadBookSignals(); }
+    if (now - last.live > 5 * 60 * 1000) { last.live = now; loadLiveSetups(); }
+  };
+  if (scanView) new MutationObserver(refresh).observe(scanView, { attributes: true, attributeFilter: ["hidden"] });
+  refresh();
+  setInterval(refresh, 60 * 1000);
 });
 
 async function loadResearch(where) {

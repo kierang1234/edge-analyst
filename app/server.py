@@ -172,7 +172,11 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 async def revalidate_static(request: Request, call_next):
     """Without Cache-Control, browsers reuse old JS/CSS after a deploy. no-cache = always check the ETag (cheap 304s)."""
     resp = await call_next(request)
-    if request.url.path == "/" or request.url.path.startswith("/static/") or request.url.path == "/sw.js":
+    path = request.url.path
+    if path.startswith("/static/") and resp.status_code == 200 and ("v" in request.query_params or path.startswith("/static/vendor/")):
+        # the URL changes whenever the file does (?v=<content hash>, or a version in the vendor file name): never re-check it
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif path == "/" or path.startswith("/static/") or path == "/sw.js":
         resp.headers["Cache-Control"] = "no-cache"
     return resp
 
