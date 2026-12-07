@@ -335,6 +335,7 @@ def test_weekly_numbers_check_flags_invented_figures():
     assert check_numbers(ok, ev) == []
     assert check_numbers("Won 41% of 107 trades, total -3.4R.", ev) == []          # rounding to fewer decimals is fine
     assert check_numbers("Expectancy was 0.25R over 120 trades.", ev) == ["0.25", "120"]
+    assert check_numbers("A speech on December 7th and the 9 Dec FOMC; 120 trades.", ev) == ["120"]  # dates in words aren't figures
 
 
 def test_weekly_report_survives_a_missing_model_and_keeps_code_tables(tmp_path):

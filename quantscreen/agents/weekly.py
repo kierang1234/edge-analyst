@@ -152,6 +152,8 @@ def evidence(today: dt.date | None = None, journal=None, reviews=None, signals=N
 
 # ---- the numbers check -------------------------------------------------------------------------------------------------------------
 
+_MONTHS = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
+_WORD_DATE = re.compile(rf"\b{_MONTHS}\s+\d{{1,2}}(?:st|nd|rd|th)?\b|\b\d{{1,2}}(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTHS}\b")
 _NUM = re.compile(r"(?<![\w.])[-+−]?\d[\d,]*(?:\.\d+)?")
 
 
@@ -185,6 +187,7 @@ def check_numbers(text: str, ev: dict) -> list:
     gate's own thresholds are ignored."""
     known = _numbers(ev) | {30.0, 100.0, 0.0, 95.0}
     body = re.sub(r"\d{4}-\d{2}-\d{2}", " ", text)
+    body = _WORD_DATE.sub(" ", body)  # "December 7th", "7 Dec": a date, not a figure
     body = re.sub(r"(?m)^\s*\d+[.)]\s", " ", body)
     bad = []
     for m in _NUM.findall(body):
