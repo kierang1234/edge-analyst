@@ -1,0 +1,67 @@
+# Strategy library A-S: parameters (docs/STRATEGY_LIBRARY.md sec. 4). Phase 1, 7 Dec 2026.
+# Status is the USER'S decision only: TESTING / APPROVED / RETIRED. Code never changes it, and nothing here is approved.
+# Every strategy starts TESTING; none has been run yet. Defaults are the values in brackets in the brief.
+# Changing a parameter after seeing results is a new hypothesis: copy the strategy to a new version, never edit this one in place.
+
+version: 1
+
+defaults:
+  entry: {type: limit_next_bar, cancel_after_bars: 4}
+  stop_min_atr: 0.25
+  targets_r: [2.0, 3.0]
+  t1_fraction: 0.5          # half off at T1, stop to entry
+  stop_first: true
+  gaps_fill_at_open: true
+  stocks_test_as: [cfd, invest]
+
+strategies:
+  A: {name: Earnings gap continuation, family: stocks, horizon: intraday, status: TESTING,
+      params: {eps_surprise_min: 0.0, require_guidance_raised: false, gap_pct_min: 4.0, rvol_min: 3.0, rvol_window_min: 15,
+               opening_range_min: 15, pullback_holds_gap_frac: 0.5, index_ma_days: 20, flat_by_et: "15:55"}}
+  B: {name: Insider cluster + trigger, family: stocks, horizon: 1-5d, status: TESTING,
+      params: {min_insiders: 2, lookback_days: 30, min_pct_mcap: 0.01, ma_days: 20, rs_days: 63, sweep_lookback_1h: 20,
+               bos_within_bars: 6, time_stop_sessions: 5}}
+  C: {name: News catalyst momentum, family: stocks, horizon: intraday, status: TESTING,
+      params: {news_max_age_min: 60, rvol_min: 5.0, stop_cap_atr: 0.5, targets_r: [1.5, 2.5], time_stop_min: 90}}
+  D: {name: Failed-news fade, family: stocks, horizon: intraday, side: short, status: TESTING,
+      params: {gap_pct_min: 3.0, rvol_min: 2.0, t1: half_gap_fill, t2: prior_close, flat_by_et: "15:55"}}
+  E: {name: Post-earnings drift swing, family: stocks, horizon: 2-5d, status: TESTING,
+      params: {surprise_top_pct: 20, require_guidance_raised: false, entry_days: [2, 3], trail_atr_1h: 2.0, t1_r: 3.0,
+               time_stop_sessions: 5}}
+  F: {name: Sympathy laggard, family: cross_asset, horizon: intraday-2d, status: TESTING,
+      params: {corr_days: 60, corr_min: 0.6, catch_up_rate_min: 55, leader_move_atr_min: 2.0, laggard_move_atr_max: 0.5,
+               time_stop_sessions: 2}}
+  G: {name: Short squeeze, family: stocks, horizon: intraday-3d, status: TESTING,
+      params: {short_pct_float_min: 15, days_to_cover_min: 5, catalyst_max_age_h: 24, high_days: 20, rvol_min: 3.0,
+               stop_atr_15m: 1.5, trail_atr: 2.0, time_stop_sessions: 3, size_factor: 0.5}}
+  H: {name: Analyst upgrade + relative strength, family: stocks, horizon: 1-3d, status: TESTING,
+      params: {target_raise_pct_min: 10, firm_calls_min: 20, firm_hit_rate_min: 55, gap_hold_min: 30, opening_range_min: 30,
+               time_stop_sessions: 3, same_day_version: untestable}}
+  I: {name: Growth quality breakout, family: stocks, horizon: 2-5d, status: TESTING,
+      params: {revenue_growth_min_pct: 20, debt_equity_max: 1.5, range_days: 10, range_ratio_max: 0.6, avg_range_days: 50,
+               near_52w_high_pct: 5, rvol_min: 2.0, time_stop_sessions: 5, test_without_growth_filter: true}}
+  J: {name: Macro event reaction, family: cross_asset, horizon: intraday, status: TESTING,
+      params: {events: [CPI, NFP, PMI, FOMC, ECB, BoE, BoJ], pre_range_min: 30, spike_within_min: 15,
+               surprise_proxy: first_5m_move_atr, skip_smallest_bucket: true, time_stop_min: 120}}
+  K: {name: No-news gap fade, family: cross_asset, horizon: intraday, status: TESTING,
+      params: {gap_pct_min_stock: 2.5, gap_pct_min_index: 0.75, target: prior_close}}
+  L: {name: Insider selling + failed breakout, family: stocks, horizon: 1-3d, side: short, status: TESTING,
+      params: {min_insiders: 3, lookback_days: 30, exclude_10b5_1: true, high_days: 20, time_stop_sessions: 3,
+               test_without_insider_filter: true}}
+  M: {name: Inventory reaction, family: commodities, horizon: intraday, status: TESTING,
+      params: {reports: [eia_crude, eia_gas], seasonal_years: 5, skip_smallest_bucket: true, pre_range_min: 30,
+               spike_within_min: 15, time_stop_min: 120}}
+  N: {name: Cross-index SMT, family: indices, horizon: intraday, status: TESTING,
+      params: {pairs: [[US100, US500], [US100, US30], [US500, US30], [DE40, EU50]], smt_within_bars: 3, tf: 15m,
+               no_trade_near_release_min: 30}}
+  O: {name: Gold / silver vs USD and real yields, family: commodities, horizon: intraday-3d, status: TESTING,
+      params: {dxy_trend_days: 5, real_yield_change_days: 5, no_fed_within_h: 24, time_stop_sessions: 3,
+               test_without_yields_filter: true}}
+  P: {name: COT extreme + reversal, family: commodities, horizon: 2-10d, status: TESTING,
+      params: {extreme_pct: 10, extreme_pct_grid: [5, 10, 20], lookback_years: 3, high_days: 20, time_stop_sessions: 10}}
+  Q: {name: Mega-cap earnings to index, family: indices, horizon: intraday, status: TESTING,
+      params: {top_weights: 10, weights: today_labelled, opening_range_min: 15, fade_variant: true, flat_at_close: true}}
+  R: {name: Breadth divergence, family: indices, horizon: intraday-3d, status: TESTING,
+      params: {high_days: 20, breadth_ma_days: 50, breadth_drop_pts: 10, time_stop_sessions: 3}}
+  S: {name: Seasonality + trigger, family: commodities, horizon: 2-10d, status: TESTING,
+      params: {min_years: 10, min_same_sign_pct: 65, time_stop_sessions: 10, training_years_only: true}}

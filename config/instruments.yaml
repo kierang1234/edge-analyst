@@ -1,0 +1,68 @@
+# Strategy library instrument config (docs/STRATEGY_LIBRARY.md sec. 2; Phase 1, 7 Dec 2026).
+# Names are Trading 212's as given in the user's brief; Trading 212 blocks automated reading of its catalogue, so availability of
+# anything new must be confirmed by the user. Costs are NOT repeated here: `cost_row` points at data/costs.csv (the single cost table).
+# `feed` = the live / long-daily source (Yahoo); `proxy` = the long-intraday-history stand-in (Alpaca SIP ETF, 2016 on), labelled.
+# Hours and sessions are in each venue's local time, so daylight saving is handled per date (quantscreen/lib/instruments.py).
+
+version: 1
+
+sessions:            # venue-local windows; an instrument lists the ones that apply to it
+  asia:   {tz: Asia/Tokyo,       start: "09:00", end: "15:00"}
+  london: {tz: Europe/London,    start: "08:00", end: "16:30"}
+  ny:     {tz: America/New_York, start: "09:30", end: "16:00"}
+  premarket_us: {tz: America/New_York, start: "04:00", end: "09:30"}
+  frankfurt: {tz: Europe/Berlin, start: "09:00", end: "17:30"}
+
+pessimistic_cost_multiplier: 1.5
+
+groups:              # correlation groups (risk advisor + pair features); sub-groups for stocks
+  - us_indices
+  - eu_indices
+  - asia_indices
+  - energy
+  - precious_metals
+  - industrial_metals
+  - agriculture
+  - us_stocks
+  - eu_stocks
+
+instruments:
+  # ---------------- indices (Trading 212 CFDs)
+  - {key: US100,  name: US Tech 100,          asset_class: index, group: us_indices,   feed: NQ=F,  cash: ^NDX,  proxy: QQQ, currency: USD, point_value: 1, cost_row: US100,  hours: ny, sessions: [asia, london, ny]}
+  - {key: US500,  name: US 500,               asset_class: index, group: us_indices,   feed: ES=F,  cash: ^GSPC, proxy: SPY, currency: USD, point_value: 1, cost_row: US500,  hours: ny, sessions: [asia, london, ny]}
+  - {key: US30,   name: Wall Street 30,       asset_class: index, group: us_indices,   feed: YM=F,  cash: ^DJI,  proxy: DIA, currency: USD, point_value: 1, cost_row: US30,   hours: ny, sessions: [asia, london, ny]}
+  - {key: US2000, name: US Small Cap 2000,    asset_class: index, group: us_indices,   feed: RTY=F, cash: ^RUT,  proxy: IWM, currency: USD, point_value: 1, cost_row: US2000, hours: ny, sessions: [asia, london, ny]}
+  - {key: DE40,   name: Germany 40,           asset_class: index, group: eu_indices,   feed: ^GDAXI, cash: ^GDAXI, proxy: EWG, currency: EUR, point_value: 1, cost_row: DE40, hours: frankfurt, sessions: [asia, london, ny]}
+  - {key: EU50,   name: Europe 50,            asset_class: index, group: eu_indices,   feed: ^STOXX50E, cash: ^STOXX50E, proxy: FEZ, currency: EUR, point_value: 1, cost_row: INDEX_DEFAULT, hours: frankfurt, sessions: [asia, london, ny]}
+  - {key: UK100,  name: UK 100,               asset_class: index, group: eu_indices,   feed: ^FTSE, cash: ^FTSE, proxy: EWU, currency: GBP, point_value: 1, cost_row: UK100, hours: london, sessions: [asia, london, ny]}
+  - {key: JP225,  name: Japan 225,            asset_class: index, group: asia_indices, feed: ^N225, cash: ^N225, proxy: EWJ, currency: JPY, point_value: 1, cost_row: JP225, hours: asia, sessions: [asia, london, ny]}
+  # ---------------- commodities (Trading 212 CFDs; CME Globex hours, so all three sessions)
+  - {key: OIL,    name: Oil (WTI),            asset_class: commodity, group: energy,            feed: CL=F, proxy: USO,  currency: USD, point_value: 1, cost_row: OIL,    hours: ny, sessions: [asia, london, ny]}
+  - {key: BRENT,  name: Oil Brent,            asset_class: commodity, group: energy,            feed: BZ=F, proxy: BNO,  currency: USD, point_value: 1, cost_row: BRENT,  hours: london, sessions: [asia, london, ny]}
+  - {key: NATGAS, name: Natural Gas,          asset_class: commodity, group: energy,            feed: NG=F, proxy: UNG,  currency: USD, point_value: 1, cost_row: NATGAS, hours: ny, sessions: [asia, london, ny]}
+  - {key: GOLD,   name: Gold,                 asset_class: commodity, group: precious_metals,   feed: GC=F, proxy: GLD,  currency: USD, point_value: 1, cost_row: GOLD,   hours: ny, sessions: [asia, london, ny]}
+  - {key: SILVER, name: Silver,               asset_class: commodity, group: precious_metals,   feed: SI=F, proxy: SLV,  currency: USD, point_value: 1, cost_row: SILVER, hours: ny, sessions: [asia, london, ny]}
+  - {key: COPPER, name: Copper,               asset_class: commodity, group: industrial_metals, feed: HG=F, proxy: CPER, currency: USD, point_value: 1, cost_row: CPER,   hours: ny, sessions: [asia, london, ny]}
+  - {key: CORN,   name: Corn,                 asset_class: commodity, group: agriculture,       feed: ZC=F, proxy: CORN, currency: USD, point_value: 1, cost_row: CORN,   hours: ny, sessions: [ny], daily_only: true}
+  - {key: WHEAT,  name: Wheat,                asset_class: commodity, group: agriculture,       feed: ZW=F, proxy: WEAT, currency: USD, point_value: 1, cost_row: WEAT,   hours: ny, sessions: [ny], daily_only: true}
+  - {key: SOYBEAN, name: Soybeans,            asset_class: commodity, group: agriculture,       feed: ZS=F, proxy: SOYB, currency: USD, point_value: 1, cost_row: SOYB,   hours: ny, sessions: [ny], daily_only: true}
+
+# Stocks are not listed one by one: they come from the stored universes (S&P 500/400/600 + Nasdaq-100; Euro Stoxx 50 members).
+# Each stock gets this template; its sub-group (correlation) comes from its sector (quantscreen/lib/instruments.stock()).
+stock_template:
+  us: {asset_class: stock, group: us_stocks, currency: USD, point_value: 1, cost_row: STOCK, cost_row_invest: STOCK_INVEST, hours: ny, sessions: [premarket_us, ny]}
+  eu: {asset_class: stock, group: eu_stocks, currency: EUR, point_value: 1, cost_row: STOCK, cost_row_invest: STOCK_INVEST, hours: frankfurt, sessions: [london]}
+
+# Sub-groups that move together (sector ETF used for relative strength)
+stock_subgroups:
+  mega_cap_tech: {etf: XLK, members: [AAPL, MSFT, NVDA, AMZN, GOOGL, GOOG, META, TSLA, AVGO]}
+  semis:         {etf: SMH}
+  software:      {etf: IGV}
+  energy:        {etf: XLE}
+  miners:        {etf: GDX}
+  banks:         {etf: KBE}
+  health:        {etf: XLV}
+  consumer:      {etf: XLY}
+
+# Trading 212 Invest shares: commission-free, 0.15% FX fee each way on a EUR account buying USD shares, no nightly fee, long only.
+# (STOCK_INVEST is added to data/costs.csv with confirmed=false until the user checks the fee on their account.)
