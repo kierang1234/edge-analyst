@@ -266,3 +266,10 @@ priced as the Trading 212 gold CFD: GOLD row spread + its overnight fee, profile
   +0.09R before, **-0.02R / -0.09R after** (the 140-ETF group's cost in R is inflated by bond and cash ETFs' tiny stops). The breakout's edge is
   in the long holds: cut to a week or two, little is left before costs and the 0.31% round trip takes it. Answers the user's question on
   few-day holds for this rule: no. Ledger 86 cells. Never re-run.
+
+## Volatility-scaled sizing (7 Dec 2026, pre-registered `research/sizing_vol.json`, commit 6e3cf3c; `research/sizing_vol.py`)
+Same trades and R as PORTFOLIO.md (seen before: a sizing study, not new strategy evidence); only the risk per signal changes. Steady three
+(B3, E20, N3), monthly Sharpe: flat 0.51 (1980-2009) / 0.58 (2010-2026). V1 per-market vol scaling: 0.42 / 0.59, deeper drawdown (14.0% vs
+10.3%). V2 portfolio vol targeting: 0.41 / 0.75 (2010-2026 drawdown 5.4% vs 7.6%; Sharpe difference 97.5% interval +0.04 to +0.32), but worse
+1980-2009. Verdict for both: **no help** (the rule needed better Sharpe in both eras). Keep flat 0.5% sizing. V2's recent gain is a hindsight
+observation: testing it needs a new id and fresh data. Never re-run.

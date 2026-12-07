@@ -714,6 +714,10 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   100). Nightly in book.yml after the other forward runs; `/api/research/tracker`; top card on the Strategies page; first table of the
   Saturday report.
 
+- Volatility sizing (7 Dec 2026, `research/sizing_vol.json` / `.py` -> research/results/2026-12-07-sizing/SIZING.md, backtests/research/sizing_vol.json):
+  per-market vol scaling (V1) and portfolio vol targeting (V2) vs flat 0.5% on the steady three: both "no help" (V2 better since 2010, Sharpe
+  0.75 vs 0.58, but worse 1980-2009). Keep flat sizing. One look: never re-run.
+
 ## Backtest lab (5 Dec 2026, user's 112-strategy brief; branch backtest-lab)
 - `docs/BACKTEST_LAB_PLAN.md` maps the brief against earlier tests. Already-tested ideas are carried over
   (`research/lab/carried.csv`), never re-run (user's call). Risk limits stay the rulebook's (user's call).
