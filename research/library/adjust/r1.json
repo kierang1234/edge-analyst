@@ -1,0 +1,237 @@
+{
+ "round": 1,
+ "written": "2026-12-07",
+ "start": "2026-12-08",
+ "why": "User's request (7 Dec 2026): adjust the library strategies and keep testing them live until something makes positive R. Ideas from the Phase 2 development diagnostics (research/library/results/20261207-1827_8b31e65); judged ONLY on trades from the start date, with the forward test's fixed rules. Written before any data from the start date existed.",
+ "items": [
+  {
+   "id": "A.a1",
+   "base": "A",
+   "group": "stocks: N100",
+   "variant": {
+    "gap": 4,
+    "rvol": 2,
+    "index": true
+   },
+   "variant_id": "gap=4|index=True|rvol=2",
+   "tweaks": {
+    "stop_mult": 2,
+    "targets": [
+     [
+      1,
+      0.5
+     ],
+     [
+      1.5,
+      0.5
+     ]
+    ]
+   },
+   "why": "positive before costs in development, negative after the 0.27% stock CFD spread: the same price targets with a stop twice as wide halve the cost in R (development +0.05R gross / -0.23R net, 155 trades)"
+  },
+  {
+   "id": "C.a1",
+   "base": "C",
+   "group": "stocks: N100",
+   "variant": {
+    "age": 390,
+    "rvol": 5
+   },
+   "variant_id": "age=390|rvol=5",
+   "tweaks": {
+    "stop_mult": 2,
+    "targets": [
+     [
+      1,
+      0.5
+     ],
+     [
+      1.5,
+      0.5
+     ]
+    ]
+   },
+   "why": "positive before costs in development, negative after the 0.27% stock CFD spread: the same price targets with a stop twice as wide halve the cost in R (+0.17R gross / -0.18R net, 37 trades)"
+  },
+  {
+   "id": "E.a1",
+   "base": "E",
+   "group": "stocks: N100",
+   "variant": {
+    "p": 20,
+    "both": false
+   },
+   "variant_id": "both=False|p=20",
+   "tweaks": {
+    "stop_mult": 2,
+    "targets": [
+     [
+      1,
+      0.5
+     ],
+     [
+      1.5,
+      0.5
+     ]
+    ]
+   },
+   "why": "positive before costs in development, negative after the 0.27% stock CFD spread: the same price targets with a stop twice as wide halve the cost in R (+0.27R gross / -0.13R net, 133 trades)"
+  },
+  {
+   "id": "E.a2",
+   "base": "E",
+   "group": "stocks: N100",
+   "variant": {
+    "p": 10,
+    "both": true
+   },
+   "variant_id": "both=True|p=10",
+   "tweaks": {
+    "vix": "low"
+   },
+   "why": "walk-forward record split by VIX: below 20 +0.16R (41 trades), 20 or above -0.43R (47)"
+  },
+  {
+   "id": "F.a1",
+   "base": "F",
+   "group": "stocks: mega-cap pairs",
+   "variant": {
+    "corr": 0.6,
+    "catalyst": true
+   },
+   "variant_id": "catalyst=True|corr=0.6",
+   "tweaks": {
+    "stop_mult": 2,
+    "targets": [
+     [
+      1,
+      0.5
+     ],
+     [
+      1.5,
+      0.5
+     ]
+    ]
+   },
+   "why": "positive before costs in development, negative after the 0.27% stock CFD spread: the same price targets with a stop twice as wide halve the cost in R (+0.37R gross / -0.45R net, 9 trades)"
+  },
+  {
+   "id": "G.a1",
+   "base": "G",
+   "group": "stocks: N100",
+   "variant": {
+    "dtc": 3,
+    "catalyst": false,
+    "float": false
+   },
+   "variant_id": "catalyst=False|dtc=3|float=False",
+   "tweaks": {
+    "stop_mult": 2,
+    "targets": [
+     [
+      1,
+      0.5
+     ],
+     [
+      1.5,
+      0.5
+     ]
+    ]
+   },
+   "why": "positive before costs in development, negative after the 0.27% stock CFD spread: the same price targets with a stop twice as wide halve the cost in R (+0.04R gross / -0.28R net, 312 trades)"
+  },
+  {
+   "id": "H.a1",
+   "base": "H",
+   "group": "stocks: N100",
+   "variant": {
+    "pt": 10,
+    "hit": 55,
+    "firm": true
+   },
+   "variant_id": "firm=True|hit=55|pt=10",
+   "tweaks": {
+    "stop_mult": 2,
+    "targets": [
+     [
+      1,
+      0.5
+     ],
+     [
+      1.5,
+      0.5
+     ]
+    ]
+   },
+   "why": "positive before costs in development, negative after the 0.27% stock CFD spread: the same price targets with a stop twice as wide halve the cost in R (+0.19R gross / -0.07R net, 370 trades)"
+  },
+  {
+   "id": "H.a2",
+   "base": "H",
+   "group": "stocks: N100",
+   "variant": {
+    "pt": 10,
+    "hit": 50,
+    "firm": false
+   },
+   "variant_id": "firm=False|hit=50|pt=10",
+   "tweaks": {
+    "trend": "down"
+   },
+   "why": "walk-forward record split by trend: QQQ below its 200-day +0.11R (68 trades), above it -0.45R (56)"
+  },
+  {
+   "id": "I.a1",
+   "base": "I",
+   "group": "stocks: N100",
+   "variant": {
+    "growth": true,
+    "comp": 0.8,
+    "rvol": 1.5
+   },
+   "variant_id": "comp=0.8|growth=True|rvol=1.5",
+   "tweaks": {
+    "stop_mult": 2,
+    "targets": [
+     [
+      1,
+      0.5
+     ],
+     [
+      1.5,
+      0.5
+     ]
+    ]
+   },
+   "why": "positive before costs in development, negative after the 0.27% stock CFD spread: the same price targets with a stop twice as wide halve the cost in R (+0.01R gross / -0.23R net, 190 trades)"
+  },
+  {
+   "id": "J.a1",
+   "base": "J",
+   "group": "cross-asset: FOMC",
+   "variant": {
+    "mode": "reversal",
+    "skip": false
+   },
+   "variant_id": "mode=reversal|skip=False",
+   "tweaks": {
+    "side": "long"
+   },
+   "why": "walk-forward record split by side: longs +0.13R (10 trades), shorts -0.32R (41); best development variant -0.02R / 160"
+  },
+  {
+   "id": "M.a1",
+   "base": "M",
+   "group": "commodities: crude (USO)",
+   "variant": {
+    "mode": "reversal",
+    "skip": true
+   },
+   "variant_id": "mode=reversal|skip=True",
+   "tweaks": {
+    "side": "short"
+   },
+   "why": "walk-forward record split by side: shorts +0.12R (17 trades), longs -0.52R (19)"
+  }
+ ]
+}
