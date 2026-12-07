@@ -1,6 +1,7 @@
 // Terminal shell (DESIGN.md, 7 Dec 2026): effects switch, status bar, command bar, keyboard shortcuts, help overlay.
 // Visual layer only: commands click the buttons that already exist and never call the API themselves.
 "use strict";
+(() => {
 
 const T = {
   fx: null,
@@ -94,6 +95,40 @@ function tStatusFresh() {
   const cls = bad.test(txt) ? "bear" : /delay/i.test(txt) ? "neutral" : "bull";
   const short = (txt.match(/(stale|market closed|waiting|delayed[^·(]*|live)/i) || [txt.slice(0, 24)])[0].trim();
   el.innerHTML = `<span class="pill ${cls}" title="${txt.replace(/"/g, "&quot;")}">${short.toUpperCase()}</span>`;
+}
+
+// ---------- ticker tape (/api/tape: Yahoo daily bars, ~15 min delayed, cached 2 min on the server) ----------
+const TAPE = { data: null, timer: null };
+const fmtPx = (v) => (v == null ? "–" : Math.abs(v) < 10 ? v.toFixed(4) : v.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+function chgHtml(c) {
+  if (c == null) return `<span class="muted">–</span>`;
+  const up = c >= 0;
+  return `<span class="${up ? "up" : "down"}">${up ? "▲ +" : "▼ −"}${Math.abs(c).toFixed(2)}%</span>`;
+}
+function tapeInit() {
+  const el = document.createElement("div");
+  el.className = "t-tape";
+  el.id = "tTape";
+  el.setAttribute("aria-label", "Ticker tape, prices about 15 minutes delayed");
+  el.innerHTML = `<div class="t-tape-in"></div>`;
+  document.querySelector(".topbar").after(el);
+  const load = async () => {
+    if (document.hidden) return;
+    try {
+      const r = await fetch("/api/tape");
+      const d = await r.json();
+      if (!d.rows?.length) { el.querySelector(".t-tape-in").innerHTML = `<span class="muted">quotes unavailable</span>`; return; }
+      TAPE.data = d;
+      const today = new Date().toISOString().slice(0, 10);
+      const item = (q) => `<span class="t-q"><b>${q.market}</b> ${fmtPx(q.last)} ${chgHtml(q.chg_pct)}${q.running ? "" : `<span class="muted"> close${q.as_of !== today ? " " + q.as_of.slice(5) : ""}</span>`}</span>`;
+      const one = d.rows.map(item).join("") + `<span class="t-q muted">· ${d.delay} ·</span>`;
+      el.querySelector(".t-tape-in").innerHTML = one + one;  // twice, so the loop is seamless
+      document.dispatchEvent(new CustomEvent("t:tape", { detail: d }));
+    } catch { /* keep the last tape */ }
+  };
+  load();
+  TAPE.timer = setInterval(load, 120000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 }
 
 // ---------- command bar ----------
@@ -209,6 +244,10 @@ function helpOpen() {
 document.addEventListener("DOMContentLoaded", () => {
   tfxInit();
   statusBarInit();
+  tapeInit();
   commandInit();
   keysInit();
 });
+
+window.TERM = { tfxSet, helpOpen, tStatusFresh, chgHtml, fmtPx, TAPE };
+})();

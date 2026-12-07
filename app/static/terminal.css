@@ -175,3 +175,14 @@ footer, .disclaimer { color: var(--muted); }
 .t-help table td:first-child { color: var(--bull); width: 1%; }
 kbd { font-family: var(--mono); border: 1px solid var(--border); padding: 0 4px; background: var(--surface-2); }
 .t-help td { white-space: normal; } .t-help td:first-child { white-space: nowrap; }
+
+/* ticker tape */
+.t-tape { overflow: hidden; white-space: nowrap; background: #000; border-bottom: 1px solid var(--border); font-size: 12px; }
+.t-tape-in { display: inline-block; padding: 3px 0; }
+.t-q { margin-right: 26px; } .t-q b { font-weight: 700; margin-right: 4px; }
+body.fx .t-tape-in { animation: t-tape 80s linear infinite; }
+.t-tape:hover .t-tape-in { animation-play-state: paused; }
+@keyframes t-tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+body:not(.fx) .t-tape { overflow-x: auto; scrollbar-width: none; }
+.topbar { position: relative; }
+.t-status { position: sticky; top: 0; z-index: 21; padding-top: max(4px, env(safe-area-inset-top)); }

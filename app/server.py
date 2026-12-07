@@ -1287,6 +1287,17 @@ def bigmoney():
         return {"ok": False, "note": f"Big money data unavailable ({type(e).__name__})."}
 
 
+@app.get("/api/tape")
+def tape_view():
+    """Ticker tape and watchlist quotes (terminal site): one batched Yahoo daily download, cached 2 minutes, about 15 minutes
+    delayed. Descriptive only."""
+    from quantscreen.tape import tape
+    try:
+        return jsonable(tape())
+    except Exception as e:
+        return {"ok": False, "rows": [], "note": f"Quotes unavailable ({type(e).__name__})."}
+
+
 @app.get("/api/riskboard")
 def riskboard_view():
     """Risk board (TradingAgents' free risk maths, ported): per-market volatility / VaR / drawdown / beta, correlations, in-sample
