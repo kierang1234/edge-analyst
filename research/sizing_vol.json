@@ -1,0 +1,38 @@
+{
+  "id": "sizing_vol_v1",
+  "written": "2026-12-07",
+  "status": "pre-registered before any run",
+  "question": "Does volatility-scaled position sizing improve the risk-adjusted result of the strategies that held up on unseen data, compared with a flat 0.5% per signal?",
+  "independence_note": "These trades have been seen before (research/portfolio.py, PORTFOLIO.md). Only the sizing is new; the entries, exits and R per trade are unchanged. So this is a descriptive sizing study on known trades, not a new strategy test. Whatever it finds, the forward tests stay the judge, and any change to live sizing needs the user's call.",
+  "trades": {
+    "source": "research/portfolio.py load(): the one-look replication trades (international indices) and B3_top3 on 8 index CFDs, after Trading 212 costs and financing",
+    "primary_set": ["Index momentum rotation (B3, top 3)", "Index dip-buy (E20)", "Turnaround Tuesday (N3)"],
+    "secondary_set": "all seven strategies in research/portfolio.py load()"
+  },
+  "baseline": "flat: 0.5% per signal date, split evenly across the markets signalling that day (portfolio.per_signal); P&L booked in the exit month",
+  "rules": {
+    "V1_market_vol": {
+      "per_trade_weight": "clip(vol_ref / vol20, 0.5, 2.0)",
+      "vol20": "standard deviation of the market's daily log close-to-close returns over the 20 completed sessions ending on the signal bar (inclusive)",
+      "vol_ref": "median of vol20 over the 252 sessions BEFORE the signal bar",
+      "missing": "weight 1.0 when either is unavailable (under 272 sessions of history)",
+      "per_signal": "0.5% x mean over that day's markets of (weight x net R); the weight cap 2.0 keeps a signal at or under 1% risk (rulebook maximum)"
+    },
+    "V2_portfolio_vol": {
+      "per_month_weight": "clip(target / sd24, 0.5, 2.0), applied to every signal whose signal date falls in that month",
+      "sd24": "standard deviation of the set's flat-sized monthly R over the 24 months before the month",
+      "target": "median of sd24 over all earlier months (expanding; no future months)",
+      "missing": "weight 1.0 for the first 36 months of the set's history"
+    }
+  },
+  "measures": ["monthly Sharpe (annualised, scale-free)", "%/yr at the average risk actually used", "max drawdown %", "return / max drawdown", "average weight"],
+  "eras": {"early": ["1980-01", "2009-12"], "recent": ["2010-01", "2026-11"]},
+  "decision": {
+    "helps": "for the primary set, a rule's monthly Sharpe is higher than flat in BOTH eras AND the 95% interval of (rule Sharpe - flat Sharpe) for 2010-2026 is above 0 (moving-block bootstrap of months, 12-month blocks, 2000 resamples, seed 7)",
+    "otherwise": "no help: keep flat 0.5% sizing",
+    "secondary_set": "reported only; not part of the decision",
+    "multiple_rules": "two rules are tried; the interval is 1 - 0.05/2 two-sided (97.5%) for the decision"
+  },
+  "output": ["research/sizing_vol.py", "research/results/2026-12-07-sizing/SIZING.md", "backtests/research/sizing_vol.json"],
+  "one_look": "run once; a changed rule is a new id"
+}
