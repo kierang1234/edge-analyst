@@ -1,0 +1,314 @@
+{
+ "written": "2026-12-07, before any data from the start date existed",
+ "start": "2026-12-08",
+ "why": "User's call (7 Dec 2026): keep every library strategy in the playbook and keep testing it live (virtual, paper only); try adjusted versions (research/library/adjust/r<k>.json, each with its own start) until something makes positive R; deliver what qualifies to the Scan page and alerts, labelled not proven.",
+ "code_hash": {
+  "research/library/strategies.py": "d72fcafa28313c27",
+  "research/library/common.py": "48106a89cbbe066b",
+  "research/library/run.py": "4ee4f5a47a161ef7",
+  "research/library/adjust.py": "5287b6b751470048",
+  "research/harness/sim.py": "e9f598421cbef6c1"
+ },
+ "cells": [
+  {
+   "id": "A",
+   "group": "stocks: N100",
+   "variants": [
+    "gap=4|index=True|rvol=3",
+    "gap=4|index=False|rvol=3",
+    "gap=4|index=True|rvol=2",
+    "gap=4|index=False|rvol=2",
+    "gap=2.5|index=True|rvol=3",
+    "gap=2.5|index=False|rvol=3",
+    "gap=2.5|index=True|rvol=2",
+    "gap=2.5|index=False|rvol=2"
+   ]
+  },
+  {
+   "id": "B",
+   "group": "stocks: N100",
+   "variants": [
+    "m=2|mcap=True|trend=True",
+    "m=2|mcap=True|trend=False",
+    "m=2|mcap=False|trend=True",
+    "m=2|mcap=False|trend=False",
+    "m=1|mcap=True|trend=True",
+    "m=1|mcap=True|trend=False",
+    "m=1|mcap=False|trend=True",
+    "m=1|mcap=False|trend=False"
+   ]
+  },
+  {
+   "id": "C",
+   "group": "stocks: N100",
+   "variants": [
+    "age=60|rvol=5",
+    "age=60|rvol=3",
+    "age=390|rvol=5",
+    "age=390|rvol=3"
+   ]
+  },
+  {
+   "id": "D",
+   "group": "stocks: N100",
+   "variants": [
+    "gap=3|rvol=2",
+    "gap=3|rvol=1.5",
+    "gap=2|rvol=2",
+    "gap=2|rvol=1.5"
+   ]
+  },
+  {
+   "id": "E",
+   "group": "stocks: N100",
+   "variants": [
+    "both=False|p=20",
+    "both=True|p=20",
+    "both=False|p=10",
+    "both=True|p=10"
+   ]
+  },
+  {
+   "id": "F",
+   "group": "stocks: mega-cap pairs",
+   "variants": [
+    "catalyst=True|corr=0.6",
+    "catalyst=False|corr=0.6",
+    "catalyst=True|corr=0.4",
+    "catalyst=False|corr=0.4"
+   ]
+  },
+  {
+   "id": "F",
+   "group": "commodities: commodity -> equity pairs",
+   "variants": [
+    "catalyst=False|corr=0.6",
+    "catalyst=False|corr=0.4"
+   ]
+  },
+  {
+   "id": "G",
+   "group": "stocks: N100",
+   "variants": [
+    "catalyst=True|dtc=5|float=False",
+    "catalyst=True|dtc=5|float=True",
+    "catalyst=False|dtc=5|float=False",
+    "catalyst=False|dtc=5|float=True",
+    "catalyst=True|dtc=3|float=False",
+    "catalyst=True|dtc=3|float=True",
+    "catalyst=False|dtc=3|float=False",
+    "catalyst=False|dtc=3|float=True"
+   ]
+  },
+  {
+   "id": "H",
+   "group": "stocks: N100",
+   "variants": [
+    "firm=True|hit=55|pt=10",
+    "firm=False|hit=55|pt=10",
+    "firm=True|hit=50|pt=10",
+    "firm=False|hit=50|pt=10",
+    "firm=True|hit=55|pt=5",
+    "firm=False|hit=55|pt=5",
+    "firm=True|hit=50|pt=5",
+    "firm=False|hit=50|pt=5"
+   ]
+  },
+  {
+   "id": "I",
+   "group": "stocks: N100",
+   "variants": [
+    "comp=0.6|growth=True|rvol=2",
+    "comp=0.6|growth=True|rvol=1.5",
+    "comp=0.8|growth=True|rvol=2",
+    "comp=0.8|growth=True|rvol=1.5",
+    "comp=0.6|growth=False|rvol=2",
+    "comp=0.6|growth=False|rvol=1.5",
+    "comp=0.8|growth=False|rvol=2",
+    "comp=0.8|growth=False|rvol=1.5"
+   ]
+  },
+  {
+   "id": "J",
+   "group": "cross-asset: FOMC",
+   "variants": [
+    "mode=reversal|skip=True",
+    "mode=reversal|skip=False",
+    "mode=continuation|skip=True",
+    "mode=continuation|skip=False"
+   ]
+  },
+  {
+   "id": "J",
+   "group": "cross-asset: ISM",
+   "variants": [
+    "mode=reversal|skip=True",
+    "mode=reversal|skip=False",
+    "mode=continuation|skip=True",
+    "mode=continuation|skip=False"
+   ]
+  },
+  {
+   "id": "J",
+   "group": "cross-asset: NFP",
+   "variants": [
+    "mode=reversal|skip=True",
+    "mode=reversal|skip=False",
+    "mode=continuation|skip=True",
+    "mode=continuation|skip=False"
+   ]
+  },
+  {
+   "id": "K",
+   "group": "indices: US index ETFs",
+   "variants": [
+    "mult=1.0|nonews=True",
+    "mult=1.0|nonews=False",
+    "mult=1.5|nonews=True",
+    "mult=1.5|nonews=False"
+   ]
+  },
+  {
+   "id": "K",
+   "group": "stocks: N100",
+   "variants": [
+    "mult=1.0|nonews=True",
+    "mult=1.0|nonews=False",
+    "mult=1.5|nonews=True",
+    "mult=1.5|nonews=False"
+   ]
+  },
+  {
+   "id": "L",
+   "group": "stocks: N100",
+   "variants": [
+    "insider=True|m=3",
+    "insider=False|m=3",
+    "insider=True|m=2",
+    "insider=False|m=2"
+   ]
+  },
+  {
+   "id": "M",
+   "group": "commodities: crude (USO)",
+   "variants": [
+    "mode=reversal|skip=True",
+    "mode=reversal|skip=False",
+    "mode=continuation|skip=True",
+    "mode=continuation|skip=False"
+   ]
+  },
+  {
+   "id": "M",
+   "group": "commodities: gas (UNG)",
+   "variants": [
+    "mode=reversal|skip=True",
+    "mode=reversal|skip=False",
+    "mode=continuation|skip=True",
+    "mode=continuation|skip=False"
+   ]
+  },
+  {
+   "id": "N",
+   "group": "indices: QQQ-SPY",
+   "variants": [
+    "blackout=True|within=3",
+    "blackout=False|within=3",
+    "blackout=True|within=5",
+    "blackout=False|within=5"
+   ]
+  },
+  {
+   "id": "N",
+   "group": "indices: QQQ-DIA",
+   "variants": [
+    "blackout=True|within=3",
+    "blackout=False|within=3",
+    "blackout=True|within=5",
+    "blackout=False|within=5"
+   ]
+  },
+  {
+   "id": "N",
+   "group": "indices: SPY-DIA",
+   "variants": [
+    "blackout=True|within=3",
+    "blackout=False|within=3",
+    "blackout=True|within=5",
+    "blackout=False|within=5"
+   ]
+  },
+  {
+   "id": "O",
+   "group": "commodities: GLD SLV",
+   "variants": [
+    "both=True|dxy=True|yields=True",
+    "both=False|dxy=True|yields=True",
+    "both=True|dxy=False|yields=True",
+    "both=False|dxy=False|yields=True",
+    "both=True|dxy=True|yields=False",
+    "both=False|dxy=True|yields=False",
+    "both=True|dxy=False|yields=False",
+    "both=False|dxy=False|yields=False"
+   ]
+  },
+  {
+   "id": "P",
+   "group": "commodities: GLD SLV USO UNG CPER",
+   "variants": [
+    "x=10",
+    "x=5",
+    "x=20"
+   ]
+  },
+  {
+   "id": "P",
+   "group": "indices: US index ETFs",
+   "variants": [
+    "x=10",
+    "x=5",
+    "x=20"
+   ]
+  },
+  {
+   "id": "Q",
+   "group": "indices: QQQ",
+   "variants": [
+    "hi=80|mode=with",
+    "hi=70|mode=with",
+    "hi=80|mode=fade",
+    "hi=70|mode=fade"
+   ]
+  },
+  {
+   "id": "R",
+   "group": "indices: QQQ",
+   "variants": [
+    "b=10|bear_only=False",
+    "b=10|bear_only=True",
+    "b=5|bear_only=False",
+    "b=5|bear_only=True"
+   ]
+  },
+  {
+   "id": "S",
+   "group": "commodities: GLD SLV USO UNG CPER",
+   "variants": [
+    "q=65|years=10",
+    "q=65|years=8",
+    "q=60|years=10",
+    "q=60|years=8"
+   ]
+  }
+ ],
+ "n_base_variants": 128,
+ "rules": {
+  "counts": "closed trades whose signal bar opens on or after the test's start; earlier bars are warm-up only",
+  "frozen": "a counted trade is never changed or removed (backtests/research/library_forward_trades.csv.gz)",
+  "TESTING": "under 30 trades; or 30-99 trades (or under 20 signal days) averaging 0R or better",
+  "DROPPED": "from the 30th trade, average below 0R (sticky); or judged at 100 trades and 20 signal days without passing",
+  "KEPT": "at 100 trades and 20 signal days: the day-blocked interval at 1 - 0.05/N (N = every test) above 0 and the average at 1.5x costs above 0. A candidate for the user to approve, never a trade call by itself",
+  "qualifies for delivery": "a backtest status of PROMISING / MEETS THE CRITERIA (its current walk-forward pick), or a live record of 30+ trades with its 95% range above 0 that isn't DROPPED: its setups go to the Scan page and alerts labelled not proven, paper only",
+  "costs": "the backtest's: Trading 212 spreads and financing (research.harness.costs); 1.5x for the pessimistic check; stock longs also as Invest shares (0.34% round trip, estimate)"
+ }
+}
