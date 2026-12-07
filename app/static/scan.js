@@ -285,7 +285,7 @@ function scanCard(c, i, mode) {
 function drawScanChart(el, c) {
   const p = c.plan || {};
   const lines = [
-    { price: p.entry, color: cssVar("--accent"), title: "Entry", style: 2 },
+    { price: p.entry, color: cssVar("--text"), title: "Entry", style: 2 },
     { price: p.stop, color: cssVar("--bear"), title: "Stop", style: 2 },
     { price: p.tp1, color: cssVar("--bull"), title: "TP1", style: 2 },
     { price: p.tp2, color: cssVar("--bull"), title: "TP2", style: 2 },

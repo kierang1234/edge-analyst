@@ -90,7 +90,7 @@ async function loadSetupList() {
       const box = $(`#slChart${i}`);
       if (!box) return;
       const lines = [
-        { price: s.entry, color: cssVar("--accent"), title: "Entry", style: 2 },
+        { price: s.entry, color: cssVar("--text"), title: "Entry", style: 2 },
         { price: s.stop, color: cssVar("--bear"), title: "Stop", style: 2 },
         { price: s.t1, color: cssVar("--bull"), title: "T1", style: 2 },
         { price: s.t2, color: cssVar("--bull"), title: "T2", style: 2 },

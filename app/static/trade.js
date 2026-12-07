@@ -256,7 +256,7 @@ function drawTradeChart() {
   const lv = pl ? { entry: pl.entry, stop: pl.stop, tp1: pl.tp1, tp2: pl.tp2, tag: pl.paper_only ? " (paper)" : "" } : {};
   const lines = [
     { price: p.vwap, color: cssVar("--e50"), title: "VWAP", style: 0 },
-    { price: lv.entry, color: cssVar("--accent"), title: `Entry${lv.tag}`, style: 2 },
+    { price: lv.entry, color: cssVar("--text"), title: `Entry${lv.tag}`, style: 2 },
     { price: lv.stop, color: cssVar("--bear"), title: "Stop", style: 2 },
     { price: lv.tp1, color: cssVar("--bull"), title: "T1", style: 2 },
     { price: lv.tp2, color: cssVar("--bull"), title: "T2", style: 2 },
