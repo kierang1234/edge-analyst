@@ -1,8 +1,8 @@
 """Ticker tape and watchlist quotes for the terminal site (DESIGN.md, 7 Dec 2026). Descriptive only: nothing here changes a card,
 a gate or an alert.
 
-One batched Yahoo daily download for a fixed list (cached 2 minutes, one fetch at a time, keeping only our own columns because
-yfinance shares one result table between parallel downloads). The last row may be today's running bar: its close is the latest
+One Yahoo daily history call per market (cached 2 minutes, one fetch at a time). Not yf.download: it shares one result table
+between parallel downloads, and on 7 Dec 2026 a dashboard loading at the same time dropped 8 of the 12 markets. The last row may be today's running bar: its close is the latest
 (delayed) price; the change is against the last COMPLETED daily close. Volume vs average = the last completed session's volume over
 the mean of the 20 completed sessions before it (None when Yahoo has no volume, e.g. FX). Prices are about 15 minutes delayed.
 """
@@ -21,9 +21,9 @@ _CACHE: dict = {}
 _LOCK = threading.Lock()
 
 
-def _download(symbols: list) -> pd.DataFrame:
+def _fetch(symbol: str) -> pd.DataFrame:
     import yfinance as yf
-    return yf.download(symbols, period="2mo", interval="1d", auto_adjust=True, progress=False, threads=False, group_by="column")
+    return yf.Ticker(symbol).history(period="2mo", interval="1d", auto_adjust=True)[["Close", "Volume"]]
 
 
 def _completed(idx: pd.DatetimeIndex, now_ny: pd.Timestamp) -> pd.Series:
@@ -53,15 +53,12 @@ def quote(df: pd.DataFrame, now_ny: pd.Timestamp) -> dict | None:
     return out
 
 
-def build(download=_download, now: float | None = None) -> dict:
+def build(fetch=_fetch, now: float | None = None) -> dict:
     now_ny = pd.Timestamp(now or time.time(), unit="s", tz="UTC").tz_convert("America/New_York")
-    syms = list(TAPE.values())
-    raw = download(syms)
     rows, missing = [], []
     for name, sym in TAPE.items():
         try:
-            df = pd.DataFrame({"Close": raw["Close"][sym], "Volume": raw["Volume"][sym] if "Volume" in raw else None})
-            q = quote(df, now_ny)
+            q = quote(fetch(sym), now_ny)
         except Exception:
             q = None
         if q is None:
