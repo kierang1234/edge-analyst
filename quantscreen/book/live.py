@@ -240,6 +240,11 @@ def signals(save: bool = False, only_proven: bool = False, max_markets: int | No
         out["etf_trend"] = etf_build(store) if store is not None else None
     except Exception as e:
         out["etf_trend"] = {"error": f"{type(e).__name__}: {str(e)[:80]}"}
+    try:  # X2501 breakout long hold on the same ETFs (TRIAL, 7 Dec 2026): today's breakouts, holds and recent exits
+        from .breakout_hold import build as bh_build
+        out["breakout_hold"] = bh_build(store, log=lambda *a: None) if store is not None else None
+    except Exception as e:
+        out["breakout_hold"] = {"error": f"{type(e).__name__}: {str(e)[:80]}"}
     out["forward"] = _forward(store)
     out["scoreboard"] = _scoreboard(store, out["forward"])
     out["wide"] = _wide(store)  # every menu variant (validation/forward_wide.json, from 2026-11-30)

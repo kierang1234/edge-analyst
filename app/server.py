@@ -984,6 +984,17 @@ def strategy_book_etf_trend():
     return jsonable({**et, "built": d.get("built"), "stale": d.get("stale")})
 
 
+@app.get("/api/book/breakout_hold")
+def strategy_book_breakout_hold():
+    """X2501, the breakout long hold on the ETFs (TRIAL): today's breakouts, holds and recent exits, from the nightly signals file."""
+    from quantscreen.book.live import cached_signals
+    d = cached_signals()
+    bh = d.get("breakout_hold")
+    if not bh or bh.get("error"):
+        raise HTTPException(404, (bh or {}).get("error") or "No breakout-hold signals yet: the nightly job writes them.")
+    return jsonable({**bh, "built": d.get("built"), "stale": d.get("stale")})
+
+
 @app.get("/api/book/paper")
 def strategy_paper_trades():
     """The live scanner's virtual trades from the online journal (system plans only; the user's own trades are never included)."""

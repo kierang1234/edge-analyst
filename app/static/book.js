@@ -94,6 +94,30 @@ function etfTrendCard(d, compact) {
     <p class="small muted">${esc(d.instrument)}. ${esc(d.note)}</p></div>`;
 }
 
+function breakoutHoldCard(d) {
+  if (!d || !d.rows) return "";
+  const rec = d.record || {}, lk = rec.locked_years, wf = rec.walk_forward_etfs_wide, un = rec.unseen_markets || {};
+  const list = (a) => d.rows.filter((r) => r.action === a);
+  const buy = list("BUY").map((r) => `<span class="mono">${esc(r.market)} (close ${num(r.last_close, 2)}, stop ≈${num(r.stop_if_filled_at_close, 2)})</span>`).join(", ") || "none";
+  const hold = list("HOLD").map((r) => `<tr><td><b>${esc(r.market)}</b></td><td>${esc(r.entry_date)}</td><td class="mono">${num(r.fill, 2)}</td><td class="mono">${num(r.last_close, 2)}</td>
+      <td class="mono">${num(r.stop_next, 2)}</td><td class="mono">${rTxt(r.open_r, 2)}</td><td class="mono">${r.bars_held}</td></tr>`).join("");
+  const sold = list("SOLD").map((r) => `<span class="mono">${esc(r.market)} (${esc(r.exit_date)}, ${esc(r.exit_reason)}, ${rTxt(r.net_r, 2)})</span>`).join(", ") || "none";
+  const unTxt = Object.entries(un).map(([k, v]) => `${esc(k.replace(/_/g, " "))} ${rTxt(v.net_r, 2)} over ${v.trades} (since 2010 ${rTxt(v.from_2010_net_r, 2)})`).join("; ");
+  const recTxt = [wf ? `walk-forward ${esc(wf.from)} to ${esc(wf.to)}: ${wf.trades} trades, ${rTxt(wf.net_r, 2)} a trade, won ${pctTxt(wf.won_pct)}` : "",
+    lk ? `locked 2024–2026, one look: ${lk.trades} trades, ${rTxt(lk.net_r, 2)} a trade (${esc(lk.note)})` : "",
+    unTxt ? `unseen markets: ${unTxt}` : ""].filter(Boolean).join("; ");
+  return `<div class="card" id="breakoutHoldCard"><div class="card-h"><h2>Breakout long hold on ETFs (Invest, X2501) <span class="dc-action neutral">${esc(d.label)}</span></h2>
+      <span class="small muted">bars to ${esc(d.last_bar || "–")}${d.built ? ` · built ${esc(d.built)} UTC` : ""}${d.stale ? " · stale" : ""}</span></div>
+    <p class="small">${esc(d.how)}</p>
+    <p class="small">Record (in-sample and one-look tests, not live): ${recTxt || "untested"}. ${esc(d.why_label)}.</p>
+    <div class="small"><b>Breakout on the last close</b> (buy at the next open, ${list("BUY").length}): ${buy}</div>
+    <div class="small"><b>Sold in the last 5 sessions</b> (${list("SOLD").length}): ${sold}</div>
+    <details class="small"><summary><b>Holding</b> (${list("HOLD").length}): what the rule holds now, with the stop for the next session</summary>
+      <div class="table-wrap"><table class="small"><thead><tr><th>ETF</th><th>Bought</th><th>Fill</th><th>Last close</th><th>Stop next session</th><th>Open R</th><th>Days held</th></tr></thead>
+      <tbody>${hold}</tbody></table></div></details>
+    <p class="small muted">${esc(d.instrument)}. ${esc(d.note)} Paper only until its forward test is judged.</p></div>`;
+}
+
 function forwardCard(f) {
   if (!f || !f.cells) return "";
   const rows = f.cells.map((c) => c.error ? `<tr><td>${esc(c.strategy)}</td><td colspan="4" class="small age-bad">${esc(c.error)}</td></tr>` :
@@ -349,6 +373,15 @@ async function loadEtfTrend(where, compact) {
   } catch (e) { el.innerHTML = ""; }
 }
 
+async function loadBreakoutHold(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/book/breakout_hold");
+    el.innerHTML = r.ok ? breakoutHoldCard(await r.json()) : "";
+  } catch (e) { el.innerHTML = ""; }
+}
+
 async function showBook() {
   hideOtherViews();
   $("#bookView").hidden = false;
@@ -358,7 +391,7 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="aiDeskBook"></div><div id="ladderBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="btLabBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="aiDeskBook"></div><div id="ladderBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="btLabBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="breakoutHoldBook"></div><div id="forwardBook"></div>`);
     if (typeof loadAiDesk === "function") loadAiDesk("#aiDeskBook");
     loadLadder("#ladderBook");
     loadPlusR("#plusRBook");
@@ -374,6 +407,7 @@ async function showBook() {
     loadLog("#logBook");
     loadLab("#labBook");
     loadEtfTrend("#etfTrendBook", false);
+    loadBreakoutHold("#breakoutHoldBook");
     loadForward("#forwardBook");
   } catch (e) { $("#bookBody").innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
   $("#bookView").scrollIntoView({ behavior: "smooth", block: "start" });
