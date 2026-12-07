@@ -1,0 +1,39 @@
+{
+ "id": "forward_lab_r26_v1",
+ "written": "2026-12-07, after round 26's walk-forward (not a finalist: interval includes 0, 40th percentile of random holds), before any forward data; lab rule (4 Dec 2026): every cell with 100+ walk-forward trades and positive net R joins virtual trading",
+ "forward_start": "2026-12-08",
+ "counts": "closed trades whose signal bar opens on or after forward_start, simulated with the book's engine on daily bars as they arrive (completed bars, next-bar fills, month-end ranking from closes up to that month-end only, stop first, costs: shares 0.31% round trip). Earlier bars are ranking and indicator warm-up only. Holds last a month or more, so closed trades arrive slowly.",
+ "freeze_closed_trades": true,
+ "judge_min_signal_days": 20,
+ "cells": [
+  {
+   "strategy": "X2601",
+   "name": "Momentum rotation, top 10 of 176 ETFs as Invest shares (B3's rule)",
+   "timeframe": "1d",
+   "group": "etfs_176",
+   "variant": "base",
+   "spec_file": "setups/search/X2601_v1.json",
+   "record_before": {
+    "trades": 554,
+    "from": "2010-01-29",
+    "to": "2023-10-31",
+    "net_r": 0.0948,
+    "gross_r": 0.1405,
+    "won_pct": 45.1,
+    "ci95": [
+     -0.0585,
+     0.2557
+    ],
+    "ci_strict": [
+     -0.1751,
+     0.361
+    ],
+    "trades_per_month": 3.35,
+    "sample": "walk-forward on development data (each fold traded only when the rule's earlier record had a positive lower bound), 2010-2023",
+    "random_pctl": 40.0
+   },
+   "forward_bars": "Yahoo daily bars of the same ETFs, kept by the nightly book refresh (the ETF trend's 180 ETFs)"
+  }
+ ],
+ "judge": "progress only under 30 closed trades; judged once at 100 closed trades and 20 signal days: day-blocked 95% interval above 0 and the drawdown limit (forward.judge). Virtual only (Invest shares, paper): never a trade call before that, and not after unless it passes. Not a finalist in development: its record's interval includes 0 and it did no better than random holds."
+}
