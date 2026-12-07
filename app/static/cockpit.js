@@ -44,7 +44,7 @@
     if (s.family === "intraday_lost") return `<span class="pill bear" title="${H(s.verdict)}">LOST</span>`;
     return `<span class="pill neutral" title="${H(s.verdict)}">UNPROVEN</span>`;
   }
-  const side = (s) => (s === "LONG" ? `<span class="up">▲ LONG</span>` : s === "SHORT" ? `<span class="down">▼ SHORT</span>` : H(s));
+  const side = (s) => (s === "LONG" ? `<span class="up">▲<span class="t-sw"> LONG</span></span>` : s === "SHORT" ? `<span class="down">▼<span class="t-sw"> SHORT</span></span>` : H(s));
   function renderSetups() {
     const el = body("tpBook");
     const d = C.setups;
@@ -53,10 +53,10 @@
     const rows = d.setups || [];
     if (!rows.length) { el.innerHTML = `<p class="muted small">No setups right now. "No trade" is a valid answer.</p>`; tags("tpBook", ""); return; }
     tags("tpBook", `<span class="pill">${rows.length}</span>`);
-    el.innerHTML = `<div class="table-wrap"><table class="t-tbl"><thead><tr><th>Mkt</th><th>Side</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">T1</th><th class="num">R:R</th><th>State · record</th></tr></thead><tbody>
+    el.innerHTML = `<div class="table-wrap"><table class="t-tbl"><thead><tr><th>Mkt</th><th>Side</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">T1</th><th class="num">R:R</th><th class="t-st-col">State · record</th></tr></thead><tbody>
       ${rows.map((s) => `<tr data-mkt="${H(s.market)}" title="${H(s.name)} · ${H(s.timeframe || "")}">
-        <td><b>${H(s.market)}</b></td><td>${side(s.side)}</td><td class="num">${px(s.entry)}</td><td class="num down">${px(s.stop)}</td>
-        <td class="num up">${px(s.t1)}</td><td class="num">${s.r_t1 == null ? "–" : (+s.r_t1).toFixed(2)}</td><td class="t-st">${stateTag(s)} ${recordTag(s)}</td></tr>`).join("")}
+        <td><b>${H(s.market)}</b><div class="t-st t-st-m">${stateTag(s)} ${recordTag(s)}</div></td><td>${side(s.side)}</td><td class="num">${px(s.entry)}</td><td class="num down">${px(s.stop)}</td>
+        <td class="num up">${px(s.t1)}</td><td class="num">${s.r_t1 == null ? "–" : (+s.r_t1).toFixed(2)}</td><td class="t-st t-st-col">${stateTag(s)} ${recordTag(s)}</td></tr>`).join("")}
       </tbody></table></div>
       <p class="small muted">${H(d.saved_age_min != null ? `built ${d.saved_age_min} min ago` : "")} · the setup list's own order · R:R to T1 after costs ·
         ${rows.some((s) => s.alert) ? `<span class="up">${rows.filter((s) => s.alert).length} passed every quality check</span>` : "none passed every quality check"} · paper only</p>`;
@@ -69,7 +69,9 @@
   }
   async function loadSetups() {
     if (document.hidden && C.setups) return;
-    try { const r = await fetch("/api/setuplist"); if (r.ok) C.setups = await r.json(); } catch { /* keep last */ }
+    let ok = false;
+    try { const r = await fetch("/api/setuplist"); if (r.ok) { C.setups = await r.json(); ok = true; } } catch { /* keep last */ }
+    logSetups(C.setups, ok);
     renderSetups(); renderWatch();
     document.dispatchEvent(new CustomEvent("t:setups", { detail: C.setups }));
   }
@@ -148,7 +150,7 @@
     const sym = (state?.tpack?.symbol || state?.tpack?.ticker || document.getElementById("tickerInput").value || "US100").toUpperCase().split(" ")[0] || "US100";
     if (document.hidden && C.events && sym === C.evSym) return;
     try { const r = await fetch(`/api/eventrisk?symbol=${encodeURIComponent(sym)}&days=3`); if (r.ok) { C.events = await r.json(); C.evSym = sym; } } catch { /* keep */ }
-    renderEvents();
+    renderEvents(); logEvents(C.events);
   }
 
   // ---------- journal equity curve (journal.data from journal.js; drawn after it renders, nothing recomputed but the running sum) ----------
@@ -183,18 +185,142 @@
     put("journalStats", "tEquitySys", eqd.system, "System plans (triggered, paper)");
   }
 
+  // ---------- system log: timestamped lines from what the page actually loaded (no invented activity) ----------
+  const LOG = [];
+  const hhmm = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  function log(level, msg) {
+    LOG.unshift({ t: hhmm(), level, msg });
+    LOG.length = Math.min(LOG.length, 60);
+    renderLog();
+  }
+  function renderLog() {
+    const el = body("tpLog");
+    if (!el) return;
+    if (!LOG.length) { el.innerHTML = `<p class="muted small">waiting for the first data…</p>`; return; }
+    const tag = { ok: `<span class="up">[ OK ]</span>`, new: `<span class="up">[NEW ]</span>`, warn: `<span class="t-amb">[WARN]</span>`, fail: `<span class="down">[FAIL]</span>`, info: `<span class="muted">[INFO]</span>` };
+    el.innerHTML = `<div class="t-log" role="log" aria-live="polite">${LOG.map((l) => `<div><span class="muted">${l.t}</span> ${tag[l.level] || tag.info} ${H(l.msg)}</div>`).join("")}</div>
+      <p class="small muted">This page's own loads only, newest first. Nothing here is a trade call.</p>`;
+  }
+  const setupKey = (s) => `${s.market}|${s.side}|${s.name}|${s.timeframe || ""}`;
+  function logSetups(d, ok) {
+    if (!ok) { log("fail", "setups: /api/setuplist did not load"); return; }
+    const rows = d?.setups || [];
+    const keys = new Set(rows.map(setupKey));
+    if (C.setKeys) for (const s of rows) if (!C.setKeys.has(setupKey(s))) log("new", `${s.side === "LONG" ? "▲ LONG" : s.side === "SHORT" ? "▼ SHORT" : s.side} ${s.market} · ${s.name} (${s.status || "listed"})`);
+    if (!C.setKeys || keys.size !== C.setKeys.size || rows.some((s) => !C.setKeys.has(setupKey(s))))
+      log(d?.saved_age_min > 30 ? "warn" : "ok", `setups: ${rows.length} listed, ${rows.filter((s) => s.alert).length} passed every quality check${d?.saved_age_min != null ? ` · built ${d.saved_age_min} min ago` : ""}`);
+    C.setKeys = keys;
+  }
+  function logTape(d) {
+    const n = (d?.rows || []).length, miss = d?.missing || [];
+    const sig = `${n}|${miss.join(",")}`;
+    if (sig === C.tapeSig) return;
+    C.tapeSig = sig;
+    log(miss.length ? "warn" : "ok", `tape: ${n} of ${n + miss.length} markets${miss.length ? ` (no data: ${miss.join(", ")})` : ""} · ${d?.delay || ""}`);
+  }
+  function logEvents(d) {
+    if (!d) return;
+    const next = (d.events || []).find((e) => Date.parse(e.when_utc) > Date.now());
+    const sig = `${d.symbol}|${(d.events || []).length}|${next?.event}`;
+    if (sig === C.evSig) return;
+    C.evSig = sig;
+    log(d.stale ? "warn" : "info", `catalysts ${d.symbol}: ${(d.events || []).length} in 3 days${next ? ` · next ${next.event} ${cd(Date.parse(next.when_utc) - Date.now())}` : ""}${d.stale ? ` · calendar ${d.age_days}d old` : ""}`);
+  }
+  function watchFresh() {
+    const t = document.querySelector("#tStatus .t-fresh .pill");
+    const txt = t ? t.getAttribute("title") || t.textContent : "";
+    if (!txt || txt === C.freshTxt) return;
+    C.freshTxt = txt;
+    log(/stale|closed|waiting/i.test(t.textContent) ? "warn" : "info", `data: ${txt.slice(0, 140)}`);
+  }
+
+  // ---------- phone: bottom tabs (Setups / Chart / Risk / Journal / Log), swipe left or right to move between them ----------
+  const MTABS = [["setups", "Setups"], ["chart", "Chart"], ["risk", "Risk"], ["journal", "Journal"], ["log", "Log"]];
+  function mtab(name) {
+    if (name === "journal") {
+      document.body.dataset.mtab = "chart";
+      if (document.getElementById("journalView")?.hidden) document.getElementById("journalBtn")?.click();
+    } else document.body.dataset.mtab = name;
+    markMtab();
+    if (name !== "chart" && name !== "journal") window.scrollTo(0, 0);
+  }
+  function markMtab() {
+    const j = !document.getElementById("journalView")?.hidden;
+    const cur = document.body.dataset.mtab === "chart" && j ? "journal" : document.body.dataset.mtab;
+    document.querySelectorAll("#tTabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.mt === cur));
+  }
+  function initMtabs() {
+    const nav = document.createElement("nav");
+    nav.id = "tTabs";
+    nav.className = "t-tabs";
+    nav.setAttribute("role", "tablist");
+    nav.setAttribute("aria-label", "Sections");
+    nav.innerHTML = MTABS.map(([k, l]) => `<button type="button" role="tab" data-mt="${k}">${l}</button>`).join("");
+    document.body.appendChild(nav);
+    nav.addEventListener("click", (e) => { const b = e.target.closest("[data-mt]"); if (b) mtab(b.dataset.mt); });
+    document.body.dataset.mtab = "chart";
+    markMtab();
+    new MutationObserver(markMtab).observe(document.getElementById("journalView"), { attributes: true, attributeFilter: ["hidden"] });
+    // a market opened from the setup book or watchlist shows on the Chart tab
+    document.getElementById("searchForm")?.addEventListener("submit", () => { if (document.body.dataset.mtab !== "chart") mtab("chart"); });
+    let x0 = null, y0 = 0;
+    document.addEventListener("touchstart", (e) => {
+      const t = e.target;
+      x0 = matchMedia("(max-width: 760px)").matches && !t.closest("canvas, .table-wrap, .card, .t-tape, input, textarea, select, dialog") ? e.touches[0].clientX : null;
+      y0 = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener("touchend", (e) => {
+      if (x0 == null) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) < 70 || Math.abs(dy) > 45) return;
+      const order = MTABS.map((m) => m[0]);
+      const cur = document.querySelector("#tTabs [aria-selected=true]")?.dataset.mt || "chart";
+      const i = order.indexOf(cur) + (dx < 0 ? 1 : -1);
+      if (i >= 0 && i < order.length) mtab(order[i]);
+    }, { passive: true });
+  }
+
+  // ---------- boot: about a second, once per tab session, only with effects on; every line is a real check ----------
+  function boot() {
+    let seen = false;
+    try { seen = sessionStorage.getItem("qs_booted") === "1"; sessionStorage.setItem("qs_booted", "1"); } catch { /* */ }
+    if (seen || !document.body.classList.contains("fx") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const o = document.createElement("div");
+    o.className = "t-boot";
+    o.setAttribute("role", "status");
+    o.innerHTML = `<pre><b>EDGE ANALYST</b> · paper trading research terminal\n</pre><p class="muted small">tap or press any key to skip</p>`;
+    document.body.appendChild(o);
+    const pre = o.querySelector("pre");
+    const line = (lvl, msg) => { pre.insertAdjacentHTML("beforeend", `${lvl === "ok" ? `<span class="up">[ OK ]</span>` : lvl === "fail" ? `<span class="down">[FAIL]</span>` : `<span class="t-amb">[ .. ]</span>`} ${H(msg)}\n`); };
+    let done = false;
+    const close = () => { if (done) return; done = true; o.classList.add("t-boot-out"); setTimeout(() => o.remove(), 250); };
+    o.addEventListener("click", close);
+    document.addEventListener("keydown", close, { once: true });
+    const t0 = performance.now();
+    const health = fetch("/healthz").then((r) => line(r.ok ? "ok" : "fail", `server ${r.ok ? "up" : "HTTP " + r.status} · ${Math.round(performance.now() - t0)} ms`)).catch(() => line("fail", "server unreachable"));
+    const tapeP = new Promise((res) => { if (C.tape) res(C.tape); else document.addEventListener("t:tape", (e) => res(e.detail), { once: true }); })
+      .then((d) => line((d?.rows || []).length ? "ok" : "fail", `quotes ${(d?.rows || []).length} markets · ${d?.delay || ""}`));
+    const setP = new Promise((res) => { if (C.setups) res(C.setups); else document.addEventListener("t:setups", (e) => res(e.detail), { once: true }); })
+      .then((d) => line(d ? "ok" : "fail", d ? `setups ${(d.setups || []).length} listed${d.saved_age_min != null ? ` · built ${d.saved_age_min} min ago` : ""}` : "setups did not load"));
+    Promise.all([health, tapeP, setP]).then(() => { line("ok", "ready · paper only · no trade is the default"); setTimeout(close, 450); });
+    setTimeout(() => { if (!done) { line("wait", "still loading: the panels fill in as data arrives"); setTimeout(close, 500); } }, 2200);
+  }
+
   function init() {
     const main = document.getElementById("main") || document.querySelector("main");
     const rail = document.createElement("aside");
     rail.id = "tRail";
     rail.className = "t-rail";
     rail.setAttribute("aria-label", "Command centre");
-    rail.append(panel("tpBook", "setups --live"), panel("tpWatch", "watchlist --quotes"), panel("tpRisk", "risk --monitor"), panel("tpNews", "catalysts --next 72h"));
+    rail.append(panel("tpBook", "setups --live"), panel("tpWatch", "watchlist --quotes"), panel("tpRisk", "risk --monitor"), panel("tpNews", "catalysts --next 72h"), panel("tpLog", "log --tail"));
     main.appendChild(rail);
     document.body.classList.add("t-has-rail");
-    renderSetups(); renderWatch(); renderRisk(); renderEvents();
-    document.addEventListener("t:tape", (e) => { C.tape = e.detail; renderWatch(); });
-    if (window.TERM?.TAPE?.data) { C.tape = TERM.TAPE.data; renderWatch(); }
+    renderSetups(); renderWatch(); renderRisk(); renderEvents(); renderLog();
+    initMtabs(); boot();
+    setInterval(watchFresh, 15000);
+    document.addEventListener("t:tape", (e) => { C.tape = e.detail; renderWatch(); logTape(e.detail); });
+    if (window.TERM?.TAPE?.data) { C.tape = TERM.TAPE.data; renderWatch(); logTape(C.tape); }
     loadSetups(); loadEvents();
     setInterval(loadSetups, 5 * 60000);
     setInterval(loadEvents, 10 * 60000);

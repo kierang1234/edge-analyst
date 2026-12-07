@@ -244,3 +244,52 @@ body.fx .t-flash-up { animation: t-flash-up .5s ease-out 1; } body.fx .t-flash-d
 .dash { grid-template-columns: minmax(0, 1fr); }
 .dash > .card, .dash > section, .dash > div { min-width: 0; }
 .card { overflow-x: auto; }
+
+/* system log panel */
+.t-log { font-size: 11.5px; line-height: 1.5; max-height: 260px; overflow-y: auto; }
+.t-log > div { white-space: normal; overflow-wrap: anywhere; }
+
+/* boot sequence (effects on, once per tab session, skippable) */
+.t-boot { position: fixed; inset: 0; z-index: 100; background: #050805; display: grid; place-content: center; padding: 24px; cursor: pointer; transition: opacity .25s; }
+.t-boot pre { font: 13px/1.7 var(--mono); color: var(--text); margin: 0; white-space: pre-wrap; max-width: 92vw; }
+.t-boot pre b { color: var(--bull); }
+.t-boot pre::after { content: "█"; color: var(--bull); animation: t-blink 1s steps(1) infinite; }
+.t-boot-out { opacity: 0; }
+
+/* phone: bottom tabs. Chart = the normal page; Setups / Risk / Log show their rail panels full width */
+.t-tabs { display: none; }
+@media (max-width: 760px) {
+  .t-tabs { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; background: #050805; border-top: 1px solid var(--border);
+    padding: 0 0 env(safe-area-inset-bottom); }
+  .t-tabs button { flex: 1 1 0; min-height: 46px; background: none; border: 0; border-top: 2px solid transparent; color: var(--muted);
+    font: 600 12px var(--mono); letter-spacing: .03em; text-transform: uppercase; }
+  .t-tabs button[aria-selected="true"] { color: var(--bull); border-top-color: var(--bull); }
+  .t-tabs button[aria-selected="true"]::before { content: "["; } .t-tabs button[aria-selected="true"]::after { content: "]"; }
+  .composer { bottom: calc(46px + env(safe-area-inset-bottom)); padding-bottom: 8px; }
+  body { padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important; }
+  .toast { bottom: calc(130px + env(safe-area-inset-bottom)); }
+  body[data-mtab="chart"] .t-rail { display: none; }
+  body[data-mtab="setups"] main > :not(#tRail), body[data-mtab="risk"] main > :not(#tRail), body[data-mtab="log"] main > :not(#tRail) { display: none !important; }
+  body[data-mtab="setups"] #tRail > :not(#tpBook):not(#tpWatch),
+  body[data-mtab="risk"] #tRail > :not(#tpRisk),
+  body[data-mtab="log"] #tRail > :not(#tpLog):not(#tpNews) { display: none; }
+  body:not([data-mtab="chart"]) .composer { display: none; }
+  body:not([data-mtab="chart"]) { padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important; }
+  .t-log { max-height: none; }
+}
+@media (max-width: 760px) {
+  .t-rail .t-tbl { font-size: 11px; }
+  .t-rail .t-tbl th, .t-rail .t-tbl td { padding: 3px 3px; }
+  #tpBook .t-sw { display: none; }  /* the arrow stays: ▲ long, ▼ short */
+  #tpBook .t-st-col { display: none; }
+  body #tpBook .t-st-m { display: block; margin-top: 2px; }
+  #tpBook .t-pb { padding-left: 4px; padding-right: 4px; }
+  #tpBook .t-tbl { font-size: 10.5px; }
+  #tpBook .t-tbl th, #tpBook .t-tbl td { padding: 3px 2px; }
+  #tpBook .t-st-m .pill { font-size: 9.5px; display: inline-block; margin: 0 2px 0 0; }
+}
+#tpBook .t-st-m { display: none; }
+@media (max-width: 520px) {
+  .chart { height: 340px; }  /* room for zones, sweeps and level labels on a phone */
+  .compose-box textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
