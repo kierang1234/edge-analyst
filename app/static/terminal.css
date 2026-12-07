@@ -1,0 +1,149 @@
+/* Edge Analyst terminal theme (DESIGN.md, 7 Dec 2026). Loaded after styles.css: visual only, same elements and ids.
+   Effects (scanlines, glow, motion) live under body.fx, switched by terminal.js and off under prefers-reduced-motion. */
+
+:root, :root[data-theme], :root:not([data-theme="light"]) {
+  --bg: #050805; --surface: #0f1410; --surface-2: #141b15; --border: #1f3d26;
+  --text: #e6ffe9; --muted: #6b8f71; --accent: #00ff66; --accent-text: #050805;
+  --bull: #00ff66; --bull-bg: rgba(0, 255, 102, .10); --bear: #ff3b3b; --bear-bg: rgba(255, 59, 59, .12);
+  --neutral: #ffb000; --neutral-bg: rgba(255, 176, 0, .12); --info: #5cc8ff; --info-bg: rgba(92, 200, 255, .10);
+  --e8: #5cc8ff; --e21: #ffb000; --e50: #c58cff;
+  --up: #00ff66;
+  --shadow: none; --radius: 2px;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: dark;
+}
+html { background: var(--bg); }
+body { font: 13px/1.5 var(--mono); font-variant-numeric: tabular-nums slashed-zero; letter-spacing: 0; }
+input, select, textarea, button { font-family: var(--mono); }
+h1, h2, h3 { letter-spacing: 0; font-weight: 700; }
+h2 { font-size: 13px; }
+h2::before { content: "> "; color: var(--bull); }
+.empty h1::before { content: "> "; color: var(--bull); }
+a { color: var(--info); }
+::selection { background: var(--bull); color: var(--bg); }
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, .btn:focus-within, a:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
+
+/* surfaces */
+.card, .msg.ai, dialog, .sheet, .dialog { border-radius: 2px !important; box-shadow: none !important; }
+.card { background: var(--surface); border: 1px solid var(--border); padding: 12px; }
+.card-h { margin: -12px -12px 10px; padding: 6px 12px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+.card-h h2 { font-size: 12px; }
+.dash { gap: 8px; }
+.grid2 { gap: 8px; }
+.tf, .sl-stats > div, .sl-ctx, .tabs, .chip, .pill, .dropzone, .search input, .lib-filters select, .alt-bar input,
+.card-loading, .jshot img.jshot-img, .annot canvas, .second-opinion, .sl-plan, .sl-platform, .sl-yours, .sl-lessons { border-radius: 2px !important; }
+dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+dialog::backdrop { background: rgba(0, 0, 0, .75); }
+hr { border: 0; border-top: 1px solid var(--border); }
+
+/* buttons: square outlines, bracketed */
+.btn { border-radius: 2px; background: transparent; border-color: var(--border); font-weight: 500; min-height: 40px; padding: 0 12px; }
+.btn:hover { border-color: var(--muted); background: var(--surface-2); }
+.btn.primary { background: transparent; border-color: var(--bull); color: var(--bull); }
+.btn.primary:hover { background: var(--bull-bg); }
+.btn.ghost { border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { color: var(--text); border-color: var(--border); }
+.search .btn:not(.icon)::before, .card-h .btn::before { content: "["; color: var(--muted); }
+.search .btn:not(.icon)::after, .card-h .btn::after { content: "]"; color: var(--muted); }
+.ai-status { border-radius: 2px; border: 1px solid var(--border); background: transparent; font-weight: 500; }
+.ai-status.on { background: transparent; border-color: var(--bull); color: var(--bull); }
+.ai-status.off { background: transparent; border-color: var(--neutral); color: var(--neutral); }
+.mode { border-radius: 2px !important; background: transparent !important; border: 1px solid var(--border); padding: 2px !important; }
+.mode button { border-radius: 2px !important; font-weight: 500; }
+.mode button.on { background: var(--bull-bg) !important; color: var(--bull) !important; box-shadow: none !important; }
+.mode button.on::before { content: "["; } .mode button.on::after { content: "]"; }
+.tabs { background: transparent; border: 1px solid var(--border); padding: 2px; gap: 2px; }
+.tabs button { border-radius: 2px; font-weight: 500; min-height: 28px; padding: 3px 8px; }
+.tabs button.on { background: var(--bull-bg); color: var(--bull); box-shadow: none; }
+.tabs button.on::before { content: "["; } .tabs button.on::after { content: "]"; }
+.chip { background: transparent; font-weight: 500; }
+.chip:hover { border-color: var(--bull); color: var(--bull); }
+
+/* inputs */
+.search input, input[type=text], input[type=number], input[type=search], input:not([type]), select, textarea {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 2px; }
+.search input { font-weight: 500; caret-color: var(--bull); }
+
+/* tags and pills: bracketed text, colour + words */
+.pill, .ctag, .sl-badge, .sl-light, .dc-paper, .sl-side, .dir, .tag {
+  border-radius: 0 !important; background: transparent !important; border: 1px solid currentColor; font-weight: 700;
+  letter-spacing: .03em; padding: 0 5px !important; }
+.pill::before, .ctag::before, .sl-badge::before, .sl-light::before, .dc-paper::before, .sl-side::before { content: "["; }
+.pill::after, .ctag::after, .sl-badge::after, .sl-light::after, .dc-paper::after, .sl-side::after { content: "]"; }
+.pill { color: var(--muted); }
+.pill.bull, .sl-badge.sig, .ctag.you { color: var(--bull); } .pill.bear, .sl-badge.you-bad { color: var(--bear); }
+.pill.neutral, .ctag.ai { color: var(--neutral); }
+.sl-side.long { color: var(--bull); } .sl-side.short { color: var(--bear); }
+.sl-side.long::before { content: "[▲ "; } .sl-side.short::before { content: "[▼ "; }
+.sl-light.green { color: var(--bull); } .sl-light.orange { color: var(--neutral); } .sl-light.red { color: var(--bear); }
+.sl-badge.you-good, .sl-yours-badge { color: var(--info) !important; background: transparent !important; border: 1px solid var(--info); border-radius: 0 !important; }
+.jshot-tags .ctag.you, .jshot-tags .ctag.ai { background: var(--bg) !important; }
+
+/* tables: terminal grid */
+table { font-size: 12px; }
+th { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; background: var(--surface-2); }
+th, td { padding: 4px 8px; border-bottom-color: rgba(31, 61, 38, .7); }
+tbody tr:hover td { background: rgba(0, 255, 102, .04); }
+td.num, th.num { font-family: var(--mono); }
+
+/* quote and big numbers */
+.q-name { font-size: 18px; }
+.big { font-size: 26px; font-weight: 700; }
+.up { color: var(--bull); } .down { color: var(--bear); }
+body.fx .big, body.fx .dc-action, body.fx .sl-stats .v, body.fx .t-glow { text-shadow: 0 0 6px color-mix(in srgb, currentColor 40%, transparent); }
+
+/* Decision Card as a terminal block */
+.decision-card { border-left: 1px solid var(--border); border-top: 2px solid var(--bull); }
+.dc-action { border-radius: 0; background: transparent !important; border: 1px solid currentColor; font-size: 1rem; padding: 2px 8px; }
+.dc-action::before { content: "["; } .dc-action::after { content: "]"; }
+.dc-bar { border-radius: 0; background: var(--surface-2); } .dc-bar i { border-radius: 0; }
+.second-opinion { border-color: var(--neutral); }
+
+/* setup list cards */
+.sl-card { border-left-width: 2px !important; }
+.sl-card.sl-ok { border-left-color: var(--bull); } .sl-card.sl-meh { border-left-color: var(--neutral); }
+.sl-card.sl-c-green { border-left-color: var(--bull); } .sl-card.sl-c-orange { border-left-color: var(--neutral); } .sl-card.sl-c-red { border-left-color: var(--bear); }
+.sl-stats > div { background: var(--surface-2); border: 1px solid var(--border); }
+.sl-armed, .sl-family { background: var(--neutral-bg) !important; color: var(--neutral) !important; border-left: 2px solid var(--neutral); border-radius: 0 !important; }
+.sl-family.daily_held_up { background: var(--bull-bg) !important; color: var(--bull) !important; border-left-color: var(--bull); }
+.sl-family.intraday_lost { background: var(--bear-bg) !important; color: var(--bear) !important; border-left-color: var(--bear); }
+.sl-yours { background: var(--info-bg) !important; }
+.sl-platform, .sl-plan { background: var(--info-bg) !important; border-color: rgba(92, 200, 255, .35) !important; }
+.sl-late { border-radius: 0 !important; }
+.desk-btn.on { background: var(--bull-bg); color: var(--bull); border-color: var(--bull); }
+.book-spark { color: var(--bull); }
+
+/* chat */
+.msg { border-radius: 2px; }
+.msg.user { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-left: 2px solid var(--info); }
+.msg.user::before { content: "you> "; color: var(--info); }
+.msg.ai { border-left: 2px solid var(--bull); }
+.msg.ai code { border-radius: 0; }
+.composer { background: color-mix(in srgb, var(--bg) 92%, transparent) !important; border-top: 1px solid var(--border); }
+.composer textarea, .composer input { border-radius: 2px !important; }
+.btn.send { border-color: var(--bull); color: var(--bull); background: transparent; }
+
+/* top bar */
+.topbar { background: color-mix(in srgb, var(--bg) 94%, transparent); border-bottom: 1px solid var(--border); }
+.brand { font-weight: 700; }
+.brand img { display: none; }
+.brand span::before { content: "> "; color: var(--bull); }
+.brand span::after { content: ""; display: inline-block; width: .6em; height: 1.05em; margin-left: 2px; background: var(--bull); vertical-align: text-bottom; }
+body.fx .brand span::after { animation: t-blink 1s steps(1) infinite; }
+@keyframes t-blink { 50% { opacity: 0; } }
+
+/* effects: CRT scanlines over everything (no pointer events) */
+body.fx::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px); }
+body.fx .t-new { animation: t-rise .15s ease-out, t-pulse 1.2s ease-out .15s 1; }
+@keyframes t-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes t-pulse { 0% { box-shadow: 0 0 0 0 rgba(0, 255, 102, .45); } 100% { box-shadow: 0 0 0 8px rgba(0, 255, 102, 0); } }
+@media (prefers-reduced-motion: reduce) { body.fx::after { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* lock banner, misc */
+.lock-banner { border-left: 2px solid var(--bear); }
+.spinner { border-radius: 0; width: 10px; height: 10px; border-width: 2px; }
+.empty p { max-width: 620px; }
+footer, .disclaimer { color: var(--muted); }
+/* square corners on every box inside the views (level tiles, stat tiles, callouts) */
+.dash div, .dash section, .dash details, .dash aside, .thread div { border-radius: 2px; }

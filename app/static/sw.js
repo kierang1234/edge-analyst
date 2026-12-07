@@ -1,8 +1,8 @@
 // Minimal service worker so the app is installable; always goes to the network
 // (market data must be live), with the app shell as an offline fallback.
-const SHELL = "edge-shell-v3";
+const SHELL = "edge-shell-v4";
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(["/", "/static/styles.css", "/static/app.js", "/static/icon-192.png"])));
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(["/", "/static/styles.css", "/static/terminal.css", "/static/app.js", "/static/icon-192.png"])));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => e.waitUntil(

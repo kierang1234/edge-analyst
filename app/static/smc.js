@@ -176,7 +176,7 @@ class SmcPrimitive {
         ctx.lineWidth = 1;
         ctx.strokeRect(x + 0.5, y + 0.5, W - x - 1, h - 1);
         ctx.fillStyle = stroke;
-        ctx.font = "600 10px Inter, system-ui, sans-serif";
+        ctx.font = "500 10px JetBrains Mono, ui-monospace, Menlo, monospace";
         ctx.fillText(label, x + 4, y + Math.min(h - 3, 11));
       };
       const alpha = (c, a) => {  // canvas needs a plain colour: "#rrggbb" -> rgba()
@@ -201,7 +201,7 @@ class SmcPrimitive {
           ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(W, y); ctx.stroke();
           ctx.setLineDash([]);
           ctx.fillStyle = ctx.strokeStyle;
-          ctx.font = "600 10px Inter, system-ui, sans-serif";
+          ctx.font = "500 10px JetBrains Mono, ui-monospace, Menlo, monospace";
           ctx.fillText(v.label, W - 70, y - 3);
         }
       }

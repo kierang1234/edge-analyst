@@ -459,7 +459,7 @@ function candleChart(el, data, { intraday = false, lines = [], ema50 = true, vis
   const text = cssVar("--muted"), grid = cssVar("--border");
   const chart = LightweightCharts.createChart(el, {
     autoSize: true,
-    layout: { background: { type: "solid", color: "transparent" }, textColor: text, fontFamily: "Inter, system-ui, sans-serif" },
+    layout: { background: { type: "solid", color: "transparent" }, textColor: text, fontFamily: "JetBrains Mono, ui-monospace, Menlo, monospace" },
     grid: { vertLines: { color: grid }, horzLines: { color: grid } },
     rightPriceScale: { borderColor: grid },
     timeScale: { borderColor: grid, timeVisible: intraday, secondsVisible: false },

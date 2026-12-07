@@ -78,7 +78,7 @@ function drawOrderFlowChart(mode, el, d) {
   const text = cssVar("--muted"), grid = cssVar("--border"), bull = cssVar("--bull"), bear = cssVar("--bear");
   const chart = LightweightCharts.createChart(el, {
     autoSize: true,
-    layout: { background: { type: "solid", color: "transparent" }, textColor: text, fontFamily: "Inter, system-ui, sans-serif" },
+    layout: { background: { type: "solid", color: "transparent" }, textColor: text, fontFamily: "JetBrains Mono, ui-monospace, Menlo, monospace" },
     grid: { vertLines: { color: grid }, horzLines: { color: grid } },
     rightPriceScale: { borderColor: grid, scaleMargins: { top: 0.04, bottom: 0.42 } },
     timeScale: { borderColor: grid, timeVisible: true, secondsVisible: false },
