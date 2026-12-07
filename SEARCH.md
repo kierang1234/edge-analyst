@@ -162,6 +162,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X2802 | ETF breakout, two weeks hold, Invest shares | etfs | 0 | | | | | | | no |
 | X2802 | ETF breakout, two weeks hold, Invest shares | etfs_wide | 0 | | | | | | | no |
 
+## Round 29 (87 cells in the search so far; strict level 0.99943)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X2901 | Low-volatility rotation, the 10 calmest of the equity ETFs, as Invest shares | etfs_equity | 90 | 36.7 | -0.021 | -0.076 | -0.415 to +0.293 | -0.617 to +0.558 | 15.0 | no |
+
 ## Round 3 (29 cells in the search so far; strict level 0.99828)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

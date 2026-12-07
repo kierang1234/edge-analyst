@@ -273,3 +273,10 @@ Same trades and R as PORTFOLIO.md (seen before: a sizing study, not new strategy
 10.3%). V2 portfolio vol targeting: 0.41 / 0.75 (2010-2026 drawdown 5.4% vs 7.6%; Sharpe difference 97.5% interval +0.04 to +0.32), but worse
 1980-2009. Verdict for both: **no help** (the rule needed better Sharpe in both eras). Keep flat 0.5% sizing. V2's recent gain is a hindsight
 observation: testing it needs a new id and fresh data. Never re-run.
+
+## Strategy search round 29 (7 Dec 2026): low-volatility rotation on equity ETFs (X2901)
+Pre-registered (commit 99d2ed9) before any run: hold the 10 lowest-volatility (252-day) of 120 equity ETFs, monthly, Invest shares, 5 ATR stop.
+Walk-forward (development years, traded only when earlier years were positive): 90 trades 2015-01 to 2023-10, -0.076R net (gross -0.021R),
+95% interval -0.42 to +0.29, 15th percentile of random entries: not a finalist (also under 100 trades). The whole development history reads
++0.548R over 271 trades, but that is in-sample and carried by the years before 2015: the walk-forward years lose. Long-only low volatility on
+equity ETFs adds nothing here. No holdout look. Never re-run.

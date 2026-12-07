@@ -556,6 +556,8 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   Round 27 (X2701, the same rule on ~1500 US stocks, Invest): 58,874 walk-forward trades +0.145R but 10th percentile of random entries
   (survivorship + bull market): not a finalist. The breakout timing adds nothing on single stocks. Never re-run.
   Round 28 (X2801 / X2802, the ETF breakout held 5 / 10 sessions): no record; +0.01 to +0.09R before costs, negative after. Never re-run.
+  Round 29 (X2901, `wide.lowvol_rotation`: the 10 lowest-volatility of 120 equity ETFs, monthly, Invest): walk-forward 90 trades -0.076R,
+  15th pct of random entries; whole-history +0.55R is pre-2015 and in-sample. Not a finalist. Never re-run.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).
