@@ -112,8 +112,10 @@ function tapeInit() {
   el.setAttribute("aria-label", "Ticker tape, prices about 15 minutes delayed");
   el.innerHTML = `<div class="t-tape-in"></div>`;
   document.querySelector(".topbar").after(el);
+  let last = 0;
   const load = async () => {
-    if (document.hidden) return;
+    if (document.hidden || Date.now() - last < 60000) return;  // the server caches 2 min: no point asking sooner
+    last = Date.now();
     try {
       const r = await fetch("/api/tape");
       const d = await r.json();
@@ -127,7 +129,7 @@ function tapeInit() {
     } catch { /* keep the last tape */ }
   };
   load();
-  TAPE.timer = setInterval(load, 120000);
+  TAPE.timer = setInterval(load, 120000);  // (a failed fetch waits for the next tick)
   document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 }
 
