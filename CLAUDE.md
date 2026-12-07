@@ -379,6 +379,23 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   script in an IIFE or pick a unique name). Versioned files and /static/vendor/ are cached a year (immutable); the service worker lets
   the browser cache serve them. Scan-page data (/api/book/signals ~650 KB, /api/live_setups) loads only when Scan opens.
 
+## Strategy library A-S (7 Dec 2026, user's two briefs; ADVISORY ONLY: ARCHITECTURE.md, docs/STRATEGY_LIBRARY.md)
+- User's call: advisory only. Never write order-placing, -modifying or -cancelling code; broker use read-only. `tests/test_lib_config.py`
+  fails if order words appear in `quantscreen/lib/`. Status (TESTING / APPROVED / RETIRED) in `config/strategies.yaml` is the user's
+  decision only; code reads it (`lib.strategy_config.advisable`) and never writes it. All 19 are TESTING; nothing has been run.
+- Phase 1 (done 7 Dec 2026): `config/instruments.yaml` (venue-local sessions -> UTC per date, cost rows point at data/costs.csv; new row
+  STOCK_INVEST = Invest shares, estimate 0.34% round trip), `quantscreen/lib/instruments.py`; adapters `quantscreen/lib/data/` (every
+  row has `public_utc`, stamped late rather than early): FRED (next business day 16:30 NY; FRED stalls a custom User-Agent, so plain
+  requests), EIA crude/gas history .xls (xlrd; holiday weeks stamped a day later; `surprise()` = change vs the same week's last 5 years),
+  CFTC COT legacy (Fri 15:30 NY; shutdown weeks `public_uncertain`), FINRA consolidated short interest (from 2018; settlement + 7
+  business days 18:00 NY; % of float only with today's float), Yahoo earnings (unknown time -> 16:05 NY) and rating changes (date only ->
+  next NYSE day 09:30; `base.NYSECalendar`), SEC 8-K (acceptanceDateTime is true UTC, checked), OPEC manual CSV
+  `data/manual/opec_decisions.csv` (empty; the user fills it). GDELT DOC refuses this network (429 even at 1 a minute): no news history,
+  so the no-news flag uses 8-K items only. Features `quantscreen/lib/features/` (price, events, cross), each with a no-look-ahead test.
+  XBRL revenue growth uses 10-Q quarters only (a 10-K's Q4 isn't tagged as 3 months).
+- Next: Phase 2 = pre-register each strategy (rules + grid + data years) BEFORE any run, then the test protocol in STRATEGY_LIBRARY.md
+  sec. 6; it ends with a STOP and the results table by asset class.
+
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every
   commit's email rewritten to the GitHub no-reply address (force-push; backup bundle kept off-repo). Commit only with
