@@ -971,7 +971,9 @@ def brief(s: dict) -> dict:
     word = "BUY" if side in ("LONG", "BUY") else "SELL" if side in ("SHORT", "SELL") else side
     colour = s.get("colour") or "orange"
     if s.get("late"):
-        go = ("SKIP", f"Too late: {s.get('late_text') or 'price has already moved past the entry'}.")
+        lt = str(s.get("late_text") or "price has already moved past the entry").strip()
+        lt = lt[5:].strip() if lt.upper().startswith("LATE:") else lt
+        go = ("SKIP", f"Too late: {lt.rstrip('.')}.")
     elif colour == "red":
         go = ("SKIP", f"Don't take it: {s.get('verdict') or 'its record is negative'}.")
     elif s.get("alert"):
