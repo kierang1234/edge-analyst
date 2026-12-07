@@ -1,0 +1,32 @@
+{
+ "id": "X2701",
+ "version": 1,
+ "name": "Breakout long hold on US stocks as Invest shares (X2501's rule unchanged)",
+ "same_day": false,
+ "round": 27,
+ "written": "2026-12-07, before any run (strategy search round 27, 'keep going': X2501's breakout long hold, unchanged, on US stocks as Invest shares; development data only, bars before 2024-01-01)",
+ "why": "X2501 replicated across markets, and since 2010 its gain sits in US stock funds (research/results/2026-12-06-x2501/BREAKDOWN.md). Single US stocks as Invest shares (no nightly fee) are the obvious next test of the same rule, config unchanged (hash pinned). Caution written before the run: not independent (chosen after seeing X2501's results and its US-stock tilt); the stock group is today's S&P 1500 + Nasdaq-100 members, so a long-only rule is flattered by survivorship: a finalist must first pass on point-in-time Nasdaq-100 members (protocol amendment 1, research/search/pit_check.py) before its one look at 2024-2026. Earlier long-only stock rules failed that route (X106: passed PIT, failed the locked years). Stocks' tighter stops in R and 0.31% round trip on cheaper names cost more in R than on ETFs.",
+ "how_it_works": "Daily bars of each stock. A close above the highest high of the previous 20 sessions; buy at the next open; stop 3 ATR(14); trailing stop 4 ATR from the best price of earlier bars; out at the close of the 252nd bar at the latest. Long only. Filters (menu): market_trend (SPY above its 200-day average), rel_strength (the stock beat SPY over the last 63 days). Invest share costs, no nightly fee.",
+ "base": {
+  "file": "setups/search/search_gold_breakout_invest.json",
+  "config_hash": "5f88a1ed89b9",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "groups": {
+  "stocks": {
+   "markets": "us_broad",
+   "cost": "shares",
+   "filters": [
+    "market_trend",
+    "rel_strength"
+   ],
+   "t212": "US stocks as Trading 212 Invest shares (today's S&P 500, MidCap 400, SmallCap 600 and Nasdaq-100 members; survivorship bias)"
+  }
+ },
+ "exits": {
+  "base": null,
+  "wide": null
+ },
+ "menu_note": "8 variants: market_trend x rel_strength on/off x exit base (trail / 252 bars) or wide (half 2R, half 4R)."
+}
