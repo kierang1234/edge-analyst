@@ -373,7 +373,11 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   the user's own plans (they were missing when older than the newest 300).
 - Never colour alone (▲/▼, +/−, LONG/SHORT text); prefers-reduced-motion turns effects off. The system log shows only what the page
   loaded (no invented activity). Chart colours come from CSS tokens and must stay 6-digit hex (volume and SMC zones add alpha).
-- The server caches index.html (with ?v= hashes) at startup: restart it after editing index.html. Service worker shell is v4.
+- The server caches index.html (with ?v= hashes) at startup: restart it after editing index.html. Service worker shell is v5.
+- Speed (7 Dec 2026, user's request): our body scripts are served as ONE `/bundle.js?v=<hash>` built at startup (`server._bundled`;
+  `QS_BUNDLE=0` serves the separate files); `tests/test_bundle.py` fails if two scripts define the same top-level name (wrap a new
+  script in an IIFE or pick a unique name). Versioned files and /static/vendor/ are cached a year (immutable); the service worker lets
+  the browser cache serve them. Scan-page data (/api/book/signals ~650 KB, /api/live_setups) loads only when Scan opens.
 
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every

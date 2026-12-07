@@ -75,7 +75,7 @@ async function ocrMatch(file, onProgress) {
 }
 
 // The no-key screenshot path: OCR -> match market -> load it aligned to the screenshot price
-async function readScreenshot(file) {
+async function readScreenshotOnDevice(file) {
   if (state.busy) return;
   setBusy(true);
   const img = await prepImage(file);

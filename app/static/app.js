@@ -120,7 +120,7 @@ async function init() {
     ta.value = "";
     ta.style.height = "auto";
     setAttach(null);
-    if (file && !state.ai) { readScreenshot(file); return; }  // no key: read it on-device instead
+    if (file && !state.ai) { readScreenshotOnDevice(file); return; }  // no key: read it on-device instead
     sendChat(text || "Analyze this chart.", file);
   });
   document.querySelectorAll("#tfTabs button").forEach((b) => b.addEventListener("click", () => {
@@ -245,7 +245,7 @@ async function startChartSession(file) {
   if (!state.ai) {  // no key: read the screenshot's text on-device instead
     $("#thread").innerHTML = "";
     $("#empty").hidden = true;
-    await readScreenshot(file);
+    await readScreenshotOnDevice(file);
     return;
   }
   $("#thread").innerHTML = "";

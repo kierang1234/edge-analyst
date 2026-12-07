@@ -204,7 +204,40 @@ def _versioned_index() -> str:
     return re.sub(r'/static/([\w.-]+\.(?:js|css))"', tag, html)
 
 
-_INDEX = _versioned_index()
+def _bundled(html: str) -> tuple[str, bytes]:
+    """First-visit speed (7 Dec 2026): our own body scripts joined, in page order, into one /bundle.js (one request, not ~27).
+    Every file is "use strict" classic script sharing one global scope either way; a top-level name defined twice would be a
+    SyntaxError for the whole bundle, so tests/test_bundle.py checks there are none. QS_BUNDLE=0 serves the separate files."""
+    import hashlib
+    import os
+    import re
+    if os.environ.get("QS_BUNDLE", "1") == "0":
+        return html, b""
+    tags = re.findall(r'<script src="/static/([a-z0-9_-]+\.js)\?v=[0-9a-f]+"></script>\n', html)
+    if not tags:
+        return html, b""
+    parts = [f"/* ---- {name} ---- */\n".encode() + (STATIC / name).read_bytes() + b"\n;\n" for name in tags]
+    body = b"".join(parts)
+    v = hashlib.md5(body).hexdigest()[:10]
+    first = True
+
+    def one(m):
+        nonlocal first
+        if first:
+            first = False
+            return f'<script src="/bundle.js?v={v}"></script>\n'
+        return ""
+    return re.sub(r'<script src="/static/[a-z0-9_-]+\.js\?v=[0-9a-f]+"></script>\n', one, html), body
+
+
+_INDEX, _BUNDLE = _bundled(_versioned_index())
+
+
+@app.get("/bundle.js")
+def bundle_js():
+    if not _BUNDLE:
+        raise HTTPException(404, "Bundling is off (QS_BUNDLE=0).")
+    return Response(_BUNDLE, media_type="application/javascript", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @app.get("/")
