@@ -51,7 +51,7 @@ from .rules import _hm, atr, day_info, session_vwap
 
 INTRADAY = ("orb_trend", "pdh_break", "gap_go", "gap_fade", "vwap_trend")
 CALENDAR = ("tom_day", "preholiday_day", "down_day_reversal")
-DAILY = ("tsmom_200", "high52", "monthly_trend", "dip_buy_e20", "rotation_b3")
+DAILY = ("tsmom_200", "high52", "monthly_trend", "dip_buy_e20", "rotation_b3", "lowvol_rotation")
 SWING = ("donchian_swing", "dollar_week")
 
 
@@ -337,11 +337,51 @@ def _rotation_b3(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _lowvol_rotation(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 29 (7 Dec 2026, before any run): at each month-end rank the peers by the standard deviation of daily log returns over the
+    previous `lookback` sessions (closes up to that date only) and hold the `top` LOWEST. Bought at the next open (stop `stop_atr` ATR),
+    sold at the open after the first month-end it is out of the set. No trend filter. Long only. Same mechanics as _rotation_b3."""
+    e = cfg["entry"]
+    k_top, n = int(e.get("top", 10)), int(e.get("lookback", 252))
+    sym = df.attrs.get("symbol")
+    closes = _peer_closes(df, cfg)
+    if sym not in closes.columns:
+        return []
+    per = closes.index.tz_convert(None).to_period("M") if closes.index.tz is not None else closes.index.to_period("M")
+    me = closes.index[np.r_[per[1:] != per[:-1], False]]  # the latest (running) month left out
+    vol = np.log(closes).diff().rolling(n, min_periods=n).std()
+    a = atr(df)
+    idx = df.index
+    held, out, pending = False, [], None
+    k_stop = float(e.get("stop_atr", 5))
+    for t in me:
+        v = vol.loc[t].dropna()
+        v = v[v > 0]
+        low = set(v.sort_values().index[:k_top]) if len(v) >= k_top else set()
+        i = int(np.searchsorted(idx.values, t.to_datetime64(), side="right") - 1)
+        if i < 0:
+            continue
+        if sym in low and not held:
+            held, pending = True, i
+        elif sym not in low and held:
+            held = False
+            if pending is not None and pending < len(df) - 1 and not np.isnan(a[pending]) and i + 1 < len(df):
+                out.append({"i": pending, "side": 1, "type": "market", "stop_dist": k_stop * float(a[pending]), "valid_until": pending + 1,
+                            "exit_by": None, "max_bars": i - pending + 2, "exit_open": i + 1, "atr": float(a[pending])})
+            pending = None
+    if held and pending is not None and pending < len(df) - 1 and not np.isnan(a[pending]):
+        out.append({"i": pending, "side": 1, "type": "market", "stop_dist": k_stop * float(a[pending]), "valid_until": pending + 1,
+                    "exit_by": None, "max_bars": None, "atr": float(a[pending])})
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
     if cfg["entry"]["rule"] in SWING:
         return _swing_both(df, cfg)
     if cfg["entry"]["rule"] == "rotation_b3":
         return _rotation_b3(df, cfg)
+    if cfg["entry"]["rule"] == "lowvol_rotation":
+        return _lowvol_rotation(df, cfg)
     if cfg["entry"]["rule"] == "dip_buy_e20":
         return _dip_buy_e20(df, cfg)
     if cfg["entry"]["rule"] in CALENDAR:

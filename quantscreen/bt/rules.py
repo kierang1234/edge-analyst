@@ -223,7 +223,7 @@ def orders_for(df: pd.DataFrame, cfg: dict) -> list:
     if rule == "ict":  # strategy book S24-S29 (quantscreen/bt/ict.py)
         from .ict import orders
         return orders(df, cfg)
-    if rule in ("orb_trend", "pdh_break", "gap_go", "gap_fade", "vwap_trend", "tsmom_200", "high52", "tom_day", "preholiday_day", "down_day_reversal", "monthly_trend", "dip_buy_e20", "rotation_b3", "donchian_swing", "dollar_week"):  # strategy search (bt/wide.py)
+    if rule in ("orb_trend", "pdh_break", "gap_go", "gap_fade", "vwap_trend", "tsmom_200", "high52", "tom_day", "preholiday_day", "down_day_reversal", "monthly_trend", "dip_buy_e20", "rotation_b3", "lowvol_rotation", "donchian_swing", "dollar_week"):  # strategy search (bt/wide.py)
         from .wide import orders
         return orders(df, cfg)
     if rule in ("trend_trail", "squeeze_breakout", "momentum_pullback", "meanrev_daily", "meanrev_intraday"):  # S30-S34
