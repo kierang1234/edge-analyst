@@ -241,3 +241,10 @@ priced as the Trading 212 gold CFD: GOLD row spread + its overnight fee, profile
     month) most of it is before 2010; on unseen markets since 2010 it is about +0.03R a trade, small next to cost errors. Its 2010-2026
     ETF record (+0.15 to +0.18R) is better, partly from bond and cash ETFs. Ladder: X2501 CONSISTENT (6 of 6), 7th in BEST_STRATEGIES.md,
     with the caveats on its row. Still no trade call: the forward test (from 7 Dec) is the judge.
+- **X2501 by asset class and era (6-7 Dec 2026, descriptive, in-sample; `research/x2501_breakdown.py` ->
+  research/results/2026-12-06-x2501/BREAKDOWN.md, backtests/research/x2501_breakdown.json):** variant base on all 180 ETFs' history.
+  Where it made money since 2010: US broad / style funds +0.52R (2010-16), +0.51R (2017-23), +0.55R (2024-26); US sectors +0.28 to +0.34R;
+  international stocks +0.08 to +0.25R; bonds positive until 2023, -0.09R in 2024-26; commodities -0.10R then +0.13R / +0.27R;
+  **currencies lose every era since 2010 (-0.25 to -0.35R)**. Against random entries on the same ETFs with the same holding lengths
+  (2010 on), every class except currencies (1st percentile) is at the 95th-100th percentile: the breakout timing, not just holding, adds.
+  Cash ETFs are an artefact (tiny stops). Never pick a class from this table: a class-filtered version would be a new rule needing fresh data.
