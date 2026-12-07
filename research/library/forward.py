@@ -244,9 +244,6 @@ def main():
     print(f"{len(fr)} counted trades over {n_tests} tests; {counts}; {OUT}")
 
 
-if __name__ == "__main__":
-    main()
-
 
 # ---------------------------------------------------------------- live setups of the tests that qualify (user's call, 7 Dec 2026:
 # "if it's promising just deliver it in the notifications or the scan"). Qualifies = the backtest status is PROMISING / MEETS THE
@@ -371,3 +368,7 @@ def live(log=print) -> dict:
     LIVE.write_text(json.dumps(out, indent=1, default=str))
     log(f"{len(qs)} qualifying tests, {len(out['setups'])} live setups -> {LIVE}")
     return out
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,7 @@
+{
+ "built_utc": 1796671449,
+ "built": "2026-12-07 19:24",
+ "qualifying": [],
+ "setups": [],
+ "note": "Strategy-library setups from tests that qualify (backtest PROMISING, or a live virtual record with 30+ trades and its 95% range above 0). Not proven, paper only. Alpaca SIP bars are about 15 minutes delayed on the free plan."
+}
