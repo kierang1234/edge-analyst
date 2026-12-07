@@ -147,6 +147,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X2601 | Momentum rotation, top 10 of 176 ETFs as Invest shares (B3's rule) | etfs_176 | 554 | 45.1 | +0.141 | +0.095 | -0.059 to +0.256 | -0.175 to +0.361 | 40.0 | no |
 
+## Round 27 (82 cells in the search so far; strict level 0.99939)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X2701 | Breakout long hold on US stocks as Invest shares (X2501's rule unchanged) | stocks | 58874 | 40.2 | +0.187 | +0.145 | +0.109 to +0.179 | +0.083 to +0.208 | 10.0 | no |
+
 ## Round 3 (29 cells in the search so far; strict level 0.99828)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

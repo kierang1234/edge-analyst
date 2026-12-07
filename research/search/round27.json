@@ -1,0 +1,85 @@
+{
+ "round": 27,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 82,
+ "strict_level": 0.99939,
+ "built": "2026-12-07 10:28",
+ "cells": [
+  {
+   "id": "X2701",
+   "name": "Breakout long hold on US stocks as Invest shares (X2501's rule unchanged)",
+   "group": "stocks",
+   "timeframe": "1d",
+   "record": {
+    "trades": 58874,
+    "from": "2010-01-04",
+    "to": "2023-12-14",
+    "net_r": 0.1448,
+    "gross_r": 0.1867,
+    "won_pct": 40.2,
+    "ci95": [
+     0.1086,
+     0.1793
+    ],
+    "ci_strict": [
+     0.0825,
+     0.2081
+    ],
+    "trades_per_month": 351.49
+   },
+   "random_pctl": 10.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "base",
+    "train_lower_bound": 0.1772,
+    "trades": 0
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 129726,
+     "net_r": 0.1976,
+     "gross_r": 0.2395
+    },
+    "base|wide": {
+     "trades": 135735,
+     "net_r": 0.1683,
+     "gross_r": 0.2106
+    },
+    "market_trend": {
+     "trades": 93158,
+     "net_r": 0.1499,
+     "gross_r": 0.193
+    },
+    "market_trend+rel_strength": {
+     "trades": 70331,
+     "net_r": 0.1608,
+     "gross_r": 0.2038
+    },
+    "market_trend+rel_strength|wide": {
+     "trades": 73387,
+     "net_r": 0.1393,
+     "gross_r": 0.1827
+    },
+    "market_trend|wide": {
+     "trades": 97248,
+     "net_r": 0.1272,
+     "gross_r": 0.1706
+    },
+    "rel_strength": {
+     "trades": 82159,
+     "net_r": 0.1671,
+     "gross_r": 0.2078
+    },
+    "rel_strength|wide": {
+     "trades": 85785,
+     "net_r": 0.1454,
+     "gross_r": 0.1865
+    }
+   }
+  }
+ ]
+}

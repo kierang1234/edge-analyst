@@ -254,3 +254,9 @@ priced as the Trading 212 gold CFD: GOLD row spread + its overnight fee, profile
   since 2010 +1.9%/yr (max DD 7.6%) becomes +2.5%/yr (max DD 26.6%): a little more return for over three times the drawdown. Its monthly
   correlation with the others is near 0 (+0.55 with C2, the other momentum rule). On index markets since 2010 it does not earn its risk;
   its post-2010 case rests on US stock ETFs (BREAKDOWN.md). Not added to any recommended set.
+- **Round 27 (7 Dec 2026; registered before the run, commit f094a32, noted as not independent): X2701 = X2501's breakout long hold,
+  unchanged, on US stocks (today's S&P 1500 + Nasdaq-100, ~1500) as Invest shares.** Walk-forward 2010-2023: **58,874 trades, +0.145R**
+  after costs (+0.187R before), 40% won, strict interval +0.08 to +0.21, BUT **10th percentile of random entries**: random buys on the same
+  stocks with the same holding lengths did better. With today's members (survivorship) and a 2010-2023 bull market, holding almost any
+  surviving stock paid; the breakout timing adds nothing on single stocks. Not a finalist: no PIT check, no look at 2024-2026, nothing joins
+  virtual trading. Contrast: on ETFs the same rule beat random entries (95th-100th pct). Ledger 82 cells. Never re-run.
