@@ -467,3 +467,57 @@ answer is "no trade".
 - E24 and C2 are only about +0.002R a trade since 2010, and most of the turn-of-month and trend edge is from before 2010.
 - **Data:** none stale. The bars and signals were built tonight.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-07 (Mon, 00:40 UK run), covering the weekend (no new market days)
+
+- **Virtual trades:** no new session since Fri 4 Dec (covered in the 5 Dec entry), so tonight skips the virtual-trade and plumbing checks. The 6 Dec (Sun) run timed out ("Request timed out" in data/strategy_lab.log) and wrote no entry. Rounds 20-25 were run in day sessions on 5-6 Dec; see research/RESULTS.md and CLAUDE.md.
+- **Scoreboard** (built 2026-12-05 20:00 UTC by Saturday's weekly job, about 29 hours old; no weekday run since). 109 cells: KEPT 0, STILL IN 1, TESTING 103, DROPPED 5.
+  - **Changed:** S26 ICT sweep + BOS + order block (15m, nasdaq_stocks) is now **DROPPED**: 30 trades, -0.258R a trade (-7.73R), 9 signal days.
+  - S20 stocks is still STILL IN: 32 trades. Progress, not evidence.
+  - Next to reach 30: S30 stocks (25), S19 etfs (24), S34 nasdaq_stocks (24).
+- **Wide forward test** (built 2026-12-05 20:04): 2178 tests, 7645 trades over 559 variants. TESTING 2130, DROPPED 48, STILL IN 0, KEPT 0.
+- **Short-term daily trial** and **X2501 virtual trading** start today (7 Dec). They have no trades yet.
+- **+R leaderboard** (website): 52 of 144 strategies have trades. The total is -110.62R over 1581 trades.
+  - The leader is still S19 stocks: +80.39R over 992 trades, from only 8 signal days. It has already been DROPPED.
+  - Every other leader has under 30 trades. They are luck until judged.
+
+### Refinement round 26 (X2601)
+
+- **Idea:** cross-sectional momentum across asset classes.
+  - It uses research B3's rotation rule: at each month-end, rank by 252-day return among markets above their 210-day average, hold the top names, with a 5 ATR stop.
+  - It runs on 176 US-listed ETFs as Trading 212 Invest shares, long only. That is X1901's 180 without the cash-like BIL, SHV, SHY and VCSH, whose tiny stops inflate R.
+  - It holds the top 10 rather than B3's top 3, so the walk-forward can reach 300+ trades. That change was fixed before the run.
+  - Published basis: Jegadeesh-Titman, Moskowitz-Grinblatt, Faber 2010, and Asness-Moskowitz-Pedersen.
+  - Registered and committed before the run (ca3423c).
+  - Caveats written before the run:
+    - It is not independent of earlier work on these ETFs (X203, X401, X2501).
+    - C3 sector rotation is a narrower relative.
+    - X2101 (B3 on commodities) failed.
+    - The list is today's ETFs (survivorship).
+- **Result** (development data, in-sample walk-forward, 2010-01 to 2023-10):
+  - **554 trades, +0.095R net** (+0.141R before costs), 45% won.
+  - The 95% interval is -0.06 to +0.26R and the strict interval is -0.18 to +0.36R. Both include 0.
+  - It is at the 40th percentile of random holds of the same lengths, so it is **not better than random**.
+  - **Not a finalist; no locked-years look.** Over the whole development history it made +0.222R over 904 trades, which is in-sample only.
+- **Joins virtual trading** under the lab rule (100+ walk-forward trades, positive net R): `validation/forward_lab_r26.json`, from 8 Dec, Invest shares, judged once at 100 trades and 20 signal days. The estimated judging date is 2029-06.
+  - The run tonight checked that it works: 0 of 100 trades.
+  - Since it does no better than random holds, treat it as a long-ETF exposure more than an edge.
+- **Ledger:** 81 cells. The strict bar is now 1 - 0.05/81. Don't re-run X2601 or re-pick from it.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- CONSISTENT: N4, ETF-TREND, E24, C2, B1, X2501.
+- Best:
+  1. B3 (worst lower 95% +0.137R)
+  2. N4 (+0.118R)
+  3. ETF-TREND (+0.098R)
+  4. E24 (+0.039R)
+  5. C2 (+0.032R)
+  6. B1 (+0.025R)
+  7. X2501 (+0.022R)
+  8. C3 (+0.018R)
+  9. TREND (-0.173R)
+- E24 and C2 are only about +0.002R a trade since 2010.
+- X2501's edge relies on 2025 and on T-bill ETFs, and is about +0.03R a trade since 2010 on the replication markets.
+- **Data:** the scoreboard and wide test are from Saturday's run, about 29 hours old. That is expected over a weekend: nothing stale for tonight's development-data round.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
