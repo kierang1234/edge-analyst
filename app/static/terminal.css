@@ -220,3 +220,16 @@ body.fx .t-flash-up { animation: t-flash-up .5s ease-out 1; } body.fx .t-flash-d
 .t-rail .pill { font-size: 10px; padding: 0 3px !important; letter-spacing: 0; }
 .t-rail .t-tbl th, .t-rail .t-tbl td { padding: 3px 4px; }
 @media (min-width: 1200px) { body.t-has-rail main { grid-template-columns: minmax(0, 1fr) minmax(470px, 34vw); } }
+
+/* journal equity curve (cockpit.js) */
+.t-equity { margin: 8px 0; border: 1px solid var(--border); background: var(--bg); padding: 6px 8px; }
+.t-equity svg { width: 100%; height: auto; max-height: 220px; display: block; }
+.t-equity text { font: 10px var(--mono); fill: currentColor; }
+.t-eq-line { fill: none; stroke: var(--bull); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.t-eq-zero { stroke: var(--border); stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.jtabs { display: flex; gap: 4px; margin-bottom: 8px; }
+.jtab { border-radius: 2px !important; background: transparent !important; border: 1px solid var(--border) !important; color: var(--muted) !important; font-family: var(--mono); }
+.jtab.on { border-color: var(--bull) !important; color: var(--bull) !important; }
+.jtab.on::before { content: "["; } .jtab.on::after { content: "]"; }
+.plan-grid .lvl, .jstats .lvl { border-radius: 2px !important; border: 1px solid var(--border); }
+.warn-line { color: var(--neutral); }

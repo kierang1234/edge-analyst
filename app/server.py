@@ -622,7 +622,15 @@ def journal_view(request: Request, settle: int = 0, limit: int = 300):
     plans = j.plans(limit=100000)
     mine = [p for p in plans if is_mine(p)]
     system = [p for p in plans if not is_mine(p)]
-    out_plans = [{k: v for k, v in p.items() if k != "snapshot"} for p in plans[:limit]]
+    # the newest `limit` plans, plus every one of the user's own (few, and the "Your trades" table needs them all)
+    ids = {p["id"] for p in plans[:limit]}
+    keep = plans[:limit] + [p for p in mine if p["id"] not in ids]
+    out_plans = [{k: v for k, v in p.items() if k != "snapshot"} for p in keep]
+    # running R per settled plan, exit order, for the terminal's equity curves (every plan, not only the newest)
+    def _curve(rows):
+        pts = [(p.get("exit_utc") or p.get("settled_utc") or p.get("created_utc") or 0, p["realised_r"]) for p in rows
+               if isinstance(p.get("realised_r"), (int, float)) and p["realised_r"] == p["realised_r"]]
+        return [[int(t), round(float(r), 4)] for t, r in sorted(pts)]
     shots = j.screenshots_for([p["id"] for p in out_plans])
     for p in out_plans:
         p["screenshots"] = shots.get(int(p["id"]), [])
@@ -630,7 +638,8 @@ def journal_view(request: Request, settle: int = 0, limit: int = 300):
         p["outcome"] = outcome(p)
     return {"report_mine": report(mine, by=("setup_id", "settle_tf", "session")), "report": report(system),
             "trades_report": trade_report(j.trades(100000)), "plans": out_plans,
-            "trades": j.trades(limit), "settled_now": settled, "storage": {**j.storage_used(), "where": j.describe()}}
+            "trades": j.trades(limit), "equity": {"mine": _curve(mine), "system": _curve([p for p in system if p.get("triggered")])},
+            "settled_now": settled, "storage": {**j.storage_used(), "where": j.describe()}}
 
 
 @app.get("/api/journal/{pid}/detail")

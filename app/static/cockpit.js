@@ -151,6 +151,38 @@
     renderEvents();
   }
 
+  // ---------- journal equity curve (journal.data from journal.js; drawn after it renders, nothing recomputed but the running sum) ----------
+  function equitySvg(series, label) {
+    // series: [[exit_utc, R], ...] in exit order, every settled plan (server: /api/journal "equity")
+    const pts = (series || []).map((p) => ({ realised_r: p[1] }));
+    if (pts.length < 2) return `<p class="small muted">${H(label)}: the equity curve appears after 2 settled trades.</p>`;
+    const eq = [0];
+    for (const p of pts) eq.push(eq[eq.length - 1] + p.realised_r);
+    const W = 600, Hh = 150, lo = Math.min(...eq), hi = Math.max(...eq), span = hi - lo || 1;
+    const x = (i) => 8 + (i * (W - 16)) / (eq.length - 1), y = (v) => 10 + ((hi - v) / span) * (Hh - 30);
+    const path = eq.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    const marks = pts.length <= 60 ? pts.map((p, i) => `<text x="${(x(i + 1) - 4).toFixed(1)}" y="${(y(eq[i + 1]) + (p.realised_r >= 0 ? -5 : 12)).toFixed(1)}" class="${p.realised_r >= 0 ? "up" : "down"}">${p.realised_r >= 0 ? "▲" : "▼"}</text>`).join("") : "";
+    const tot = eq[eq.length - 1];
+    return `<figure class="t-equity" aria-label="${H(label)} equity curve in R">
+      <svg viewBox="0 0 ${W} ${Hh}" role="img"><line x1="8" x2="${W - 8}" y1="${y(0)}" y2="${y(0)}" class="t-eq-zero"/>
+      <polyline points="${path}" class="t-eq-line"/>${marks}</svg>
+      <figcaption class="small muted">${H(label)}: ${pts.length} settled trades · total <b class="${tot >= 0 ? "up" : "down"}">${tot >= 0 ? "▲ +" : "▼ −"}${Math.abs(tot).toFixed(2)}R</b> after costs, in exit order${pts.length < 30 ? " · under 30: too few to judge" : ""}</figcaption></figure>`;
+  }
+  function drawEquity() {
+    if (typeof journal === "undefined" || !journal.data?.equity) return;
+    const put = (anchor, id, rows, label) => {
+      const a = document.getElementById(anchor);
+      if (!a) return;
+      let box = document.getElementById(id);
+      if (!box) { box = document.createElement("div"); box.id = id; box.dataset.jpane = a.dataset.jpane || ""; a.after(box); }
+      box.hidden = a.hidden;
+      box.innerHTML = equitySvg(rows, label);
+    };
+    const eqd = journal.data.equity || {};
+    put("journalStatsMine", "tEquityMine", eqd.mine, "Your trades");
+    put("journalStats", "tEquitySys", eqd.system, "System plans (triggered, paper)");
+  }
+
   function init() {
     const main = document.getElementById("main") || document.querySelector("main");
     const rail = document.createElement("aside");
@@ -170,6 +202,9 @@
     window.addEventListener("storage", renderRisk);
     document.getElementById("riskForm")?.addEventListener("submit", () => setTimeout(renderRisk, 50));
     document.addEventListener("click", (e) => { if (e.target.closest("[data-record]")) setTimeout(renderRisk, 50); });
+    let eqT = null;
+    const eqObs = new MutationObserver(() => { clearTimeout(eqT); eqT = setTimeout(drawEquity, 60); });
+    for (const id of ["journalStatsMine", "journalStats"]) { const el = document.getElementById(id); if (el) eqObs.observe(el, { childList: true }); }
     // follow the market on screen for its events
     new MutationObserver(() => { const s = (state?.tpack?.symbol || "").toUpperCase(); if (s && s !== C.evSym) loadEvents(); })
       .observe(document.getElementById("tdash"), { attributes: true, attributeFilter: ["hidden"] });
