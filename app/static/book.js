@@ -273,6 +273,37 @@ function btLabCard(d) {
     <details><summary class="small">Tested before, carried over (${d.carried.length})</summary><ul class="small">${d.carried.map(car).join("")}</ul></details></div>`;
 }
 
+// Strategy library A-S playbook (user's call, 7 Dec 2026: keep every strategy, keep testing it live, try adjusted versions, deliver
+// what qualifies to the Scan page and alerts). /api/research/library reads committed files only.
+function libraryPlaybookCard(d) {
+  const tone = { "MEETS THE CRITERIA": "age-ok", PROMISING: "age-ok", "NOT SUPPORTED": "age-bad" };
+  const oos = (o) => (o.trades ? `${o.trades} trades, won ${o.win_pct}%, ${rTxt(o.avg_r, 3)} a trade (before costs ${rTxt(o.avg_r_gross, 3)}), ${esc(String(o.from || "").slice(0, 7))} to ${esc(String(o.to || "").slice(0, 7))}` : "no out-of-sample trades");
+  const cell = (c) => `<li><b>${esc(c.group)}</b>: <span class="${tone[c.status] || ""}"><b>${esc(c.status)}</b></span> · ${oos(c.oos)}
+    <span class="muted">(sat out ${c.folds_sat_out} of ${c.folds} folds${c.best_in_sample ? `; best in-sample variant ${c.best_in_sample.trades} trades ${rTxt(c.best_in_sample.avg_r, 3)}, ${rTxt(c.best_in_sample.avg_r_gross, 3)} before costs` : ""})</span>
+    · live: ${c.live.trades ? `${c.live.trades} trades over ${c.live.tests} variants` : "no closed trades yet"}</li>`;
+  const strat = (s) => `<details class="small"><summary><b>${esc(s.id)} ${esc(s.name)}</b> · ${esc(s.family)} · ${esc(s.horizon)} · <b>${esc(s.status)}</b>
+      ${s.cells.map((c) => `<span class="${tone[c.status] || "muted"}"> [${esc(c.status)}]</span>`).join("")}${s.adjusted.length ? ` · ${s.adjusted.length} adjusted live` : ""}</summary>
+      <ul>${s.cells.map(cell).join("")}${s.adjusted.map((a) => `<li>Adjusted <b>${esc(a.test)}</b> (${esc(a.group)}): ${a.trades} live trades, ${rTxt(a.avg_r, 3)} · ${esc(a.status)} · ${esc(a.label)}</li>`).join("")}</ul></details>`;
+  const adj = Object.entries(d.adjusted_versions || {}).map(([id, a]) => `<li><b>${esc(id)}</b> (${esc(a.base)}, ${esc(a.group)}, from ${esc(a.start)}): ${esc(Object.entries(a.tweaks).map(([k, v]) => `${k} ${JSON.stringify(v)}`).join(", "))}. <span class="muted">${esc(a.why)}</span></li>`).join("");
+  const f = d.forward || {};
+  const q = (d.live || {}).qualifying || [];
+  return `<div class="card"><div class="card-h"><h2>Strategy library A-S: playbook</h2><span class="small muted">backtest ${esc(d.written || "")} · ${d.n_variants || 0} variants</span></div>
+    <p class="small">${Object.entries(d.counts || {}).map(([k, v]) => `${esc(k)} ${v}`).join(" · ")} (strategy x market cells). <b>${q.length ? `${q.length} qualify for the Scan page and alerts` : "Nothing qualifies for the Scan page or alerts yet"}</b>.</p>
+    <p class="small">Live virtual test from ${esc(f.start || "8 Dec 2026")}: ${f.trades || 0} closed trades over ${f.n_tests || 0} tests${f.counts ? ` (testing ${f.counts.TESTING || 0}, dropped ${f.counts.DROPPED || 0}, kept ${f.counts.KEPT || 0})` : ""}${f.built ? `, updated ${esc(f.built)}` : ""}.</p>
+    <p class="small muted">${esc(d.note || "")}</p>
+    ${(d.strategies || []).map(strat).join("")}
+    ${adj ? `<details class="small"><summary><b>Adjusted versions being tested live</b> (${Object.keys(d.adjusted_versions).length})</summary><ul>${adj}</ul></details>` : ""}</div>`;
+}
+
+async function loadLibraryPlaybook(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/research/library");
+    el.innerHTML = r.ok ? libraryPlaybookCard(await r.json()) : "";
+  } catch (e) { el.innerHTML = ""; }
+}
+
 async function loadBtLab(where) {
   const el = $(where);
   if (!el) return;
@@ -391,11 +422,12 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="aiDeskBook"></div><div id="ladderBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="btLabBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="breakoutHoldBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="aiDeskBook"></div><div id="ladderBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="libraryBook"></div><div id="btLabBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="breakoutHoldBook"></div><div id="forwardBook"></div>`);
     if (typeof loadAiDesk === "function") loadAiDesk("#aiDeskBook");
     loadLadder("#ladderBook");
     loadPlusR("#plusRBook");
     loadShort("#shortBook");
+    loadLibraryPlaybook("#libraryBook");
     loadBtLab("#btLabBook");
     if (typeof loadDeskRecord === "function") loadDeskRecord("#deskBook");
     loadTracker("#trackerBook");

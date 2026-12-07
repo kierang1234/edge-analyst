@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.edgeanalyst.library-live</string>
+  <key>ProgramArguments</key><array><string>/bin/zsh</string><string>/Users/kierangavin/edge-analyst/scripts/library_forward.sh</string><string>--live</string></array>
+  <key>StartInterval</key><integer>900</integer>
+  <key>StandardOutPath</key><string>/Users/kierangavin/edge-analyst/data/library_live.launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/kierangavin/edge-analyst/data/library_live.launchd.log</string>
+</dict></plist>

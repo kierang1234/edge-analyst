@@ -120,6 +120,17 @@ strict bar, so prefer fewer, better ideas, and never repeat a family the ledger 
    journal and the +R leaderboard; no code is needed. Never edit a forward file after its start: a change is a new file. Each joins as
    VIRTUAL ONLY, judged once at 100 trades and 20 signal days; never a trade call before that. If it is a same-day strategy on the CFD
    proxies, it may also be added to quantscreen/book/live_scan.py IDS (with tests). Never change an existing cell.
+5b. STRATEGY LIBRARY A-S (user's call, 7 Dec 2026: "make adjustments and keep virtually testing them live to see what can be done to
+   improve them and create a positive R return"). Read backtests/research/library_forward.json (the live virtual test: every variant and
+   adjusted version, from 8 Dec 2026; the Mac job com.edgeanalyst.library-forward runs it nightly) and research/library/RESULTS.md. At most
+   ONCE A WEEK (Saturdays) and only when there is something to learn from (a version DROPPED, or 30+ live trades), write ONE new round
+   research/library/adjust/r<next>.json (same format as r1.json: written = today, start = the NEXT weekday, up to 6 versions, each a base
+   strategy x group x a menu variant + tweaks from research/library/adjust.py KNOWN, with its reason from development data or the live
+   record). Commit it BEFORE its start date; never edit or delete an existing round, never edit research/library/strategies.py rules
+   (a changed rule is a new strategy needing pre-registration), never change costs. Prefer ideas that attack the measured cause (e.g.
+   positive before costs and negative after -> wider stop / Invest shares; one side or regime losing -> drop it). The forward job picks the
+   new round up automatically; its versions are judged only on their own trades with the fixed rules (KEPT / DROPPED at 100 trades and 20
+   signal days). Never call one proven; never change config/strategies.yaml (the user's decision).
 6. Record the round in docs/STRATEGY_LAB.md: ideas, trades, dates, in/out-of-sample labels, results, what joined the forward test.
 
 FINISH: rebuild the ranked list `.venv/bin/python -m quantscreen.book ladder` (writes BEST_STRATEGIES.md; commit it) and put its ranked

@@ -1090,6 +1090,13 @@ def research_backtest_lab():
     return _json.loads(f.read_text())
 
 
+@app.get("/api/research/library")
+def research_library():
+    """Strategy library A-S playbook: every strategy (none retired), its backtest status, live virtual test and adjusted versions."""
+    from research.library.site import payload
+    return payload()
+
+
 @app.get("/api/book/ladder")
 def strategy_ladder():
     """Test ladder: every strategy that showed +R in any test, each independent test it faced, and its verdict (quantscreen/book/ladder.py)."""
