@@ -1,0 +1,17 @@
+{
+  "written": "2026-12-07, before any strategy-library run",
+  "end": "2026-12-01",
+  "end_holdout_near": "2024-01-01",
+  "holdout_near": ["B", "I", "K", "N", "S"],
+  "min_train_trades": 30,
+  "embargo_days": 5,
+  "min_oos_trades": 100,
+  "family_alpha": 0.05,
+  "dsr_min": 0.95,
+  "pessimistic_mult": 1.5,
+  "max_share_of_profit": 0.5,
+  "random_pct_min": 90,
+  "random_reps": 500,
+  "bootstrap_reps": 5000,
+  "seed": 20261207
+}
