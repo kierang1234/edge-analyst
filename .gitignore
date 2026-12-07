@@ -37,3 +37,5 @@ data/lab_*
 
 # daily AI desk (Mac): latest payload (calls live in data/ai_desk.db)
 data/ai_desk_latest.json
+data/lib_cache/
+research/library/results/*_TEST/
