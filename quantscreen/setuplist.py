@@ -367,6 +367,51 @@ def research_setups() -> list:
 
 
 
+
+# ---------------------------------------------------------------- strategy library (user's call, 7 Dec 2026: "keep all the strategies in
+# the playbook and if it's promising just deliver it in the notifications or the scan"). The Mac's 15-minute job (research/library/
+# forward.py --live) commits backtests/research/library_live.json: setups on the last completed bar of the tests that qualify (backtest
+# PROMISING / MEETS THE CRITERIA, or a live virtual record of 30+ trades with its 95% range above 0). Not proven, paper only.
+def library_setups(now: pd.Timestamp | None = None) -> list:
+    f = ROOT / "backtests" / "research" / "library_live.json"
+    if not f.exists():
+        return []
+    d = json.loads(f.read_text())
+    now = now or pd.Timestamp.now(tz="UTC")
+    out = []
+    for x in d.get("setups", []):
+        tf = x.get("timeframe") or "5m"
+        width = 1440 if tf == "1d" else int(str(tf).rstrip("m") or 5)
+        t = pd.Timestamp(x["signal_bar_utc"])
+        t = t.tz_localize("UTC") if t.tzinfo is None else t
+        # intraday: the entry is the next bar's open, so the setup is fresh for 2 bars after the signal bar closes (+20 min feed delay);
+        # daily: until the next session's close
+        if now - (t + pd.Timedelta(minutes=width)) > (pd.Timedelta(hours=30) if width >= 1440 else pd.Timedelta(minutes=2 * width + 20)):
+            continue
+        risk = abs(x["entry"] - x["stop"])
+        cost_r = None
+        try:
+            from .data.costs import round_trip
+            cost_r = round(round_trip(x["market"], x["entry"]) / risk, 3) if risk else None
+        except Exception:
+            pass
+        rec = x.get("record") or {}
+        hist = {"trades": rec.get("trades"), "won_pct": rec.get("win_pct", rec.get("won_pct")), "avg_r": rec.get("avg_r"),
+                "gross_r": rec.get("avg_r_gross"), "ci95": rec.get("ci95"), "from": rec.get("from"), "to": rec.get("to"),
+                "sample": x.get("record_kind")}
+        if hist["gross_r"] is not None and hist["avg_r"] is not None:
+            hist["cost_r"] = round(hist["gross_r"] - hist["avg_r"], 3)
+        out.append({"key": f"lib:{x['test']}:{x['group']}:{x['market']}:{x['signal_bar_utc']}", "source": "strategy library",
+                    "strategy": x["test"], "name": f"{x['name']} ({x['variant']})", "market": x["market"], "symbol": x["market"],
+                    "side": x["side"], "timeframe": tf, "status": "enter at market now" if "market" in x.get("order", "") else "waiting for the limit",
+                    "order": x.get("order"), "how": f"Strategy library {x['test']} on {x['group']}: qualifies because its {x['why']}.",
+                    "entry": x["entry"], "stop": x["stop"], "t1": x.get("t1"), "t2": x.get("t2"),
+                    "r_t1": None if x.get("r_t1") is None else round(x["r_t1"] - (cost_r or 0), 2),
+                    "r_t2": None if x.get("r_t2") is None else round(x["r_t2"] - (cost_r or 0), 2), "history": hist,
+                    "chart": {"tf": tf, "bars": x.get("bars") or []}, "invalidation": "the stop, or no fill on the next bar",
+                    "price": x["entry"], "cost_r": cost_r, "library_why": x.get("why")})
+    return out
+
 # ---------------------------------------------------------------- context: events, news, filings, backdrop (user's request, 1 Dec 2026)
 INDEX_MEMBERS = {"US100": "nasdaq100", "US500": "large", "US30": "large", "US2000": None}
 _ALT: dict = {}
@@ -860,6 +905,135 @@ def quality(s: dict) -> None:
                       "fails: " + "; ".join(c for c, ok in checks if not ok))
 
 
+# ---------------------------------------------------------------- the plain-English brief (user's request, 7 Dec 2026: "explain the setups,
+# the data behind it, the fundamental and technical analysis that says this is a go-ahead to sell or buy, the probability of that occurring
+# and the potential R, what each stat means, drawn on the chart, easy to read, in the scanner and the notifications"). Code computes every
+# reading from the card's own completed bars and context; the "probability" is always the rule's PAST win rate with its sample, never a
+# forecast; the call says paper / watch / skip: nothing is a real-money go-ahead until a rule is proven (CLAUDE.md, proof.py).
+def _bars_df(bars: list) -> pd.DataFrame | None:
+    if not bars:
+        return None
+    df = pd.DataFrame(bars)
+    df.index = pd.to_datetime(df["t"], unit="s", utc=True)
+    df = df.rename(columns={"o": "Open", "h": "High", "l": "Low", "c": "Close", "v": "Volume"})
+    return df[[c for c in ("Open", "High", "Low", "Close", "Volume") if c in df]]
+
+
+def _tech(s: dict) -> list:
+    """[(text, agrees)] readings on the card's completed bars; agrees = True / False / None (neutral) for the card's side."""
+    from .agents.evidence import tf_summary
+    df = _bars_df((s.get("chart") or {}).get("bars") or [])
+    if df is None or len(df) < 30:
+        return [("No intraday chart: this is a daily rule, triggered by the day's close and calendar, not by chart patterns."
+                 if s.get("source") == "research (daily)" else "Not enough completed chart bars to read the technicals.", None)]
+    sgn = 1 if s.get("side") in ("LONG", "BUY") else -1
+    tf = (s.get("chart") or {}).get("tf") or "15m"
+    out = []
+    frames = [(tf, df)]
+    if tf in ("5m", "15m") and len(df) >= 60:
+        h = df.resample("1h").agg({"Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"}).dropna()
+        if len(h) >= 30:
+            frames.append(("1h", h))
+    for name, f in frames:
+        t = tf_summary(f)
+        if not t.get("available"):
+            continue
+        tr = t["trend"]
+        out.append((f"{name} trend: {tr} (price vs its 21 and 50-bar averages: above both = up, below both = down)",
+                    None if tr == "mixed" else (tr == "up") == (sgn > 0)))
+        if name == tf:
+            st = t.get("structure")
+            if st and st != "none":
+                out.append((f"{name} structure: {st} (the last break of a swing high = bullish, of a swing low = bearish)",
+                            ("bullish" in st) == (sgn > 0)))
+            k = t.get("stoch_rsi_k")
+            if k is not None:
+                zone = "stretched up (overbought)" if k >= 80 else "stretched down (oversold)" if k <= 20 else "middle"
+                ag = None if zone == "middle" else ((k <= 20) == (sgn > 0))
+                out.append((f"Momentum (Stochastic RSI): {k:.0f} of 100 = {zone}; buying is better from low readings, selling from high", ag))
+            v = t.get("volume_vs_20avg")
+            if v is not None:
+                out.append((f"Volume: {v:.1f}x its 20-bar average ({'strong interest behind the move' if v >= 1.2 else 'quiet' if v < 0.8 else 'normal'})",
+                            True if v >= 1.2 else None))
+            hi, lo, c = t.get("high_20"), t.get("low_20"), t.get("close")
+            tgt = s.get("t1")
+            if hi and lo and tgt is not None:
+                beyond = tgt > hi if sgn > 0 else tgt < lo
+                out.append((f"Target 1 {'is beyond' if beyond else 'is inside'} the last 20 bars' range ({lo:,.2f} to {hi:,.2f})"
+                            + (": price has to break out to reach it" if beyond else ": price has been there recently"), None))
+    return out
+
+
+def brief(s: dict) -> dict:
+    """The plain-English call for one setup: what to do, why (technical and fundamental), the odds, the payoff, what each number means."""
+    h = s.get("history") or {}
+    side = s.get("side") or ""
+    word = "BUY" if side in ("LONG", "BUY") else "SELL" if side in ("SHORT", "SELL") else side
+    colour = s.get("colour") or "orange"
+    if s.get("late"):
+        go = ("SKIP", f"Too late: {s.get('late_text') or 'price has already moved past the entry'}.")
+    elif colour == "red":
+        go = ("SKIP", f"Don't take it: {s.get('verdict') or 'its record is negative'}.")
+    elif s.get("alert"):
+        go = ("PAPER TRADE", f"{word} signal that passes all 8 quality checks. Its record is positive but not proven, so take it on demo / "
+                             "paper only, not with real money.")
+    else:
+        why = str(s.get("alert_why") or "").replace("fails: ", "")
+        go = ("WATCH ONLY", f"{word} setup, not good enough to take: {why or 'not proven'}.")
+    tech = _tech(s)
+    scored = [a for _, a in tech if a is not None]
+    agree = sum(1 for a in scored if a)
+    tech_line = (f"{agree} of {len(scored)} technical readings agree with the {word}" if scored else "No technical reading leans either way")
+    c = s.get("context") or {}
+    fund = []
+    ev = c.get("events") or []
+    soon = [e for e in ev if "SOON" in str(e)]
+    fund.append(f"Scheduled events in the trade's window: {'; '.join(map(str, ev[:3]))}" + (" (a high-impact release can jump price "
+                "past the stop)" if soon else "") if ev else "No scheduled economic release or earnings in the trade's window")
+    nw = c.get("news") or []
+    fund.append(f"News (last 24 hours): {'; '.join(map(str, nw[:2]))}" if nw else "No news on this market in the last 24 hours")
+    for f in (c.get("filings") or [])[:2]:
+        fund.append(f"Filing: {f}")
+    if c.get("backdrop"):
+        fund.append(f"Market backdrop: {c['backdrop']}")
+    if s.get("how"):
+        fund.append(f"The rule: {s['how']}")
+    n, won, avg = h.get("trades"), h.get("won_pct"), h.get("avg_r")
+    ci = h.get("ci95") or []
+    if n and won is not None:
+        odds = (f"Won {won:.0f}% of {n:,} past trades of this rule ({_in_ten(won)})"
+                + (f", {h['from']} to {h['to']}" if h.get("from") and h.get("to") else "")
+                + (f", {h['sample']}" if h.get("sample") else "") + ". That is the past rate, not a promise"
+                + (": under 30 trades is too few to judge" if n < 30 else "") + ".")
+    else:
+        odds = "Untested: there is no past record for this exact rule, so there is no measured probability."
+    r1, r2 = s.get("r_t1"), s.get("r_t2")
+    rmax = r2 if r2 is not None else r1
+    pay = (f"You risk 1R (entry to stop) to make {r1:+.2f}R at Target 1" + (f" and {r2:+.2f}R at Target 2" if r2 is not None else "")
+           + " after costs." if r1 is not None else "No fixed target: the rule exits on its own condition; its average result is the measure.")
+    be = None
+    if r1 is not None and r1 > 0:
+        need = 100 / (1 + r1)
+        be = (f"To break even with Target 1 alone you need to win more than {need:.0f}% of the time"
+              + (f"; this rule won {won:.0f}%" + (" (above it)" if won > need else " (below it)") if won is not None and n else "") + ".")
+    edge = (f"Average result {avg:+.3f}R a trade after costs ({'it made money over time' if avg > 0 else 'it lost money over time'})"
+            + (f"; 95% range {ci[0]:+.2f} to {ci[1]:+.2f}R ({'above 0: a measurable edge on that sample' if ci[0] > 0 else 'includes 0: could be luck'})"
+               if len(ci) == 2 and ci[0] is not None else "") + "." if avg is not None else None)
+    return {"go": go[0], "go_text": go[1], "direction": word, "technical": [{"text": t, "agrees": a} for t, a in tech],
+            "technical_summary": tech_line, "fundamental": fund, "odds": odds, "payoff": pay, "breakeven": be, "edge": edge,
+            "reward_label": None if rmax is None else f"reward {rmax:+.1f}R",
+            "meaning": [("R", "your risk: entry to stop. +2R = twice what you risked; -1R = the stop was hit."),
+                        ("Win rate", "how often past trades of this exact rule made money. The past, not a forecast."),
+                        ("Average result", "the average R per past trade after costs. Above 0 = it made money over time. It matters more "
+                                           "than the win rate."),
+                        ("95% range", "where the true average probably lies. Entirely above 0 = probably a real edge; including 0 = "
+                                      "could be luck."),
+                        ("Break-even win rate", "the win rate needed not to lose at these targets: 1 / (1 + reward in R)."),
+                        ("Technical readings", "trend, structure, momentum and volume on the chart's completed bars; ✔ = agrees with "
+                                               "the trade, ✘ = against it."),
+                        ("Paper trade / watch / skip", "nothing is proven yet: paper = demo only, watch = don't take it, skip = it "
+                                                       "failed a check that matters.")]}
+
 # ---------------------------------------------------------------- assemble
 # Two families, labelled on every card and e-mail (user's call, 2 Dec 2026: "keep both, label clearly"). Daily strategies that held up on
 # unseen data (research/REPLICATION.md, BEST_STRATEGIES.md) vs intraday setups, none of which has passed after costs (10-year replay
@@ -871,6 +1045,9 @@ HELD_UP = {"N3": "Turnaround Tuesday held up on 15 international indices it was 
 def family(s: dict) -> tuple:
     """(family, label, note) for a setup."""
     h = s.get("history") or {}
+    if s.get("source") == "strategy library":
+        return ("library", "STRATEGY LIBRARY: PROMISING, NOT PROVEN",
+                f"Qualifies because its {s.get('library_why') or 'record is promising'}. Not proven: paper / demo only.")
     if s.get("source") == "research (daily)":
         if s.get("strategy") in HELD_UP:
             return ("daily_held_up", "DAILY STRATEGY: HELD UP ON UNSEEN DATA",
@@ -895,7 +1072,8 @@ def build(scan_out: dict | None = None, log=print) -> dict:
     t0 = time.time()
     rows = []
     for name, fn in (("engine", lambda: engine_setups(log=log)), ("live", lambda: live_setups(scan_out, log)),
-                     ("your pattern", lambda: retest_setups(log=log)), ("research", research_setups)):
+                     ("your pattern", lambda: retest_setups(log=log)), ("research", research_setups),
+                     ("strategy library", library_setups)):
         try:
             rows += fn()
         except Exception as e:
@@ -962,12 +1140,16 @@ def build(scan_out: dict | None = None, log=print) -> dict:
         y = s.get("yours") or {}
         s["worked_for_you"] = (f"worked for you: won {y['won']} of {y['trades']} ({y['avg_r']:+.2f}R a trade)" if y.get("trades") else "not traded by you yet")
         s["family"], s["family_label"], s["family_note"] = family(s)
+        try:
+            s["brief"] = brief(s)
+        except Exception as e:
+            log(f"brief {s.get('key')}: {type(e).__name__}: {str(e)[:80]}")
     rows.sort(key=_rank)
     have = {s["market"] for s in rows}
     quiet = [m for m in FAV if m not in have]
     out = {"built": str(pd.Timestamp.now(tz="Europe/London"))[:16], "built_utc": int(time.time()), "setups": rows, "took_s": round(time.time() - t0),
            "no_setup": quiet, "lessons": lessons(yours),
-           "families": {f: sum(1 for s in rows if s.get("family") == f) for f in ("daily_held_up", "daily", "intraday_lost", "intraday")},
+           "families": {f: sum(1 for s in rows if s.get("family") == f) for f in ("daily_held_up", "daily", "intraday_lost", "intraday", "library")},
            "note": "Every setup found now, with what its history says. A past win rate describes past trades; it is not a forecast. Under 30 "
                    "past trades is too few to judge. Nothing here is proven unless it says so: paper / demo until it is. Evidence, not advice.",
            "intraday_note": "No intraday or same-day rule has passed after Trading 212 costs so far; they're listed so you can see them with their numbers."}
@@ -1037,8 +1219,33 @@ KEY = [  # "How to read this email" (user's request, 1 Dec 2026: clear bullet po
     ("Context", "scheduled events and news can move price fast; insider = company directors buying or selling their own shares "
                 "(Form 4); Congress = members' disclosed trades (filed up to 45 days late); contracts = US government awards. "
                 "All dated by when they became public."),
+    ("95% range", "where the rule's true average result probably lies. Entirely above 0 = probably a real edge; including 0 = could be luck."),
+    ("Break-even win rate", "the win rate needed not to lose at the card's targets: 1 / (1 + reward in R). Compare it with the past win rate."),
+    ("Technical readings", "trend (price vs its 21 and 50-bar averages), structure (the last swing broken), momentum (Stochastic RSI: "
+                           "above 80 stretched up, below 20 stretched down) and volume vs its 20-bar average, on completed bars. "
+                           "✔ = agrees with the trade, ✘ = against it, • = neutral."),
+    ("The call", "PAPER TRADE = passes every quality check, demo only (not proven); WATCH ONLY = don't take it; SKIP = it failed a check "
+                 "that matters (late, losing record)."),
     ("Paper only", "nothing here is proven yet: use a demo account or log it in the journal. Evidence, not advice."),
 ]
+
+
+def brief_html(s: dict) -> str:
+    """The plain-English call at the top of an email card (user's request, 7 Dec 2026)."""
+    import html
+    E = html.escape
+    b = s.get("brief")
+    if not b:
+        return ""
+    col = {"PAPER TRADE": "#16a34a", "WATCH ONLY": "#ca8a04", "SKIP": "#dc2626"}.get(b["go"], "#6b7280")
+    mark = lambda a: "&#10004;" if a is True else "&#10008;" if a is False else "&bull;"
+    tech = _ul([f"{mark(t['agrees'])} {E(t['text'])}" for t in b["technical"]])
+    return (f"<div style='border:2px solid {col};border-radius:8px;padding:8px 12px;margin:8px 0;background:#fafafa'>"
+            f"<div style='font-size:16px;font-weight:800;color:{col}'>THE CALL: {E(b['go'])}</div><div>{E(b['go_text'])}</div>"
+            f"<div style='font-weight:700;margin-top:6px'>Why: technical analysis ({E(b['technical_summary'])})</div>{tech}"
+            f"<div style='font-weight:700'>Why: fundamentals, news and the rule</div>{_ul([E(x) for x in b['fundamental']])}"
+            f"<div style='font-weight:700'>The odds (from its past record)</div>{_ul([E(b['odds']), E(b['edge'] or ''), E(b['breakeven'] or '')])}"
+            f"<div style='font-weight:700'>What it could make</div>{_ul([E(b['payoff'])])}</div>")
 
 
 def _in_ten(pct) -> str:
@@ -1167,8 +1374,10 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
         bars = (s.get("chart") or {}).get("bars") or []
         if bars and s.get("entry"):
             try:
-                png = chart_png({"plan": {"entry": s["entry"], "stop": s["stop"], "tp1": s["t1"], "tp2": s.get("t2")}}, bars,
-                                {"ob": [], "fvg": [], "liq": [], "marks": []}, f"{s['market']} 15m · {s['strategy']} {s['side']}")
+                png = chart_png({"plan": {"entry": s["entry"], "stop": s["stop"], "tp1": s["t1"], "tp2": s.get("t2"),
+                                          "reward_label": (s.get("brief") or {}).get("reward_label")}}, bars,
+                                {"ob": [], "fvg": [], "liq": [], "marks": []},
+                                f"{s['market']} {(s.get('chart') or {}).get('tf') or '15m'} · {s['strategy']} {s['side']}")
                 cid = f"setup{i}"
                 if inline:
                     import base64
@@ -1176,7 +1385,7 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
                 else:
                     images.append((cid, png))
                     src = f"cid:{cid}"
-                img = (f'<div style="font-size:12px;color:#6b7280">Chart: last 15-minute candles; blue = entry, red = stop, green = targets.</div>'
+                img = (f'<div style="font-size:12px;color:#6b7280">Chart: the last completed candles. Blue line = entry, red = stop, green = targets; the red box is what you risk (1R), the green box what the targets pay.</div>'
                        f'<img src="{src}" style="width:100%;max-width:640px;border-radius:6px;margin-top:4px">')
             except Exception:
                 img = ""
@@ -1222,12 +1431,13 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
 <div style="margin:4px 0;font-size:12px;font-weight:700;color:{'#166534' if s.get('family') == 'daily_held_up' else '#991b1b' if s.get('family') == 'intraday_lost' else '#92400e'}">{E(s.get('family_label') or '')}<span style="font-weight:400;color:#374151"> · {E(s.get('family_note') or '')}</span></div>
 <div style="color:{tone};font-weight:700;margin:2px 0 4px">{E(s['likelihood'])} · {E(s['potential'])}</div>
 {('<div style="color:#dc2626;font-weight:700;margin:4px 0">' + E(s['late_text']) + '</div>') if s.get('late') else ''}
+{brief_html(s)}{img}
 {ticket_html(s['plan']) if s.get('plan') and not s.get('late') else ''}
 <div style="font-weight:700;margin-top:6px">The trade</div>{_ul(trade)}
 {('<div style="font-weight:700;color:#7c3aed">Your record with this setup</div>' + _ul([E(s['yours_text'])] + ([('<b>' + E(s['yours_caution']) + '</b>')] if s.get('yours_caution') else []))) if s.get('yours_text') or s.get('yours_caution') else ''}
 {_agent_html(s)}<div style="font-weight:700">Quality: {s.get('quality_passed', 0)} of 8 checks ({E(str(s.get('alert_why') or ''))})</div>{_ul([('&#10004; ' if q['ok'] else '&#10008; ') + E(q['check']) for q in s.get('quality') or []])}
 <div style="font-weight:700">Its track record</div>{_ul(record)}
-<div style="font-weight:700">What else is going on</div>{ctx_html(s)}{img}</div>""")
+<div style="font-weight:700">What else is going on</div>{ctx_html(s)}</div>""")
     best = [s for s in new if s.get("verdict_rank", 4) <= 1]
     subj = f"{len(new)} setup{'s' if len(new) != 1 else ''} now" + (f", {len(best)} with a positive history" if best else ", none with a positive history")
     summary = _ul([f"<b>{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} [{E(s.get('family_label') or '')}]: {E(s['likelihood'])}, "
@@ -1238,8 +1448,8 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
                       for t in same_bet_text(new))
             + (("<div style='background:#fef2f2;border-radius:8px;padding:8px 12px;margin:8px 0'><b>Your lessons so far</b> (from your journal; "
                 "updated with every trade you log)" + _ul([E(x) for x in lessons_now]) + "</div>") if lessons_now else "")
-            + _key_html())
-    return {"subject": subj, "html": head + "".join(rows), "images": images}
+            )
+    return {"subject": subj, "html": head + "".join(rows) + _key_html(), "images": images}
 
 
 def alert(out: dict, log=print) -> int:

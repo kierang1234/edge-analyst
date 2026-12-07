@@ -252,8 +252,14 @@ def setup_push(setups: list, lead: str = "setup", url: str = "/?m=trade") -> dic
     e, st = pl.get("entry", s.get("entry")), pl.get("stop", s.get("stop"))
     tp = pl.get("t2", s.get("t2")) if pl.get("t2", s.get("t2")) is not None else pl.get("t1", s.get("t1"))
     r = s.get("r_t2") if s.get("r_t2") is not None else s.get("r_t1")
+    b = s.get("brief") or {}
+    h = s.get("history") or {}
+    odds = (f"won {h['won_pct']:.0f}% of {h['trades']:,} past" if h.get("won_pct") is not None and h.get("trades") else "untested")
+    tech = b.get("technical_summary", "")
+    tech = tech.split(" technical")[0] + " technicals agree" if " of " in tech else ""
     body = " · ".join(x for x in [f"Entry {_n(e)}" if e is not None else "", f"SL {_n(st)}" if st is not None else "",
-                                  f"TP {_n(tp)}" if tp is not None else "", f"{float(r):.1f}R" if r is not None else "", s.get("code") or ""] if x)
+                                  f"TP {_n(tp)}" if tp is not None else "", f"+{float(r):.1f}R" if r is not None else "", odds, tech,
+                                  s.get("code") or ""] if x)
     if len(setups) > 1:
         body += f" (+{len(setups) - 1} more)"
         try:
@@ -263,5 +269,6 @@ def setup_push(setups: list, lead: str = "setup", url: str = "/?m=trade") -> dic
                 body += " · SAME BET: " + "; ".join(f"{side} {'/'.join(m)}" for _, side, m in sb) + ": take one"
         except Exception:
             pass
-    return {"title": f"{s.get('market')} {s.get('side')} {lead}", "body": body or (s.get("name") or ""), "url": url,
+    call = f"{b.get('direction') or s.get('side')} · {b['go']}" if b.get("go") else f"{s.get('side')} {lead}"
+    return {"title": f"{s.get('market')} {call}", "body": body or (s.get("name") or ""), "url": url,
             "tag": f"{lead}:" + ",".join(sorted(str(x.get('key') or x.get('code')) for x in setups))[:56]}

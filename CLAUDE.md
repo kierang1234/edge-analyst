@@ -382,7 +382,7 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
 ## Strategy library A-S (7 Dec 2026, user's two briefs; ADVISORY ONLY: ARCHITECTURE.md, docs/STRATEGY_LIBRARY.md)
 - User's call: advisory only. Never write order-placing, -modifying or -cancelling code; broker use read-only. `tests/test_lib_config.py`
   fails if order words appear in `quantscreen/lib/`. Status (TESTING / APPROVED / RETIRED) in `config/strategies.yaml` is the user's
-  decision only; code reads it (`lib.strategy_config.advisable`) and never writes it. All 19 are TESTING; nothing has been run.
+  decision only; code reads it (`lib.strategy_config.advisable`) and never writes it. All 19 are TESTING (Phase 2 run 7 Dec 2026, below).
 - Phase 1 (done 7 Dec 2026): `config/instruments.yaml` (venue-local sessions -> UTC per date, cost rows point at data/costs.csv; new row
   STOCK_INVEST = Invest shares, estimate 0.34% round trip), `quantscreen/lib/instruments.py`; adapters `quantscreen/lib/data/` (every
   row has `public_utc`, stamped late rather than early): FRED (next business day 16:30 NY; FRED stalls a custom User-Agent, so plain
@@ -393,8 +393,35 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   `data/manual/opec_decisions.csv` (empty; the user fills it). GDELT DOC refuses this network (429 even at 1 a minute): no news history,
   so the no-news flag uses 8-K items only. Features `quantscreen/lib/features/` (price, events, cross), each with a no-look-ahead test.
   XBRL revenue growth uses 10-Q quarters only (a 10-K's Q4 isn't tagged as 3 months).
-- Next: Phase 2 = pre-register each strategy (rules + grid + data years) BEFORE any run, then the test protocol in STRATEGY_LIBRARY.md
-  sec. 6; it ends with a STOP and the results table by asset class.
+
+- Phase 2 (7 Dec 2026): `research/library/` (PREREG.md and criteria.json committed before code; strategies.py, common.py, fetch.py, run.py,
+  report.py; no-look-ahead test `tests/test_library_lookahead.py`). Run 20261207-1827_8b31e65 (128 variants x 27 cells, RESULTS.md):
+  nothing meets the criteria or is PROMISING; 25 too few out-of-sample trades, 2 NOT SUPPORTED (H -0.14R/124, J ISM -0.14R/109). Many stock
+  rules are positive before costs and negative after the 0.27% stock CFD spread. Never re-run the same years.
+- Playbook (user's call, 7 Dec 2026): keep EVERY strategy (none retired; status stays the user's), keep testing them live, try adjusted
+  versions, and deliver whatever qualifies to the Scan page and alerts. Live virtual test `research/library/forward.py` (prereg
+  `research/library/forward.json`, from 2026-12-08: every variant incl. ablations + every adjusted version; closed trades frozen in
+  backtests/research/library_forward_trades.csv.gz; TESTING <30, DROPPED avg<0 from 30 (sticky), judged once at 100 trades + 20 days:
+  KEPT = interval above 0 at 1-0.05/N and positive at 1.5x costs) -> backtests/research/library_forward.json. Adjusted versions:
+  `research/library/adjust.py` tweaks on the base rule's orders, rounds `research/library/adjust/r<k>.json` committed before their start
+  (r1: 11 versions, from 2026-12-08); the nightly lab may add one round a week (prompt step 5b). Mac launchd
+  `com.edgeanalyst.library-forward` (weekdays 23:20, `scripts/library_forward.sh`: refresh bars, run, commit, push, deploy) and
+  `com.edgeanalyst.library-live` (every 15 min, 14:30-21:15 UTC weekdays: `--live`). Qualifies for delivery = backtest PROMISING / MEETS
+  THE CRITERIA (current walk-forward pick) or 30+ live trades with the 95% range above 0, not DROPPED: its last-bar setups go to
+  backtests/research/library_live.json (committed only when non-empty) -> `setuplist.library_setups` (family "STRATEGY LIBRARY: PROMISING,
+  NOT PROVEN"); e-mailed / pushed only through the normal quality gate. `/api/research/library` + Strategies-page card "Strategy library
+  A-S: playbook" (`research/library/site.py`). Alpaca SIP bars are ~15 min delayed.
+
+## Callouts in plain English (7 Dec 2026, user's request: explain the setup, the data, the technical and fundamental analysis, the
+## probability and potential R, what each stat means, drawn on the chart, in the scanner and the notifications)
+- `setuplist.brief(s)` on every setup (built in `build`): THE CALL (PAPER TRADE = passes all 8 quality checks, demo only / WATCH ONLY /
+  SKIP; never a real-money go-ahead until a rule is proven), technical readings from the card's completed bars (`agents.evidence.tf_summary`:
+  trend, structure, Stochastic RSI, volume, target vs the 20-bar range; 15m plus 1h when there are enough bars) each marked agrees / against
+  the side, fundamentals (events in the window, news, filings, backdrop, the rule), odds = the PAST win rate with its sample and dates,
+  average R and 95% range, the break-even win rate 1/(1+R at T1) next to it, payoff in R after costs, and a "what these numbers mean" list.
+- Email: `brief_html` + chart (red box = risk 1R, green box = reward, `notify/draw.chart_png` plan `reward_label`) at the top of each card;
+  the "How to read" key moved to the bottom. Scan page: `slBrief` in `app/static/setuplist.js`, chart lines labelled with R. Push:
+  title "<market> BUY/SELL · <call>", body levels + R + past win rate + technical agreement (`notify/push.setup_push`).
 
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every

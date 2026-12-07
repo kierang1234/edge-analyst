@@ -565,6 +565,11 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .sl-platform { background: rgba(37, 99, 235, .10); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
 .sl-plan { background: rgba(37, 99, 235, .10); border: 1px solid rgba(37, 99, 235, .35); border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
 .sl-plan ol { margin: 4px 0 0 18px; padding: 0; }
+.sl-brief { border: 2px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.sl-brief.good { border-color: var(--bull); } .sl-brief.meh { border-color: var(--neutral); } .sl-brief.bad { border-color: var(--bear); }
+.sl-call { font-weight: 800; font-size: 1rem; } .sl-brief.good .sl-call { color: var(--bull); } .sl-brief.meh .sl-call { color: var(--neutral); }
+.sl-brief.bad .sl-call { color: var(--bear); } .sl-brief ul { margin: 2px 0 6px 18px; padding: 0; }
+.sl-mk.ok { color: var(--bull); font-weight: 700; } .sl-mk.no { color: var(--bear); font-weight: 700; }
 .sl-alert { background: var(--bull-bg); color: var(--bull); border-radius: 6px; padding: 6px 10px; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; }
 .sl-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .sl-badge { font-size: 0.72rem; border-radius: 10px; padding: 2px 8px; background: var(--surface-2); color: var(--muted); }

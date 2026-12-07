@@ -73,6 +73,16 @@ def chart_png(card: dict, bars: list, z: dict, title: str, ov: dict | None = Non
         color = "#22c55e" if low else "#f87171"
         ax.annotate(m["kind"], (x, y), xytext=(0, -16 if low else 12), textcoords="offset points", color=color, fontsize=7, ha="center", fontweight="bold",
                     arrowprops={"arrowstyle": "-", "color": color, "linewidth": 0.6}, zorder=7)
+    e_, s_ = plan.get("entry"), plan.get("stop")
+    t_ = plan.get("tp2") or plan.get("tp1")
+    if e_ and s_:  # the trade drawn as boxes right of the last candle: red = what you risk (1R), green = what the targets pay
+        x0 = len(view) - 0.5
+        ax.add_patch(Rectangle((x0, min(e_, s_)), right - x0, abs(e_ - s_), facecolor=DOWN, alpha=0.18, edgecolor="none", zorder=1))
+        ax.text(x0 + 0.5, (e_ + s_) / 2, "risk 1R", color=DOWN, fontsize=7, va="center", zorder=6, fontweight="bold")
+        if t_:
+            ax.add_patch(Rectangle((x0, min(e_, t_)), right - x0, abs(t_ - e_), facecolor="#22c55e", alpha=0.14, edgecolor="none", zorder=1))
+            if plan.get("reward_label"):
+                ax.text(x0 + 0.5, (e_ + t_) / 2, plan["reward_label"], color="#22c55e", fontsize=7, va="center", zorder=6, fontweight="bold")
     for p, color, name in levels:
         if p:
             ax.axhline(p, color=color, linewidth=1.3, zorder=5)

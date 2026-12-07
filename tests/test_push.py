@@ -87,7 +87,12 @@ def test_setup_push_text():
     p = push.setup_push([{"market": "US500", "side": "LONG", "code": "US500-K7QM", "key": "k1", "r_t2": 2.04,
                           "plan": {"entry": 6850.25, "stop": 6830, "t1": 6870, "t2": 6890}}, {"key": "k2"}])
     assert p["title"] == "US500 LONG setup"
-    assert p["body"] == "Entry 6,850 · SL 6,830 · TP 6,890 · 2.0R · US500-K7QM (+1 more)"
+    assert p["body"] == "Entry 6,850 · SL 6,830 · TP 6,890 · +2.0R · untested · US500-K7QM (+1 more)"
+    b = push.setup_push([{"market": "US500", "side": "LONG", "key": "k1", "r_t2": 2.04, "history": {"won_pct": 54.2, "trades": 320},
+                          "plan": {"entry": 6850, "stop": 6830, "t2": 6890},
+                          "brief": {"go": "PAPER TRADE", "direction": "BUY", "technical_summary": "3 of 4 technical readings agree with the BUY"}}])
+    assert b["title"] == "US500 BUY · PAPER TRADE"  # the call, never "go ahead" (nothing is proven)
+    assert "won 54% of 320 past" in b["body"] and "3 of 4 technicals agree" in b["body"]
     q = push.payload("x" * 100, "y" * 400, url="https://evil.example/")
     assert len(q["title"]) <= push.TITLE_MAX and len(q["body"]) <= push.BODY_MAX and q["url"] == "/?m=trade"
 

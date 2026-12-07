@@ -1,5 +1,7 @@
 """The setup list describes each setup's history honestly (1 Dec 2026): never 'proven' without an interval above zero, never judged on
 under 30 trades, and losing histories are said to lose."""
+import json
+
 import pandas as pd
 
 from quantscreen import setuplist as S
@@ -172,3 +174,46 @@ def test_on_plan_only():
     assert on_plan({"mistakes": "closed on invalidation,practice account", "direction": "short", "entry": 10, "tp1": 9})
     assert not on_plan({"mistakes": "oversized (2x risk)", "direction": "long", "entry": 1, "tp1": 2})
     assert not on_plan({"mistakes": "", "direction": "long", "entry": 85.03, "tp1": 85.0})  # entered past its own T1
+
+
+def test_brief_is_plain_and_honest():
+    """The plain-English call (7 Dec 2026): paper / watch / skip only, odds from the past record with its sample, break-even win rate,
+    technical readings scored against the side, and no real-money go-ahead."""
+    import numpy as np
+    from quantscreen import setuplist as SL
+    t0 = 1_765_000_000
+    up = [{"t": t0 + 900 * i, "o": 100 + i * 0.1, "h": 100.3 + i * 0.1, "l": 99.8 + i * 0.1, "c": 100.2 + i * 0.1, "v": 1000.0}
+          for i in range(90)]
+    base = {"side": "LONG", "entry": 109.0, "stop": 108.0, "t1": 110.0, "t2": 111.0, "r_t1": 0.95, "r_t2": 1.95,
+            "chart": {"tf": "15m", "bars": up}, "context": {"events": [], "news": []},
+            "history": {"trades": 200, "won_pct": 56.0, "avg_r": 0.08, "ci95": [0.01, 0.15], "sample": "out-of-sample walk-forward"}}
+    b = SL.brief(dict(base, alert=True, colour="green"))
+    assert b["go"] == "PAPER TRADE" and "not with real money" in b["go_text"] and b["direction"] == "BUY"
+    assert "56% of 200 past trades" in b["odds"] and "not a promise" in b["odds"]
+    assert "more than 51%" in b["breakeven"] and "(above it)" in b["breakeven"]  # 1 / (1 + 0.95) = 51%
+    assert any(t["agrees"] is True and "trend: up" in t["text"] for t in b["technical"])
+    assert SL.brief(dict(base, colour="red", verdict="lost money"))["go"] == "SKIP"
+    assert SL.brief(dict(base, colour="orange", alert=False, alert_why="fails: fresh data"))["go"] == "WATCH ONLY"
+    w = SL.brief(dict(base, history={}, colour="orange"))
+    assert w["odds"].startswith("Untested") and w["edge"] is None
+    sh = SL.brief(dict(base, side="SHORT", stop=110.0, t1=108.0, t2=107.0, colour="orange"))
+    assert any(t["agrees"] is False and "trend: up" in t["text"] for t in sh["technical"])  # an uptrend is against a short
+    for x in (b, w, sh):
+        assert "go ahead" not in json.dumps(x).lower()
+
+
+def test_library_setups_fresh_only(tmp_path, monkeypatch):
+    import pandas as pd
+    from quantscreen import setuplist as SL
+    now = pd.Timestamp("2026-12-08 15:00", tz="UTC")
+    f = tmp_path / "backtests" / "research"
+    f.mkdir(parents=True)
+    mk = lambda t: {"test": "Q", "name": "x", "group": "indices: QQQ", "variant": "v", "market": "QQQ", "side": "LONG", "timeframe": "5m",
+                    "signal_bar_utc": str(t), "entry": 600.0, "order": "market (next bar's open)", "stop": 598.0, "t1": 604.0, "t2": 606.0,
+                    "r_t1": 2.0, "r_t2": 3.0, "record": {"trades": 120, "win_pct": 50, "avg_r": 0.1, "ci95": [0.01, 0.2]},
+                    "record_kind": "out-of-sample walk-forward", "why": "backtest status PROMISING", "bars": []}
+    (f / "library_live.json").write_text(json.dumps({"setups": [mk(now - pd.Timedelta(minutes=10)), mk(now - pd.Timedelta(hours=3))]}))
+    monkeypatch.setattr(SL, "ROOT", tmp_path)
+    rows = SL.library_setups(now)
+    assert len(rows) == 1 and rows[0]["source"] == "strategy library" and rows[0]["r_t1"] < 2.0  # cost taken off
+    assert SL.family(rows[0])[1] == "STRATEGY LIBRARY: PROMISING, NOT PROVEN"

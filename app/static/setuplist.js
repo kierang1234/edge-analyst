@@ -25,6 +25,8 @@ function slCard(s, i) {
     ${s.matches_yours ? `<div class="sl-yours-badge">Matches your winning trades</div>` : ""}
     <div class="sl-head"><span class="sl-side ${s.side === "LONG" ? "long" : "short"}">${esc(s.side)}</span>
       <div><b>${esc(s.market)}</b> · <b>${esc(s.strategy)}</b> ${esc(s.name)}<div class="small muted">${esc(s.timeframe)} · ${esc(s.source)} · ${esc(s.status || "")}${s.stale ? " · data delayed" : ""}</div></div></div>
+    ${slBrief(s)}
+    ${(s.chart?.bars || []).length && isNum(s.entry) ? `<div class="sl-chart" id="slChart${i}"></div><div class="small muted">Chart: completed candles. Entry, stop (-1R) and targets (with their R after costs) are drawn as lines.</div>` : ""}
     <div class="sl-stats">
       <div><div class="k">Past win rate</div><div class="v">${isNum(h.won_pct) ? `${num(h.won_pct, 0)}%` : "untested"}</div><div class="sub">${isNum(h.trades) ? `${Number(h.trades).toLocaleString()} past trades` : ""}</div></div>
       <div><div class="k">R to targets (after costs)</div><div class="v">${isNum(s.r_t1) ? `${num(s.r_t1, 2)}R` : "—"}${isNum(s.r_t2) ? ` / ${num(s.r_t2, 2)}R` : ""}</div><div class="sub">${isNum(s.r_t1) ? (isNum(s.r_t2) ? "T1 / T2" : "T1") : "rule exit"}</div></div>
@@ -45,7 +47,25 @@ function slCard(s, i) {
     ${/^(armed|waiting)/.test(String(s.status || "")) && !s.late ? `<button type="button" class="btn small-btn sl-watch" data-key="${esc(s.key)}">Email me when to take it</button>` : ""}
     ${s.plan && !s.late ? `<div class="sl-plan small"><b>ORDER TICKET: do these in order</b>${s.code ? ` <b class="mono">CODE ${esc(s.code)}</b>` : ""} (${esc(s.plan.type)} order, prices on ${esc(s.plan.where)})${s.plan.headline ? `<div class="mono"><b>${esc(s.plan.headline)}</b></div>` : ""}<ol>${s.plan.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}
     ${s.platform ? `<div class="sl-platform small"><b>On your Trading 212 platform (approx.):</b> entry ${num(s.platform.entry, 2)} · stop ${num(s.platform.stop, 2)} · T1 ${num(s.platform.t1, 2)}${isNum(s.platform.t2) ? ` · T2 ${num(s.platform.t2, 2)}` : ""} <span class="muted">(${esc(s.platform_note || "")})</span></div>` : ""}
-    ${(s.chart?.bars || []).length && isNum(s.entry) ? `<div class="sl-chart" id="slChart${i}"></div>` : ""}
+  </div>`;
+}
+
+// the plain-English call (user's request, 7 Dec 2026): what to do, why (technical ✔ / ✘, fundamentals), the odds from its past record,
+// the payoff, and what each number means. Built in code (setuplist.brief); nothing is a real-money go-ahead until a rule is proven.
+function slBrief(s) {
+  const b = s.brief;
+  if (!b) return "";
+  const tone = { "PAPER TRADE": "good", "WATCH ONLY": "meh", "SKIP": "bad" }[b.go] || "muted";
+  const mark = (a) => (a === true ? "✔" : a === false ? "✘" : "•");
+  const li = (xs) => `<ul class="small">${xs.filter(Boolean).map((x) => `<li>${x}</li>`).join("")}</ul>`;
+  return `<div class="sl-brief ${tone}">
+    <div class="sl-call">THE CALL: ${esc(b.go)}</div><div class="small">${esc(b.go_text)}</div>
+    <div class="sub-h">Why: technical analysis <span class="muted">(${esc(b.technical_summary)})</span></div>
+    ${li((b.technical || []).map((t) => `<span class="sl-mk ${t.agrees === true ? "ok" : t.agrees === false ? "no" : ""}">${mark(t.agrees)}</span> ${esc(t.text)}`))}
+    <div class="sub-h">Why: fundamentals, news and the rule</div>${li((b.fundamental || []).map(esc))}
+    <div class="sub-h">The odds (its past record)</div>${li([esc(b.odds), b.edge ? esc(b.edge) : "", b.breakeven ? esc(b.breakeven) : ""])}
+    <div class="sub-h">What it could make</div>${li([esc(b.payoff)])}
+    <details class="small"><summary>What these numbers mean</summary><ul>${(b.meaning || []).map(([k, v]) => `<li><b>${esc(k)}</b>: ${esc(v)}</li>`).join("")}</ul></details>
   </div>`;
 }
 
@@ -91,9 +111,9 @@ async function loadSetupList() {
       if (!box) return;
       const lines = [
         { price: s.entry, color: cssVar("--text"), title: "Entry", style: 2 },
-        { price: s.stop, color: cssVar("--bear"), title: "Stop", style: 2 },
-        { price: s.t1, color: cssVar("--bull"), title: "T1", style: 2 },
-        { price: s.t2, color: cssVar("--bull"), title: "T2", style: 2 },
+        { price: s.stop, color: cssVar("--bear"), title: "Stop -1R", style: 2 },
+        { price: s.t1, color: cssVar("--bull"), title: isNum(s.r_t1) ? `T1 +${num(s.r_t1, 1)}R` : "T1", style: 2 },
+        { price: s.t2, color: cssVar("--bull"), title: isNum(s.r_t2) ? `T2 +${num(s.r_t2, 1)}R` : "T2", style: 2 },
       ].filter((l) => isNum(l.price));
       const ch = candleChart(box, s.chart.bars, { intraday: true, lines, ema50: false, visible: 80, fit: lines.map((l) => l.price) });
       if (ch) SL.charts.push(ch);
