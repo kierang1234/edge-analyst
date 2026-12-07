@@ -233,3 +233,14 @@ body.fx .t-flash-up { animation: t-flash-up .5s ease-out 1; } body.fx .t-flash-d
 .jtab.on::before { content: "["; } .jtab.on::after { content: "]"; }
 .plan-grid .lvl, .jstats .lvl { border-radius: 2px !important; border: 1px solid var(--border); }
 .warn-line { color: var(--neutral); }
+
+/* Charts keep their confluences readable beside the rail: the main chart is narrower there, so give it more height */
+@media (min-width: 1200px) {
+  body.t-has-rail .chart { height: 460px; }
+  body.t-has-rail .sl-chart, body.t-has-rail .scan-chart { height: 280px; }
+}
+
+/* Wide tables scroll inside their card instead of pushing the view under the rail (or off a phone screen) */
+.dash { grid-template-columns: minmax(0, 1fr); }
+.dash > .card, .dash > section, .dash > div { min-width: 0; }
+.card { overflow-x: auto; }
