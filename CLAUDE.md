@@ -362,6 +362,19 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   (hourly ATRs) and T1 (R), stop first, 24-bar limit, costs. reports/yourtrades/ (gitignored, private). Under 30 trades far too
   few; a positive pattern is a hypothesis for the search protocol and fresh data, never a strategy because the user's trades won.
 
+## Terminal UI (7 Dec 2026, user's brief: "hacker terminal" redesign, visual only; DESIGN.md, design/mockups.html)
+- `app/static/terminal.css` (loaded after styles.css: tokens, JetBrains Mono, square panels, bracketed buttons/tags, scanlines and glow only
+  under body.fx), `terminal.js` (IIFE, `window.TERM`: FX switch `qs_fx`, status bar with sessions / NYSE countdown / clocks / freshness,
+  ticker tape, command bar on the search box, keyboard shortcuts, `[?]` help), `cockpit.js` (IIFE, `window.COCKPIT`: right rail on
+  >=1200px with setup book, watchlist, risk monitor, catalysts, system log; journal equity curves; phone bottom tabs Setups / Chart /
+  Risk / Journal / Log with swipe; boot check once per tab with FX on). Display only: no card, gate or alert logic changed.
+- `/api/tape` (`quantscreen/tape.py`): one Yahoo daily history per market (never yf.download: it shares one table and dropped 8 of 12),
+  cached 2 min, change vs the last COMPLETED close. `/api/journal` also returns `equity` (running R per settled plan) and every one of
+  the user's own plans (they were missing when older than the newest 300).
+- Never colour alone (▲/▼, +/−, LONG/SHORT text); prefers-reduced-motion turns effects off. The system log shows only what the page
+  loaded (no invented activity). Chart colours come from CSS tokens and must stay 6-digit hex (volume and SMC zones add alpha).
+- The server caches index.html (with ?v= hashes) at startup: restart it after editing index.html. Service worker shell is v4.
+
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every
   commit's email rewritten to the GitHub no-reply address (force-push; backup bundle kept off-repo). Commit only with
