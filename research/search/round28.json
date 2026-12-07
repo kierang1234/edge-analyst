@@ -1,0 +1,170 @@
+{
+ "round": 28,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 86,
+ "strict_level": 0.99942,
+ "built": "2026-12-07 11:03",
+ "cells": [
+  {
+   "id": "X2801",
+   "name": "ETF breakout, one week hold, Invest shares",
+   "group": "etfs",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 8304,
+     "net_r": -0.062,
+     "gross_r": 0.0142
+    },
+    "base|wide": {
+     "trades": 8304,
+     "net_r": -0.0612,
+     "gross_r": 0.015
+    },
+    "market_trend": {
+     "trades": 7071,
+     "net_r": -0.0646,
+     "gross_r": 0.0158
+    },
+    "market_trend|wide": {
+     "trades": 7071,
+     "net_r": -0.0637,
+     "gross_r": 0.0167
+    }
+   }
+  },
+  {
+   "id": "X2801",
+   "name": "ETF breakout, one week hold, Invest shares",
+   "group": "etfs_wide",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 29207,
+     "net_r": -0.1526,
+     "gross_r": 0.0309
+    },
+    "base|wide": {
+     "trades": 29207,
+     "net_r": -0.1516,
+     "gross_r": 0.0318
+    },
+    "market_trend": {
+     "trades": 25484,
+     "net_r": -0.162,
+     "gross_r": 0.0223
+    },
+    "market_trend|wide": {
+     "trades": 25484,
+     "net_r": -0.1612,
+     "gross_r": 0.0231
+    }
+   }
+  },
+  {
+   "id": "X2802",
+   "name": "ETF breakout, two weeks hold, Invest shares",
+   "group": "etfs",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 6332,
+     "net_r": -0.0193,
+     "gross_r": 0.0547
+    },
+    "base|wide": {
+     "trades": 6332,
+     "net_r": -0.0169,
+     "gross_r": 0.0571
+    },
+    "market_trend": {
+     "trades": 5400,
+     "net_r": -0.021,
+     "gross_r": 0.0573
+    },
+    "market_trend|wide": {
+     "trades": 5400,
+     "net_r": -0.0191,
+     "gross_r": 0.0592
+    }
+   }
+  },
+  {
+   "id": "X2802",
+   "name": "ETF breakout, two weeks hold, Invest shares",
+   "group": "etfs_wide",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 21804,
+     "net_r": -0.0912,
+     "gross_r": 0.0848
+    },
+    "base|wide": {
+     "trades": 21805,
+     "net_r": -0.0892,
+     "gross_r": 0.0869
+    },
+    "market_trend": {
+     "trades": 18985,
+     "net_r": -0.098,
+     "gross_r": 0.0809
+    },
+    "market_trend|wide": {
+     "trades": 18987,
+     "net_r": -0.0969,
+     "gross_r": 0.0821
+    }
+   }
+  }
+ ]
+}

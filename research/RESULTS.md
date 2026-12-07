@@ -260,3 +260,9 @@ priced as the Trading 212 gold CFD: GOLD row spread + its overnight fee, profile
   stocks with the same holding lengths did better. With today's members (survivorship) and a 2010-2023 bull market, holding almost any
   surviving stock paid; the breakout timing adds nothing on single stocks. Not a finalist: no PIT check, no look at 2024-2026, nothing joins
   virtual trading. Contrast: on ETFs the same rule beat random entries (95th-100th pct). Ledger 82 cells. Never re-run.
+- **Round 28 (7 Dec 2026; registered before the run, commit 733feb5, not independent): X2801 / X2802 = X2501's ETF breakout held one week /
+  two weeks (5 / 10 sessions; same stop and trail), Invest shares, 180 ETFs.** No walk-forward record (no variant ever positive on earlier
+  years). Whole development history: one week +0.01 to +0.03R before costs, **-0.06R (40 ETFs) / -0.15R (140 ETFs) after**; two weeks +0.05 to
+  +0.09R before, **-0.02R / -0.09R after** (the 140-ETF group's cost in R is inflated by bond and cash ETFs' tiny stops). The breakout's edge is
+  in the long holds: cut to a week or two, little is left before costs and the 0.31% round trip takes it. Answers the user's question on
+  few-day holds for this rule: no. Ledger 86 cells. Never re-run.

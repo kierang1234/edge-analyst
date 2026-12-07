@@ -81,3 +81,7 @@ round,id,group,trades,net_r,finalist
 25,X2501,etfs_wide,5990,0.1818,True
 26,X2601,etfs_176,554,0.0948,False
 27,X2701,stocks,58874,0.1448,False
+28,X2801,etfs,0,,False
+28,X2801,etfs_wide,0,,False
+28,X2802,etfs,0,,False
+28,X2802,etfs_wide,0,,False

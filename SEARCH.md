@@ -153,6 +153,15 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X2701 | Breakout long hold on US stocks as Invest shares (X2501's rule unchanged) | stocks | 58874 | 40.2 | +0.187 | +0.145 | +0.109 to +0.179 | +0.083 to +0.208 | 10.0 | no |
 
+## Round 28 (86 cells in the search so far; strict level 0.99942)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X2801 | ETF breakout, one week hold, Invest shares | etfs | 0 | | | | | | | no |
+| X2801 | ETF breakout, one week hold, Invest shares | etfs_wide | 0 | | | | | | | no |
+| X2802 | ETF breakout, two weeks hold, Invest shares | etfs | 0 | | | | | | | no |
+| X2802 | ETF breakout, two weeks hold, Invest shares | etfs_wide | 0 | | | | | | | no |
+
 ## Round 3 (29 cells in the search so far; strict level 0.99828)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
