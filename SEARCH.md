@@ -141,6 +141,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X2501 | Channel breakout long hold on ETFs as Invest shares (X2401's rule unchanged) | etfs | 1785 | 41.0 | +0.211 | +0.145 | +0.044 to +0.244 | -0.012 to +0.335 | 98.0 | no |
 | X2501 | Channel breakout long hold on ETFs as Invest shares (X2401's rule unchanged) | etfs_wide | 5990 | 39.9 | +0.315 | +0.182 | +0.072 to +0.308 | +0.004 to +0.432 | 100.0 | YES |
 
+## Round 26 (81 cells in the search so far; strict level 0.99938)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X2601 | Momentum rotation, top 10 of 176 ETFs as Invest shares (B3's rule) | etfs_176 | 554 | 45.1 | +0.141 | +0.095 | -0.059 to +0.256 | -0.175 to +0.361 | 40.0 | no |
+
 ## Round 3 (29 cells in the search so far; strict level 0.99828)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

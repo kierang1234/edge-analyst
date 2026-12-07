@@ -79,3 +79,4 @@ round,id,group,trades,net_r,finalist
 24,X2402,gold,0,,False
 25,X2501,etfs,1785,0.1446,False
 25,X2501,etfs_wide,5990,0.1818,True
+26,X2601,etfs_176,554,0.0948,False

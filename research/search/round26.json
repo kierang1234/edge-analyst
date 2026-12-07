@@ -1,0 +1,50 @@
+{
+ "round": 26,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 81,
+ "strict_level": 0.99938,
+ "built": "2026-12-07 06:09",
+ "cells": [
+  {
+   "id": "X2601",
+   "name": "Momentum rotation, top 10 of 176 ETFs as Invest shares (B3's rule)",
+   "group": "etfs_176",
+   "timeframe": "1d",
+   "record": {
+    "trades": 554,
+    "from": "2010-01-29",
+    "to": "2023-10-31",
+    "net_r": 0.0948,
+    "gross_r": 0.1405,
+    "won_pct": 45.1,
+    "ci95": [
+     -0.0585,
+     0.2557
+    ],
+    "ci_strict": [
+     -0.1751,
+     0.361
+    ],
+    "trades_per_month": 3.35
+   },
+   "random_pctl": 40.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "base",
+    "train_lower_bound": 0.0784,
+    "trades": 0
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 904,
+     "net_r": 0.2223,
+     "gross_r": 0.2648
+    }
+   }
+  }
+ ]
+}
