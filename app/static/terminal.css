@@ -147,3 +147,31 @@ body.fx .t-new { animation: t-rise .15s ease-out, t-pulse 1.2s ease-out .15s 1; 
 footer, .disclaimer { color: var(--muted); }
 /* square corners on every box inside the views (level tiles, stat tiles, callouts) */
 .dash div, .dash section, .dash details, .dash aside, .thread div { border-radius: 2px; }
+
+/* status bar (terminal.js) */
+.t-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;
+  padding: 4px max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left)); background: var(--surface); border-bottom: 1px solid var(--border); font-size: 12px; }
+.t-sess { display: flex; gap: 4px; }
+.t-sess span { padding: 0 5px; border: 1px solid var(--border); color: var(--muted); }
+.t-sess span.on { border-color: var(--bull); color: var(--bull); }
+.t-clocks b, .t-levels b { color: var(--text); font-weight: 500; }
+.t-right { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.t-mini { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 1px 6px; cursor: pointer; min-height: 24px; font-size: 11px; }
+.t-mini[aria-pressed="true"] { color: var(--bull); border-color: var(--bull); }
+@media (max-width: 760px) { .t-clocks, .t-levels { display: none; } }
+
+/* command bar = the existing search form */
+.search form { align-items: stretch; flex-wrap: wrap; gap: 6px; }
+.search .t-prompt { display: flex; align-items: center; padding: 0 4px 0 10px; margin-right: -8px; color: var(--bull); font-weight: 700;
+  background: var(--surface-2); border: 1px solid var(--border); border-right: 0; }
+.search input { flex: 1 1 260px; border-left: 0; padding-left: 6px; min-height: 40px; }
+@media (max-width: 760px) {
+  .search input { flex-basis: calc(100% - 40px); }
+  .search .btn { min-height: 34px; padding: 0 8px; font-size: 12px; flex: 1 0 auto; }
+}
+
+/* help overlay */
+.t-help { max-width: min(640px, 94vw); }
+.t-help table td:first-child { color: var(--bull); width: 1%; }
+kbd { font-family: var(--mono); border: 1px solid var(--border); padding: 0 4px; background: var(--surface-2); }
+.t-help td { white-space: normal; } .t-help td:first-child { white-space: nowrap; }
