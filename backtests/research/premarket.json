@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08 01:20",
+ "built": "2026-12-08 09:05",
  "data_to": "2026-12-07",
  "for_session": "2026-12-08",
  "markets": [
@@ -11,7 +11,7 @@
      "id": "E21a",
      "name": "Daily trend, \u22645 days",
      "side": "long",
-     "status": "open since 2026-12-07 at 646.8 on QQQ (stop 604.3214, now -0.06R)",
+     "status": "open since 2026-12-07 at 646.74 on QQQ (stop 604.2614, now -0.06R)",
      "exit": "out after 5 days",
      "evidence": "walk-forward +0.006R"
     }
@@ -157,12 +157,12 @@
      "possible": false,
      "fires_below_etf": 504.03,
      "above_etf": 505.6,
-     "stop_cfd_points": 2191.6,
+     "stop_cfd_points": 2194.1,
      "exit_rule": "pdh5",
      "fires_below_cfd": 50381.6,
      "above_cfd": 50538.6,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 8.77 on DIA)",
+     "stop": "2.5 ATR(14) below the fill (ATR 8.78 on DIA)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
      "rsi2_now": 11.3,
