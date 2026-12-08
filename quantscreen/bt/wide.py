@@ -40,7 +40,12 @@ Round 22 (6 Dec 2026, user's request "test a swing strategy on gold", before any
   latest. Flag `dollar_weak`: the dollar index (DX-Y.NYB) closed lower over the last 20 sessions up to the signal date (for a short:
   higher), from dollar closes dated on or before the signal bar.
 - dollar_week: on the last session of each week, gold above its 50-day average, up over 10 sessions, and the dollar index down over
-  10 sessions (shorts: the mirror): buy at the next open, stop `stop_atr` (2) ATR(14), out at the close of the 5th bar (one week)."""
+  10 sessions (shorts: the mirror): buy at the next open, stop `stop_atr` (2) ATR(14), out at the close of the 5th bar (one week).
+Round 30 (8 Dec 2026, strategy lab, before any run): nfp_day (daily, long only): on the last session before a US payrolls Friday
+(BLS rule, `nfp_dates`: the third Friday after the reference week containing the 12th; exceptions not modelled), a market order
+fills at the payrolls session's open; stop `stop_datr` (1) ATR(14) up to the signal bar; out at that session's close. A fill
+session whose open equals the previous close (a back-filled open, not a price) is skipped. The trade day comes from the exchange
+calendar (the next session's date), which is known in advance."""
 from __future__ import annotations
 
 import numpy as np
@@ -51,7 +56,7 @@ from .rules import _hm, atr, day_info, session_vwap
 
 INTRADAY = ("orb_trend", "pdh_break", "gap_go", "gap_fade", "vwap_trend")
 CALENDAR = ("tom_day", "preholiday_day", "down_day_reversal")
-DAILY = ("tsmom_200", "high52", "monthly_trend", "dip_buy_e20", "rotation_b3", "lowvol_rotation")
+DAILY = ("tsmom_200", "high52", "monthly_trend", "dip_buy_e20", "rotation_b3", "lowvol_rotation", "nfp_day")
 SWING = ("donchian_swing", "dollar_week")
 
 
@@ -223,6 +228,38 @@ def _dip_buy_e20(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def nfp_dates(y0: int, y1: int) -> set:
+    """US Employment Situation release dates by the BLS rule: the third Friday after the reference week (Sun-Sat) containing the
+    12th. Holiday / shutdown exceptions are not modelled (same rule as research/library/common.nfp_dates)."""
+    out = set()
+    for y in range(y0, y1 + 1):
+        for m in range(1, 13):
+            d12 = pd.Timestamp(y, m, 12)
+            sat = d12 + pd.Timedelta(days=(5 - d12.weekday()) % 7)
+            out.add((sat + pd.Timedelta(days=20)).date())
+    return out
+
+
+def _nfp_day(df: pd.DataFrame, cfg: dict) -> list:
+    if len(df) < 16:
+        return []
+    k = float(cfg["entry"].get("stop_datr", 1.0))
+    a = atr(df)
+    idx = df.index.tz_convert(None) if df.index.tz is not None else df.index
+    dates = idx.normalize().date
+    nfp = nfp_dates(int(idx[0].year), int(idx[-1].year))
+    o, c = df["Open"].to_numpy(float), df["Close"].to_numpy(float)
+    out = []
+    for i in range(len(df) - 1):
+        if dates[i + 1] not in nfp or np.isnan(a[i]):
+            continue
+        if o[i + 1] == c[i]:  # back-filled open: no real opening price to fill at
+            continue
+        out.append({"i": int(i), "side": 1, "type": "market", "stop_dist": k * float(a[i]), "valid_until": int(i) + 1,
+                    "exit_by": int(i) + 1, "max_bars": 1, "atr": float(a[i])})
+    return out
+
+
 _PEERS: dict = {}
 
 
@@ -384,6 +421,8 @@ def orders(df: pd.DataFrame, cfg: dict) -> list:
         return _lowvol_rotation(df, cfg)
     if cfg["entry"]["rule"] == "dip_buy_e20":
         return _dip_buy_e20(df, cfg)
+    if cfg["entry"]["rule"] == "nfp_day":
+        return _nfp_day(df, cfg)
     if cfg["entry"]["rule"] in CALENDAR:
         return _calendar(df, cfg)
     if cfg["entry"]["rule"] == "monthly_trend":

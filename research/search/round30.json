@@ -1,0 +1,153 @@
+{
+ "round": 30,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 88,
+ "strict_level": 0.99943,
+ "built": "2026-12-08 07:51",
+ "cells": [
+  {
+   "id": "X3001",
+   "name": "US payrolls day on European index CFDs (open to close, long)",
+   "group": "eu_indices",
+   "timeframe": "1d",
+   "record": {
+    "trades": 479,
+    "from": "2010-02-04",
+    "to": "2022-12-01",
+    "net_r": -0.0651,
+    "gross_r": -0.058,
+    "won_pct": 47.6,
+    "ci95": [
+     -0.1819,
+     0.0524
+    ],
+    "ci_strict": [
+     -0.2582,
+     0.1353
+    ],
+    "trades_per_month": 3.11
+   },
+   "random_pctl": 0.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "base",
+    "train_lower_bound": 0.0105,
+    "trades": 0
+   },
+   "by_market": {
+    "^AEX": {
+     "trades": 79,
+     "from": "2010-02-04",
+     "to": "2022-12-01",
+     "net_r": -0.0634,
+     "gross_r": -0.0559,
+     "won_pct": 50.6,
+     "ci95": [
+      -0.2014,
+      0.0666
+     ],
+     "ci_strict": [
+      -0.2014,
+      0.0666
+     ],
+     "trades_per_month": 0.51
+    },
+    "^FCHI": {
+     "trades": 80,
+     "from": "2010-02-04",
+     "to": "2022-12-01",
+     "net_r": -0.0394,
+     "gross_r": -0.0324,
+     "won_pct": 47.5,
+     "ci95": [
+      -0.181,
+      0.0983
+     ],
+     "ci_strict": [
+      -0.181,
+      0.0983
+     ],
+     "trades_per_month": 0.52
+    },
+    "^GDAXI": {
+     "trades": 80,
+     "from": "2010-02-04",
+     "to": "2022-12-01",
+     "net_r": -0.0899,
+     "gross_r": -0.0833,
+     "won_pct": 43.8,
+     "ci95": [
+      -0.2272,
+      0.0397
+     ],
+     "ci_strict": [
+      -0.2272,
+      0.0397
+     ],
+     "trades_per_month": 0.52
+    },
+    "^IBEX": {
+     "trades": 80,
+     "from": "2010-02-04",
+     "to": "2022-12-01",
+     "net_r": -0.0825,
+     "gross_r": -0.0763,
+     "won_pct": 45.0,
+     "ci95": [
+      -0.2149,
+      0.0476
+     ],
+     "ci_strict": [
+      -0.2149,
+      0.0476
+     ],
+     "trades_per_month": 0.52
+    },
+    "^SSMI": {
+     "trades": 80,
+     "from": "2010-02-04",
+     "to": "2022-12-01",
+     "net_r": -0.0848,
+     "gross_r": -0.0764,
+     "won_pct": 46.2,
+     "ci95": [
+      -0.2185,
+      0.0416
+     ],
+     "ci_strict": [
+      -0.2185,
+      0.0416
+     ],
+     "trades_per_month": 0.52
+    },
+    "^STOXX50E": {
+     "trades": 80,
+     "from": "2010-02-04",
+     "to": "2022-12-01",
+     "net_r": -0.0303,
+     "gross_r": -0.0234,
+     "won_pct": 52.5,
+     "ci95": [
+      -0.1808,
+      0.1183
+     ],
+     "ci_strict": [
+      -0.1808,
+      0.1183
+     ],
+     "trades_per_month": 0.52
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 1977,
+     "net_r": 0.0697,
+     "gross_r": 0.0768
+    }
+   }
+  }
+ ]
+}

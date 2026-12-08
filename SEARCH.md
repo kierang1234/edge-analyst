@@ -175,6 +175,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X301 | Monthly trend on ETFs, history from the early 2000s (Invest) | etfs | 425 | 36.7 | +0.403 | +0.360 | +0.065 to +0.669 | -0.117 to +0.886 | 95.0 | no |
 | X301 | Monthly trend on ETFs, history from the early 2000s (Invest) | asset_classes | 143 | 37.1 | +0.564 | +0.521 | +0.126 to +0.978 | -0.096 to +1.204 | 89.0 | no |
 
+## Round 30 (88 cells in the search so far; strict level 0.99943)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X3001 | US payrolls day on European index CFDs (open to close, long) | eu_indices | 479 | 47.6 | -0.058 | -0.065 | -0.182 to +0.052 | -0.258 to +0.135 | 0.0 | no |
+
 ## Round 4 (30 cells in the search so far; strict level 0.99833)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

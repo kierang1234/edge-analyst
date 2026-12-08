@@ -280,3 +280,12 @@ Walk-forward (development years, traded only when earlier years were positive): 
 95% interval -0.42 to +0.29, 15th percentile of random entries: not a finalist (also under 100 trades). The whole development history reads
 +0.548R over 271 trades, but that is in-sample and carried by the years before 2015: the walk-forward years lose. Long-only low volatility on
 equity ETFs adds nothing here. No holdout look. Never re-run.
+
+## Strategy search round 30 (8 Dec 2026): US payrolls day on European index CFDs (X3001)
+Pre-registered (commit c88de58) before any code or run: Savor and Wilson's (2013) announcement-day premium. On a US payrolls Friday
+(BLS rule, approximate) buy 6 European cash indices (^GDAXI ^STOXX50E ^FCHI ^AEX ^IBEX ^SSMI; ^FTSE left out: no real Yahoo open) at
+the open, 1 ATR stop, out at the close (the 08:30 New York release falls inside their session). Index CFD costs (research harness convention,
+new profile `eu_index_cfd`, about 0.01R a trade). Walk-forward (development years): 479 trades 2010-02 to 2022-12, -0.065R net (gross -0.058R),
+95% interval -0.18 to +0.05, 0th percentile of random entries: not a finalist; it does not join virtual trading (negative net R). The whole
+development history reads +0.070R over 1977 trades (1988-2023, in-sample), so any premium sits before 2010 and has gone since, as with the
+other calendar effects here. No holdout look. Never re-run.

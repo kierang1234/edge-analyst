@@ -323,3 +323,48 @@ def test_engine_exit_open_sells_at_that_open():
     t = run_orders(df, [od], [], "X", "X1901", ("shares",))[0]
     assert t["exit_reason"] == "signal_exit" and t["exit_i"] == 8
     assert abs(t["gross_r"] - (o[8] - t["fill"]) / t["risk"]) < 1e-9
+
+
+def test_nfp_day_enters_the_payrolls_session_from_past_bars_only():
+    """Round 30: the order is placed on the session before a BLS-rule payrolls Friday, fills at that Friday's open, stop from ATR up
+    to the signal bar, out at that close; a back-filled open (equal to the previous close) is skipped; the rule's dates are right."""
+    import datetime as dt
+    from quantscreen.bt.rules import atr
+    from quantscreen.bt.run import load_config
+    from quantscreen.bt.wide import nfp_dates, orders
+    assert {dt.date(2023, 1, 6), dt.date(2023, 2, 3), dt.date(2019, 12, 6), dt.date(2024, 11, 1)} <= nfp_dates(2019, 2024)
+    df = _daily_bars(n=600)
+    cfg = load_config("setups/search/search_nfp_day.json")
+    full = orders(df, cfg)
+    assert len(full) >= 20
+    nfp = nfp_dates(2014, 2018)
+    a = atr(df)
+    for o in full:
+        i = o["i"]
+        assert df.index[i + 1].date() in nfp and df.index[i].date() not in nfp
+        assert o["type"] == "market" and o["valid_until"] == i + 1 and o["exit_by"] == i + 1 and o["max_bars"] == 1
+        assert abs(o["stop_dist"] - a[i]) < 1e-9
+    cut = full[len(full) // 2]["i"]
+    part = orders(df.iloc[:cut + 2], cfg)  # nothing after the fill bar is needed
+    assert [_key(o) for o in full if o["i"] <= cut] == [_key(o) for o in part]
+    bad = df.copy()
+    j = full[0]["i"]
+    bad.iloc[j + 1, bad.columns.get_loc("Open")] = bad["Close"].iloc[j]
+    assert j not in {o["i"] for o in orders(bad, cfg)}
+
+
+def test_nfp_day_trade_is_open_to_close_with_index_costs(monkeypatch):
+    import research.harness.costs as HC
+    from quantscreen.bt.engine import run_orders
+    monkeypatch.setattr(HC, "_index_pct", lambda symbol: 0.0001)  # DE40-like 0.01% round trip, independent of the local bar store
+    from quantscreen.bt.run import load_config
+    from quantscreen.bt.wide import orders
+    df = _daily_bars(n=600)
+    od = orders(df, load_config("setups/search/search_nfp_day.json"))[0]
+    t = run_orders(df, [od], [], "^GDAXI", "X3001", ("eu_index_cfd",))[0]
+    j = od["i"] + 1
+    assert t["nights"] == 0 and abs(t["fill"] - df["Open"].iloc[j]) < 1e-9
+    if t["exit_reason"] != "stop":
+        assert abs(t["gross_r"] - (df["Close"].iloc[j] - t["fill"]) / t["risk"]) < 1e-9
+    cost_r = t["gross_r"] - t["net_r_eu_index_cfd"]
+    assert 0 < cost_r < 0.05  # ~0.01% of the price against a 1 ATR risk

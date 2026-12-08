@@ -14,6 +14,10 @@ PROFILE_NOTES = {
                  "gold future's price, plus the GOLD row's overnight fee for each night held (15%/yr long, 4.05%/yr short)."),
     "stock_cfd": ("Trading 212 US stock CFD: the STOCK row's spread + slippage (T212's published average spreads, 22 Nov 2026) plus "
                   "its overnight fee for each night held (0.0694% a night long, 0.0251% short)."),
+    "eu_index_cfd": ("Trading 212 European index CFDs (strategy search round 30, 8 Dec 2026): the research harness's convention "
+                     "(research/harness/costs._index_pct: DE40's published spread as a % of the level; UK100's for ^FTSE; DE40's % for "
+                     "other indices, an estimate) plus the row's overnight fee per night held. The US pre-decimal stock spread is not "
+                     "applied: it never concerned European indices."),
 }
 US100_PER_QQQ = 40.6  # US100 price / QQQ price (Nov 2026); only used to scale the CFD spread
 
@@ -24,6 +28,11 @@ PRE_DECIMAL_PCT = 0.30  # round trip % of price before decimalisation (assumptio
 
 
 def trade_cost(profile: str, symbol: str, price: float, nights: int, side: int, when=None) -> float:
+    if profile == "eu_index_cfd":
+        from research.harness.costs import INDEX_ROW, _index_pct  # run from the repo root (as research/search/run.py is)
+        row = cost_row(INDEX_ROW.get(symbol, "DE40"))
+        pct = row["overnight_long"] if side > 0 else row["overnight_short"]
+        return price * _index_pct(symbol) + price * (pct or 0) / 100 / 365 * max(nights, 0)
     if when is not None and str(when)[:10] < DECIMAL_DATE:
         base = price * PRE_DECIMAL_PCT / 100
         if profile == "us100_cfd_est":
