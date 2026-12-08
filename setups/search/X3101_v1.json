@@ -1,0 +1,27 @@
+{
+ "id": "X3101",
+ "version": 1,
+ "name": "Missed-move re-entry: equilibrium retrace + break of structure with an FVG / IFVG, target the previous liquidity (15m, CFD proxies)",
+ "written": "2026-12-08, before any run (strategy search round 31; development data only, bars before 2024-01-01)",
+ "round": 31,
+ "why": "The user's idea (chat, 8 Dec 2026): when the system says stay away because a setup ran without a fill (LATE), waiting for price to come back to the move's equilibrium and then a break of structure in an FVG or IFVG gives a second entry, with the move's extreme (previous liquidity) as the target. Earlier related tests, written down before this run: X1603 (sweep + BOS + limit at the FVG's 50%) failed its one look (61 trades, -0.065R); the rulebook's BOS + FVG versions (U-rules) lost after costs; tight stops (<0.9 ATR) were the worst losers in the root-cause study (research/results/2026-12-01-rootcause). What is new here: the trigger is a move that already ran (the missed setup), the entry waits for the 50% retrace AND a fresh break back, and the target is a price level (the move's extreme), not a fixed R.",
+ "how_it_works": "Rule quantscreen/bt/eq_reentry.py, long side (shorts mirrored). 15m regular-session bars, completed bars only. (1) The move: a bar between 09:45 and 14:30 New York CLOSES above the most recent confirmed swing high (pivot, 2 bars each side, confirmed by that close); its start L = the lowest low from the latest confirmed swing low (same session) to that bar. (2) Missed: price then trades at least 1 ATR above the break bar's close and the leg H - L is at least 2 ATR (H = the highest high before the retrace). (3) Retrace: within 16 bars, a bar's low reaches the equilibrium (H + L) / 2 without any bar trading below L (that cancels the leg). (4) Confirmation within 12 bars after the touch, no low below L: a bar CLOSES above the latest confirmed swing high formed after H (else the touch bar's high) - a break of structure - AND either a bullish FVG (bar 1's high below bar 3's low, gap >= 0.15 ATR) is completed on that bar or the bar before, or the close is above the top of a bearish FVG formed during the retrace (an inverse FVG reclaimed). Flag ifvg = the IFVG case; flag deep = the retrace reached the 61.8% level (L + 0.382 (H - L)). (5) Entry: market at the next bar's open, by 15:00. Stop 0.1 ATR below the lowest low since the touch, never closer than 0.5 ATR (min_stop_atr). Liquidity target = H; skipped if H is less than 1R from the signal close. Flat by the session close. One trade per move. Menu: filters ifvg / deep / rvol_1_5 on or off x exits liq (all at H) or liq_half1r (half at 1R, the rest at H) = 16 variants. Development data only; one look at 2024-01-01..2026-11-21 only for a finalist (protocol).",
+ "base": {
+  "file": "setups/intraday/user_eq_reentry_15m.json",
+  "config_hash": "a2a6b78604d5",
+  "timeframe": "15m",
+  "direction": "both"
+ },
+ "same_day": true,
+ "min_stop_atr": 0.5,
+ "groups": {
+  "cfd_proxies": {
+   "markets": ["SPY", "QQQ", "DIA", "IWM", "GLD", "SLV", "USO", "UNG"],
+   "provider": "alpaca",
+   "cost": "us100_cfd_est",
+   "t212": "US500, US100, US30, US2000, gold, silver, oil, natural gas CFDs (ETF proxies, Alpaca SIP bars from 2016, T212 spreads)",
+   "filters": ["ifvg", "deep", "rvol_1_5"]
+  }
+ },
+ "exits": {"liq": null, "liq_half1r": null}
+}

@@ -1,0 +1,27 @@
+{
+ "id": "user_eq_reentry_15m",
+ "timeframe": "15m",
+ "hypothesis": "The user's idea (chat, 8 Dec 2026): a setup the system marked 'stay away' (late: price already ran past the entry) often comes back. Wait for the retrace to the equilibrium (50%) of the move, then a break of structure back in the move's direction that leaves a fair value gap (or closes back through an inverse FVG), and target the previous liquidity (the move's high for a long, low for a short).",
+ "direction": "both",
+ "entry": {
+  "rule": "eq_reentry",
+  "swing_n": 2,
+  "window": ["09:45", "14:30"],
+  "entry_until": "15:00",
+  "run_atr": 1.0,
+  "min_leg_atr": 2.0,
+  "retrace_bars": 16,
+  "conf_bars": 12,
+  "fvg_min_atr": 0.15,
+  "deep_frac": 0.382,
+  "stop_atr_buffer": 0.1,
+  "min_r_to_liq": 1.0
+ },
+ "stop": {"rule": "pullback_low", "atr_buffer": 0.1},
+ "targets": [{"r": 1, "size": 0.5}, {"r": 2, "size": 0.5}],
+ "exit": {"session_close": true},
+ "universe": "cfd_proxies",
+ "costs": ["us100_cfd_est"],
+ "version": 1,
+ "written": "2026-12-08, before any run (strategy search round 31; the user's re-entry idea for missed setups)"
+}
