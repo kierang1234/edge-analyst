@@ -29,6 +29,8 @@ def specs(rnd: int, only=None) -> list:
     out = []
     for f in sorted((ROOT / "setups" / "search").glob("X*_v*.json")):
         s = json.loads(f.read_text())
+        if s.get("runner"):  # a round with its own runner (e.g. X3201: research/search/user_ict.py)
+            continue
         if s.get("round") == rnd and (not only or s["id"] in only):
             out.append(s)
     return out
