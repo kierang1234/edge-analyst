@@ -87,3 +87,4 @@ round,id,group,trades,net_r,finalist
 28,X2802,etfs_wide,0,,False
 29,X2901,etfs_equity,90,-0.0764,False
 30,X3001,eu_indices,479,-0.0651,False
+31,X3101,cfd_proxies,0,,False

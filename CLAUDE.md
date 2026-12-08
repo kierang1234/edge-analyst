@@ -632,6 +632,10 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   Round 28 (X2801 / X2802, the ETF breakout held 5 / 10 sessions): no record; +0.01 to +0.09R before costs, negative after. Never re-run.
   Round 29 (X2901, `wide.lowvol_rotation`: the 10 lowest-volatility of 120 equity ETFs, monthly, Invest): walk-forward 90 trades -0.076R,
   15th pct of random entries; whole-history +0.55R is pre-2015 and in-sample. Not a finalist. Never re-run.
+- Round 31 (8 Dec 2026, user's idea: re-enter a 'stay away' / late setup at the move's equilibrium after a BOS with an FVG or IFVG, target
+  the move's extreme; X3101, `bt/eq_reentry.py`, exits liq / liq_half1r in walkforward): the rule as registered fires rarely: 60 trades
+  2016-2023 on cfd_proxies (8 markets), base|liq -0.059R net / +0.038R gross; walk-forward 0 trades (never 30 training trades). No record,
+  no finalist. Never re-run; a loosened version is a new id. Ten earlier ICT adaptations (X1001, X1201/2, X1401, X1601-3, X501/2) are in the ledger.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

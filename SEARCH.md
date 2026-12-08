@@ -181,6 +181,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X3001 | US payrolls day on European index CFDs (open to close, long) | eu_indices | 479 | 47.6 | -0.058 | -0.065 | -0.182 to +0.052 | -0.258 to +0.135 | 0.0 | no |
 
+## Round 31 (89 cells in the search so far; strict level 0.99944)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X3101 | Missed-move re-entry: equilibrium retrace + break of structure with an FVG / IFVG, target the previous liquidity (15m, CFD proxies) | cfd_proxies | 0 | | | | | | | no |
+
 ## Round 4 (30 cells in the search so far; strict level 0.99833)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
