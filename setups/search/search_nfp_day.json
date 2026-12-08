@@ -1,0 +1,24 @@
+{
+ "id": "search_nfp_day",
+ "timeframe": "1d",
+ "hypothesis": "Stock indices earn a premium on scheduled macro announcement days (Savor and Wilson 2013). On US payrolls Friday the release (08:30 New York) falls inside the European cash session, so a European index's open-to-close return on that day contains the whole announcement-day reaction; long at the open, out at the close.",
+ "direction": "long",
+ "entry": {
+  "rule": "nfp_day",
+  "stop_datr": 1.0
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 1.0
+ },
+ "targets": [],
+ "exit": {
+  "max_bars": 1
+ },
+ "universe": "eu_indices",
+ "costs": [
+  "eu_index_cfd"
+ ],
+ "version": 1,
+ "written": "2026-12-08, before any run (strategy search round 30, strategy lab)"
+}

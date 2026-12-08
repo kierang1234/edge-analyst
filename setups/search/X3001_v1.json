@@ -1,0 +1,26 @@
+{
+ "id": "X3001",
+ "version": 1,
+ "name": "US payrolls day on European index CFDs (open to close, long)",
+ "written": "2026-12-08, before any run (strategy search round 30, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 30,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism with many independent markets and years, on the cheapest CFDs, same-day. Published basis: the announcement-day premium (Savor and Wilson 2013, 'How much do investors care about macroeconomic risk? Evidence from scheduled economic announcements', JFQA: US stock returns and Sharpe ratios are far higher on days with scheduled CPI / employment / FOMC news). Not tested here before: L32 tested the pre-FOMC drift on US ETFs; turn of month, pre-holiday, opex, Turnaround Tuesday and Halloween are other calendar mechanisms. On payrolls Friday the 08:30 New York release lands inside the European cash session (13:30 London), so a European index's own open-to-close session carries the reaction, with no overnight fee; US cash indices open after the release, so they are not used. Cautions written before the run: payrolls dates come from the BLS rule (third Friday after the reference week containing the 12th); holiday and shutdown exceptions are not modelled, so some dates are wrong (noise, labelled approximate); about 12 signal days a year, so the 6 markets share each day (the day-blocked interval counts days, not trades); the premium may be concentrated in US hours or have faded since publication; a European holiday on payrolls Friday (Good Friday) means no trade. Its prompt is a published anomaly, never a forward trade.",
+ "how_it_works": "Daily bars. On the last session before a US payrolls Friday (BLS rule), a market order fills at the payrolls session's open (next-bar fill). Stop 1 ATR(14) of the sessions before (stop first within the bar). Out at that session's close. A session whose open equals the previous close (a back-filled open, not a real price) is skipped. Long only. Trading 212 index CFDs: the research harness's cost convention (research/harness/costs._index_pct: DE40's published spread as a % of the level for DE40, the same % for the other European indices, an estimate), plus the row's overnight fee per night (none: same day).",
+ "base": {
+  "file": "setups/search/search_nfp_day.json",
+  "config_hash": "206ed4e7ca1a",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": true,
+ "groups": {
+  "eu_indices": {
+   "markets": ["^GDAXI", "^STOXX50E", "^FCHI", "^AEX", "^IBEX", "^SSMI"],
+   "cost": "eu_index_cfd",
+   "filters": [],
+   "t212": "Germany 40, Europe 50, France 40, Netherlands 25, Spain 35, Switzerland 20 index CFDs (Yahoo cash indices; T212 availability of each not rechecked). ^FTSE left out before the run: its Yahoo daily open equals the previous close on 92-100% of sessions 2001-2025 (no real open). The eu_index_cfd profile does not apply the cost model's US pre-decimal stock spread (before April 2001), which never applied to European indices: the same index cost on every date."
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "1 variant: the rule as written, no filters, no exit menu (nothing to pick). The walk-forward still trades a fold only when the rule's earlier record has a positive lower bound."
+}
