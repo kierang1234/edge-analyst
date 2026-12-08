@@ -217,6 +217,9 @@ def orders_for(df: pd.DataFrame, cfg: dict) -> list:
     if rule == "level_retest":  # strategy search round 15: the user's key-level break and retest (quantscreen/bt/retest.py)
         from .retest import orders
         return orders(df, cfg)
+    if rule == "eq_reentry":  # strategy search round 31: the user's missed-move re-entry (quantscreen/bt/eq_reentry.py)
+        from .eq_reentry import orders
+        return orders(df, cfg)
     if rule == "bigmove":  # strategy search round 17: big moves of the day (quantscreen/bt/bigmove.py)
         from .bigmove import orders
         return orders(df, cfg)

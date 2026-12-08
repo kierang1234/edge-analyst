@@ -29,7 +29,8 @@ TARGETS = {"wide": [{"r": 2, "size": 0.5}, {"r": 4, "size": 0.5}], "close_only":
            "half1_close": [{"r": 1, "size": 0.5}],
            "fvg_eq": [],
            "quick1r": [{"r": 1, "size": 1.0}], "quick1_5r": [{"r": 1.5, "size": 1.0}],
-           "trail": [], "cut2_1r": [{"r": 1, "size": 1.0}], "cut2_2r": [{"r": 2, "size": 1.0}]}  # search round 16 (1 Dec 2026): the user's quick exits  # search round 12: the whole position at the order's fvg_eq_ahead price (ICT rules), else no trade  # search round 7: half at 1R, the rest held to the stop or the New York close
+           "trail": [], "cut2_1r": [{"r": 1, "size": 1.0}], "cut2_2r": [{"r": 2, "size": 1.0}],
+           "liq": [], "liq_half1r": []}  # search round 16 (1 Dec 2026): the user's quick exits  # search round 12: the whole position at the order's fvg_eq_ahead price (ICT rules), else no trade  # search round 7: half at 1R, the rest held to the stop or the New York close
 CUT_BARS = {"cut2_1r": 2, "cut2_2r": 2}  # search round 17 (the user's management): out at the 2nd bar's close if not in profit
 # search round 17: `trail` = no target, the order's own trail_px trailing stop (bt/bigmove.py), held to the close
 
@@ -251,6 +252,8 @@ def simulate(job: tuple) -> list:
             sel = [{**od, "cut_bars": CUT_BARS[v["exit"]]} for od in sel]
         if v["exit"] == "fvg_eq":
             sel = [{**od, "target_px": od["fvg_eq_ahead"]} for od in sel if od.get("fvg_eq_ahead") is not None]
+        if v["exit"] in ("liq", "liq_half1r"):  # search round 31: the order's own liquidity price (liq_px); half at 1R first for liq_half1r
+            sel = [{**od, "target_px": od["liq_px"], **({"scale_r": 1.0} if v["exit"] == "liq_half1r" else {})} for od in sel if od.get("liq_px") is not None]
         tg = base_targets(spec, cfg) if v["exit"] == "base" else TARGETS[v["exit"]]
         for t in run_orders(df, sel, tg, symbol, spec["id"], (cost,)):
             if "end_of_data" in str(t["exit_reason"]) and not spec.get("keep_open"):
