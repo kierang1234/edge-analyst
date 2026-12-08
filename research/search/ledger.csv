@@ -88,3 +88,11 @@ round,id,group,trades,net_r,finalist
 29,X2901,etfs_equity,90,-0.0764,False
 30,X3001,eu_indices,479,-0.0651,False
 31,X3101,cfd_proxies,0,,False
+32,X3201,index_commodity_cfds,8,0.4251,False
+32,X3201.no_support,index_commodity_cfds,9,0.2551,False
+32,X3201.no_skips,index_commodity_cfds,12,0.4648,False
+32,X3201.am_only,index_commodity_cfds,6,0.7623,False
+32,X3201,stocks,23,-0.5132,False
+32,X3201.no_support,stocks,23,-0.5132,False
+32,X3201.no_skips,stocks,24,-0.4949,False
+32,X3201.am_only,stocks,13,-0.3949,False

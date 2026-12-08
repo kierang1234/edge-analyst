@@ -636,6 +636,13 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   the move's extreme; X3101, `bt/eq_reentry.py`, exits liq / liq_half1r in walkforward): the rule as registered fires rarely: 60 trades
   2016-2023 on cfd_proxies (8 markets), base|liq -0.059R net / +0.038R gross; walk-forward 0 trades (never 30 training trades). No record,
   no finalist. Never re-run; a loosened version is a new id. Ten earlier ICT adaptations (X1001, X1201/2, X1401, X1601-3, X501/2) are in the ledger.
+- Round 32 (8 Dec 2026, user's request: "retry ICT models and adapt them"; X3201 = the user's own written ICT day-trading model,
+  setups/search/X3201_v1.json, runner `research/search/user_ict.py`, result research/search/x3201_result.json; 8 ledger cells incl. 3
+  ablations): as written it almost never triggers. QQQ funnel 2016-2023: 3117 sweeps -> 555 displacement MSS in the windows -> 96 with daily
+  AND 4H bias agreeing -> 30 in discount/premium -> 15 limit orders -> 2 fills. Index/commodity CFDs (QQQ SPY 2016-23, GLD USO 2020-23):
+  8 trades +0.43R net, 95% interval -0.51 to +1.36 (far too few). Stocks (NVDA TSLA AAPL META 2020-23): 23 trades -0.51R net (-0.23R
+  gross), interval below 0. No finalist, no holdout look. Not modelled: 1m entries, London killzone, Asia/London levels, order flow.
+  Never re-run; a looser reading of the rules is a new id with its own registration.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).
