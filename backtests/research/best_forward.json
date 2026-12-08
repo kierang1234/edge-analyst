@@ -1,5 +1,5 @@
 {
- "built": "2026-12-05 20:09",
+ "built": "2026-12-08 01:19",
  "prereg": "research/forward_best.json",
  "start": "2026-12-01",
  "cells": [
@@ -41,9 +41,9 @@
    "fill_time": "2026-12-01",
    "fill": 50771.17,
    "stop": 46374.25,
-   "mark_r": -0.002,
-   "nights": 3,
-   "financing_r": 0.0029
+   "mark_r": -0.08,
+   "nights": 6,
+   "financing_r": 0.0058
   },
   {
    "strategy": "B3",
