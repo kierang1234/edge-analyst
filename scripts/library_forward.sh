@@ -32,10 +32,18 @@ fi
 {
   echo "===== $(date) library forward start"
   git pull -q --rebase --autostash origin main
-  $PY -W ignore -m research.library.forward --refresh --workers 5 && \
-  git add backtests/research/library_forward.json backtests/research/library_forward_trades.csv.gz backtests/research/library_forward_state.json \
-          backtests/research/library_live.json 2>/dev/null && \
-  git commit -qm "Strategy library live virtual test $(date +%Y-%m-%d) (frozen rules; paper only; Mac launchd)" && \
-  git push -q origin HEAD:main && $PY -m app.deploy
-  echo "===== $(date) library forward end (exit $?)"
+  # caffeinate -i: keep the Mac from idle-sleeping mid-run (7-8 Dec 2026: it slept and the run took 9 hours)
+  caffeinate -i $PY -W ignore -m research.library.forward --refresh --workers 5
+  rc=$?
+  if [[ $rc -eq 0 ]]; then
+    # add only the files that exist (the frozen-trades file appears with the first closed trade; a missing path stopped the commit)
+    for f in backtests/research/library_forward.json backtests/research/library_forward_trades.csv.gz \
+             backtests/research/library_forward_state.json backtests/research/library_live.json; do
+      [[ -f $f ]] && git add $f
+    done
+    git commit -qm "Strategy library live virtual test $(date +%Y-%m-%d) (frozen rules; paper only; Mac launchd)" && \
+    git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && $PY -m app.deploy
+    rc=$?
+  fi
+  echo "===== $(date) library forward end (exit $rc)"
 } >> data/library_forward.log 2>&1
