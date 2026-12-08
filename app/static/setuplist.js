@@ -65,8 +65,29 @@ function slBrief(s) {
     <div class="sub-h">Why: fundamentals, news and the rule</div>${li((b.fundamental || []).map(esc))}
     <div class="sub-h">The odds (its past record)</div>${li([esc(b.odds), b.edge ? esc(b.edge) : "", b.breakeven ? esc(b.breakeven) : ""])}
     <div class="sub-h">What it could make</div>${li([esc(b.payoff)])}
+    ${b.market_fit ? `<div class="sub-h">Does it suit today's market?</div>${li([`<span class="${b.market_fit_label === "suits today" ? "age-ok" : b.market_fit_label === "loses here" ? "age-bad" : ""}">${esc(b.market_fit)}</span>`])}` : ""}
     <details class="small"><summary>What these numbers mean</summary><ul>${(b.meaning || []).map(([k, v]) => `<li><b>${esc(k)}</b>: ${esc(v)}</li>`).join("")}</ul></details>
   </div>`;
+}
+
+// Every strategy ranked by how it did in past markets like today's (user's request, 8 Dec 2026; quantscreen/regime_fit.py)
+function slFitCard(d) {
+  const rows = d.strategy_fit || [];
+  const r = d.regime || {};
+  if (!rows.length) return "";
+  const cls = { "suits today": "age-ok", "loses here": "age-bad" };
+  const rec = (x) => (x && x.trades ? `${x.trades} trades, ${x.avg_r > 0 ? "+" : ""}${num(x.avg_r, 3)}R, won ${num(x.won_pct, 0)}%` : "none");
+  const tr = (x) => `<tr><td><b>${esc(x.id)}</b>${x.live_now ? ` <span class="sl-badge sig">setup now</span>` : ""}<div class="small muted">${esc((x.sources || []).join("; "))}</div></td>
+    <td class="${cls[x.fit] || ""}"><b>${esc(x.fit)}</b></td><td class="mono small">${rec(x.today)}</td><td class="mono small">${rec(x.all)}</td></tr>`;
+  const top = rows.filter((x) => x.fit_rank <= 1);
+  return `<div class="card"><div class="card-h"><h2>Today's market and the strategies that suit it</h2></div>
+    <p class="small"><b>${esc(r.regime || "unknown")}</b>${r.text ? `: ${esc(r.text.split(": ").slice(1).join(": "))}` : ` (${esc(r.why || "no data")})`}</p>
+    <p class="small">${top.length ? `Best suited now: ${top.map((x) => `<b>${esc(x.id)}</b> (${esc(x.fit)})`).join(", ")}.` : "No strategy has a positive record in markets like today's."}
+      ${rows.length} strategies with a dated record are listed, best suited first; "setup now" marks those with a setup on this page.</p>
+    <p class="small muted">${esc(d.regime_note || "")}</p>
+    <details><summary class="small">All ${rows.length} strategies in markets like today's</summary>
+    <div class="table-wrap"><table class="small"><thead><tr><th>Strategy</th><th>Fit today</th><th>In markets like today's</th><th>In all markets</th></tr></thead>
+    <tbody>${rows.map(tr).join("")}</tbody></table></div></details></div>`;
 }
 
 function slContext(c) {
@@ -94,7 +115,9 @@ async function loadSetupList() {
     // green (passes every quality check) first, then orange (not proven / thin), then red (losing, late or missed); within each, the
     // highest past win rate first (a past rate, not a forecast)
     const ORDER = { green: 0, orange: 1, red: 2 };
+    // then how well its strategy suits today's market (8 Dec 2026), then the past win rate
     const rows = (d.setups || []).slice().sort((a, b) => ((ORDER[a.colour] ?? 1) - (ORDER[b.colour] ?? 1))
+      || (((a.fit || {}).rank ?? 3) - ((b.fit || {}).rank ?? 3))
       || (((b.history || {}).won_pct ?? -1) - ((a.history || {}).won_pct ?? -1))
       || (((b.history || {}).avg_r ?? -9) - ((a.history || {}).avg_r ?? -9)));
     const pos = rows.filter((s) => s.alert).length;
@@ -104,7 +127,7 @@ async function loadSetupList() {
       ${quiet}${(d.lessons || []).length ? `<div class="sl-lessons small"><b>Your lessons so far</b> (from your journal, updated with every trade you log):<ul>${d.lessons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
       ${d.families ? `<p class="small"><b>Two kinds of setup, labelled on every card:</b> ${d.families.daily_held_up || 0} daily strategy setup${(d.families.daily_held_up || 0) === 1 ? "" : "s"} that held up on unseen data (green label) · ${(d.families.intraday_lost || 0) + (d.families.intraday || 0)} intraday setup${((d.families.intraday_lost || 0) + (d.families.intraday || 0)) === 1 ? "" : "s"} (${d.families.intraday_lost || 0} from rules that lost money in testing, red label). No intraday rule has passed after costs: they're shown for information and virtual tracking.</p>` : ""}
       <p class="small muted">${esc(d.intraday_note || d.note || "")}</p></div>
-      <div class="sl-list">${rows.map(slCard).join("")}</div><div id="playbookCard"></div>`;
+      ${slFitCard(d)}<div class="sl-list">${rows.map(slCard).join("")}</div><div id="playbookCard"></div>`;
     loadPlaybook();
     rows.forEach((s, i) => {
       const box = $(`#slChart${i}`);

@@ -35,10 +35,12 @@ fi
   # caffeinate -i: keep the Mac from idle-sleeping mid-run (7-8 Dec 2026: it slept and the run took 9 hours)
   caffeinate -i $PY -W ignore -m research.library.forward --refresh --workers 5
   rc=$?
+  # which strategies suit today's market: re-tag every strategy's dated trades by market regime (quantscreen/regime_fit.py)
+  $PY -W ignore -m quantscreen.regime_fit build || echo "regime fit build failed"
   if [[ $rc -eq 0 ]]; then
     # add only the files that exist (the frozen-trades file appears with the first closed trade; a missing path stopped the commit)
     for f in backtests/research/library_forward.json backtests/research/library_forward_trades.csv.gz \
-             backtests/research/library_forward_state.json backtests/research/library_live.json; do
+             backtests/research/library_forward_state.json backtests/research/library_live.json backtests/research/regime_fit.json; do
       [[ -f $f ]] && git add $f
     done
     git commit -qm "Strategy library live virtual test $(date +%Y-%m-%d) (frozen rules; paper only; Mac launchd)" && \

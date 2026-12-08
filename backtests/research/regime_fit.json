@@ -1,0 +1,3139 @@
+{
+ "built": "2026-12-08 20:34",
+ "regimes": [
+  "uptrend, calm",
+  "uptrend, stressed",
+  "downtrend, calm",
+  "downtrend, stressed"
+ ],
+ "n_cells": 90,
+ "z_bar": 3.261,
+ "meaning": {
+  "uptrend": "QQQ above its 200-day average",
+  "downtrend": "QQQ below its 200-day average",
+  "calm": "VIX below 20",
+  "stressed": "VIX 20 or higher"
+ },
+ "min_n": 30,
+ "strategies": [
+  {
+   "id": "B",
+   "groups": [
+    "stocks: N100"
+   ],
+   "sources": [
+    "strategy library walk-forward (out-of-sample)"
+   ],
+   "from": "2021-02-17",
+   "to": "2023-08-16",
+   "all": {
+    "trades": 29,
+    "won_pct": 27.6,
+    "avg_r": -0.6107,
+    "se": 0.28784,
+    "ci95": [
+     -1.175,
+     -0.047
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 11,
+     "won_pct": 18.2,
+     "avg_r": -1.1075,
+     "se": 0.34149,
+     "ci95": [
+      -1.777,
+      -0.438
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 17,
+     "won_pct": 29.4,
+     "avg_r": -0.4619,
+     "se": 0.39645,
+     "ci95": [
+      -1.239,
+      0.315
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 1,
+     "won_pct": 100.0,
+     "avg_r": 2.3228,
+     "se": null,
+     "ci95": null
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "E",
+   "groups": [
+    "stocks: N100"
+   ],
+   "sources": [
+    "strategy library walk-forward (out-of-sample)"
+   ],
+   "from": "2018-02-09",
+   "to": "2023-10-30",
+   "all": {
+    "trades": 88,
+    "won_pct": 38.6,
+    "avg_r": -0.1523,
+    "se": 0.16307,
+    "ci95": [
+     -0.472,
+     0.167
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 38,
+     "won_pct": 47.4,
+     "avg_r": 0.1309,
+     "se": 0.31193,
+     "ci95": [
+      -0.48,
+      0.742
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 29,
+     "won_pct": 34.5,
+     "avg_r": -0.2853,
+     "se": 0.22799,
+     "ci95": [
+      -0.732,
+      0.162
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 3,
+     "won_pct": 66.7,
+     "avg_r": 0.5793,
+     "se": 0.58606,
+     "ci95": [
+      -0.569,
+      1.728
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 18,
+     "won_pct": 22.2,
+     "avg_r": -0.6579,
+     "se": 0.20413,
+     "ci95": [
+      -1.058,
+      -0.258
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "E20",
+   "groups": [
+    "fut",
+    "indices"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2008-01-02",
+   "to": "2026-11-17",
+   "all": {
+    "trades": 641,
+    "won_pct": 63.7,
+    "avg_r": 0.058,
+    "se": 0.02003,
+    "ci95": [
+     0.019,
+     0.097
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 421,
+     "won_pct": 63.4,
+     "avg_r": 0.0366,
+     "se": 0.02518,
+     "ci95": [
+      -0.013,
+      0.086
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 73,
+     "won_pct": 67.1,
+     "avg_r": 0.144,
+     "se": 0.0536,
+     "ci95": [
+      0.039,
+      0.249
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 6,
+     "won_pct": 83.3,
+     "avg_r": 0.3957,
+     "se": 0.32652,
+     "ci95": [
+      -0.244,
+      1.036
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 7,
+     "won_pct": 71.4,
+     "avg_r": 0.0594,
+     "se": 0.09355,
+     "ci95": [
+      -0.124,
+      0.243
+     ]
+    }
+   },
+   "untagged": 134
+  },
+  {
+   "id": "E21a",
+   "groups": [
+    "indices"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2009-01-09",
+   "to": "2026-11-27",
+   "all": {
+    "trades": 1228,
+    "won_pct": 53.1,
+    "avg_r": 0.0073,
+    "se": 0.02225,
+    "ci95": [
+     -0.036,
+     0.051
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 732,
+     "won_pct": 53.6,
+     "avg_r": -0.0212,
+     "se": 0.02893,
+     "ci95": [
+      -0.078,
+      0.035
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 259,
+     "won_pct": 53.3,
+     "avg_r": 0.078,
+     "se": 0.04809,
+     "ci95": [
+      -0.016,
+      0.172
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 25,
+     "won_pct": 44.0,
+     "avg_r": -0.1272,
+     "se": 0.14037,
+     "ci95": [
+      -0.402,
+      0.148
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 171,
+     "won_pct": 48.0,
+     "avg_r": -0.0772,
+     "se": 0.05372,
+     "ci95": [
+      -0.182,
+      0.028
+     ]
+    }
+   },
+   "untagged": 41
+  },
+  {
+   "id": "E22",
+   "groups": [
+    "indices"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2008-01-02",
+   "to": "2026-11-17",
+   "all": {
+    "trades": 558,
+    "won_pct": 56.1,
+    "avg_r": 0.0891,
+    "se": 0.0358,
+    "ci95": [
+     0.019,
+     0.159
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 310,
+     "won_pct": 56.5,
+     "avg_r": 0.0724,
+     "se": 0.05074,
+     "ci95": [
+      -0.027,
+      0.172
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 62,
+     "won_pct": 64.5,
+     "avg_r": 0.2181,
+     "se": 0.12377,
+     "ci95": [
+      -0.024,
+      0.461
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 5,
+     "won_pct": 60.0,
+     "avg_r": 0.4116,
+     "se": 0.50542,
+     "ci95": [
+      -0.579,
+      1.402
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 72,
+     "won_pct": 44.4,
+     "avg_r": -0.023,
+     "se": 0.07144,
+     "ci95": [
+      -0.163,
+      0.117
+     ]
+    }
+   },
+   "untagged": 109
+  },
+  {
+   "id": "E24",
+   "groups": [
+    "indices"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2008-01-29",
+   "to": "2026-11-25",
+   "all": {
+    "trades": 860,
+    "won_pct": 57.7,
+    "avg_r": 0.0233,
+    "se": 0.01888,
+    "ci95": [
+     -0.014,
+     0.06
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 468,
+     "won_pct": 53.8,
+     "avg_r": -0.0038,
+     "se": 0.02511,
+     "ci95": [
+      -0.053,
+      0.045
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 124,
+     "won_pct": 70.2,
+     "avg_r": 0.1585,
+     "se": 0.04787,
+     "ci95": [
+      0.065,
+      0.252
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 20,
+     "won_pct": 60.0,
+     "avg_r": 0.4426,
+     "se": 0.1439,
+     "ci95": [
+      0.161,
+      0.725
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 132,
+     "won_pct": 57.6,
+     "avg_r": 0.0111,
+     "se": 0.03631,
+     "ci95": [
+      -0.06,
+      0.082
+     ]
+    }
+   },
+   "untagged": 116
+  },
+  {
+   "id": "E31",
+   "groups": [
+    "indices"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2018-01-16",
+   "to": "2018-06-19",
+   "all": {
+    "trades": 12,
+    "won_pct": 33.3,
+    "avg_r": -0.3371,
+    "se": 0.18404,
+    "ci95": [
+     -0.698,
+     0.024
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 8,
+     "won_pct": 12.5,
+     "avg_r": -0.568,
+     "se": 0.15761,
+     "ci95": [
+      -0.877,
+      -0.259
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 4,
+     "won_pct": 75.0,
+     "avg_r": 0.1247,
+     "se": 0.3873,
+     "ci95": [
+      -0.634,
+      0.884
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 0
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "E44",
+   "groups": [
+    "indices"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2018-07-20",
+   "to": "2020-06-19",
+   "all": {
+    "trades": 32,
+    "won_pct": 40.6,
+    "avg_r": -0.022,
+    "se": 0.11941,
+    "ci95": [
+     -0.256,
+     0.212
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 23,
+     "won_pct": 47.8,
+     "avg_r": 0.028,
+     "se": 0.15141,
+     "ci95": [
+      -0.269,
+      0.325
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 8,
+     "won_pct": 25.0,
+     "avg_r": -0.108,
+     "se": 0.19878,
+     "ci95": [
+      -0.498,
+      0.282
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 1,
+     "won_pct": 0.0,
+     "avg_r": -0.4852,
+     "se": null,
+     "ci95": null
+    },
+    "downtrend, stressed": {
+     "trades": 0
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "E48",
+   "groups": [
+    "qqq"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2018-01-26",
+   "to": "2026-11-24",
+   "all": {
+    "trades": 154,
+    "won_pct": 56.5,
+    "avg_r": 0.0609,
+    "se": 0.04576,
+    "ci95": [
+     -0.029,
+     0.151
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 62,
+     "won_pct": 50.0,
+     "avg_r": -0.0768,
+     "se": 0.07874,
+     "ci95": [
+      -0.231,
+      0.078
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 18,
+     "won_pct": 61.1,
+     "avg_r": 0.2775,
+     "se": 0.12102,
+     "ci95": [
+      0.04,
+      0.515
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 2,
+     "won_pct": 100.0,
+     "avg_r": 0.2146,
+     "se": 0.00347,
+     "ci95": [
+      0.208,
+      0.221
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 20,
+     "won_pct": 80.0,
+     "avg_r": 0.2614,
+     "se": 0.12129,
+     "ci95": [
+      0.024,
+      0.499
+     ]
+    }
+   },
+   "untagged": 52
+  },
+  {
+   "id": "H",
+   "groups": [
+    "stocks: N100"
+   ],
+   "sources": [
+    "strategy library walk-forward (out-of-sample)"
+   ],
+   "from": "2022-01-12",
+   "to": "2023-09-11",
+   "all": {
+    "trades": 124,
+    "won_pct": 38.7,
+    "avg_r": -0.1441,
+    "se": 0.11766,
+    "ci95": [
+     -0.375,
+     0.087
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 41,
+     "won_pct": 36.6,
+     "avg_r": -0.3532,
+     "se": 0.18648,
+     "ci95": [
+      -0.719,
+      0.012
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 15,
+     "won_pct": 20.0,
+     "avg_r": -0.7209,
+     "se": 0.2032,
+     "ci95": [
+      -1.119,
+      -0.323
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 16,
+     "won_pct": 50.0,
+     "avg_r": 0.2698,
+     "se": 0.41112,
+     "ci95": [
+      -0.536,
+      1.076
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 52,
+     "won_pct": 42.3,
+     "avg_r": 0.0599,
+     "se": 0.18745,
+     "ci95": [
+      -0.308,
+      0.427
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "J",
+   "groups": [
+    "cross-asset: FOMC",
+    "cross-asset: ISM"
+   ],
+   "sources": [
+    "strategy library walk-forward (out-of-sample)"
+   ],
+   "from": "2018-10-01",
+   "to": "2026-10-28",
+   "all": {
+    "trades": 160,
+    "won_pct": 38.8,
+    "avg_r": -0.17,
+    "se": 0.07329,
+    "ci95": [
+     -0.314,
+     -0.026
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 84,
+     "won_pct": 42.9,
+     "avg_r": -0.0899,
+     "se": 0.1065,
+     "ci95": [
+      -0.299,
+      0.119
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 41,
+     "won_pct": 29.3,
+     "avg_r": -0.3047,
+     "se": 0.14524,
+     "ci95": [
+      -0.589,
+      -0.02
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 1,
+     "won_pct": 100.0,
+     "avg_r": 0.0796,
+     "se": null,
+     "ci95": null
+    },
+    "downtrend, stressed": {
+     "trades": 34,
+     "won_pct": 38.2,
+     "avg_r": -0.2128,
+     "se": 0.13869,
+     "ci95": [
+      -0.485,
+      0.059
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "K",
+   "groups": [
+    "indices: US index ETFs"
+   ],
+   "sources": [
+    "strategy library walk-forward (out-of-sample)"
+   ],
+   "from": "2018-01-30",
+   "to": "2018-03-26",
+   "all": {
+    "trades": 18,
+    "won_pct": 27.8,
+    "avg_r": -0.3701,
+    "se": 0.29495,
+    "ci95": [
+     -0.948,
+     0.208
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 8,
+     "won_pct": 25.0,
+     "avg_r": -0.2843,
+     "se": 0.52494,
+     "ci95": [
+      -1.313,
+      0.745
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 10,
+     "won_pct": 30.0,
+     "avg_r": -0.4387,
+     "se": 0.35092,
+     "ci95": [
+      -1.126,
+      0.249
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 0
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "M",
+   "groups": [
+    "commodities: crude (USO)",
+    "commodities: gas (UNG)"
+   ],
+   "sources": [
+    "strategy library walk-forward (out-of-sample)"
+   ],
+   "from": "2021-07-21",
+   "to": "2026-11-19",
+   "all": {
+    "trades": 46,
+    "won_pct": 47.8,
+    "avg_r": -0.1251,
+    "se": 0.13,
+    "ci95": [
+     -0.38,
+     0.13
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 36,
+     "won_pct": 52.8,
+     "avg_r": -0.089,
+     "se": 0.14485,
+     "ci95": [
+      -0.373,
+      0.195
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 2,
+     "won_pct": 50.0,
+     "avg_r": 0.8242,
+     "se": 0.94902,
+     "ci95": [
+      -1.036,
+      2.684
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 8,
+     "won_pct": 25.0,
+     "avg_r": -0.525,
+     "se": 0.25408,
+     "ci95": [
+      -1.023,
+      -0.027
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "N1",
+   "groups": [
+    "indices"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2011-01-19",
+   "to": "2026-11-30",
+   "all": {
+    "trades": 1053,
+    "won_pct": 60.6,
+    "avg_r": 0.014,
+    "se": 0.01551,
+    "ci95": [
+     -0.016,
+     0.044
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 704,
+     "won_pct": 57.5,
+     "avg_r": -0.0161,
+     "se": 0.01957,
+     "ci95": [
+      -0.054,
+      0.022
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 100,
+     "won_pct": 71.0,
+     "avg_r": 0.0764,
+     "se": 0.04621,
+     "ci95": [
+      -0.014,
+      0.167
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 15,
+     "won_pct": 86.7,
+     "avg_r": 0.2189,
+     "se": 0.15794,
+     "ci95": [
+      -0.091,
+      0.528
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 8,
+     "won_pct": 87.5,
+     "avg_r": 0.278,
+     "se": 0.12952,
+     "ci95": [
+      0.024,
+      0.532
+     ]
+    }
+   },
+   "untagged": 226
+  },
+  {
+   "id": "N2",
+   "groups": [
+    "indices"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2018-01-30",
+   "to": "2026-11-17",
+   "all": {
+    "trades": 396,
+    "won_pct": 55.6,
+    "avg_r": 0.0227,
+    "se": 0.02502,
+    "ci95": [
+     -0.026,
+     0.072
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 283,
+     "won_pct": 53.7,
+     "avg_r": -0.0087,
+     "se": 0.03023,
+     "ci95": [
+      -0.068,
+      0.051
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 39,
+     "won_pct": 66.7,
+     "avg_r": 0.1272,
+     "se": 0.08254,
+     "ci95": [
+      -0.035,
+      0.289
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 6,
+     "won_pct": 33.3,
+     "avg_r": -0.1351,
+     "se": 0.17238,
+     "ci95": [
+      -0.473,
+      0.203
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 1,
+     "won_pct": 100.0,
+     "avg_r": 0.0377,
+     "se": null,
+     "ci95": null
+    }
+   },
+   "untagged": 67
+  },
+  {
+   "id": "N3",
+   "groups": [
+    "indices"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2008-02-04",
+   "to": "2026-11-16",
+   "all": {
+    "trades": 502,
+    "won_pct": 58.2,
+    "avg_r": 0.064,
+    "se": 0.01132,
+    "ci95": [
+     0.042,
+     0.086
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 0
+    },
+    "uptrend, stressed": {
+     "trades": 0
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 0
+    }
+   },
+   "untagged": 502
+  },
+  {
+   "id": "N4",
+   "groups": [
+    "indices"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2008-10-31",
+   "to": "2025-10-31",
+   "all": {
+    "trades": 60,
+    "won_pct": 61.7,
+    "avg_r": 0.6461,
+    "se": 0.21679,
+    "ci95": [
+     0.221,
+     1.071
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 31,
+     "won_pct": 41.9,
+     "avg_r": -0.4008,
+     "se": 0.20029,
+     "ci95": [
+      -0.793,
+      -0.008
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 13,
+     "won_pct": 100.0,
+     "avg_r": 2.3799,
+     "se": 0.20145,
+     "ci95": [
+      1.985,
+      2.775
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 5,
+     "won_pct": 20.0,
+     "avg_r": -0.3736,
+     "se": 0.18765,
+     "ci95": [
+      -0.741,
+      -0.006
+     ]
+    }
+   },
+   "untagged": 11
+  },
+  {
+   "id": "N5",
+   "groups": [
+    "indices"
+   ],
+   "sources": [
+    "research walk-forward (out-of-sample)"
+   ],
+   "from": "2008-06-06",
+   "to": "2018-10-18",
+   "all": {
+    "trades": 52,
+    "won_pct": 32.7,
+    "avg_r": -0.2811,
+    "se": 0.07766,
+    "ci95": [
+     -0.433,
+     -0.129
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 20,
+     "won_pct": 20.0,
+     "avg_r": -0.3046,
+     "se": 0.09272,
+     "ci95": [
+      -0.486,
+      -0.123
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 15,
+     "won_pct": 46.7,
+     "avg_r": -0.1422,
+     "se": 0.16193,
+     "ci95": [
+      -0.46,
+      0.175
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 1,
+     "won_pct": 0.0,
+     "avg_r": -1.0223,
+     "se": null,
+     "ci95": null
+    }
+   },
+   "untagged": 16
+  },
+  {
+   "id": "P",
+   "groups": [
+    "commodities: GLD SLV USO UNG CPER",
+    "indices: US index ETFs"
+   ],
+   "sources": [
+    "strategy library walk-forward (out-of-sample)"
+   ],
+   "from": "2024-07-08",
+   "to": "2026-11-25",
+   "all": {
+    "trades": 14,
+    "won_pct": 14.3,
+    "avg_r": -1.167,
+    "se": 0.32276,
+    "ci95": [
+     -1.8,
+     -0.534
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 11,
+     "won_pct": 9.1,
+     "avg_r": -1.0169,
+     "se": 0.21082,
+     "ci95": [
+      -1.43,
+      -0.604
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 0
+    },
+    "downtrend, calm": {
+     "trades": 1,
+     "won_pct": 0.0,
+     "avg_r": -1.1087,
+     "se": null,
+     "ci95": null
+    },
+    "downtrend, stressed": {
+     "trades": 2,
+     "won_pct": 50.0,
+     "avg_r": -2.0219,
+     "se": 2.48567,
+     "ci95": [
+      -6.894,
+      2.85
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "Q",
+   "groups": [
+    "indices: QQQ"
+   ],
+   "sources": [
+    "strategy library walk-forward (out-of-sample)"
+   ],
+   "from": "2021-10-26",
+   "to": "2026-10-30",
+   "all": {
+    "trades": 61,
+    "won_pct": 52.5,
+    "avg_r": 0.1602,
+    "se": 0.14629,
+    "ci95": [
+     -0.127,
+     0.447
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 34,
+     "won_pct": 50.0,
+     "avg_r": 0.1381,
+     "se": 0.19679,
+     "ci95": [
+      -0.248,
+      0.524
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 9,
+     "won_pct": 44.4,
+     "avg_r": 0.0325,
+     "se": 0.38167,
+     "ci95": [
+      -0.716,
+      0.781
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 1,
+     "won_pct": 100.0,
+     "avg_r": 1.8321,
+     "se": null,
+     "ci95": null
+    },
+    "downtrend, stressed": {
+     "trades": 17,
+     "won_pct": 58.8,
+     "avg_r": 0.1737,
+     "se": 0.28063,
+     "ci95": [
+      -0.376,
+      0.724
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S",
+   "groups": [
+    "commodities: GLD SLV USO UNG CPER"
+   ],
+   "sources": [
+    "strategy library walk-forward (out-of-sample)"
+   ],
+   "from": "2022-04-08",
+   "to": "2023-11-14",
+   "all": {
+    "trades": 9,
+    "won_pct": 55.6,
+    "avg_r": -0.3851,
+    "se": 0.48103,
+    "ci95": [
+     -1.328,
+     0.558
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 4,
+     "won_pct": 75.0,
+     "avg_r": -0.1994,
+     "se": 0.40473,
+     "ci95": [
+      -0.993,
+      0.594
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 1,
+     "won_pct": 0.0,
+     "avg_r": -0.3302,
+     "se": null,
+     "ci95": null
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 4,
+     "won_pct": 50.0,
+     "avg_r": -0.5845,
+     "se": 1.09524,
+     "ci95": [
+      -2.731,
+      1.562
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S1",
+   "groups": [
+    "commodities",
+    "etfs",
+    "stocks"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2010-01-04",
+   "to": "2026-11-30",
+   "all": {
+    "trades": 5223,
+    "won_pct": 44.7,
+    "avg_r": 0.0001,
+    "se": 0.01627,
+    "ci95": [
+     -0.032,
+     0.032
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 3594,
+     "won_pct": 43.5,
+     "avg_r": -0.0242,
+     "se": 0.0196,
+     "ci95": [
+      -0.063,
+      0.014
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 257,
+     "won_pct": 46.7,
+     "avg_r": -0.0174,
+     "se": 0.0701,
+     "ci95": [
+      -0.155,
+      0.12
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 39,
+     "won_pct": 15.4,
+     "avg_r": -0.7702,
+     "se": 0.09807,
+     "ci95": [
+      -0.962,
+      -0.578
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 419,
+     "won_pct": 57.8,
+     "avg_r": 0.3301,
+     "se": 0.05886,
+     "ci95": [
+      0.215,
+      0.445
+     ]
+    }
+   },
+   "untagged": 914
+  },
+  {
+   "id": "S2",
+   "groups": [
+    "indices",
+    "stocks"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2010-04-23",
+   "to": "2026-11-24",
+   "all": {
+    "trades": 5019,
+    "won_pct": 45.9,
+    "avg_r": 0.0116,
+    "se": 0.0163,
+    "ci95": [
+     -0.02,
+     0.044
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 3702,
+     "won_pct": 46.6,
+     "avg_r": 0.0252,
+     "se": 0.01897,
+     "ci95": [
+      -0.012,
+      0.062
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 602,
+     "won_pct": 46.0,
+     "avg_r": 0.0118,
+     "se": 0.04567,
+     "ci95": [
+      -0.078,
+      0.101
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 6,
+     "won_pct": 0.0,
+     "avg_r": -1.0677,
+     "se": 0.01455,
+     "ci95": [
+      -1.096,
+      -1.039
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 104,
+     "won_pct": 48.1,
+     "avg_r": -0.0437,
+     "se": 0.11031,
+     "ci95": [
+      -0.26,
+      0.172
+     ]
+    }
+   },
+   "untagged": 605
+  },
+  {
+   "id": "S24",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2018-01-17",
+   "to": "2021-09-28",
+   "all": {
+    "trades": 126,
+    "won_pct": 51.6,
+    "avg_r": -0.0066,
+    "se": 0.06953,
+    "ci95": [
+     -0.143,
+     0.13
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 56,
+     "won_pct": 55.4,
+     "avg_r": 0.013,
+     "se": 0.09616,
+     "ci95": [
+      -0.175,
+      0.201
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 58,
+     "won_pct": 51.7,
+     "avg_r": 0.0363,
+     "se": 0.11333,
+     "ci95": [
+      -0.186,
+      0.258
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 3,
+     "won_pct": 0.0,
+     "avg_r": -0.5853,
+     "se": 0.32537,
+     "ci95": [
+      -1.223,
+      0.052
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 9,
+     "won_pct": 44.4,
+     "avg_r": -0.212,
+     "se": 0.20614,
+     "ci95": [
+      -0.616,
+      0.192
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S25",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2017-07-11",
+   "to": "2026-07-23",
+   "all": {
+    "trades": 66,
+    "won_pct": 53.0,
+    "avg_r": 0.1101,
+    "se": 0.11851,
+    "ci95": [
+     -0.122,
+     0.342
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 37,
+     "won_pct": 54.1,
+     "avg_r": 0.1806,
+     "se": 0.14565,
+     "ci95": [
+      -0.105,
+      0.466
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 24,
+     "won_pct": 50.0,
+     "avg_r": -0.0242,
+     "se": 0.21497,
+     "ci95": [
+      -0.446,
+      0.397
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 5,
+     "won_pct": 60.0,
+     "avg_r": 0.2328,
+     "se": 0.53834,
+     "ci95": [
+      -0.822,
+      1.288
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S26",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2017-04-10",
+   "to": "2026-11-06",
+   "all": {
+    "trades": 133,
+    "won_pct": 45.1,
+    "avg_r": 0.0501,
+    "se": 0.07937,
+    "ci95": [
+     -0.105,
+     0.206
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 82,
+     "won_pct": 42.7,
+     "avg_r": -0.0254,
+     "se": 0.09731,
+     "ci95": [
+      -0.216,
+      0.165
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 34,
+     "won_pct": 44.1,
+     "avg_r": 0.1103,
+     "se": 0.16647,
+     "ci95": [
+      -0.216,
+      0.437
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 2,
+     "won_pct": 50.0,
+     "avg_r": -0.0128,
+     "se": 0.05355,
+     "ci95": [
+      -0.118,
+      0.092
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 15,
+     "won_pct": 60.0,
+     "avg_r": 0.3348,
+     "se": 0.26531,
+     "ci95": [
+      -0.185,
+      0.855
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S3",
+   "groups": [
+    "stocks_filings"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2014-01-07",
+   "to": "2026-11-16",
+   "all": {
+    "trades": 1102,
+    "won_pct": 49.7,
+    "avg_r": 0.0555,
+    "se": 0.03353,
+    "ci95": [
+     -0.01,
+     0.121
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 668,
+     "won_pct": 48.2,
+     "avg_r": 0.0439,
+     "se": 0.04327,
+     "ci95": [
+      -0.041,
+      0.129
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 143,
+     "won_pct": 55.2,
+     "avg_r": 0.2097,
+     "se": 0.09419,
+     "ci95": [
+      0.025,
+      0.394
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 26,
+     "won_pct": 57.7,
+     "avg_r": -0.099,
+     "se": 0.20536,
+     "ci95": [
+      -0.502,
+      0.303
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 7,
+     "won_pct": 57.1,
+     "avg_r": 0.7585,
+     "se": 0.65675,
+     "ci95": [
+      -0.529,
+      2.046
+     ]
+    }
+   },
+   "untagged": 258
+  },
+  {
+   "id": "S30",
+   "groups": [
+    "stocks"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2024-11-22",
+   "to": "2026-12-03",
+   "all": {
+    "trades": 5000,
+    "won_pct": 27.0,
+    "avg_r": -0.1532,
+    "se": 0.02854,
+    "ci95": [
+     -0.209,
+     -0.097
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 3262,
+     "won_pct": 27.2,
+     "avg_r": -0.1541,
+     "se": 0.03153,
+     "ci95": [
+      -0.216,
+      -0.092
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 412,
+     "won_pct": 28.6,
+     "avg_r": 0.0411,
+     "se": 0.15347,
+     "ci95": [
+      -0.26,
+      0.342
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 73,
+     "won_pct": 23.3,
+     "avg_r": -0.504,
+     "se": 0.17954,
+     "ci95": [
+      -0.856,
+      -0.152
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 392,
+     "won_pct": 16.6,
+     "avg_r": -0.5886,
+     "se": 0.0546,
+     "ci95": [
+      -0.696,
+      -0.482
+     ]
+    }
+   },
+   "untagged": 861
+  },
+  {
+   "id": "S4",
+   "groups": [
+    "stocks_filings"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2014-01-06",
+   "to": "2026-11-11",
+   "all": {
+    "trades": 2281,
+    "won_pct": 46.2,
+    "avg_r": 0.0911,
+    "se": 0.02778,
+    "ci95": [
+     0.037,
+     0.146
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 1240,
+     "won_pct": 44.7,
+     "avg_r": 0.0588,
+     "se": 0.03809,
+     "ci95": [
+      -0.016,
+      0.133
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 294,
+     "won_pct": 50.7,
+     "avg_r": 0.1675,
+     "se": 0.07445,
+     "ci95": [
+      0.022,
+      0.313
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 54,
+     "won_pct": 40.7,
+     "avg_r": -0.004,
+     "se": 0.15953,
+     "ci95": [
+      -0.317,
+      0.309
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 231,
+     "won_pct": 49.4,
+     "avg_r": 0.1396,
+     "se": 0.08367,
+     "ci95": [
+      -0.024,
+      0.304
+     ]
+    }
+   },
+   "untagged": 462
+  },
+  {
+   "id": "S41",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2019-10-14",
+   "to": "2021-09-09",
+   "all": {
+    "trades": 29,
+    "won_pct": 48.3,
+    "avg_r": -0.0278,
+    "se": 0.14197,
+    "ci95": [
+     -0.306,
+     0.25
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 22,
+     "won_pct": 40.9,
+     "avg_r": -0.1901,
+     "se": 0.16115,
+     "ci95": [
+      -0.506,
+      0.126
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 5,
+     "won_pct": 80.0,
+     "avg_r": 0.3898,
+     "se": 0.19214,
+     "ci95": [
+      0.013,
+      0.766
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 2,
+     "won_pct": 50.0,
+     "avg_r": 0.7135,
+     "se": 0.73444,
+     "ci95": [
+      -0.726,
+      2.153
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S43",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2017-01-05",
+   "to": "2026-09-17",
+   "all": {
+    "trades": 215,
+    "won_pct": 47.4,
+    "avg_r": 0.1666,
+    "se": 0.06693,
+    "ci95": [
+     0.035,
+     0.298
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 147,
+     "won_pct": 49.0,
+     "avg_r": 0.2019,
+     "se": 0.08005,
+     "ci95": [
+      0.045,
+      0.359
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 46,
+     "won_pct": 43.5,
+     "avg_r": 0.0188,
+     "se": 0.14725,
+     "ci95": [
+      -0.27,
+      0.307
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 3,
+     "won_pct": 0.0,
+     "avg_r": -0.2243,
+     "se": 0.13475,
+     "ci95": [
+      -0.488,
+      0.04
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 19,
+     "won_pct": 52.6,
+     "avg_r": 0.3132,
+     "se": 0.25106,
+     "ci95": [
+      -0.179,
+      0.805
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S45",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2016-10-12",
+   "to": "2018-03-21",
+   "all": {
+    "trades": 88,
+    "won_pct": 52.3,
+    "avg_r": -0.0327,
+    "se": 0.09915,
+    "ci95": [
+     -0.227,
+     0.162
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 87,
+     "won_pct": 52.9,
+     "avg_r": -0.0207,
+     "se": 0.09955,
+     "ci95": [
+      -0.216,
+      0.174
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 1,
+     "won_pct": 0.0,
+     "avg_r": -1.0807,
+     "se": null,
+     "ci95": null
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 0
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S46",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2016-10-04",
+   "to": "2018-03-21",
+   "all": {
+    "trades": 41,
+    "won_pct": 41.5,
+    "avg_r": -0.0359,
+    "se": 0.16226,
+    "ci95": [
+     -0.354,
+     0.282
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 39,
+     "won_pct": 43.6,
+     "avg_r": 0.0192,
+     "se": 0.16583,
+     "ci95": [
+      -0.306,
+      0.344
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 2,
+     "won_pct": 0.0,
+     "avg_r": -1.1096,
+     "se": 0.03007,
+     "ci95": [
+      -1.169,
+      -1.051
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 0
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S47",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2016-10-03",
+   "to": "2017-06-23",
+   "all": {
+    "trades": 35,
+    "won_pct": 40.0,
+    "avg_r": -0.2199,
+    "se": 0.18851,
+    "ci95": [
+     -0.589,
+     0.15
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 35,
+     "won_pct": 40.0,
+     "avg_r": -0.2199,
+     "se": 0.18851,
+     "ci95": [
+      -0.589,
+      0.15
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 0
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 0
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S48",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2016-10-20",
+   "to": "2018-06-21",
+   "all": {
+    "trades": 59,
+    "won_pct": 28.8,
+    "avg_r": -0.1317,
+    "se": 0.12375,
+    "ci95": [
+     -0.374,
+     0.111
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 48,
+     "won_pct": 29.2,
+     "avg_r": -0.1299,
+     "se": 0.13561,
+     "ci95": [
+      -0.396,
+      0.136
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 11,
+     "won_pct": 27.3,
+     "avg_r": -0.1396,
+     "se": 0.31511,
+     "ci95": [
+      -0.757,
+      0.478
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 0
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S49",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2024-07-09",
+   "to": "2024-09-26",
+   "all": {
+    "trades": 7,
+    "won_pct": 0.0,
+    "avg_r": -0.5815,
+    "se": 0.17849,
+    "ci95": [
+     -0.931,
+     -0.232
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 6,
+     "won_pct": 0.0,
+     "avg_r": -0.6184,
+     "se": 0.20664,
+     "ci95": [
+      -1.023,
+      -0.213
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 1,
+     "won_pct": 0.0,
+     "avg_r": -0.3604,
+     "se": null,
+     "ci95": null
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 0
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S51",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2024-03-05",
+   "to": "2025-06-27",
+   "all": {
+    "trades": 13,
+    "won_pct": 38.5,
+    "avg_r": -0.0423,
+    "se": 0.33578,
+    "ci95": [
+     -0.7,
+     0.616
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 13,
+     "won_pct": 38.5,
+     "avg_r": -0.0423,
+     "se": 0.33578,
+     "ci95": [
+      -0.7,
+      0.616
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 0
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 0
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S52",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2023-01-25",
+   "to": "2024-08-21",
+   "all": {
+    "trades": 13,
+    "won_pct": 30.8,
+    "avg_r": -0.1803,
+    "se": 0.27344,
+    "ci95": [
+     -0.716,
+     0.356
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 10,
+     "won_pct": 30.0,
+     "avg_r": -0.2479,
+     "se": 0.30077,
+     "ci95": [
+      -0.837,
+      0.342
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 0
+    },
+    "downtrend, calm": {
+     "trades": 2,
+     "won_pct": 0.0,
+     "avg_r": -0.6663,
+     "se": 0.37841,
+     "ci95": [
+      -1.408,
+      0.075
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 1,
+     "won_pct": 100.0,
+     "avg_r": 1.4682,
+     "se": null,
+     "ci95": null
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "S55",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "strategy book walk-forward (out-of-sample)"
+   ],
+   "from": "2025-07-18",
+   "to": "2026-06-25",
+   "all": {
+    "trades": 5,
+    "won_pct": 60.0,
+    "avg_r": 0.1318,
+    "se": 0.41171,
+    "ci95": [
+     -0.675,
+     0.939
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 5,
+     "won_pct": 60.0,
+     "avg_r": 0.1318,
+     "se": 0.41171,
+     "ci95": [
+      -0.675,
+      0.939
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 0
+    },
+    "downtrend, calm": {
+     "trades": 0
+    },
+    "downtrend, stressed": {
+     "trades": 0
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "level_break_retest",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-03-01",
+   "to": "2026-11-27",
+   "all": {
+    "trades": 1849,
+    "won_pct": 38.3,
+    "avg_r": -0.1329,
+    "se": 0.02776,
+    "ci95": [
+     -0.187,
+     -0.078
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 1208,
+     "won_pct": 37.3,
+     "avg_r": -0.1826,
+     "se": 0.03319,
+     "ci95": [
+      -0.248,
+      -0.118
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 308,
+     "won_pct": 36.7,
+     "avg_r": -0.1301,
+     "se": 0.06869,
+     "ci95": [
+      -0.265,
+      0.005
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 80,
+     "won_pct": 48.8,
+     "avg_r": 0.2145,
+     "se": 0.15257,
+     "ci95": [
+      -0.085,
+      0.514
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 253,
+     "won_pct": 41.9,
+     "avg_r": -0.0088,
+     "se": 0.08086,
+     "ci95": [
+      -0.167,
+      0.15
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "level_break_retest_reentry",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-03-16",
+   "to": "2026-11-19",
+   "all": {
+    "trades": 326,
+    "won_pct": 38.0,
+    "avg_r": -0.2498,
+    "se": 0.06113,
+    "ci95": [
+     -0.37,
+     -0.13
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 203,
+     "won_pct": 35.5,
+     "avg_r": -0.315,
+     "se": 0.07025,
+     "ci95": [
+      -0.453,
+      -0.177
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 69,
+     "won_pct": 47.8,
+     "avg_r": -0.0587,
+     "se": 0.13604,
+     "ci95": [
+      -0.325,
+      0.208
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 10,
+     "won_pct": 20.0,
+     "avg_r": -0.4282,
+     "se": 0.37713,
+     "ci95": [
+      -1.167,
+      0.311
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 44,
+     "won_pct": 38.6,
+     "avg_r": -0.2084,
+     "se": 0.21828,
+     "ci95": [
+      -0.636,
+      0.219
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "opening_range_breakout",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-03-18",
+   "to": "2026-11-20",
+   "all": {
+    "trades": 247,
+    "won_pct": 40.9,
+    "avg_r": -0.2249,
+    "se": 0.08944,
+    "ci95": [
+     -0.4,
+     -0.05
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 173,
+     "won_pct": 40.5,
+     "avg_r": -0.273,
+     "se": 0.09967,
+     "ci95": [
+      -0.468,
+      -0.078
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 38,
+     "won_pct": 50.0,
+     "avg_r": 0.1488,
+     "se": 0.2266,
+     "ci95": [
+      -0.295,
+      0.593
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 10,
+     "won_pct": 30.0,
+     "avg_r": -1.0876,
+     "se": 0.80374,
+     "ci95": [
+      -2.663,
+      0.488
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 26,
+     "won_pct": 34.6,
+     "avg_r": -0.119,
+     "se": 0.2681,
+     "ci95": [
+      -0.645,
+      0.406
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "opening_range_breakout_reentry",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-06-03",
+   "to": "2026-11-25",
+   "all": {
+    "trades": 76,
+    "won_pct": 38.2,
+    "avg_r": -0.1418,
+    "se": 0.17226,
+    "ci95": [
+     -0.479,
+     0.196
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 49,
+     "won_pct": 40.8,
+     "avg_r": -0.0848,
+     "se": 0.21939,
+     "ci95": [
+      -0.515,
+      0.345
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 17,
+     "won_pct": 29.4,
+     "avg_r": -0.1371,
+     "se": 0.41056,
+     "ci95": [
+      -0.942,
+      0.668
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 1,
+     "won_pct": 0.0,
+     "avg_r": -1.1486,
+     "se": null,
+     "ci95": null
+    },
+    "downtrend, stressed": {
+     "trades": 9,
+     "won_pct": 44.4,
+     "avg_r": -0.3493,
+     "se": 0.34416,
+     "ci95": [
+      -1.024,
+      0.325
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "range_reversion",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-03-09",
+   "to": "2026-11-24",
+   "all": {
+    "trades": 758,
+    "won_pct": 34.3,
+    "avg_r": -0.2221,
+    "se": 0.04279,
+    "ci95": [
+     -0.306,
+     -0.138
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 447,
+     "won_pct": 35.1,
+     "avg_r": -0.2149,
+     "se": 0.05589,
+     "ci95": [
+      -0.324,
+      -0.105
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 146,
+     "won_pct": 36.3,
+     "avg_r": -0.2041,
+     "se": 0.09449,
+     "ci95": [
+      -0.389,
+      -0.019
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 36,
+     "won_pct": 30.6,
+     "avg_r": -0.2843,
+     "se": 0.20429,
+     "ci95": [
+      -0.685,
+      0.116
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 129,
+     "won_pct": 30.2,
+     "avg_r": -0.2501,
+     "se": 0.10608,
+     "ci95": [
+      -0.458,
+      -0.042
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "range_reversion_reentry",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-03-11",
+   "to": "2026-11-24",
+   "all": {
+    "trades": 616,
+    "won_pct": 37.0,
+    "avg_r": -0.1865,
+    "se": 0.05175,
+    "ci95": [
+     -0.288,
+     -0.085
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 344,
+     "won_pct": 40.1,
+     "avg_r": -0.1159,
+     "se": 0.07068,
+     "ci95": [
+      -0.254,
+      0.023
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 136,
+     "won_pct": 36.0,
+     "avg_r": -0.2898,
+     "se": 0.08924,
+     "ci95": [
+      -0.465,
+      -0.115
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 22,
+     "won_pct": 27.3,
+     "avg_r": -0.3011,
+     "se": 0.31011,
+     "ci95": [
+      -0.909,
+      0.307
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 114,
+     "won_pct": 30.7,
+     "avg_r": -0.2543,
+     "se": 0.13377,
+     "ci95": [
+      -0.516,
+      0.008
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "squeeze_breakout",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-05-27",
+   "to": "2026-08-12",
+   "all": {
+    "trades": 81,
+    "won_pct": 39.5,
+    "avg_r": -0.1152,
+    "se": 0.1007,
+    "ci95": [
+     -0.313,
+     0.082
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 59,
+     "won_pct": 39.0,
+     "avg_r": -0.1093,
+     "se": 0.12429,
+     "ci95": [
+      -0.353,
+      0.134
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 10,
+     "won_pct": 60.0,
+     "avg_r": -0.0557,
+     "se": 0.19873,
+     "ci95": [
+      -0.445,
+      0.334
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 3,
+     "won_pct": 0.0,
+     "avg_r": -0.4128,
+     "se": 0.32329,
+     "ci95": [
+      -1.046,
+      0.221
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 9,
+     "won_pct": 33.3,
+     "avg_r": -0.121,
+     "se": 0.34065,
+     "ci95": [
+      -0.789,
+      0.547
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "squeeze_breakout_reentry",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-03-03",
+   "to": "2026-10-19",
+   "all": {
+    "trades": 80,
+    "won_pct": 42.5,
+    "avg_r": -0.0977,
+    "se": 0.13458,
+    "ci95": [
+     -0.362,
+     0.166
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 53,
+     "won_pct": 39.6,
+     "avg_r": -0.2167,
+     "se": 0.13044,
+     "ci95": [
+      -0.472,
+      0.039
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 19,
+     "won_pct": 47.4,
+     "avg_r": 0.1601,
+     "se": 0.40877,
+     "ci95": [
+      -0.641,
+      0.961
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 6,
+     "won_pct": 50.0,
+     "avg_r": 0.2212,
+     "se": 0.47319,
+     "ci95": [
+      -0.706,
+      1.149
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 2,
+     "won_pct": 50.0,
+     "avg_r": -0.3508,
+     "se": 0.69536,
+     "ci95": [
+      -1.714,
+      1.012
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "sweep_reclaim",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-03-01",
+   "to": "2026-11-20",
+   "all": {
+    "trades": 949,
+    "won_pct": 32.6,
+    "avg_r": -0.2517,
+    "se": 0.03697,
+    "ci95": [
+     -0.324,
+     -0.179
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 588,
+     "won_pct": 32.0,
+     "avg_r": -0.2633,
+     "se": 0.04657,
+     "ci95": [
+      -0.355,
+      -0.172
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 153,
+     "won_pct": 37.9,
+     "avg_r": -0.1949,
+     "se": 0.09237,
+     "ci95": [
+      -0.376,
+      -0.014
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 41,
+     "won_pct": 36.6,
+     "avg_r": -0.0859,
+     "se": 0.18569,
+     "ci95": [
+      -0.45,
+      0.278
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 167,
+     "won_pct": 28.7,
+     "avg_r": -0.3034,
+     "se": 0.08992,
+     "ci95": [
+      -0.48,
+      -0.127
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "sweep_reclaim_reentry",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-03-01",
+   "to": "2026-11-27",
+   "all": {
+    "trades": 840,
+    "won_pct": 33.7,
+    "avg_r": -0.3494,
+    "se": 0.05795,
+    "ci95": [
+     -0.463,
+     -0.236
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 502,
+     "won_pct": 34.5,
+     "avg_r": -0.2881,
+     "se": 0.05963,
+     "ci95": [
+      -0.405,
+      -0.171
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 157,
+     "won_pct": 31.8,
+     "avg_r": -0.335,
+     "se": 0.10089,
+     "ci95": [
+      -0.533,
+      -0.137
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 35,
+     "won_pct": 28.6,
+     "avg_r": -0.452,
+     "se": 0.22117,
+     "ci95": [
+      -0.886,
+      -0.019
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 146,
+     "won_pct": 34.2,
+     "avg_r": -0.5508,
+     "se": 0.23376,
+     "ci95": [
+      -1.009,
+      -0.093
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "trend_pullback",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-03-01",
+   "to": "2026-11-18",
+   "all": {
+    "trades": 304,
+    "won_pct": 40.5,
+    "avg_r": -0.1913,
+    "se": 0.05611,
+    "ci95": [
+     -0.301,
+     -0.081
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 219,
+     "won_pct": 39.7,
+     "avg_r": -0.2118,
+     "se": 0.06879,
+     "ci95": [
+      -0.347,
+      -0.077
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 46,
+     "won_pct": 37.0,
+     "avg_r": -0.1951,
+     "se": 0.10883,
+     "ci95": [
+      -0.408,
+      0.018
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 10,
+     "won_pct": 50.0,
+     "avg_r": 0.0328,
+     "se": 0.31318,
+     "ci95": [
+      -0.581,
+      0.647
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 29,
+     "won_pct": 48.3,
+     "avg_r": -0.1077,
+     "se": 0.19207,
+     "ci95": [
+      -0.484,
+      0.269
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "trend_pullback_reentry",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-03-02",
+   "to": "2026-11-24",
+   "all": {
+    "trades": 258,
+    "won_pct": 42.6,
+    "avg_r": -0.1241,
+    "se": 0.07321,
+    "ci95": [
+     -0.268,
+     0.019
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 171,
+     "won_pct": 42.1,
+     "avg_r": -0.1454,
+     "se": 0.09319,
+     "ci95": [
+      -0.328,
+      0.037
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 42,
+     "won_pct": 47.6,
+     "avg_r": -0.087,
+     "se": 0.13858,
+     "ci95": [
+      -0.359,
+      0.185
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 12,
+     "won_pct": 41.7,
+     "avg_r": -0.4493,
+     "se": 0.40383,
+     "ci95": [
+      -1.241,
+      0.342
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 33,
+     "won_pct": 39.4,
+     "avg_r": 0.0574,
+     "se": 0.20846,
+     "ci95": [
+      -0.351,
+      0.466
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "vwap_reclaim",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-04-01",
+   "to": "2026-11-16",
+   "all": {
+    "trades": 228,
+    "won_pct": 39.5,
+    "avg_r": -0.1526,
+    "se": 0.0735,
+    "ci95": [
+     -0.297,
+     -0.009
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 147,
+     "won_pct": 37.4,
+     "avg_r": -0.2221,
+     "se": 0.09324,
+     "ci95": [
+      -0.405,
+      -0.039
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 37,
+     "won_pct": 37.8,
+     "avg_r": -0.1253,
+     "se": 0.17866,
+     "ci95": [
+      -0.475,
+      0.225
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 18,
+     "won_pct": 44.4,
+     "avg_r": 0.019,
+     "se": 0.2885,
+     "ci95": [
+      -0.546,
+      0.584
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 26,
+     "won_pct": 50.0,
+     "avg_r": 0.0827,
+     "se": 0.1853,
+     "ci95": [
+      -0.28,
+      0.446
+     ]
+    }
+   },
+   "untagged": 0
+  },
+  {
+   "id": "vwap_reclaim_reentry",
+   "groups": [
+    "cfd_proxies"
+   ],
+   "sources": [
+    "engine replay on the CFD proxies 2016-2026 (rules fixed before)"
+   ],
+   "from": "2016-03-10",
+   "to": "2026-11-27",
+   "all": {
+    "trades": 313,
+    "won_pct": 37.1,
+    "avg_r": -0.2039,
+    "se": 0.07226,
+    "ci95": [
+     -0.346,
+     -0.062
+    ]
+   },
+   "by_regime": {
+    "uptrend, calm": {
+     "trades": 199,
+     "won_pct": 37.7,
+     "avg_r": -0.2011,
+     "se": 0.09254,
+     "ci95": [
+      -0.382,
+      -0.02
+     ]
+    },
+    "uptrend, stressed": {
+     "trades": 59,
+     "won_pct": 42.4,
+     "avg_r": -0.0597,
+     "se": 0.17038,
+     "ci95": [
+      -0.394,
+      0.274
+     ]
+    },
+    "downtrend, calm": {
+     "trades": 10,
+     "won_pct": 30.0,
+     "avg_r": 0.1772,
+     "se": 0.40877,
+     "ci95": [
+      -0.624,
+      0.978
+     ]
+    },
+    "downtrend, stressed": {
+     "trades": 45,
+     "won_pct": 28.9,
+     "avg_r": -0.4898,
+     "se": 0.1617,
+     "ci95": [
+      -0.807,
+      -0.173
+     ]
+    }
+   },
+   "untagged": 0
+  }
+ ],
+ "note": "Past trades of each strategy split by the market on their signal day (QQQ vs its 200-day average, VIX vs 20, known before that day's open). Descriptive: the split was not chosen in advance per strategy, so a good regime figure can be luck; under 30 trades in a regime is too few to judge. Not a forecast."
+}

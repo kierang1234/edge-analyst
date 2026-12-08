@@ -423,6 +423,19 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   the "How to read" key moved to the bottom. Scan page: `slBrief` in `app/static/setuplist.js`, chart lines labelled with R. Push:
   title "<market> BUY/SELL · <call>", body levels + R + past win rate + technical agreement (`notify/push.setup_push`).
 
+## Strategies for today's market (8 Dec 2026, user's request: "show all possible strategies and determine which ones are best suited
+## for the live market environment when I press scan or when you send out an alert")
+- `quantscreen/regime_fit.py`: regime = QQQ's last completed close vs its 200-day average x VIX vs 20 (uptrend / downtrend, calm /
+  stressed; research.harness.data.context, known before the day's open). `build` (Mac; nightly in scripts/library_forward.sh) tags every
+  dated trade record (book walk-forward site_trades, research weekly records, library record_trades, the engine's CFD replay
+  reports/20261201-2159/trades.csv) -> backtests/research/regime_fit.json (per strategy: all markets + each regime). `current()` reads
+  today's regime from Yahoo completed daily bars (cloud OK). Labels: SUITS TODAY = positive with the lower bound above 0 at the
+  Bonferroni z over every strategy x regime cell with 30+ trades (`z_bar`); "positive, could be luck"; "loses here"; "too few" (<30).
+- setuplist: every setup carries `fit`; output has `regime` and `strategy_fit` (EVERY strategy with a record, best suited first, "setup now"
+  flag). Ordering within a colour uses fit (labels and order only: never the quality gate or alert rules). Scan page card "Today's market
+  and the strategies that suit it" (`slFitCard`), brief section "Does it suit today's market?", email header line, push token. The split
+  is in-sample per strategy: always say "past results, not a forecast".
+
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every
   commit's email rewritten to the GitHub no-reply address (force-push; backup bundle kept off-repo). Commit only with

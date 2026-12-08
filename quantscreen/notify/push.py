@@ -259,6 +259,8 @@ def setup_push(setups: list, lead: str = "setup", url: str = "/?m=trade") -> dic
     tech = tech.split(" technical")[0] + " technicals agree" if " of " in tech else ""
     body = " · ".join(x for x in [f"Entry {_n(e)}" if e is not None else "", f"SL {_n(st)}" if st is not None else "",
                                   f"TP {_n(tp)}" if tp is not None else "", f"+{float(r):.1f}R" if r is not None else "", odds, tech,
+                                  {"suits today": "suits today's market", "loses here": "loses in this market"}.get(
+                                      (s.get("fit") or {}).get("label"), ""),
                                   s.get("code") or ""] if x)
     if len(setups) > 1:
         body += f" (+{len(setups) - 1} more)"

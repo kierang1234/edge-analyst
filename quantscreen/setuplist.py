@@ -1021,7 +1021,8 @@ def brief(s: dict) -> dict:
     edge = (f"Average result {avg:+.3f}R a trade after costs ({'it made money over time' if avg > 0 else 'it lost money over time'})"
             + (f"; 95% range {ci[0]:+.2f} to {ci[1]:+.2f}R ({'above 0: a measurable edge on that sample' if ci[0] > 0 else 'includes 0: could be luck'})"
                if len(ci) == 2 and ci[0] is not None else "") + "." if avg is not None else None)
-    return {"go": go[0], "go_text": go[1], "direction": word, "technical": [{"text": t, "agrees": a} for t, a in tech],
+    fit = s.get("fit") or {}
+    return {"market_fit": fit.get("text"), "market_fit_label": fit.get("label"), "go": go[0], "go_text": go[1], "direction": word, "technical": [{"text": t, "agrees": a} for t, a in tech],
             "technical_summary": tech_line, "fundamental": fund, "odds": odds, "payoff": pay, "breakeven": be, "edge": edge,
             "reward_label": None if rmax is None else f"reward {rmax:+.1f}R",
             "meaning": [("R", "your risk: entry to stop. +2R = twice what you risked; -1R = the stop was hit."),
@@ -1066,7 +1067,8 @@ def family(s: dict) -> tuple:
 def _rank(s: dict) -> tuple:
     h = s.get("history") or {}
     y = (s.get("yours") or {}).get("avg_r")
-    return ({"green": 0, "orange": 1, "red": 2}.get(s.get("colour"), 1), 0 if s.get("alert") else 1, -(s.get("quality_passed") or 0), 1 if s.get("late") else 0, s.get("verdict_rank", verdict(h)[0]), 0 if s.get("matches_yours") else 1, -(y if y is not None else 0),
+    return ({"green": 0, "orange": 1, "red": 2}.get(s.get("colour"), 1), 0 if s.get("alert") else 1, (s.get("fit") or {}).get("rank", 3),
+            -(s.get("quality_passed") or 0), 1 if s.get("late") else 0, s.get("verdict_rank", verdict(h)[0]), 0 if s.get("matches_yours") else 1, -(y if y is not None else 0),
             -(h.get("avg_r") or -9), 0 if s.get("market") in FAV else 1)
 
 
@@ -1122,6 +1124,19 @@ def build(scan_out: dict | None = None, log=print) -> dict:
             s["context"] = context_for(s, now)
         except Exception as e:
             s["context"] = {"error": f"{type(e).__name__}"}
+    try:  # which strategies suit today's market (user's request, 8 Dec 2026): labels and ordering only, never the gate
+        from . import regime_fit as RF
+        reg = RF.current()
+        tb = RF.table()
+        by_id = {x["id"]: x for x in tb.get("strategies", [])}
+        for s in rows:
+            row = by_id.get(str(s.get("strategy")))
+            s["fit"] = (RF.fit_of(row, reg.get("regime"), tb.get("z_bar", 3.5)) if row else
+                        {"label": "no record", "rank": 3, "text": "No dated trade record for this strategy, so its fit to today's market "
+                                                                   "can't be measured."})
+    except Exception as e:
+        reg, RF = {"regime": None, "why": type(e).__name__}, None
+        log(f"regime fit skipped: {type(e).__name__}")
     for s in rows:
         quality(s)
         h = s.get("history") or {}
@@ -1147,10 +1162,18 @@ def build(scan_out: dict | None = None, log=print) -> dict:
         except Exception as e:
             log(f"brief {s.get('key')}: {type(e).__name__}: {str(e)[:80]}")
     rows.sort(key=_rank)
+    try:
+        fit_list = RF.ranked(reg.get("regime"), {str(s.get("strategy")) for s in rows}) if RF else []
+    except Exception as e:
+        fit_list = []
+        log(f"strategy fit list skipped: {type(e).__name__}")
     have = {s["market"] for s in rows}
     quiet = [m for m in FAV if m not in have]
     out = {"built": str(pd.Timestamp.now(tz="Europe/London"))[:16], "built_utc": int(time.time()), "setups": rows, "took_s": round(time.time() - t0),
-           "no_setup": quiet, "lessons": lessons(yours),
+           "no_setup": quiet, "lessons": lessons(yours), "regime": reg, "strategy_fit": fit_list,
+           "regime_note": "Which strategies suit today's market: each strategy's past trades split by the market on their signal day "
+                          "(QQQ vs its 200-day average, VIX vs 20). SUITS = positive even after allowing for checking every strategy in "
+                          "every kind of market. Past results, not a forecast; under 30 trades in a market type is too few to judge.",
            "families": {f: sum(1 for s in rows if s.get("family") == f) for f in ("daily_held_up", "daily", "intraday_lost", "intraday", "library")},
            "note": "Every setup found now, with what its history says. A past win rate describes past trades; it is not a forecast. Under 30 "
                    "past trades is too few to judge. Nothing here is proven unless it says so: paper / demo until it is. Evidence, not advice.",
@@ -1247,7 +1270,9 @@ def brief_html(s: dict) -> str:
             f"<div style='font-weight:700;margin-top:6px'>Why: technical analysis ({E(b['technical_summary'])})</div>{tech}"
             f"<div style='font-weight:700'>Why: fundamentals, news and the rule</div>{_ul([E(x) for x in b['fundamental']])}"
             f"<div style='font-weight:700'>The odds (from its past record)</div>{_ul([E(b['odds']), E(b['edge'] or ''), E(b['breakeven'] or '')])}"
-            f"<div style='font-weight:700'>What it could make</div>{_ul([E(b['payoff'])])}</div>")
+            f"<div style='font-weight:700'>What it could make</div>{_ul([E(b['payoff'])])}"
+            + (f"<div style='font-weight:700'>Does it suit today's market?</div>{_ul([E(b['market_fit'])])}" if b.get("market_fit") else "")
+            + "</div>")
 
 
 def _in_ten(pct) -> str:
@@ -1364,7 +1389,7 @@ def _agent_html(s: dict) -> str:
             f'<span style="color:#57606a">(free-model opinion, untested as a predictor)</span></div>')
 
 
-def email(new: list, inline: bool = False, lessons_now: list | None = None) -> dict:
+def email(new: list, inline: bool = False, lessons_now: list | None = None, regime: dict | None = None) -> dict:
     """Bullet points with what each number means (1 Dec 2026). inline: charts as data URIs for a preview file; else attached by cid."""
     import html
     from .notify.draw import chart_png
@@ -1444,7 +1469,10 @@ def email(new: list, inline: bool = False, lessons_now: list | None = None) -> d
     subj = f"{len(new)} setup{'s' if len(new) != 1 else ''} now" + (f", {len(best)} with a positive history" if best else ", none with a positive history")
     summary = _ul([f"<b>{E(s['side'])} {E(s['market'])}</b> · {E(s['name'])} [{E(s.get('family_label') or '')}]: {E(s['likelihood'])}, "
                    f"<span style='color:{tone_of[s.get('verdict_rank', 4)]}'>{E(s['verdict'])}</span>" for s in new])
-    head = (f"<h2 style='margin:0 0 6px'>Setups found now</h2><div>{len(new)} new setup{'s' if len(new) != 1 else ''}, best track record first. "
+    reg_html = (f"<div style='background:#f1f5f9;border-radius:8px;padding:8px 12px;margin:8px 0'><b>Today's market: {E(str(regime['regime']))}"
+                f"</b>. {E(str(regime.get('text') or '').split(': ', 1)[-1])} Each card says how its strategy did in past markets like this "
+                "(past results, not a forecast).</div>") if regime and regime.get("regime") else ""
+    head = (f"<h2 style='margin:0 0 6px'>Setups found now</h2>{reg_html}<div>{len(new)} new setup{'s' if len(new) != 1 else ''}, best track record first. "
             f"<b>{len(best)} with a positive history.</b></div>{summary}"
             + "".join(f"<div style='background:#fff7ed;border-left:6px solid #ea580c;border-radius:8px;padding:8px 12px;margin:8px 0'><b>{E(t)}</b></div>"
                       for t in same_bet_text(new))
@@ -1477,7 +1505,7 @@ def alert(out: dict, log=print) -> int:
     if not new:
         return 0
     new = new[:10]
-    mail = email(new, lessons_now=out.get("lessons"))
+    mail = email(new, lessons_now=out.get("lessons"), regime=out.get("regime"))
     from .notify.push import setup_push
     mail["push"] = setup_push(new, "setup")
     emails.send(mail)
