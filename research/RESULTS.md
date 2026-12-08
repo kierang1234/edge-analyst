@@ -282,7 +282,7 @@ Walk-forward (development years, traded only when earlier years were positive): 
 equity ETFs adds nothing here. No holdout look. Never re-run.
 
 ## Strategy search round 30 (8 Dec 2026): US payrolls day on European index CFDs (X3001)
-Pre-registered (commit c88de58) before any code or run: Savor and Wilson's (2013) announcement-day premium. On a US payrolls Friday
+Pre-registered (commit 2600907) before any code or run: Savor and Wilson's (2013) announcement-day premium. On a US payrolls Friday
 (BLS rule, approximate) buy 6 European cash indices (^GDAXI ^STOXX50E ^FCHI ^AEX ^IBEX ^SSMI; ^FTSE left out: no real Yahoo open) at
 the open, 1 ATR stop, out at the close (the 08:30 New York release falls inside their session). Index CFD costs (research harness convention,
 new profile `eu_index_cfd`, about 0.01R a trade). Walk-forward (development years): 479 trades 2010-02 to 2022-12, -0.065R net (gross -0.058R),

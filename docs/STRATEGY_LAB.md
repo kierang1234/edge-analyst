@@ -521,3 +521,72 @@ answer is "no trade".
 - X2501's edge relies on 2025 and on T-bill ETFs, and is about +0.03R a trade since 2010 on the replication markets.
 - **Data:** the scoreboard and wide test are from Saturday's run, about 29 hours old. That is expected over a weekend: nothing stale for tonight's development-data round.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-08 (Tue, 00:36 UK run), covering Mon 7 Dec
+
+- **Virtual trades from the live scanner:** tonight I couldn't read their R figures.
+  - The website's `/api/book/paper` timed out twice (120 s each), and this Mac's network blocks the journal database.
+  - What I could check instead:
+    - I rebuilt the 7 Dec scan on this Mac: **58 setups**, 13 of them filled by the scanner's own status.
+    - Target 2 hit: S25 USO short, S24 PPLT long, X1603 PPLT long.
+    - Stopped out: S32 EWG long, S32 EWU long (plus its `.bias` copy), and five SOYB longs (S43, S25, S26, X702, S34).
+    - Still open in the rebuild's last bar: S34 GLD short, S26 PPLT long, S34 PPLT short.
+  - Every strategy is under 30 trades: too few to judge.
+- **Plumbing: partly checked.**
+  - The GitHub scan logs show 7 Dec's setups being logged and settled through the day: 50 logged in the runs I could read, 0 failed, 0 open after 21:02 UTC. I can't do the one-to-one match against the journal tonight.
+  - emails.yml ran 13 times on 7 Dec, all successful.
+  - scan.yml had a gap from 18:58 to 20:37 UTC. The 20:37 run caught up (8 logged, 28 settled).
+  - One scan.yml run (47900025002) has been **stuck in "queued" since 19:19 UTC**. The watchdog doesn't start a scan while a run is queued, so it can block tomorrow's scans. I tried to cancel it; this headless job isn't allowed to. **Please cancel it in GitHub Actions.**
+  - The nightly book job's 23:15 schedule didn't fire. The watchdog started it at 00:31 UTC and it finished at 01:22 UTC, so tonight's numbers are fresh.
+  - Data problem: the book engine's cost lookup charges European cash indices (^GDAXI and the others) the STOCK row (0.31%) instead of the index rows. No current book cell trades them. I didn't change the shared mapping (it would change existing results). Round 30 used a new, separate profile instead.
+- **Scoreboard** (built 2026-12-08 01:10 UTC, fresh). 109 cells: KEPT 0, STILL IN 0, TESTING 102, DROPPED 7.
+  - **Changed:** S20 day-trade tight-base breakout (stocks) is **DROPPED** at 36 trades (-1.27R, 8 signal days). It was STILL IN.
+  - **Changed:** S34 (nasdaq_stocks) is **DROPPED** at 30 trades (-16.61R, 10 signal days).
+  - Next to reach 30: S30 stocks (27), S22 stocks_filings (26), S1 stocks (25).
+  - Forward closed trades of every forward_all cell dated 7 Dec: 89 trades, -56.72R in total. S19 stocks accounts for 44 of them (-24.18R).
+- **Forward test** (`forward_book`): S1 stocks 23 of 100, ETF trend 4, X702 1, the others 0. X1701 has 2 trades. All far too few to judge.
+- **Wide forward test** (built 01:14): 8656 trades over 579 variants. TESTING 2127, DROPPED 51 (up from 48), STILL IN 0, KEPT 0. No variant is past 30 trades without being dropped.
+- **Short-term daily trial** (from 7 Dec): all 10 cells TESTING, 0 closed trades. The first checkpoint is at 100 trades.
+- **Strategy library A-S live test:** starts counting today (8 Dec), 0 trades.
+- **+R leaderboard** (built here from signals.json, the tracker and the short trial; without the live scanner's `live.*` trades, because the site's paper summary didn't answer): 45 of 139 strategies have trades. 11 are +R and 34 are -R. The total is -155.39R over 1623 trades.
+  - The leader is S19 stocks: +56.21R over 1036 trades, from only 9 signal days. It was DROPPED long ago.
+  - Every other leader has under 30 trades: luck until judged.
+
+### Refinement round 30 (X3001)
+
+- **Queue:** the user's queued items a-c are all done or closed, so I picked an idea of my own.
+- **Idea:** the announcement-day premium (Savor and Wilson 2013: stock returns are higher on days with scheduled macro news).
+  - It hadn't been tested here. L32 covered only the pre-FOMC drift.
+  - The rule: on US payrolls Friday (BLS third-Friday rule, approximate), buy 6 European index CFDs at the open, with a 1 ATR stop, and close at the close. The indices are DE40, EU50, FR40, NL25, ES35 and SWI20.
+  - The 08:30 New York release lands inside their session, so it's a same-day trade with no overnight fee.
+  - ^FTSE was left out before the run because Yahoo has no real open for it.
+  - Registered and committed before any code or run (2600907). One variant only.
+  - I considered E20's dip-buy on commodities first and dropped it: that family has already failed on the 180 ETFs, on US indices 1963-92, and on gold and oil.
+- **Result** (development data, in-sample walk-forward, 2010-02 to 2022-12):
+  - **479 trades, -0.065R net** (-0.058R before costs; costs are about 0.01R a trade), 48% won.
+  - The 95% interval is -0.18 to +0.05.
+  - It sits at the 0th percentile of random entries.
+  - **Not a finalist, no locked-years look, and it does not join virtual trading** (net R is negative).
+  - Over the whole development history (1988-2023, in-sample) it made +0.070R over 1977 trades. Any premium is from before 2010, like the other calendar effects here.
+- **Ledger:** 88 cells. The strict bar is now 1 - 0.05/88. Don't re-run X3001.
+- **Library adjustment round:** not due (Saturdays only, and there are no live library trades yet).
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1.
+
+| Rank | Strategy | Worst lower 95% bound |
+|---|---|---|
+| 1 | B3 | +0.137R |
+| 2 | N4 | +0.118R |
+| 3 | ETF-TREND | +0.098R |
+| 4 | E24 | +0.039R |
+| 5 | C2 | +0.032R |
+| 6 | B1 | +0.025R |
+| 7 | X2501 | +0.022R |
+| 8 | C3 | +0.018R |
+| 9 | TREND | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs. On the replication markets it has made about +0.03R a trade since 2010.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
