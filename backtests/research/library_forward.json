@@ -1,6 +1,6 @@
 {
- "built_utc": 1796671440,
- "built": "2026-12-07 19:24",
+ "built_utc": 1796763542,
+ "built": "2026-12-08 20:59",
  "prereg": "research/library/forward.json",
  "start": "2026-12-08",
  "code_hash_now": {
@@ -19,9 +19,9 @@
  },
  "code_changed": false,
  "n_tests": 139,
- "trades": 0,
+ "trades": 8,
  "counts": {
-  "TESTING": 0,
+  "TESTING": 8,
   "DROPPED": 0,
   "KEPT": 0
  },
@@ -34,7 +34,166 @@
   "qualifies for delivery": "a backtest status of PROMISING / MEETS THE CRITERIA (its current walk-forward pick), or a live record of 30+ trades with its 95% range above 0 that isn't DROPPED: its setups go to the Scan page and alerts labelled not proven, paper only",
   "costs": "the backtest's: Trading 212 spreads and financing (research.harness.costs); 1.5x for the pessimistic check; stock longs also as Invest shares (0.34% round trip, estimate)"
  },
- "rows": [],
+ "rows": [
+  {
+   "test": "G",
+   "base": "G",
+   "group": "stocks: N100",
+   "variant": "catalyst=False|dtc=3|float=False",
+   "trades": 1,
+   "signal_days": 1,
+   "won_pct": 100.0,
+   "avg_r": 0.1997,
+   "total_r": 0.2,
+   "avg_r_gross": 0.3884,
+   "invest_longs": {
+    "trades": 1,
+    "avg_r": 0.1815
+   },
+   "avg_r_pessimistic": 0.1054,
+   "ci95": null,
+   "from": "2026-12-08",
+   "to": "2026-12-08",
+   "status": "TESTING",
+   "label": "too few to judge"
+  },
+  {
+   "test": "O",
+   "base": "O",
+   "group": "commodities: GLD SLV",
+   "variant": "both=True|dxy=False|yields=False",
+   "trades": 1,
+   "signal_days": 1,
+   "won_pct": 100.0,
+   "avg_r": 0.1279,
+   "total_r": 0.13,
+   "avg_r_gross": 0.1707,
+   "invest_longs": null,
+   "avg_r_pessimistic": 0.1065,
+   "ci95": null,
+   "from": "2026-12-08",
+   "to": "2026-12-08",
+   "status": "TESTING",
+   "label": "too few to judge"
+  },
+  {
+   "test": "O",
+   "base": "O",
+   "group": "commodities: GLD SLV",
+   "variant": "both=True|dxy=False|yields=True",
+   "trades": 1,
+   "signal_days": 1,
+   "won_pct": 100.0,
+   "avg_r": 0.1279,
+   "total_r": 0.13,
+   "avg_r_gross": 0.1707,
+   "invest_longs": null,
+   "avg_r_pessimistic": 0.1065,
+   "ci95": null,
+   "from": "2026-12-08",
+   "to": "2026-12-08",
+   "status": "TESTING",
+   "label": "too few to judge"
+  },
+  {
+   "test": "O",
+   "base": "O",
+   "group": "commodities: GLD SLV",
+   "variant": "both=True|dxy=True|yields=False",
+   "trades": 1,
+   "signal_days": 1,
+   "won_pct": 100.0,
+   "avg_r": 0.1279,
+   "total_r": 0.13,
+   "avg_r_gross": 0.1707,
+   "invest_longs": null,
+   "avg_r_pessimistic": 0.1065,
+   "ci95": null,
+   "from": "2026-12-08",
+   "to": "2026-12-08",
+   "status": "TESTING",
+   "label": "too few to judge"
+  },
+  {
+   "test": "O",
+   "base": "O",
+   "group": "commodities: GLD SLV",
+   "variant": "both=True|dxy=True|yields=True",
+   "trades": 1,
+   "signal_days": 1,
+   "won_pct": 100.0,
+   "avg_r": 0.1279,
+   "total_r": 0.13,
+   "avg_r_gross": 0.1707,
+   "invest_longs": null,
+   "avg_r_pessimistic": 0.1065,
+   "ci95": null,
+   "from": "2026-12-08",
+   "to": "2026-12-08",
+   "status": "TESTING",
+   "label": "too few to judge"
+  },
+  {
+   "test": "G.a1",
+   "base": "G",
+   "group": "stocks: N100",
+   "variant": "catalyst=False|dtc=3|float=False",
+   "trades": 1,
+   "signal_days": 1,
+   "won_pct": 100.0,
+   "avg_r": 0.0995,
+   "total_r": 0.1,
+   "avg_r_gross": 0.1936,
+   "invest_longs": {
+    "trades": 1,
+    "avg_r": 0.0904
+   },
+   "avg_r_pessimistic": 0.0525,
+   "ci95": null,
+   "from": "2026-12-08",
+   "to": "2026-12-08",
+   "status": "TESTING",
+   "label": "too few to judge"
+  },
+  {
+   "test": "L",
+   "base": "L",
+   "group": "stocks: N100",
+   "variant": "insider=False|m=2",
+   "trades": 1,
+   "signal_days": 1,
+   "won_pct": 0.0,
+   "avg_r": -0.8846,
+   "total_r": -0.88,
+   "avg_r_gross": -0.5565,
+   "invest_longs": null,
+   "avg_r_pessimistic": -1.0487,
+   "ci95": null,
+   "from": "2026-12-08",
+   "to": "2026-12-08",
+   "status": "TESTING",
+   "label": "too few to judge"
+  },
+  {
+   "test": "L",
+   "base": "L",
+   "group": "stocks: N100",
+   "variant": "insider=False|m=3",
+   "trades": 1,
+   "signal_days": 1,
+   "won_pct": 0.0,
+   "avg_r": -0.8846,
+   "total_r": -0.88,
+   "avg_r_gross": -0.5565,
+   "invest_longs": null,
+   "avg_r_pessimistic": -1.0487,
+   "ci95": null,
+   "from": "2026-12-08",
+   "to": "2026-12-08",
+   "status": "TESTING",
+   "label": "too few to judge"
+  }
+ ],
  "picks": {
   "A|stocks: N100": {
    "variant": null,
@@ -519,7 +678,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-11-20 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:15:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -530,7 +689,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-11-20 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -541,7 +700,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-11-20 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:15:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -552,7 +711,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-11-20 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:15:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -563,7 +722,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-11-20 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -574,7 +733,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-11-20 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -596,7 +755,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-11-20 20:45:00+00:00",
+   "last_bar": "2026-12-08 20:15:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -607,7 +766,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-11-20 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:15:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -618,7 +777,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-11-20 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -629,7 +788,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -640,7 +799,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -651,7 +810,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -662,7 +821,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -673,7 +832,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-11-20 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:15:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -684,7 +843,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-11-20 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -695,7 +854,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -706,7 +865,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -717,7 +876,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 20:45:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -728,7 +887,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 20:45:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -739,7 +898,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 20:45:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -750,7 +909,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-04 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -761,7 +920,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 3,
-   "last_bar": "2026-12-04 19:00:00+00:00",
+   "last_bar": "2026-12-08 19:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -772,7 +931,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 3,
-   "last_bar": "2026-12-04 19:00:00+00:00",
+   "last_bar": "2026-12-08 19:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -783,7 +942,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -794,7 +953,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -805,7 +964,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-04 19:00:00+00:00",
+   "last_bar": "2026-12-08 19:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -816,7 +975,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-11-20 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:15:00+00:00",
    "error": null,
    "adjusted": {
     "id": "A.a1",
@@ -852,7 +1011,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-11-20 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:15:00+00:00",
    "error": null,
    "adjusted": {
     "id": "C.a1",
@@ -887,7 +1046,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-11-20 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": {
     "id": "E.a1",
@@ -922,7 +1081,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-11-20 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": {
     "id": "E.a2",
@@ -947,7 +1106,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-11-20 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": {
     "id": "F.a1",
@@ -982,7 +1141,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-11-20 20:45:00+00:00",
+   "last_bar": "2026-12-08 20:15:00+00:00",
    "error": null,
    "adjusted": {
     "id": "G.a1",
@@ -1018,7 +1177,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-11-20 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:15:00+00:00",
    "error": null,
    "adjusted": {
     "id": "H.a1",
@@ -1054,7 +1213,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-11-20 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": {
     "id": "H.a2",
@@ -1080,7 +1239,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-11-20 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:00:00+00:00",
    "error": null,
    "adjusted": {
     "id": "I.a1",
@@ -1116,7 +1275,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-04 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": {
     "id": "J.a1",
@@ -1141,7 +1300,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-04 20:55:00+00:00",
+   "last_bar": "2026-12-08 20:10:00+00:00",
    "error": null,
    "adjusted": {
     "id": "M.a1",
@@ -1170,5 +1329,5 @@
   }
  ],
  "note": "Live virtual test, paper only. Under 30 trades is too few to judge; under 100 it's progress, not evidence. KEPT is a candidate for you to approve, never a trade call by itself.",
- "took_s": 1634
+ "took_s": 1590
 }
