@@ -590,3 +590,73 @@ answer is "no trade".
 - E24 and C2 have made only about +0.002R a trade since 2010.
 - X2501's result depends on 2025 and on T-bill ETFs. On the replication markets it has made about +0.03R a trade since 2010.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-09 (Wed, 00:30 UK run), covering Tue 8 Dec
+
+- **Virtual trades, 8 Dec** (live scanner, source `paper`):
+  - 50 setups were logged and all 50 are settled: 25 filled, 25 not filled. Net result **-25.90R** over the 25 filled.
+  - CPER: 10 shorts (S24, S25, S26, S43 and X702, both the base and bias versions) were all stopped out at the same level, -16.81R in total. Each loss is -1.34 to -2.09R: the stop was tight, so the spread cost is large in R.
+  - DIA: 8 shorts (S25, S26, S43 and X702, base and bias) were all stopped out, -8.70R.
+  - CORN: 3 S32 base shorts. One reached T2 (+1.82R) and two were stopped (-1.07R and -2.57R).
+  - Wins: BNO S26 base long +1.09R, GLD S24 base short +0.89R, USO S34 short +0.60R.
+  - Loss: PPLT S34 long -1.15R.
+  - Every strategy is under 30 trades: **too few to judge**.
+  - All the scanner's virtual trades so far: 1226 filled, -0.166R a trade, -204.1R in total. That pools many strategies, including the `fwd.*` copies, so it says nothing about any single one.
+- **Plumbing: checked, OK.**
+  - I replayed 8 Dec's scanner: 48 setups. Every one is in the journal once, with the same market, side, entry and stop.
+  - The journal also has 2 more S32 CORN shorts. These were earlier signals that the replay on Yahoo's revised bars no longer shows; that's the known bar-revision effect, not a bug.
+  - Settlements look right. For example, S32's market entries are charged R against the planned risk, so a fill near the stop shows as -0.13R gross.
+  - scan.yml ran 28 times from 13:00 to 21:23 UTC with 0 failures. Its logs add up: 50 logged, 50 settled, 0 open at the end.
+  - emails.yml ran 16 times, all successful.
+  - **Still stuck:** scan.yml run 47900025002 has been "queued" since 7 Dec 19:19 UTC. Scans ran on 8 Dec anyway, but please cancel it in GitHub Actions.
+  - The nightly book job for 8 Dec (23:15 UTC) hadn't run yet when this lab started. The numbers below come from the 08:49 UTC rebuild (16 hours old, inside the 30-hour limit).
+- **Scoreboard** (built 2026-12-08 08:49 UTC). 109 cells: KEPT 0, STILL IN 0, TESTING 102, DROPPED 7. No status changed since the last entry.
+  - Next to reach 30 trades: S30 stocks (27), S22 stocks_filings (26), S1 stocks (25).
+- **Forward test:** S1 stocks 23 of 100, ETF trend 4, X702 1. X1701 has 2 trades (+0.95R). The lab files (X2501 from 7 Dec, X2601 from 8 Dec) have 0 trades. All of this is progress, not evidence.
+- **Wide forward test** (08:56): 8660 trades over 579 variants. TESTING 2123, DROPPED 55 (up from 51), KEPT 0. No variant has reached 30 trades without being dropped.
+- **Short-term daily trial:** all 10 cells TESTING, 0 closed trades. The first checkpoint is at 100.
+- **Strategy library A-S live test** (built 00:22): 8 trades over 139 tests, all TESTING.
+- **+R leaderboard** (site): 60 of 154 strategies have trades, -197.86R over 1714 trades in total.
+  - The leader is still S19 stocks: +56.21R over 1036 trades, from only 9 signal days. It is DROPPED.
+  - Every other +R entry has under 30 trades (for example S19 etfs +4.59R over 24): luck until judged.
+
+### Refinement round 33 (X3301)
+
+- **Queue:** the user's items a-c are done or closed. Rounds 31 and 32 (the user's ICT ideas, 8 Dec) failed, as recorded in RESULTS.md. So I picked an idea of my own.
+- **Idea:** month-end pension rebalancing (Harvey, Mazzoleni and Melone 2025, NBER w33554). It's a flow, not a price pattern, and it hadn't been tested here.
+  - The signal: at the close 4 sessions before month-end, take the S&P 500's month-to-date return minus TLT's. Above +2%, short the US index CFDs at the next open; below -2%, buy.
+  - The markets are US 500, US Tech 100, US Wall St 30 and US Small Cap 2000.
+  - The stop is 2 ATR, and the trade closes at the month's last close.
+  - One menu filter: |spread| above 4%.
+  - Registered and committed before any run (70e5bef). The new cost profile `index_cfd` charges US30 and US2000 the US500 overnight fee, because their rows are unconfirmed estimates with no fee listed.
+- **Result** (development data, walk-forward with out-of-sample fold scoring, 2010-02 to 2023-07):
+  - **260 trades, +0.138R net** (+0.161R before costs), 58% won.
+  - The 95% interval is -0.004 to +0.278. The strict interval at 1 - 0.05/98 is -0.10 to +0.38.
+  - It sits at the 100th percentile of random entries.
+  - Each of the 4 markets is positive (+0.11 to +0.18R), but they trade on the same days, so they aren't independent.
+  - **Not a finalist** (the strict interval includes 0), so there's no locked-years look.
+  - Over the whole development history (2003-2023, in-sample) it made +0.144R over 671 trades.
+- **Joins live virtual trading:** `validation/forward_lab_r33.json`, variant big_spread, from 10 Dec. It gets at most one signal day a month, so its 100-trade judgement is estimated for 2032.
+- **Plumbing added:** the nightly bar refresh (`walkforward.refresh_jobs`, with a test) now also updates every lab file's daily markets and rule peers. Without it, the GitHub job wouldn't have refreshed the cash indices before the scoreboard ran.
+- **Ledger:** 98 cells. Don't re-run X3301.
+- **Library adjustment round:** not due (Saturdays only, and only 8 live trades).
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1. Unchanged; X3301 has only its development test so far.
+
+| Rank | Strategy | Worst lower 95% bound |
+|---|---|---|
+| 1 | B3 | +0.137R |
+| 2 | N4 | +0.118R |
+| 3 | ETF-TREND | +0.098R |
+| 4 | E24 | +0.039R |
+| 5 | C2 | +0.032R |
+| 6 | B1 | +0.025R |
+| 7 | X2501 | +0.022R |
+| 8 | C3 | +0.018R |
+| 9 | TREND | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
