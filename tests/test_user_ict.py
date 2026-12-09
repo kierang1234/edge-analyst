@@ -108,3 +108,29 @@ def test_daily_stop_after_two_losses_or_two_r():
     t = pd.DataFrame([mk(0, 2.5), mk(20, 1), mk(5, -1)])
     kept = U.daily_stop(t).sort_values("fill_time")
     assert list(kept["net_r"]) == [2.5, -1, 1]  # by 20 min the closed trades sum to +1.5R: still allowed
+
+
+def test_x3202_bias_readings_use_known_data_only():
+    df = _walk(5)
+    ctx = _ctx(df, 1)
+    aux = U.aux_readings(ctx.df, None, set(), set())
+    aux["close_loc"] = np.full(ctx.n, 0.8)
+    v = U.VARIANTS_X3202["draw_close"]
+    assert U.day_bias(ctx, aux, v, ctx.day_start[3], ctx.day_start[3] + 5, None) == 1
+    s0 = ctx.day_start[3]
+    lv = ctx.days[s0]
+    near_high = 1 if lv["PDH"] - ctx.o[s0] < ctx.o[s0] - lv["PDL"] else -1
+    if lv["PDL"] < ctx.o[s0] < lv["PDH"]:
+        assert U.day_bias(ctx, aux, U.VARIANTS_X3202["draw_near"], s0, s0 + 10, None) == near_high
+    # the as-written rule needs the daily and 4H to agree; daily_only does not
+    t4 = -np.ones(ctx.n)
+    assert U.day_bias(ctx, aux, U.VARIANTS["as_written"], s0, s0, t4) == 0
+    assert U.day_bias(ctx, aux, U.VARIANTS_X3202["daily_only"], s0, s0, t4) == 1
+    # orders for every reading still pass the truncation check
+    for b, v in U.VARIANTS_X3202.items():
+        full = U.orders(ctx, aux, v, end=pd.Timestamp("2099-01-01"))
+        for od in full[:3]:
+            c2 = _ctx(df.iloc[:od["i"] + 1], 1)
+            a2 = U.aux_readings(c2.df, None, set(), set())
+            a2["close_loc"] = np.full(c2.n, 0.8)
+            assert any(x["i"] == od["i"] and abs(x["stop"] - od["stop"]) < 1e-9 for x in U.orders(c2, a2, v, end=pd.Timestamp("2099-01-01"))), b

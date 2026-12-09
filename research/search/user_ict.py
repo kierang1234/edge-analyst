@@ -31,6 +31,10 @@ VARIANTS = {"as_written": {"support": True, "skips": True, "windows": WINDOWS},
             "no_support": {"support": False, "skips": True, "windows": WINDOWS},
             "no_skips": {"support": True, "skips": False, "windows": WINDOWS},
             "am_only": {"support": True, "skips": True, "windows": AM_ONLY}}
+# X3202 (round 33, setups/search/X3202_v1.json): the same model with a looser daily bias, three readings, each judged
+VARIANTS_X3202 = {b: {"support": True, "skips": True, "windows": WINDOWS, "bias": b} for b in ("daily_only", "draw_near", "draw_close")}
+RUNS = {"X3201": {"round": 32, "variants": VARIANTS, "judged": ("as_written",)},
+        "X3202": {"round": 33, "variants": VARIANTS_X3202, "judged": tuple(VARIANTS_X3202)}}
 
 
 # ------------------------------------------------------------------ per-bar readings (completed data only)
@@ -93,10 +97,14 @@ def aux_readings(df: pd.DataFrame, daily: pd.DataFrame | None, fomc: set, skip_d
         d.index = d.index.tz_localize(None) if d.index.tz is not None else d.index
         a14 = (d["High"] - d["Low"]).rolling(14).mean().shift(1)  # completed sessions before day D
         adr = np.array([a14.get(pd.Timestamp(x), np.nan) for x in date], float)
+    close_loc = np.full(n, np.nan)  # X3202 draw_close: the previous session's close in its own range (0 = low, 1 = high)
+    if daily is not None and len(daily):
+        loc = ((d["Close"] - d["Low"]) / (d["High"] - d["Low"]).replace(0, np.nan)).shift(1)
+        close_loc = np.array([loc.get(pd.Timestamp(x), np.nan) for x in date], float)
     fomc_day = np.array([pd.Timestamp(x) in fomc for x in date])
     skip_day = np.array([pd.Timestamp(x) in skip_days for x in date])
     return {"k5": k5, "vol": v, "vavg20": vavg20, "k1h": k1h, "k1h_prev": k1h_prev, "chop": chop_n, "rng": rng_so_far,
-            "cumv": cumv, "cumv_avg": cv_avg, "adr": adr, "fomc": fomc_day, "skip_day": skip_day}
+            "cumv": cumv, "cumv_avg": cv_avg, "adr": adr, "close_loc": close_loc, "fomc": fomc_day, "skip_day": skip_day}
 
 
 def support(aux: dict, side: int, sweep_i: int, mss_i: int) -> tuple:
@@ -117,6 +125,25 @@ def support(aux: dict, side: int, sweep_i: int, mss_i: int) -> tuple:
             agree.append("stoch_rsi_1h")
         contra = (k1 > 80 and k1 < k0) if side > 0 else (k1 < 20 and k1 > k0)
     return agree, contra
+
+
+def day_bias(ctx, aux: dict, v: dict, s0: int, i: int, t4) -> int:
+    """The bias at bar i. as written (X3201): the daily bias AND the 4H structure agree. X3202 readings: see X3202_v1.json."""
+    b = v.get("bias", "both")
+    if b == "both":
+        return int(ctx.bias[i]) if (t4 is not None and ctx.bias[i] == t4[i]) else 0
+    if b == "daily_only":
+        return int(ctx.bias[i])
+    if b == "draw_close":
+        x = aux["close_loc"][i]
+        return 0 if not np.isfinite(x) or x == 0.5 else (1 if x > 0.5 else -1)
+    if b == "draw_near":
+        lv = ctx.days.get(s0, {})
+        hi, lo, op = lv.get("PDH"), lv.get("PDL"), ctx.o[s0]
+        if hi is None or lo is None or not (lo < op < hi):
+            return 0
+        return 1 if hi - op < op - lo else (-1 if op - lo < hi - op else 0)
+    raise ValueError(b)
 
 
 def skipped(aux: dict, i: int, s0: int, tod: int) -> str | None:
@@ -168,7 +195,7 @@ def orders(ctx, aux: dict, v: dict, start: pd.Timestamp | None = None, end: pd.T
                 win = next((w for w in v["windows"] if w[0] <= tod[e.i] < w[1]), None)
                 if win is None:
                     continue
-                if t4 is None or ctx.bias[e.i] != side or t4[e.i] != side:
+                if day_bias(ctx, aux, v, s0, e.i, t4) != side:
                     continue
                 z, kind = K.move_fvg(ctx, e), "FVG"
                 if z is None:
@@ -239,7 +266,8 @@ def _skip_days(symbol: str, dates: np.ndarray) -> set:
     return out
 
 
-def market_job(symbol: str) -> pd.DataFrame:
+def market_job(job) -> pd.DataFrame:
+    symbol, sid = job if isinstance(job, tuple) else (job, "X3201")
     import research.rulebook.ctx as RC
     from research.harness import data as D
     from research.harness import sim as SIM
@@ -252,7 +280,7 @@ def market_job(symbol: str) -> pd.DataFrame:
     fomc = {pd.Timestamp(x) for x in pd.read_csv(ROOT / "research" / "lab" / "fomc_dates.csv")["decision_date"]}
     aux = aux_readings(ctx.df, D.daily(symbol), fomc, _skip_days(symbol, ctx.date))
     frames = []
-    for vid, v in VARIANTS.items():
+    for vid, v in RUNS[sid]["variants"].items():
         ods = orders(ctx, aux, v, start=start)
         rows = SIM.run(ctx.df, ods, symbol, delay=0, atr_col="atr_bar")
         if rows:
@@ -283,10 +311,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--markets")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--spec", default="X3201", choices=sorted(RUNS))
     a = ap.parse_args(argv)
     mk = a.markets.split(",") if a.markets else [m for g in SPEC["groups"].values() for m in g["markets"]]
     with ProcessPoolExecutor(min(a.workers, len(mk))) as ex:
-        frames = [f for f in ex.map(market_job, mk) if len(f)]
+        frames = [f for f in ex.map(market_job, [(m, a.spec) for m in mk]) if len(f)]
     t = pd.concat(frames, ignore_index=True)
     t["fill_time"] = pd.to_datetime(t["fill_time"], utc=True)
     t["exit_time"] = pd.to_datetime(t["exit_time"], utc=True)
@@ -294,7 +323,8 @@ def main(argv=None):
     t = daily_stop(t)
     ledger = ROOT / "research" / "search" / "ledger.csv"
     led = pd.read_csv(ledger)
-    cells = [(g, vid) for g in SPEC["groups"] for vid in VARIANTS]
+    run = RUNS[a.spec]
+    cells = [(g, vid) for g in SPEC["groups"] for vid in run["variants"]]
     n_cells = len(led) + len(cells)
     conf = 1 - 0.05 / n_cells
     res, rows = {}, []
@@ -304,7 +334,7 @@ def main(argv=None):
         days = x["fill_time"].dt.tz_convert("America/New_York").dt.date.astype(str).to_numpy()
         lo, hi = day_ci(r, days, conf) if len(r) > 1 else (None, None)
         lo95, hi95 = day_ci(r, days, 0.95) if len(r) > 1 else (None, None)
-        fin = bool(vid == "as_written" and len(r) >= 100 and r.mean() > 0 and lo is not None and lo > 0)
+        fin = bool(vid in run["judged"] and len(r) >= 100 and r.mean() > 0 and lo is not None and lo > 0)
         res[f"{g}|{vid}"] = {"trades": int(len(r)), "avg_net_r": round(float(r.mean()), 4) if len(r) else None,
                              "avg_gross_r": round(float(x["gross_r"].mean()), 4) if len(r) else None,
                              "won_pct": round(100 * float((r > 0).mean()), 1) if len(r) else None,
@@ -315,16 +345,16 @@ def main(argv=None):
                              "exit_reasons": x["exit_reason"].value_counts().to_dict(),
                              "zone": x["meta"].map(lambda m: m["zone"]).value_counts().to_dict() if len(r) else {},
                              "median_risk_atr": round(float((x["risk"] / x["atr"]).median()), 3) if len(r) else None,
-                             "finalist": fin, "judged": vid == "as_written"}
-        rows.append({"round": 32, "id": "X3201" if vid == "as_written" else f"X3201.{vid}", "group": g, "trades": int(len(r)),
+                             "finalist": fin, "judged": vid in run["judged"]}
+        rows.append({"round": run["round"], "id": a.spec if vid == "as_written" else f"{a.spec}.{vid}", "group": g, "trades": int(len(r)),
                      "net_r": round(float(r.mean()), 4) if len(r) else "", "finalist": fin})
     pd.concat([led, pd.DataFrame(rows)], ignore_index=True).to_csv(ledger, index=False)
-    out = {"id": "X3201", "round": 32, "built": str(pd.Timestamp.now(tz="UTC"))[:16], "n_cells": n_cells, "strict_conf": conf,
+    out = {"id": a.spec, "round": run["round"], "built": str(pd.Timestamp.now(tz="UTC"))[:16], "n_cells": n_cells, "strict_conf": conf,
            "development_end": str(DEV_END.date()), "cells": res,
            "note": "Development data only (signals before 2024-01-01); costs: Trading 212 spreads (research/harness/costs.py) and 0.05 ATR stop "
-                   "slippage. Only 'as_written' is judged; the others are ablations for information. Random-entry check runs only if the strict "
+                   "slippage. Judged cells: " + ", ".join(run["judged"]) + "; any others are ablations for information. Random-entry check runs only if the strict "
                    "interval passes. Fills on 5m bars (the user enters on the 1m); no London killzone or Asia/London levels in these years."}
-    (ROOT / "research" / "search" / "x3201_result.json").write_text(json.dumps(out, indent=1, default=str))
+    (ROOT / "research" / "search" / f"{a.spec.lower()}_result.json").write_text(json.dumps(out, indent=1, default=str))
     for k, v in res.items():
         print(k, {kk: v[kk] for kk in ("trades", "avg_net_r", "avg_gross_r", "won_pct", "ci95", "finalist")})
 
