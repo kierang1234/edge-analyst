@@ -1,6 +1,6 @@
 {
- "built_utc": 1796763542,
- "built": "2026-12-08 20:59",
+ "built_utc": 1796775778,
+ "built": "2026-12-09 00:22",
  "prereg": "research/library/forward.json",
  "start": "2026-12-08",
  "code_hash_now": {
@@ -678,7 +678,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-08 20:15:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -700,7 +700,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:15:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -711,7 +711,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:15:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -733,7 +733,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -755,7 +755,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-08 20:15:00+00:00",
+   "last_bar": "2026-12-08 20:45:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -766,7 +766,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-08 20:15:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -788,7 +788,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -799,7 +799,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -810,7 +810,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -821,7 +821,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -832,7 +832,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:15:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -854,7 +854,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -865,7 +865,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -876,7 +876,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:45:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -887,7 +887,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:45:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -898,7 +898,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:00:00+00:00",
+   "last_bar": "2026-12-08 20:45:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -942,7 +942,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -975,7 +975,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-08 20:15:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "A.a1",
@@ -1011,7 +1011,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-08 20:15:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "C.a1",
@@ -1106,7 +1106,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "F.a1",
@@ -1141,7 +1141,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-08 20:15:00+00:00",
+   "last_bar": "2026-12-08 20:45:00+00:00",
    "error": null,
    "adjusted": {
     "id": "G.a1",
@@ -1177,7 +1177,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-08 20:15:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "H.a1",
@@ -1213,7 +1213,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "H.a2",
@@ -1275,7 +1275,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "J.a1",
@@ -1300,7 +1300,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-08 20:10:00+00:00",
+   "last_bar": "2026-12-08 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "M.a1",
@@ -1329,5 +1329,5 @@
   }
  ],
  "note": "Live virtual test, paper only. Under 30 trades is too few to judge; under 100 it's progress, not evidence. KEPT is a candidate for you to approve, never a trade call by itself.",
- "took_s": 1590
+ "took_s": 3455
 }
