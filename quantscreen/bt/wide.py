@@ -45,7 +45,14 @@ Round 30 (8 Dec 2026, strategy lab, before any run): nfp_day (daily, long only):
 (BLS rule, `nfp_dates`: the third Friday after the reference week containing the 12th; exceptions not modelled), a market order
 fills at the payrolls session's open; stop `stop_datr` (1) ATR(14) up to the signal bar; out at that session's close. A fill
 session whose open equals the previous close (a back-filled open, not a price) is skipped. The trade day comes from the exchange
-calendar (the next session's date), which is known in advance."""
+calendar (the next session's date), which is known in advance.
+Round 33 (9 Dec 2026, strategy lab, before any run): rebal_monthend (daily, long and short): month-end pension / balanced-fund
+rebalancing (Harvey, Mazzoleni and Melone 2025, NBER w33554). At the close `days_before` (4) sessions before a month's last session,
+the month-to-date return of the stock proxy minus the bond proxy (`peers`: ^GSPC and TLT, closes dated on or before the signal bar,
+measured from each one's last close of the previous month): above +`threshold` (2%) -> sell at the next open (funds sell stocks to
+rebalance); below -`threshold` -> buy. Stop `stop_atr` (2) ATR(14) up to the signal bar; out at the close of the month's last session.
+Flag `big_spread`: |spread| above `big` (4%). The month's last session comes from the exchange calendar (known in advance); the
+newest month in the data (no later session yet) is skipped. A back-filled open (equal to the previous close) is skipped."""
 from __future__ import annotations
 
 import numpy as np
@@ -56,7 +63,7 @@ from .rules import _hm, atr, day_info, session_vwap
 
 INTRADAY = ("orb_trend", "pdh_break", "gap_go", "gap_fade", "vwap_trend")
 CALENDAR = ("tom_day", "preholiday_day", "down_day_reversal")
-DAILY = ("tsmom_200", "high52", "monthly_trend", "dip_buy_e20", "rotation_b3", "lowvol_rotation", "nfp_day")
+DAILY = ("tsmom_200", "high52", "monthly_trend", "dip_buy_e20", "rotation_b3", "lowvol_rotation", "nfp_day", "rebal_monthend")
 SWING = ("donchian_swing", "dollar_week")
 
 
@@ -412,6 +419,45 @@ def _lowvol_rotation(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _rebal_monthend(df: pd.DataFrame, cfg: dict) -> list:
+    e = cfg["entry"]
+    n_before, th, big = int(e.get("days_before", 4)), float(e.get("threshold", 0.02)), float(e.get("big", 0.04))
+    k = float(e.get("stop_atr", 2.0))
+    if len(df) < 30:
+        return []
+    a = atr(df)
+    idx = df.index.tz_convert(None) if df.index.tz is not None else df.index
+    days = idx.normalize()
+    per = idx.to_period("M")
+    o, c = df["Open"].to_numpy(float), df["Close"].to_numpy(float)
+    fr = _peer_closes(df, cfg)
+    fi = (fr.index.tz_convert(None) if fr.index.tz is not None else fr.index).normalize()
+    fr = pd.DataFrame(fr.to_numpy(float), index=fi, columns=fr.columns)
+    fr = fr[~fr.index.duplicated(keep="last")].sort_index().ffill()
+    stock, bond = [str(x) for x in e["peers"][:2]]
+    pmon = fr.index.to_period("M")
+    prev_end = fr.groupby(pmon).last().shift(1)  # each month's base: the last close of the month before (dated in that month)
+    ends = np.nonzero(np.r_[per[1:] != per[:-1], False])[0]  # month's last session (the next bar opens a new month)
+    out = []
+    for t in ends:
+        i = int(t - n_before)
+        if i < 1 or per[i] != per[t] or np.isnan(a[i]) or o[i + 1] == c[i]:
+            continue
+        upto = fr[fr.index <= days[i]]
+        if upto.empty or per[i] not in prev_end.index:
+            continue
+        now, base = upto.iloc[-1], prev_end.loc[per[i]]
+        if upto.index[-1].to_period("M") != per[i] or base.isna().any() or now.isna().any():
+            continue
+        spread = (now[stock] / base[stock] - 1) - (now[bond] / base[bond] - 1)
+        if abs(spread) <= th:
+            continue
+        out.append({"i": i, "side": -1 if spread > 0 else 1, "type": "market", "stop_dist": k * float(a[i]), "valid_until": i + 1,
+                    "exit_by": int(t), "max_bars": int(t - i), "atr": float(a[i]),
+                    "flags": {"big_spread": bool(abs(spread) > big)}, "spread": float(spread)})
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
     if cfg["entry"]["rule"] in SWING:
         return _swing_both(df, cfg)
@@ -423,6 +469,8 @@ def orders(df: pd.DataFrame, cfg: dict) -> list:
         return _dip_buy_e20(df, cfg)
     if cfg["entry"]["rule"] == "nfp_day":
         return _nfp_day(df, cfg)
+    if cfg["entry"]["rule"] == "rebal_monthend":
+        return _rebal_monthend(df, cfg)
     if cfg["entry"]["rule"] in CALENDAR:
         return _calendar(df, cfg)
     if cfg["entry"]["rule"] == "monthly_trend":

@@ -18,6 +18,10 @@ PROFILE_NOTES = {
                      "(research/harness/costs._index_pct: DE40's published spread as a % of the level; UK100's for ^FTSE; DE40's % for "
                      "other indices, an estimate) plus the row's overnight fee per night held. The US pre-decimal stock spread is not "
                      "applied: it never concerned European indices."),
+    "index_cfd": ("Trading 212 index CFDs (strategy search round 33, 9 Dec 2026): the same spread convention as eu_index_cfd (the "
+                  "index's own row in data/costs.csv as a % of today's level; US30 and US2000 rows are unconfirmed estimates) plus the "
+                  "row's overnight fee per night held; a row with no listed fee (US30, US2000) is charged US500's fee, so multi-night "
+                  "holds are never free."),
 }
 US100_PER_QQQ = 40.6  # US100 price / QQQ price (Nov 2026); only used to scale the CFD spread
 
@@ -32,6 +36,12 @@ def trade_cost(profile: str, symbol: str, price: float, nights: int, side: int, 
         from research.harness.costs import INDEX_ROW, _index_pct  # run from the repo root (as research/search/run.py is)
         row = cost_row(INDEX_ROW.get(symbol, "DE40"))
         pct = row["overnight_long"] if side > 0 else row["overnight_short"]
+        return price * _index_pct(symbol) + price * (pct or 0) / 100 / 365 * max(nights, 0)
+    if profile == "index_cfd":
+        from research.harness.costs import INDEX_ROW, _index_pct
+        row = cost_row(INDEX_ROW.get(symbol, "DE40"))
+        key = "overnight_long" if side > 0 else "overnight_short"
+        pct = row[key] if row[key] is not None else cost_row("US500")[key]
         return price * _index_pct(symbol) + price * (pct or 0) / 100 / 365 * max(nights, 0)
     if when is not None and str(when)[:10] < DECIMAL_DATE:
         base = price * PRE_DECIMAL_PCT / 100

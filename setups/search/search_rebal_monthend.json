@@ -1,0 +1,28 @@
+{
+ "id": "search_rebal_monthend",
+ "timeframe": "1d",
+ "hypothesis": "Pension and balanced funds rebalance to fixed stock/bond weights near month-end. When stocks have beaten bonds over the month they sell stocks into the month's last sessions (and buy when stocks lagged), which pushes index prices against the month's stock-bond spread until the month ends (Harvey, Mazzoleni and Melone 2025, 'The Unintended Consequences of Rebalancing', NBER Working Paper 33554).",
+ "direction": "both",
+ "entry": {
+  "rule": "rebal_monthend",
+  "peers": ["^GSPC", "TLT"],
+  "days_before": 4,
+  "threshold": 0.02,
+  "big": 0.04,
+  "stop_atr": 2.0
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 2.0
+ },
+ "targets": [],
+ "exit": {
+  "max_bars": 4
+ },
+ "universe": "us_indices",
+ "costs": [
+  "index_cfd"
+ ],
+ "version": 1,
+ "written": "2026-12-09, before any run (strategy search round 33, strategy lab)"
+}

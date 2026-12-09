@@ -1,0 +1,26 @@
+{
+ "id": "X3301",
+ "version": 1,
+ "name": "Month-end pension rebalancing on US index CFDs (stocks vs bonds over the month, 4 sessions to month-end, long or short)",
+ "written": "2026-12-09, before any run (strategy search round 33, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 33,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism (a flow, not a price pattern) on the cheapest CFDs, with a published basis: Harvey, Mazzoleni and Melone (2025), 'The Unintended Consequences of Rebalancing', NBER Working Paper 33554: pension and balanced funds that hold fixed stock/bond weights rebalance near month-end, so when stocks have outrun bonds during the month they sell stocks late in the month (and buy after stocks lagged), and index returns in those days lean against the month's stock-bond spread. Not tested here before: turn of month (E24, tom_day) is a fixed long; this rule's side comes from the spread, so it is long in some months and short in others. Holding 4 sessions on index CFDs keeps costs small next to a 2 ATR stop. Cautions written before the run: the 4 US indices move together, so trades on one day are not independent (the day-blocked interval counts days); the walk-forward is scored from 2010 and TLT starts in mid-2002, so the record has about 14 years and roughly half the months signal; the published effect may be concentrated on the last day or the first days of the next month, which this rule does not hold; it may have been arbitraged since publication (2025, after the development years); US30 and US2000 cost rows are unconfirmed estimates with no listed overnight fee (the new index_cfd profile charges them US500's fee). Its prompt is a published anomaly, never a forward trade.",
+ "how_it_works": "Daily bars. At the close 4 sessions before a month's last session, spread = the S&P 500's (^GSPC) month-to-date return minus TLT's (long Treasury ETF), each from its last close of the previous month, using closes dated on or before the signal bar. Spread above +2%: sell at the next open; below -2%: buy at the next open. Stop 2 ATR(14) up to the signal bar (stop first within a bar); out at the close of the month's last session. Menu filter big_spread: only months with |spread| above 4%. Trading 212 index CFD costs (index_cfd profile: spread as a % of today's level plus the overnight fee each night).",
+ "base": {
+  "file": "setups/search/search_rebal_monthend.json",
+  "config_hash": "0bd7e9163a90",
+  "timeframe": "1d",
+  "direction": "both"
+ },
+ "same_day": false,
+ "groups": {
+  "us_indices": {
+   "markets": ["^GSPC", "^NDX", "^DJI", "^RUT"],
+   "cost": "index_cfd",
+   "filters": ["big_spread"],
+   "t212": "US 500, US Tech 100, US Wall St 30, US Small Cap 2000 index CFDs (Yahoo cash indices). US30 and US2000 cost rows are unconfirmed estimates."
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "2 variants: big_spread off / on. One exit (hold to the month's last close, 2 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}

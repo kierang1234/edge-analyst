@@ -368,3 +368,55 @@ def test_nfp_day_trade_is_open_to_close_with_index_costs(monkeypatch):
         assert abs(t["gross_r"] - (df["Close"].iloc[j] - t["fill"]) / t["risk"]) < 1e-9
     cost_r = t["gross_r"] - t["net_r_eu_index_cfd"]
     assert 0 < cost_r < 0.05  # ~0.01% of the price against a 1 ATR risk
+
+
+def _monthend_peers(df, seed=11):
+    rng = np.random.default_rng(seed)
+    n = len(df)
+    return pd.DataFrame({"^GSPC": 100 * np.exp(np.cumsum(rng.normal(0.0004, 0.012, n))),
+                         "TLT": 100 * np.exp(np.cumsum(rng.normal(0.0001, 0.009, n)))}, index=df.index)
+
+
+def test_rebal_monthend_uses_closes_up_to_the_signal_and_exits_at_month_end():
+    """Round 33: the order sits 4 sessions before a month's last session; its side comes from the stock-minus-bond month-to-date
+    spread on closes dated up to the signal bar; out at the month's last close; later bars never change an earlier order."""
+    from quantscreen.bt.rules import atr
+    from quantscreen.bt.run import load_config
+    from quantscreen.bt.wide import orders
+    df = _daily_bars(n=700)
+    peers = _monthend_peers(df)
+    cfg = {**load_config("setups/search/search_rebal_monthend.json"), "_peer_closes": peers}
+    full = orders(df, cfg)
+    assert len(full) >= 10
+    per = df.index.tz_convert(None).to_period("M")
+    a = atr(df)
+    for o in full:
+        i, t = o["i"], o["exit_by"]
+        assert t - i == 4 and o["max_bars"] == 4 and per[i] == per[t] and per[t + 1] != per[t] and per[t - 1] == per[t]
+        assert abs(o["stop_dist"] - 2 * a[i]) < 1e-9 and o["valid_until"] == i + 1
+        base = peers[peers.index.tz_convert(None).to_period("M") < per[i]].iloc[-1]
+        now = peers.iloc[i]
+        s = (now["^GSPC"] / base["^GSPC"] - 1) - (now["TLT"] / base["TLT"] - 1)
+        assert abs(s - o["spread"]) < 1e-12 and abs(s) > 0.02 and o["side"] == (-1 if s > 0 else 1)
+        assert o["flags"]["big_spread"] == (abs(s) > 0.04)
+    # later peer closes (after the signal bar) don't change the order
+    cut = full[len(full) // 2]["i"]
+    noisy = peers.copy()
+    noisy.iloc[cut + 1:] *= 1.5
+    part = [o for o in orders(df, {**cfg, "_peer_closes": noisy}) if o["i"] <= cut]
+    assert [(_key(o), o["spread"]) for o in full if o["i"] <= cut] == [(_key(o), o["spread"]) for o in part]
+    # the newest month (no session after it yet) is skipped
+    last = orders(df.iloc[:full[-1]["exit_by"] + 1], {**cfg, "_peer_closes": peers})
+    assert all(o["i"] != full[-1]["i"] for o in last)
+
+
+def test_index_cfd_profile_charges_a_fee_for_rows_without_one(monkeypatch):
+    import research.harness.costs as HC
+    from quantscreen.bt.costs import trade_cost
+    from quantscreen.data.costs import cost_row
+    monkeypatch.setattr(HC, "_index_pct", lambda symbol: 0.0001)
+    us500 = cost_row("US500")["overnight_long"]
+    c0 = trade_cost("index_cfd", "^DJI", 1000.0, 0, 1)
+    c3 = trade_cost("index_cfd", "^DJI", 1000.0, 3, 1)
+    assert abs(c0 - 0.1) < 1e-9 and abs((c3 - c0) - 1000 * us500 / 100 / 365 * 3) < 1e-9
+    assert abs(trade_cost("index_cfd", "^GSPC", 1000.0, 2, -1) - trade_cost("eu_index_cfd", "^GSPC", 1000.0, 2, -1)) < 1e-12
