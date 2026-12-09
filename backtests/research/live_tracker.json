@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08 09:04",
+ "built": "2026-12-09 04:13",
  "account_eur": 10000.0,
  "risk_pct": 0.5,
  "rows": [
@@ -35,9 +35,19 @@
    "backtest_avg_r": 0.064,
    "backtest_trades": 502,
    "evidence": "walk-forward +0.064R; international +0.025R",
-   "closed": 0,
+   "closed": 3,
+   "win_pct": 66.7,
+   "avg_r": 0.0332,
+   "total_r": 0.1,
+   "eur": 4.98,
+   "max_dd_r": 0.064,
+   "losing_run_now": 1,
+   "last20_avg_r": 0.0332,
+   "first": "2026-12-08",
+   "last": "2026-12-08",
+   "vs_backtest": "in line",
    "status": "TESTING",
-   "note": "no closed virtual trades yet"
+   "note": "3 closed: too few to judge (30 needed)"
   },
   {
    "id": "E24",
@@ -179,23 +189,23 @@
    "backtest_avg_r": 0.005,
    "backtest_trades": 3405,
    "evidence": "+0.005R (break-even)",
-   "closed": 11,
-   "win_pct": 45.5,
-   "avg_r": 0.1089,
-   "total_r": 1.198,
-   "eur": 59.92,
+   "closed": 13,
+   "win_pct": 38.5,
+   "avg_r": -0.0674,
+   "total_r": -0.877,
+   "eur": -43.84,
    "max_dd_r": 3.444,
-   "losing_run_now": 1,
-   "last20_avg_r": 0.1089,
+   "losing_run_now": 3,
+   "last20_avg_r": -0.0674,
    "first": "2026-11-30",
-   "last": "2026-12-07",
+   "last": "2026-12-08",
    "ci95": [
-    -0.6136,
-    0.8702
+    -0.7733,
+    0.635
    ],
    "vs_backtest": "in line",
    "status": "TESTING",
-   "note": "11 closed: too few to judge (30 needed)"
+   "note": "13 closed: too few to judge (30 needed)"
   },
   {
    "id": "S1-S4",
@@ -205,29 +215,29 @@
    "backtest_avg_r": 0.03,
    "backtest_trades": 146462,
    "evidence": "walk-forward on stocks: S1 117,513 trades +0.028R, S2 25,574 +0.032R, S3 1,102 +0.056R, S4 2,273 +0.091R (today's members: survivorship)",
-   "closed": 25,
-   "win_pct": 0.0,
-   "avg_r": -1.1692,
-   "total_r": -29.229,
-   "eur": -1461.46,
-   "max_dd_r": 29.229,
-   "losing_run_now": 25,
-   "last20_avg_r": -1.1994,
+   "closed": 34,
+   "win_pct": 2.9,
+   "avg_r": -1.0257,
+   "total_r": -34.872,
+   "eur": -1743.62,
+   "max_dd_r": 34.872,
+   "losing_run_now": 6,
+   "last20_avg_r": -0.9832,
    "first": "2026-11-25",
-   "last": "2026-12-07",
+   "last": "2026-12-08",
    "ci95": [
-    -1.283,
-    -1.0695
+    -1.2097,
+    -0.72
    ],
    "vs_backtest": "worse",
-   "status": "TESTING",
-   "note": "25 closed: too few to judge (30 needed)"
+   "status": "AVOID",
+   "note": "the last 30 are below 0 and worse than the backtest"
   }
  ],
  "summary": {
-  "closed_trades": 38,
-  "tier1_total_r": 0,
-  "tier1_eur": 0.0
+  "closed_trades": 52,
+  "tier1_total_r": 0.1,
+  "tier1_eur": 5.0
  },
  "note": "Virtual trades only, from 30 Nov / 1 Dec 2026. \u20ac figures at 0.5% risk a trade on a \u20ac10,000 account. Under 30 closed trades a strategy is too few to judge; each is judged once at 100. Evidence, not advice."
 }
