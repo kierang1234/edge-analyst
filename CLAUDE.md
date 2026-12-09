@@ -648,6 +648,9 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   95% interval -0.004 to +0.278, strict includes 0, 100th pct of random: not a finalist, no locked look. Virtual from 10 Dec
   (`validation/forward_lab_r33.json`, big_spread); `walkforward.refresh_jobs` now also refreshes every lab file's daily markets and rule peers.
   Never re-run; never quote it as proven.
+- Round 33 (9 Dec 2026, X3202: X3201 with a looser daily bias, three readings, `user_ict.py --spec X3202`, x3202_result.json): still
+  rare and flat. Index/commodity CFDs 2016-23: daily_only 15 trades -0.10R, draw_near 24 trades +0.10R, draw_close 40 trades -0.03R;
+  stocks: -0.31R / +0.04R / -0.03R over 28-39 (gross positive, the 0.27% spread takes it). Every interval spans 0. No finalist. Never re-run.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

@@ -1,0 +1,440 @@
+{
+ "id": "X3202",
+ "round": 33,
+ "built": "2026-12-09 12:30",
+ "n_cells": 104,
+ "strict_conf": 0.9995192307692308,
+ "development_end": "2024-01-01",
+ "cells": {
+  "index_commodity_cfds|daily_only": {
+   "trades": 15,
+   "avg_net_r": -0.0966,
+   "avg_gross_r": -0.0019,
+   "won_pct": 33.3,
+   "ci95": [
+    -0.6592233761816644,
+    0.5792032858243992
+   ],
+   "ci_strict_0.99952": [
+    -0.9300093975932867,
+    1.1314370906394289
+   ],
+   "from": "2017-11-14",
+   "to": "2023-10-30",
+   "by_market": {
+    "GLD": [
+     1,
+     1.96
+    ],
+    "QQQ": [
+     4,
+     -0.575
+    ],
+    "SPY": [
+     5,
+     -0.148
+    ],
+    "USO": [
+     5,
+     -0.074
+    ]
+   },
+   "by_year": {
+    "2017": [
+     1,
+     0.345
+    ],
+    "2019": [
+     2,
+     0.517
+    ],
+    "2020": [
+     3,
+     -0.513
+    ],
+    "2021": [
+     1,
+     1.981
+    ],
+    "2022": [
+     4,
+     -1.012
+    ],
+    "2023": [
+     4,
+     0.195
+    ]
+   },
+   "exit_reasons": {
+    "stop": 7,
+    "time": 5,
+    "tp2": 2,
+    "tp1+time": 1
+   },
+   "zone": {
+    "FVG": 9,
+    "IFVG": 6
+   },
+   "median_risk_atr": 2.445,
+   "finalist": false,
+   "judged": true
+  },
+  "index_commodity_cfds|draw_near": {
+   "trades": 24,
+   "avg_net_r": 0.0957,
+   "avg_gross_r": 0.1772,
+   "won_pct": 45.8,
+   "ci95": [
+    -0.38962288890515456,
+    0.6233687246097863
+   ],
+   "ci_strict_0.99952": [
+    -0.6335327419083384,
+    0.9767052369480685
+   ],
+   "from": "2016-05-16",
+   "to": "2023-11-06",
+   "by_market": {
+    "GLD": [
+     3,
+     1.598
+    ],
+    "QQQ": [
+     9,
+     -0.426
+    ],
+    "SPY": [
+     7,
+     0.539
+    ],
+    "USO": [
+     5,
+     -0.487
+    ]
+   },
+   "by_year": {
+    "2016": [
+     3,
+     -0.316
+    ],
+    "2017": [
+     5,
+     -0.38
+    ],
+    "2018": [
+     1,
+     2.241
+    ],
+    "2019": [
+     1,
+     -1.214
+    ],
+    "2020": [
+     3,
+     0.729
+    ],
+    "2021": [
+     4,
+     0.841
+    ],
+    "2022": [
+     2,
+     0.238
+    ],
+    "2023": [
+     5,
+     -0.382
+    ]
+   },
+   "exit_reasons": {
+    "time": 12,
+    "stop": 9,
+    "tp1+time": 2,
+    "tp2": 1
+   },
+   "zone": {
+    "IFVG": 14,
+    "FVG": 10
+   },
+   "median_risk_atr": 2.693,
+   "finalist": false,
+   "judged": true
+  },
+  "index_commodity_cfds|draw_close": {
+   "trades": 40,
+   "avg_net_r": -0.0268,
+   "avg_gross_r": 0.0661,
+   "won_pct": 45.0,
+   "ci95": [
+    -0.3783927094423292,
+    0.3473234958780223
+   ],
+   "ci_strict_0.99952": [
+    -0.5968219083371031,
+    0.6888770821901593
+   ],
+   "from": "2016-06-21",
+   "to": "2023-12-27",
+   "by_market": {
+    "GLD": [
+     5,
+     1.661
+    ],
+    "QQQ": [
+     13,
+     -0.493
+    ],
+    "SPY": [
+     15,
+     -0.116
+    ],
+    "USO": [
+     7,
+     -0.176
+    ]
+   },
+   "by_year": {
+    "2016": [
+     2,
+     -1.179
+    ],
+    "2017": [
+     7,
+     -0.243
+    ],
+    "2018": [
+     2,
+     1.302
+    ],
+    "2019": [
+     3,
+     -1.18
+    ],
+    "2020": [
+     10,
+     -0.029
+    ],
+    "2021": [
+     3,
+     0.696
+    ],
+    "2022": [
+     7,
+     -0.201
+    ],
+    "2023": [
+     6,
+     0.588
+    ]
+   },
+   "exit_reasons": {
+    "stop": 17,
+    "time": 17,
+    "tp1+time": 5,
+    "tp2": 1
+   },
+   "zone": {
+    "IFVG": 24,
+    "FVG": 16
+   },
+   "median_risk_atr": 2.524,
+   "finalist": false,
+   "judged": true
+  },
+  "stocks|daily_only": {
+   "trades": 39,
+   "avg_net_r": -0.3071,
+   "avg_gross_r": -0.0449,
+   "won_pct": 38.5,
+   "ci95": [
+    -0.6053603444418415,
+    0.011020917226071382
+   ],
+   "ci_strict_0.99952": [
+    -0.8065501344814868,
+    0.24644744547087394
+   ],
+   "from": "2020-02-26",
+   "to": "2023-09-27",
+   "by_market": {
+    "AAPL": [
+     8,
+     -0.578
+    ],
+    "META": [
+     10,
+     -0.121
+    ],
+    "NVDA": [
+     8,
+     0.083
+    ],
+    "TSLA": [
+     13,
+     -0.524
+    ]
+   },
+   "by_year": {
+    "2020": [
+     5,
+     -0.223
+    ],
+    "2021": [
+     9,
+     -0.117
+    ],
+    "2022": [
+     17,
+     -0.516
+    ],
+    "2023": [
+     8,
+     -0.13
+    ]
+   },
+   "exit_reasons": {
+    "time": 21,
+    "stop": 16,
+    "tp2": 2
+   },
+   "zone": {
+    "IFVG": 24,
+    "FVG": 15
+   },
+   "median_risk_atr": 2.846,
+   "finalist": false,
+   "judged": true
+  },
+  "stocks|draw_near": {
+   "trades": 28,
+   "avg_net_r": 0.0422,
+   "avg_gross_r": 0.3886,
+   "won_pct": 46.4,
+   "ci95": [
+    -0.40799979866963587,
+    0.5287182450872242
+   ],
+   "ci_strict_0.99952": [
+    -0.6755773803784386,
+    0.8331263475851337
+   ],
+   "from": "2020-05-21",
+   "to": "2023-09-28",
+   "by_market": {
+    "AAPL": [
+     7,
+     -0.794
+    ],
+    "META": [
+     7,
+     0.246
+    ],
+    "NVDA": [
+     6,
+     0.738
+    ],
+    "TSLA": [
+     8,
+     0.073
+    ]
+   },
+   "by_year": {
+    "2020": [
+     8,
+     -0.133
+    ],
+    "2021": [
+     8,
+     0.186
+    ],
+    "2022": [
+     6,
+     0.244
+    ],
+    "2023": [
+     6,
+     -0.117
+    ]
+   },
+   "exit_reasons": {
+    "time": 12,
+    "stop": 11,
+    "tp1+time": 3,
+    "tp2": 2
+   },
+   "zone": {
+    "FVG": 15,
+    "IFVG": 13
+   },
+   "median_risk_atr": 2.546,
+   "finalist": false,
+   "judged": true
+  },
+  "stocks|draw_close": {
+   "trades": 29,
+   "avg_net_r": -0.0331,
+   "avg_gross_r": 0.3121,
+   "won_pct": 44.8,
+   "ci95": [
+    -0.54586868851824,
+    0.43892930969915733
+   ],
+   "ci_strict_0.99952": [
+    -0.8614256217010628,
+    0.7507745452342274
+   ],
+   "from": "2020-05-21",
+   "to": "2023-10-18",
+   "by_market": {
+    "AAPL": [
+     5,
+     -1.161
+    ],
+    "META": [
+     9,
+     0.458
+    ],
+    "NVDA": [
+     6,
+     0.363
+    ],
+    "TSLA": [
+     9,
+     -0.162
+    ]
+   },
+   "by_year": {
+    "2020": [
+     5,
+     0.107
+    ],
+    "2021": [
+     9,
+     -0.183
+    ],
+    "2022": [
+     11,
+     0.105
+    ],
+    "2023": [
+     4,
+     -0.251
+    ]
+   },
+   "exit_reasons": {
+    "time": 13,
+    "stop": 11,
+    "tp1+time": 3,
+    "tp2": 2
+   },
+   "zone": {
+    "FVG": 15,
+    "IFVG": 14
+   },
+   "median_risk_atr": 2.587,
+   "finalist": false,
+   "judged": true
+  }
+ },
+ "note": "Development data only (signals before 2024-01-01); costs: Trading 212 spreads (research/harness/costs.py) and 0.05 ATR stop slippage. Judged cells: daily_only, draw_near, draw_close; any others are ablations for information. Random-entry check runs only if the strict interval passes. Fills on 5m bars (the user enters on the 1m); no London killzone or Asia/London levels in these years."
+}
