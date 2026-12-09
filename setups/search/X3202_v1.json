@@ -1,0 +1,19 @@
+{
+ "id": "X3202",
+ "version": 1,
+ "round": 33,
+ "runner": "research/search/user_ict.py --spec X3202",
+ "name": "The user's ICT model (X3201) with a looser daily bias: three readings of 'the daily draw on liquidity', no daily + 4H agreement",
+ "written": "2026-12-09, before any code or run (strategy search round 33; development data only, bars before 2024-01-01)",
+ "why": "X3201 (the user's rules as written) triggered about once a year a market: requiring the daily bias AND the 4H structure to agree cut QQQ's 555 in-window setups to 96. The user says the bias rule is the one they apply more loosely (chat, 8 Dec 2026), but did not say how (asked; the user said 'keep going'). So three readings of their written rule ('bias is set by the daily draw on liquidity: previous day/week high or low, unfilled daily FVG') are registered, each its own cell, judged separately; the multiple-testing bar counts all of them. X3201's results (8 index/commodity trades +0.43R, 23 stock trades -0.51R) were seen before this was written: these readings were chosen from the rule's wording and the trade COUNT, not from which trades won.",
+ "unchanged_from_X3201": "Everything except the bias: the sweep against the bias, the 5m body-close MSS with displacement and an FVG (IFVG accepted), the windows (09:30-11:00, 14:00-15:00 New York), longs below / shorts above the 4H dealing range's equilibrium, limit at the FVG's near edge (CE when >= 1 ATR tall), 30-minute / 1R / window cancels, stop 0.25 ATR beyond the sweep with the 0.67 ATR floor, 2R half + breakeven, the rest at the nearest opposite liquidity >= 2R, flat 15:30 New York, supporting readings (at least one agrees, none contradicts), skip rules, daily stop (2 losses / +2R), costs, markets and years (X3201_v1.json).",
+ "bias_readings": {
+  "daily_only": "The rulebook's daily bias alone (quantscreen.engine.smc.daily_bias on daily closes to the previous session); the 4H structure no longer has to agree (it still sets premium / discount).",
+  "draw_near": "The draw is the nearer of the previous session's high and low to today's opening price (the first 5m bar's open): bullish if the previous day's high is nearer, bearish if the low is nearer; price at or beyond one of them = no bias (that draw is already taken).",
+  "draw_close": "The previous session's close in its own range: in the upper half = bullish (draw to its high), lower half = bearish (draw to its low), exactly the middle = no bias."
+ },
+ "groups": "X3201's: index_commodity_cfds (QQQ, SPY from 2016; GLD, USO from 2020) and stocks (NVDA, TSLA, AAPL, META from 2020).",
+ "development_end": "2024-01-01",
+ "judged": "Each reading x group is a cell (6 cells in the ledger). Finalist (protocol): 100+ development trades, average R after costs above 0 with the day-blocked interval above 0 at 1 - 0.05/N (N = every ledger cell), better than 90% of random entries (checked only if the interval passes). A finalist gets ONE look at 2024-01-01..2026-11-21.",
+ "not_modelled": "As X3201: 1m entries, London killzone and Asia/London levels before mid-2024, order flow, the user's discretion."
+}
