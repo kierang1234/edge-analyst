@@ -289,3 +289,15 @@ new profile `eu_index_cfd`, about 0.01R a trade). Walk-forward (development year
 95% interval -0.18 to +0.05, 0th percentile of random entries: not a finalist; it does not join virtual trading (negative net R). The whole
 development history reads +0.070R over 1977 trades (1988-2023, in-sample), so any premium sits before 2010 and has gone since, as with the
 other calendar effects here. No holdout look. Never re-run.
+
+## Strategy search round 33 (9 Dec 2026): month-end pension rebalancing on US index CFDs (X3301)
+Pre-registered (commit 70e5bef) before any run: Harvey, Mazzoleni and Melone (2025, NBER w33554), funds that hold fixed stock/bond weights
+rebalance near month-end. At the close 4 sessions before a month's last session, spread = the S&P 500's month-to-date return minus TLT's; above
++2% sell, below -2% buy, at the next open, on ^GSPC ^NDX ^DJI ^RUT (index CFDs); 2 ATR stop; out at the month's last close. Menu: big_spread
+(|spread| > 4%) on/off. New cost profile `index_cfd` (each index's own row + overnight fee; US30 / US2000 rows are unconfirmed estimates and are
+charged US500's fee). Walk-forward (development years, out-of-sample fold scoring): 260 trades 2010-02 to 2023-07, +0.138R net (gross +0.161R),
+58% won, 95% interval -0.004 to +0.278, strict interval (1 - 0.05/98) -0.10 to +0.38, 100th percentile of random entries. Positive on each of the
+4 markets (+0.11 to +0.18R; they trade the same days, so they are not independent). Not a finalist (strict interval includes 0), so no locked-years
+look. Whole development history (2003-2023, in-sample): base +0.144R over 671 trades, big_spread +0.188R over 391. Joins live virtual trading
+(validation/forward_lab_r33.json, variant big_spread, from 2026-12-10); at about one signal day a month its 100-trade judgement is years away
+(estimated 2032). Never re-run; a changed rule is a new id.

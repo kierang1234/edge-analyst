@@ -454,13 +454,9 @@ def run(end: pd.Timestamp, only: list | None = None, workers: int | None = None,
     return {"end": str(end), "cells": cells}
 
 
-def refresh(log=print, pause: float = 0.6) -> int:
-    """Bring every book market's bars up to date (daily, and hourly for the hourly strategies), plus SPY and VIX. Polite: one
-    request at a time; failures are logged and skipped."""
-    import time
-    from ..data.store import BarStore
-    from ..data.yahoo import YahooBars
-    store, y, n = BarStore(), YahooBars(), 0
+def refresh_jobs() -> list:
+    """(symbol, timeframe) pairs the nightly refresh updates: SPY, VIX, the 180 ETFs, every book market, and (9 Dec 2026) the daily
+    markets and rule peers of every strategy-lab forward file (validation/forward_lab_*.json), which the nightly scoreboard simulates."""
     from .etf_trend import markets as etf_markets
     jobs = [("SPY", "1d"), ("^VIX", "1d")] + [(s, "1d") for s in etf_markets()]  # the monthly ETF trend rule's 180 ETFs
     for spec in load_book():
@@ -468,7 +464,34 @@ def refresh(log=print, pause: float = 0.6) -> int:
         tf = "1h" if tf == "4h" else tf  # 4h bars are built from stored 1h bars (four_hour); there is no 4h feed (KeyError before 4 Dec 2026)
         for g in spec["groups"].values():
             jobs += [(s, tf) for s in markets(g)]
-    for s, tf in dict.fromkeys(jobs):
+    for f in sorted((ROOT / "validation").glob("forward_lab_*.json")):
+        try:
+            pre = json.loads(f.read_text())
+            for cell in pre.get("cells", []):
+                files = cell["spec_file"] if isinstance(cell["spec_file"], list) else [cell["spec_file"]]
+                for sf in files:
+                    spec = json.loads((ROOT / sf).read_text())
+                    if spec["base"]["timeframe"] != "1d":
+                        continue  # intraday lab cells use the book's own intraday markets
+                    for gid in cell["group"].split("+"):
+                        if gid in spec["groups"]:
+                            jobs += [(s, "1d") for s in markets(spec["groups"][gid])]
+                    if spec["base"]["file"].endswith(".json"):
+                        base = json.loads((ROOT / spec["base"]["file"]).read_text())
+                        jobs += [(str(s), "1d") for s in (base.get("entry") or {}).get("peers", []) if isinstance(s, str)]
+        except Exception:
+            continue
+    return list(dict.fromkeys(jobs))
+
+
+def refresh(log=print, pause: float = 0.6) -> int:
+    """Bring every book market's bars up to date (daily, and hourly for the hourly strategies), plus SPY and VIX. Polite: one
+    request at a time; failures are logged and skipped."""
+    import time
+    from ..data.store import BarStore
+    from ..data.yahoo import YahooBars
+    store, y, n = BarStore(), YahooBars(), 0
+    for s, tf in refresh_jobs():
         try:
             n += store.update(s, tf, y) or 0
         except Exception as e:

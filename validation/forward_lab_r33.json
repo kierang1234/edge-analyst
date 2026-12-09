@@ -1,0 +1,84 @@
+{
+ "id": "forward_lab_r33_v1",
+ "written": "2026-12-09, after round 33's walk-forward (not a finalist: strict interval includes 0, so no locked-years look), before any forward data; lab rule (4 Dec 2026): every cell with 100+ walk-forward trades and positive net R joins virtual trading",
+ "forward_start": "2026-12-10",
+ "counts": "closed trades whose signal bar opens on or after forward_start, simulated with the book's engine on daily bars as they arrive (completed bars, next-bar fills, the S&P 500 minus TLT month-to-date spread from closes dated up to the signal bar, stop first, out at the month's last close, costs: index_cfd = Trading 212 index CFD spread + overnight fee each night; US30 / US2000 rows are unconfirmed estimates). Earlier bars are indicator warm-up only. About one signal day a month at most, so trades arrive slowly.",
+ "freeze_closed_trades": true,
+ "judge_min_signal_days": 20,
+ "cells": [
+  {
+   "strategy": "X3301",
+   "name": "Month-end pension rebalancing on US index CFDs (stocks vs bonds over the month, 4 sessions to month-end, long or short)",
+   "timeframe": "1d",
+   "group": "us_indices",
+   "variant": "big_spread",
+   "spec_file": "setups/search/X3301_v1.json",
+   "record_before": {
+    "trades": 260,
+    "from": "2010-02-22",
+    "to": "2023-07-25",
+    "net_r": 0.1379,
+    "gross_r": 0.161,
+    "won_pct": 58.1,
+    "ci95": [
+     -0.0037,
+     0.2784
+    ],
+    "ci_strict": [
+     -0.1018,
+     0.3753
+    ],
+    "trades_per_month": 1.61,
+    "sample": "walk-forward on development data (each fold traded only when the pick's earlier record had a positive lower bound), 2010-2023; in-sample selection of the variant per fold, out-of-sample fold scoring",
+    "random_pctl": 100.0,
+    "current_pick": {
+     "from": "2024-01-01",
+     "to": "2024-01-02",
+     "variant": "big_spread",
+     "train_lower_bound": 0.0687,
+     "trades": 0
+    },
+    "by_market": {
+     "^DJI": {
+      "trades": 65,
+      "net_r": 0.1776,
+      "gross_r": 0.2036,
+      "ci95": [
+       0.0219,
+       0.3377
+      ]
+     },
+     "^GSPC": {
+      "trades": 63,
+      "net_r": 0.1578,
+      "gross_r": 0.1823,
+      "ci95": [
+       -0.0096,
+       0.3312
+      ]
+     },
+     "^NDX": {
+      "trades": 66,
+      "net_r": 0.1075,
+      "gross_r": 0.1263,
+      "ci95": [
+       -0.055,
+       0.2688
+      ]
+     },
+     "^RUT": {
+      "trades": 66,
+      "net_r": 0.1104,
+      "gross_r": 0.1332,
+      "ci95": [
+       -0.0409,
+       0.2591
+      ]
+     }
+    }
+   },
+   "forward_bars": "Yahoo daily bars of ^GSPC ^NDX ^DJI ^RUT and TLT, kept by the nightly book refresh (walkforward.refresh_jobs adds every lab file's daily markets and rule peers, 9 Dec 2026)"
+  }
+ ],
+ "judge": "progress only under 30 closed trades; judged once at 100 closed trades and 20 signal days: day-blocked 95% interval above 0 and the drawdown limit (forward.judge). Virtual only (index CFDs, paper): never a trade call before that, and not after unless it passes. Not a finalist in development: its strict interval includes 0. The 4 markets trade the same days, so 100 trades may be only ~25 signal days (about 2-4 years)."
+}

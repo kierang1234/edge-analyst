@@ -1,0 +1,124 @@
+{
+ "round": 33,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 98,
+ "strict_level": 0.99949,
+ "built": "2026-12-09 00:34",
+ "cells": [
+  {
+   "id": "X3301",
+   "name": "Month-end pension rebalancing on US index CFDs (stocks vs bonds over the month, 4 sessions to month-end, long or short)",
+   "group": "us_indices",
+   "timeframe": "1d",
+   "record": {
+    "trades": 260,
+    "from": "2010-02-22",
+    "to": "2023-07-25",
+    "net_r": 0.1379,
+    "gross_r": 0.161,
+    "won_pct": 58.1,
+    "ci95": [
+     -0.0037,
+     0.2784
+    ],
+    "ci_strict": [
+     -0.1018,
+     0.3753
+    ],
+    "trades_per_month": 1.61
+   },
+   "random_pctl": 100.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "big_spread",
+    "train_lower_bound": 0.0687,
+    "trades": 0
+   },
+   "by_market": {
+    "^DJI": {
+     "trades": 65,
+     "from": "2010-02-22",
+     "to": "2023-07-25",
+     "net_r": 0.1776,
+     "gross_r": 0.2036,
+     "won_pct": 56.9,
+     "ci95": [
+      0.0219,
+      0.3377
+     ],
+     "ci_strict": [
+      0.0219,
+      0.3377
+     ],
+     "trades_per_month": 0.4
+    },
+    "^GSPC": {
+     "trades": 63,
+     "from": "2010-02-22",
+     "to": "2023-07-25",
+     "net_r": 0.1578,
+     "gross_r": 0.1823,
+     "won_pct": 58.7,
+     "ci95": [
+      -0.0096,
+      0.3312
+     ],
+     "ci_strict": [
+      -0.0096,
+      0.3312
+     ],
+     "trades_per_month": 0.39
+    },
+    "^NDX": {
+     "trades": 66,
+     "from": "2010-02-22",
+     "to": "2023-07-25",
+     "net_r": 0.1075,
+     "gross_r": 0.1263,
+     "won_pct": 54.5,
+     "ci95": [
+      -0.055,
+      0.2688
+     ],
+     "ci_strict": [
+      -0.055,
+      0.2688
+     ],
+     "trades_per_month": 0.41
+    },
+    "^RUT": {
+     "trades": 66,
+     "from": "2010-02-22",
+     "to": "2023-07-25",
+     "net_r": 0.1104,
+     "gross_r": 0.1332,
+     "won_pct": 62.1,
+     "ci95": [
+      -0.0409,
+      0.2591
+     ],
+     "ci_strict": [
+      -0.0409,
+      0.2591
+     ],
+     "trades_per_month": 0.41
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 671,
+     "net_r": 0.1436,
+     "gross_r": 0.1664
+    },
+    "big_spread": {
+     "trades": 391,
+     "net_r": 0.1884,
+     "gross_r": 0.2088
+    }
+   }
+  }
+ ]
+}

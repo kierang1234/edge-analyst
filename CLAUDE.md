@@ -643,6 +643,11 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   8 trades +0.43R net, 95% interval -0.51 to +1.36 (far too few). Stocks (NVDA TSLA AAPL META 2020-23): 23 trades -0.51R net (-0.23R
   gross), interval below 0. No finalist, no holdout look. Not modelled: 1m entries, London killzone, Asia/London levels, order flow.
   Never re-run; a looser reading of the rules is a new id with its own registration.
+- Round 33 (9 Dec 2026, strategy lab; X3301, `bt/wide.rebal_monthend`, cost profile `index_cfd`): month-end pension rebalancing (S&P 500 minus TLT
+  month-to-date spread, 4 sessions to month-end, side against the spread) on ^GSPC ^NDX ^DJI ^RUT. Walk-forward 260 trades 2010-2023 +0.138R net,
+  95% interval -0.004 to +0.278, strict includes 0, 100th pct of random: not a finalist, no locked look. Virtual from 10 Dec
+  (`validation/forward_lab_r33.json`, big_spread); `walkforward.refresh_jobs` now also refreshes every lab file's daily markets and rule peers.
+  Never re-run; never quote it as proven.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

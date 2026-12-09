@@ -187,6 +187,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X3101 | Missed-move re-entry: equilibrium retrace + break of structure with an FVG / IFVG, target the previous liquidity (15m, CFD proxies) | cfd_proxies | 0 | | | | | | | no |
 
+## Round 33 (98 cells in the search so far; strict level 0.99949)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X3301 | Month-end pension rebalancing on US index CFDs (stocks vs bonds over the month, 4 sessions to month-end, long or short) | us_indices | 260 | 58.1 | +0.161 | +0.138 | -0.004 to +0.278 | -0.102 to +0.375 | 100.0 | no |
+
 ## Round 4 (30 cells in the search so far; strict level 0.99833)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

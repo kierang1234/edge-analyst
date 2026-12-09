@@ -96,3 +96,4 @@ round,id,group,trades,net_r,finalist
 32,X3201.no_support,stocks,23,-0.5132,False
 32,X3201.no_skips,stocks,24,-0.4949,False
 32,X3201.am_only,stocks,13,-0.3949,False
+33,X3301,us_indices,260,0.1379,False

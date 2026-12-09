@@ -420,3 +420,17 @@ def test_index_cfd_profile_charges_a_fee_for_rows_without_one(monkeypatch):
     c3 = trade_cost("index_cfd", "^DJI", 1000.0, 3, 1)
     assert abs(c0 - 0.1) < 1e-9 and abs((c3 - c0) - 1000 * us500 / 100 / 365 * 3) < 1e-9
     assert abs(trade_cost("index_cfd", "^GSPC", 1000.0, 2, -1) - trade_cost("eu_index_cfd", "^GSPC", 1000.0, 2, -1)) < 1e-12
+
+
+def test_refresh_jobs_include_lab_daily_markets_and_rule_peers():
+    """9 Dec 2026: the nightly refresh also updates the daily markets and rule peers of every strategy-lab forward file."""
+    import json
+    from pathlib import Path
+    from quantscreen.book.walkforward import ROOT, refresh_jobs
+    jobs = set(refresh_jobs())
+    for f in sorted(Path(ROOT, "validation").glob("forward_lab_*.json")):
+        for cell in json.loads(f.read_text())["cells"]:
+            spec = json.loads(Path(ROOT, cell["spec_file"]).read_text())
+            if spec["base"]["timeframe"] == "1d" and isinstance(spec["groups"][cell["group"]]["markets"], list):
+                assert {(s, "1d") for s in spec["groups"][cell["group"]]["markets"]} <= jobs
+    assert {("^GSPC", "1d"), ("TLT", "1d"), ("^RUT", "1d")} <= jobs
