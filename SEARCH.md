@@ -193,6 +193,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X3301 | Month-end pension rebalancing on US index CFDs (stocks vs bonds over the month, 4 sessions to month-end, long or short) | us_indices | 260 | 58.1 | +0.161 | +0.138 | -0.004 to +0.278 | -0.102 to +0.375 | 100.0 | no |
 
+## Round 34 (105 cells in the search so far; strict level 0.99952)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X3401 | Return-seasonality rotation on 19 world index CFDs (hold the 3 indices with the best past returns in the coming calendar month) | world_indices | 138 | 48.6 | -0.080 | -0.130 | -0.251 to -0.006 | -0.374 to +0.101 | 0.0 | no |
+
 ## Round 4 (30 cells in the search so far; strict level 0.99833)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

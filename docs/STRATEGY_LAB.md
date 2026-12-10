@@ -660,3 +660,63 @@ answer is "no trade".
 - E24 and C2 have made only about +0.002R a trade since 2010.
 - X2501's result depends on 2025 and on T-bill ETFs.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-10 (Thu, 00:30 UK run, finished late morning), covering Wed 9 Dec
+
+- **Slow night.** This Mac's network was very slow: the scanner replay took over 20 minutes and the first try timed out. The Mac's library-forward job (started 9 Dec 23:20) was still running at 11:30 UTC after many Alpaca ConnectionErrors and Yahoo TypeErrors in `data/library_forward.log`. So the library numbers below are from 9 Dec 00:22 (35 hours old, past the 30-hour limit).
+- **Virtual trades, Wed 9 Dec** (from `/api/book/paper`): 84 setups logged, 33 filled, 51 not filled. The 33 fills made **+0.33R in total** (15 won). This is a pool of different strategies and far too few to judge any of them.
+  - By strategy: live.S34 7 trades +3.50R; live.S43.base 6 +1.77R; live.X702.base 5 +1.14R; live.S26.base 6 +0.24R; live.S24.base 2 -0.13R; live.S25.base 5 -1.21R; live.S32.base 2 -4.99R.
+  - The S32 CORN long lost -4.74R (-3.86R gross). Its stop was only 0.07% wide (17.2969 under a 17.3093 entry). CORN's next 15m bar opened at 17.26, below the stop, so the gap filled at the open, as the rules say. On thin ETFs, S32's base variant can lose several R on one gap.
+  - All the scanner's virtual trades so far: 1363 filled, -0.177R a trade, -241.1R in total. This pools every strategy.
+- **Plumbing: checked, OK.**
+  - I replayed 9 Dec's scanner: 84 setups. 82 are in the journal once, with the same market, side, entry and stop. S34's market entries are within 0.3%, because Yahoo revised its bars.
+  - The other 2 (S32 EWU long, base and bias) aren't in the journal. Instead the journal has an S32 CORN long and an S34 SPY short that today's replay no longer shows. This is the same Yahoo bar-revision effect seen before, not a bug.
+  - scan.yml ran 42 times on 9 Dec with 0 failures. Its last run logged 0, settled 0, and left 0 open.
+  - emails.yml ran 16 times, all successful. There was no run between 06:24 and 08:32 UTC.
+  - **Still stuck:** scan.yml run 47900025002 has been "queued" since 7 Dec. Please cancel it in GitHub Actions.
+- **Scoreboard** (built 2026-12-10 04:57 UTC). 109 cells: KEPT 0, STILL IN 0, TESTING 100, DROPPED 9.
+  - S1 stocks (42 trades) and S30 stocks (32) were dropped on 8 Dec. Both average below 0 from the 30th trade.
+  - Next to reach 30 trades: S25 nasdaq_stocks (29), S22 stocks_filings (27), S7 etfs_1h (27).
+- **Forward test:** S1 stocks 40 of 100, ETF trend 4, X702 1. X1701 has 4 trades (+0.28R). The lab files (X2501, X2601, X3301) have 0 trades. All of this is progress, not evidence.
+- **Wide forward test** (05:01): 12,201 trades over 697 variants. TESTING 2103, DROPPED 74 (up from 66), KEPT 0.
+  - **STILL IN 1:** S25 nasdaq_stocks order_flow+discount reached 30 trades at +0.09R in total (+0.003R a trade, 8 signal days). That's break-even, not a candidate.
+- **Short-term daily trial** (05:07): every cell is TESTING. N3 has 3 closed trades, E21a 15 open, E20 1 open. The first checkpoint is at 100.
+- **Strategy library A-S** (stale, 9 Dec 00:22): 8 trades over 139 tests, all TESTING.
+- **+R leaderboard** (site): 62 of 155 strategies have trades, -238.4R over 1858 trades in total.
+  - The leader is still S19 stocks: +40.11R over 1089 trades, from only 10 signal days. It is DROPPED.
+  - Every other +R entry has under 30 trades (for example S19 etfs +4.59R over 24): luck until judged.
+
+### Refinement round 34 (X3401)
+
+- **Idea:** return seasonality across markets (Heston and Sadka 2008; Keloharju, Linnainmaa and Nyberg 2016, "Return seasonalities"). An index that did well in a calendar month in past years tends to do well in that month again. This mechanism hadn't been tested here.
+  - The rule: at each month-end, hold the 3 of 19 world index CFDs with the best average return in the coming month over the last 10-20 complete years.
+  - Long only, 5 ATR stop, sold at the open after the month-end when the market drops out of the top 3.
+  - Menu: trend and positive-score flags (4 variants).
+  - Registered and committed before any run (d497438).
+- **Result** (development data, walk-forward, 2010-01 to 2022-12):
+  - **138 trades, -0.130R net** (-0.080R before costs), 48.6% won.
+  - The 95% interval is -0.251 to -0.006, below 0.
+  - It sits at the **0th percentile of random entries**.
+  - Over the whole history (in-sample) it looked positive: +0.07 to +0.10R over 416-684 trades. But random holds of the same indices did better. That gain is the equity premium, not the seasonal ranking.
+- **Verdict:** not a finalist. Nothing joins virtual trading. Ledger: 105 cells. Don't re-run X3401.
+- **Library adjustment round:** not due (Saturdays only, and only 8 live trades).
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1. Unchanged.
+
+| Rank | Strategy | Worst lower 95% bound |
+|---|---|---|
+| 1 | B3 | +0.137R |
+| 2 | N4 | +0.118R |
+| 3 | ETF-TREND | +0.098R |
+| 4 | E24 | +0.039R |
+| 5 | C2 | +0.032R |
+| 6 | B1 | +0.025R |
+| 7 | X2501 | +0.022R |
+| 8 | C3 | +0.018R |
+| 9 | TREND | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.

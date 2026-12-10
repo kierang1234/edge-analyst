@@ -1,0 +1,382 @@
+{
+ "round": 34,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 105,
+ "strict_level": 0.99952,
+ "built": "2026-12-10 11:26",
+ "cells": [
+  {
+   "id": "X3401",
+   "name": "Return-seasonality rotation on 19 world index CFDs (hold the 3 indices with the best past returns in the coming calendar month)",
+   "group": "world_indices",
+   "timeframe": "1d",
+   "record": {
+    "trades": 138,
+    "from": "2010-01-29",
+    "to": "2022-12-30",
+    "net_r": -0.1304,
+    "gross_r": -0.0795,
+    "won_pct": 48.6,
+    "ci95": [
+     -0.2508,
+     -0.0064
+    ],
+    "ci_strict": [
+     -0.3737,
+     0.1007
+    ],
+    "trades_per_month": 0.89
+   },
+   "random_pctl": 0.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {
+    "^AEX": {
+     "trades": 2,
+     "from": "2010-03-31",
+     "to": "2011-03-31",
+     "net_r": -0.1662,
+     "gross_r": -0.1211,
+     "won_pct": 0.0,
+     "ci95": [
+      -0.2575,
+      -0.0749
+     ],
+     "ci_strict": [
+      -0.2575,
+      -0.0749
+     ],
+     "trades_per_month": 0.17
+    },
+    "^AXJO": {
+     "trades": 5,
+     "from": "2012-07-31",
+     "to": "2018-07-31",
+     "net_r": -0.2847,
+     "gross_r": -0.234,
+     "won_pct": 60.0,
+     "ci95": [
+      -0.7967,
+      0.2273
+     ],
+     "ci_strict": [
+      -0.7967,
+      0.2273
+     ],
+     "trades_per_month": 0.07
+    },
+    "^BVSP": {
+     "trades": 10,
+     "from": "2010-10-29",
+     "to": "2022-11-30",
+     "net_r": -0.3281,
+     "gross_r": -0.2456,
+     "won_pct": 40.0,
+     "ci95": [
+      -0.7018,
+      0.0634
+     ],
+     "ci_strict": [
+      -0.7018,
+      0.0634
+     ],
+     "trades_per_month": 0.07
+    },
+    "^DJI": {
+     "trades": 3,
+     "from": "2013-03-28",
+     "to": "2015-03-31",
+     "net_r": 0.1927,
+     "gross_r": 0.2478,
+     "won_pct": 100.0,
+     "ci95": [
+      0.0321,
+      0.4514
+     ],
+     "ci_strict": [
+      0.0321,
+      0.4514
+     ],
+     "trades_per_month": 0.12
+    },
+    "^FCHI": {
+     "trades": 2,
+     "from": "2011-02-28",
+     "to": "2014-09-30",
+     "net_r": -1.1273,
+     "gross_r": -1.1115,
+     "won_pct": 0.0,
+     "ci95": [
+      -1.2421,
+      -1.0124
+     ],
+     "ci_strict": [
+      -1.2421,
+      -1.0124
+     ],
+     "trades_per_month": 0.05
+    },
+    "^FTSE": {
+     "trades": 2,
+     "from": "2012-07-31",
+     "to": "2013-07-31",
+     "net_r": -0.2523,
+     "gross_r": -0.2022,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.6746,
+      0.1699
+     ],
+     "ci_strict": [
+      -0.6746,
+      0.1699
+     ],
+     "trades_per_month": 0.17
+    },
+    "^GDAXI": {
+     "trades": 10,
+     "from": "2010-03-31",
+     "to": "2019-09-30",
+     "net_r": -0.1061,
+     "gross_r": -0.0659,
+     "won_pct": 40.0,
+     "ci95": [
+      -0.4974,
+      0.2987
+     ],
+     "ci_strict": [
+      -0.4974,
+      0.2987
+     ],
+     "trades_per_month": 0.09
+    },
+    "^GSPC": {
+     "trades": 2,
+     "from": "2015-02-27",
+     "to": "2015-04-30",
+     "net_r": -0.2339,
+     "gross_r": -0.1644,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.6378,
+      0.17
+     ],
+     "ci_strict": [
+      -0.6378,
+      0.17
+     ],
+     "trades_per_month": 0.98
+    },
+    "^GSPTSE": {
+     "trades": 9,
+     "from": "2010-04-30",
+     "to": "2019-07-31",
+     "net_r": -0.5461,
+     "gross_r": -0.4967,
+     "won_pct": 11.1,
+     "ci95": [
+      -0.8466,
+      -0.2333
+     ],
+     "ci_strict": [
+      -0.8466,
+      -0.2333
+     ],
+     "trades_per_month": 0.08
+    },
+    "^HSI": {
+     "trades": 17,
+     "from": "2010-01-29",
+     "to": "2022-12-30",
+     "net_r": -0.0831,
+     "gross_r": -0.0464,
+     "won_pct": 52.9,
+     "ci95": [
+      -0.4414,
+      0.2635
+     ],
+     "ci_strict": [
+      -0.4414,
+      0.2635
+     ],
+     "trades_per_month": 0.11
+    },
+    "^IBEX": {
+     "trades": 5,
+     "from": "2010-01-29",
+     "to": "2018-01-31",
+     "net_r": -0.2855,
+     "gross_r": -0.2621,
+     "won_pct": 20.0,
+     "ci95": [
+      -0.675,
+      -0.0105
+     ],
+     "ci_strict": [
+      -0.675,
+      -0.0105
+     ],
+     "trades_per_month": 0.05
+    },
+    "^KS11": {
+     "trades": 14,
+     "from": "2010-06-30",
+     "to": "2019-12-30",
+     "net_r": -0.2263,
+     "gross_r": -0.1733,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.5613,
+      0.1142
+     ],
+     "ci_strict": [
+      -0.5613,
+      0.1142
+     ],
+     "trades_per_month": 0.12
+    },
+    "^MXX": {
+     "trades": 19,
+     "from": "2010-02-26",
+     "to": "2022-11-30",
+     "net_r": 0.1342,
+     "gross_r": 0.1891,
+     "won_pct": 57.9,
+     "ci95": [
+      -0.2061,
+      0.4723
+     ],
+     "ci_strict": [
+      -0.2061,
+      0.4723
+     ],
+     "trades_per_month": 0.12
+    },
+    "^N225": {
+     "trades": 5,
+     "from": "2013-05-31",
+     "to": "2022-10-31",
+     "net_r": -0.1347,
+     "gross_r": -0.0614,
+     "won_pct": 60.0,
+     "ci95": [
+      -0.698,
+      0.3143
+     ],
+     "ci_strict": [
+      -0.698,
+      0.3143
+     ],
+     "trades_per_month": 0.04
+    },
+    "^NDX": {
+     "trades": 14,
+     "from": "2010-09-30",
+     "to": "2019-09-30",
+     "net_r": -0.1473,
+     "gross_r": -0.0981,
+     "won_pct": 42.9,
+     "ci95": [
+      -0.6103,
+      0.3091
+     ],
+     "ci_strict": [
+      -0.6103,
+      0.3091
+     ],
+     "trades_per_month": 0.13
+    },
+    "^NSEI": {
+     "trades": 6,
+     "from": "2018-02-28",
+     "to": "2022-08-30",
+     "net_r": -0.3084,
+     "gross_r": -0.2501,
+     "won_pct": 33.3,
+     "ci95": [
+      -0.9313,
+      0.4878
+     ],
+     "ci_strict": [
+      -0.9313,
+      0.4878
+     ],
+     "trades_per_month": 0.11
+    },
+    "^RUT": {
+     "trades": 10,
+     "from": "2010-11-30",
+     "to": "2019-11-29",
+     "net_r": 0.2995,
+     "gross_r": 0.3493,
+     "won_pct": 90.0,
+     "ci95": [
+      -0.0558,
+      0.5743
+     ],
+     "ci_strict": [
+      -0.0558,
+      0.5743
+     ],
+     "trades_per_month": 0.09
+    },
+    "^SSMI": {
+     "trades": 1,
+     "from": "2010-02-26",
+     "to": "2010-02-26",
+     "net_r": 0.2665,
+     "gross_r": 0.3134,
+     "won_pct": 100.0,
+     "ci95": null,
+     "ci_strict": null,
+     "trades_per_month": 1.0
+    },
+    "^STOXX50E": {
+     "trades": 2,
+     "from": "2019-06-28",
+     "to": "2019-08-30",
+     "net_r": 0.2232,
+     "gross_r": 0.2698,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.0799,
+      0.5264
+     ],
+     "ci_strict": [
+      -0.0799,
+      0.5264
+     ],
+     "trades_per_month": 0.97
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 684,
+     "net_r": 0.074,
+     "gross_r": 0.1222
+    },
+    "positive": {
+     "trades": 653,
+     "net_r": 0.064,
+     "gross_r": 0.1108
+    },
+    "trend": {
+     "trades": 439,
+     "net_r": 0.1025,
+     "gross_r": 0.1589
+    },
+    "trend+positive": {
+     "trades": 416,
+     "net_r": 0.0877,
+     "gross_r": 0.1422
+    }
+   }
+  }
+ ]
+}

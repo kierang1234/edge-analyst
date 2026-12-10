@@ -301,3 +301,16 @@ charged US500's fee). Walk-forward (development years, out-of-sample fold scorin
 look. Whole development history (2003-2023, in-sample): base +0.144R over 671 trades, big_spread +0.188R over 391. Joins live virtual trading
 (validation/forward_lab_r33.json, variant big_spread, from 2026-12-10); at about one signal day a month its 100-trade judgement is years away
 (estimated 2032). Never re-run; a changed rule is a new id.
+
+## Strategy search round 34 (10 Dec 2026): return-seasonality rotation on 19 world index CFDs (X3401)
+Pre-registered (commit d497438) before any run: Heston and Sadka (2008, JFE) and Keloharju, Linnainmaa and Nyberg (2016, JF, "Return
+seasonalities"): a market's past returns in a calendar month predict its return in that month later. At each month-end, score each of 19 cash
+indices (4 US + the 15 international indices of the short-term trial) by its average return in the coming calendar month over the last 20
+complete earlier years (10 needed); hold the top 3 (buy at the next open, 5 ATR stop, sell at the open after the first month-end out of the
+top 3); long only; menu flags trend (above the 210-day average) and positive (score > 0), 4 variants; `index_cfd` costs (rows without a T212
+figure use DE40's spread % and US500's fee, estimates). Walk-forward (development years, out-of-sample fold scoring): 138 trades 2010-01 to
+2022-12, -0.130R net (gross -0.080R), 48.6% won, 95% interval -0.251 to -0.006 (below 0), strict interval (1 - 0.05/105) -0.374 to +0.101,
+0th percentile of random entries. The rule loses before costs too. It sat out the last fold (no variant positive on earlier data). Whole
+development history (in-sample, every year): base +0.074R over 684 trades (gross +0.122R), trend +0.103R over 439, but random holds of the
+same indices and lengths did better: the gain is the equity premium, not the seasonal ranking. Not a finalist; nothing joins virtual trading
+(negative walk-forward record). Never re-run; a changed rule (e.g. long-short, commodities) is a new id.

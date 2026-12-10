@@ -1,6 +1,6 @@
 # Best strategies (test ladder)
 
-Built 2026-12-09 00:39 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
+Built 2026-12-10 11:28 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
 
 A strategy's history is not a forecast. Live virtual trades are progress until each strategy's own judgement at 100 trades. Only the CONSISTENT set is a candidate for callouts.
 
@@ -131,7 +131,7 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 - PASS: 15 international indices: 4049 trades, +0.025R (95% +0.008 to +0.040)
 - FAIL: US indices 1962-1992: 328 trades, -0.025R (95% -0.062 to +0.009)
 - Since 2010: 1666 trades, +0.022R
-- Live virtual: 0 trades (too few to judge)
+- Live virtual: 3 trades (too few to judge)
 
 ### E34 Daily index ensemble: FAILED ON UNSEEN DATA (1 of 3 tests passed)
 - PASS: Walk-forward, development (US indices): 497 trades, +0.118R (95% +0.041 to +0.194)
