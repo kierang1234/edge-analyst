@@ -36,9 +36,13 @@ VARIANTS_X3202 = {b: {"support": True, "skips": True, "windows": WINDOWS, "bias"
 # X3203 (round 35, setups/search/X3203_v1.json): no premium / discount rule, under each of the four bias readings
 VARIANTS_X3203 = {b: {"support": True, "skips": True, "windows": WINDOWS, "bias": b, "discount": False}
                   for b in ("both", "daily_only", "draw_near", "draw_close")}
+# X3204 (round 36, setups/search/X3204_v1.json): market entry on the break; index / commodity CFDs only
+VARIANTS_X3204 = {"with_discount": {"support": True, "skips": True, "windows": WINDOWS, "entry": "market"},
+                  "no_discount": {"support": True, "skips": True, "windows": WINDOWS, "entry": "market", "discount": False}}
 RUNS = {"X3201": {"round": 32, "variants": VARIANTS, "judged": ("as_written",)},
         "X3202": {"round": 33, "variants": VARIANTS_X3202, "judged": tuple(VARIANTS_X3202)},
-        "X3203": {"round": 35, "variants": VARIANTS_X3203, "judged": tuple(VARIANTS_X3203)}}
+        "X3203": {"round": 35, "variants": VARIANTS_X3203, "judged": tuple(VARIANTS_X3203)},
+        "X3204": {"round": 36, "variants": VARIANTS_X3204, "judged": tuple(VARIANTS_X3204), "groups": ("index_commodity_cfds",)}}
 
 
 # ------------------------------------------------------------------ per-bar readings (completed data only)
@@ -209,7 +213,8 @@ def orders(ctx, aux: dict, v: dict, start: pd.Timestamp | None = None, end: pd.T
                 ai = a[e.i]
                 if not np.isfinite(ai):
                     continue
-                px = (z.top if side > 0 else z.bot) if (z.top - z.bot) < ai else z.mid
+                market = v.get("entry") == "market"  # X3204: fill at the next bar's open; levels from the MSS bar's close
+                px = float(c[e.i]) if market else ((z.top if side > 0 else z.bot) if (z.top - z.bot) < ai else z.mid)
                 eq4 = (sh4[e.i] + sl4[e.i]) / 2 if (sh4 is not None and np.isfinite(sh4[e.i]) and np.isfinite(sl4[e.i])) else np.nan
                 if v.get("discount", True) and (not np.isfinite(eq4) or side * (px - eq4) >= 0):  # longs below the 4H EQ, shorts above
                     continue
@@ -232,8 +237,9 @@ def orders(ctx, aux: dict, v: dict, start: pd.Timestamp | None = None, end: pd.T
                 if vu <= e.i:
                     continue
                 seen.add((e.i, side))
-                out.append({"i": int(e.i), "side": side, "type": "limit", "entry": float(px), "stop": float(stop), "valid_until": int(vu),
-                            "cancel_px": float(px + side * risk), "target_prices": [(float(px + side * 2 * risk), 0.5), (float(tg[0]), 0.5)],
+                od = ({"type": "market", "valid_until": int(e.i) + 1} if market else
+                      {"type": "limit", "entry": float(px), "valid_until": int(vu), "cancel_px": float(px + side * risk)})
+                out.append({"i": int(e.i), "side": side, **od, "stop": float(stop), "target_prices": [(float(px + side * 2 * risk), 0.5), (float(tg[0]), 0.5)],
                             "be_after_t1": True, "exit_close_at": int(exit_i), "keep": ("meta",),
                             "meta": {"sweep": sw["name"], "zone": kind, "support": agree, "tp2": float(tg[0])}})
     return out
@@ -317,7 +323,8 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--spec", default="X3201", choices=sorted(RUNS))
     a = ap.parse_args(argv)
-    mk = a.markets.split(",") if a.markets else [m for g in SPEC["groups"].values() for m in g["markets"]]
+    groups = RUNS[a.spec].get("groups") or tuple(SPEC["groups"])
+    mk = a.markets.split(",") if a.markets else [m for g in groups for m in SPEC["groups"][g]["markets"]]
     with ProcessPoolExecutor(min(a.workers, len(mk))) as ex:
         frames = [f for f in ex.map(market_job, [(m, a.spec) for m in mk]) if len(f)]
     t = pd.concat(frames, ignore_index=True)
@@ -328,7 +335,7 @@ def main(argv=None):
     ledger = ROOT / "research" / "search" / "ledger.csv"
     led = pd.read_csv(ledger)
     run = RUNS[a.spec]
-    cells = [(g, vid) for g in SPEC["groups"] for vid in run["variants"]]
+    cells = [(g, vid) for g in groups for vid in run["variants"]]
     n_cells = len(led) + len(cells)
     conf = 1 - 0.05 / n_cells
     res, rows = {}, []

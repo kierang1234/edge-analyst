@@ -147,3 +147,23 @@ def test_x3203_drops_only_the_discount_rule():
         key = lambda o: (o["i"], o["side"], round(o["entry"], 9), round(o["stop"], 9))
         assert {key(o) for o in with_d} <= {key(o) for o in without}
     assert all(not v["discount"] for v in U.VARIANTS_X3203.values()) and U.RUNS["X3203"]["round"] == 35
+
+
+def test_x3204_market_entry_keeps_the_setup_and_fills_next_bar():
+    from research.harness import sim as SIM
+    total = 0
+    for seed in range(4):
+        df = _walk(seed)
+        ctx = _ctx(df, 1)
+        aux = U.aux_readings(ctx.df, None, set(), set())
+        for od in U.orders(ctx, aux, {**U.VARIANTS_X3204["no_discount"], "support": False}, end=pd.Timestamp("2099-01-01")):
+            total += 1
+            assert od["type"] == "market" and od["valid_until"] == od["i"] + 1 and "cancel_px" not in od
+            px = ctx.c[od["i"]]
+            risk = od["side"] * (px - od["stop"])
+            assert risk >= 0.67 * ctx.a[od["i"]] - 1e-9 and abs(od["target_prices"][0][0] - (px + od["side"] * 2 * risk)) < 1e-9
+            rows = SIM.run(ctx.df, [od], "QQQ", delay=0, atr_col="atr_bar")
+            if rows:
+                assert rows[0]["fill_i"] == od["i"] + 1 and abs(rows[0]["fill"] - ctx.o[od["i"] + 1]) < 1e-9
+    assert total >= 3
+    assert U.RUNS["X3204"]["groups"] == ("index_commodity_cfds",)
