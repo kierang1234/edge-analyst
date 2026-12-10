@@ -419,6 +419,66 @@ def _lowvol_rotation(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def seasonal_scores(closes: pd.DataFrame, years_max: int = 20, years_min: int = 10) -> pd.DataFrame:
+    """Round 34 (10 Dec 2026, before any run). Rows = each month-end date of the combined calendar (the running month left out);
+    value = the peer's average return in the COMING calendar month over the most recent `years_max` earlier years whose month is
+    complete (NaN under `years_min`). Uses month-end closes dated on or before the row's date only."""
+    per = closes.index.tz_convert(None).to_period("M") if closes.index.tz is not None else closes.index.to_period("M")
+    me = closes.index[np.r_[per[1:] != per[:-1], False]]
+    mc = closes.loc[me]
+    mret = mc / mc.shift(1) - 1  # the return of the month ending on that row (from the previous month-end close)
+    mper = (me.tz_convert(None) if me.tz is not None else me).to_period("M")
+    rows = {}
+    for k, t in enumerate(me):
+        nxt = mper[k] + 1
+        past = mret.iloc[:k + 1][(mper[:k + 1].month == nxt.month) & (mper[:k + 1].year < nxt.year)].tail(years_max)
+        n = past.notna().sum()
+        rows[t] = past.mean().where(n >= years_min)
+    return pd.DataFrame(rows).T.reindex(columns=closes.columns)
+
+
+def _seasonal_rotation(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 34 (10 Dec 2026, before any run): hold the `top` peers with the highest seasonal score (seasonal_scores) at each
+    month-end; bought at the next open (stop `stop_atr` ATR), sold at the open after the first month-end out of the set. Flags at the
+    entry: trend = close above its `trend_sma`-day average at the signal; positive = its score above 0. Long only."""
+    e = cfg["entry"]
+    k_top, k_stop = int(e.get("top", 3)), float(e.get("stop_atr", 5))
+    sym = df.attrs.get("symbol")
+    closes = _peer_closes(df, cfg)
+    if sym not in closes.columns:
+        return []
+    sc = seasonal_scores(closes, int(e.get("years_max", 20)), int(e.get("years_min", 10)))
+    above = closes > closes.rolling(int(e.get("trend_sma", 210)), min_periods=int(e.get("trend_sma", 210))).mean()
+    a = atr(df)
+    idx = df.index
+    held, out, pending, flags = False, [], None, None
+
+    def _order(i_entry, fl, exit_i=None):
+        od = {"i": i_entry, "side": 1, "type": "market", "stop_dist": k_stop * float(a[i_entry]), "valid_until": i_entry + 1,
+              "exit_by": None, "max_bars": None, "atr": float(a[i_entry]), "flags": fl}
+        if exit_i is not None:
+            od.update(max_bars=exit_i - i_entry + 2, exit_open=exit_i + 1)
+        return od
+
+    for t in sc.index:
+        s = sc.loc[t].dropna()
+        top = set(s.sort_values(ascending=False).index[:k_top]) if len(s) >= k_top else set()
+        i = int(np.searchsorted(idx.values, t.to_datetime64(), side="right") - 1)
+        if i < 0:
+            continue
+        if sym in top and not held:
+            held, pending = True, i
+            flags = {"trend": bool(above.loc[t, sym]), "positive": bool(s[sym] > 0)}
+        elif sym not in top and held:
+            held = False
+            if pending is not None and pending < len(df) - 1 and not np.isnan(a[pending]) and i + 1 < len(df):
+                out.append(_order(pending, flags, i))
+            pending = None
+    if held and pending is not None and pending < len(df) - 1 and not np.isnan(a[pending]):
+        out.append(_order(pending, flags))
+    return out
+
+
 def _rebal_monthend(df: pd.DataFrame, cfg: dict) -> list:
     e = cfg["entry"]
     n_before, th, big = int(e.get("days_before", 4)), float(e.get("threshold", 0.02)), float(e.get("big", 0.04))
@@ -465,6 +525,8 @@ def orders(df: pd.DataFrame, cfg: dict) -> list:
         return _rotation_b3(df, cfg)
     if cfg["entry"]["rule"] == "lowvol_rotation":
         return _lowvol_rotation(df, cfg)
+    if cfg["entry"]["rule"] == "seasonal_rotation":
+        return _seasonal_rotation(df, cfg)
     if cfg["entry"]["rule"] == "dip_buy_e20":
         return _dip_buy_e20(df, cfg)
     if cfg["entry"]["rule"] == "nfp_day":

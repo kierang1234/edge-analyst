@@ -1,0 +1,22 @@
+{
+ "id": "search_seasonal_rotation",
+ "timeframe": "1d",
+ "hypothesis": "Return seasonality across markets: an index that has done well relative to its peers in a given calendar month in past years tends to do well in that month again (Heston and Sadka 2008, 'Seasonality in the cross-section of stock returns', JFE; Keloharju, Linnainmaa and Nyberg 2016, 'Return seasonalities', Journal of Finance, which finds the same pattern across country indices and commodities). At each month-end, hold the peers with the highest average return in the coming calendar month over earlier years.",
+ "direction": "long",
+ "entry": {
+  "rule": "seasonal_rotation",
+  "top": 3,
+  "years_max": 20,
+  "years_min": 10,
+  "trend_sma": 210,
+  "stop_atr": 5,
+  "peers": ["^GSPC", "^NDX", "^DJI", "^RUT", "^GDAXI", "^FTSE", "^N225", "^STOXX50E", "^FCHI", "^AXJO", "^HSI", "^GSPTSE", "^AEX", "^IBEX", "^SSMI", "^KS11", "^BVSP", "^MXX", "^NSEI"]
+ },
+ "stop": {"rule": "atr", "atr_mult": 5},
+ "targets": [],
+ "exit": {},
+ "universe": "world_indices",
+ "costs": ["index_cfd"],
+ "version": 1,
+ "written": "2026-12-10, before any run (strategy search round 34, strategy lab)"
+}

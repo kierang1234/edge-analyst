@@ -1,0 +1,26 @@
+{
+ "id": "X3401",
+ "version": 1,
+ "name": "Return-seasonality rotation on 19 world index CFDs (hold the 3 indices with the best past returns in the coming calendar month)",
+ "written": "2026-12-10, before any run (strategy search round 34, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 34,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism (a calendar pattern that differs per market, ranked across markets), not a new knob on a failed one, with a published basis: Heston and Sadka (2008, JFE) found that stocks' returns in a calendar month predict their returns in the same month in later years, and Keloharju, Linnainmaa and Nyberg (2016, 'Return seasonalities', Journal of Finance) found the same cross-sectional pattern across country stock indices and commodities. Not tested here before: turn of month (E24), Halloween (N4), pre-holiday (B1), opex (B2) and month-end rebalancing (X3301) are calendar rules that are the same for every market; B3 and X2101 rank markets by their past year, not by the coming calendar month. Lots of trades: 19 index markets, a new set every month from 2010 (the walk-forward's first year) to 2023, about 3 entries a month. Cautions written before the run: long only on equity indices, so part of any gain is the equity premium (the random-entry baseline holds random markets for the same lengths, which controls for it); the indices move together, so trades in one month are not independent (the day-blocked interval counts days); 10-20 past years per month is a noisy estimate, and the published effect is long-short, which this rule does not trade; Asian and Latin American index CFD costs use DE40's spread as a % of the level (the index_cfd profile's estimate) and US500's overnight fee where the row has none; T212 availability of every index is not rechecked (7 of the trial's 19 were not checked in round 22's list). Its prompt is a published anomaly, never a forward trade.",
+ "how_it_works": "Daily bars. At each month's last session (on the peers' combined calendar; the running month is never used), for every peer take its month-end closes up to that date and its return in each past calendar month; score = the average return in the COMING calendar month over the most recent 20 earlier years that are complete (at least 10 needed). Hold the 3 highest scores: buy at the next open, 5 ATR(14) stop (stop first within a bar), sell at the open after the first month-end at which the market is out of the top 3. Menu flags at the entry: trend = the close above its 210-day average at the signal; positive = its score above 0. Trading 212 index CFD costs (index_cfd profile: spread as a % of today's level plus the overnight fee every night held).",
+ "base": {
+  "file": "setups/search/search_seasonal_rotation.json",
+  "config_hash": "80e1592cebc2",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "world_indices": {
+   "markets": ["^GSPC", "^NDX", "^DJI", "^RUT", "^GDAXI", "^FTSE", "^N225", "^STOXX50E", "^FCHI", "^AXJO", "^HSI", "^GSPTSE", "^AEX", "^IBEX", "^SSMI", "^KS11", "^BVSP", "^MXX", "^NSEI"],
+   "cost": "index_cfd",
+   "filters": ["trend", "positive"],
+   "t212": "The 19 cash indices of the short-term daily trial (US 500, US Tech 100, US Wall St 30, US Small Cap 2000 and 15 international indices), priced as Trading 212 index CFDs. Rows without a published T212 cost use estimates (see why)."
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "4 variants: trend off/on x positive off/on. One exit (rotation: out at the open after the first month-end out of the top 3, 5 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}
