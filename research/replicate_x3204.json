@@ -1,0 +1,11 @@
+{
+ "id": "replicate_x3204_v1",
+ "written": "2026-12-10, before any run on these markets",
+ "rule": "X3204 exactly as registered and run (setups/search/X3204_v1.json; research/search/user_ict.py VARIANTS_X3204, code at the commit that ran round 36): the user's ICT model entered at market on the break. Both cells: no_discount (the better one in development) and with_discount.",
+ "why": "Round 36 (X3204) was the user's ICT model's best development result (62 trades +0.22R, interval includes 0; QQQ carried most of it) but under 100 trades, so it gets no holdout look. A one-look test on markets the ICT rounds (32-36) never used, in the same development years, shows whether it is specific to QQQ / those 4 markets or luck. Nothing here is fitted.",
+ "markets": {"DIA": "2016-01-01", "IWM": "2016-01-01", "SLV": "2020-01-01", "UNG": "2020-01-01"},
+ "markets_note": "US30, US2000, silver and natural gas CFDs via their ETF proxies (Alpaca SIP 5m regular session). Costs: research/harness/costs.py (Trading 212 spreads mapped to US500 / SILVER / NATGAS rows).",
+ "years": "Development years only: signals before 2024-01-01. The 2024-2026 holdout is not read.",
+ "verdict": "Pooled over the four markets, per cell, after costs: REPLICATES if the average is above 0R and the day-blocked 95% interval's lower bound is above 0; CONSISTENT if the average is above 0 but the interval includes 0; FAILS if the average is 0R or below. Per-market results are reported, never used to pick.",
+ "once": "One look. Never re-run; never change the rule because of it. Results: backtests/research/replicate_x3204.json."
+}
