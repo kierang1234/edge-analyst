@@ -673,6 +673,11 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   in 'My strategies'. TESTING <30, DROPPED avg<0 from 30 (sticky), judged once at 100 (day-blocked 95% interval > 0). ~1-3 trades a year a
   market in 2016-2023: expect years. Never edit; a change is a new registration: extra files research/forward_user_ict_*.json join with
   their own start (X3204 market-entry cells from 2026-12-11).
+- Live ICT alerts (10 Dec 2026, user's call): `research/search/user_ict_live.py`, called by `live_scan.every_15` (scan.yml), NY 09:35-15:45
+  weekdays: the live-test cells (forward_user_ict*.json) on QQQ SPY GLD USO, same orders() on Yahoo completed 5m bars, today's setups saved to
+  live_scan id 'ict_live' (`/api/ict_live`, Scan-page card 'Your ICT model: today's setups'); a signal under 25 min old is pushed once (tag
+  uict:<sym>:<side>:<signal>), every version listed in one alert, labelled NOT PROVEN, paper. ~4 signal days in the 60 sessions to 9 Dec.
+  The nightly forward test keeps the record. `--dry-run` scans without saving or pushing.
 - Logging the user's ICT trades (10 Dec 2026, user's call 'Log my trades'): Setup `ict` + the 'My ICT model' checklist in the journal form
   (stored as confluences 'ICT <step>' / 'ICT entry|zone|swept: <choice>', `quantscreen/journal/ict_review.py` CORE / EXTRA / CHOICES; a test
   keeps index.html in step). `/api/journal/ict` (journal password) -> card 'Your ICT trades, step by step' on the Journal page: record by

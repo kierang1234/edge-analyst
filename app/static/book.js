@@ -482,6 +482,27 @@ async function loadLiveSetups() {
   } catch (e) { el.innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
 }
 
+async function loadIctLive() {
+  const el = $("#ictLive");
+  if (!el) return;
+  try {
+    const r = await fetch("/api/ict_live");
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || `ICT setups unavailable (${r.status})`);
+    const rows = (d.setups || []).map((s) => {
+      const c = s.cfd_levels;
+      return `<div class="card dc-compact"><div class="dc-head"><span class="dc-action neutral">${esc(s.side)}</span>
+        <div class="dc-title"><b>${esc(s.cfd)}</b> · <b>${esc(s.cell)}</b> ${esc(s.name)} · NOT PROVEN, paper</div></div>
+        <div class="small">Swept ${esc(s.sweep)}, MSS + ${esc(String(s.zone).toUpperCase())}, signal ${esc(s.signal_uk)} UK · entry ${esc(s.entry_type)} · <b>${esc(s.status)}</b></div>
+        ${c ? `<div class="small mono">CFD (approx.): entry ${num(c.entry, 2)} · stop ${num(c.stop, 2)} · T1 ${num(c.t1, 2)} · T2 ${num(c.t2, 2)}</div>` : ""}
+        <div class="small mono">${esc(s.market)}: entry ${num(s.entry, 2)} · stop ${num(s.stop, 2)} · T1 (2R, half off, then breakeven) ${num(s.t1, 2)} · T2 ${num(s.t2, 2)} · flat by 15:30 New York</div></div>`;
+    }).join("");
+    el.innerHTML = `<div class="card"><div class="card-h"><h2>Your ICT model: today's setups</h2><span class="small muted">${d.built ? `checked ${esc(d.built)} UK${d.saved_age_min != null ? ` (${d.saved_age_min} min ago)` : ""}` : "not checked yet"}</span></div>
+      <p class="small muted">${esc(d.note || "")} New setups are pushed to your devices once.</p>
+      ${rows || `<p class="small"><b>No setup today.</b> It is rare: about one alert every few weeks across US100, US500, gold and oil.</p>`}</div>`;
+  } catch (e) { el.innerHTML = `<p class="small age-bad">${esc(e.message)}</p>`; }
+}
+
 async function loadBookSignals() {
   const body = $("#bookScanBody");
   if (!body) return;
@@ -509,7 +530,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!scanOpen()) return;
     const now = Date.now();
     if (now - last.sig > 10 * 60 * 1000) { last.sig = now; loadBookSignals(); }
-    if (now - last.live > 5 * 60 * 1000) { last.live = now; loadLiveSetups(); }
+    if (now - last.live > 5 * 60 * 1000) { last.live = now; loadLiveSetups(); loadIctLive(); }
   };
   if (scanView) new MutationObserver(refresh).observe(scanView, { attributes: true, attributeFilter: ["hidden"] });
   refresh();

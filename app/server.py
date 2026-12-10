@@ -788,6 +788,13 @@ def pd_ts(x):
     return t.tz_localize("Europe/Dublin") if t.tzinfo is None else t
 
 
+@app.get("/api/ict_live")
+def ict_live():
+    """Today's setups from the user's ICT model (saved by the 15-minute GitHub job; the server never scans)."""
+    from research.search.user_ict_live import load
+    return jsonable(load())
+
+
 @app.get("/api/journal/ict")
 def journal_ict(request: Request):
     """Your ICT trades (setup 'ict') step by step: each checklist step ticked or not, entry type, killzone, liquidity swept."""

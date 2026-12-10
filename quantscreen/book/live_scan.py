@@ -297,6 +297,11 @@ def every_15(now: pd.Timestamp | None = None, log=print) -> dict:
             setuplist_run(log=log)
     except Exception as e:
         log(f"setup list failed: {type(e).__name__}: {str(e)[:80]}")
+    try:  # 10 Dec 2026 (user's call): live alerts for the user's ICT model (research/search/user_ict_live.py), NY session only
+        from research.search.user_ict_live import run as ict_live
+        out["ict"] = ict_live(now=now, log=log)
+    except Exception as e:
+        log(f"ICT live failed: {type(e).__name__}: {str(e)[:80]}")
     try:
         out["paper"] = paper(now=now, log=log, catch_up=now.minute < 15)
     except Exception as e:
