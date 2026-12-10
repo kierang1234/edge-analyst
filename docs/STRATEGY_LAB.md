@@ -698,7 +698,8 @@ answer is "no trade".
   - The 95% interval is -0.251 to -0.006, below 0.
   - It sits at the **0th percentile of random entries**.
   - Over the whole history (in-sample) it looked positive: +0.07 to +0.10R over 416-684 trades. But random holds of the same indices did better. That gain is the equity premium, not the seasonal ranking.
-- **Verdict:** not a finalist. Nothing joins virtual trading. Ledger: 105 cells. Don't re-run X3401.
+- **Verdict:** not a finalist. Nothing joins virtual trading. X3401 was cell 105. Don't re-run it.
+- **Round 35 (X3203)** was run today by a separate session, not by this lab: no finalist (research/search/x3203_result.json, SEARCH.md). Its 8 cells bring the ledger to 113.
 - **Library adjustment round:** not due (Saturdays only, and only 8 live trades).
 
 ### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
