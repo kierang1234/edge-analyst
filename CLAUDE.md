@@ -651,6 +651,14 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
 - Round 33 (9 Dec 2026, X3202: X3201 with a looser daily bias, three readings, `user_ict.py --spec X3202`, x3202_result.json): still
   rare and flat. Index/commodity CFDs 2016-23: daily_only 15 trades -0.10R, draw_near 24 trades +0.10R, draw_close 40 trades -0.03R;
   stocks: -0.31R / +0.04R / -0.03R over 28-39 (gross positive, the 0.27% spread takes it). Every interval spans 0. No finalist. Never re-run.
+- Round 34 (10 Dec 2026, strategy lab; X3401, `bt/wide.seasonal_rotation`): return seasonality (Heston-Sadka; Keloharju et al. 2016), top 3 of
+  19 world index CFDs by past same-calendar-month return, monthly. Walk-forward 138 trades 2010-2022 -0.130R net (gross -0.080R), 95% interval
+  below 0, 0th pct of random holds; in-sample gains are the equity premium. Not a finalist, not virtual. Never re-run.
+- Round 35 (10 Dec 2026, user's call; X3203 = X3201/X3202 without the 4H premium/discount rule, all four bias readings, `user_ict.py --spec
+  X3203`, x3203_result.json; the lab used rounds 33-34 for X3301/X3401): index/commodity CFDs 2016-23: both 22 trades +0.25R, daily_only 30
+  -0.02R, draw_near 35 +0.05R, draw_close 62 -0.05R; stocks 45-64 trades -0.22 to -0.33R net (gross about 0). Every interval spans 0 (stocks:
+  upper bound barely above). No finalist. The user's ICT model, in every reading tried (rounds 32, 33, 35), shows no edge after costs and too
+  few setups to prove one. Never re-run these.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

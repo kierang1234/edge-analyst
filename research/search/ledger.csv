@@ -103,3 +103,12 @@ round,id,group,trades,net_r,finalist
 33,X3202.daily_only,stocks,39,-0.3071,False
 33,X3202.draw_near,stocks,28,0.0422,False
 33,X3202.draw_close,stocks,29,-0.0331,False
+34,X3401,world_indices,138,-0.1304,False
+35,X3203.both,index_commodity_cfds,22,0.2464,False
+35,X3203.daily_only,index_commodity_cfds,30,-0.0188,False
+35,X3203.draw_near,index_commodity_cfds,35,0.0461,False
+35,X3203.draw_close,index_commodity_cfds,62,-0.0536,False
+35,X3203.both,stocks,45,-0.3253,False
+35,X3203.daily_only,stocks,64,-0.2191,False
+35,X3203.draw_near,stocks,48,-0.223,False
+35,X3203.draw_close,stocks,54,-0.2939,False
