@@ -688,6 +688,11 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   keeps index.html in step). `/api/journal/ict` (journal password) -> card 'Your ICT trades, step by step' on the Journal page: record by
   step ticked / not, entry type, killzone, liquidity swept, all core steps vs a core step skipped. Under 30 far too few; a good group is a
   hypothesis for the search protocol, never a rule. When the user sends an ICT trade in chat, ask which steps were there before saving.
+  Screenshot checklist (10 Dec 2026, user's pick): `quantscreen/journal/ict_check.py` `check(plan)` reads each ICT step (7 core + 3 extra) from
+  the ETF proxy's Yahoo bars that CLOSED before the trade's entry (user_ict's own code, fill_ctx), next to what the user ticked, plus whether
+  X3201 / X3203 / X3204 as coded set up that day before the entry. `/api/journal/{pid}/ict`; trade detail panel "Your ICT checklist: you vs
+  the code" (auto for setup 'ict', a button on the user's other trades). Free 5m history is ~60 days and New York session only (else "can't
+  tell"); stop check scaled ETF -> CFD (approximate). Descriptive only. Test `tests/test_ict_check.py` (no look-ahead).
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).
@@ -774,7 +779,7 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   Virtual: `research/forward_rulebook.json` (U17, H1 from 30 Nov), `python -m research.rulebook.forward` nightly in book.yml (Yahoo 5m),
   journal setup `rb.*`. Checklist mode: `quantscreen/engine/smc/checklist.py`, `/api/rulebook/checklist` (U1-U4, U17, U19; live session only,
   otherwise "No trade" + replay), `/api/rulebook`, "My strategies" card on the Strategies page (`app/static/rulebook.js`).
-  Chart overlay "Show building blocks (your rulebook)" is done (`smc.js`, commit 1806e8d). TODO: screenshot checklist, annotated chart
+  Chart overlay "Show building blocks (your rulebook)" is done (`smc.js`, commit 1806e8d). Screenshot checklist done (10 Dec 2026, see 'Logging the user's ICT trades'). TODO: annotated chart
   snapshots per virtual trade, 5-minute live scan of U17/H1 (both failed replication; nightly virtual trades continue), shadow-logging FAIL Us live.
 - Replication (29 Nov 2026, `research/replicate_positive.json`, one look, `python -m research.replicate` -> REPLICATION.md,
   `backtests/research/replication.json`): frozen rules on unseen data (US indices 1950-1992, 15 international indices, 2016-2019 5m, DIA/IWM).

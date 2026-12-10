@@ -457,12 +457,19 @@ function renderDetail(d) {
         ${an.chart_analysis ? `<p class="small"><b>Chart read:</b> ${esc(an.chart_analysis)}</p>` : ""}` : ""}
       ${shots.length ? `<button type="button" class="btn small-btn" id="jdAnalyse">${an ? "Analyse the screenshot again" : "Analyse the screenshot"}</button>
         <span class="small muted">The AI lists the confluences and indicators drawn on it.</span><div id="jdAnalyseOut"></div>` : ""}` : ""}
+    ${p.mine ? `<div id="jdIct" class="jd-ict"></div>` : ""}
     ${sys.length ? `<h3 class="sub-h">What the system saw when it made the plan</h3>${sys.join("")}` : ""}
     ${p.notes ? `<p class="small"><b>Notes:</b> ${esc(p.notes)}</p>` : ""}
     <p class="small muted">Explanations come from the recorded levels and the bars it was settled on. One trade can't show whether a setup works: judge it over 30+ trades.</p>`;
   $("#jdClose").addEventListener("click", closeDetail);
   $("#jdAttach")?.addEventListener("click", () => attachShot(p.id));
   $("#jdAnalyse")?.addEventListener("click", () => analyseShot(p.id, shots[0].id));
+  if (p.mine) {
+    if (/^ict/i.test(p.setup_id || "")) loadIctCheck(p.id);
+    else $("#jdIct").innerHTML = `<button type="button" class="btn small-btn" id="jdIctBtn">Check it against my ICT model</button>
+      <span class="small muted">Each step as you ticked it and as the code reads it from the bars before your entry.</span>`;
+    $("#jdIctBtn")?.addEventListener("click", () => loadIctCheck(p.id));
+  }
   if (!ch.error && ch.bars?.length) {
     const levels = (ch.lines || []).map((l) => l.price).filter(isNum);
     journal.detailChart = candleChart($("#jdChart"), ch.bars, { intraday: ch.intraday, visible: ch.bars.length + 2, fit: levels,
@@ -479,6 +486,33 @@ function renderDetail(d) {
       fig.querySelector("img").addEventListener("click", () => showShot(fig.dataset.sid));
     } catch { fig.querySelector(".jshot-img").textContent = "Couldn't load the screenshot."; }
   });
+}
+
+// Screenshot checklist: your ICT model's steps as you ticked them and as the code reads them at the entry (quantscreen/journal/ict_check.py)
+async function loadIctCheck(pid) {
+  const el = $("#jdIct");
+  if (!el) return;
+  el.innerHTML = `<h3 class="sub-h">Your ICT checklist: you vs the code</h3><p class="small muted">Reading the bars before your entry...</p>`;
+  try {
+    const r = await jfetch(`/api/journal/${pid}/ict`);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || `Couldn't check it (${r.status})`);
+    const mark = (v) => v === true ? `<span class="pos">✓ yes</span>` : v === false ? `<span class="neg">✗ no</span>` : `<span class="muted">? can't tell</span>`;
+    const rows = (d.steps || []).map((s) => `<tr${s.agree === false ? ` class="jd-ict-diff"` : ""}><td>${esc(s.step)}${s.core ? "" : ` <span class="muted small">(extra)</span>`}</td>
+      <td>${s.you ? "✓ ticked" : `<span class="muted">not ticked</span>`}</td><td>${mark(s.code)}</td>
+      <td class="small wrap">${esc(s.detail || "")}${s.agree === false ? ` <b>· differs</b>` : ""}</td></tr>`).join("");
+    const model = (d.model || []).map((m) => `${esc(m.version)}: ${m.set_up ? `<b>set up</b> (signal ${esc(m.at_uk)} UK)` : "no setup"}`).join(" · ");
+    el.innerHTML = `<h3 class="sub-h">Your ICT checklist: you vs the code</h3>
+      ${d.available ? `<p class="small">${esc(d.market)} ${esc(d.side)} · read on ${esc(d.proxy)} · core steps the code found: <b>${d.core_code} of ${d.core_total}</b>
+        ${d.core_known < d.core_total ? ` (${d.core_total - d.core_known} couldn't be read)` : ""}${d.disagree?.length ? ` · <b>${d.disagree.length} differ from your ticks</b>` : " · matches your ticks"}</p>`
+        : `<p class="small"><b>The code can't read this trade:</b> ${esc(d.why || "")}</p>`}
+      <div class="table-wrap"><table class="jtable"><tr><th>Step</th><th>You</th><th>Code</th><th>What the code saw</th></tr>${rows}</table></div>
+      ${d.available ? `<p class="small"><b>Your model as coded, that day before your entry:</b> ${model}${d.skip_day ? ` · the model skips this day (${esc(d.skip_day)})` : ""}</p>` : ""}
+      <p class="small muted">${esc(d.note || "")}</p>`;
+  } catch (e) {
+    if (/password needed/i.test(e.message)) return;
+    el.innerHTML = `<p class="small">${esc(friendlyErr(e))}</p>`;
+  }
 }
 
 async function analyseShot(pid, sid) {

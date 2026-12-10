@@ -698,6 +698,17 @@ def journal_detail(request: Request, pid: int):
             "screenshots": j.screenshots_for([pid]).get(pid, [])}
 
 
+@app.get("/api/journal/{pid}/ict")
+def journal_ict_check(request: Request, pid: int):
+    """Screenshot checklist: each step of the user's ICT model as ticked on the trade and as the code reads it from the bars that
+    closed before the entry (quantscreen/journal/ict_check.py). Descriptive only."""
+    from quantscreen.journal.ict_check import check
+    p = _journal(request).get(pid)
+    if not p:
+        raise HTTPException(404, "No such plan")
+    return jsonable(check(p))
+
+
 @app.post("/api/journal/{pid}/analysis")
 async def journal_analysis(request: Request, pid: int):
     """Save what the AI read off a trade's screenshot (confluences it saw, indicators, a short read of the chart)."""

@@ -445,6 +445,7 @@ button.ai-status { border: 0; cursor: pointer; font: inherit; font-size: 12px; f
 .ctag.you { background: var(--bull-bg); color: var(--bull); }
 .ctag.ai { background: var(--neutral-bg); color: var(--neutral); }
 .jd-shots { display: grid; gap: 10px; }
+.jd-ict-diff td { background: color-mix(in srgb, var(--warn, #c90) 12%, transparent); }
 .jshot { position: relative; margin: 0; }
 .jshot img.jshot-img { width: 100%; max-height: 640px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); cursor: zoom-in; background: var(--surface-2); display: block; }
 .jshot-tags { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
