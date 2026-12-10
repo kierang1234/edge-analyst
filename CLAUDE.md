@@ -673,6 +673,11 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   in 'My strategies'. TESTING <30, DROPPED avg<0 from 30 (sticky), judged once at 100 (day-blocked 95% interval > 0). ~1-3 trades a year a
   market in 2016-2023: expect years. Never edit; a change is a new registration: extra files research/forward_user_ict_*.json join with
   their own start (X3204 market-entry cells from 2026-12-11).
+- Logging the user's ICT trades (10 Dec 2026, user's call 'Log my trades'): Setup `ict` + the 'My ICT model' checklist in the journal form
+  (stored as confluences 'ICT <step>' / 'ICT entry|zone|swept: <choice>', `quantscreen/journal/ict_review.py` CORE / EXTRA / CHOICES; a test
+  keeps index.html in step). `/api/journal/ict` (journal password) -> card 'Your ICT trades, step by step' on the Journal page: record by
+  step ticked / not, entry type, killzone, liquidity swept, all core steps vs a core step skipped. Under 30 far too few; a good group is a
+  hypothesis for the search protocol, never a rule. When the user sends an ICT trade in chat, ask which steps were there before saving.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

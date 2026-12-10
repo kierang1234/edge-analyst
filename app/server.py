@@ -758,7 +758,7 @@ async def journal_add(request: Request):
     if pid is None:
         raise HTTPException(400, "Those levels don't make a valid plan (stop must be on the losing side, target on the winning side).")
     if conf:
-        j.update_plan(pid, confluences=",".join(conf[:20]))
+        j.update_plan(pid, confluences=",".join(conf[:30]))
     link = {"card_id": (b.get("card_id") or "")[:120] or None, "idea": "card" if b.get("card_id") else (b.get("idea") or "own")[:10],
             "mistakes": ",".join(str(x)[:30] for x in (b.get("mistakes") or [])[:10]) or None,
             "planned_entry": f("planned_entry"), "planned_stop": f("planned_stop"), "planned_tp1": f("planned_tp1")}
@@ -786,6 +786,13 @@ def pd_ts(x):
     import pandas as pd
     t = pd.Timestamp(x, unit="s", tz="UTC") if isinstance(x, (int, float)) else pd.Timestamp(x)
     return t.tz_localize("Europe/Dublin") if t.tzinfo is None else t
+
+
+@app.get("/api/journal/ict")
+def journal_ict(request: Request):
+    """Your ICT trades (setup 'ict') step by step: each checklist step ticked or not, entry type, killzone, liquidity swept."""
+    from quantscreen.journal.ict_review import review
+    return jsonable(review(_journal(request).plans(limit=100000, light=True)))
 
 
 @app.get("/api/journal/review")

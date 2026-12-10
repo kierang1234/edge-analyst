@@ -374,6 +374,7 @@
       <div id="journalStats" data-jpane="system" hidden></div>
     </div>
     <div id="journalDetail" class="card jdetail" hidden></div>
+    <div class="card" data-jpane="mine" id="jIctReview"><h2>Your ICT trades, step by step</h2><div id="jIctBody" class="small muted">Loading...</div></div>
     <div class="card" data-jpane="mine" id="jReview"><h2>How you trade the calls</h2><div id="jReviewBody" class="small muted">Loading...</div></div>
     <div class="card" data-jpane="mine"><h2>Your trades</h2><div class="table-wrap"><table class="jtable" id="journalMine"></table></div></div>
     <div class="card" data-jpane="mine"><h2>By confluence and setup</h2><div id="journalGroupsMine"></div></div>
@@ -398,7 +399,7 @@
         <label>Market<input name="market" required placeholder="US100, QQQ, NVDA"></label>
         <label>Direction<select name="direction"><option value="long">Long</option><option value="short">Short</option></select></label>
         <label>Timeframe<select name="timeframe"><option>15m</option><option>1h</option><option value="1d">Daily</option><option value="1w">Weekly</option></select></label>
-        <label>Setup<input name="setup_id" placeholder="e.g. ORB 15m, Stoch RSI"></label>
+        <label>Setup<input name="setup_id" placeholder="e.g. ict (my ICT model), ORB 15m" list="jSetups"><datalist id="jSetups"><option value="ict">My ICT model</option></datalist></label>
         <label>Entry<input name="entry" inputmode="decimal" required></label>
         <label>Stop<input name="stop" inputmode="decimal" required></label>
         <label>Target 1<input name="tp1" inputmode="decimal" required></label>
@@ -432,6 +433,21 @@
           <label class="check"><input type="checkbox" name="conf" value="Key level"> Key level (round number, pivot)</label>
           <label class="check"><input type="checkbox" name="conf" value="News / catalyst"> News / catalyst</label>
           <label>Other<input name="conf_other" placeholder="e.g. Stoch RSI cross"></label>
+        </fieldset>
+        <fieldset class="wide jconf" id="jIct"><legend>My ICT model (only for ICT trades: put <b>ict</b> as the Setup; tick only what was really there)</legend>
+          <label class="check"><input type="checkbox" name="conf" value="ICT daily bias"> Daily bias agreed</label>
+          <label class="check"><input type="checkbox" name="conf" value="ICT 4H bias"> 4H bias agreed</label>
+          <label class="check"><input type="checkbox" name="conf" value="ICT discount/premium"> Long in discount / short in premium (4H)</label>
+          <label class="check"><input type="checkbox" name="conf" value="ICT sweep"> Liquidity swept against the bias</label>
+          <label class="check"><input type="checkbox" name="conf" value="ICT MSS displacement"> MSS: 5m body close with displacement</label>
+          <label class="check"><input type="checkbox" name="conf" value="ICT FVG/IFVG"> FVG or IFVG in the move</label>
+          <label class="check"><input type="checkbox" name="conf" value="ICT killzone"> Inside a killzone</label>
+          <label class="check"><input type="checkbox" name="conf" value="ICT support agreed"> Volume / Stoch RSI / order flow agreed</label>
+          <label class="check"><input type="checkbox" name="conf" value="ICT stop beyond sweep"> Stop beyond the sweep</label>
+          <label class="check"><input type="checkbox" name="conf" value="ICT TP1 2R"> TP1 at 2R or internal liquidity</label>
+          <label>Entry<select name="ict_entry"><option value="">–</option><option value="ICT entry: limit FVG edge">limit FVG edge</option><option value="ICT entry: limit CE">limit CE</option><option value="ICT entry: market on break">market on break</option><option value="ICT entry: 1m confirmation">1m confirmation</option></select></label>
+          <label>Killzone<select name="ict_zone"><option value="">–</option><option value="ICT zone: London">London</option><option value="ICT zone: NY open">NY open</option><option value="ICT zone: AM Silver Bullet">AM Silver Bullet</option><option value="ICT zone: PM Silver Bullet">PM Silver Bullet</option><option value="ICT zone: outside">outside</option></select></label>
+          <label>Liquidity swept<select name="ict_swept"><option value="">–</option><option value="ICT swept: PDH/PDL">PDH/PDL</option><option value="ICT swept: Asia">Asia</option><option value="ICT swept: London">London</option><option value="ICT swept: equal highs/lows">equal highs/lows</option><option value="ICT swept: 1H swing">1H swing</option><option value="ICT swept: PWH/PWL">PWH/PWL</option></select></label>
         </fieldset>
         <label class="wide">Chart screenshot (marked up)<input type="file" name="shot" accept="image/*"></label>
         <label class="wide">Notes<input name="notes"></label>

@@ -144,6 +144,7 @@ const outcomeCell = (p) => p.outcome === "win" || p.outcome === "loss" || p.outc
 
 function renderMine() {
   loadReview();
+  loadIctReview();
   const rows = journal.data.plans.filter((p) => p.mine);
   $("#journalMine").innerHTML = `<tr><th>Opened</th><th>Market</th><th>Setup</th><th>Plan</th><th>Result</th><th>Confluences</th><th></th></tr>` +
     (rows.map((p) => `<tr data-id="${p.id}" class="jrow"><td>${jTime(p.created_utc)}</td><td>${esc(p.market)}</td><td class="small">${esc(p.setup_id)}</td>
@@ -507,7 +508,9 @@ async function submitJournalForm(e) {
   const body = Object.fromEntries(fd.entries());
   body.taken = fd.get("taken") === "on";
   body.off_system = fd.get("off_system") === "on";
-  body.confluences = [...fd.getAll("conf"), ...(fd.get("conf_other") ? [fd.get("conf_other")] : [])];
+  const ictSel = ["ict_entry", "ict_zone", "ict_swept"].map((k) => fd.get(k)).filter(Boolean);
+  body.confluences = [...fd.getAll("conf"), ...ictSel, ...(fd.get("conf_other") ? [fd.get("conf_other")] : [])];
+  for (const k of ["ict_entry", "ict_zone", "ict_swept"]) delete body[k];
   body.mistakes = fd.getAll("mistakes");
   for (const k of ["card_id", "planned_entry", "planned_stop", "planned_tp1"]) if (!body[k]) delete body[k];
   delete body.conf;
@@ -574,6 +577,28 @@ async function loadReview() {
       ${(w.worst || []).length ? ` Worst: ${w.worst.map((b) => `${esc(b.setup)} ${R(b.total_r)}`).join(", ")}.` : ""}
       ${(w.rule_breaks || []).length ? ` Rule breaks: ${w.rule_breaks.map((b) => `${esc(b.mistake)} ×${b.n}`).join(", ")}.` : ""}</p>
       <p><b>One thing to fix next week:</b> ${esc(w.one_thing_to_fix || "")}</p><p class="muted">${esc(d.note || "")}</p>`;
+  } catch (e) { el.textContent = e.message; }
+}
+
+async function loadIctReview() {
+  const el = $("#jIctBody");
+  if (!el) return;
+  try {
+    const r = await jfetch("/api/journal/ict");
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Unavailable");
+    const R = (v) => (isNum(v) ? `${v > 0 ? "+" : ""}${num(v, 2)}R` : "–");
+    const g = (x) => (x && x.trades ? `${x.trades} trades, won ${x.won}, ${R(x.avg_r)} a trade` : "none");
+    el.classList.remove("muted");
+    if (!d.all?.trades) { el.innerHTML = `<p>No settled ICT trades yet. Log each one with Setup <b>ict</b> and tick the ICT checklist in the form below.</p><p class="muted">${esc(d.note)}</p>`; return; }
+    const w = d.rules_as_written || {};
+    el.innerHTML = `<p>All your ICT trades: <b>${g(d.all)}</b> (${esc(d.all.label)}).</p>
+      <p>Every core step ticked (the rules as written): ${g(w.all_core_steps)}. A core step skipped: ${g(w.a_core_step_skipped)}.</p>
+      <div class="table-wrap"><table class="jtable"><thead><tr><th>Step</th><th>Ticked</th><th>Not ticked</th></tr></thead><tbody>
+      ${(d.by_step || []).map((s) => `<tr><td>${esc(s.step)}${s.core ? "" : " <span class=\"muted\">(supporting)</span>"}</td><td>${g(s.ticked)}</td><td>${g(s.not_ticked)}</td></tr>`).join("")}
+      </tbody></table></div>
+      ${Object.entries(d.by_choice || {}).map(([k, rows]) => `<p><b>${esc({ entry: "Entry", zone: "Killzone", swept: "Liquidity swept" }[k] || k)}:</b> ${rows.filter((x) => x.trades).map((x) => `${esc(x.choice)} ${g(x)}`).join("; ") || "not recorded"}</p>`).join("")}
+      <p class="muted">${esc(d.note)}</p>`;
   } catch (e) { el.textContent = e.message; }
 }
 
