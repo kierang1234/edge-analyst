@@ -306,6 +306,12 @@ def every_15(now: pd.Timestamp | None = None, log=print) -> dict:
         out["paper"] = paper(now=now, log=log, catch_up=now.minute < 15)
     except Exception as e:
         log(f"paper trades failed: {type(e).__name__}: {str(e)[:80]}")
+    try:  # 10 Dec 2026 (user's request): what's working, by strategy and type of trade, once an hour (quantscreen/book/working.py)
+        if now.minute < 15:
+            from .working import refresh as working_refresh
+            working_refresh(log=log)
+    except Exception as e:
+        log(f"what's working failed: {type(e).__name__}: {str(e)[:80]}")
     return out
 
 

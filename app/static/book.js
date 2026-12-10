@@ -335,6 +335,36 @@ async function loadPlusR(where) {
   } catch (e) { el.innerHTML = ""; }
 }
 
+async function loadWorking(where) {
+  const el = $(where);
+  if (!el) return;
+  try {
+    const r = await fetch("/api/book/working");
+    const d = await r.json();
+    if (!r.ok || d.unavailable) { el.innerHTML = ""; return; }
+    const R = (v) => (isNum(v) ? `${v > 0 ? "+" : ""}${num(v, 3)}R` : "–");
+    const ci = (x) => (x.ci95 ? `${R(x.ci95[0])} to ${R(x.ci95[1])}` : "–");
+    const t = d.total || {};
+    const names = { family: "By source", side: "Long or short", entry: "Entry type", time: "Time of the fill (New York)", family_30d: "Last 30 days, by source",
+      market: "By market (30+ trades)", strategy: "By strategy (30+ trades)" };
+    const table = (k) => {
+      let rows = (d.groups || {})[k] || [];
+      if (k === "market" || k === "strategy") rows = rows.filter((x) => x.n >= 30);
+      if (!rows.length) return "";
+      return `<div class="sub-h">${esc(names[k])}</div><div class="table-wrap"><table class="small"><thead><tr><th>Group</th><th class="num">Trades</th><th class="num">Won</th><th class="num">Avg</th><th class="num">95% range</th><th>Verdict</th></tr></thead><tbody>
+        ${rows.map((x) => `<tr><td>${esc(x.group)}</td><td class="num">${x.n}</td><td class="num">${isNum(x.won_pct) ? x.won_pct + "%" : "–"}</td><td class="num">${R(x.avg_r)}</td><td class="num">${ci(x)}</td><td><b>${esc(x.label || "")}</b></td></tr>`).join("")}</tbody></table></div>`;
+    };
+    const hist = (d.history || []).slice(-10).map((h) => `${esc(h.date)}: ${h.total?.n ?? 0} trades, ${R(h.total?.avg_r)}${h.working?.length ? ` · working: ${esc(h.working.join(", "))}` : ""}`).join("<br>");
+    el.innerHTML = `<div class="card"><div class="card-h"><h2>What's working (every virtual trade)</h2><span class="small muted">updated ${esc(d.built || "")} UK, hourly</span></div>
+      <p>All settled virtual trades: <b>${t.n ?? 0}</b>, won ${t.won_pct ?? "–"}%, <b>${R(t.avg_r)}</b> a trade after costs (${ci(t)}): <b>${esc(t.label || "")}</b>.
+      ${(d.working || []).length ? `Flagged WORKING: ${d.working.map((x) => esc(x.dimension + ": " + x.group)).join(", ")}.` : "Nothing is flagged WORKING yet."}</p>
+      ${["family", "family_30d", "side", "entry", "time", "market", "strategy"].map(table).join("")}
+      ${hist ? `<div class="sub-h">Day by day</div><p class="small mono">${hist}</p>` : ""}
+      ${d.your_trades ? `<p class="small">${esc(d.your_trades.note)} ${d.your_trades.n} trades, ${R(d.your_trades.avg_r)} a trade.</p>` : ""}
+      <p class="small muted">${esc(d.note || "")} Groups checked: ${d.checked_groups ?? "–"}.</p></div>`;
+  } catch (e) { el.innerHTML = ""; }
+}
+
 async function loadScoreboard(where) {
   const el = $(where);
   if (!el) return;
@@ -422,10 +452,11 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="aiDeskBook"></div><div id="ladderBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="libraryBook"></div><div id="btLabBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="breakoutHoldBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="aiDeskBook"></div><div id="ladderBook"></div><div id="workingBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="libraryBook"></div><div id="btLabBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="breakoutHoldBook"></div><div id="forwardBook"></div>`);
     if (typeof loadAiDesk === "function") loadAiDesk("#aiDeskBook");
     loadLadder("#ladderBook");
     loadPlusR("#plusRBook");
+    loadWorking("#workingBook");
     loadShort("#shortBook");
     loadLibraryPlaybook("#libraryBook");
     loadBtLab("#btLabBook");

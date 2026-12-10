@@ -673,6 +673,11 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   in 'My strategies'. TESTING <30, DROPPED avg<0 from 30 (sticky), judged once at 100 (day-blocked 95% interval > 0). ~1-3 trades a year a
   market in 2016-2023: expect years. Never edit; a change is a new registration: extra files research/forward_user_ict_*.json join with
   their own start (X3204 market-entry cells from 2026-12-11).
+- What's working (10 Dec 2026, user's request: 'keep track of what strategies and types of trades are working'): `quantscreen/book/working.py`,
+  every settled, filled SYSTEM virtual trade (sources paper / scan / dashboard / alert / forward; the user's own trades apart) by source, strategy,
+  side, market, entry type, New York time of the fill and the last 30 days; day-clustered intervals; labels fixed in the module (WORKING needs
+  the lower bound above 0 at 1 - 0.05/N over groups with 30+). Hourly in `live_scan.every_15` -> live_scan ids 'working' and 'working_history'
+  (one row a day); `/api/book/working`, Strategies-page card 'What's working'. First build: 3869 trades, -0.183R, nothing WORKING.
 - Live ICT alerts (10 Dec 2026, user's call): `research/search/user_ict_live.py`, called by `live_scan.every_15` (scan.yml), NY 09:35-15:45
   weekdays: the live-test cells (forward_user_ict*.json) on QQQ SPY GLD USO, same orders() on Yahoo completed 5m bars, today's setups saved to
   live_scan id 'ict_live' (`/api/ict_live`, Scan-page card 'Your ICT model: today's setups'); a signal under 25 min old is pushed once (tag

@@ -788,6 +788,13 @@ def pd_ts(x):
     return t.tz_localize("Europe/Dublin") if t.tzinfo is None else t
 
 
+@app.get("/api/book/working")
+def book_working():
+    """What's working: every settled system virtual trade by strategy and type of trade (saved hourly by the GitHub job)."""
+    from quantscreen.book.working import load
+    return jsonable(load())
+
+
 @app.get("/api/ict_live")
 def ict_live():
     """Today's setups from the user's ICT model (saved by the 15-minute GitHub job; the server never scans)."""
