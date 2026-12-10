@@ -1,0 +1,19 @@
+{
+ "id": "forward_user_ict_v1",
+ "written": "2026-12-10, before any forward data (the first signal counted is on 2026-12-11)",
+ "start": "2026-12-11",
+ "why": "The user's call (chat, 10 Dec 2026: 'Track it live'): their ICT day-trading model had too few development trades to judge (rounds 32, 33, 35: X3201 as written 8 index/commodity trades +0.43R; without premium/discount 22 trades +0.25R; looser bias readings ~0R). Live virtual trading on new data is the only fair test left. Paper only.",
+ "cells": [
+  {"id": "X3201", "name": "Your ICT model as written", "variant": "as_written", "spec": "setups/search/X3201_v1.json",
+   "development": "8 trades 2016-2023, +0.43R after costs, 95% range -0.51 to +1.36 (research/search/x3201_result.json)"},
+  {"id": "X3203.both", "name": "Your ICT model without the premium/discount rule", "variant": "X3203:both", "spec": "setups/search/X3203_v1.json",
+   "development": "22 trades 2016-2023, +0.25R after costs, 95% range -0.30 to +0.84 (research/search/x3203_result.json)"}
+ ],
+ "markets": ["QQQ", "SPY", "GLD", "USO"],
+ "markets_note": "US100, US500, gold and oil CFDs via their ETF proxies. The stocks are left out: they lost after the 0.27% spread in every reading tested.",
+ "code": "research/search/user_ict.py orders() and aux_readings() unchanged (the backtest's code), on Ctx objects filled from Yahoo data by research/search/user_ict_forward.py: completed 5m regular-session bars (60 days), 1h bars (for 1h swings and 4H bars: 09:30-13:30 and 13:30-16:00 New York, as research/harness/data.four_hour), daily bars (daily bias, previous day / week levels, 14-day range). Alpaca SIP in the backtest, Yahoo here: the same rules on a different feed.",
+ "fills_costs": "research/harness/sim.py exactly as the backtest: limit fills on 5m bars, stop first, 0.05 ATR stop slippage, 2R half + breakeven, the rest at the opposite liquidity, flat at 15:30 New York, Trading 212 CFD costs. Daily stop (2 losses / +2R) applied per cell across the four markets.",
+ "frozen": "A closed trade is kept as first counted (backtests/research/forward/user_ict_frozen.csv.gz); Yahoo revisions never change it. Trades still open are not counted.",
+ "status": "Per cell, all four markets pooled: TESTING under 30 closed trades; from the 30th, average below 0R = DROPPED (sticky); judged ONCE at 100 closed trades: KEPT only if the day-blocked 95% interval is above 0 after costs. Never a trade call: a KEPT cell is a candidate for the user.",
+ "never": "Never edit a cell's rules; a change is a new registration with its own start. Never re-run the development years."
+}
