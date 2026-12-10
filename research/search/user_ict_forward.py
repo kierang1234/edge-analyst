@@ -19,6 +19,10 @@ warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[2]
 PRE = json.loads((ROOT / "research" / "forward_user_ict.json").read_text())
 START = pd.Timestamp(PRE["start"])
+# later registrations (research/forward_user_ict_*.json, e.g. X3204 from 11 Dec 2026): their cells join with their own start
+for _f in sorted((ROOT / "research").glob("forward_user_ict_*.json")):
+    _x = json.loads(_f.read_text())
+    PRE["cells"] = PRE["cells"] + [{**c, "start": _x["start"], "prereg": f"research/{_f.name}"} for c in _x["cells"]]
 OUT = ROOT / "backtests" / "research" / "user_ict_forward.json"
 FROZEN = ROOT / "backtests" / "research" / "forward" / "user_ict_frozen.csv.gz"
 KEY = ["strategy", "market", "side", "signal_time"]
@@ -26,7 +30,10 @@ KEY = ["strategy", "market", "side", "signal_time"]
 
 def variant(cell: dict) -> dict:
     from research.search import user_ict as U
-    return U.VARIANTS["as_written"] if cell["variant"] == "as_written" else U.VARIANTS_X3203[cell["variant"].split(":")[1]]
+    if cell["variant"] == "as_written":
+        return U.VARIANTS["as_written"]
+    spec, name = cell["variant"].split(":")
+    return {"X3203": U.VARIANTS_X3203, "X3204": U.VARIANTS_X3204}[spec][name]
 
 
 # ------------------------------------------------------------------ Yahoo data (completed bars only)
@@ -129,7 +136,8 @@ def market_trades(sym: str, frames: tuple) -> pd.DataFrame:
     aux = U.aux_readings(ctx.df, pad_daily(daily, ctx.date), fomc, U._skip_days(sym, ctx.date))
     out = []
     for cell in PRE["cells"]:
-        ods = U.orders(ctx, aux, variant(cell), start=START, end=pd.Timestamp("2100-01-01"))
+        st = max(START, pd.Timestamp(cell.get("start", START)))
+        ods = U.orders(ctx, aux, variant(cell), start=st, end=pd.Timestamp("2100-01-01"))
         rows = SIM.run(ctx.df, ods, sym, delay=0, atr_col="atr_bar")
         if rows:
             t = SIM.add_costs(pd.DataFrame(rows))

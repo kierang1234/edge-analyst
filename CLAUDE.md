@@ -668,7 +668,8 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   own orders() on a Ctx filled by fill_ctx; previous-session lookups take the last COMPLETED day) -> backtests/research/user_ict_forward.json
   + frozen trades backtests/research/forward/user_ict_frozen.csv.gz; journal setup `uict.*` (import_research); /api/rulebook key `ict`, card
   in 'My strategies'. TESTING <30, DROPPED avg<0 from 30 (sticky), judged once at 100 (day-blocked 95% interval > 0). ~1-3 trades a year a
-  market in 2016-2023: expect years. Never edit; a change is a new registration.
+  market in 2016-2023: expect years. Never edit; a change is a new registration: extra files research/forward_user_ict_*.json join with
+  their own start (X3204 market-entry cells from 2026-12-11).
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).
