@@ -1,0 +1,19 @@
+{
+ "id": "X3203",
+ "version": 1,
+ "round": 35,
+ "runner": "research/search/user_ict.py --spec X3203",
+ "name": "The user's ICT model without the premium / discount rule, under each of the four bias readings (X3201 as written + X3202's three)",
+ "written": "2026-12-10, before any code or run (strategy search round 35; the strategy lab used rounds 33-34 for X3301 / X3401; development data only, bars before 2024-01-01)",
+ "why": "The user's call (chat, 10 Dec 2026: 'Yes, test it'): after X3201 / X3202 the two biggest cuts were the 4H premium / discount rule (on QQQ it removed more than half the setups left after the bias) and the limit fill. This drops ONLY the premium / discount rule. X3201's and X3202's results were seen before this was written, so the bias reading is NOT chosen from them: all four readings run, each its own cell, and the multiple-testing bar counts all of them.",
+ "unchanged": "Everything else exactly as X3201_v1.json / X3202_v1.json: sweep against the bias, 5m body-close MSS with displacement and an FVG (IFVG accepted), windows 09:30-11:00 and 14:00-15:00 New York, limit at the FVG's near edge (CE when >= 1 ATR tall), 30-minute / 1R / window cancels, stop 0.25 ATR beyond the sweep with the 0.67 ATR floor, 2R half + breakeven, rest at the nearest opposite liquidity >= 2R, flat 15:30 New York, supporting readings, skip rules, daily stop, costs, markets, years.",
+ "cells": {
+  "both": "daily bias AND 4H structure agree (X3201's bias), no premium / discount",
+  "daily_only": "X3202 daily_only, no premium / discount",
+  "draw_near": "X3202 draw_near, no premium / discount",
+  "draw_close": "X3202 draw_close, no premium / discount"
+ },
+ "groups": "index_commodity_cfds (QQQ, SPY from 2016; GLD, USO from 2020) and stocks (NVDA, TSLA, AAPL, META from 2020): 8 ledger cells.",
+ "development_end": "2024-01-01",
+ "judged": "Each cell. Finalist (protocol): 100+ development trades, average R after costs above 0 with the day-blocked interval above 0 at 1 - 0.05/N (N = every ledger cell), better than 90% of random entries (checked only if the interval passes). A finalist gets ONE look at 2024-01-01..2026-11-21."
+}
