@@ -1,5 +1,5 @@
 {
- "built": "2026-12-10 05:07",
+ "built": "2026-12-10 12:03",
  "preregs": [
   "forward_short_v1",
   "forward_short_d1",
@@ -233,7 +233,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-11-03",
+   "next_checkpoint_est": "2027-11-04",
    "backtest": {
     "trades_per_year": 111.1,
     "avg_r": 0.0157,
@@ -258,7 +258,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2031-01-02",
+   "next_checkpoint_est": "2031-01-03",
    "backtest": {
     "trades_per_year": 24.6,
     "avg_r": 0.176,

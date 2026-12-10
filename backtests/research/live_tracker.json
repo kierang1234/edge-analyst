@@ -1,5 +1,5 @@
 {
- "built": "2026-12-10 05:07",
+ "built": "2026-12-10 12:03",
  "account_eur": 10000.0,
  "risk_pct": 0.5,
  "rows": [
@@ -219,9 +219,9 @@
    "win_pct": 2.4,
    "avg_r": -1.0305,
    "total_r": -43.282,
-   "eur": -2164.08,
+   "eur": -2164.09,
    "max_dd_r": 43.282,
-   "losing_run_now": 9,
+   "losing_run_now": 14,
    "last20_avg_r": -0.8643,
    "first": "2026-11-25",
    "last": "2026-12-09",
