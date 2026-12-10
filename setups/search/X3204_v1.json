@@ -1,0 +1,18 @@
+{
+ "id": "X3204",
+ "version": 1,
+ "round": 36,
+ "runner": "research/search/user_ict.py --spec X3204",
+ "name": "The user's ICT model entered at market on the break (next 5m open after the MSS) instead of a limit at the FVG",
+ "written": "2026-12-10, before any code or run (strategy search round 36; development data only, bars before 2024-01-01)",
+ "why": "The user said 'keep going' (10 Dec 2026) after rounds 32-35. In X3201 the second-biggest cut after the bias / discount rules was the limit fill: on QQQ 15 limit orders gave 2 fills (price rarely came back to the FVG's near edge within 30 minutes, or ran 1R first). The user enters on the 1m, nearer the break than a 5m limit. This changes ONLY the entry: a market order filled at the open of the bar after the MSS bar. Earlier, related: X1201 / X1202 (S43 / S25 at market) had no walk-forward record. Results of X3201-X3203 were seen before this was written; the bias reading is the user's own (daily AND 4H agree), not picked from them.",
+ "changes": "Entry: market at the next 5m bar's open after the MSS bar (the simulator's next-bar fill). The stop, the 0.67 ATR floor and both targets are computed from the MSS bar's close (the best estimate of the fill known at the signal): stop 0.25 ATR beyond the sweep's extreme (at least 0.67 ATR from that close), TP1 = 2R half + breakeven, TP2 = the nearest opposite liquidity at least 2R from that close (none = no trade). The premium / discount test uses that close. No 30-minute / 1R cancel (nothing rests).",
+ "unchanged": "Everything else as X3201_v1.json: bias (daily AND 4H), sweep against the bias, 5m body-close MSS with displacement and an FVG (IFVG accepted), windows 09:30-11:00 and 14:00-15:00 New York, supporting readings, skip rules, daily stop, flat 15:30 New York, costs.",
+ "cells": {
+  "with_discount": "X3201's premium / discount rule kept",
+  "no_discount": "premium / discount rule dropped (as X3203.both)"
+ },
+ "groups": "index_commodity_cfds only (QQQ, SPY from 2016; GLD, USO from 2020). The stocks are left out before the run: they lost after the 0.27% spread in every reading of rounds 32-35. 2 ledger cells.",
+ "development_end": "2024-01-01",
+ "judged": "Each cell. Finalist (protocol): 100+ development trades, average R after costs above 0 with the day-blocked interval above 0 at 1 - 0.05/N (N = every ledger cell), better than 90% of random entries (checked only if the interval passes). A finalist gets ONE look at 2024-01-01..2026-11-21."
+}
