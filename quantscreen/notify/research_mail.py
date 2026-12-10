@@ -187,6 +187,32 @@ def weekly(now: pd.Timestamp | None = None, force: bool = False, preview: str | 
                 f"{x['vs_backtest']} vs its backtest" if x.get("vs_backtest") else "",
                 "too few to judge" if n < 30 else ""]
         return ", ".join(b for b in bits if b)
+    try:  # 10 Dec 2026 (user's request): what's working, every settled virtual trade by strategy and type (quantscreen/book/working.py)
+        from ..book.working import load as working_load
+        wk_ = working_load()
+        t = wk_.get("total") or {}
+        if t.get("n"):
+            fl = wk_.get("working") or []
+            summ.insert(0, f"What's working: {t['n']} settled virtual trades, {_r(t.get('avg_r'))} a trade after costs ({t.get('label', '')}); "
+                           + (("flagged WORKING: " + ", ".join(f"{x['dimension']} {x['group']}" for x in fl)) if fl else "nothing flagged WORKING") + ".")
+            hist = wk_.get("history") or []
+            prev = next((h for h in reversed(hist) if pd.Timestamp(h["date"]).tz_localize("Europe/London") <= now - pd.Timedelta(days=7)), None)
+            items = []
+            for dim, label in (("family", "Source"), ("side", "Side"), ("entry", "Entry type"), ("time", "Time of the fill")):
+                for x in (wk_.get("groups") or {}).get(dim, []):
+                    if x["n"] >= 30:
+                        items.append(f"<b>{E(label)}: {E(x['group'])}</b>: {x['n']} trades, won {x.get('won_pct')}%, {_r(x.get('avg_r'))} a trade, "
+                                     f"95% range {_r((x.get('ci95') or [None])[0])} to {_r((x.get('ci95') or [None, None])[1])}: <b>{E(x.get('label', ''))}</b>")
+            for x in (wk_.get("groups") or {}).get("strategy", []):
+                if x["n"] >= 30 and (x.get("avg_r") or 0) > 0:
+                    items.append(f"<b>Strategy {E(x['group'])}</b> (positive so far): {x['n']} trades, {_r(x.get('avg_r'))} a trade: <b>{E(x.get('label', ''))}</b>")
+            if prev and prev.get("total"):
+                items.append(f"A week ago: {prev['total'].get('n')} trades, {_r(prev['total'].get('avg_r'))} a trade.")
+            sections.append(section("What's working (every virtual trade, by type)", items,
+                                     "Groups under 30 trades are left out (too few). WORKING allows for how many groups are checked; "
+                                     "it is a flag to watch, never a proof or a trade call."))
+    except Exception:  # noqa: BLE001
+        pass
     tr = _load("live_tracker.json")
     if tr.get("rows"):
         sm = tr.get("summary") or {}
