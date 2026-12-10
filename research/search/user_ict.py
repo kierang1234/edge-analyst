@@ -33,8 +33,12 @@ VARIANTS = {"as_written": {"support": True, "skips": True, "windows": WINDOWS},
             "am_only": {"support": True, "skips": True, "windows": AM_ONLY}}
 # X3202 (round 33, setups/search/X3202_v1.json): the same model with a looser daily bias, three readings, each judged
 VARIANTS_X3202 = {b: {"support": True, "skips": True, "windows": WINDOWS, "bias": b} for b in ("daily_only", "draw_near", "draw_close")}
+# X3203 (round 35, setups/search/X3203_v1.json): no premium / discount rule, under each of the four bias readings
+VARIANTS_X3203 = {b: {"support": True, "skips": True, "windows": WINDOWS, "bias": b, "discount": False}
+                  for b in ("both", "daily_only", "draw_near", "draw_close")}
 RUNS = {"X3201": {"round": 32, "variants": VARIANTS, "judged": ("as_written",)},
-        "X3202": {"round": 33, "variants": VARIANTS_X3202, "judged": tuple(VARIANTS_X3202)}}
+        "X3202": {"round": 33, "variants": VARIANTS_X3202, "judged": tuple(VARIANTS_X3202)},
+        "X3203": {"round": 35, "variants": VARIANTS_X3203, "judged": tuple(VARIANTS_X3203)}}
 
 
 # ------------------------------------------------------------------ per-bar readings (completed data only)
@@ -207,7 +211,7 @@ def orders(ctx, aux: dict, v: dict, start: pd.Timestamp | None = None, end: pd.T
                     continue
                 px = (z.top if side > 0 else z.bot) if (z.top - z.bot) < ai else z.mid
                 eq4 = (sh4[e.i] + sl4[e.i]) / 2 if (sh4 is not None and np.isfinite(sh4[e.i]) and np.isfinite(sl4[e.i])) else np.nan
-                if not np.isfinite(eq4) or side * (px - eq4) >= 0:  # longs below the 4H equilibrium, shorts above
+                if v.get("discount", True) and (not np.isfinite(eq4) or side * (px - eq4) >= 0):  # longs below the 4H EQ, shorts above
                     continue
                 stop = sw["extreme"] - side * 0.25 * ai
                 if side * (px - stop) < 0.67 * ai:

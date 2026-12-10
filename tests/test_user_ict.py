@@ -134,3 +134,16 @@ def test_x3202_bias_readings_use_known_data_only():
             a2 = U.aux_readings(c2.df, None, set(), set())
             a2["close_loc"] = np.full(c2.n, 0.8)
             assert any(x["i"] == od["i"] and abs(x["stop"] - od["stop"]) < 1e-9 for x in U.orders(c2, a2, v, end=pd.Timestamp("2099-01-01"))), b
+
+
+def test_x3203_drops_only_the_discount_rule():
+    """Without premium / discount, every X3201-style order is still there (same entry, stop, targets) and only orders are added."""
+    for seed in range(3):
+        df = _walk(seed)
+        ctx = _ctx(df, 1)
+        aux = U.aux_readings(ctx.df, None, set(), set())
+        with_d = U.orders(ctx, aux, U.VARIANTS["no_support"], end=pd.Timestamp("2099-01-01"))
+        without = U.orders(ctx, aux, {**U.VARIANTS["no_support"], "discount": False}, end=pd.Timestamp("2099-01-01"))
+        key = lambda o: (o["i"], o["side"], round(o["entry"], 9), round(o["stop"], 9))
+        assert {key(o) for o in with_d} <= {key(o) for o in without}
+    assert all(not v["discount"] for v in U.VARIANTS_X3203.values()) and U.RUNS["X3203"]["round"] == 35
