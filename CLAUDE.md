@@ -663,6 +663,9 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   with discount 31 trades +0.16R; no discount 62 trades +0.22R net (+0.30 gross), 58% won, 95% -0.07 to +0.49, strict -0.26 to +0.66.
   QQQ +0.67R/21, SPY +0.09/14, USO +0.03/12, GLD -0.16/15; stops ~2.8 ATR(5m), half the exits at the 15:30 close. Under 100: no finalist,
   no holdout look. The best ICT result so far, not proven. Never re-run.
+  Replication (one look, research/replicate_x3204.json / .py -> backtests/research/replicate_x3204.json; DIA IWM 2016-23, SLV UNG 2020-23):
+  FAILS. no_discount 66 trades -0.30R net (-0.24R gross), 95% -0.53 to -0.06 (DIA -0.53/22, IWM -0.31/24); with_discount 37 trades -0.17R.
+  Treat X3204's development result as specific to QQQ or luck. Its live cells keep running (registered). Never re-run.
 - Live test of the user's ICT model (10 Dec 2026, user's call 'Track it live'): `research/forward_user_ict.json` (from 2026-12-11; X3201 as
   written and X3203.both on QQQ SPY GLD USO), `research/search/user_ict_forward.py` nightly in book.yml (Yahoo 5m / 1h / 1d, the backtest's
   own orders() on a Ctx filled by fill_ctx; previous-session lookups take the last COMPLETED day) -> backtests/research/user_ict_forward.json
