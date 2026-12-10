@@ -1,0 +1,165 @@
+{
+ "id": "X3204",
+ "round": 36,
+ "built": "2026-12-10 12:00",
+ "n_cells": 115,
+ "strict_conf": 0.9995652173913043,
+ "development_end": "2024-01-01",
+ "cells": {
+  "index_commodity_cfds|with_discount": {
+   "trades": 31,
+   "avg_net_r": 0.164,
+   "avg_gross_r": 0.2329,
+   "won_pct": 58.1,
+   "ci95": [
+    -0.20870071351314917,
+    0.5499502444624481
+   ],
+   "ci_strict_0.99957": [
+    -0.4345667573615533,
+    0.826768499575787
+   ],
+   "from": "2016-04-06",
+   "to": "2023-10-31",
+   "by_market": {
+    "GLD": [
+     6,
+     -0.385
+    ],
+    "QQQ": [
+     12,
+     0.747
+    ],
+    "SPY": [
+     7,
+     -0.31
+    ],
+    "USO": [
+     6,
+     0.101
+    ]
+   },
+   "by_year": {
+    "2016": [
+     3,
+     0.986
+    ],
+    "2019": [
+     2,
+     -0.126
+    ],
+    "2020": [
+     4,
+     -0.48
+    ],
+    "2021": [
+     4,
+     0.511
+    ],
+    "2022": [
+     8,
+     -0.014
+    ],
+    "2023": [
+     10,
+     0.236
+    ]
+   },
+   "exit_reasons": {
+    "time": 16,
+    "stop": 11,
+    "tp1+time": 3,
+    "tp2": 1
+   },
+   "zone": {
+    "FVG": 19,
+    "IFVG": 12
+   },
+   "median_risk_atr": 3.036,
+   "finalist": false,
+   "judged": true
+  },
+  "index_commodity_cfds|no_discount": {
+   "trades": 62,
+   "avg_net_r": 0.2168,
+   "avg_gross_r": 0.296,
+   "won_pct": 58.1,
+   "ci95": [
+    -0.06762090139849192,
+    0.492708255034328
+   ],
+   "ci_strict_0.99957": [
+    -0.25592321553406416,
+    0.6617746370953648
+   ],
+   "from": "2016-04-06",
+   "to": "2023-10-31",
+   "by_market": {
+    "GLD": [
+     15,
+     -0.156
+    ],
+    "QQQ": [
+     21,
+     0.673
+    ],
+    "SPY": [
+     14,
+     0.092
+    ],
+    "USO": [
+     12,
+     0.031
+    ]
+   },
+   "by_year": {
+    "2016": [
+     5,
+     1.028
+    ],
+    "2017": [
+     1,
+     2.312
+    ],
+    "2018": [
+     1,
+     -0.118
+    ],
+    "2019": [
+     5,
+     -0.485
+    ],
+    "2020": [
+     9,
+     0.303
+    ],
+    "2021": [
+     11,
+     0.323
+    ],
+    "2022": [
+     12,
+     0.165
+    ],
+    "2023": [
+     18,
+     0.015
+    ]
+   },
+   "exit_reasons": {
+    "time": 32,
+    "stop": 22,
+    "tp2": 4,
+    "tp1+time": 4
+   },
+   "zone": {
+    "FVG": 41,
+    "IFVG": 21
+   },
+   "median_risk_atr": 2.818,
+   "finalist": false,
+   "judged": true
+  }
+ },
+ "note": "Development data only (signals before 2024-01-01); costs: Trading 212 spreads (research/harness/costs.py) and 0.05 ATR stop slippage. Judged cells: with_discount, no_discount; any others are ablations for information. Random-entry check runs only if the strict interval passes. Fills on 5m bars (the user enters on the 1m); no London killzone or Asia/London levels in these years."
+}

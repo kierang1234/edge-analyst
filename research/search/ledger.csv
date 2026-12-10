@@ -112,3 +112,5 @@ round,id,group,trades,net_r,finalist
 35,X3203.daily_only,stocks,64,-0.2191,False
 35,X3203.draw_near,stocks,48,-0.223,False
 35,X3203.draw_close,stocks,54,-0.2939,False
+36,X3204.with_discount,index_commodity_cfds,31,0.164,False
+36,X3204.no_discount,index_commodity_cfds,62,0.2168,False

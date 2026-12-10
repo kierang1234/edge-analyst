@@ -659,6 +659,10 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   -0.02R, draw_near 35 +0.05R, draw_close 62 -0.05R; stocks 45-64 trades -0.22 to -0.33R net (gross about 0). Every interval spans 0 (stocks:
   upper bound barely above). No finalist. The user's ICT model, in every reading tried (rounds 32, 33, 35), shows no edge after costs and too
   few setups to prove one. Never re-run these.
+- Round 36 (10 Dec 2026, X3204: the user's ICT model entered at market on the break, index/commodity CFDs only, x3204_result.json):
+  with discount 31 trades +0.16R; no discount 62 trades +0.22R net (+0.30 gross), 58% won, 95% -0.07 to +0.49, strict -0.26 to +0.66.
+  QQQ +0.67R/21, SPY +0.09/14, USO +0.03/12, GLD -0.16/15; stops ~2.8 ATR(5m), half the exits at the 15:30 close. Under 100: no finalist,
+  no holdout look. The best ICT result so far, not proven. Never re-run.
 - Live test of the user's ICT model (10 Dec 2026, user's call 'Track it live'): `research/forward_user_ict.json` (from 2026-12-11; X3201 as
   written and X3203.both on QQQ SPY GLD USO), `research/search/user_ict_forward.py` nightly in book.yml (Yahoo 5m / 1h / 1d, the backtest's
   own orders() on a Ctx filled by fill_ctx; previous-session lookups take the last COMPLETED day) -> backtests/research/user_ict_forward.json
