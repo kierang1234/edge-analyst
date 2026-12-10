@@ -774,8 +774,8 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   Virtual: `research/forward_rulebook.json` (U17, H1 from 30 Nov), `python -m research.rulebook.forward` nightly in book.yml (Yahoo 5m),
   journal setup `rb.*`. Checklist mode: `quantscreen/engine/smc/checklist.py`, `/api/rulebook/checklist` (U1-U4, U17, U19; live session only,
   otherwise "No trade" + replay), `/api/rulebook`, "My strategies" card on the Strategies page (`app/static/rulebook.js`).
-  TODO: chart "Show building blocks" overlay, screenshot checklist, annotated chart snapshots per virtual trade, 5-minute live scan of U17/H1,
-  shadow-logging FAIL Us live.
+  Chart overlay "Show building blocks (your rulebook)" is done (`smc.js`, commit 1806e8d). TODO: screenshot checklist, annotated chart
+  snapshots per virtual trade, 5-minute live scan of U17/H1 (both failed replication; nightly virtual trades continue), shadow-logging FAIL Us live.
 - Replication (29 Nov 2026, `research/replicate_positive.json`, one look, `python -m research.replicate` -> REPLICATION.md,
   `backtests/research/replication.json`): frozen rules on unseen data (US indices 1950-1992, 15 international indices, 2016-2019 5m, DIA/IWM).
   Replicates: E24 turn of month (US early +0.209R/620, intl +0.078R/6012, every market positive), TREND monthly index trend (intl +0.93R/407
