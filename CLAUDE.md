@@ -659,6 +659,12 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   -0.02R, draw_near 35 +0.05R, draw_close 62 -0.05R; stocks 45-64 trades -0.22 to -0.33R net (gross about 0). Every interval spans 0 (stocks:
   upper bound barely above). No finalist. The user's ICT model, in every reading tried (rounds 32, 33, 35), shows no edge after costs and too
   few setups to prove one. Never re-run these.
+- Live test of the user's ICT model (10 Dec 2026, user's call 'Track it live'): `research/forward_user_ict.json` (from 2026-12-11; X3201 as
+  written and X3203.both on QQQ SPY GLD USO), `research/search/user_ict_forward.py` nightly in book.yml (Yahoo 5m / 1h / 1d, the backtest's
+  own orders() on a Ctx filled by fill_ctx; previous-session lookups take the last COMPLETED day) -> backtests/research/user_ict_forward.json
+  + frozen trades backtests/research/forward/user_ict_frozen.csv.gz; journal setup `uict.*` (import_research); /api/rulebook key `ict`, card
+  in 'My strategies'. TESTING <30, DROPPED avg<0 from 30 (sticky), judged once at 100 (day-blocked 95% interval > 0). ~1-3 trades a year a
+  market in 2016-2023: expect years. Never edit; a change is a new registration.
 - Round 17 (1 Dec 2026, user's request: catch the big moves of the day, from the root-cause study; and use the user's winning trades):
   X1701 opening drive with the daily trend, X1702 midday trend day (`bt/bigmove.py`; stop >= 0.3 daily ATR, hold or trail 0.5 daily ATR), X1703
   = X1501's retest rule with the user's management (out at the 2nd bar's close if not in profit; exits cut2_1r / cut2_2r, engine `cut_bars`).

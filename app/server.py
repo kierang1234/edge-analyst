@@ -1304,11 +1304,12 @@ def rulebook_results():
     from pathlib import Path as _P
     d = _P(__file__).resolve().parents[1] / "backtests" / "research"
     out = {}
-    for k, name in (("backtest", "my_strategies.json"), ("forward", "my_forward.json")):
+    for k, name in (("backtest", "my_strategies.json"), ("forward", "my_forward.json"), ("ict", "user_ict_forward.json")):
         f = d / name
         out[k] = _json.loads(f.read_text()) if f.exists() else None
-    if out["forward"]:
-        out["forward"].pop("virtual_trades", None)
+    for k in ("forward", "ict"):  # ict: the user's ICT model traded virtually from 11 Dec 2026 (research/forward_user_ict.json)
+        if out[k]:
+            out[k].pop("virtual_trades", None)
     return jsonable(out)
 
 

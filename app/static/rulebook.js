@@ -18,6 +18,8 @@ async function loadRulebook(where) {
       `<td class="num">${x.profit_factor ?? "–"}</td><td class="num">${x.max_losing_run ?? "–"}</td><td class="num">${x.hold_hours_median ?? "–"}</td><td><b>${esc(x.status)}</b></td></tr>`).join("");
     const abl = (b.ablation || []).filter((a) => a.trades).map((a) => `<tr><td>${esc(a.what)}</td><td class="num">${a.trades}</td><td class="num">${a.win_pct}%</td><td class="num">${rbR(a.avg_r)}</td><td class="num">${rbR(a.delta_r)}</td><td>${esc(a.verdict)}</td></tr>`).join("");
     const p3 = ((b.phase3 || {}).results || []).map((x) => `<tr><td>${esc(x.id)} ${esc(x.name)}</td><td class="num">${x.record?.trades ?? 0}</td><td class="num">${rbR(x.record?.avg_r)}</td><td class="num">${rbCI(x.record?.ci95)}</td><td><b>${esc(x.status)}</b></td></tr>`).join("");
+    const ic = d.ict || {};
+    const ict = (ic.cells || []).map((c) => `<tr title="${esc(c.why || "")}"><td>${esc(c.id)} ${esc(c.name)}</td><td class="num">${c.closed}</td><td class="num">${isNum(c.win_pct) ? c.win_pct + "%" : "–"}</td><td class="num">${rbR(c.avg_r)}</td><td class="num">${rbCI(c.ci95)}</td><td class="small">${esc(c.development || "")}</td><td><b>${esc(c.status)}</b></td></tr>`).join("");
     const fw = (f.cells || []).map((c) => `<tr><td>${esc(c.id)} ${esc(c.name)}</td><td class="num">${c.closed}</td><td class="num">${isNum(c.win_pct) ? c.win_pct + "%" : "–"}</td><td class="num">${rbR(c.avg_r)}</td><td class="num">${rbCI(c.ci95)}</td><td class="num">${rbR(c.last20)}</td><td class="num">${rbR(c.last50)}</td><td class="num">${rbR(c.backtest_avg_r)}</td><td>${esc(c.vs_backtest || "–")}</td><td><b>${esc(c.status)}</b></td></tr>`).join("");
     el.innerHTML = `<div class="card"><div class="card-h"><h2>My strategies (your rulebook)</h2><span class="small muted">backtest ${esc(b.built || "")} · ${b.trials ?? 0} counted runs</span></div>
       <ul class="bullets small">${(b.summary || []).map((s) => `<li>${esc(s.replace(/\*\*/g, ""))}</li>`).join("")}</ul>
@@ -36,6 +38,9 @@ async function loadRulebook(where) {
       ${p3 ? `<div class="sub-h">Improved versions and hybrids (walk-forward)</div><div class="table-wrap"><table class="jtable"><thead><tr><th>Strategy</th><th class="num">Trades</th><th class="num">Avg</th><th class="num">95% interval</th><th>Status</th></tr></thead><tbody>${p3}</tbody></table></div>` : ""}
       <div class="sub-h">Virtual trades: live vs backtest (from ${esc(f.start || "30 Nov 2026")})</div>
       <div class="table-wrap"><table class="jtable"><thead><tr><th>Strategy</th><th class="num">Closed</th><th class="num">Won</th><th class="num">Avg</th><th class="num">95% interval</th><th class="num">Last 20</th><th class="num">Last 50</th><th class="num">Backtest avg</th><th>vs backtest</th><th>Status</th></tr></thead><tbody>${fw || `<tr><td colspan="10" class="muted">No virtual trades yet.</td></tr>`}</tbody></table></div>
+      ${ict ? `<div class="sub-h">Your ICT model: virtual trades on new data (from ${esc(ic.start || "11 Dec 2026")}; US100, US500, gold, oil)</div>
+      <div class="table-wrap"><table class="jtable"><thead><tr><th>Version</th><th class="num">Closed</th><th class="num">Won</th><th class="num">Avg</th><th class="num">95% interval</th><th>Backtest 2016-2023</th><th>Status</th></tr></thead><tbody>${ict}</tbody></table></div>
+      <p class="small muted">${esc(ic.note || "")}</p>` : ""}
       <p class="small muted">Under 30 closed trades a figure is too few to judge. VALIDATED is a flag for you, never an automatic switch. Full report: research/results/2026-11-29/MY_STRATEGIES.md.</p></div>`;
     $("#rbCheck").addEventListener("click", runChecklist);
   } catch (e) { el.innerHTML = ""; }
