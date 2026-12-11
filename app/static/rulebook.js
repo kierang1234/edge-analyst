@@ -41,9 +41,36 @@ async function loadRulebook(where) {
       ${ict ? `<div class="sub-h">Your ICT model: virtual trades on new data (from ${esc(ic.start || "11 Dec 2026")}; US100, US500, gold, oil)</div>
       <div class="table-wrap"><table class="jtable"><thead><tr><th>Version</th><th class="num">Closed</th><th class="num">Won</th><th class="num">Avg</th><th class="num">95% interval</th><th>Backtest 2016-2023</th><th>Status</th></tr></thead><tbody>${ict}</tbody></table></div>
       <p class="small muted">${esc(ic.note || "")}</p>` : ""}
+      <div id="rbShadow"></div>
       <p class="small muted">Under 30 closed trades a figure is too few to judge. VALIDATED is a flag for you, never an automatic switch. Full report: research/results/2026-11-29/MY_STRATEGIES.md.</p></div>`;
     $("#rbCheck").addEventListener("click", runChecklist);
+    loadRbShadow();
   } catch (e) { el.innerHTML = ""; }
+}
+
+// Shadow log (11 Dec 2026): every plan the checklists drew live, PASS or FAIL, and how it would have gone
+async function loadRbShadow() {
+  const el = $("#rbShadow");
+  if (!el) return;
+  try {
+    const r = await fetch("/api/rulebook/shadow");
+    const d = await r.json();
+    if (!r.ok || d.unavailable) return;
+    const t = d.total || {};
+    const row = (name, g) => `<td class="num">${g.plans ?? 0}</td><td class="num">${g.filled ?? 0}</td><td class="num">${isNum(g.won_pct) ? g.won_pct + "%" : "–"}</td><td class="num">${rbR(g.avg_gross_r)}</td><td class="num">${rbR(g.avg_net_r)}</td><td class="small">${esc(g.label || "")}</td>`;
+    const head = `<thead><tr><th>Group</th><th class="num">Plans</th><th class="num">Filled</th><th class="num">Won</th><th class="num">Avg before costs</th><th class="num">Avg after costs</th><th></th></tr></thead>`;
+    const strat = (d.by_strategy || []).map((x) => `<tr><td>${esc(x.strategy)} ${x.verdict === "PASS" ? "✓ every rule met" : "✗ a rule failed"}</td>${row("", x)}</tr>`).join("");
+    const rules = (d.by_failed_rule || []).map((x) => `<tr><td>✗ ${esc(x.rule)}</td>${row("", x)}</tr>`).join("");
+    const fun = Object.entries(d.funnel || {}).map(([s, m]) => `${esc(s)}: ${Object.entries(m).map(([k, n]) => `${esc(k)} ${n}`).join(", ")}`).join(" · ");
+    const recent = (d.recent || []).slice(0, 10).map((x) => `<tr><td>${esc(x.day)}</td><td>${esc(x.market)}</td><td>${esc(x.strategy)}</td><td>${x.plan?.side === "long" ? "▲ LONG" : "▼ SHORT"}</td><td>${x.verdict === "PASS" ? "✓ PASS" : "✗ " + esc(x.failed)}</td><td class="num">${isNum(x.plan?.entry) ? num(x.plan.entry, 2) : "–"}</td><td>${esc(x.status === "open" ? "open" : (x.exit_reason || ""))}</td><td class="num">${rbR(x.net_r)}</td></tr>`).join("");
+    el.innerHTML = `<div class="sub-h">Shadow log: every plan the checklists drew live, rules met or not${d.since ? ` (from ${esc(d.since)})` : ""}</div>
+      <p class="small">${t.plans ?? 0} plans (${t.open ?? 0} open). Every rule met: ${d.pass?.filled ?? 0} filled, ${rbR(d.pass?.avg_net_r)} a trade. A rule failed: ${d.fail?.filled ?? 0} filled, ${rbR(d.fail?.avg_net_r)} a trade.</p>
+      ${strat ? `<div class="table-wrap"><table class="jtable">${head}<tbody>${strat}</tbody></table></div>` : ""}
+      ${rules ? `<div class="sub-h">By the required rule that failed</div><div class="table-wrap"><table class="jtable">${head}<tbody>${rules}</tbody></table></div>` : ""}
+      ${recent ? `<div class="table-wrap"><table class="jtable"><thead><tr><th>Day</th><th>Market</th><th>Rule set</th><th>Side</th><th>Rules</th><th class="num">Entry</th><th>Outcome</th><th class="num">R after costs</th></tr></thead><tbody>${recent}</tbody></table></div>` : `<p class="small muted">No plans yet: it starts with the next New York session.</p>`}
+      ${fun ? `<p class="small">Days with no plan, by the first required rule that failed: ${fun}</p>` : ""}
+      <p class="small muted">${esc(d.note || "")}</p>`;
+  } catch (e) { /* section stays empty */ }
 }
 
 async function runChecklist() {

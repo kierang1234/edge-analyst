@@ -792,7 +792,13 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   Virtual: `research/forward_rulebook.json` (U17, H1 from 30 Nov), `python -m research.rulebook.forward` nightly in book.yml (Yahoo 5m),
   journal setup `rb.*`. Checklist mode: `quantscreen/engine/smc/checklist.py`, `/api/rulebook/checklist` (U1-U4, U17, U19; live session only,
   otherwise "No trade" + replay), `/api/rulebook`, "My strategies" card on the Strategies page (`app/static/rulebook.js`).
-  Chart overlay "Show building blocks (your rulebook)" is done (`smc.js`, commit 1806e8d). Screenshot checklist done (10 Dec 2026, see 'Logging the user's ICT trades'). Trade chart snapshots done (11 Dec 2026, see 'Trade gallery'). TODO: 5-minute live scan of U17/H1 (both failed replication; nightly virtual trades continue), shadow-logging FAIL Us live.
+  Chart overlay "Show building blocks (your rulebook)" is done (`smc.js`, commit 1806e8d). Screenshot checklist done (10 Dec 2026, see 'Logging the user's ICT trades'). Trade chart snapshots done (11 Dec 2026, see 'Trade gallery'). Shadow log done (11 Dec 2026, user's go-ahead): `quantscreen/engine/smc/shadow.py`,
+  every 15 min in the NY session (09:35-15:45 ET, live_scan.every_15) checklist.check for U1-U4, U17, U19 on US100 US500 GOLD OIL; each plan
+  recorded once per day / market / rule set / side as PASS or FAIL (which required rules failed; a FAIL later meeting every rule becomes PASS
+  at that time), plus a daily funnel row (first failed rule) when no plan; settled hourly as a would-be trade on Yahoo futures 5m after the
+  record (limit at the entry, stop first, all out at T2 or 15:55 NY, cost data/costs.csv). Table rulebook_shadow; `/api/rulebook/shadow`;
+  section in 'My strategies'. A failed rule doing better is a question for a new pre-registered test, never a reason to drop it.
+  TODO (not recommended): 5-minute live scan of U17/H1 (both failed replication; nightly virtual trades continue).
 - Replication (29 Nov 2026, `research/replicate_positive.json`, one look, `python -m research.replicate` -> REPLICATION.md,
   `backtests/research/replication.json`): frozen rules on unseen data (US indices 1950-1992, 15 international indices, 2016-2019 5m, DIA/IWM).
   Replicates: E24 turn of month (US early +0.209R/620, intl +0.078R/6012, every market positive), TREND monthly index trend (intl +0.93R/407

@@ -302,6 +302,13 @@ def every_15(now: pd.Timestamp | None = None, log=print) -> dict:
         out["ict"] = ict_live(now=now, log=log)
     except Exception as e:
         log(f"ICT live failed: {type(e).__name__}: {str(e)[:80]}")
+    try:  # 11 Dec 2026 (user's go-ahead): shadow log of the rulebook checklists, PASS or FAIL, NY session; settled hourly
+        from ..engine.smc import shadow as rb_shadow
+        out["rulebook_shadow"] = rb_shadow.run(now=now, log=log)
+        if now.minute < 15:
+            rb_shadow.settle(log=log)
+    except Exception as e:
+        log(f"rulebook shadow failed: {type(e).__name__}: {str(e)[:80]}")
     try:
         out["paper"] = paper(now=now, log=log, catch_up=now.minute < 15)
     except Exception as e:

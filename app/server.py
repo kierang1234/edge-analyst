@@ -1461,6 +1461,19 @@ def rulebook_checklist(market: str = "US100", strategy: str = "U19"):
         raise HTTPException(400, str(e))
 
 
+@app.get("/api/rulebook/shadow")
+def rulebook_shadow():
+    """Every plan the rulebook checklists drew live, PASS or FAIL, settled as a would-be trade (quantscreen/engine/smc/shadow.py)."""
+    from quantscreen import journal
+    if not journal.enabled():
+        return {"unavailable": True}
+    from quantscreen.engine.smc.shadow import summary
+    try:
+        return jsonable(summary())
+    except Exception as e:  # database down: the section hides itself
+        return {"unavailable": True, "why": type(e).__name__}
+
+
 @app.get("/api/research/forward")
 def research_forward():
     """The research forward test (backtests/research/forward.json, nightly): virtual trades of the PROMISING strategies vs their backtest."""
