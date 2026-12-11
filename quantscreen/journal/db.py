@@ -80,7 +80,7 @@ def to_pg(sql: str) -> str:
     """SQLite-style SQL -> Postgres: placeholders and INSERT OR IGNORE."""
     if re.match(r"\s*INSERT OR IGNORE INTO", sql, re.I):
         sql = re.sub(r"INSERT OR IGNORE INTO", "INSERT INTO", sql, count=1, flags=re.I) + " ON CONFLICT DO NOTHING"
-    return sql.replace("?", "%s")
+    return sql.replace("%", "%%").replace("?", "%s")  # a literal % (LIKE patterns) must be doubled for psycopg
 
 
 _POOL: dict = {}             # url -> [(connection, last used)]: reused because each new connection costs ~1 s

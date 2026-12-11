@@ -42,3 +42,8 @@ def test_pack_roundtrip_and_strategy_name():
     ch = {"bars": [{"t": 1, "c": 2.5}], "note": "x"}
     assert S.unpack(S.pack(ch)) == ch
     assert S.strategy_of("live.S43.bias") == "S43" and S.strategy_of("discretionary") == "discretionary"
+
+
+def test_to_pg_escapes_literal_percent():
+    from quantscreen.journal.db import to_pg
+    assert to_pg("SELECT * FROM plans WHERE setup_id LIKE 'live.%' AND id = ?") == "SELECT * FROM plans WHERE setup_id LIKE 'live.%%' AND id = %s"
