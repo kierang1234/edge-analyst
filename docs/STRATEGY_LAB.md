@@ -736,20 +736,23 @@ answer is "no trade".
   - emails.yml ran 14 times on 10 Dec, all successful.
   - book.yml's 23:15 UTC run for 10 Dec hadn't started by 03:13 UTC. GitHub skipped or delayed it.
   - scan.yml run 47900025002 is **still "queued" since 7 Dec**. Please cancel it in GitHub Actions.
-- **Scoreboard** (built 2026-12-10 11:53 UTC, 13 hours old). 109 cells: KEPT 0, STILL IN 0, TESTING 100, DROPPED 9. No status changes since the last entry.
-  - Next to reach 30 trades: S25 nasdaq_stocks (29, -0.235R a trade so far), S22 stocks_filings (27), S7 etfs_1h (27).
+- **Scoreboard** (built 2026-12-11 09:51 UTC; the 10 Dec book job ran late, at about 09:00 UTC). 109 cells: KEPT 0, STILL IN 0, TESTING 98, DROPPED 11.
+  - **Dropped on 10 Dec**, both averaging below 0 at their 30th trade:
+    - S19 etfs: 31 trades, -0.09R a trade, 8 signal days. It had been second on the +R leaderboard at 24 trades, which shows how quickly an early lead can be luck.
+    - S25 nasdaq_stocks: 30 trades, -0.223R a trade.
+  - Next to reach 30 trades: S24 nasdaq_stocks (28, -0.43R a trade), S7 etfs_1h (28, -1.02R), S22 stocks_filings (27, -0.04R).
 - **Forward test:**
   - X1701: 4 trades, +0.28R.
   - The lab files (X2501, X2601, X3301): 0 trades.
   - This is progress, not evidence.
-- **Wide forward test** (11:57): 12,213 trades over 697 variants. TESTING 2103, STILL IN 1, DROPPED 74, KEPT 0.
-  - The one STILL IN is S25 nasdaq_stocks order_flow+discount: 30 trades, +0.003R a trade. That's break-even, not a candidate.
+- **Wide forward test** (09:55): 13,926 trades. TESTING 2090, STILL IN 1, DROPPED 87 (up from 74), KEPT 0.
+  - The one STILL IN is S25 nasdaq_stocks order_flow+discount: 31 trades, +0.043R a trade, far too few to judge. It is not a candidate.
 - **Short-term daily trial** (10 Dec 12:03): every cell is TESTING. N3 has 3 closed trades; E21a has 15 open. The first checkpoint is at 100.
 - **Strategy library A-S** (10 Dec 23:51): 67 trades. 17 tests are TESTING, 0 DROPPED, 0 KEPT.
 - **Your ICT model, live test:** 4 cells, all TESTING, data to 9 Dec.
 - **+R leaderboard** (built locally from the scoreboard and lab files only, since the site was down): 45 of 114 strategies have trades, -199.6R over 1865 trades in total.
-  - The leader is S19 stocks: +34.7R over 1181 trades, from only 11 signal days. It is DROPPED.
-  - Next is S19 etfs: +4.6R over 24 trades. That and every other +R entry is under 30 trades: luck until judged.
+  - That build used the 10 Dec scoreboard. The leader was S19 stocks: +34.7R over 1181 trades, from only 11 signal days. It is DROPPED.
+  - Every other +R entry was under 30 trades: luck until judged. S19 etfs was second then, and has since been dropped.
 
 ### Refinement round 37 (X3701)
 
