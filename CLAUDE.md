@@ -60,6 +60,12 @@ upcoming event risk.
 - Win rates and expectancy quoted to the user about the system's real results come from
   `quantscreen.journal.stats.report` (cite the sample size; under 30 trades is too few to judge).
 - `python -m quantscreen.journal settle | report | import FILE --format t212|generic | migrate | where`.
+- Online journal host (11 Dec 2026, user's call): Aiven free PostgreSQL (1 CPU / 1 GB RAM / 1 GB storage, 20 connections, always on,
+  port 24028, not 5432) since Neon's free plan refused every connection from ~21:30 UTC 10 Dec ("exceeded the quota": its monthly
+  compute hours; our every-few-minutes jobs keep it awake). `.env.local` DATABASE_URL = Aiven; the old Neon address is DATABASE_URL_OLD.
+  `python -m quantscreen.journal.copy_pg [--dry-run]` copies every Neon table into Aiven (ON CONFLICT DO NOTHING, sequences moved on) once
+  Neon's monthly quota resets: until then the old history (the user's trades, virtual trades, sent cards, push subscriptions) is not here.
+  Aiven's free plan may power off an unused service: ours is used every few minutes. Watch storage (1 GB): screenshots and live_scan history.
 - Storage: `Journal()` uses Postgres when `DATABASE_URL` is set (env or .env), else `data/journal.db`;
   `Journal(path)` is always SQLite. Never print `DATABASE_URL` or `QS_JOURNAL_PASSWORD`.
 - Only the Mac auto-logs plans (`journal.autolog()`); the website never logs visitors' activity.
