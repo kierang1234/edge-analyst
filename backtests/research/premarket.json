@@ -1,7 +1,7 @@
 {
- "built": "2026-12-10 12:03",
- "data_to": "2026-12-09",
- "for_session": "2026-12-10",
+ "built": "2026-12-11 10:01",
+ "data_to": "2026-12-10",
+ "for_session": "2026-12-11",
  "markets": [
   {
    "market": "US100",
@@ -11,7 +11,7 @@
      "id": "E21a",
      "name": "Daily trend, \u22645 days",
      "side": "long",
-     "status": "open since 2026-12-07 at 646.74 on QQQ (stop 604.2614, now +0.16R)",
+     "status": "open since 2026-12-07 at 646.74 on QQQ (stop 604.2614, now -0.33R)",
      "exit": "out after 5 days",
      "evidence": "walk-forward +0.006R"
     }
@@ -24,21 +24,21 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "QQQ",
-     "data_to": "2026-12-09",
-     "trigger": "off: QQQ (653.69) is below its 200-day line (685.37), so there is no uptrend to buy a dip in",
+     "data_to": "2026-12-10",
+     "trigger": "off: QQQ (632.60) is below its 200-day line (685.49), so there is no uptrend to buy a dip in",
      "possible": false,
-     "fires_below_etf": 622.66,
-     "above_etf": 685.37,
-     "stop_cfd_points": 2104.2,
+     "fires_below_etf": 627.63,
+     "above_etf": 685.49,
+     "stop_cfd_points": 2056.5,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 25577.8,
-     "above_cfd": 28153.8,
+     "fires_below_cfd": 25776.0,
+     "above_cfd": 28152.2,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 20.49 on QQQ)",
+     "stop": "2.5 ATR(14) below the fill (ATR 20.03 on QQQ)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 60.2,
-     "last_close": 653.69,
+     "rsi2_now": 13.6,
+     "last_close": 632.6,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]
@@ -51,7 +51,7 @@
      "id": "E21a",
      "name": "Daily trend, \u22645 days",
      "side": "long",
-     "status": "open since 2026-12-07 at 724.86 on SPY (stop 693.72, now -0.00R)",
+     "status": "open since 2026-12-07 at 724.86 on SPY (stop 693.72, now -0.69R)",
      "exit": "out after 5 days",
      "evidence": "walk-forward +0.006R"
     }
@@ -64,21 +64,21 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "SPY",
-     "data_to": "2026-12-09",
-     "trigger": "off: SPY (724.75) is below its 200-day line (733.28), so there is no uptrend to buy a dip in",
+     "data_to": "2026-12-10",
+     "trigger": "off: SPY (703.50) is below its 200-day line (733.38), so there is no uptrend to buy a dip in",
      "possible": false,
-     "fires_below_etf": 716.36,
-     "above_etf": 733.28,
-     "stop_cfd_points": 374.0,
+     "fires_below_etf": 704.21,
+     "above_etf": 733.38,
+     "stop_cfd_points": 371.6,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 7174.0,
-     "above_cfd": 7343.5,
+     "fires_below_cfd": 7053.7,
+     "above_cfd": 7345.9,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 14.94 on SPY)",
+     "stop": "2.5 ATR(14) below the fill (ATR 14.84 on SPY)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 41.3,
-     "last_close": 724.75,
+     "rsi2_now": 4.6,
+     "last_close": 703.5,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]
@@ -139,7 +139,7 @@
      "id": "E21a",
      "name": "Daily trend, \u22645 days",
      "side": "long",
-     "status": "open since 2026-12-07 at 508.42 on DIA (stop 490.4921, now -0.05R)",
+     "status": "open since 2026-12-07 at 508.42 on DIA (stop 490.4921, now -0.94R)",
      "exit": "out after 5 days",
      "evidence": "walk-forward +0.006R"
     }
@@ -152,21 +152,21 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "DIA",
-     "data_to": "2026-12-09",
-     "trigger": "can't fire next session: a close low enough for RSI(2) under 10 (500.17) would also break the 200-day line (505.80)",
+     "data_to": "2026-12-10",
+     "trigger": "off: DIA (491.58) is below its 200-day line (505.81), so there is no uptrend to buy a dip in",
      "possible": false,
-     "fires_below_etf": 500.17,
-     "above_etf": 505.8,
-     "stop_cfd_points": 2119.0,
+     "fires_below_etf": 492.06,
+     "above_etf": 505.81,
+     "stop_cfd_points": 2164.6,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 49992.5,
-     "above_cfd": 50555.3,
+     "fires_below_cfd": 49196.6,
+     "above_cfd": 50571.3,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 8.48 on DIA)",
+     "stop": "2.5 ATR(14) below the fill (ATR 8.66 on DIA)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 56.9,
-     "last_close": 507.6,
+     "rsi2_now": 5.1,
+     "last_close": 491.58,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]
@@ -179,7 +179,7 @@
      "id": "E21a",
      "name": "Daily trend, \u22645 days",
      "side": "long",
-     "status": "open since 2026-12-07 at 274.9 on IWM (stop 263.8314, now -0.22R)",
+     "status": "open since 2026-12-07 at 274.9 on IWM (stop 263.8314, now -0.97R)",
      "exit": "out after 5 days",
      "evidence": "walk-forward +0.006R"
     }
@@ -192,21 +192,21 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "IWM",
-     "data_to": "2026-12-09",
-     "trigger": "off: IWM (272.44) is below its 200-day line (279.39), so there is no uptrend to buy a dip in",
+     "data_to": "2026-12-10",
+     "trigger": "off: IWM (264.13) is below its 200-day line (279.38), so there is no uptrend to buy a dip in",
      "possible": false,
-     "fires_below_etf": 264.05,
-     "above_etf": 279.39,
-     "stop_cfd_points": 134.8,
+     "fires_below_etf": 264.09,
+     "above_etf": 279.38,
+     "stop_cfd_points": 135.9,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 2650.6,
-     "above_cfd": 2804.6,
+     "fires_below_cfd": 2652.6,
+     "above_cfd": 2806.2,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 5.37 on IWM)",
+     "stop": "2.5 ATR(14) below the fill (ATR 5.41 on IWM)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 54.7,
-     "last_close": 272.44,
+     "rsi2_now": 10.1,
+     "last_close": 264.13,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]
@@ -245,17 +245,7 @@
   {
    "market": "EU50",
    "setups": [],
-   "positions": [
-    {
-     "id": "TREND",
-     "name": "Monthly index trend",
-     "tier": 2,
-     "side": "long",
-     "status": "in: above its 210-day average and its level a year ago at the last month-end",
-     "exit": "out after the first month-end that fails either test; 5 ATR stop",
-     "evidence": "unseen international data +0.93R over 407 trades; most of it before 2010 (-0.20R 2010-19). Not proven."
-    }
-   ],
+   "positions": [],
    "watch": []
   }
  ],

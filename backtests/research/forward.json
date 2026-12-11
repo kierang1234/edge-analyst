@@ -1,8 +1,8 @@
 {
- "built": "2026-12-10 12:02",
+ "built": "2026-12-11 10:00",
  "prereg": "research/forward_research.json",
  "start": "2026-11-30",
- "data_to": "2026-12-09",
+ "data_to": "2026-12-10",
  "cells": [
   {
    "id": "E20",
@@ -194,10 +194,10 @@
    "fill_time": "2026-12-07 00:00:00+00:00",
    "fill": 646.74,
    "stop": 604.2614,
-   "mark_r": 0.164,
-   "nights": 2,
-   "financing_r": 0.0025,
-   "financing_eur": 0.13
+   "mark_r": -0.333,
+   "nights": 3,
+   "financing_r": 0.0038,
+   "financing_eur": 0.19
   },
   {
    "strategy": "E21a",
@@ -206,10 +206,10 @@
    "fill_time": "2026-12-07 00:00:00+00:00",
    "fill": 724.86,
    "stop": 693.72,
-   "mark_r": -0.004,
-   "nights": 2,
-   "financing_r": 0.0039,
-   "financing_eur": 0.19
+   "mark_r": -0.686,
+   "nights": 3,
+   "financing_r": 0.0058,
+   "financing_eur": 0.29
   },
   {
    "strategy": "E21a",
@@ -218,10 +218,10 @@
    "fill_time": "2026-12-07 00:00:00+00:00",
    "fill": 508.42,
    "stop": 490.4921,
-   "mark_r": -0.046,
-   "nights": 2,
-   "financing_r": 0.0047,
-   "financing_eur": 0.24
+   "mark_r": -0.939,
+   "nights": 3,
+   "financing_r": 0.0071,
+   "financing_eur": 0.35
   },
   {
    "strategy": "E21a",
@@ -230,10 +230,10 @@
    "fill_time": "2026-12-07 00:00:00+00:00",
    "fill": 274.9,
    "stop": 263.8314,
-   "mark_r": -0.222,
-   "nights": 2,
-   "financing_r": 0.0041,
-   "financing_eur": 0.21
+   "mark_r": -0.973,
+   "nights": 3,
+   "financing_r": 0.0062,
+   "financing_eur": 0.31
   }
  ],
  "portfolio": {
