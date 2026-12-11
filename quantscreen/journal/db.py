@@ -96,6 +96,8 @@ class DatabaseUnreachable(RuntimeError):
 UNREACHABLE = ("Can't reach the online journal database from this network right now. Some networks (work, school, "
                "public Wi-Fi, some phone hotspots, VPNs) block its port, 5432: try another network. Nothing is lost: "
                "the journal is stored online and the website still has it.")
+QUOTA = ("The online journal database has used up its hosting plan's limit and is refusing connections. Nothing is lost: "
+         "the data is still stored there. It works again once the plan's limit resets or the journal moves to another host.")
 _PG_DOWN: dict = {}          # url -> time before which we don't try again (so pages don't each wait for a timeout)
 _PG_COOL_OFF_S = 60
 
@@ -114,6 +116,8 @@ def _pg_connect(url: str):
         if "password" in str(e).lower() or "authentication" in str(e).lower():
             raise
         _PG_DOWN[url] = time.time() + _PG_COOL_OFF_S
+        if "quota" in str(e).lower():  # the host refuses because the plan's monthly limit is used up (Neon, 10 Dec 2026)
+            raise DatabaseUnreachable(QUOTA) from None
         raise DatabaseUnreachable(UNREACHABLE) from None  # the driver's message names the host; keep it out of pages
     _PG_DOWN.pop(url, None)
     return c
