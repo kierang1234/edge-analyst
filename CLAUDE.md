@@ -66,7 +66,8 @@ upcoming event risk.
   `python -m quantscreen.journal.copy_pg [--dry-run]` copies every Neon table into Aiven (ON CONFLICT DO NOTHING, sequences moved on) once
   Neon's monthly quota resets (Aiven's plans / trades / screenshots ids start at 1,000,001 so Neon's ids never clash; plans whose
   card_id is already on Aiven are skipped; the Mac's nightly scripts/library_forward.sh retries until data/neon_copied exists): until then the old history (the user's trades, virtual trades, sent cards, push subscriptions) is not here.
-  Aiven's free plan may power off an unused service: ours is used every few minutes. Watch storage (1 GB): screenshots and live_scan history.
+  Aiven's free plan may power off an unused service: ours is used every few minutes. Storage (1 GB): `quantscreen/journal/storage.py`
+  checks hourly in live_scan.every_15 (one push a day from 80%, QS_DB_LIMIT_MB) and the Saturday email shows the size and biggest tables.
 - Storage: `Journal()` uses Postgres when `DATABASE_URL` is set (env or .env), else `data/journal.db`;
   `Journal(path)` is always SQLite. Never print `DATABASE_URL` or `QS_JOURNAL_PASSWORD`.
 - Only the Mac auto-logs plans (`journal.autolog()`); the website never logs visitors' activity.

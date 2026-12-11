@@ -187,6 +187,12 @@ def weekly(now: pd.Timestamp | None = None, force: bool = False, preview: str | 
                 f"{x['vs_backtest']} vs its backtest" if x.get("vs_backtest") else "",
                 "too few to judge" if n < 30 else ""]
         return ", ".join(b for b in bits if b)
+    try:  # 11 Dec 2026: how full the online journal is (quantscreen/journal/storage.py)
+        from ..journal.storage import line as storage_line, size as storage_size
+        if (sl := storage_line(storage_size())):
+            summ.append(sl)
+    except Exception:
+        pass
     try:  # 10 Dec 2026 (user's request): what's working, every settled virtual trade by strategy and type (quantscreen/book/working.py)
         from ..book.working import load as working_load
         wk_ = working_load()

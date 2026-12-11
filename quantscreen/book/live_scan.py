@@ -312,6 +312,12 @@ def every_15(now: pd.Timestamp | None = None, log=print) -> dict:
             working_refresh(log=log)
     except Exception as e:
         log(f"what's working failed: {type(e).__name__}: {str(e)[:80]}")
+    try:  # 11 Dec 2026: the journal's storage, hourly; one push a day from 80% of the plan (quantscreen/journal/storage.py)
+        if now.minute < 15:
+            from ..journal.storage import check as storage_check
+            storage_check(log=log)
+    except Exception as e:
+        log(f"storage check failed: {type(e).__name__}: {str(e)[:80]}")
     return out
 
 
