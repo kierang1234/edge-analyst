@@ -721,3 +721,67 @@ answer is "no trade".
 - E24 and C2 have made only about +0.002R a trade since 2010.
 - X2501's result depends on 2025 and on T-bill ETFs.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-11 (Fri, 00:30 UK run), covering Thu 10 Dec
+
+- **Network trouble on this Mac again.** `git pull` timed out (I rebased on the copy of main fetched at 00:30). The website (`/api/book/paper`) didn't answer either of two tries, and Yahoo returned 429. So:
+  - **No per-trade list of Thursday's virtual trades tonight.**
+  - **No scanner replay** for the plumbing check.
+- **Virtual trades, Thu 10 Dec** (from the GitHub job logs):
+  - scan.yml ran 44 times on 10 Dec. All 44 succeeded.
+  - The 21:10 UTC run settled the last 8 open paper trades, leaving 0 open.
+  - The 21:30 and 23:51 runs could not reach the online journal (`DatabaseUnreachable`). In the 21:30 emails run that also stopped the tracker, the forward-trade import and the ETF-trend email check. Settlement wasn't affected, because nothing was left open.
+  - The next hourly run should import the missing forward trades.
+- **Other plumbing:**
+  - emails.yml ran 14 times on 10 Dec, all successful.
+  - book.yml's 23:15 UTC run for 10 Dec hadn't started by 03:13 UTC. GitHub skipped or delayed it.
+  - scan.yml run 47900025002 is **still "queued" since 7 Dec**. Please cancel it in GitHub Actions.
+- **Scoreboard** (built 2026-12-10 11:53 UTC, 13 hours old). 109 cells: KEPT 0, STILL IN 0, TESTING 100, DROPPED 9. No status changes since the last entry.
+  - Next to reach 30 trades: S25 nasdaq_stocks (29, -0.235R a trade so far), S22 stocks_filings (27), S7 etfs_1h (27).
+- **Forward test:**
+  - X1701: 4 trades, +0.28R.
+  - The lab files (X2501, X2601, X3301): 0 trades.
+  - This is progress, not evidence.
+- **Wide forward test** (11:57): 12,213 trades over 697 variants. TESTING 2103, STILL IN 1, DROPPED 74, KEPT 0.
+  - The one STILL IN is S25 nasdaq_stocks order_flow+discount: 30 trades, +0.003R a trade. That's break-even, not a candidate.
+- **Short-term daily trial** (10 Dec 12:03): every cell is TESTING. N3 has 3 closed trades; E21a has 15 open. The first checkpoint is at 100.
+- **Strategy library A-S** (10 Dec 23:51): 67 trades. 17 tests are TESTING, 0 DROPPED, 0 KEPT.
+- **Your ICT model, live test:** 4 cells, all TESTING, data to 9 Dec.
+- **+R leaderboard** (built locally from the scoreboard and lab files only, since the site was down): 45 of 114 strategies have trades, -199.6R over 1865 trades in total.
+  - The leader is S19 stocks: +34.7R over 1181 trades, from only 11 signal days. It is DROPPED.
+  - Next is S19 etfs: +4.6R over 24 trades. That and every other +R entry is under 30 trades: luck until judged.
+
+### Refinement round 37 (X3701)
+
+- **Idea:** weekly cross-sectional reversal across world indices (Jegadeesh 1990; Lehmann 1990; Richards 1997). This mechanism is new here: earlier rules bought a market after its own fall, or ranked markets monthly.
+  - The rule: at each week-end, hold the 3 of 19 index CFDs with the worst 5-session return.
+  - Long only, 3 ATR stop, sold at the open after the first week-end the market leaves the bottom 3.
+  - Menu: trend and down flags (4 variants).
+  - Registered and committed before any run (e852a3f).
+- **Result** (development data, walk-forward, 2010-01 to 2023-12):
+  - **1097 trades, -0.015R net** (+0.007R before costs), 53.1% won.
+  - The 95% interval is -0.058 to +0.030, which includes 0.
+  - It sits at the **11th percentile of random entries**.
+  - Over the whole history (in-sample) it looked slightly positive: +0.045 to +0.049R over 1915-4425 trades. That's no better than holding random indices for the same time, so it's the equity premium.
+- **Verdict:** not a finalist. No locked look. Nothing joins virtual trading, because the walk-forward net R is negative. X3701 was cell 116. Don't re-run it.
+- **Library adjustment round:** not due (Saturdays only).
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1. Unchanged.
+
+| Rank | Strategy | Worst lower 95% bound |
+|---|---|---|
+| 1 | B3 | +0.137R |
+| 2 | N4 | +0.118R |
+| 3 | ETF-TREND | +0.098R |
+| 4 | E24 | +0.039R |
+| 5 | C2 | +0.032R |
+| 6 | B1 | +0.025R |
+| 7 | X2501 | +0.022R |
+| 8 | C3 | +0.018R |
+| 9 | TREND | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
