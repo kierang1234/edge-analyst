@@ -479,6 +479,55 @@ def _seasonal_rotation(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _xs_reversal_week(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 37 (11 Dec 2026, before any run): at each week's last session on the peers' combined calendar (the running week left
+    out), rank the peers by their `lookback`-session return (closes up to that date only) and hold the `top` WORST (cross-sectional
+    short-term reversal). Bought at the next open (stop `stop_atr` ATR), sold at the open after the first week-end it is out of the
+    set. Flags at the entry: trend = close above its `trend_sma`-day average; down = its own lookback return below 0. Long only."""
+    e = cfg["entry"]
+    k_top, n, k_stop = int(e.get("top", 3)), int(e.get("lookback", 5)), float(e.get("stop_atr", 3))
+    sym = df.attrs.get("symbol")
+    closes = _peer_closes(df, cfg)
+    if sym not in closes.columns:
+        return []
+    ix = closes.index.tz_convert(None) if closes.index.tz is not None else closes.index
+    per = ix.to_period("W")
+    we = closes.index[np.r_[per[1:] != per[:-1], False]]  # last session of each week; the latest (running) week left out
+    ret = closes / closes.shift(n) - 1
+    sma = int(e.get("trend_sma", 200))
+    above = closes > closes.rolling(sma, min_periods=sma).mean()
+    a = atr(df)
+    idx = df.index
+    held, out, pending, flags = False, [], None, None
+
+    def _order(i_entry, fl, exit_i=None):
+        od = {"i": i_entry, "side": 1, "type": "market", "stop_dist": k_stop * float(a[i_entry]), "valid_until": i_entry + 1,
+              "exit_by": None, "max_bars": None, "atr": float(a[i_entry]), "flags": fl}
+        if exit_i is not None:
+            od.update(max_bars=exit_i - i_entry + 2, exit_open=exit_i + 1)
+        return od
+
+    for t in we:
+        r = ret.loc[t].dropna()
+        low = set(r.sort_values().index[:k_top]) if len(r) >= max(k_top * 2, 6) else set()
+        i = int(np.searchsorted(idx.values, t.to_datetime64(), side="right") - 1)
+        if i < 0:
+            continue
+        if sym in low and not held:
+            if np.isnan(a[i]):
+                continue
+            held, pending = True, i
+            flags = {"trend": bool(above.loc[t, sym]), "down": bool(r[sym] < 0)}
+        elif sym not in low and held:
+            held = False
+            if pending is not None and pending < len(df) - 1 and i + 1 < len(df):
+                out.append(_order(pending, flags, i))
+            pending = None
+    if held and pending is not None and pending < len(df) - 1:
+        out.append(_order(pending, flags))
+    return out
+
+
 def _rebal_monthend(df: pd.DataFrame, cfg: dict) -> list:
     e = cfg["entry"]
     n_before, th, big = int(e.get("days_before", 4)), float(e.get("threshold", 0.02)), float(e.get("big", 0.04))
@@ -527,6 +576,8 @@ def orders(df: pd.DataFrame, cfg: dict) -> list:
         return _lowvol_rotation(df, cfg)
     if cfg["entry"]["rule"] == "seasonal_rotation":
         return _seasonal_rotation(df, cfg)
+    if cfg["entry"]["rule"] == "xs_reversal_week":
+        return _xs_reversal_week(df, cfg)
     if cfg["entry"]["rule"] == "dip_buy_e20":
         return _dip_buy_e20(df, cfg)
     if cfg["entry"]["rule"] == "nfp_day":

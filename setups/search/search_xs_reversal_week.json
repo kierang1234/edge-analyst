@@ -1,0 +1,21 @@
+{
+ "id": "search_xs_reversal_week",
+ "timeframe": "1d",
+ "hypothesis": "Cross-sectional short-term reversal: assets that did worst relative to their peers over the past week tend to do relatively better the next week (Jegadeesh 1990, 'Evidence of predictable behavior of security returns', Journal of Finance; Lehmann 1990, 'Fads, martingales, and market efficiency', QJE; for country indices, Richards 1997, 'Winner-loser reversals in national stock market indices', Journal of Finance, at longer horizons). At each week-end, hold the peers with the lowest past-week return.",
+ "direction": "long",
+ "entry": {
+  "rule": "xs_reversal_week",
+  "top": 3,
+  "lookback": 5,
+  "trend_sma": 200,
+  "stop_atr": 3,
+  "peers": ["^GSPC", "^NDX", "^DJI", "^RUT", "^GDAXI", "^FTSE", "^N225", "^STOXX50E", "^FCHI", "^AXJO", "^HSI", "^GSPTSE", "^AEX", "^IBEX", "^SSMI", "^KS11", "^BVSP", "^MXX", "^NSEI"]
+ },
+ "stop": {"rule": "atr", "atr_mult": 3},
+ "targets": [],
+ "exit": {},
+ "universe": "world_indices",
+ "costs": ["index_cfd"],
+ "version": 1,
+ "written": "2026-12-11, before any run (strategy search round 37, strategy lab)"
+}
