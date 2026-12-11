@@ -1,0 +1,389 @@
+{
+ "round": 37,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 116,
+ "strict_level": 0.99957,
+ "built": "2026-12-11 09:33",
+ "cells": [
+  {
+   "id": "X3701",
+   "name": "Weekly cross-sectional reversal on 19 world index CFDs (hold the 3 indices with the worst past week)",
+   "group": "world_indices",
+   "timeframe": "1d",
+   "record": {
+    "trades": 1097,
+    "from": "2010-01-08",
+    "to": "2023-12-15",
+    "net_r": -0.0146,
+    "gross_r": 0.0066,
+    "won_pct": 53.1,
+    "ci95": [
+     -0.0583,
+     0.0299
+    ],
+    "ci_strict": [
+     -0.0892,
+     0.0559
+    ],
+    "trades_per_month": 6.55
+   },
+   "random_pctl": 11.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "down",
+    "train_lower_bound": 0.0212,
+    "trades": 0
+   },
+   "by_market": {
+    "^AEX": {
+     "trades": 44,
+     "from": "2010-02-12",
+     "to": "2023-06-02",
+     "net_r": 0.1137,
+     "gross_r": 0.1351,
+     "won_pct": 59.1,
+     "ci95": [
+      -0.0553,
+      0.2788
+     ],
+     "ci_strict": [
+      -0.0553,
+      0.2788
+     ],
+     "trades_per_month": 0.28
+    },
+    "^AXJO": {
+     "trades": 68,
+     "from": "2010-01-08",
+     "to": "2023-05-05",
+     "net_r": -0.006,
+     "gross_r": 0.0215,
+     "won_pct": 48.5,
+     "ci95": [
+      -0.1406,
+      0.1295
+     ],
+     "ci_strict": [
+      -0.1406,
+      0.1295
+     ],
+     "trades_per_month": 0.42
+    },
+    "^BVSP": {
+     "trades": 83,
+     "from": "2010-03-19",
+     "to": "2023-12-08",
+     "net_r": -0.0118,
+     "gross_r": 0.0042,
+     "won_pct": 57.8,
+     "ci95": [
+      -0.127,
+      0.1001
+     ],
+     "ci_strict": [
+      -0.127,
+      0.1001
+     ],
+     "trades_per_month": 0.5
+    },
+    "^DJI": {
+     "trades": 38,
+     "from": "2010-02-12",
+     "to": "2023-08-25",
+     "net_r": -0.0008,
+     "gross_r": 0.021,
+     "won_pct": 52.6,
+     "ci95": [
+      -0.1768,
+      0.1711
+     ],
+     "ci_strict": [
+      -0.1768,
+      0.1711
+     ],
+     "trades_per_month": 0.23
+    },
+    "^FCHI": {
+     "trades": 39,
+     "from": "2010-12-03",
+     "to": "2023-09-01",
+     "net_r": 0.0205,
+     "gross_r": 0.0397,
+     "won_pct": 46.2,
+     "ci95": [
+      -0.1513,
+      0.1885
+     ],
+     "ci_strict": [
+      -0.1513,
+      0.1885
+     ],
+     "trades_per_month": 0.25
+    },
+    "^FTSE": {
+     "trades": 30,
+     "from": "2010-10-29",
+     "to": "2023-12-15",
+     "net_r": 0.0874,
+     "gross_r": 0.1143,
+     "won_pct": 60.0,
+     "ci95": [
+      -0.1518,
+      0.3241
+     ],
+     "ci_strict": [
+      -0.1518,
+      0.3241
+     ],
+     "trades_per_month": 0.19
+    },
+    "^GDAXI": {
+     "trades": 43,
+     "from": "2010-01-15",
+     "to": "2023-12-15",
+     "net_r": -0.0411,
+     "gross_r": -0.0226,
+     "won_pct": 41.9,
+     "ci95": [
+      -0.2167,
+      0.1381
+     ],
+     "ci_strict": [
+      -0.2167,
+      0.1381
+     ],
+     "trades_per_month": 0.26
+    },
+    "^GSPC": {
+     "trades": 23,
+     "from": "2011-06-03",
+     "to": "2022-11-04",
+     "net_r": 0.1131,
+     "gross_r": 0.1329,
+     "won_pct": 60.9,
+     "ci95": [
+      -0.164,
+      0.3828
+     ],
+     "ci_strict": [
+      -0.164,
+      0.3828
+     ],
+     "trades_per_month": 0.17
+    },
+    "^GSPTSE": {
+     "trades": 56,
+     "from": "2010-03-12",
+     "to": "2023-11-24",
+     "net_r": 0.038,
+     "gross_r": 0.067,
+     "won_pct": 57.1,
+     "ci95": [
+      -0.0797,
+      0.1533
+     ],
+     "ci_strict": [
+      -0.0797,
+      0.1533
+     ],
+     "trades_per_month": 0.34
+    },
+    "^HSI": {
+     "trades": 88,
+     "from": "2010-01-15",
+     "to": "2023-05-12",
+     "net_r": -0.0813,
+     "gross_r": -0.0633,
+     "won_pct": 46.6,
+     "ci95": [
+      -0.2185,
+      0.0533
+     ],
+     "ci_strict": [
+      -0.2185,
+      0.0533
+     ],
+     "trades_per_month": 0.55
+    },
+    "^IBEX": {
+     "trades": 59,
+     "from": "2010-01-15",
+     "to": "2023-12-15",
+     "net_r": -0.1382,
+     "gross_r": -0.1227,
+     "won_pct": 50.8,
+     "ci95": [
+      -0.2913,
+      0.0127
+     ],
+     "ci_strict": [
+      -0.2913,
+      0.0127
+     ],
+     "trades_per_month": 0.35
+    },
+    "^KS11": {
+     "trades": 73,
+     "from": "2010-01-08",
+     "to": "2023-09-22",
+     "net_r": -0.0958,
+     "gross_r": -0.0735,
+     "won_pct": 52.1,
+     "ci95": [
+      -0.2241,
+      0.033
+     ],
+     "ci_strict": [
+      -0.2241,
+      0.033
+     ],
+     "trades_per_month": 0.44
+    },
+    "^MXX": {
+     "trades": 74,
+     "from": "2010-01-22",
+     "to": "2023-07-14",
+     "net_r": 0.0159,
+     "gross_r": 0.0374,
+     "won_pct": 47.3,
+     "ci95": [
+      -0.1079,
+      0.1452
+     ],
+     "ci_strict": [
+      -0.1079,
+      0.1452
+     ],
+     "trades_per_month": 0.46
+    },
+    "^N225": {
+     "trades": 67,
+     "from": "2010-02-12",
+     "to": "2023-12-01",
+     "net_r": -0.1673,
+     "gross_r": -0.1394,
+     "won_pct": 44.8,
+     "ci95": [
+      -0.3268,
+      -0.011
+     ],
+     "ci_strict": [
+      -0.3268,
+      -0.011
+     ],
+     "trades_per_month": 0.4
+    },
+    "^NDX": {
+     "trades": 63,
+     "from": "2011-01-21",
+     "to": "2023-10-27",
+     "net_r": 0.0021,
+     "gross_r": 0.0177,
+     "won_pct": 55.6,
+     "ci95": [
+      -0.158,
+      0.1659
+     ],
+     "ci_strict": [
+      -0.158,
+      0.1659
+     ],
+     "trades_per_month": 0.41
+    },
+    "^NSEI": {
+     "trades": 74,
+     "from": "2010-01-08",
+     "to": "2023-11-17",
+     "net_r": 0.0824,
+     "gross_r": 0.104,
+     "won_pct": 59.5,
+     "ci95": [
+      -0.0759,
+      0.2317
+     ],
+     "ci_strict": [
+      -0.0759,
+      0.2317
+     ],
+     "trades_per_month": 0.44
+    },
+    "^RUT": {
+     "trades": 86,
+     "from": "2010-05-21",
+     "to": "2023-09-08",
+     "net_r": 0.0052,
+     "gross_r": 0.0249,
+     "won_pct": 59.3,
+     "ci95": [
+      -0.1367,
+      0.1471
+     ],
+     "ci_strict": [
+      -0.1367,
+      0.1471
+     ],
+     "trades_per_month": 0.54
+    },
+    "^SSMI": {
+     "trades": 48,
+     "from": "2010-03-05",
+     "to": "2023-06-09",
+     "net_r": 0.035,
+     "gross_r": 0.0603,
+     "won_pct": 58.3,
+     "ci95": [
+      -0.1323,
+      0.1979
+     ],
+     "ci_strict": [
+      -0.1323,
+      0.1979
+     ],
+     "trades_per_month": 0.3
+    },
+    "^STOXX50E": {
+     "trades": 41,
+     "from": "2010-11-05",
+     "to": "2023-07-07",
+     "net_r": -0.049,
+     "gross_r": -0.0303,
+     "won_pct": 56.1,
+     "ci95": [
+      -0.2236,
+      0.1165
+     ],
+     "ci_strict": [
+      -0.2236,
+      0.1165
+     ],
+     "trades_per_month": 0.27
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 4425,
+     "net_r": 0.0446,
+     "gross_r": 0.0639
+    },
+    "down": {
+     "trades": 3562,
+     "net_r": 0.0481,
+     "gross_r": 0.0665
+    },
+    "trend": {
+     "trades": 2520,
+     "net_r": 0.0473,
+     "gross_r": 0.0695
+    },
+    "trend+down": {
+     "trades": 1915,
+     "net_r": 0.049,
+     "gross_r": 0.07
+    }
+   }
+  }
+ ]
+}

@@ -199,6 +199,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X3401 | Return-seasonality rotation on 19 world index CFDs (hold the 3 indices with the best past returns in the coming calendar month) | world_indices | 138 | 48.6 | -0.080 | -0.130 | -0.251 to -0.006 | -0.374 to +0.101 | 0.0 | no |
 
+## Round 37 (116 cells in the search so far; strict level 0.99957)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X3701 | Weekly cross-sectional reversal on 19 world index CFDs (hold the 3 indices with the worst past week) | world_indices | 1097 | 53.1 | +0.007 | -0.015 | -0.058 to +0.030 | -0.089 to +0.056 | 11.0 | no |
+
 ## Round 4 (30 cells in the search so far; strict level 0.99833)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
