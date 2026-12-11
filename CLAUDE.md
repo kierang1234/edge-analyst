@@ -686,6 +686,11 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   side, market, entry type, New York time of the fill and the last 30 days; day-clustered intervals; labels fixed in the module (WORKING needs
   the lower bound above 0 at 1 - 0.05/N over groups with 30+). Hourly in `live_scan.every_15` -> live_scan ids 'working' and 'working_history'
   (one row a day); `/api/book/working`, Strategies-page card 'What's working'. First build: 3869 trades, -0.183R, nothing WORKING.
+- Trade gallery (11 Dec 2026, user's pick): `quantscreen/journal/snapshots.py` captures a frozen chart (the journal's plan_chart: settled-on
+  bars, EMAs, entry / stop / targets, made / filled / exit markers; gzip+base64 JSON, ~5 KB) of every settled, filled SYSTEM virtual trade
+  (never the user's own) into table trade_snapshots, hourly in live_scan.every_15 (2-minute budget a run, last 55 days only since Yahoo keeps
+  ~60 days of 15m bars, kept 120 days; a chart that can't load is recorded, not retried). `/api/book/gallery?strategy&outcome&limit&offset`,
+  Strategies-page card "Trade gallery" (filters by strategy and winners / losers, 12 at a time). Pictures, not evidence.
 - Live ICT alerts (10 Dec 2026, user's call): `research/search/user_ict_live.py`, called by `live_scan.every_15` (scan.yml), NY 09:35-15:45
   weekdays: the live-test cells (forward_user_ict*.json) on QQQ SPY GLD USO, same orders() on Yahoo completed 5m bars, today's setups saved to
   live_scan id 'ict_live' (`/api/ict_live`, Scan-page card 'Your ICT model: today's setups'); a signal under 25 min old is pushed once (tag
@@ -787,8 +792,7 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   Virtual: `research/forward_rulebook.json` (U17, H1 from 30 Nov), `python -m research.rulebook.forward` nightly in book.yml (Yahoo 5m),
   journal setup `rb.*`. Checklist mode: `quantscreen/engine/smc/checklist.py`, `/api/rulebook/checklist` (U1-U4, U17, U19; live session only,
   otherwise "No trade" + replay), `/api/rulebook`, "My strategies" card on the Strategies page (`app/static/rulebook.js`).
-  Chart overlay "Show building blocks (your rulebook)" is done (`smc.js`, commit 1806e8d). Screenshot checklist done (10 Dec 2026, see 'Logging the user's ICT trades'). TODO: annotated chart
-  snapshots per virtual trade, 5-minute live scan of U17/H1 (both failed replication; nightly virtual trades continue), shadow-logging FAIL Us live.
+  Chart overlay "Show building blocks (your rulebook)" is done (`smc.js`, commit 1806e8d). Screenshot checklist done (10 Dec 2026, see 'Logging the user's ICT trades'). Trade chart snapshots done (11 Dec 2026, see 'Trade gallery'). TODO: 5-minute live scan of U17/H1 (both failed replication; nightly virtual trades continue), shadow-logging FAIL Us live.
 - Replication (29 Nov 2026, `research/replicate_positive.json`, one look, `python -m research.replicate` -> REPLICATION.md,
   `backtests/research/replication.json`): frozen rules on unseen data (US indices 1950-1992, 15 international indices, 2016-2019 5m, DIA/IWM).
   Replicates: E24 turn of month (US early +0.209R/620, intl +0.078R/6012, every market positive), TREND monthly index trend (intl +0.93R/407

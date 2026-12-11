@@ -365,6 +365,48 @@ async function loadWorking(where) {
   } catch (e) { el.innerHTML = ""; }
 }
 
+// Trade gallery (11 Dec 2026, user's pick): a frozen chart of every settled virtual trade, filterable by strategy and outcome
+const gallery = { charts: [], strategy: "", outcome: "", offset: 0 };
+async function loadGallery(where, more = false) {
+  const el = $(where);
+  if (!el) return;
+  if (!more) { gallery.charts.forEach((c) => c?.remove?.()); gallery.charts = []; gallery.offset = 0; }
+  try {
+    const q = new URLSearchParams({ strategy: gallery.strategy, outcome: gallery.outcome, limit: 12, offset: gallery.offset });
+    const r = await fetch(`/api/book/gallery?${q}`);
+    const d = await r.json();
+    if (!r.ok || d.unavailable) { if (!more) el.innerHTML = ""; return; }
+    const R = (v) => (isNum(v) ? `${v > 0 ? "+" : ""}${num(v, 2)}R` : "–");
+    const tile = (it, k) => `<figure class="gal-tile"><div class="gal-chart" id="galC${gallery.offset + k}"></div>
+      <figcaption class="small"><b>${esc(it.market)} ${it.direction === "long" ? "▲ LONG" : "▼ SHORT"}</b> · ${esc(it.strategy)} ·
+        <span class="${it.realised_r > 0 ? "pos" : "neg"}">${it.realised_r > 0 ? "won" : "lost"} ${R(it.realised_r)}</span> (${esc(it.exit_reason || "")})
+        <br><span class="muted">${esc(it.setup_id || "")} · closed ${new Date(it.settled_utc * 1000).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</span></figcaption></figure>`;
+    if (!more) {
+      const opts = (d.strategies || []).map((s) => `<option value="${esc(s.strategy)}"${s.strategy === gallery.strategy ? " selected" : ""}>${esc(s.strategy)} (${s.trades} trades, ${s.won} won)</option>`).join("");
+      el.innerHTML = `<div class="card"><div class="card-h"><h2>Trade gallery (every virtual trade, drawn)</h2><span class="small muted">${d.total} trades</span></div>
+        <div class="gal-filters small"><label>Strategy <select id="galStrat"><option value="">all</option>${opts}</select></label>
+          <label>Outcome <select id="galOut"><option value="">all</option><option value="win"${gallery.outcome === "win" ? " selected" : ""}>winners</option><option value="loss"${gallery.outcome === "loss" ? " selected" : ""}>losers</option></select></label></div>
+        <div class="gal-grid" id="galGrid"></div><p id="galMore"></p>
+        <p class="small muted">${esc(d.note || "")} Lines: entry (blue), stop (red), targets (green); markers: made, filled, exit.</p></div>`;
+      $("#galStrat").addEventListener("change", (e) => { gallery.strategy = e.target.value; loadGallery(where); });
+      $("#galOut").addEventListener("change", (e) => { gallery.outcome = e.target.value; loadGallery(where); });
+    }
+    const grid = $("#galGrid");
+    if (!d.items.length && !more) grid.innerHTML = `<p class="muted">No drawn trades for this filter yet.</p>`;
+    grid.insertAdjacentHTML("beforeend", d.items.map(tile).join(""));
+    d.items.forEach((it, k) => {
+      const ch = it.chart || {};
+      const c = candleChart($(`#galC${gallery.offset + k}`), ch.bars || [], { intraday: ch.intraday, visible: (ch.bars || []).length + 2, ema50: false,
+        fit: (ch.lines || []).map((l) => l.price).filter(isNum), lines: (ch.lines || []).map((l) => ({ price: l.price, color: l.color, title: l.title, style: 0 })) });
+      c?._candles?.setMarkers(ch.markers || []);
+      gallery.charts.push(c);
+    });
+    gallery.offset += d.items.length;
+    $("#galMore").innerHTML = gallery.offset < d.total ? `<button type="button" class="btn small-btn" id="galMoreBtn">Show 12 more (${d.total - gallery.offset} left)</button>` : "";
+    $("#galMoreBtn")?.addEventListener("click", () => loadGallery(where, true));
+  } catch (e) { if (!more) el.innerHTML = ""; }
+}
+
 async function loadScoreboard(where) {
   const el = $(where);
   if (!el) return;
@@ -452,11 +494,12 @@ async function showBook() {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.detail || `Strategy book unavailable (${r.status})`);
     renderBook(d);
-    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="aiDeskBook"></div><div id="ladderBook"></div><div id="workingBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="libraryBook"></div><div id="btLabBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="breakoutHoldBook"></div><div id="forwardBook"></div>`);
+    $("#bookBody").insertAdjacentHTML("afterbegin", `<div id="aiDeskBook"></div><div id="ladderBook"></div><div id="workingBook"></div><div id="galleryBook"></div><div id="plusRBook"></div><div id="shortBook"></div><div id="libraryBook"></div><div id="btLabBook"></div><div id="deskBook"></div><div id="trackerBook"></div><div id="calendarBook"></div><div id="rulebookBook"></div><div id="researchBook"></div><div id="scoreboardBook"></div><div id="wideBook"></div><div id="logBook"></div><div id="labBook"></div><div id="etfTrendBook"></div><div id="breakoutHoldBook"></div><div id="forwardBook"></div>`);
     if (typeof loadAiDesk === "function") loadAiDesk("#aiDeskBook");
     loadLadder("#ladderBook");
     loadPlusR("#plusRBook");
     loadWorking("#workingBook");
+    loadGallery("#galleryBook");
     loadShort("#shortBook");
     loadLibraryPlaybook("#libraryBook");
     loadBtLab("#btLabBook");

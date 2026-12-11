@@ -607,3 +607,7 @@ main { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16
 .desk-agents li.done b::after { content: " \2713"; color: var(--up, #16a34a); }
 .desk-sources { margin-top: 10px; font-size: 12px; }
 .desk-sources ol { padding-left: 22px; margin: 6px 0; }
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.gal-tile { margin: 0; border: 1px solid var(--border); padding: 6px; }
+.gal-chart { height: 200px; }
+.gal-filters { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }

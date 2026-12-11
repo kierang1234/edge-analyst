@@ -312,6 +312,12 @@ def every_15(now: pd.Timestamp | None = None, log=print) -> dict:
             working_refresh(log=log)
     except Exception as e:
         log(f"what's working failed: {type(e).__name__}: {str(e)[:80]}")
+    try:  # 11 Dec 2026 (user's pick): a frozen chart of every settled virtual trade, hourly, at most 2 minutes a run
+        if now.minute < 15:
+            from ..journal.snapshots import capture as snap_capture
+            snap_capture(log=log, budget_s=120)
+    except Exception as e:
+        log(f"trade snapshots failed: {type(e).__name__}: {str(e)[:80]}")
     try:  # 11 Dec 2026: the journal's storage, hourly; one push a day from 80% of the plan (quantscreen/journal/storage.py)
         if now.minute < 15:
             from ..journal.storage import check as storage_check

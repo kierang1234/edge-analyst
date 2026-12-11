@@ -806,6 +806,19 @@ def book_working():
     return jsonable(load())
 
 
+@app.get("/api/book/gallery")
+def book_gallery(strategy: str = "", outcome: str = "", limit: int = 12, offset: int = 0):
+    """Trade gallery: frozen charts of settled system virtual trades (quantscreen/journal/snapshots.py; never the user's own)."""
+    from quantscreen import journal
+    if not journal.enabled():
+        return {"unavailable": True}
+    from quantscreen.journal.snapshots import gallery
+    try:
+        return jsonable(gallery(strategy=strategy or None, outcome=outcome or None, limit=limit, offset=max(0, offset)))
+    except Exception as e:  # database down: the card hides itself
+        return {"unavailable": True, "why": type(e).__name__}
+
+
 @app.get("/api/ict_live")
 def ict_live():
     """Today's setups from the user's ICT model (saved by the 15-minute GitHub job; the server never scans)."""
