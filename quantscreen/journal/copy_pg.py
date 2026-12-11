@@ -96,7 +96,11 @@ def main(argv=None) -> int:
     if not src or not dst or src == dst:
         print("Need DATABASE_URL_OLD (the old database) and a different DATABASE_URL (the new one) in .env")
         return 1
-    copy(src, dst, a.dry_run)
+    try:
+        copy(src, dst, a.dry_run)
+    except Exception as e:  # the driver's message names the hosts: keep them out of logs
+        print("Copy failed:", "old database over its plan quota (still locked)" if "quota" in str(e).lower() else type(e).__name__)
+        return 1
     return 0
 
 

@@ -47,5 +47,9 @@ fi
     git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && $PY -m app.deploy
     rc=$?
   fi
+  # Neon -> Aiven (11 Dec 2026): copy the old journal once Neon's monthly quota resets; retried nightly until it works
+  if [[ ! -f data/neon_copied ]]; then
+    $PY -W ignore -m quantscreen.journal.copy_pg && date > data/neon_copied || echo "Neon copy: not yet (Neon still locked?)"
+  fi
   echo "===== $(date) library forward end (exit $rc)"
 } >> data/library_forward.log 2>&1
