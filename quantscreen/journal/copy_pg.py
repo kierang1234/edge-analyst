@@ -46,6 +46,15 @@ def create_sql(t: str, cols: list, pk: list) -> str:
     return f'CREATE TABLE IF NOT EXISTS "{t}" (' + ", ".join(parts) + ")"
 
 
+def keep_rows(rows: list, names: list, existing: set) -> list:
+    """Drop rows whose card_id is already in the destination (the hourly job re-imports forward trades into a new journal, so the
+    same virtual trade can be in both with different ids)."""
+    if "card_id" not in names or not existing:
+        return rows
+    k = names.index("card_id")
+    return [r for r in rows if r[k] is None or r[k] not in existing]
+
+
 def copy(src_url: str, dst_url: str, dry_run: bool = False, log=print) -> dict:
     out = {}
     with _connect(src_url) as s, _connect(dst_url) as d:
@@ -66,11 +75,16 @@ def copy(src_url: str, dst_url: str, dry_run: bool = False, log=print) -> dict:
                 ins = f'INSERT INTO "{t}" ({ql}) VALUES ({", ".join(["%s"] * len(names))}) ON CONFLICT DO NOTHING'
                 cur = s.cursor(name=f"copy_{t}")  # server-side cursor: screenshots don't all sit in memory
                 cur.itersize = CHUNK
+                existing = ({r[0] for r in d.execute(f'SELECT card_id FROM "{t}" WHERE card_id IS NOT NULL').fetchall()}
+                            if "card_id" in names and t in have else set())
                 cur.execute(f'SELECT {ql} FROM "{t}"')
                 while True:
                     rows = cur.fetchmany(CHUNK)
                     if not rows:
                         break
+                    rows = keep_rows(rows, names, existing)
+                    if not rows:
+                        continue
                     with d.cursor() as dc:
                         dc.executemany(ins, rows)
                         copied += dc.rowcount if dc.rowcount and dc.rowcount > 0 else 0
