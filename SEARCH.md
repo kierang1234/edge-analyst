@@ -205,6 +205,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X3701 | Weekly cross-sectional reversal on 19 world index CFDs (hold the 3 indices with the worst past week) | world_indices | 1097 | 53.1 | +0.007 | -0.015 | -0.058 to +0.030 | -0.089 to +0.056 | 11.0 | no |
 
+## Round 38 (117 cells in the search so far; strict level 0.99957)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X3801 | Commodity hedging pressure from CFTC COT: long the 4 most hedger-short, short the 4 most hedger-long of 17 commodity CFDs, weekly | commodities_cot | 0 | | | | | | | no |
+
 ## Round 4 (30 cells in the search so far; strict level 0.99833)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

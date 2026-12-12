@@ -115,3 +115,4 @@ round,id,group,trades,net_r,finalist
 36,X3204.with_discount,index_commodity_cfds,31,0.164,False
 36,X3204.no_discount,index_commodity_cfds,62,0.2168,False
 37,X3701,world_indices,1097,-0.0146,False
+38,X3801,commodities_cot,0,,False
