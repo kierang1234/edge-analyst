@@ -1,22 +1,22 @@
 {
- "built": "2026-12-11 12:49",
+ "built": "2026-12-12 02:56",
  "prereg": "research/forward_rulebook.json",
  "start": "2026-11-30",
- "data_to": "2026-12-10 20:55:00+00:00",
+ "data_to": "2026-12-11 20:55:00+00:00",
  "cells": [
   {
    "id": "U17",
    "name": "15m opening range breakout",
-   "closed": 18,
+   "closed": 20,
    "backtest_avg_r": 0.0056,
-   "win_pct": 44.4,
-   "avg_r": -0.0504,
+   "win_pct": 45.0,
+   "avg_r": -0.0613,
    "ci95": [
-    -0.621177847088757,
-    0.5160210365885294
+    -0.5690750639170229,
+    0.4539098782313628
    ],
-   "last20": -0.0504,
-   "last50": -0.0504,
+   "last20": -0.0613,
+   "last50": -0.0613,
    "vs_backtest": "in line",
    "status": "TESTING"
   },
@@ -445,6 +445,30 @@
    "exit_time": "2026-12-10 20:40:00+00:00",
    "exit_reason": "time",
    "net_r": 0.693932275955609
+  },
+  {
+   "strategy": "U17",
+   "market": "QQQ",
+   "side": 1,
+   "signal_time": "2026-12-11 15:20:00+00:00",
+   "fill_time": "2026-12-11 15:30:00+00:00",
+   "fill": 636.9099731445312,
+   "stop": 631.780029296875,
+   "exit_time": "2026-12-11 20:40:00+00:00",
+   "exit_reason": "time",
+   "net_r": 0.7502470497710491
+  },
+  {
+   "strategy": "U17",
+   "market": "SPY",
+   "side": -1,
+   "signal_time": "2026-12-11 14:55:00+00:00",
+   "fill_time": "2026-12-11 15:05:00+00:00",
+   "fill": 703.3599853515625,
+   "stop": 706.2000122070312,
+   "exit_time": "2026-12-11 15:30:00+00:00",
+   "exit_reason": "stop",
+   "net_r": -1.0675976108093836
   }
  ],
  "virtual_trades": [
@@ -1023,6 +1047,40 @@
    "net_r": 0.693932275955609,
    "gross_r": 0.7036994201420468,
    "exit_reason": "time",
+   "timeframe": "5m",
+   "prefix": "rb"
+  },
+  {
+   "strategy": "U17",
+   "group": "rulebook",
+   "name": "15m opening range breakout",
+   "symbol": "QQQ",
+   "side": 1,
+   "signal_time": "2026-12-11 15:20:00+00:00",
+   "fill_time": "2026-12-11 15:30:00+00:00",
+   "exit_time": "2026-12-11 20:40:00+00:00",
+   "fill": 636.9099731445312,
+   "stop": 631.780029296875,
+   "net_r": 0.7502470497710491,
+   "gross_r": 0.768040071862842,
+   "exit_reason": "time",
+   "timeframe": "5m",
+   "prefix": "rb"
+  },
+  {
+   "strategy": "U17",
+   "group": "rulebook",
+   "name": "15m opening range breakout",
+   "symbol": "SPY",
+   "side": -1,
+   "signal_time": "2026-12-11 14:55:00+00:00",
+   "fill_time": "2026-12-11 15:05:00+00:00",
+   "exit_time": "2026-12-11 15:30:00+00:00",
+   "fill": 703.3599853515625,
+   "stop": 706.2000122070312,
+   "net_r": -1.0675976108093836,
+   "gross_r": -1.0280430557815528,
+   "exit_reason": "stop",
    "timeframe": "5m",
    "prefix": "rb"
   }

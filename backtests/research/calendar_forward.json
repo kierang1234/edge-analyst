@@ -1,5 +1,5 @@
 {
- "built": "2026-12-11 12:49",
+ "built": "2026-12-12 02:56",
  "prereg": "research/forward_calendar.json",
  "start": "2026-11-30",
  "cells": [
@@ -86,50 +86,50 @@
  "markets": {
   "US500": {
    "trend_condition_now": "below",
-   "last_close": 7046.57,
-   "data_to": "2026-12-10",
+   "last_close": 7066.17,
+   "data_to": "2026-12-11",
    "next_turn_of_month_entry": "2026-12-30"
   },
   "US100": {
    "trend_condition_now": "below",
-   "last_close": 25980.12,
-   "data_to": "2026-12-10",
+   "last_close": 26312.85,
+   "data_to": "2026-12-11",
    "next_turn_of_month_entry": "2026-12-30"
   },
   "US30": {
    "trend_condition_now": "below",
-   "last_close": 49148.59,
-   "data_to": "2026-12-10",
+   "last_close": 48993.88,
+   "data_to": "2026-12-11",
    "next_turn_of_month_entry": "2026-12-30"
   },
   "US2000": {
    "trend_condition_now": "below",
-   "last_close": 2653.03,
-   "data_to": "2026-12-10",
+   "last_close": 2646.16,
+   "data_to": "2026-12-11",
    "next_turn_of_month_entry": "2026-12-30"
   },
   "DE40": {
    "trend_condition_now": "above",
-   "last_close": 25605.05,
-   "data_to": "2026-12-10",
+   "last_close": 25315.6,
+   "data_to": "2026-12-11",
    "next_turn_of_month_entry": "2026-12-30"
   },
   "UK100": {
    "trend_condition_now": "above",
-   "last_close": 10877.3,
-   "data_to": "2026-12-10",
+   "last_close": 10790.9,
+   "data_to": "2026-12-11",
    "next_turn_of_month_entry": "2026-12-30"
   },
   "JP225": {
    "trend_condition_now": "below",
-   "last_close": 59814.04,
-   "data_to": "2026-12-10",
+   "last_close": 57564.61,
+   "data_to": "2026-12-11",
    "next_turn_of_month_entry": "2026-12-30"
   },
   "EU50": {
    "trend_condition_now": "below",
-   "last_close": 6120.96,
-   "data_to": "2026-12-10",
+   "last_close": 6075.43,
+   "data_to": "2026-12-11",
    "next_turn_of_month_entry": "2026-12-30"
   }
  },
