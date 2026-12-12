@@ -25,6 +25,7 @@ check() {  # workflow, max age in minutes, start minute UTC, end minute UTC, ext
 # Saturdays (GitHub skipped all three on 5 Dec 2026): a job's last run must be newer than its slot, else start the weekly mode.
 # Nothing else runs on a Saturday morning, so "a run since the slot" is the weekly one. edge.yml and book.yml share one queue.
 if (( dow == 6 )); then
+  check book.yml 1200 30 600 -f mode=signals                    # Friday's 23:15 nightly, if GitHub hasn't run it by 00:30
   check edge.yml $(( hm - 420 )) 450 1200 -f mode=weekly        # 07:00 weekly backtest + improve
   check schedules.yml $(( hm - 600 )) 630 1200 -f job=weekly    # 10:00 weekly review email
   check book.yml $(( hm - 630 )) 660 1200 -f mode=weekly        # 10:30 walk-forward + signals
