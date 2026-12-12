@@ -788,3 +788,96 @@ answer is "no trade".
 - E24 and C2 have made only about +0.002R a trade since 2010.
 - X2501's result depends on 2025 and on T-bill ETFs.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-12 (Sat, 00:30 UK run), covering Fri 11 Dec
+
+- **Virtual trades, 11 Dec:**
+  - The live scanner logged 64 plans and all 64 are settled. 14 filled, and those 14 made **-3.78R** (3 won). That's one day: far too few to judge.
+  - Filled trades (R after costs):
+    - S26 DIA short, base and bias versions: +1.35R each (half at T1, the rest at the New York close).
+    - S25 GLD long base: +0.27R (closed at the time limit).
+    - DIA longs stopped out: S24 base -1.02, S41 base -1.02, S26 base -1.02, S25 base -1.03.
+    - S26 IWM long base: -1.04 (stop).
+    - S32 market-entry shorts, all stopped: EWU base -0.26 and -0.52, BNO base and bias -0.21 each, USO base and bias -0.21 each.
+  - The S32 losses are below 1R because the next open filled close to the stop, and R is measured against the planned risk. That is how the rule is defined.
+  - The other 50 plans never reached their limits.
+- **Since 23 Nov, all live-scanner virtual trades** (site summary): 1653 trades, 40.7% won, **-0.22R a trade, -364.4R in total**.
+- **Plumbing:**
+  - Every one of the 62 setups the scanner finds for 11 Dec (re-run tonight) is in the journal once, with the same market, side, entry and stop.
+  - 2 more plans were logged during the day (S32 EWU 15:00 and S43 BNO 19:15) but don't show in tonight's re-scan, probably because Yahoo revised the bars. They were logged in real time, so they count.
+  - The settled levels check out:
+    - Limit fills happened at the entry.
+    - DIA S26 short: half at T1 (1R), the rest at 490.18 at the close, gross +1.40R, net +1.35R.
+    - Stops were hit at the stop price.
+  - scan.yml ran 37 times on 11 Dec. All 37 succeeded with 0 paper failures. Together they logged the 64 plans, and the 21:14 run settled the last 7.
+  - emails.yml ran 14 times, all successful.
+  - The journal (Aiven) was reachable from this Mac tonight.
+- **Data problem:** book.yml's 23:15 UTC run for 11 Dec hadn't started by 00:30 UTC. GitHub delayed it again.
+  - So the scoreboard, wide test, short trial and ICT test below are from the late 10-Dec run (built 11 Dec 12:41-12:50 UTC, about 12 hours old).
+- **Scoreboard** (109 cells): KEPT 0, STILL IN 0, TESTING 98, DROPPED 11. No status changed since last night.
+  - Next to reach 30 trades: S24 nasdaq_stocks (28), S7 etfs_1h (28), S22 stocks_filings (27), S33 stocks (27).
+- **Forward test:**
+  - X1701: 4 trades, +0.28R.
+  - The lab files (X2501 x2, X2601, X3301): 0 trades.
+  - This is progress, not evidence.
+- **Wide forward test:** 13,930 trades. TESTING 2090, STILL IN 1, DROPPED 87, KEPT 0.
+  - The one STILL IN is S25 nasdaq_stocks order_flow+discount: 31 trades, +0.043R a trade. Far too few to judge; not a candidate.
+- **Short-term daily trial:** every cell is TESTING, and the first checkpoint is at 100 for each.
+  - Closed trades: N3 3, E21a 2 (13 open), E20 0 (1 open), the rest 0.
+- **Strategy library A-S** (built 11 Dec 23:48): 85 trades over 139 tests. TESTING 28, DROPPED 0, KEPT 0.
+  - The most trades on any one version is 15 (L, N100).
+  - Tonight's Saturday library adjustment round was skipped: no version has been dropped or has 30 live trades, so there is nothing to learn from yet.
+- **Your ICT model, live test:** 4 cells, all TESTING.
+- **+R leaderboard** (site): 149 strategies, 62 with trades, **-405.1R over 2185 trades** in total.
+  - Top 10 by total R:
+
+    | # | Strategy | Trades | Total R |
+    |---|---|---|---|
+    | 1 | S21 stocks_filings | 13 | +4.44R |
+    | 2 | S6 indices_1h | 9 | +3.32R |
+    | 3 | S44 cfd_proxies | 2 | +2.87R |
+    | 4 | live.S26.bias | 3 | +2.77R |
+    | 5 | S40 cfd_proxies | 2 | +2.06R |
+    | 6 | S28 cfd_proxies | 2 | +1.54R |
+    | 7 | live.S44.base | 2 | +1.42R |
+    | 8 | live.S44.bias | 2 | +1.42R |
+    | 9 | S10 futures_1h | 11 | +1.34R |
+    | 10 | S55 cfd_proxies | 3 | +1.28R |
+
+  - Every one is under 30 trades: too few to judge, and luck until judged.
+
+### Refinement round 38 (X3801)
+
+- **Idea:** the commodity hedging-pressure premium (Keynes; Bessembinder 1992; de Roon, Nijman & Veld 2000; Basu & Miffre 2013). The mechanism and the data source are both new here.
+  - The rule: each week, rank 17 commodity CFDs by the hedgers' short share in the latest public CFTC Commitments of Traders release. Long the top 4, short the bottom 4.
+  - It fills at the open after the release day. Weeks delayed by government shutdowns are skipped.
+  - 5 ATR stop. Out at the open after the first release that drops it.
+  - Menu: long-only and trend-agreement flags (4 variants).
+  - An entry count (no outcomes) showed about 434 entries from 2010 to 2023. "4 a side" was fixed from that count and the papers before any result.
+  - Registered and committed before the run (74eab10). Brent was left out because the CFTC report has no ICE Brent series.
+- **Result** (development data only, bars before 2024):
+  - **The walk-forward sat out every fold: 0 out-of-sample trades.** No variant's earlier record ever had a positive lower bound.
+  - In-sample whole history (2000-2023; not usable for picking): all trades 720, **-0.089R net** (+0.022R before costs). Long side 288 trades, +0.184R. Shorts lose.
+- **Verdict:** no record, not a finalist, no locked look, not virtual-traded. X3801 is cell 117 in the search (strict level 0.99957). Don't re-run it.
+  - The in-sample long side is a hypothesis at most. Picking it now would be choosing after seeing results.
+  - Commodities have now failed three mechanisms here: trend (B4), momentum (X2101) and hedging pressure (X3801).
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1. Unchanged.
+
+| Rank | Strategy | Worst lower 95% bound |
+|---|---|---|
+| 1 | B3 | +0.137R |
+| 2 | N4 | +0.118R |
+| 3 | ETF-TREND | +0.098R |
+| 4 | E24 | +0.039R |
+| 5 | C2 | +0.032R |
+| 6 | B1 | +0.025R |
+| 7 | X2501 | +0.022R |
+| 8 | C3 | +0.018R |
+| 9 | TREND | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
