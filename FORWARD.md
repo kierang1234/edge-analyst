@@ -1,48 +1,48 @@
 # Forward test (Part B)
 
-Run 2026-12-05 13:03. Pre-registration: `validation/forward.json` (written 2026-11-05, before this code) and, for the event setups, `validation/forward_events.json`. Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after each row's start date (UTC) only.
+Run 2026-12-12 11:34. Pre-registration: `validation/forward.json` (written 2026-11-05, before this code) and, for the event setups, `validation/forward_events.json`. Criteria: `validation/criteria.json`. Counted: closed trades signalled on or after each row's start date (UTC) only.
 
 **It is too early to judge any of these. Each hypothesis is judged once, when it reaches its trigger (100 trades, or 100 weeks for the rotation); until then the numbers below are progress, not evidence, and the answer for every setup stays "no trade" (see VALIDATION.md).**
 
 | Hypothesis | Market | TF | From | So far | Net expectancy so far (progress only) | Data through | Dev rate (window) | Est. date to trigger |
 |---|---|---|---|---|---|---|---|---|
-| daily_pullback_uptrend | QQQ | 1d | 2026-11-06 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 0.8 trades/30 days (48 in 2013-07-19 to 2018-07-18) | 2037-05-02 |
-| daily_pullback_uptrend | stocks | 1d | 2026-11-06 | 10 of 100 trades | -0.785R | 2026-12-04 00:00 | 16.8 trades/30 days (1019 in 2013-07-19 to 2018-07-18) | 2027-05-14 |
-| tight_base_breakout | stocks | 1d | 2026-11-06 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 6.1 trades/30 days (369 in 2013-07-19 to 2018-07-18) | 2028-04-11 |
-| orb_1h | QQQ | 1h | 2026-11-06 | 15 of 100 trades | +0.135R | 2026-12-04 20:30 | 17.7 trades/30 days (437 in 2023-12-11 to 2025-12-21) | 2027-04-27 |
+| daily_pullback_uptrend | QQQ | 1d | 2026-11-06 | 0 of 100 trades | none yet | 2026-12-11 00:00 | 0.8 trades/30 days (48 in 2013-07-19 to 2018-07-18) | 2037-05-09 |
+| daily_pullback_uptrend | stocks | 1d | 2026-11-06 | 13 of 100 trades | -0.576R | 2026-12-11 00:00 | 16.8 trades/30 days (1019 in 2013-07-19 to 2018-07-18) | 2027-05-15 |
+| tight_base_breakout | stocks | 1d | 2026-11-06 | 0 of 100 trades | none yet | 2026-12-11 00:00 | 6.1 trades/30 days (369 in 2013-07-19 to 2018-07-18) | 2028-04-18 |
+| orb_1h | QQQ | 1h | 2026-11-06 | 18 of 100 trades | +0.159R | 2026-12-11 20:30 | 17.7 trades/30 days (437 in 2023-12-11 to 2025-12-21) | 2027-04-28 |
 | weekly_momentum_rotation | stocks (portfolio) | 1w | 2026-11-06 | 0 of 100 weeks | none yet | no bars | 4.3 weeks/30 days (259 in 2013-07-13 to 2018-07-12) | 2028-10-10 |
-| daily_pullback_uptrend_n100_all | stocks | 1d | 2026-11-22 | 2 of 100 trades | -1.048R | 2026-12-04 00:00 | 45.6 trades/30 days (2771 in 2013-07-19 to 2018-07-18) | 2027-02-06 |
-| daily_pullback_uptrend_us_large | stocks | 1d | 2026-11-23 | 9 of 100 trades | -1.053R | 2026-12-04 00:00 | 165.9 trades/30 days (10094 in 2013-07-19 to 2018-07-18) | 2026-12-20 |
-| congress_buy_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 10.9 trades/30 days (467 in 2015-01-09 to 2018-07-18) | 2027-09-05 |
-| congress_sell_follow_us_large | stocks | 1d | 2026-11-23 | 4 of 100 trades | -1.043R | 2026-12-04 00:00 | 7.6 trades/30 days (327 in 2015-01-09 to 2018-07-18) | 2027-12-16 |
-| insider_buy_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 9.9 trades/30 days (603 in 2013-07-19 to 2018-07-18) | 2027-10-02 |
-| insider_sell_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 138.4 trades/30 days (8421 in 2013-07-19 to 2018-07-18) | 2026-12-25 |
-| gov_contract_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 12.6 trades/30 days (768 in 2013-07-19 to 2018-07-18) | 2027-07-29 |
-| tight_base_breakout_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 60.9 trades/30 days (3703 in 2013-07-19 to 2018-07-18) | 2027-01-22 |
-| pelosi_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 0.2 trades/30 days (8 in 2015-01-13 to 2018-07-18) | 2070-10-19 |
-| daily_pullback_uptrend_indices | indices | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 2.1 trades/30 days (125 in 2013-07-19 to 2018-07-18) | 2030-12-03 |
-| tight_base_breakout_indices | indices | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 0.4 trades/30 days (27 in 2013-07-19 to 2018-07-18) | 2045-06-06 |
-| orb_1h_indices | indices | 1h | 2026-11-23 | 20 of 100 trades | +0.209R | 2026-12-04 20:30 | 53.4 trades/30 days (1291 in 2023-12-26 to 2025-12-21) | 2027-01-17 |
-| failed_breakout_1h_indices | indices | 1h | 2026-11-23 | 17 of 100 trades | +0.143R | 2026-12-04 20:30 | 31.9 trades/30 days (769 in 2023-12-28 to 2025-12-21) | 2027-02-20 |
-| stochrsi_vol_1h_indices | indices | 1h | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-04 20:30 | 2.3 trades/30 days (51 in 2024-02-13 to 2025-12-21) | 2030-07-22 |
-| vwap_pullback_1h_indices | indices | 1h | 2026-11-23 | 4 of 100 trades | -0.162R | 2026-12-04 20:30 | 8.6 trades/30 days (208 in 2023-12-29 to 2025-12-21) | 2027-11-02 |
-| insider_buy_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 0.5 trades/30 days (32 in 2013-07-19 to 2018-07-18) | 2042-07-16 |
-| congress_buy_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 1.7 trades/30 days (94 in 2014-01-15 to 2018-07-18) | 2031-09-19 |
-| pelosi_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 0.2 trades/30 days (5 in 2016-02-18 to 2018-07-18) | 2075-03-02 |
-| gov_contract_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-12-04 00:00 | 0.2 trades/30 days (13 in 2013-07-19 to 2018-07-18) | 2065-05-11 |
-| email_confluence | QQQ + 14 stocks | 1h | 2026-11-10 | 3 of 100 trades | -0.648R | 2026-12-04 20:30 | 13.3 trades/30 days (40 in 2025-09-22 to 2025-12-21) | 2027-07-10 |
-| email_confluence_4of6 | QQQ + 14 stocks | 1h | 2026-11-10 | 54 of 100 trades | -0.587R | 2026-12-04 20:30 | 132.0 trades/30 days (396 in 2025-09-22 to 2025-12-21) | 2026-12-14 |
-| email_ordered_v2 | QQQ + 14 stocks | 1h | 2026-11-11 | 6 of 100 trades | +0.132R | 2026-12-04 20:30 | 15.0 trades/30 days (45 in 2025-09-22 to 2025-12-21) | 2027-06-10 |
-| email_ordered_v2_close | QQQ + 14 stocks | 1h | 2026-11-11 | 26 of 100 trades | -0.063R | 2026-12-04 20:30 | 48.0 trades/30 days (144 in 2025-09-22 to 2025-12-21) | 2027-01-19 |
-| email_v3 | QQQ + 14 stocks | 1h | 2026-11-11 | 1 of 100 trades | -0.108R | 2026-12-04 20:30 | 5.7 trades/30 days (17 in 2025-09-22 to 2025-12-21) | 2028-05-11 |
-| email_v4c | QQQ + 14 stocks | 1h | 2026-11-11 | 0 of 100 trades | none yet | 2026-12-04 20:30 | 1.7 trades/30 days (5 in 2025-09-22 to 2025-12-21) | 2031-11-08 |
-| email_v4g | QQQ + 14 stocks | 1h | 2026-11-11 | 3 of 100 trades | -0.129R | 2026-12-04 20:30 | 9.0 trades/30 days (27 in 2025-09-22 to 2025-12-21) | 2027-10-23 |
-| futures_v2 | index futures + commodities | 1h | 2026-11-11 | 22 of 100 trades | +0.072R | 2026-12-04 22:00 | 39.7 trades/30 days (119 in 2025-09-22 to 2025-12-21) | 2027-01-31 |
-| futures_v3 | index futures + commodities | 1h | 2026-11-11 | 10 of 100 trades | -0.136R | 2026-12-04 22:00 | 24.7 trades/30 days (74 in 2025-09-22 to 2025-12-21) | 2027-03-23 |
-| futures_v4c | index futures + commodities | 1h | 2026-11-11 | 3 of 100 trades | -0.065R | 2026-12-04 22:00 | 5.7 trades/30 days (17 in 2025-09-22 to 2025-12-21) | 2028-04-30 |
-| futures_v4g | index futures + commodities | 1h | 2026-11-11 | 15 of 100 trades | -0.178R | 2026-12-04 22:00 | 26.0 trades/30 days (78 in 2025-09-22 to 2025-12-21) | 2027-03-12 |
-| futures_v3_5of6 | index futures + commodities | 1h | 2026-11-11 | 48 of 100 trades | -0.012R | 2026-12-04 22:00 | no development trades | unknown |
-| futures_v3_5of6_anydir | index futures + commodities | 1h | 2026-11-12 | 76 of 100 trades | +0.119R | 2026-12-04 22:00 | no development trades | unknown |
+| daily_pullback_uptrend_n100_all | stocks | 1d | 2026-11-22 | 11 of 100 trades | -1.065R | 2026-12-11 00:00 | 45.6 trades/30 days (2771 in 2013-07-19 to 2018-07-18) | 2027-02-07 |
+| daily_pullback_uptrend_us_large | stocks | 1d | 2026-11-23 | 33 of 100 trades | -1.025R | 2026-12-11 00:00 | 165.9 trades/30 days (10094 in 2013-07-19 to 2018-07-18) | 2026-12-23 |
+| congress_buy_follow_us_large | stocks | 1d | 2026-11-23 | 1 of 100 trades | -1.069R | 2026-12-11 00:00 | 10.9 trades/30 days (467 in 2015-01-09 to 2018-07-18) | 2027-09-09 |
+| congress_sell_follow_us_large | stocks | 1d | 2026-11-23 | 7 of 100 trades | -1.057R | 2026-12-11 00:00 | 7.6 trades/30 days (327 in 2015-01-09 to 2018-07-18) | 2027-12-11 |
+| insider_buy_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-11 00:00 | 9.9 trades/30 days (603 in 2013-07-19 to 2018-07-18) | 2027-10-09 |
+| insider_sell_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-11 00:00 | 138.4 trades/30 days (8421 in 2013-07-19 to 2018-07-18) | 2027-01-01 |
+| gov_contract_follow_us_large | stocks | 1d | 2026-11-23 | 1 of 100 trades | +2.134R | 2026-12-11 00:00 | 12.6 trades/30 days (768 in 2013-07-19 to 2018-07-18) | 2027-08-03 |
+| tight_base_breakout_us_large | stocks | 1d | 2026-11-23 | 2 of 100 trades | -1.063R | 2026-12-11 00:00 | 60.9 trades/30 days (3703 in 2013-07-19 to 2018-07-18) | 2027-01-28 |
+| pelosi_follow_us_large | stocks | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-11 00:00 | 0.2 trades/30 days (8 in 2015-01-13 to 2018-07-18) | 2070-10-26 |
+| daily_pullback_uptrend_indices | indices | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-11 00:00 | 2.1 trades/30 days (125 in 2013-07-19 to 2018-07-18) | 2030-12-10 |
+| tight_base_breakout_indices | indices | 1d | 2026-11-23 | 0 of 100 trades | none yet | 2026-12-11 00:00 | 0.4 trades/30 days (27 in 2013-07-19 to 2018-07-18) | 2045-06-13 |
+| orb_1h_indices | indices | 1h | 2026-11-23 | 32 of 100 trades | +0.158R | 2026-12-11 20:30 | 53.4 trades/30 days (1291 in 2023-12-26 to 2025-12-21) | 2027-01-18 |
+| failed_breakout_1h_indices | indices | 1h | 2026-11-23 | 25 of 100 trades | +0.120R | 2026-12-11 20:30 | 31.9 trades/30 days (769 in 2023-12-28 to 2025-12-21) | 2027-02-19 |
+| stochrsi_vol_1h_indices | indices | 1h | 2026-11-23 | 2 of 100 trades | -1.019R | 2026-12-11 20:30 | 2.3 trades/30 days (51 in 2024-02-13 to 2025-12-21) | 2030-07-02 |
+| vwap_pullback_1h_indices | indices | 1h | 2026-11-23 | 8 of 100 trades | -0.590R | 2026-12-11 20:30 | 8.6 trades/30 days (208 in 2023-12-29 to 2025-12-21) | 2027-10-26 |
+| insider_buy_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-12-11 00:00 | 0.5 trades/30 days (32 in 2013-07-19 to 2018-07-18) | 2042-07-23 |
+| congress_buy_follow | stocks | 1d | 2026-11-07 | 1 of 100 trades | -1.069R | 2026-12-11 00:00 | 1.7 trades/30 days (94 in 2014-01-15 to 2018-07-18) | 2031-09-08 |
+| pelosi_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-12-11 00:00 | 0.2 trades/30 days (5 in 2016-02-18 to 2018-07-18) | 2075-03-09 |
+| gov_contract_follow | stocks | 1d | 2026-11-07 | 0 of 100 trades | none yet | 2026-12-11 00:00 | 0.2 trades/30 days (13 in 2013-07-19 to 2018-07-18) | 2065-05-18 |
+| email_confluence | QQQ + 14 stocks | 1h | 2026-11-10 | 5 of 100 trades | -0.808R | 2026-12-11 20:30 | 13.3 trades/30 days (40 in 2025-09-22 to 2025-12-21) | 2027-07-12 |
+| email_confluence_4of6 | QQQ + 14 stocks | 1h | 2026-11-10 | 68 of 100 trades | -0.654R | 2026-12-11 20:30 | 132.0 trades/30 days (396 in 2025-09-22 to 2025-12-21) | 2026-12-18 |
+| email_ordered_v2 | QQQ + 14 stocks | 1h | 2026-11-11 | 8 of 100 trades | -0.201R | 2026-12-11 20:30 | 15.0 trades/30 days (45 in 2025-09-22 to 2025-12-21) | 2027-06-13 |
+| email_ordered_v2_close | QQQ + 14 stocks | 1h | 2026-11-11 | 33 of 100 trades | -0.305R | 2026-12-11 20:30 | 48.0 trades/30 days (144 in 2025-09-22 to 2025-12-21) | 2027-01-21 |
+| email_v3 | QQQ + 14 stocks | 1h | 2026-11-11 | 3 of 100 trades | -0.363R | 2026-12-11 20:30 | 5.7 trades/30 days (17 in 2025-09-22 to 2025-12-21) | 2028-05-07 |
+| email_v4c | QQQ + 14 stocks | 1h | 2026-11-11 | 1 of 100 trades | -1.017R | 2026-12-11 20:30 | 1.7 trades/30 days (5 in 2025-09-22 to 2025-12-21) | 2031-10-28 |
+| email_v4g | QQQ + 14 stocks | 1h | 2026-11-11 | 3 of 100 trades | -0.129R | 2026-12-11 20:30 | 9.0 trades/30 days (27 in 2025-09-22 to 2025-12-21) | 2027-10-30 |
+| futures_v2 | index futures + commodities | 1h | 2026-11-11 | 28 of 100 trades | +0.065R | 2026-12-11 21:00 | 39.7 trades/30 days (119 in 2025-09-22 to 2025-12-21) | 2027-02-03 |
+| futures_v3 | index futures + commodities | 1h | 2026-11-11 | 13 of 100 trades | -0.130R | 2026-12-11 21:00 | 24.7 trades/30 days (74 in 2025-09-22 to 2025-12-21) | 2027-03-26 |
+| futures_v4c | index futures + commodities | 1h | 2026-11-11 | 7 of 100 trades | -0.033R | 2026-12-11 21:00 | 5.7 trades/30 days (17 in 2025-09-22 to 2025-12-21) | 2028-04-16 |
+| futures_v4g | index futures + commodities | 1h | 2026-11-11 | 18 of 100 trades | -0.168R | 2026-12-11 21:00 | 26.0 trades/30 days (78 in 2025-09-22 to 2025-12-21) | 2027-03-15 |
+| futures_v3_5of6 | index futures + commodities | 1h | 2026-11-11 | 56 of 100 trades | +0.008R | 2026-12-11 21:00 | no development trades | unknown |
+| futures_v3_5of6_anydir | index futures + commodities | 1h | 2026-11-12 | 92 of 100 trades | +0.128R | 2026-12-11 21:00 | no development trades | unknown |
 
 ## Notes
 
