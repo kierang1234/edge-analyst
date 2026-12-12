@@ -4,14 +4,14 @@ Brief new, tier 2. Timeframe 1d (end-of-day data). Markets: QQQ, SPY, DIA, IWM.
 
 **Status: PROMISING**. Holding period: Multi-day (up to 5 days).
 
-Why not PASS: 95% interval includes zero; deflated Sharpe 0.01 < 0.95 after 514 trials; profit factor 1.075 < 1.2; random-entry percentile 60.5 < 95; does not beat buy-and-hold over the same exposure (49.6% vs 123.76%).
+Why not PASS: 95% interval includes zero; deflated Sharpe 0.01 < 0.95 after 514 trials; profit factor 1.075 < 1.2; random-entry percentile 63.5 < 95; does not beat buy-and-hold over the same exposure (49.6% vs 122.1%).
 
 ## Walk-forward record (out of sample, after Trading 212 costs)
 
 - 1053 trades, 2011-01-19 to 2026-11-30, 5.53 a month
 - won 60.6%, +0.014R a trade (before spread and financing +0.033R; at 1.5x costs +0.004R; perfect fill None)
 - 95% day-blocked interval [-0.0304, 0.0553], profit factor 1.075, max drawdown 23.51R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 4.0%, longest losing run 10
-- deflated Sharpe (monthly R) 0.0102 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0712, 0.0992]; random entries {'reps': 200, 'random_mean': 0.0065, 'random_p95': 0.0389, 'pctl': 60.5}; flipped signal -0.086R; buy-and-hold over the same exposure {'strategy_pct': 49.6, 'buy_hold_pct': 123.76, 'beats': False}
+- deflated Sharpe (monthly R) 0.0102 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0712, 0.0992]; random entries {'reps': 200, 'random_mean': 0.0086, 'random_p95': 0.0418, 'pctl': 63.5}; flipped signal -0.086R; buy-and-hold over the same exposure {'strategy_pct': 49.6, 'buy_hold_pct': 122.1, 'beats': False}
 - hold: median 72.0 h, max 192.0 h, 99.9% held overnight
 
 ## By market
@@ -88,7 +88,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.01 < 0.95 after 514 
 | 2023-01-01 to 2024-01-01 | t0.15_ibs_high | 0.0034 |
 | 2024-01-01 to 2025-01-01 | t0.15_ibs_high | 0.0029 |
 | 2025-01-01 to 2026-01-01 | t0.15_ibs_high | 0.0063 |
-| 2026-01-01 to 2026-12-05 | t0.15_ibs_high | 0.0076 |
+| 2026-01-01 to 2026-12-08 | t0.15_ibs_high | 0.0076 |
 
 Today's pick (from all trades so far): t0.15_ibs_high.
 
@@ -97,6 +97,6 @@ Today's pick (from all trades so far): t0.15_ibs_high.
 | variant | t | exit | trades | avg_r | win_pct |
 |---|---|---|---|---|---|
 | t0.15_ibs_high | 0.15 | ibs_high | 1927 | 0.0297 | 61.0 |
-| t0.15_next_close | 0.15 | next_close | 2428 | -0.0121 | 50.8 |
+| t0.15_next_close | 0.15 | next_close | 2429 | -0.0121 | 50.8 |
 | t0.25_ibs_high | 0.25 | ibs_high | 2648 | 0.0187 | 59.8 |
-| t0.25_next_close | 0.25 | next_close | 3657 | -0.0153 | 50.3 |
+| t0.25_next_close | 0.25 | next_close | 3658 | -0.0153 | 50.3 |

@@ -4,22 +4,22 @@ Brief S22, tier 1. Timeframe 1d (end-of-day data). Markets: QQQ, SPY, DIA, IWM.
 
 **Status: PROMISING**. Holding period: Multi-day (up to 5 days).
 
-Why not PASS: 95% interval includes zero; deflated Sharpe 0.119 < 0.95 after 514 trials.
+Why not PASS: 95% interval includes zero; deflated Sharpe 0.122 < 0.95 after 514 trials.
 
 ## Walk-forward record (out of sample, after Trading 212 costs)
 
-- 558 trades, 2008-01-02 to 2026-11-17, 2.46 a month
+- 560 trades, 2008-01-02 to 2026-12-02, 2.47 a month
 - won 56.1%, +0.089R a trade (before spread and financing +0.120R; at 1.5x costs +0.074R; perfect fill None)
-- 95% day-blocked interval [-0.0051, 0.1829], profit factor 1.301, max drawdown 23.11R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 3.9%, longest losing run 11
-- deflated Sharpe (monthly R) 0.1189 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0979, 0.2761]; random entries {'reps': 200, 'random_mean': 0.0079, 'random_p95': 0.069, 'pctl': 98.5}; flipped signal -0.2013R; buy-and-hold over the same exposure {'strategy_pct': 139.44, 'buy_hold_pct': 93.36, 'beats': True}
+- 95% day-blocked interval [-0.0053, 0.1804], profit factor 1.303, max drawdown 23.11R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 3.8%, longest losing run 11
+- deflated Sharpe (monthly R) 0.1215 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0952, 0.2741]; random entries {'reps': 200, 'random_mean': 0.002, 'random_p95': 0.0661, 'pctl': 98.5}; flipped signal -0.2016R; buy-and-hold over the same exposure {'strategy_pct': 141.02, 'buy_hold_pct': 92.43, 'beats': True}
 - hold: median 144.0 h, max 168.0 h, 98.0% held overnight
 
 ## By market
 
 | | trades | won | avg R |
 |---|---|---|---|
-| DIA | 143 | 53.1% | +0.055 |
-| IWM | 134 | 56.7% | +0.121 |
+| DIA | 144 | 52.8% | +0.054 |
+| IWM | 135 | 57.0% | +0.123 |
 | QQQ | 141 | 58.2% | +0.097 |
 | SPY | 140 | 56.4% | +0.086 |
 
@@ -45,7 +45,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.119 < 0.95 after 514
 | 2023 | 27 | 63.0% | +0.067 |
 | 2024 | 42 | 71.4% | +0.437 |
 | 2025 | 28 | 64.3% | +0.096 |
-| 2026 | 28 | 60.7% | +0.059 |
+| 2026 | 30 | 60.0% | +0.068 |
 
 ## By regime
 
@@ -53,7 +53,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.119 < 0.95 after 514
 |---|---|---|---|
 | ? ? | 109 | 57.8% | +0.122 |
 | QQQ<200d VIX<20 | 5 | 60.0% | +0.412 |
-| QQQ<200d VIX>=20 | 72 | 44.4% | -0.023 |
+| QQQ<200d VIX>=20 | 74 | 44.6% | -0.017 |
 | QQQ>200d VIX<20 | 310 | 56.5% | +0.072 |
 | QQQ>200d VIX>=20 | 62 | 64.5% | +0.218 |
 
@@ -61,16 +61,16 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.119 < 0.95 after 514
 
 | | trades | won | avg R |
 |---|---|---|---|
-| 19 | 176 | 56.2% | +0.089 |
+| 19 | 178 | 56.2% | +0.090 |
 | 20 | 382 | 56.0% | +0.089 |
 
 ## Filters on the record (each a counted trial)
 
 | filter | trades | won | avg R | change | 95% interval |
 |---|---|---|---|---|---|
-| trend200 | 444 | 55.6% | +0.080 | -0.009 | [-0.0301, 0.1931] |
+| trend200 | 445 | 55.7% | +0.081 | -0.009 | [-0.03, 0.1949] |
 | vix_term | 374 | 58.0% | +0.100 | +0.011 | [-0.0176, 0.2148] |
-| vix_level | 448 | 55.4% | +0.075 | -0.014 | [-0.0325, 0.1771] |
+| vix_level | 450 | 55.3% | +0.076 | -0.014 | [-0.022, 0.1834] |
 | events | 402 | 54.5% | +0.069 | -0.021 | [-0.0441, 0.1823] |
 
 ## Walk-forward picks
@@ -95,7 +95,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.119 < 0.95 after 514
 | 2023-01-01 to 2024-01-01 | rsi3_r2_both | 0.0342 |
 | 2024-01-01 to 2025-01-01 | rsi3_r2_both | 0.035 |
 | 2025-01-01 to 2026-01-01 | rsi3_r2_both | 0.0502 |
-| 2026-01-01 to 2026-12-05 | rsi3_r2_both | 0.0504 |
+| 2026-01-01 to 2026-12-10 | rsi3_r2_both | 0.0504 |
 
 Today's pick (from all trades so far): rsi3_extreme5_long.
 
@@ -103,21 +103,21 @@ Today's pick (from all trades so far): rsi3_extreme5_long.
 
 | variant | trigger | exit | dirs | trades | avg_r | win_pct |
 |---|---|---|---|---|---|---|
-| down3_extreme5_both | down3 | extreme5 | both | 943 | 0.0312 | 53.3 |
+| down3_extreme5_both | down3 | extreme5 | both | 944 | 0.0317 | 53.4 |
 | down3_extreme5_long | down3 | extreme5 | long | 704 | 0.0324 | 55.3 |
-| down3_r2_both | down3 | r2 | both | 939 | 0.0303 | 51.9 |
+| down3_r2_both | down3 | r2 | both | 940 | 0.0306 | 51.9 |
 | down3_r2_long | down3 | r2 | long | 700 | 0.0316 | 53.9 |
 | down3_same_day_both | down3 | same_day | both | 1122 | -0.0081 | 50.8 |
 | down3_same_day_long | down3 | same_day | long | 822 | -0.0055 | 53.0 |
-| ema20_extreme5_both | ema20 | extreme5 | both | 1349 | 0.0444 | 54.6 |
+| ema20_extreme5_both | ema20 | extreme5 | both | 1351 | 0.0448 | 54.6 |
 | ema20_extreme5_long | ema20 | extreme5 | long | 1000 | 0.0567 | 56.2 |
-| ema20_r2_both | ema20 | r2 | both | 1339 | 0.0471 | 53.5 |
+| ema20_r2_both | ema20 | r2 | both | 1341 | 0.0474 | 53.5 |
 | ema20_r2_long | ema20 | r2 | long | 992 | 0.0569 | 55.0 |
 | ema20_same_day_both | ema20 | same_day | both | 2331 | -0.0139 | 49.7 |
 | ema20_same_day_long | ema20 | same_day | long | 1676 | -0.0128 | 52.0 |
-| rsi3_extreme5_both | rsi3 | extreme5 | both | 869 | 0.1067 | 57.0 |
+| rsi3_extreme5_both | rsi3 | extreme5 | both | 871 | 0.1068 | 57.1 |
 | rsi3_extreme5_long | rsi3 | extreme5 | long | 660 | 0.1211 | 59.1 |
-| rsi3_r2_both | rsi3 | r2 | both | 869 | 0.1082 | 56.4 |
+| rsi3_r2_both | rsi3 | r2 | both | 871 | 0.1084 | 56.4 |
 | rsi3_r2_long | rsi3 | r2 | long | 660 | 0.1207 | 58.5 |
 | rsi3_same_day_both | rsi3 | same_day | both | 1093 | -0.0041 | 51.3 |
 | rsi3_same_day_long | rsi3 | same_day | long | 801 | 0.0069 | 54.7 |

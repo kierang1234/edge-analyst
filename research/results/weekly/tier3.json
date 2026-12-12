@@ -117,7 +117,7 @@
    "ci_low": -0.0627,
    "ci_high": 0.2001,
    "pf": 1.23,
-   "max_dd_r": 14.69,
+   "max_dd_r": 14.71,
    "mc_dd_12m_p95_pct": 3.5,
    "max_losing_run": 9,
    "trades_per_month": 1.68,
@@ -131,8 +131,8 @@
    "tier": 3,
    "name": "Meta-labelled E22 (P >= 0.5)",
    "hold": "Multi-day (up to 5 days)",
-   "parent_scored": 493,
-   "parent_avg_r_scored": 0.0936
+   "parent_scored": 495,
+   "parent_avg_r_scored": 0.094
   },
   {
    "id": "E35_E22_p0.55",
@@ -145,7 +145,7 @@
    "ci_high": 0.2224,
    "pf": 1.215,
    "max_dd_r": 13.77,
-   "mc_dd_12m_p95_pct": 3.0,
+   "mc_dd_12m_p95_pct": 3.1,
    "max_losing_run": 9,
    "trades_per_month": 1.21,
    "hold_hours_median": 144.0,
@@ -158,8 +158,8 @@
    "tier": 3,
    "name": "Meta-labelled E22 (P >= 0.55)",
    "hold": "Multi-day (up to 5 days)",
-   "parent_scored": 493,
-   "parent_avg_r_scored": 0.0936
+   "parent_scored": 495,
+   "parent_avg_r_scored": 0.094
   },
   {
    "id": "E35_E22_p0.6",
@@ -185,8 +185,8 @@
    "tier": 3,
    "name": "Meta-labelled E22 (P >= 0.6)",
    "hold": "Multi-day (up to 5 days)",
-   "parent_scored": 493,
-   "parent_avg_r_scored": 0.0936
+   "parent_scored": 495,
+   "parent_avg_r_scored": 0.094
   }
  ],
  "meta": {
@@ -255,16 +255,16 @@
    }
   },
   "E35_e22_weekly_pullback": {
-   "scored_trades": 493,
+   "scored_trades": 495,
    "brier": 0.2575,
    "brier_base_rate": 0.2462,
    "calibration": [
     {
      "band": "0.00-0.50",
-     "trades": 177,
-     "predicted": 0.418,
+     "trades": 179,
+     "predicted": 0.417,
      "won": 0.542,
-     "avg_r": 0.1283
+     "avg_r": 0.1289
     },
     {
      "band": "0.50-0.55",
@@ -312,9 +312,9 @@
      "avg_r": 0.0163
     },
     "C": {
-     "trades": 266,
+     "trades": 268,
      "won_pct": 53.4,
-     "avg_r": 0.1119
+     "avg_r": 0.1124
     }
    }
   }
