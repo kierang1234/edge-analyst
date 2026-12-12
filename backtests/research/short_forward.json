@@ -1,5 +1,5 @@
 {
- "built": "2026-12-12 02:57",
+ "built": "2026-12-12 13:14",
  "preregs": [
   "forward_short_v1",
   "forward_short_d1",
@@ -33,7 +33,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-08-14",
+   "next_checkpoint_est": "2027-08-15",
    "backtest": {
     "trades_per_year": 148.8,
     "avg_r": 0.0361,
@@ -83,7 +83,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-02-07",
+   "next_checkpoint_est": "2027-02-08",
    "backtest": {
     "trades_per_year": 536.7,
     "avg_r": -0.0253,
@@ -158,7 +158,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-05-21",
+   "next_checkpoint_est": "2027-05-22",
    "backtest": {
     "trades_per_year": 227.1,
     "avg_r": 0.0143,
@@ -183,7 +183,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-12-21",
+   "next_checkpoint_est": "2027-12-22",
    "backtest": {
     "trades_per_year": 96.5,
     "avg_r": 0.0056,
@@ -233,7 +233,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-11-05",
+   "next_checkpoint_est": "2027-11-06",
    "backtest": {
     "trades_per_year": 111.1,
     "avg_r": 0.0156,
@@ -258,7 +258,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2031-01-04",
+   "next_checkpoint_est": "2031-01-05",
    "backtest": {
     "trades_per_year": 24.6,
     "avg_r": 0.176,
@@ -382,7 +382,7 @@
    "exit_time": "2026-12-11 00:00:00+00:00",
    "fill": 50808.51953125,
    "stop": 49012.607700892855,
-   "net_r": -1.0632656095772905,
+   "net_r": -1.0632656095772903,
    "gross_r": -1.0493099251337816,
    "exit_reason": "stop",
    "timeframe": "1d",
@@ -434,7 +434,7 @@
    "fill": 6184.06982421875,
    "stop": 5982.104073660715,
    "net_r": -1.0412530258436163,
-   "gross_r": -1.0250000000000001,
+   "gross_r": -1.025,
    "exit_reason": "stop",
    "timeframe": "1d",
    "prefix": "short"
@@ -468,7 +468,7 @@
    "fill": 9161.900390625,
    "stop": 8957.600306919643,
    "net_r": -1.048804254805909,
-   "gross_r": -1.0250000000000001,
+   "gross_r": -1.025,
    "exit_reason": "stop",
    "timeframe": "1d",
    "prefix": "short"
@@ -484,7 +484,7 @@
    "exit_time": "2026-12-11 00:00:00+00:00",
    "fill": 22337.25,
    "stop": 23181.19921875,
-   "net_r": 0.11018352214348244,
+   "net_r": 0.1101835221434824,
    "gross_r": 0.1301498257355902,
    "exit_reason": "time",
    "timeframe": "1d",
@@ -534,9 +534,9 @@
    "fill_time": "2026-12-07 00:00:00+00:00",
    "exit_time": "2026-12-11 00:00:00+00:00",
    "fill": 19476.69921875,
-   "stop": 18853.200055803572,
+   "stop": 18853.20005580357,
    "net_r": -1.04158124177444,
-   "gross_r": -1.0250000000000001,
+   "gross_r": -1.025,
    "exit_reason": "stop",
    "timeframe": "1d",
    "prefix": "short"
@@ -568,9 +568,9 @@
    "fill_time": "2026-12-07 00:00:00+00:00",
    "exit_time": "2026-12-11 00:00:00+00:00",
    "fill": 25726.900390625,
-   "stop": 26477.707589285714,
+   "stop": 26477.707589285717,
    "net_r": -0.2854367767610216,
-   "gross_r": -0.25958780226489886,
+   "gross_r": -0.2595878022648988,
    "exit_reason": "time",
    "timeframe": "1d",
    "prefix": "short"
@@ -586,8 +586,8 @@
    "exit_time": "2026-12-11 00:00:00+00:00",
    "fill": 25913.439453125,
    "stop": 24125.77273995536,
-   "net_r": -0.45111985235471835,
-   "gross_r": -0.44703544835158787,
+   "net_r": -0.4511198523547183,
+   "gross_r": -0.4470354483515878,
    "exit_reason": "signal_exit",
    "timeframe": "1d",
    "prefix": "short"
