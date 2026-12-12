@@ -528,6 +528,90 @@ def _xs_reversal_week(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+_COT: dict = {}
+COT_FILE = "data/lib_cache/cot_full.pkl"  # quantscreen.lib.data.cot.history(1995..2026), CFTC legacy futures-only, stamped public_utc
+
+
+def _cot_table(cfg: dict) -> pd.DataFrame:
+    """CFTC COT legacy rows for the rule's markets (tests pass them as cfg['_cot']): code, as_of, comm_long, comm_short, public_utc,
+    public_uncertain. Read from the local cache written by quantscreen.lib.data.cot.history (gitignored, rebuildable)."""
+    if cfg.get("_cot") is not None:
+        return cfg["_cot"]
+    if "t" not in _COT:
+        from pathlib import Path
+        f = Path(__file__).resolve().parents[2] / COT_FILE
+        if not f.exists():
+            from ..lib.data import cot
+            cot.history(list(range(1995, pd.Timestamp.now().year + 1))).to_pickle(f)
+        _COT["t"] = pd.read_pickle(f)
+    return _COT["t"]
+
+
+def _cot_pressure(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 38 (12 Dec 2026, before any run): commodity hedging pressure (Bessembinder 1992; de Roon, Nijman and Veld 2000;
+    Basu and Miffre 2013). Hedgers' short share hp = commercial short / (commercial long + commercial short) from each market's
+    latest CFTC legacy release. At each weekly release (public_utc; shutdown weeks `public_uncertain` skipped), rank the markets
+    with a usable release in the last 10 days (at least `min_ranked`): hold the `top` highest hp LONG and the `top` lowest hp SHORT.
+    The signal bar is this market's last session on or before the release's New York date; the order fills at the NEXT session's
+    open, which is always after the release. Out at the open after the first release whose ranking drops it; stop `stop_atr` ATR(14).
+    Flags at the entry: long = the trade is the long side; trend = the close vs its `trend_sma`-day average agrees with the side."""
+    e = cfg["entry"]
+    k_top, k_stop, sma, need = int(e.get("top", 4)), float(e.get("stop_atr", 5)), int(e.get("trend_sma", 200)), int(e.get("min_ranked", 10))
+    codes = {str(k): str(v) for k, v in e["cot_codes"].items()}
+    sym = df.attrs.get("symbol")
+    if sym not in codes or len(df) < 30:
+        return []
+    t = _cot_table(cfg)
+    t = t[t["code"].isin(set(codes.values())) & ~t["public_uncertain"].astype(bool)].copy()
+    tot = (t["comm_long"] + t["comm_short"]).astype(float)
+    t = t[tot > 0]
+    t["hp"] = t["comm_short"].astype(float) / (t["comm_long"] + t["comm_short"]).astype(float)
+    t["day"] = pd.to_datetime(t["public_utc"], utc=True).dt.tz_convert("America/New_York").dt.tz_localize(None).dt.normalize()
+    sym_of = {v: k for k, v in codes.items()}
+    t["sym"] = t["code"].map(sym_of)
+    t = t.sort_values("day")
+    idx = df.index.tz_convert(None) if df.index.tz is not None else df.index
+    days = idx.normalize().values
+    last_day = days[-1]
+    c = df["Close"].to_numpy(float)
+    ma = pd.Series(c).rolling(sma, min_periods=sma).mean().to_numpy()
+    a = atr(df)
+    held, out, pending, side, flags = False, [], None, 0, None
+
+    def _order(i_entry, sd, fl, exit_i=None):
+        od = {"i": i_entry, "side": sd, "type": "market", "stop_dist": k_stop * float(a[i_entry]), "valid_until": i_entry + 1,
+              "exit_by": None, "max_bars": None, "atr": float(a[i_entry]), "flags": fl}
+        if exit_i is not None:
+            od.update(max_bars=exit_i - i_entry + 2, exit_open=exit_i + 1)
+        return od
+
+    for d in t["day"].drop_duplicates():
+        if d > last_day:
+            break
+        win = t[(t["day"] <= d) & (t["day"] > d - pd.Timedelta(days=10))].drop_duplicates("sym", keep="last")
+        if len(win) < max(need, 2 * k_top):
+            continue
+        r = win.set_index("sym")["hp"].sort_values()
+        longs, shorts = set(r.index[-k_top:]), set(r.index[:k_top])
+        want = 1 if sym in longs else (-1 if sym in shorts else 0)
+        i = int(np.searchsorted(days, np.datetime64(d), side="right") - 1)
+        if i < 0:
+            continue
+        if held and want != side:
+            held = False
+            if pending is not None and pending < len(df) - 1 and i + 1 < len(df):
+                out.append(_order(pending, side, flags, i))
+            pending = None
+        if want and not held:
+            if np.isnan(a[i]) or i >= len(df) - 1:
+                continue
+            held, pending, side = True, i, want
+            flags = {"long": want == 1, "trend": bool(not np.isnan(ma[i]) and (c[i] - ma[i]) * want > 0)}
+    if held and pending is not None and pending < len(df) - 1:
+        out.append(_order(pending, side, flags))
+    return out
+
+
 def _rebal_monthend(df: pd.DataFrame, cfg: dict) -> list:
     e = cfg["entry"]
     n_before, th, big = int(e.get("days_before", 4)), float(e.get("threshold", 0.02)), float(e.get("big", 0.04))
@@ -578,6 +662,8 @@ def orders(df: pd.DataFrame, cfg: dict) -> list:
         return _seasonal_rotation(df, cfg)
     if cfg["entry"]["rule"] == "xs_reversal_week":
         return _xs_reversal_week(df, cfg)
+    if cfg["entry"]["rule"] == "cot_pressure":
+        return _cot_pressure(df, cfg)
     if cfg["entry"]["rule"] == "dip_buy_e20":
         return _dip_buy_e20(df, cfg)
     if cfg["entry"]["rule"] == "nfp_day":

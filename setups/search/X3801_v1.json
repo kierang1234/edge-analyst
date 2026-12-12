@@ -1,0 +1,26 @@
+{
+ "id": "X3801",
+ "version": 1,
+ "name": "Commodity hedging pressure from CFTC COT: long the 4 most hedger-short, short the 4 most hedger-long of 17 commodity CFDs, weekly",
+ "written": "2026-12-12, before any run (strategy search round 38, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 38,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism and a new data source, not a new knob on a failed one. Published basis: the hedging-pressure premium in commodity futures (Keynes 1930; Bessembinder 1992, RFS; de Roon, Nijman and Veld 2000, JF; Basu and Miffre 2013, JBF). Not tested here before: X2101 ranked the same commodities by past return (momentum, failed) and B4 traded their trend (failed); library P used the COT speculator position as a CONTRARIAN extreme with a price trigger on 5 commodity ETFs from 2018. This ranks 17 commodities against each other every week by the hedgers' short share and trades WITH the premium (long where hedgers are most short, short where they are most long). Lots of trades: an entry count (no outcomes) on development bars gave 434 entries from 2010 to 2023 with 4 a side (347 with 3, 527 with 5); 4 was fixed from the papers' quartile-like split before any result. Cautions written before the run: B4 and X2101 failed on these markets, so commodity CFDs have not paid here; Yahoo continuous futures are not back-adjusted, so contract rolls show as price jumps (they hit the ATR, the stop and the R); financing uses the book's us100_cfd_est convention (an estimate for commodity CFDs, on both sides) and spreads come from data/costs.csv by symbol else COMMODITY_DEFAULT (estimates); the commodities move with each other, so the day-blocked interval counts days; the COT report states Tuesday positions released Friday 15:30 New York, and the rule only trades at the open AFTER the release day; shutdown weeks (public_uncertain) are skipped. Brent (BZ=F) is left out: the legacy report has no ICE Brent series. Its prompt is a published anomaly, never a forward trade.",
+ "how_it_works": "Daily bars plus the CFTC legacy futures-only report (quantscreen.lib.data.cot, cached in data/lib_cache/cot_full.pkl). Hedgers' short share hp = commercial short / (commercial long + commercial short). At each weekly release (by its public time; shutdown weeks skipped) rank the markets with a usable release in the last 10 days (at least 10): the 4 highest hp are held long, the 4 lowest short. The signal bar is the market's last session on or before the release's New York date; the order fills at the next session's open. Out at the open after the first release whose ranking drops it (or flips its side); stop 5 ATR(14), stop first within a bar. Menu flags at the entry: long = the long side only; trend = the close vs its 200-day average agrees with the side.",
+ "base": {
+  "file": "setups/search/search_cot_pressure.json",
+  "config_hash": "4bd0cec4b43a",
+  "timeframe": "1d",
+  "direction": "both"
+ },
+ "same_day": false,
+ "groups": {
+  "commodities_cot": {
+   "markets": ["GC=F", "SI=F", "PL=F", "PA=F", "HG=F", "CL=F", "NG=F", "RB=F", "HO=F", "ZC=F", "ZW=F", "ZS=F", "KC=F", "SB=F", "CC=F", "CT=F", "LE=F"],
+   "cost": "us100_cfd_est",
+   "filters": ["long", "trend"],
+   "t212": "gold, silver, platinum, palladium, copper, oil, natural gas, gasoline, heating oil, corn, wheat, soybeans, coffee, sugar, cocoa, cotton, cattle CFDs (Yahoo continuous futures; T212 availability of each not rechecked)"
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "4 variants: long-only off/on x trend agreement off/on. One exit (weekly re-rank, 5 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}

@@ -1,0 +1,21 @@
+{
+ "id": "search_cot_pressure",
+ "timeframe": "1d",
+ "hypothesis": "Hedging pressure (the insurance / normal-backwardation premium): in commodities where commercial hedgers are most net short, speculators who take the other side earn a premium; where hedgers are most net long, the short side does (Keynes 1930; Bessembinder 1992, 'Systematic risk, hedging pressure, and risk premiums in futures markets', RFS; de Roon, Nijman and Veld 2000, 'Hedging pressure effects in futures markets', JF; Basu and Miffre 2013, 'Capturing the risk premium of commodity futures: the role of hedging pressure', JBF). Each week, rank the commodities by hedgers' short share from the latest public CFTC Commitments of Traders release; long the top 4, short the bottom 4.",
+ "direction": "both",
+ "entry": {
+  "rule": "cot_pressure",
+  "top": 4,
+  "stop_atr": 5,
+  "trend_sma": 200,
+  "min_ranked": 10,
+  "cot_codes": {"GC=F": "088691", "SI=F": "084691", "PL=F": "076651", "PA=F": "075651", "HG=F": "085692", "CL=F": "067651", "NG=F": "023651", "RB=F": "111659", "HO=F": "022651", "ZC=F": "002602", "ZW=F": "001602", "ZS=F": "005602", "KC=F": "083731", "SB=F": "080732", "CC=F": "073732", "CT=F": "033661", "LE=F": "057642"}
+ },
+ "stop": {"rule": "atr", "atr_mult": 5},
+ "targets": [],
+ "exit": {},
+ "universe": "commodities",
+ "costs": ["us100_cfd_est"],
+ "version": 1,
+ "written": "2026-12-12, before any run (strategy search round 38, strategy lab: commodity hedging pressure from CFTC COT)"
+}
