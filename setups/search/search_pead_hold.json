@@ -1,0 +1,20 @@
+{
+ "id": "search_pead_hold",
+ "timeframe": "1d",
+ "hypothesis": "Post-earnings-announcement drift: after a strongly positive earnings reaction, prices keep drifting the same way for about a quarter (Ball and Brown 1968, JAR; Bernard and Thomas 1989, 'Post-earnings-announcement drift: delayed price response or risk premium?', JAR; Chan, Jegadeesh and Lakonishok 1996, 'Momentum strategies', JF; Brandt, Kishore, Santa-Clara and Venkatachalam 2008, 'Earnings announcements are full of surprises', the earnings-announcement return). Buy at the open two sessions after the report (day +2) when the reaction session closed 1+ ATR above the close before; hold 60 sessions.",
+ "direction": "long",
+ "entry": {
+  "rule": "pead_hold",
+  "min_move_atr": 1.0,
+  "stop_atr": 5,
+  "hold": 60,
+  "trend_sma": 200
+ },
+ "stop": {"rule": "atr", "atr_mult": 5},
+ "targets": [],
+ "exit": {},
+ "universe": "nasdaq100_current",
+ "costs": ["shares"],
+ "version": 1,
+ "written": "2026-12-13, before any run (strategy search round 39, strategy lab: post-earnings drift held a quarter, Invest shares)"
+}

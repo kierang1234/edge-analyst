@@ -612,6 +612,67 @@ def _cot_pressure(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+_EARN: dict = {}
+EARN_FILE = "data/lib_cache/earnings.pkl"  # quantscreen.lib.data.yahoo_events.earnings per Nasdaq-100 stock, stamped public_utc (gitignored)
+
+
+def _earn_table(cfg: dict, sym: str) -> pd.DataFrame:
+    """Earnings reports for one stock (tests pass a table as cfg['_earn']): public_utc, surprise_pct."""
+    if cfg.get("_earn") is not None:
+        t = cfg["_earn"]
+        return t[t["symbol"] == sym] if "symbol" in t else t
+    if "t" not in _EARN:
+        from pathlib import Path
+        f = Path(__file__).resolve().parents[2] / EARN_FILE
+        _EARN["t"] = pd.read_pickle(f) if f.exists() else {}
+    return _EARN["t"].get(sym, pd.DataFrame(columns=["public_utc", "surprise_pct"]))
+
+
+def _pead_hold(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 39 (13 Dec 2026, before any run): post-earnings-announcement drift held about a quarter (Ball and Brown 1968;
+    Bernard and Thomas 1989; Chan, Jegadeesh and Lakonishok 1996; Brandt, Kishore, Santa-Clara and Venkatachalam 2008, the
+    earnings-announcement return). The reaction session is the first daily session whose 16:00 New York close comes AFTER the
+    report's public time (before the open or during the day: that session; after the close or unknown time: the next one). If that
+    session closed at least `min_move_atr` ATR(14, sessions before it) above the previous close, buy at the NEXT session's open
+    (day +2), stop `stop_atr` ATR(14) at the signal, sell at the open `hold` sessions after the fill. One position at a time per stock.
+    Flags at the signal: beat = the reported EPS beat the estimate (surprise_pct > 0, public with the report); trend = the close is
+    above its `trend_sma`-day average."""
+    e = cfg["entry"]
+    k_move, k_stop, hold, sma = float(e.get("min_move_atr", 1.0)), float(e.get("stop_atr", 5)), int(e.get("hold", 60)), int(e.get("trend_sma", 200))
+    sym = df.attrs.get("symbol")
+    if len(df) < 30:
+        return []
+    t = _earn_table(cfg, sym)
+    if t is None or not len(t):
+        return []
+    t = t.dropna(subset=["public_utc"]).drop_duplicates("public_utc").sort_values("public_utc")
+    idx = df.index.tz_convert(None) if df.index.tz is not None else df.index
+    closes_utc = (pd.DatetimeIndex(idx.normalize()).tz_localize("America/New_York") + pd.Timedelta(hours=16)).tz_convert("UTC")
+    c = df["Close"].to_numpy(float)
+    ma = pd.Series(c).rolling(sma, min_periods=sma).mean().to_numpy()
+    a = atr(df)  # a[i] uses bars up to i; the move is scaled by a[i - 1] (sessions before the reaction)
+    n, out, busy = len(df), [], -1
+    for _, ev in t.iterrows():
+        p = pd.Timestamp(ev["public_utc"])
+        p = p.tz_localize("UTC") if p.tz is None else p.tz_convert("UTC")
+        i = int(closes_utc.searchsorted(p, side="right"))  # first session whose close is strictly after the report
+        if i < 1 or i >= n - 1 or i <= busy:
+            continue
+        if np.isnan(a[i - 1]) or a[i - 1] <= 0 or np.isnan(a[i]):
+            continue
+        if (c[i] - c[i - 1]) / a[i - 1] < k_move:
+            continue
+        sp = ev.get("surprise_pct")
+        flags = {"beat": bool(sp is not None and not pd.isna(sp) and float(sp) > 0), "trend": bool(not np.isnan(ma[i]) and c[i] > ma[i])}
+        od = {"i": i, "side": 1, "type": "market", "stop_dist": k_stop * float(a[i]), "valid_until": i + 1, "exit_by": None,
+              "max_bars": None, "atr": float(a[i]), "flags": flags}
+        if i + 1 + hold < n:
+            od.update(max_bars=hold + 2, exit_open=i + 1 + hold)
+        out.append(od)
+        busy = i + 1 + hold
+    return out
+
+
 def _rebal_monthend(df: pd.DataFrame, cfg: dict) -> list:
     e = cfg["entry"]
     n_before, th, big = int(e.get("days_before", 4)), float(e.get("threshold", 0.02)), float(e.get("big", 0.04))
@@ -664,6 +725,8 @@ def orders(df: pd.DataFrame, cfg: dict) -> list:
         return _xs_reversal_week(df, cfg)
     if cfg["entry"]["rule"] == "cot_pressure":
         return _cot_pressure(df, cfg)
+    if cfg["entry"]["rule"] == "pead_hold":
+        return _pead_hold(df, cfg)
     if cfg["entry"]["rule"] == "dip_buy_e20":
         return _dip_buy_e20(df, cfg)
     if cfg["entry"]["rule"] == "nfp_day":

@@ -1,0 +1,26 @@
+{
+ "id": "X3901",
+ "version": 1,
+ "name": "Post-earnings drift held a quarter on Nasdaq-100 stocks as Invest shares (buy day +2 after a 1+ ATR earnings jump, hold 60 sessions)",
+ "written": "2026-12-13, before any run (strategy search round 39, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 39,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism, not a new knob on a failed one. Published basis: post-earnings-announcement drift (Ball and Brown 1968; Bernard and Thomas 1989, JAR; Chan, Jegadeesh and Lakonishok 1996, JF; Brandt, Kishore, Santa-Clara and Venkatachalam 2008, the earnings-announcement return). Tested here before only as library strategy E (an intraday 1h trigger on days 2-3, 5-session hold: TOO FEW, 88 trades); this is the published horizon (about a quarter) on daily bars, as Invest shares (no nightly fee), long only. Lots of trades: an entry count only (no outcomes) gave about 1440 entries 2010-2023. Thresholds (1 ATR, 60 sessions, 5 ATR stop) fixed from the papers and that count before any result. Cautions written before the run: today's Nasdaq-100 members (survivorship bias, strong for this index), so a finalist must pass the point-in-time check (pit_check.py); a bull-market sample, so the random-entry baseline with matched holding lengths matters; earnings dates and surprises from Yahoo (data/lib_cache/earnings.pkl), unknown times stamped 16:05 New York (late, never early); stocks report in clusters, so trades overlap (the day-blocked interval counts days). Its prompt is a published anomaly, never a forward trade.",
+ "how_it_works": "Daily bars. For each earnings report, the reaction session is the first session whose 16:00 New York close comes after the report's public time. If that session closed 1+ ATR(14, earlier sessions) above the close before, buy at the next session's open, 5 ATR(14) stop (stop first within a bar), sell at the open 60 sessions after the fill. One position per stock at a time. Menu flags at the signal: beat = reported EPS above the estimate; market_trend = SPY above its 200-day average. Trading 212 Invest share costs (shares profile).",
+ "base": {
+  "file": "setups/search/search_pead_hold.json",
+  "config_hash": "8e07176e04bf",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "nasdaq100": {
+   "markets": "nasdaq100_current",
+   "cost": "shares",
+   "filters": ["beat", "market_trend"],
+   "t212": "Nasdaq-100 stocks as Trading 212 Invest shares (today's members; survivorship bias)"
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "4 variants: beat off/on x market_trend off/on. One exit (60 sessions or the 5 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}
