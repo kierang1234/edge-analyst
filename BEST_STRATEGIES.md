@@ -1,6 +1,6 @@
 # Best strategies (test ladder)
 
-Built 2026-12-12 00:41 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
+Built 2026-12-13 13:17 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
 
 A strategy's history is not a forecast. Live virtual trades are progress until each strategy's own judgement at 100 trades. Only the CONSISTENT set is a candidate for callouts.
 
@@ -14,7 +14,7 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 | 2 | N4 Halloween (hold Nov-Apr) | CONSISTENT | 6 months | 547 | +0.713R | +0.118R | +0.258R | 0 (too few to judge) | CFD |
 | 3 | ETF-TREND Monthly ETF trend | CONSISTENT | months | 1806 | +0.578R | +0.098R |  | 4 (too few to judge) | Invest shares |
 | 4 | E24 Turn of the month | CONSISTENT | ~4 days | 6632 | +0.091R | +0.039R | +0.002R | 0 (too few to judge) | CFD |
-| 5 | C2 52-week-high momentum | CONSISTENT | weeks | 2401 | +0.074R | +0.032R | +0.002R | 0 (too few to judge) | CFD |
+| 5 | C2 52-week-high momentum | CONSISTENT | weeks | 2401 | +0.074R | +0.032R | +0.002R | 1 (too few to judge) | CFD |
 | 6 | B1 Pre-holiday (2 days) | CONSISTENT | 2 days | 4269 | +0.046R | +0.025R | +0.050R | 0 (too few to judge) | CFD |
 | 7 | X2501 Breakout long hold (20-day high, 4 ATR trail) | CONSISTENT | weeks to months | 5028 | +0.277R | +0.022R | +0.032R | 0 (too few to judge) | Invest shares |
 | 8 | C3 Sector rotation | PROMISING, NOT CONFIRMED | months | 273 | +0.200R | +0.018R |  | 0 (too few to judge) | Invest shares only (as CFDs it loses) |
@@ -57,7 +57,7 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 - PASS: 15 international indices: 2202 trades, +0.063R (95% +0.032 to +0.096)
 - PASS: US indices, early years: 199 trades, +0.191R (95% +0.055 to +0.357)
 - Since 2010: 1657 trades, +0.002R
-- Live virtual: 0 trades (too few to judge)
+- Live virtual: 1 trades (too few to judge)
 
 ### B1 Pre-holiday (2 days): CONSISTENT (2 of 3 tests passed)
 - POSITIVE: Development (US proxies): 1066 trades, +0.016R (95% -0.013 to +0.046)
@@ -86,33 +86,33 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 - POSITIVE: Locked years 2024-2026, one look: 18 trades, +0.130R (95% -0.293 to +0.561)
 - Live virtual: 1 trades (too few to judge)
 
-### S2 Tight-base breakout (book): PROMISING, NOT CONFIRMED (1 of 1 tests passed)
-- PASS: Walk-forward 2017-2026, today's stocks: 25615 trades, +0.033R (95% +0.001 to +0.067)
-- Live virtual: 0 trades (too few to judge)
-
 ### S4 Government contract follow (book): PROMISING, NOT CONFIRMED (1 of 1 tests passed)
-- PASS: Walk-forward 2014-2026, filings stocks: 2281 trades, +0.091R (95% +0.029 to +0.153)
+- PASS: Walk-forward 2014-2026, filings stocks: 2287 trades, +0.091R (95% +0.033 to +0.152)
 - Live virtual: 0 trades (too few to judge)
 
 ### E22 Weekly trend, daily pullback: PROMISING, NOT CONFIRMED (0 of 3 tests passed)
-- POSITIVE: Walk-forward, development (US indices): 558 trades, +0.089R (95% -0.005 to +0.183)
+- POSITIVE: Walk-forward, development (US indices): 560 trades, +0.089R (95% -0.005 to +0.180)
 - POSITIVE: 15 international indices: 2462 trades, +0.028R (95% -0.019 to +0.077)
 - POSITIVE: US indices 1960-1992: 283 trades, +0.061R (95% -0.064 to +0.178)
 - Since 2010: 1327 trades, -0.029R
 - Live virtual: 0 trades (too few to judge)
 
 ### E21a Daily trend, <=5 days: PROMISING, NOT CONFIRMED (0 of 3 tests passed)
-- POSITIVE: Walk-forward, development (US indices): 1228 trades, +0.007R (95% -0.060 to +0.077)
+- POSITIVE: Walk-forward, development (US indices): 1231 trades, +0.005R (95% -0.065 to +0.074)
 - POSITIVE: 15 international indices: 13740 trades, +0.025R (95% -0.001 to +0.050)
 - POSITIVE: US indices 1960-1992: 1340 trades, +0.055R (95% -0.008 to +0.126)
 - Since 2010: 7177 trades, -0.039R
-- Live virtual: 0 trades (too few to judge)
+- Live virtual: 4 trades (too few to judge)
 
 ### B2 Options-expiry week (with trend): PROMISING, NOT CONFIRMED (0 of 3 tests passed); barely positive since 2010 (+0.016R over 2672 trades)
 - POSITIVE: Development (US proxies): 1011 trades, +0.046R (95% -0.005 to +0.098)
 - POSITIVE: 15 international indices: 3822 trades, +0.029R (95% -0.009 to +0.064)
 - POSITIVE: US indices 1983-1992: 182 trades, +0.023R (95% -0.109 to +0.159)
 - Since 2010: 2672 trades, +0.016R
+- Live virtual: 0 trades (too few to judge)
+
+### S2 Tight-base breakout (book): PROMISING, NOT CONFIRMED (0 of 1 tests passed)
+- POSITIVE: Walk-forward 2017-2026, today's stocks: 25619 trades, +0.032R (95% -0.000 to +0.067)
 - Live virtual: 0 trades (too few to judge)
 
 ### S3 Insider buy follow (book): PROMISING, NOT CONFIRMED (0 of 1 tests passed)
@@ -127,7 +127,7 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 - Live virtual: 0 trades (too few to judge)
 
 ### N3 Turnaround Tuesday: FAILED ON UNSEEN DATA (2 of 3 tests passed)
-- PASS: Walk-forward, development (US indices): 502 trades, +0.064R (95% +0.024 to +0.100)
+- PASS: Walk-forward, development (US indices): 504 trades, +0.064R (95% +0.025 to +0.102)
 - PASS: 15 international indices: 4049 trades, +0.025R (95% +0.008 to +0.040)
 - FAIL: US indices 1962-1992: 328 trades, -0.025R (95% -0.062 to +0.009)
 - Since 2010: 1666 trades, +0.022R

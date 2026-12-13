@@ -1,0 +1,65 @@
+{
+ "round": 39,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 118,
+ "strict_level": 0.99958,
+ "built": "2026-12-13 12:45",
+ "cells": [
+  {
+   "id": "X3901",
+   "name": "Post-earnings drift held a quarter on Nasdaq-100 stocks as Invest shares (buy day +2 after a 1+ ATR earnings jump, hold 60 sessions)",
+   "group": "nasdaq100",
+   "timeframe": "1d",
+   "record": {
+    "trades": 1234,
+    "from": "2010-01-21",
+    "to": "2023-09-27",
+    "net_r": 0.2683,
+    "gross_r": 0.294,
+    "won_pct": 61.0,
+    "ci95": [
+     0.1972,
+     0.3369
+    ],
+    "ci_strict": [
+     0.1387,
+     0.389
+    ],
+    "trades_per_month": 7.51
+   },
+   "random_pctl": 20.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "beat",
+    "train_lower_bound": 0.2194,
+    "trades": 0
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 1958,
+     "net_r": 0.2644,
+     "gross_r": 0.2885
+    },
+    "beat": {
+     "trades": 1720,
+     "net_r": 0.2773,
+     "gross_r": 0.3017
+    },
+    "beat+market_trend": {
+     "trades": 1354,
+     "net_r": 0.2804,
+     "gross_r": 0.3066
+    },
+    "market_trend": {
+     "trades": 1526,
+     "net_r": 0.2706,
+     "gross_r": 0.2966
+    }
+   }
+  }
+ ]
+}

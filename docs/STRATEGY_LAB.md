@@ -702,6 +702,8 @@ answer is "no trade".
 - **Round 35 (X3203)** was run today by a separate session, not by this lab: no finalist (research/search/x3203_result.json, SEARCH.md). Its 8 cells bring the ledger to 113.
 - **Library adjustment round:** not due (Saturdays only, and only 8 live trades).
 
+- **Tests:** the full suite (`pytest tests`) ran over 20 minutes and was stopped before it finished. The tests for the changed code passed: 45 of 45 in the cot / pead / search / seasonal / wideboard / xs_reversal files, including the 5 new no-look-ahead tests for X3901.
+
 ### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
 
 - **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1. Unchanged.
@@ -768,6 +770,8 @@ answer is "no trade".
   - Over the whole history (in-sample) it looked slightly positive: +0.045 to +0.049R over 1915-4425 trades. That's no better than holding random indices for the same time, so it's the equity premium.
 - **Verdict:** not a finalist. No locked look. Nothing joins virtual trading, because the walk-forward net R is negative. X3701 was cell 116. Don't re-run it.
 - **Library adjustment round:** not due (Saturdays only).
+
+- **Tests:** the full suite (`pytest tests`) ran over 20 minutes and was stopped before it finished. The tests for the changed code passed: 45 of 45 in the cot / pead / search / seasonal / wideboard / xs_reversal files, including the 5 new no-look-ahead tests for X3901.
 
 ### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
 
@@ -861,6 +865,74 @@ answer is "no trade".
 - **Verdict:** no record, not a finalist, no locked look, not virtual-traded. X3801 is cell 117 in the search (strict level 0.99957). Don't re-run it.
   - The in-sample long side is a hypothesis at most. Picking it now would be choosing after seeing results.
   - Commodities have now failed three mechanisms here: trend (B4), momentum (X2101) and hedging pressure (X3801).
+
+- **Tests:** the full suite (`pytest tests`) ran over 20 minutes and was stopped before it finished. The tests for the changed code passed: 45 of 45 in the cot / pead / search / seasonal / wideboard / xs_reversal files, including the 5 new no-look-ahead tests for X3901.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1. Unchanged.
+
+| Rank | Strategy | Worst lower 95% bound |
+|---|---|---|
+| 1 | B3 | +0.137R |
+| 2 | N4 | +0.118R |
+| 3 | ETF-TREND | +0.098R |
+| 4 | E24 | +0.039R |
+| 5 | C2 | +0.032R |
+| 6 | B1 | +0.025R |
+| 7 | X2501 | +0.022R |
+| 8 | C3 | +0.018R |
+| 9 | TREND | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-13 (Sun, 00:30 UK run, finished early morning): weekend, no new market day
+
+- **Virtual trades:** none tonight. Friday 11 Dec was covered in last night's entry, and the markets were shut on Saturday. The plumbing check was skipped because there was no new session to check.
+- **Data:** the nightly book job for 11 Dec and Saturday's walk-forward have now run (scoreboard built 13 Dec 03:24 UTC). The website's +R leaderboard still showed 11 Dec numbers, because the site hadn't been redeployed. Tonight's deploy refreshes it.
+- **Scoreboard** (109 cells): KEPT 0, STILL IN 0, TESTING 98, DROPPED 11. No status changed.
+  - Next to reach 30 trades: S24 nasdaq_stocks (28), S7 etfs_1h (28), S22 stocks_filings (27), S33 stocks (27).
+- **Forward test:**
+  - X1701: 4 trades, +0.28R.
+  - The lab files (X2501 x2, X2601, X3301): 0 trades.
+  - This is progress, not evidence.
+- **Wide forward test** (built 13 Dec 03:29): 14,800 trades. TESTING 2085, STILL IN 0, DROPPED 93 (6 more than last night), KEPT 0.
+  - The one variant that had been STILL IN, S25 nasdaq_stocks order_flow+discount, is no longer STILL IN.
+- **Short-term daily trial:** every cell is TESTING, and the first checkpoint is at 100 for each.
+  - Closed trades: E21a 15, N3 3, C2 1, the rest 0.
+- **Strategy library A-S:** 85 trades. TESTING 28, DROPPED 0, KEPT 0.
+  - Tonight's Saturday adjustment round was skipped: no version has been dropped or has 30 live trades.
+- **+R leaderboard** (site, data from 11 Dec): -405.1R over 2185 trades. The leaders are unchanged from last night (S21 stocks_filings 13 trades +4.44R, S6 indices_1h 9 trades +3.32R, ...).
+  - Every one is under 30 trades: too few to judge, and luck until judged.
+
+### Refinement round 39 (X3901)
+
+- **Idea:** post-earnings-announcement drift, held for about a quarter.
+  - Sources: Ball and Brown 1968; Bernard and Thomas 1989; Chan, Jegadeesh and Lakonishok 1996; Brandt et al. 2008 (the earnings-announcement return).
+  - It was tested here before only as library strategy E: an intraday trigger with a 5-day hold, which had too few trades (88).
+  - The rule:
+    - The reaction session is the first close after the report's public time.
+    - If that session closed 1+ ATR above the close before, buy at the next open (day +2).
+    - 5 ATR stop. Sell at the open 60 sessions after the fill. One position per stock at a time.
+    - Long only, as Invest shares, on today's Nasdaq-100 members. Earnings dates and surprises come from Yahoo.
+  - Menu: two filters, "beat" (EPS above the estimate) and "market_trend" (SPY above its 200-day average), each on or off: 4 variants.
+  - An entry count (no outcomes) showed about 1440 entries from 2010 to 2023. The thresholds were fixed from the papers before any result.
+  - Registered and committed before the run (8cbe9f5).
+- **Result** (development data only, bars before 2024):
+  - Walk-forward, 2010-01 to 2023-09: **1234 trades, +0.268R net** (+0.294R before costs), 61% won.
+  - 95% interval +0.20 to +0.34R. The strict interval (+0.14 to +0.39R) is above 0.
+  - **But it is only at the 20th percentile of random entries** held for the same lengths in the same stocks. Most random holds of today's Nasdaq-100 members did better.
+  - In-sample (whole history, not usable for picking): every variant made about +0.26 to +0.28R. Requiring an EPS beat added almost nothing.
+  - So the profit comes from holding stocks that are in today's index (survivorship) through a bull market, not from the earnings signal. That is the same pattern as X2701 (round 27).
+- **Verdict:** not a finalist, and no locked look. X3901 is cell 118 in the search (strict level 0.99958). Don't re-run it.
+- **Not added to virtual trading.** By the letter of the lab rule (100+ walk-forward trades, positive net R), this cell qualifies. I held it back for two reasons:
+  - It is worse than random holds. X2701 was held back for the same reason.
+  - The nightly cloud job has no earnings feed, because the earnings cache is local to this Mac. It would log no trades.
+  - Flagged for your call: adding it would need a new forward file plus an earnings-data step in book.yml.
+
+- **Tests:** the full suite (`pytest tests`) ran over 20 minutes and was stopped before it finished. The tests for the changed code passed: 45 of 45 in the cot / pead / search / seasonal / wideboard / xs_reversal files, including the 5 new no-look-ahead tests for X3901.
 
 ### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
 

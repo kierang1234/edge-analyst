@@ -211,6 +211,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X3801 | Commodity hedging pressure from CFTC COT: long the 4 most hedger-short, short the 4 most hedger-long of 17 commodity CFDs, weekly | commodities_cot | 0 | | | | | | | no |
 
+## Round 39 (118 cells in the search so far; strict level 0.99958)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X3901 | Post-earnings drift held a quarter on Nasdaq-100 stocks as Invest shares (buy day +2 after a 1+ ATR earnings jump, hold 60 sessions) | nasdaq100 | 1234 | 61.0 | +0.294 | +0.268 | +0.197 to +0.337 | +0.139 to +0.389 | 20.0 | no |
+
 ## Round 4 (30 cells in the search so far; strict level 0.99833)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
