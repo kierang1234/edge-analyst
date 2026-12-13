@@ -233,6 +233,7 @@ def main(argv=None) -> int:
     ap.add_argument("--preview", help="write the email to this HTML file instead of sending it")
     ap.add_argument("--only", choices=["setups", "movers"], help="due: handle only this kind of email")
     ap.add_argument("--force", action="store_true", help="etf-trend: send now even if already sent this month")
+    ap.add_argument("--once", help="send-report: send only if nothing was sent under this key (GitHub runs late slots again)")
     a = ap.parse_args(argv)
     if a.cmd == "setup":
         return setup()
@@ -258,7 +259,14 @@ def main(argv=None) -> int:
             Path(a.preview).write_text("<!doctype html><meta charset=\"utf-8\">" + html_)
             print(f"preview written to {a.preview}")
             return 0
+        if a.once:
+            from .etf_monthly import was_sent, mark
+            if was_sent(a.once):
+                print(f"already sent ({a.once}): skipped")
+                return 0
         emails.send({"subject": a.subject, "images": [], "html": html_})
+        if a.once:
+            mark(a.once)
         print(f"sent: {a.subject}")
         return 0
     if a.cmd in ("settle", "results"):

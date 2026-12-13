@@ -113,5 +113,6 @@ jobs:
         if: (env.JOB == 'premarket' || env.JOB == 'postclose' || env.JOB == 'weekly') && env.QS_EMAIL_APP_PASSWORD != ''
         run: |
           case "$JOB" in premarket) s="Edge pre-market brief";; postclose) s="Edge post-close run";; *) s="Edge weekly review";; esac
-          python -m quantscreen.notify send-report report.txt --subject "$s $(date -u +%a\ %d\ %b)"
+          once="brief:$JOB:$(date -u +%F)"; [ "$JOB" = weekly ] && once="brief:weekly:$(date -u +%G-W%V)"
+          python -m quantscreen.notify send-report report.txt --subject "$s $(date -u +%a\ %d\ %b)" --once "$once"
           if [ "$JOB" = weekly ]; then python -m quantscreen.notify research-weekly || true; fi
