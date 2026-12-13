@@ -13,7 +13,7 @@ if [[ "$1" == "--dry-run" ]]; then
 fi
 {
   echo "===== $(date) weekly research start"
-  git pull -q --rebase origin main
+  git pull -q --rebase --autostash origin main
   $PY -W ignore -m research.refresh_bars
   $PY -W ignore -m research.run_all --out $OUT --workers 6 && \
   $PY -W ignore -m research.tier3 --out $OUT && \
@@ -21,8 +21,8 @@ fi
   $PY -W ignore -m research.rulebook.run --out $OUT && \
   $PY -W ignore -m research.rulebook.report --out $OUT && \
   $PY -W ignore -m research.rulebook.phase3 --out $OUT && \
-  git add $OUT/*.md $OUT/*.json $OUT/*.csv $OUT/trades/*_record.csv.gz $OUT/rulebook/runs.json backtests/research research/phase-2-summary.md 2>/dev/null && \
+  git add $OUT/*.md $OUT/*.json $OUT/*.csv $OUT/trades/*_record.csv.gz $OUT/rulebook/*_record.csv.gz $OUT/rulebook/runs.json backtests/research research/phase-2-summary.md 2>/dev/null && \
   git commit -qm "Weekly research and rulebook backtests $(date +%Y-%m-%d) (frozen rules, newest bars; Mac launchd)" && \
-  git push -q origin HEAD:main && $PY -m app.deploy
+  git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && $PY -m app.deploy
   echo "===== $(date) weekly research end (exit $?)"
 } >> $LOG 2>&1
