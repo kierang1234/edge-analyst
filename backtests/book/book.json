@@ -1,6 +1,6 @@
 {
- "built": "2026-12-12 12:53",
- "data_end": "2026-12-11",
+ "built": "2026-12-13 03:20",
+ "data_end": "2026-12-12",
  "proof_rule": "walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries",
  "strategies": [
   {
@@ -2560,14 +2560,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -2955,7 +2955,7 @@
      -20.33
     ]
    ],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S1",
@@ -3067,14 +3067,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -3461,7 +3461,7 @@
      -20.14
     ]
    ],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S1",
@@ -3572,14 +3572,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -3885,7 +3885,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S1",
@@ -4012,15 +4012,15 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": "base|wide",
      "train_lower_bound": 0.0419,
      "trades": 7278
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": "base|wide",
     "train_lower_bound": 0.0414,
     "trades": 0
@@ -4042,9 +4042,9 @@
      0.0647
     ],
     "strict_level": 0.9995,
-    "trades_per_month": 579.38,
-    "r_per_month": 15.486,
-    "drawdown_12m_p95_pct": 61.3,
+    "trades_per_month": 579.29,
+    "r_per_month": 15.483,
+    "drawdown_12m_p95_pct": 61.1,
     "max_drawdown_r": 1477.7,
     "p5_r": -1.128,
     "long_pct": 100.0,
@@ -4053,7 +4053,7 @@
    "status": "watch",
    "why_not": [
     "strict interval (99.95%) includes zero or less",
-    "12-month drawdown (95th pct) 61.3% over the 10.0% limit"
+    "12-month drawdown (95th pct) 61.1% over the 10.0% limit"
    ],
    "all_history": {
     "base": {
@@ -5339,7 +5339,7 @@
      3148.8
     ]
    ],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S2",
@@ -5450,14 +5450,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": "market_trend",
     "train_lower_bound": 0.0012,
     "trades": 0
@@ -5764,7 +5764,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S2",
@@ -5875,14 +5875,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -6188,7 +6188,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S2",
@@ -6302,15 +6302,15 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": "base",
      "train_lower_bound": 0.0049,
      "trades": 4
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -6698,7 +6698,7 @@
      -9.07
     ]
    ],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S2",
@@ -6825,15 +6825,15 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": "rel_strength",
      "train_lower_bound": 0.0542,
      "trades": 1000
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": "rel_strength",
     "train_lower_bound": 0.0517,
     "trades": 0
@@ -6855,8 +6855,8 @@
      0.0958
     ],
     "strict_level": 0.9995,
-    "trades_per_month": 125.99,
-    "r_per_month": 4.077,
+    "trades_per_month": 125.97,
+    "r_per_month": 4.076,
     "drawdown_12m_p95_pct": 34.0,
     "max_drawdown_r": 506.2,
     "p5_r": -1.105,
@@ -8172,7 +8172,7 @@
      828.95
     ]
    ],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S3",
@@ -9423,15 +9423,15 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": "base|wide",
      "train_lower_bound": 0.0504,
      "trades": 229
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": "base|wide",
     "train_lower_bound": 0.0555,
     "trades": 0
@@ -10530,7 +10530,7 @@
      209.24
     ]
    ],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S5",
@@ -11009,14 +11009,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -11178,7 +11178,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S6",
@@ -11247,14 +11247,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -11560,7 +11560,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S6",
@@ -11629,14 +11629,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -11942,7 +11942,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S7",
@@ -11993,14 +11993,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -12306,7 +12306,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S7",
@@ -12375,14 +12375,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -12688,7 +12688,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S7",
@@ -12757,14 +12757,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -13070,7 +13070,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S8",
@@ -13121,14 +13121,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -13434,7 +13434,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S8",
@@ -13503,14 +13503,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -13816,7 +13816,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S8",
@@ -13885,14 +13885,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -14198,7 +14198,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S9",
@@ -14249,14 +14249,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -14562,7 +14562,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S9",
@@ -14625,14 +14625,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -14938,7 +14938,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S9",
@@ -15001,14 +15001,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -15314,7 +15314,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S10",
@@ -15365,14 +15365,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -15462,7 +15462,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S11",
@@ -15513,14 +15513,14 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -15610,7 +15610,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S19",
@@ -15721,14 +15721,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -16034,7 +16034,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S19",
@@ -16145,14 +16145,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -16458,7 +16458,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S19",
@@ -16569,14 +16569,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -16882,7 +16882,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S20",
@@ -16993,14 +16993,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -17306,7 +17306,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S20",
@@ -17417,14 +17417,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -17730,7 +17730,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S20",
@@ -17841,14 +17841,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -18154,7 +18154,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S21",
@@ -18693,14 +18693,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -19006,7 +19006,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S23",
@@ -30805,14 +30805,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -30974,7 +30974,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S30",
@@ -31085,14 +31085,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -31254,7 +31254,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S30",
@@ -31365,14 +31365,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -31534,7 +31534,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S30",
@@ -31661,15 +31661,15 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": "rvol_1_5",
      "train_lower_bound": 0.008,
      "trades": 2186
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": "rvol_1_5",
     "train_lower_bound": 0.0054,
     "trades": 0
@@ -31691,9 +31691,9 @@
      -0.0405
     ],
     "strict_level": 0.9995,
-    "trades_per_month": 193.21,
-    "r_per_month": -18.401,
-    "drawdown_12m_p95_pct": 210.3,
+    "trades_per_month": 193.18,
+    "r_per_month": -18.398,
+    "drawdown_12m_p95_pct": 211.5,
     "max_drawdown_r": 4387.4,
     "p5_r": -1.357,
     "long_pct": 68.0,
@@ -31702,7 +31702,7 @@
    "status": "against",
    "why_not": [
     "strict interval (99.95%) includes zero or less",
-    "12-month drawdown (95th pct) 210.3% over the 10.0% limit"
+    "12-month drawdown (95th pct) 211.5% over the 10.0% limit"
    ],
    "all_history": {
     "base": {
@@ -32864,7 +32864,7 @@
      -3741.5
     ]
    ],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S31",
@@ -32975,14 +32975,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -33144,7 +33144,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S31",
@@ -33255,14 +33255,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -33424,7 +33424,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S31",
@@ -33535,14 +33535,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -33704,7 +33704,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S31",
@@ -33815,14 +33815,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -33984,7 +33984,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S32",
@@ -34951,14 +34951,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -35120,7 +35120,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S33",
@@ -35231,14 +35231,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -35400,7 +35400,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S33",
@@ -35511,14 +35511,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -35680,7 +35680,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S33",
@@ -35791,14 +35791,14 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-12",
+     "to": "2026-12-13",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-12",
-    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -35960,7 +35960,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S34",
@@ -64634,7 +64634,7 @@
    "all_history": {},
    "variant_log": {},
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S57",
@@ -64660,7 +64660,7 @@
    "all_history": {},
    "variant_log": {},
    "equity_monthly": [],
-   "built_with": "2026-12-11"
+   "built_with": "2026-12-12"
   },
   {
    "strategy": "S58",

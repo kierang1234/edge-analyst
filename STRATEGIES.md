@@ -1,6 +1,6 @@
 # Strategy book: measured record
 
-Built 2026-12-12 12:53 UTC from bars to 2026-12-11. How each strategy works: `docs/STRATEGIES.md`. Proof rule: walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries.
+Built 2026-12-13 03:20 UTC from bars to 2026-12-12. How each strategy works: `docs/STRATEGIES.md`. Proof rule: walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries.
 Every number is out-of-sample walk-forward (each year's or quarter's variant picked from earlier data only), after estimated costs (`data/costs.csv`, unconfirmed; CFD financing on index and commodity trades held overnight). Won % is the share of past record trades that made money: a historical rate, not a promise.
 
 | Strategy | Markets | Trades | Dates | Won | Net a trade | 95% interval | Strict interval | Random pctl | Today's variant | Status |
@@ -122,7 +122,7 @@ Why each is not proven:
 - S1 commodities: 58 record trades (needs 100); strict interval (99.95%) includes zero or less
 - S1 etfs: strict interval (99.95%) includes zero or less
 - S1 indices: no variant had a positive lower 95% bound on earlier data in any fold
-- S1 stocks: strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 61.3% over the 10.0% limit
+- S1 stocks: strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 61.1% over the 10.0% limit
 - S2 commodities: no variant had a positive lower 95% bound on earlier data in any fold
 - S2 etfs: no variant had a positive lower 95% bound on earlier data in any fold
 - S2 indices: 19 record trades (needs 100); strict interval (99.95%) includes zero or less
@@ -168,7 +168,7 @@ Why each is not proven:
 - S30 commodities: no variant had a positive lower 95% bound on earlier data in any fold
 - S30 etfs: no variant had a positive lower 95% bound on earlier data in any fold
 - S30 indices: no variant had a positive lower 95% bound on earlier data in any fold
-- S30 stocks: strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 210.3% over the 10.0% limit
+- S30 stocks: strict interval (99.95%) includes zero or less; 12-month drawdown (95th pct) 211.5% over the 10.0% limit
 - S31 commodities: no variant had a positive lower 95% bound on earlier data in any fold
 - S31 etfs: no variant had a positive lower 95% bound on earlier data in any fold
 - S31 indices: no variant had a positive lower 95% bound on earlier data in any fold

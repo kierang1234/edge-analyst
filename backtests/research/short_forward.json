@@ -1,5 +1,5 @@
 {
- "built": "2026-12-12 13:14",
+ "built": "2026-12-13 03:36",
  "preregs": [
   "forward_short_v1",
   "forward_short_d1",
@@ -58,7 +58,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-11-29",
+   "next_checkpoint_est": "2027-11-30",
    "backtest": {
     "trades_per_year": 103.8,
     "avg_r": 0.0176,
@@ -108,7 +108,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-05-21",
+   "next_checkpoint_est": "2027-05-22",
    "backtest": {
     "trades_per_year": 227.7,
     "avg_r": 0.0149,
@@ -133,7 +133,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-10-13",
+   "next_checkpoint_est": "2027-10-14",
    "backtest": {
     "trades_per_year": 116.2,
     "avg_r": 0.0313,
@@ -208,7 +208,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2029-08-12",
+   "next_checkpoint_est": "2029-08-13",
    "backtest": {
     "trades_per_year": 37.5,
     "avg_r": 0.0389,
@@ -568,7 +568,7 @@
    "fill_time": "2026-12-07 00:00:00+00:00",
    "exit_time": "2026-12-11 00:00:00+00:00",
    "fill": 25726.900390625,
-   "stop": 26477.707589285717,
+   "stop": 26477.70758928572,
    "net_r": -0.2854367767610216,
    "gross_r": -0.2595878022648988,
    "exit_reason": "time",
