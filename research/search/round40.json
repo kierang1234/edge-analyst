@@ -1,0 +1,269 @@
+{
+ "round": 40,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 119,
+ "strict_level": 0.99958,
+ "built": "2026-12-14 04:17",
+ "cells": [
+  {
+   "id": "X4001",
+   "name": "US lead, monthly: hold 12 non-US index CFDs after an up month in the S&P 500",
+   "group": "intl_indices",
+   "timeframe": "1d",
+   "record": {
+    "trades": 48,
+    "from": "2010-02-26",
+    "to": "2010-12-31",
+    "net_r": -0.2286,
+    "gross_r": -0.1425,
+    "won_pct": 37.5,
+    "ci95": [
+     -0.4697,
+     0.0875
+    ],
+    "ci_strict": [
+     -0.5589,
+     0.2454
+    ],
+    "trades_per_month": 4.74
+   },
+   "random_pctl": 26.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {
+    "^AEX": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-30",
+     "net_r": -0.536,
+     "gross_r": -0.4381,
+     "won_pct": 0.0,
+     "ci95": [
+      -0.9638,
+      -0.2247
+     ],
+     "ci_strict": [
+      -0.9638,
+      -0.2247
+     ],
+     "trades_per_month": 0.4
+    },
+    "^FCHI": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-30",
+     "net_r": -0.2924,
+     "gross_r": -0.2198,
+     "won_pct": 25.0,
+     "ci95": [
+      -0.8803,
+      0.4002
+     ],
+     "ci_strict": [
+      -0.8803,
+      0.4002
+     ],
+     "trades_per_month": 0.4
+    },
+    "^GDAXI": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-30",
+     "net_r": -0.0442,
+     "gross_r": 0.0405,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.8505,
+      0.7621
+     ],
+     "ci_strict": [
+      -0.8505,
+      0.7621
+     ],
+     "trades_per_month": 0.4
+    },
+    "^GSPTSE": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-31",
+     "net_r": 0.554,
+     "gross_r": 0.6806,
+     "won_pct": 75.0,
+     "ci95": [
+      0.032,
+      1.076
+     ],
+     "ci_strict": [
+      0.032,
+      1.076
+     ],
+     "trades_per_month": 0.39
+    },
+    "^HSI": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-31",
+     "net_r": -0.2044,
+     "gross_r": -0.1177,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.6721,
+      0.2632
+     ],
+     "ci_strict": [
+      -0.6721,
+      0.2632
+     ],
+     "trades_per_month": 0.39
+    },
+    "^IBEX": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-30",
+     "net_r": -0.3905,
+     "gross_r": -0.338,
+     "won_pct": 25.0,
+     "ci95": [
+      -1.0565,
+      0.3706
+     ],
+     "ci_strict": [
+      -1.0565,
+      0.3706
+     ],
+     "trades_per_month": 0.4
+    },
+    "^KS11": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-30",
+     "net_r": -0.2381,
+     "gross_r": -0.1477,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.7918,
+      0.2023
+     ],
+     "ci_strict": [
+      -0.7918,
+      0.2023
+     ],
+     "trades_per_month": 0.4
+    },
+    "^MXX": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-30",
+     "net_r": 0.2275,
+     "gross_r": 0.3173,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.7782,
+      1.631
+     ],
+     "ci_strict": [
+      -0.7782,
+      1.631
+     ],
+     "trades_per_month": 0.4
+    },
+    "^N225": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-30",
+     "net_r": -0.5485,
+     "gross_r": -0.4426,
+     "won_pct": 25.0,
+     "ci95": [
+      -1.0584,
+      0.184
+     ],
+     "ci_strict": [
+      -1.0584,
+      0.184
+     ],
+     "trades_per_month": 0.4
+    },
+    "^NSEI": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-31",
+     "net_r": -0.2752,
+     "gross_r": -0.2147,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.7405,
+      0.1873
+     ],
+     "ci_strict": [
+      -0.7405,
+      0.1873
+     ],
+     "trades_per_month": 0.39
+    },
+    "^SSMI": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-30",
+     "net_r": -0.6682,
+     "gross_r": -0.5734,
+     "won_pct": 25.0,
+     "ci95": [
+      -1.2833,
+      -0.053
+     ],
+     "ci_strict": [
+      -1.2833,
+      -0.053
+     ],
+     "trades_per_month": 0.4
+    },
+    "^STOXX50E": {
+     "trades": 4,
+     "from": "2010-02-26",
+     "to": "2010-12-30",
+     "net_r": -0.3273,
+     "gross_r": -0.2564,
+     "won_pct": 25.0,
+     "ci95": [
+      -0.894,
+      0.35
+     ],
+     "ci_strict": [
+      -0.894,
+      0.35
+     ],
+     "trades_per_month": 0.4
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 984,
+     "net_r": 0.0909,
+     "gross_r": 0.1916
+    },
+    "lag": {
+     "trades": 559,
+     "net_r": 0.0974,
+     "gross_r": 0.19
+    },
+    "lag+trend": {
+     "trades": 287,
+     "net_r": 0.0795,
+     "gross_r": 0.1836
+    },
+    "trend": {
+     "trades": 588,
+     "net_r": 0.1133,
+     "gross_r": 0.23
+    }
+   }
+  }
+ ]
+}

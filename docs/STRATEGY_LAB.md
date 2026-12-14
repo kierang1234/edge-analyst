@@ -953,3 +953,58 @@ answer is "no trade".
 - E24 and C2 have made only about +0.002R a trade since 2010.
 - X2501's result depends on 2025 and on T-bill ETFs.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-14 (Mon, 00:30 UK run for Sunday 13 Dec): weekend, no new market day
+
+- **Virtual trades:** none tonight. The markets were shut on Saturday and Sunday, so the plumbing check was skipped.
+- **Data:** unchanged since last night. The scoreboard was built 13 Dec 03:24 UTC; the nightly book job doesn't run on Sundays.
+- **Scoreboard** (109 cells): KEPT 0, STILL IN 0, TESTING 98, DROPPED 11. No status changed.
+  - Next to reach 30 trades: S24 nasdaq_stocks (28), S7 etfs_1h (28), S22 stocks_filings (27), S33 stocks (27).
+- **Forward test:**
+  - X1701: 4 trades, +0.28R.
+  - The lab files: 0 trades.
+  - This is progress, not evidence.
+- **Wide forward test** (built 13 Dec 03:29): 14,800 trades. TESTING 2085, STILL IN 0, DROPPED 93, KEPT 0.
+- **Short-term daily trial** (built 13 Dec 03:36): all 10 cells are TESTING, and the first checkpoint is at 100 for each.
+- **Strategy library A-S** (built 11 Dec): 85 trades. TESTING 28, DROPPED 0, KEPT 0.
+- **+R leaderboard:** not re-read tonight because no new data has arrived since last night's entry. Every leader is under 30 trades: luck until judged.
+
+### Refinement round 40 (X4001)
+
+- **Idea:** the US lead across world markets.
+  - Sources: Rapach, Strauss and Zhou 2013 (J Finance: lagged US monthly returns predict other countries' index returns); Hong, Torous and Valkanov 2007 (slow information diffusion).
+  - This mechanism is new here. Earlier rules timed or ranked each market on its own past (TREND, X203/X401, B3, X3401, X3701).
+  - The rule:
+    - At each month-end, if the S&P 500 rose over the month, buy 12 non-US index CFDs at their next open.
+    - 5 ATR stop. Sell at the open after the first month with a down S&P 500.
+    - Long only.
+  - Menu: two flags, "lag" (the index trailed the S&P 500 that month) and "trend" (the index is above its 210-day average), each on or off: 4 variants.
+  - Three indices were left out before any result because their Yahoo opens are back-filled previous closes: ^FTSE (all of them), ^AXJO (58%), ^BVSP (23%). A back-filled open would fill at a price set before the US signal.
+  - Registered and committed before the run (dd8b3df).
+- **Result** (development data only, bars before 2024):
+  - **Walk-forward: 48 trades, all in 2010, -0.229R net** (-0.143R before costs), 37.5% won. The 95% interval is -0.47 to +0.09.
+  - After 2010 it sat out every year: in no fold did any variant's earlier record have a positive lower bound. It sat out at the end too.
+  - It is at the 26th percentile of random entries.
+  - In-sample (whole history, not usable for picking): +0.08 to +0.11R net over 287-984 trades per variant. That is the equity premium of holding indices, and it never cleared the walk-forward's bar.
+- **Verdict:** no usable record, not a finalist, no locked look, not virtual-traded. X4001 is cell 119 in the search (strict level 0.99958). Don't re-run it.
+- **Tests:** 2 new no-look-ahead tests pass (`tests/test_us_lead_month.py`), along with the round 37 tests. Only the new rule was added to the code.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1. Unchanged.
+
+| Rank | Strategy | Worst lower 95% bound |
+|---|---|---|
+| 1 | B3 | +0.137R |
+| 2 | N4 | +0.118R |
+| 3 | ETF-TREND | +0.098R |
+| 4 | E24 | +0.039R |
+| 5 | C2 | +0.032R |
+| 6 | B1 | +0.025R |
+| 7 | X2501 | +0.022R |
+| 8 | C3 | +0.018R |
+| 9 | TREND | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.

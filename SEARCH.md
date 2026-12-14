@@ -223,6 +223,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X401 | Monthly trend on 140 more ETFs (Invest) | etfs_wide | 1396 | 36.1 | +0.588 | +0.478 | +0.098 to +0.892 | -0.095 to +1.182 | 100.0 | no |
 
+## Round 40 (119 cells in the search so far; strict level 0.99958)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X4001 | US lead, monthly: hold 12 non-US index CFDs after an up month in the S&P 500 | intl_indices | 48 | 37.5 | -0.142 | -0.229 | -0.470 to +0.087 | -0.559 to +0.245 | 26.0 | no |
+
 ## Round 5 (36 cells in the search so far; strict level 0.99861)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
