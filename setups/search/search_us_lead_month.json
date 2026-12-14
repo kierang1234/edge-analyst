@@ -1,0 +1,19 @@
+{
+ "id": "search_us_lead_month",
+ "timeframe": "1d",
+ "hypothesis": "The US lead across world equity markets: lagged US index returns predict other countries' index returns (Rapach, Strauss and Zhou 2013, 'International stock return predictability: what is the role of the United States?', Journal of Finance 68(4)), consistent with gradual information diffusion (Hong, Torous and Valkanov 2007, JFE). Hold a non-US index after a month in which the S&P 500 rose; leave after a month in which it fell.",
+ "direction": "long",
+ "entry": {
+  "rule": "us_lead_month",
+  "stop_atr": 5,
+  "trend_sma": 210,
+  "peers": ["^GSPC", "^GDAXI", "^N225", "^STOXX50E", "^FCHI", "^HSI", "^GSPTSE", "^AEX", "^IBEX", "^SSMI", "^KS11", "^MXX", "^NSEI"]
+ },
+ "stop": {"rule": "atr", "atr_mult": 5},
+ "targets": [],
+ "exit": {},
+ "universe": "intl_indices_real_open",
+ "costs": ["index_cfd"],
+ "version": 1,
+ "written": "2026-12-14, before any run (strategy search round 40, strategy lab)"
+}

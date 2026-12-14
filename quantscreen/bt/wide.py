@@ -712,7 +712,62 @@ def _rebal_monthend(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _us_lead_month(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 40 (14 Dec 2026, before any run): the US lead (Rapach, Strauss and Zhou 2013, J Finance 68(4): lagged US returns
+    predict other countries' index returns; Hong, Torous and Valkanov 2007: gradual information diffusion). At each month's last
+    session on the peers' combined calendar (the running month left out; closes forward-filled, only closes up to that date), the
+    lead peer's (`peers[0]`, ^GSPC) return over the month (vs the previous month-end) above 0 -> hold this market: bought at its next
+    open after that date (its next session opens after the US close), stop `stop_atr` ATR(14); sold at the open after the first
+    month-end where the lead's month return is <= 0. A back-filled entry open (equal to the previous close) is skipped. Flags at the
+    entry: lag = this market's own month return below the lead's; trend = its close above its `trend_sma`-day average. Long only."""
+    e = cfg["entry"]
+    k_stop, sma = float(e.get("stop_atr", 5)), int(e.get("trend_sma", 210))
+    sym = df.attrs.get("symbol")
+    closes = _peer_closes(df, cfg)
+    lead = str(e["peers"][0])
+    if sym not in closes.columns or sym == lead:
+        return []
+    ix = closes.index.tz_convert(None) if closes.index.tz is not None else closes.index
+    per = ix.to_period("M")
+    me = closes.index[np.r_[per[1:] != per[:-1], False]]
+    mret = closes.loc[me] / closes.loc[me].shift(1) - 1
+    above = closes > closes.rolling(sma, min_periods=sma).mean()
+    a = atr(df)
+    o, c = df["Open"].to_numpy(float), df["Close"].to_numpy(float)
+    idx = df.index
+    held, out, pending, flags = False, [], None, None
+
+    def _order(i_entry, fl, exit_i=None):
+        od = {"i": i_entry, "side": 1, "type": "market", "stop_dist": k_stop * float(a[i_entry]), "valid_until": i_entry + 1,
+              "exit_by": None, "max_bars": None, "atr": float(a[i_entry]), "flags": fl}
+        if exit_i is not None:
+            od.update(max_bars=exit_i - i_entry + 2, exit_open=exit_i + 1)
+        return od
+
+    for t in me:
+        r = mret.loc[t]
+        on = bool(pd.notna(r[lead]) and r[lead] > 0)
+        i = int(np.searchsorted(idx.values, t.to_datetime64(), side="right") - 1)
+        if i < 0:
+            continue
+        if on and not held:
+            if i + 1 >= len(df) or np.isnan(a[i]) or o[i + 1] == c[i] or pd.isna(r[sym]):
+                continue
+            held, pending = True, i
+            flags = {"lag": bool(r[sym] < r[lead]), "trend": bool(above.loc[t, sym])}
+        elif not on and held:
+            held = False
+            if pending is not None and i + 1 < len(df):
+                out.append(_order(pending, flags, i))
+            pending = None
+    if held and pending is not None:
+        out.append(_order(pending, flags))
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "us_lead_month":
+        return _us_lead_month(df, cfg)
     if cfg["entry"]["rule"] in SWING:
         return _swing_both(df, cfg)
     if cfg["entry"]["rule"] == "rotation_b3":

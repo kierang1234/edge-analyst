@@ -1,0 +1,26 @@
+{
+ "id": "X4001",
+ "version": 1,
+ "name": "US lead, monthly: hold 12 non-US index CFDs after an up month in the S&P 500",
+ "written": "2026-12-14, before any run (strategy search round 40, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 40,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism here (one market's return timing OTHER markets), not a new knob on a failed one, with a published basis: Rapach, Strauss and Zhou (2013, Journal of Finance) found lagged US monthly returns predict non-US index returns; Hong, Torous and Valkanov (2007) explain it as slow information diffusion. Not tested here before: TREND, X203/X401 and B3 time or rank each market on its OWN past; X3701 was a weekly cross-sectional reversal; X3401 a seasonal rank. Lots of trades: 12 markets, a run of up US months starts about 3 times a year, 2010-2023 (estimate about 400-500 walk-forward trades before filters; no data looked at for it). Markets: the trial's 15 international indices minus ^FTSE (every Yahoo open is the previous close), ^AXJO (58% of opens back-filled) and ^BVSP (23%), checked on open quality only, before any result: a back-filled open would fill at a price set before the US signal. The 4 US indices are the lead, not traded. Cautions written before the run: long only on equity indices, so part of any gain is the equity premium (the random-entry baseline holds random markets of the group for the same lengths); the indices move together, so trades are not independent (the day-blocked interval counts days); the published result is a regression over 1980-2010, mostly before our walk-forward years; Asian and Latin American index CFD costs use the index_cfd profile's estimates; T212 availability of every index is not rechecked.",
+ "how_it_works": "Daily bars. At each month's last session on the peers' combined calendar (the running month is never used), take the S&P 500's month return (last close of the month vs the month before, closes up to that date). Above 0: buy each non-US index at its next open (its next session opens after the US close), 5 ATR(14) stop (stop first within a bar); sell at the open after the first month-end with the S&P 500's month return at or below 0. A back-filled open is skipped. Menu flags at the entry: lag = the index's own month return below the S&P 500's (it has catching up to do); trend = its close above its 210-day average. Trading 212 index CFD costs (index_cfd profile: spread as a % of the level plus the overnight fee every night held).",
+ "base": {
+  "file": "setups/search/search_us_lead_month.json",
+  "config_hash": "ac9366005593",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "intl_indices": {
+   "markets": ["^GDAXI", "^N225", "^STOXX50E", "^FCHI", "^HSI", "^GSPTSE", "^AEX", "^IBEX", "^SSMI", "^KS11", "^MXX", "^NSEI"],
+   "cost": "index_cfd",
+   "filters": ["lag", "trend"],
+   "t212": "12 international cash indices of the short-term daily trial with real opens, priced as Trading 212 index CFDs. Rows without a published T212 cost use estimates."
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "4 variants: lag off/on x trend off/on. One exit (out at the open after the first month-end with a down S&P 500 month, 5 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}
