@@ -575,6 +575,11 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   closing time, a status line hourly and a heads-up before a high-impact release (completed 5m bars on the card's levels; events over 45 min
   old are not sent). Exits are the plan's only: no discretionary 'hop out' calls (the user's early-cut rule X1703 tested worse). When they say they closed: `... reminders done MARKET`,
   then log the trade from their screenshot and review it against the card.
+- Virtual picks (14 Dec 2026, user's request: "all the trades you sent me on email I want you to take virtually"): when the user gives
+  tracking codes to take VIRTUALLY, run `.venv/bin/python -m quantscreen.journal.picks take CODE ...` (`quantscreen/journal/picks.py`: source
+  'pick', setup_id pick.<strategy>, card_id pick:<key>, taken 0, so never the user's own record). Research daily cards wait ('pending') for
+  the forward test's own trade of that strategy / market / day and copy its fill, exit, R and cost; none within 4 days = 'expired' (condition
+  not met). Cards with levels settle like any plan. Settled hourly in live_scan.every_15; `python -m quantscreen.journal.picks` = summary.
 - Round 16 (1 Dec 2026, the user's own method): sweep + BOS + limit at the FVG's 50% equilibrium with Stoch RSI / volume / discount and quick
   exits (X1601-X1603, setups/search/, exits quick1r / quick1_5r in walkforward.TARGETS). X1603 (15m, stop >= 0.5 ATR, pick volume+discount|
   quick1r) was the best intraday walk-forward so far (148 trades 2018-2023, +0.154R, 95% interval above 0, strict not) and got one look at

@@ -325,6 +325,12 @@ def every_15(now: pd.Timestamp | None = None, log=print) -> dict:
             snap_capture(log=log, budget_s=120)
     except Exception as e:
         log(f"trade snapshots failed: {type(e).__name__}: {str(e)[:80]}")
+    try:  # 14 Dec 2026 (user's request): settle the user's virtual picks from the forward tests' own trades (quantscreen/journal/picks.py)
+        if now.minute < 15:
+            from ..journal.picks import settle as picks_settle
+            out["picks"] = picks_settle(log=log)
+    except Exception as e:
+        log(f"picks failed: {type(e).__name__}: {str(e)[:80]}")
     try:  # 11 Dec 2026: the journal's storage, hourly; one push a day from 80% of the plan (quantscreen/journal/storage.py)
         if now.minute < 15:
             from ..journal.storage import check as storage_check
