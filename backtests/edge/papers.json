@@ -557,8 +557,8 @@
  "forward": {
   "start": "2026-11-23",
   "trigger": 100,
-  "n": 2,
-  "last_bar": "2026-12-04 20:45"
+  "n": 5,
+  "last_bar": "2026-12-11 20:45"
  },
  "lines": [
   "eod_momentum (all_days): 983 trades 2022-06-01 to 2026-05-20, -0.049R a trade after costs (before costs -0.014R; 95% interval -0.109 to 0.012), -1.01R a month, won 45% (reported); meets the objective: no.",
@@ -569,6 +569,6 @@
   "noise_boundary_momentum H2_stocks_pooled: 18883 trades, -0.258R a trade after costs (before costs +0.005R; 95% interval -0.326 to -0.186; without best 5 -0.273R), -102.34R a month; meets the objective: no.",
   "eod_momentum with the entry one bar later (15:45): -0.047R over 983.",
   "Development data, rules fixed before the run (from the papers, nothing fitted); not the holdout. Costs are estimates.",
-  "Forward test of noise_boundary_momentum (validation/forward_noise_boundary.json): 2 of 100 trades since 2026-11-23; judged once at 100. Until then: paper only, no result quoted."
+  "Forward test of noise_boundary_momentum (validation/forward_noise_boundary.json): 5 of 100 trades since 2026-11-23; judged once at 100. Until then: paper only, no result quoted."
  ]
 }
