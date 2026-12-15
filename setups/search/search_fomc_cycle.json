@@ -1,0 +1,20 @@
+{
+ "id": "search_fomc_cycle",
+ "timeframe": "1d",
+ "hypothesis": "The FOMC-cycle equity premium: since 1994 the US equity premium has been earned almost entirely in even weeks of the FOMC cycle (weeks 0, 2, 4, 6 counted from each scheduled decision), in the US and in other countries' indices (Cieslak, Morse and Vissing-Jorgensen 2019, 'Stock returns over the FOMC cycle', Journal of Finance 74(5)). Hold an index over the even-week windows only.",
+ "direction": "long",
+ "entry": {
+  "rule": "fomc_cycle",
+  "stop_atr": 3,
+  "trend_sma": 200,
+  "dates_file": "research/search/fomc_dates_1994.csv",
+  "peers": ["^GSPC"]
+ },
+ "stop": {"rule": "atr", "atr_mult": 3},
+ "targets": [],
+ "exit": {},
+ "universe": "indices_16_real_open",
+ "costs": ["index_cfd"],
+ "version": 1,
+ "written": "2026-12-15, before any run (strategy search round 41, strategy lab)"
+}

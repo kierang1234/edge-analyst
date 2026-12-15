@@ -1,0 +1,26 @@
+{
+ "id": "X4101",
+ "version": 1,
+ "name": "FOMC cycle: hold 16 index CFDs over the even weeks of the Fed meeting cycle",
+ "written": "2026-12-15, before any run (strategy search round 41, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 41,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism here (the timing of the equity premium around the central bank's scheduled meeting cycle), with a published basis: Cieslak, Morse and Vissing-Jorgensen (2019, Journal of Finance 74(5)) found that since 1994 the US equity premium was earned in weeks 0, 2, 4 and 6 of the FOMC cycle (counted from each scheduled decision), with odd weeks near zero, and the pattern also in other countries' indices; they link it to Fed information flow (board meetings, informal communication). Not tested here before: L32 (lab batch 1) was only the pre-FOMC day, M74 (batch 2) the 15-minute statement reaction; E24 / B1 / N3 / N4 are calendar rules on the month, holidays, weekdays and season, not the Fed cycle. Lots of trades: about 28 windows a year x 16 markets, 2010-2023 (estimate a few thousand walk-forward trades; no data looked at). Markets: the 4 US cash indices and the 12 international indices with real opens used in round 40 (^FTSE, ^AXJO, ^BVSP left out for back-filled opens, as before). Scheduled decision dates 1994-2015 parsed from federalreserve.gov's FOMC historical pages (headings 'Meeting', unscheduled / cancelled / conference calls / notation votes left out, 2003-09-15 dropped as a second day next to the 16 Sep meeting), 2016 on from research/lab/fomc_dates.csv; the two agree exactly on 2016-2020. Cautions written before the run: long only, so part of any gain is the equity premium itself: the random-entry baseline (same markets, same holding lengths) is the test of the timing; the indices move together (the day-blocked interval counts days); the paper's sample is 1994-2016, so our 2010-2023 walk-forward overlaps it (only 2017-2023 is after publication); the windows use the paper's US trading-day offsets, entered at the open and sold at the open after the window (not close to close); Asian and Latin American index CFD costs are the index_cfd profile's estimates; T212 availability of every index is not rechecked.",
+ "how_it_works": "Daily bars. On the S&P 500's trading calendar, each scheduled FOMC decision day p gives windows of US trading days [p-1, p+3] (week 0), [p+10, p+14], [p+20, p+24], [p+30, p+34], each cut before the next meeting's week 0. Buy each index at its first session's open on or after the window's first day; sell at the open of its first session after the window's last day; 3 ATR(14) stop (stop first within a bar). A back-filled entry open is skipped. Menu flags at the signal bar: week0 = the announcement week only; trend = close above its 200-day average. Trading 212 index CFD costs (index_cfd profile: spread plus the overnight fee every night held).",
+ "base": {
+  "file": "setups/search/search_fomc_cycle.json",
+  "config_hash": "95e127f0a2ee",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "indices_16": {
+   "markets": ["^GSPC", "^NDX", "^DJI", "^RUT", "^GDAXI", "^N225", "^STOXX50E", "^FCHI", "^HSI", "^GSPTSE", "^AEX", "^IBEX", "^SSMI", "^KS11", "^MXX", "^NSEI"],
+   "cost": "index_cfd",
+   "filters": ["week0", "trend"],
+   "t212": "4 US and 12 international cash indices with real opens, priced as Trading 212 index CFDs. Rows without a published T212 cost use estimates."
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "4 variants: week0 off/on x trend off/on. One exit (open after the window, 3 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}

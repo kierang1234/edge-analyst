@@ -765,9 +765,73 @@ def _us_lead_month(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _fomc_windows(cal: pd.DatetimeIndex, meetings) -> list:
+    """Even weeks of the FOMC cycle (Cieslak, Morse and Vissing-Jorgensen 2019) on the US trading calendar `cal` (UTC dates):
+    for each scheduled decision day at position p, windows of US trading days [p-1, p+3] (week 0), [p+10, p+14] (week 2),
+    [p+20, p+24] (week 4), [p+30, p+34] (week 6), each cut before the next meeting's week 0. -> [(first_day, last_day, week)].
+    Only the scheduled calendar and the existence of trading days are used (both known in advance), never prices."""
+    days = pd.DatetimeIndex(cal).normalize()
+    md = sorted(pd.Timestamp(m, tz=days.tz) if days.tz is not None and pd.Timestamp(m).tzinfo is None else pd.Timestamp(m) for m in meetings)
+    pos = [int(np.searchsorted(days.values, m.to_datetime64())) for m in md]
+    pos = [p for p, m in zip(pos, md) if p < len(days) and days[p] == m]  # decision days inside the calendar
+    out = []
+    for k, p in enumerate(pos):
+        nxt = pos[k + 1] - 1 if k + 1 < len(pos) else None  # the next week 0 starts here
+        for wk, (a, b) in ((0, (-1, 3)), (2, (10, 14)), (4, (20, 24)), (6, (30, 34))):
+            lo, hi = p + a, p + b
+            if nxt is not None:
+                hi = min(hi, nxt - 1)
+            if lo < 0 or hi >= len(days) or hi < lo:
+                continue
+            out.append((days[lo], days[hi], wk))
+    return out
+
+
+def _fomc_cycle(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 41 (15 Dec 2026, before any run): the FOMC-cycle equity premium (Cieslak, Morse and Vissing-Jorgensen 2019, J Finance
+    74(5), 'Stock returns over the FOMC cycle': the equity premium is earned in even weeks of the cycle, in the US and abroad).
+    Hold this index over each even-week window (on the US trading calendar of `peers[0]`, from scheduled decision days in
+    `dates_file`): bought at its first session's open on or after the window's first day (signal = its last session before
+    that day), sold at the open of its first session after the window's last day; stop `stop_atr` ATR(14) (stop first).
+    A back-filled entry open (equal to the previous close) is skipped. Flags at the signal bar: week0 = the announcement week;
+    trend = close above its `trend_sma`-day average. Long only."""
+    e = cfg["entry"]
+    k_stop, sma = float(e.get("stop_atr", 3)), int(e.get("trend_sma", 200))
+    meetings = cfg.get("_fomc_dates")
+    if meetings is None:
+        from pathlib import Path
+        f = Path(__file__).resolve().parents[2] / e["dates_file"]
+        meetings = pd.read_csv(f)["decision_date"].tolist()
+    closes = _peer_closes(df, cfg)
+    lead = str(e["peers"][0])
+    cal = closes[lead].dropna().index
+    if cal.tz is None:
+        cal = cal.tz_localize("UTC")
+    a = atr(df)
+    o, c = df["Open"].to_numpy(float), df["Close"].to_numpy(float)
+    ma = pd.Series(c).rolling(sma, min_periods=sma).mean().to_numpy()
+    d = df.index.normalize()
+    dv = d.values
+    out = []
+    for lo, hi, wk in _fomc_windows(cal, meetings):
+        ent = int(np.searchsorted(dv, lo.to_datetime64(), side="left"))  # first session on/after the window's first day
+        ex = int(np.searchsorted(dv, hi.to_datetime64(), side="right"))  # first session after the window's last day
+        i = ent - 1
+        if i < 0 or ent >= len(df) or ex >= len(df) or ex <= ent or np.isnan(a[i]) or o[ent] == c[i]:
+            continue
+        if d[ent] > hi:  # no session of this market inside the window
+            continue
+        out.append({"i": i, "side": 1, "type": "market", "stop_dist": k_stop * float(a[i]), "valid_until": i + 1,
+                    "exit_by": None, "max_bars": ex - i + 1, "exit_open": ex, "atr": float(a[i]),
+                    "flags": {"week0": wk == 0, "trend": bool(not np.isnan(ma[i]) and c[i] > ma[i])}})
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
     if cfg["entry"]["rule"] == "us_lead_month":
         return _us_lead_month(df, cfg)
+    if cfg["entry"]["rule"] == "fomc_cycle":
+        return _fomc_cycle(df, cfg)
     if cfg["entry"]["rule"] in SWING:
         return _swing_both(df, cfg)
     if cfg["entry"]["rule"] == "rotation_b3":
