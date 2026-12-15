@@ -1,22 +1,20 @@
-# Alternative data (2026-12-11 00:24)
+# Alternative data (2026-12-15 04:28)
 
 Public information only. Nothing here is a trading signal: a pattern becomes one only after a pre-registered setup passes on it (`EVENTS.md`, `VALIDATION.md`). The stock list is today's Nasdaq-100 members (survivorship bias).
 
 | Feed | Rows | Public dates | Notes |
 |---|---|---|---|
-| events | 2989 | 2001-12-13 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
+| events | 2989 | 2002-03-21 to 2027-12-22 | Scheduled releases: a risk filter, not a direction. CPI / jobs / PPI / JOLTS from bls.gov, GDP / PCE from bea.gov, retail sales / durable goods / housing starts from census.gov, FOMC decisions from federalreserve.gov (its calendar page covers the last ~5 years and the next year), earnings dates from Yahoo. |
 | insider | 70374 | 2006-01-03 to 2026-09-30 | SEC Form 4, open-market purchases (P) and sales (S) only. Public date = filing date. Mega-cap insiders rarely buy on the open market, so purchases are few. |
-| congress | 5323 | 2014-01-07 to 2026-12-08 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
-| contracts | 16430 | 2007-10-06 to 2026-12-28 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
+| congress | 5327 | 2014-01-07 to 2026-12-10 | House periodic transaction reports, electronic filings only (scanned paper filings skipped; no Senate). Public date = filing date; members have up to 45 days to file. Amounts are ranges. |
+| contracts | 16434 | 2007-10-06 to 2026-12-28 | USAspending contract transactions of $10M or more. Public date = action date + 90 days (Defense) or + 5 days (other agencies), a conservative assumption: USAspending has no publication date. |
 
 ## Fetches
 
-19293 fetches logged, 3923 failed.
+19950 fetches logged, 3925 failed.
 
 | Feed | Item | Error |
 |---|---|---|
-| contracts | ROP 2009 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
-| contracts | NOC 2026 | 504 Server Error: Gateway Time-out for url: https://api.usaspending.gov/api/v2/search/spending_by_tr |
 | contracts | NUE 2025 | 504 Server Error: Gateway Time-out for url: https://api.usaspending.gov/api/v2/search/spending_by_tr |
 | contracts | NUE 2026 | 504 Server Error: Gateway Time-out for url: https://api.usaspending.gov/api/v2/search/spending_by_tr |
 | contracts | NVDA 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
@@ -30,6 +28,8 @@ Public information only. Nothing here is a trading signal: a pattern becomes one
 | contracts | KHC 2025 | 504 Server Error: Gateway Time-out for url: https://api.usaspending.gov/api/v2/search/spending_by_tr |
 | contracts | LIN 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
 | contracts | LMT 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | GOOGL 2025 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
+| contracts | WM 2026 | HTTPSConnectionPool(host='api.usaspending.gov', port=443): Read timed out. (read timeout=60) |
 
 ## Insider open-market purchases by stock
 
