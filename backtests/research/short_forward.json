@@ -1,5 +1,5 @@
 {
- "built": "2026-12-13 03:36",
+ "built": "2026-12-15 02:30",
  "preregs": [
   "forward_short_v1",
   "forward_short_d1",
@@ -24,12 +24,12 @@
    "prereg": "forward_short_v1",
    "start": "2026-12-07",
    "markets": 19,
-   "closed": 0,
-   "open": 3,
-   "total_r": null,
-   "avg_r_so_far": null,
-   "won_pct": null,
-   "signal_days": 0,
+   "closed": 1,
+   "open": 2,
+   "total_r": -1.04,
+   "avg_r_so_far": -1.0365,
+   "won_pct": 0.0,
+   "signal_days": 1,
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
@@ -58,7 +58,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-11-30",
+   "next_checkpoint_est": "2027-12-01",
    "backtest": {
     "trades_per_year": 103.8,
     "avg_r": 0.0176,
@@ -75,7 +75,7 @@
    "start": "2026-12-07",
    "markets": 19,
    "closed": 15,
-   "open": 0,
+   "open": 3,
    "total_r": -13.34,
    "avg_r_so_far": -0.8893,
    "won_pct": 6.7,
@@ -83,7 +83,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-02-08",
+   "next_checkpoint_est": "2027-02-10",
    "backtest": {
     "trades_per_year": 536.7,
     "avg_r": -0.0253,
@@ -108,7 +108,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-05-22",
+   "next_checkpoint_est": "2027-05-24",
    "backtest": {
     "trades_per_year": 227.7,
     "avg_r": 0.0149,
@@ -133,7 +133,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-10-14",
+   "next_checkpoint_est": "2027-10-16",
    "backtest": {
     "trades_per_year": 116.2,
     "avg_r": 0.0313,
@@ -158,14 +158,14 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-05-22",
+   "next_checkpoint_est": "2027-05-24",
    "backtest": {
     "trades_per_year": 227.1,
-    "avg_r": 0.0143,
+    "avg_r": 0.0142,
     "sd_r": 0.522,
     "trades": 2710
    },
-   "trades_needed_if_backtest_edge_holds": 14879
+   "trades_needed_if_backtest_edge_holds": 15089
   },
   {
    "id": "C2",
@@ -183,7 +183,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-12-22",
+   "next_checkpoint_est": "2027-12-24",
    "backtest": {
     "trades_per_year": 96.5,
     "avg_r": 0.0056,
@@ -208,14 +208,14 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2029-08-13",
+   "next_checkpoint_est": "2029-08-15",
    "backtest": {
     "trades_per_year": 37.5,
-    "avg_r": 0.0389,
+    "avg_r": 0.0388,
     "sd_r": 0.29,
     "trades": 448
    },
-   "trades_needed_if_backtest_edge_holds": 621
+   "trades_needed_if_backtest_edge_holds": 624
   },
   {
    "id": "D1",
@@ -233,7 +233,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-11-06",
+   "next_checkpoint_est": "2027-11-08",
    "backtest": {
     "trades_per_year": 111.1,
     "avg_r": 0.0156,
@@ -258,7 +258,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2031-01-05",
+   "next_checkpoint_est": "2031-01-07",
    "backtest": {
     "trades_per_year": 24.6,
     "avg_r": 0.176,
@@ -589,6 +589,23 @@
    "net_r": -0.4511198523547183,
    "gross_r": -0.4470354483515878,
    "exit_reason": "signal_exit",
+   "timeframe": "1d",
+   "prefix": "short"
+  },
+  {
+   "strategy": "E20",
+   "group": "short",
+   "name": "Index dip-buy",
+   "symbol": "^MXX",
+   "side": 1,
+   "signal_time": "2026-12-08 00:00:00+00:00",
+   "fill_time": "2026-12-09 00:00:00+00:00",
+   "exit_time": "2026-12-14 00:00:00+00:00",
+   "fill": 70939.5703125,
+   "stop": 68296.15652901786,
+   "net_r": -1.036472735869322,
+   "gross_r": -1.02,
+   "exit_reason": "stop",
    "timeframe": "1d",
    "prefix": "short"
   }

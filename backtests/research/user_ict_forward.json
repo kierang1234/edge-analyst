@@ -1,5 +1,5 @@
 {
- "built": "2026-12-13 03:35",
+ "built": "2026-12-15 02:29",
  "prereg": "research/forward_user_ict.json",
  "start": "2026-12-11",
  "markets": [
@@ -9,10 +9,10 @@
   "USO"
  ],
  "data_to": {
-  "QQQ": "2026-12-11 20:55:00+00:00",
-  "SPY": "2026-12-11 20:55:00+00:00",
-  "GLD": "2026-12-11 20:55:00+00:00",
-  "USO": "2026-12-11 20:55:00+00:00"
+  "QQQ": "2026-12-14 20:55:00+00:00",
+  "SPY": "2026-12-14 20:55:00+00:00",
+  "GLD": "2026-12-14 20:55:00+00:00",
+  "USO": "2026-12-14 20:55:00+00:00"
  },
  "cells": [
   {
@@ -34,10 +34,24 @@
   {
    "id": "X3204.no_discount",
    "name": "Your ICT model, market entry on the break, no premium/discount",
-   "closed": 0,
+   "closed": 1,
    "development": "62 trades 2016-2023, +0.22R after costs, 95% range -0.07 to +0.49 (research/search/x3204_result.json)",
    "status": "TESTING",
-   "why": "under 30 closed trades: too few to judge"
+   "why": "under 30 closed trades: too few to judge",
+   "win_pct": 100.0,
+   "avg_r": 2.0797,
+   "total_r": 2.08,
+   "ci95": [
+    null,
+    null
+   ],
+   "last20": 2.0797,
+   "by_market": {
+    "SPY": [
+     1,
+     2.08
+    ]
+   }
   },
   {
    "id": "X3204.with_discount",
@@ -48,7 +62,37 @@
    "why": "under 30 closed trades: too few to judge"
   }
  ],
- "recent": [],
- "virtual_trades": [],
+ "recent": [
+  {
+   "strategy": "X3204.no_discount",
+   "market": "SPY",
+   "side": -1,
+   "signal_time": "2026-12-14 15:45:00+00:00",
+   "fill": 708.47998046875,
+   "stop": 708.47998046875,
+   "exit_time": "2026-12-14 20:25:00+00:00",
+   "exit_reason": "tp1+time",
+   "net_r": 2.0797233763675576
+  }
+ ],
+ "virtual_trades": [
+  {
+   "strategy": "X3204.no_discount",
+   "group": "cfd_proxies",
+   "name": "Your ICT model, market entry on the break, no premium/discount",
+   "symbol": "SPY",
+   "side": -1,
+   "signal_time": "2026-12-14 15:45:00+00:00",
+   "fill_time": "2026-12-14 15:50:00+00:00",
+   "exit_time": "2026-12-14 20:25:00+00:00",
+   "fill": 708.47998046875,
+   "stop": 708.47998046875,
+   "net_r": 2.0797233763675576,
+   "gross_r": 2.1123053752586083,
+   "exit_reason": "tp1+time",
+   "timeframe": "5m",
+   "prefix": "uict"
+  }
+ ],
  "note": "Your ICT model, traded virtually on new data from 11 Dec 2026 (US100, US500, gold, oil via ETF proxies, Yahoo 5m). Same rules and simulator as the backtest, Trading 212 costs. It sets up rarely (about 1-3 trades a year a market in 2016-2023), so this will take a long time: under 30 trades is too few to judge; judged once at 100. Paper only."
 }
