@@ -1008,3 +1008,76 @@ answer is "no trade".
 - E24 and C2 have made only about +0.002R a trade since 2010.
 - X2501's result depends on 2025 and on T-bill ETFs.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-15 (Tue, UK early-morning run for Mon 14 Dec)
+
+- **Virtual trades (Mon 14 Dec, live scanner, source `paper`):** 93 setups were logged and all are settled. 28 filled, 65 didn't fill.
+  - The 28 filled trades made **-13.52R** after costs (-9.39R before costs; costs 4.13R). Longs: 21 trades, -17.81R. Shorts: 7 trades, +4.29R.
+  - S34 (range mean reversion, every signal) caused most of the loss: 13 longs on GLD, IWM, PALL, PPLT and SPY, -12.31R. Most were stopped out.
+  - Other losers: S24.base on BNO and CORN (2 trades) -1.44R; S43.base BNO -1.15R; S25.base BNO -1.09R; S42.base UNG short -1.05R; S40.base and S41.base CORN -0.33R each (time exits); X702.base BNO -0.21R (T1, then the stop).
+  - Winners: S32.bias +1.81R (PPLT short to T2, then a PALL stop); S32.base +0.86R over 3 trades; S26.base and S26.bias EWG short +0.86R each (time exit).
+  - One day's trades are far too few to judge.
+- **Plumbing check:**
+  - A re-scan of Monday's session found 90 setups, and every one is in the journal once, with the same side, entry and stop.
+  - The journal has 3 more: S32.base CORN, and S32.base and S32.bias PALL. They were logged live, but Yahoo's revised bars no longer show them. That is a known Yahoo revision, not a fault.
+  - The settlements match their levels: limit and market fills, gap fills at the open (the S32 CORN long opened below its stop, so it went in and out at the same price, gross 0R), half off at T1, stop first, flat by the close, cost subtracted.
+  - The cost is large on cheap ETFs with tight stops: 0.94R on that S32 CORN trade, and 0.15-0.19R on PPLT and PALL.
+  - Live scan (scan.yml) ran every ~20 minutes from 10:13 to 21:16 UTC, all successful, with no failures in the paper step. The emails job ran about every 75 minutes, all successful.
+- **Data:**
+  - Monday's nightly book job started late: it was dispatched at 01:37 UTC and finished about 02:33. The scoreboard was built at 02:16 UTC, so it is current.
+  - The library forward test (Mac) is still from 11 Dec. Tonight's job was still refreshing bars when this entry was written, and some Alpaca requests failed with ConnectionError.
+  - The Mac reached the online journal tonight. One connection failed and the retry worked.
+- **Scoreboard** (109 cells): KEPT 0, STILL IN 0, TESTING 96, DROPPED 13.
+  - **Changed today:** S7 etfs_1h was **DROPPED** at its 30th trade (31 trades, -27.65R, 9 signal days). S24 nasdaq_stocks was **DROPPED** at its 30th trade (30 trades, -13.83R, 12 signal days).
+  - Next to reach 30 trades: S22 stocks_filings (27), S33 stocks (27), S9 etfs_1h (27).
+- **Forward test:**
+  - X1701: 5 trades, +1.62R.
+  - The lab files (r25, r26, r33): 0 trades.
+  - This is progress, not evidence.
+- **Wide forward test** (built 15 Dec 02:22): 15,602 trades over 776 variants. TESTING 2078, STILL IN 2, DROPPED 98, KEPT 0.
+  - The 2 STILL IN are S6 indices_1h base and base|wide: 32 trades each, about +0.25R so far, over 9 signal days. That is progress, not evidence. Nothing is a candidate.
+- **Short-term daily trial** (built 15 Dec 02:30): all 10 cells are TESTING, and every first checkpoint is at 100.
+  - Closed trades so far: E21a 15, N3 3, E20 1, C2 1, and the others 0.
+- **Strategy library A-S** (built 11 Dec, stale): 85 trades. TESTING 28, DROPPED 0, KEPT 0.
+- **+R leaderboard** (built locally from tonight's files; the live-scanner `live.*` source was left out because its summary call failed here):
+  - The 140 strategies total -513.13R over 2331 trades.
+  - Top by total R: Day-trade insider buy (13 trades, +4.44R); Opening-range breakout (9, +3.32R); ICT order block NY killzone 15m (2, +2.87R); Email check v2 (13, +2.16R); ICT Silver Bullet 15m (2, +2.06R); X1701 (5, +1.62R).
+  - Every leader is under 30 trades: too few to judge, and luck until judged.
+
+### Refinement round 41 (X4101)
+
+- **Idea:** the FOMC-cycle equity premium.
+  - Source: Cieslak, Morse and Vissing-Jorgensen 2019 (J Finance 74(5)). Since 1994 the US equity premium has been earned in even weeks (0, 2, 4, 6) of the Fed's meeting cycle, and the paper finds the same abroad.
+  - This mechanism is new here. Earlier FOMC tests covered only the pre-FOMC day (L32) and the 15-minute statement reaction (M74).
+  - The rule:
+    - Hold 16 index CFDs (the 4 US cash indices and the 12 international ones with real opens) over each even-week window, counted on the S&P 500's trading days from each scheduled decision.
+    - Buy at the open of the first day; sell at the open after the window. 3 ATR stop. Long only.
+  - Menu: two flags, "week0" (the announcement week only) and "trend" (above the 200-day average), each on or off: 4 variants.
+  - Scheduled decision dates for 1994-2015 were parsed from federalreserve.gov's historical pages (unscheduled meetings and calls left out). They match the existing 2016+ file exactly.
+  - Registered and committed before the run (bac7b08).
+- **Result** (development data only, bars before 2024):
+  - **Walk-forward, 2010-2021: 1080 trades, -0.017R net** (+0.004R before costs), 53% won. The 95% interval is -0.12 to +0.08.
+  - **It is only at the 3rd percentile of random entries** held for the same lengths. It sat out from 2022 on, because no variant's earlier record had a positive lower bound.
+  - In-sample (whole history, not usable for picking): +0.02 to +0.06R net per trade, over 2101 to 9942 trades per variant. The best was week0+trend at +0.062R over 2101 trades. That is about the size of the equity premium itself, and the timing beat nothing out-of-sample.
+- **Verdict:** no edge out-of-sample. Not a finalist, no locked look, and not virtual-traded (it fails the positive-net-R rule). X4101 is cell 120 in the search (strict level 0.99958). Don't re-run it.
+- **Tests:** 3 new no-look-ahead tests (`tests/test_fomc_cycle.py`) pass, along with the other search-rule tests (52 in all). The full suite takes over 20 minutes and was not run.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1. Unchanged.
+
+| Rank | Strategy | Worst lower 95% bound |
+|---|---|---|
+| 1 | B3 | +0.137R |
+| 2 | N4 | +0.118R |
+| 3 | ETF-TREND | +0.098R |
+| 4 | E24 | +0.039R |
+| 5 | C2 | +0.032R |
+| 6 | B1 | +0.025R |
+| 7 | X2501 | +0.022R |
+| 8 | C3 | +0.018R |
+| 9 | TREND | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
