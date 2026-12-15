@@ -118,3 +118,4 @@ round,id,group,trades,net_r,finalist
 38,X3801,commodities_cot,0,,False
 39,X3901,nasdaq100,1234,0.2683,False
 40,X4001,intl_indices,48,-0.2286,False
+41,X4101,indices_16,1080,-0.017,False
