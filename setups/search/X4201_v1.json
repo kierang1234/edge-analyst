@@ -1,0 +1,26 @@
+{
+ "id": "X4201",
+ "version": 1,
+ "name": "Striking oil: hold 16 index CFDs long after a month in which crude oil fell, short after it rose (monthly)",
+ "written": "2026-12-16, before any run (strategy search round 42, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 42,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism here (a cross-asset signal: oil news under-reacted to by equity investors), with a published basis: Driesprong, Jacobsen and Maat (2008, J Financial Economics 89(2), 'Striking oil: another puzzle?') found that a rise in the oil price predicts lower stock market returns the following month in the US, the world index and most of 18 developed markets, robust to other predictors and strongest with a lag of about a month; they read it as investors under-reacting to oil news. Not tested here before: earlier cross-market rules used the dollar (X2202 gold), the US index (X4001 US lead), bonds (X3301 rebalancing) and hedging pressure (X3801); crude appeared only as a traded market. Lots of trades: one trade a month per market, 16 index CFDs, folds 2010-2023 (about 2,500 possible trades before the walk-forward's sit-outs; no data looked at, only that CL=F daily bars start 2000-08). Markets: the same 16 indices as round 41 (4 US cash indices + 12 international with real opens). Oil = Yahoo CL=F front-month WTI future (closes forward-filled on the CL=F + S&P 500 calendar; a month with a non-positive close is skipped, e.g. none at month-ends but guarded for April 2020). Cautions written before the run: the paper's sample ends in 2003 and later studies found the effect weaker after publication (our walk-forward is 2010-2023, entirely after it); the 16 indices move together, so the day-blocked interval counts each month as roughly one observation (about 170 months); CL=F is the futures front month (roll jumps are in its returns; Yahoo's continuous series is not back-adjusted); a month-long index CFD hold pays the overnight fee every night (index_cfd profile), which a small monthly edge may not cover; Asian and Latin American index CFD costs are the profile's estimates; T212 availability of every index is not rechecked.",
+ "how_it_works": "Daily bars. At each month's last date on the CL=F + S&P 500 calendar (the running month left out), oil's month return = its close vs the previous month-end close. Below 0: long the index; above 0: short. Entry at the index's first open after that date, 5 ATR(14) stop (stop first within a bar), exit at the close of the index's second-to-last session on or before the next month-end (so the next month's trade can start at the open after the month-end; the exit date is fixed by the calendar). Menu flags at the signal: long = the long side only; trend = the index's close on the trade's side of its 200-day average. Trading 212 index CFD costs (index_cfd profile: spread plus the overnight fee every night held).",
+ "base": {
+  "file": "setups/search/search_oil_month.json",
+  "config_hash": "19d5728fbf5c",
+  "timeframe": "1d",
+  "direction": "both"
+ },
+ "same_day": false,
+ "groups": {
+  "indices_16": {
+   "markets": ["^GSPC", "^NDX", "^DJI", "^RUT", "^GDAXI", "^N225", "^STOXX50E", "^FCHI", "^HSI", "^GSPTSE", "^AEX", "^IBEX", "^SSMI", "^KS11", "^MXX", "^NSEI"],
+   "cost": "index_cfd",
+   "filters": ["long", "trend"],
+   "t212": "4 US and 12 international cash indices with real opens, priced as Trading 212 index CFDs. Rows without a published T212 cost use estimates."
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "4 variants: long off/on x trend off/on. One exit (second-to-last session before the next month-end, or the 5 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}

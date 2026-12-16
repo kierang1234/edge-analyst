@@ -1,0 +1,19 @@
+{
+ "id": "search_oil_month",
+ "timeframe": "1d",
+ "hypothesis": "Striking oil: monthly oil price changes predict the NEXT month's stock market returns with a negative sign, in the US and across developed markets, because investors under-react to oil news (Driesprong, Jacobsen and Maat 2008, 'Striking oil: another puzzle?', Journal of Financial Economics 89(2)). After a month in which crude oil fell, hold the index long for the next month; after a month in which it rose, hold it short.",
+ "direction": "both",
+ "entry": {
+  "rule": "oil_month",
+  "stop_atr": 5,
+  "trend_sma": 200,
+  "peers": ["CL=F", "^GSPC"]
+ },
+ "stop": {"rule": "atr", "atr_mult": 5},
+ "targets": [],
+ "exit": {},
+ "universe": "indices_16_real_open",
+ "costs": ["index_cfd"],
+ "version": 1,
+ "written": "2026-12-16, before any run (strategy search round 42, strategy lab)"
+}

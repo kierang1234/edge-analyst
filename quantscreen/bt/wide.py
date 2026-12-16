@@ -827,7 +827,53 @@ def _fomc_cycle(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _oil_month(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 42 (16 Dec 2026, before any run): 'Striking oil' (Driesprong, Jacobsen and Maat 2008, J Financial Economics 89(2):
+    oil price rises predict LOWER stock market returns in the following month across developed markets; investors under-react
+    to oil news). At each month's last session on the peers' combined calendar (the running month left out; closes forward-filled,
+    only closes up to that date), the oil peer's (`peers[0]`, CL=F) return over the month (vs the previous month-end): below 0 ->
+    long this index for the next month, above 0 -> short. Bought / sold at this market's next open after that date (its first
+    session after the month-end), stop `stop_atr` ATR(14) at the signal (stop first), closed at the close of this market's
+    second-to-last session on or before the NEXT month-end (the engine holds one position per market, so the next month's trade
+    can start at the following open). One trade per month (each month is its own signal; the exit is fixed in advance by the
+    calendar, never by later prices). A back-filled entry open (equal to the previous close) is skipped.
+    Flags at the signal: long = the long side; trend = the index's close on the trade's side of its `trend_sma`-day average."""
+    e = cfg["entry"]
+    k_stop, sma = float(e.get("stop_atr", 5)), int(e.get("trend_sma", 200))
+    sym = df.attrs.get("symbol")
+    closes = _peer_closes(df, cfg)
+    oil = str(e["peers"][0])
+    if oil not in closes.columns or len(df) < 30:
+        return []
+    ix = closes.index.tz_convert(None) if closes.index.tz is not None else closes.index
+    per = ix.to_period("M")
+    me = closes.index[np.r_[per[1:] != per[:-1], False]]  # the month's last date; the latest (running) month left out
+    px = closes[oil].loc[me]
+    mret = (px / px.shift(1) - 1).where((px > 0) & (px.shift(1) > 0))
+    a = atr(df)
+    o, c = df["Open"].to_numpy(float), df["Close"].to_numpy(float)
+    ma = pd.Series(c).rolling(sma, min_periods=sma).mean().to_numpy()
+    iv = df.index.values
+    sig = [(int(np.searchsorted(iv, t.to_datetime64(), side="right") - 1), mret.loc[t]) for t in me]
+    out = []
+    for k in range(len(sig) - 1):
+        i, r = sig[k]
+        j = sig[k + 1][0]  # this market's last session on or before the next month-end; the trade closes at j - 1's close
+        if i < 0 or pd.isna(r) or r == 0 or i + 1 >= len(df) or j >= len(df) or j - 1 < i + 2:
+            continue
+        if np.isnan(a[i]) or o[i + 1] == c[i]:
+            continue
+        side = 1 if r < 0 else -1
+        out.append({"i": i, "side": side, "type": "market", "stop_dist": k_stop * float(a[i]), "valid_until": i + 1,
+                    "exit_by": j - 1, "max_bars": None, "atr": float(a[i]),
+                    "flags": {"long": side == 1, "trend": bool(not np.isnan(ma[i]) and (c[i] - ma[i]) * side > 0)},
+                    "oil_month_r": float(r)})
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "oil_month":
+        return _oil_month(df, cfg)
     if cfg["entry"]["rule"] == "us_lead_month":
         return _us_lead_month(df, cfg)
     if cfg["entry"]["rule"] == "fomc_cycle":
