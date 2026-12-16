@@ -1145,7 +1145,8 @@ answer is "no trade".
     - Long + trend: 1003 trades, +0.039R.
   - The shorts after oil rises lose: about -0.08R net and -0.03R before costs, derived from those totals. So oil's last month did not predict the next month here. What the long side earns is about the size of the equity premium.
 - **Verdict:** no edge. Not a finalist, no locked look, and not virtual-traded (it has no walk-forward record). X4201 is cell 121 in the search (strict level 0.99959). Don't re-run it.
-- **Not done tonight:** the library adjustment round (it runs on Saturdays only). The full test suite was not run; the new tests and the round-41 rule tests pass (6 tests).
+- **Not done tonight:** the library adjustment round (it runs on Saturdays only).
+- **Tests:** pytest after the change: 807 passed, 3 skipped (5 min 45 s), including the 3 new `tests/test_oil_month.py` tests.
 
 ### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
 
