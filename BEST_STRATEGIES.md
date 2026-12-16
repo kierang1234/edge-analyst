@@ -1,6 +1,6 @@
 # Best strategies (test ladder)
 
-Built 2026-12-15 10:49 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
+Built 2026-12-16 00:39 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
 
 A strategy's history is not a forecast. Live virtual trades are progress until each strategy's own judgement at 100 trades. Only the CONSISTENT set is a candidate for callouts.
 
@@ -88,7 +88,7 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 
 ### S4 Government contract follow (book): PROMISING, NOT CONFIRMED (1 of 1 tests passed)
 - PASS: Walk-forward 2014-2026, filings stocks: 2287 trades, +0.091R (95% +0.033 to +0.152)
-- Live virtual: 0 trades (too few to judge)
+- Live virtual: 1 trades (too few to judge)
 
 ### E22 Weekly trend, daily pullback: PROMISING, NOT CONFIRMED (0 of 3 tests passed)
 - POSITIVE: Walk-forward, development (US indices): 560 trades, +0.089R (95% -0.005 to +0.180)

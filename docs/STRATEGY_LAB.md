@@ -1081,3 +1081,88 @@ answer is "no trade".
 - E24 and C2 have made only about +0.002R a trade since 2010.
 - X2501's result depends on 2025 and on T-bill ETFs.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-16 (Wed, UK early-morning run for Tue 15 Dec)
+
+- **Virtual trades (Tue 15 Dec, live scanner, source `paper`):** 19 setups were logged and all are settled. 6 filled and 13 didn't fill (most expired before their limit was reached).
+  - The 6 filled trades made **+3.23R** after costs (+3.76R before costs; costs 0.53R). Shorts: 4 trades, +5.20R. Longs: 2 trades, -1.97R.
+  - Winners: IWM shorts from one signal (18:30 UTC). S26.base and S26.bias made +1.33R each, and S25.base and S25.bias made +1.27R each. Each took half at T1 and closed the rest at the New York close.
+  - Losers: S34 USO long -1.21R (stopped out) and S32.base CPER long -0.76R (filled below its limit on a gap, then stopped out).
+  - Those 4 IWM trades are one bet: one signal, logged under 4 setup ids. One day's trades are far too few to judge.
+- **Plumbing check:**
+  - A re-scan of Tuesday's session found 19 setups. Every one is in the journal exactly once (same card key, entry and stop), and the journal has no extras.
+  - One small difference: on the S34 USO long, the journal has entry 127.77 and stop 127.29, and the re-scan has 127.80 and 127.32. S34 enters at the next open, so this looks like Yahoo revising its bars. It is not a fault.
+  - The settlements match their levels: a market fill and a limit fill, a gap fill better than the limit (CPER), half off at T1, stop first, flat by the close, cost subtracted.
+  - The live scan (scan.yml) ran 38 times between 10:47 and 21:16 UTC, all successful. Its paper step logged 19 and settled 19, with no failures. The emails job ran 12 times, all successful.
+- **Data:**
+  - Tonight's nightly book job had not run yet when this entry was written (the last book.yml run was dispatched at 16:45 UTC on 15 Dec).
+  - The scoreboard, the forward test and the wide test were built 15 Dec at 17:25-17:29 UTC, less than 30 hours ago. They don't include Tuesday's session yet.
+  - The strategy library forward test was built 15 Dec at 11:25 UTC.
+- **Scoreboard** (109 cells): KEPT 0, STILL IN 0, TESTING 94, DROPPED 15.
+  - **Changed since the last entry:** S31 stocks was **DROPPED** at its 30th trade (now 36 trades, -32.07R, 11 signal days). S22 stocks_filings was **DROPPED** at its 30th trade (now 32 trades, -2.09R, 9 signal days). Both crossed 30 with Monday's trades.
+  - Next to reach 30 trades: S33 stocks (27), S9 etfs_1h (27), S56 nasdaq_stocks (20).
+- **Forward test:**
+  - X1701: 6 trades, +1.99R.
+  - The lab files (r25, r26, r33): still 0 trades.
+  - This is progress, not evidence.
+- **Wide forward test** (built 15 Dec 17:29): 16,650 trades over 776 variants. TESTING 2073, STILL IN 4, DROPPED 101, KEPT 0.
+  - The 4 STILL IN are all S6 indices_1h (opening-range breakout): base and base|wide have 35 trades each (+7.64R and +7.79R). vix_below_25 and vix_below_25|wide have 31 each (+8.22R and +9.26R).
+  - All four come from 9-10 signal days and largely overlap. That is progress, not evidence. Nothing is a candidate.
+- **Short-term daily trial** (built 15 Dec 17:35): all 10 cells are TESTING, and every first checkpoint is at 100.
+  - Closed trades: E21a 15, N3 3, E20 1, C2 1, and the others 0.
+- **Strategy library A-S** (built 15 Dec 11:25): 95 trades. TESTING 30, DROPPED 0, KEPT 0.
+- **+R leaderboard** (site, from the 15 Dec 17:25 scoreboard plus the journal):
+  - The 155 strategies (73 with trades) total -639.55R over 2544 trades.
+  - Top by total R:
+    - live.S26.bias: 5 trades, +4.97R.
+    - Day-trade insider buy S21: 14 trades, +4.59R.
+    - Opening-range breakout S6 indices_1h: 9 trades, +3.32R.
+    - live.S26.base: 7 trades, +2.90R.
+    - ICT order block, NY killzone: 2 trades, +2.87R.
+    - U17 + SMT: 19 trades, +2.73R.
+    - Email check v2: 13 trades, +2.16R.
+    - ICT Silver Bullet: 2 trades, +2.06R.
+    - X1701: 6 trades, +1.99R.
+    - ICT sweep + BOS + IFVG 1h: 2 trades, +1.54R.
+  - Every leader is under 30 trades: too few to judge, and luck until judged.
+
+### Refinement round 42 (X4201)
+
+- **Idea:** "Striking oil".
+  - Source: Driesprong, Jacobsen and Maat 2008 (J Financial Economics 89(2)). A rise in the oil price predicts lower stock returns the following month, in the US and most developed markets, because investors under-react to oil news.
+  - This mechanism is new here. It is the first rule to use crude as a signal rather than as a traded market.
+  - The rule:
+    - Use the same 16 index CFDs as round 41.
+    - At each month-end: if CL=F fell over the month, go long each index for the next month. If it rose, go short.
+    - Entry at the next open. Exit at the close of the second-to-last session before the next month-end. 5 ATR stop.
+  - Menu: two flags, "long only" and "trend" (on the trade's side of the 200-day average), each on or off: 4 variants.
+  - Registered and committed before the run (6cedcdc), with 3 no-look-ahead tests (`tests/test_oil_month.py`).
+- **Result** (development data only, bars before 2024):
+  - **No walk-forward record.** It sat out every fold from 2010 to 2023, because no variant's earlier record ever had a positive lower bound.
+  - In-sample (whole history, not usable for picking):
+    - Both sides: 4089 trades, -0.033R net (+0.014R before costs).
+    - Long only: 1800 trades, +0.032R.
+    - Long + trend: 1003 trades, +0.039R.
+  - The shorts after oil rises lose: about -0.08R net and -0.03R before costs, derived from those totals. So oil's last month did not predict the next month here. What the long side earns is about the size of the equity premium.
+- **Verdict:** no edge. Not a finalist, no locked look, and not virtual-traded (it has no walk-forward record). X4201 is cell 121 in the search (strict level 0.99959). Don't re-run it.
+- **Not done tonight:** the library adjustment round (it runs on Saturdays only). The full test suite was not run; the new tests and the round-41 rule tests pass (6 tests).
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1. Unchanged.
+
+| Rank | Strategy | Worst lower 95% bound |
+|---|---|---|
+| 1 | B3 | +0.137R |
+| 2 | N4 | +0.118R |
+| 3 | ETF-TREND | +0.098R |
+| 4 | E24 | +0.039R |
+| 5 | C2 | +0.032R |
+| 6 | B1 | +0.025R |
+| 7 | X2501 | +0.022R |
+| 8 | C3 | +0.018R |
+| 9 | TREND | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
