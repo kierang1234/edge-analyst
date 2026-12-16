@@ -235,6 +235,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X4101 | FOMC cycle: hold 16 index CFDs over the even weeks of the Fed meeting cycle | indices_16 | 1080 | 53.2 | +0.004 | -0.017 | -0.116 to +0.081 | -0.187 to +0.169 | 3.0 | no |
 
+## Round 42 (121 cells in the search so far; strict level 0.99959)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X4201 | Striking oil: hold 16 index CFDs long after a month in which crude oil fell, short after it rose (monthly) | indices_16 | 0 | | | | | | | no |
+
 ## Round 5 (36 cells in the search so far; strict level 0.99861)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
