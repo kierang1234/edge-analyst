@@ -1,15 +1,15 @@
 {
- "built": "2026-12-16 11:01",
+ "built": "2026-12-17 03:57",
  "prereg": "research/forward_best.json",
  "start": "2026-12-01",
  "cells": [
   {
    "id": "N3",
    "name": "Turnaround Tuesday",
-   "closed": 3,
+   "closed": 6,
    "open": 0,
-   "win_pct": 66.7,
-   "avg_r": 0.0332,
+   "win_pct": 33.3,
+   "avg_r": -0.1091,
    "status": "TESTING",
    "hold": "1 day"
   },
@@ -41,9 +41,9 @@
    "fill_time": "2026-12-01",
    "fill": 50771.17,
    "stop": 46374.25,
-   "mark_r": -0.517,
-   "nights": 13,
-   "financing_r": 0.0125
+   "mark_r": -0.649,
+   "nights": 15,
+   "financing_r": 0.0144
   },
   {
    "strategy": "B3",
@@ -51,9 +51,9 @@
    "fill_time": "2026-12-01",
    "fill": 25558.6,
    "stop": 23531.62,
-   "mark_r": -0.099,
-   "nights": 13,
-   "financing_r": 0.0136
+   "mark_r": -0.363,
+   "nights": 15,
+   "financing_r": 0.0157
   },
   {
    "strategy": "B3",
@@ -61,9 +61,9 @@
    "fill_time": "2026-12-01",
    "fill": 10694.3,
    "stop": 10115.48,
-   "mark_r": 0.11,
-   "nights": 13,
-   "financing_r": 0.0199
+   "mark_r": -0.342,
+   "nights": 15,
+   "financing_r": 0.023
   }
  ],
  "rotation": {
@@ -147,6 +147,57 @@
    "stop": 2572.9908621651784,
    "net_r": -0.0641348184437613,
    "gross_r": -0.0575650484520693,
+   "exit_reason": "time",
+   "timeframe": "1d",
+   "prefix": "best"
+  },
+  {
+   "strategy": "N3",
+   "group": "best",
+   "name": "Turnaround Tuesday",
+   "symbol": "US500",
+   "side": 1,
+   "signal_time": "2026-12-14 00:00:00+00:00",
+   "fill_time": "2026-12-14 00:00:00+00:00",
+   "exit_time": "2026-12-15 00:00:00+00:00",
+   "fill": 6984.580078125,
+   "stop": 6638.536690848215,
+   "net_r": -0.26822943820104556,
+   "gross_r": -0.26331992038506086,
+   "exit_reason": "time",
+   "timeframe": "1d",
+   "prefix": "best"
+  },
+  {
+   "strategy": "N3",
+   "group": "best",
+   "name": "Turnaround Tuesday",
+   "symbol": "US100",
+   "side": 1,
+   "signal_time": "2026-12-14 00:00:00+00:00",
+   "fill_time": "2026-12-14 00:00:00+00:00",
+   "exit_time": "2026-12-15 00:00:00+00:00",
+   "fill": 25951.630859375,
+   "stop": 23988.634347098214,
+   "net_r": -0.11666197551577696,
+   "gross_r": -0.11367844478041304,
+   "exit_reason": "time",
+   "timeframe": "1d",
+   "prefix": "best"
+  },
+  {
+   "strategy": "N3",
+   "group": "best",
+   "name": "Turnaround Tuesday",
+   "symbol": "US30",
+   "side": 1,
+   "signal_time": "2026-12-14 00:00:00+00:00",
+   "fill_time": "2026-12-14 00:00:00+00:00",
+   "exit_time": "2026-12-15 00:00:00+00:00",
+   "fill": 48499.55078125,
+   "stop": 46340.74358258928,
+   "net_r": -0.369626177961674,
+   "gross_r": -0.3641080421575603,
    "exit_reason": "time",
    "timeframe": "1d",
    "prefix": "best"

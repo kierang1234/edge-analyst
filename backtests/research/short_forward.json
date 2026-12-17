@@ -1,5 +1,5 @@
 {
- "built": "2026-12-16 11:02",
+ "built": "2026-12-17 03:58",
  "preregs": [
   "forward_short_v1",
   "forward_short_d1",
@@ -24,16 +24,16 @@
    "prereg": "forward_short_v1",
    "start": "2026-12-07",
    "markets": 19,
-   "closed": 1,
+   "closed": 3,
    "open": 5,
-   "total_r": -1.04,
-   "avg_r_so_far": -1.0365,
-   "won_pct": 0.0,
-   "signal_days": 1,
+   "total_r": -1.95,
+   "avg_r_so_far": -0.6488,
+   "won_pct": 33.3,
+   "signal_days": 3,
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-08-16",
+   "next_checkpoint_est": "2027-08-12",
    "backtest": {
     "trades_per_year": 148.8,
     "avg_r": 0.0361,
@@ -49,23 +49,23 @@
    "prereg": "forward_short_v1",
    "start": "2026-12-07",
    "markets": 19,
-   "closed": 0,
-   "open": 3,
-   "total_r": null,
-   "avg_r_so_far": null,
-   "won_pct": null,
-   "signal_days": 0,
+   "closed": 1,
+   "open": 2,
+   "total_r": -1.04,
+   "avg_r_so_far": -1.0438,
+   "won_pct": 0.0,
+   "signal_days": 1,
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-12-03",
+   "next_checkpoint_est": "2027-11-30",
    "backtest": {
     "trades_per_year": 103.8,
-    "avg_r": 0.0176,
+    "avg_r": 0.0175,
     "sd_r": 0.862,
     "trades": 1238
    },
-   "trades_needed_if_backtest_edge_holds": 26784
+   "trades_needed_if_backtest_edge_holds": 27091
   },
   {
    "id": "E21a",
@@ -83,10 +83,10 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-02-12",
+   "next_checkpoint_est": "2027-02-13",
    "backtest": {
     "trades_per_year": 536.7,
-    "avg_r": -0.0252,
+    "avg_r": -0.0253,
     "sd_r": 0.804,
     "trades": 6404
    },
@@ -108,14 +108,14 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-05-25",
+   "next_checkpoint_est": "2027-05-26",
    "backtest": {
     "trades_per_year": 227.7,
-    "avg_r": 0.0149,
+    "avg_r": 0.0148,
     "sd_r": 0.598,
     "trades": 2717
    },
-   "trades_needed_if_backtest_edge_holds": 17985
+   "trades_needed_if_backtest_edge_holds": 18229
   },
   {
    "id": "N3",
@@ -124,23 +124,23 @@
    "prereg": "forward_short_v1",
    "start": "2026-12-07",
    "markets": 19,
-   "closed": 3,
+   "closed": 7,
    "open": 0,
-   "total_r": 0.1,
-   "avg_r_so_far": 0.0332,
-   "won_pct": 66.7,
-   "signal_days": 1,
+   "total_r": -0.74,
+   "avg_r_so_far": -0.1059,
+   "won_pct": 28.6,
+   "signal_days": 2,
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-10-17",
+   "next_checkpoint_est": "2027-10-05",
    "backtest": {
     "trades_per_year": 116.2,
-    "avg_r": 0.0313,
+    "avg_r": 0.0312,
     "sd_r": 0.287,
     "trades": 1387
    },
-   "trades_needed_if_backtest_edge_holds": 939
+   "trades_needed_if_backtest_edge_holds": 945
   },
   {
    "id": "B2",
@@ -161,11 +161,11 @@
    "next_checkpoint_est": "2027-05-26",
    "backtest": {
     "trades_per_year": 227.1,
-    "avg_r": 0.0143,
+    "avg_r": 0.0142,
     "sd_r": 0.522,
     "trades": 2710
    },
-   "trades_needed_if_backtest_edge_holds": 14879
+   "trades_needed_if_backtest_edge_holds": 15089
   },
   {
    "id": "C2",
@@ -183,14 +183,14 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-12-25",
+   "next_checkpoint_est": "2027-12-26",
    "backtest": {
     "trades_per_year": 96.6,
     "avg_r": 0.0053,
-    "sd_r": 0.588,
-    "trades": 1152
+    "sd_r": 0.587,
+    "trades": 1153
    },
-   "trades_needed_if_backtest_edge_holds": 137430
+   "trades_needed_if_backtest_edge_holds": 136963
   },
   {
    "id": "B1",
@@ -208,7 +208,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2029-08-16",
+   "next_checkpoint_est": "2029-08-17",
    "backtest": {
     "trades_per_year": 37.5,
     "avg_r": 0.0388,
@@ -236,11 +236,11 @@
    "next_checkpoint_est": "2027-11-10",
    "backtest": {
     "trades_per_year": 111.1,
-    "avg_r": 0.0156,
+    "avg_r": 0.0155,
     "sd_r": 0.325,
     "trades": 1326
    },
-   "trades_needed_if_backtest_edge_holds": 4847
+   "trades_needed_if_backtest_edge_holds": 4909
   },
   {
    "id": "L10",
@@ -606,6 +606,125 @@
    "net_r": -1.036472735869322,
    "gross_r": -1.02,
    "exit_reason": "stop",
+   "timeframe": "1d",
+   "prefix": "short"
+  },
+  {
+   "strategy": "E20",
+   "group": "short",
+   "name": "Index dip-buy",
+   "symbol": "^FTSE",
+   "side": 1,
+   "signal_time": "2026-12-11 00:00:00+00:00",
+   "fill_time": "2026-12-14 00:00:00+00:00",
+   "exit_time": "2026-12-16 00:00:00+00:00",
+   "fill": 10791.7001953125,
+   "stop": 10512.414655412946,
+   "net_r": -1.0350649976919264,
+   "gross_r": -1.02,
+   "exit_reason": "stop",
+   "timeframe": "1d",
+   "prefix": "short"
+  },
+  {
+   "strategy": "E20",
+   "group": "short",
+   "name": "Index dip-buy",
+   "symbol": "^AEX",
+   "side": 1,
+   "signal_time": "2026-12-10 00:00:00+00:00",
+   "fill_time": "2026-12-11 00:00:00+00:00",
+   "exit_time": "2026-12-15 00:00:00+00:00",
+   "fill": 1093.4000244140625,
+   "stop": 1059.4286411830358,
+   "net_r": 0.12502962540324614,
+   "gross_r": 0.14217719725572456,
+   "exit_reason": "signal_exit",
+   "timeframe": "1d",
+   "prefix": "short"
+  },
+  {
+   "strategy": "E22",
+   "group": "short",
+   "name": "Weekly trend, daily pullback",
+   "symbol": "^FTSE",
+   "side": 1,
+   "signal_time": "2026-12-11 00:00:00+00:00",
+   "fill_time": "2026-12-14 00:00:00+00:00",
+   "exit_time": "2026-12-16 00:00:00+00:00",
+   "fill": 10791.7001953125,
+   "stop": 10568.271763392857,
+   "net_r": -1.043831247114908,
+   "gross_r": -1.025,
+   "exit_reason": "stop",
+   "timeframe": "1d",
+   "prefix": "short"
+  },
+  {
+   "strategy": "N3",
+   "group": "short",
+   "name": "Turnaround Tuesday",
+   "symbol": "^GSPC",
+   "side": 1,
+   "signal_time": "2026-12-14 00:00:00+00:00",
+   "fill_time": "2026-12-14 00:00:00+00:00",
+   "exit_time": "2026-12-15 00:00:00+00:00",
+   "fill": 6984.580078125,
+   "stop": 6638.536690848215,
+   "net_r": -0.26822943820104556,
+   "gross_r": -0.26331992038506086,
+   "exit_reason": "time",
+   "timeframe": "1d",
+   "prefix": "short"
+  },
+  {
+   "strategy": "N3",
+   "group": "short",
+   "name": "Turnaround Tuesday",
+   "symbol": "^NDX",
+   "side": 1,
+   "signal_time": "2026-12-14 00:00:00+00:00",
+   "fill_time": "2026-12-14 00:00:00+00:00",
+   "exit_time": "2026-12-15 00:00:00+00:00",
+   "fill": 25951.630859375,
+   "stop": 23988.634347098214,
+   "net_r": -0.11666197551577696,
+   "gross_r": -0.11367844478041304,
+   "exit_reason": "time",
+   "timeframe": "1d",
+   "prefix": "short"
+  },
+  {
+   "strategy": "N3",
+   "group": "short",
+   "name": "Turnaround Tuesday",
+   "symbol": "^DJI",
+   "side": 1,
+   "signal_time": "2026-12-14 00:00:00+00:00",
+   "fill_time": "2026-12-14 00:00:00+00:00",
+   "exit_time": "2026-12-15 00:00:00+00:00",
+   "fill": 48499.55078125,
+   "stop": 46340.74358258928,
+   "net_r": -0.369626177961674,
+   "gross_r": -0.3641080421575603,
+   "exit_reason": "time",
+   "timeframe": "1d",
+   "prefix": "short"
+  },
+  {
+   "strategy": "N3",
+   "group": "short",
+   "name": "Turnaround Tuesday",
+   "symbol": "^MXX",
+   "side": 1,
+   "signal_time": "2026-12-14 00:00:00+00:00",
+   "fill_time": "2026-12-14 00:00:00+00:00",
+   "exit_time": "2026-12-15 00:00:00+00:00",
+   "fill": 68378.4375,
+   "stop": 65086.02790178571,
+   "net_r": -0.08645664542575922,
+   "gross_r": -0.0805640951064729,
+   "exit_reason": "time",
    "timeframe": "1d",
    "prefix": "short"
   }
