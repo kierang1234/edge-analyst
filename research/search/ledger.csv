@@ -120,3 +120,4 @@ round,id,group,trades,net_r,finalist
 40,X4001,intl_indices,48,-0.2286,False
 41,X4101,indices_16,1080,-0.017,False
 42,X4201,indices_16,0,,False
+43,X4301,indices_16,248,-0.1005,False

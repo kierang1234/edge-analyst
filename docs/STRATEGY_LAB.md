@@ -1167,3 +1167,96 @@ answer is "no trade".
 - E24 and C2 have made only about +0.002R a trade since 2010.
 - X2501's result depends on 2025 and on T-bill ETFs.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-17 (Thu, UK early-morning run for Wed 16 Dec)
+
+- **Virtual trades (Wed 16 Dec, live scanner, source `paper`):** 48 setups were logged and all are settled. 10 filled and 38 didn't fill.
+  - The 10 filled trades made **-5.76R** after costs (-4.60R before costs; costs 1.16R). Longs: 6 trades, -3.84R. Shorts: 4 trades, -1.92R.
+  - S34 CPER longs (3 signals): +0.77R (half at T1, rest at T2), -1.34R and -1.27R (both stopped out).
+  - S42.base and S42.bias UNG long: -1.07R each (stopped out). One signal, logged under 2 setup ids.
+  - S26.base and S26.bias CPER short: -0.81R each (flat at the New York close). One signal, 2 setup ids.
+  - S34 QQQ shorts: -0.03R and -0.27R (flat at the close). S26.base DIA long: +0.14R (flat at the close).
+  - One day's trades are far too few to judge.
+- **Plumbing check:**
+  - A re-scan of Wednesday's session found 47 setups. All 47 are in the journal exactly once. The journal has one extra: an S26 UNG short (16:30 UTC) that the re-scan no longer finds. This looks like Yahoo revising its bars after the session, not a fault.
+  - One S34 CPER long has entry 31.385 in the journal and 31.42 in the re-scan. S34 enters at the next open, and its fill was 31.42, so this is also a bar revision.
+  - The settlements match their levels: market and limit fills, half off at T1, stop first, flat by the close, cost subtracted.
+  - The live scan (scan.yml) ran 40 times on 16 Dec, all successful. The emails job ran 16 times, all successful.
+  - **Fixed tonight:** 4 hourly scan runs logged "picks failed: JSONDecodeError".
+    - Cause: the 8 virtual picks taken on 14 Dec (Turnaround Tuesday N3 cards) stored the whole card. The journal cuts stored cards at 4,000 characters, so they no longer parsed, and the settler stopped there every hour.
+    - Fix (`quantscreen/journal/picks.py`):
+      - It now reads the card's key and strategy from the cut text.
+      - New picks store a compact card.
+      - EU50 / DE40 / UK100 / JP225 picks now link to the short-term trial's trade, which is stored under the cash index ticker (^STOXX50E and so on). Before, they could never link and would always expire.
+    - 3 new tests in `tests/test_picks.py`. No strategy, setup file, pre-registration or cost was changed.
+    - The 8 picks are still pending. The forward tests have no N3 trade for 14 Dec, so they will expire on 18 Dec unless one appears ("condition not met, no trade").
+- **Data:**
+  - The nightly book job last ran at 10:11 UTC on 16 Dec. Its 23:15 UTC run for 16 Dec had not appeared by 00:30 UTC.
+  - The scoreboard, forward and wide tests were built 16 Dec 10:52-10:57 UTC, so less than 30 hours old. They include Tuesday but not Wednesday.
+  - The short-term trial was built 16 Dec 11:02. The strategy library was built 17 Dec 00:05.
+- **Scoreboard** (109 cells): KEPT 0, STILL IN 0, TESTING 94, DROPPED 15. No status changes since the last entry.
+  - Next to reach 30 trades: S9 etfs_1h (28 trades, -16.71R), S33 stocks (27), S56 nasdaq_stocks (22).
+- **Forward test:** X1701 has 6 trades, +1.99R. The lab files (r25, r26, r33) still have 0 trades. This is progress, not evidence.
+- **Wide forward test** (built 16 Dec 10:57): 17,146 trades over 782 variants. TESTING 2070, STILL IN 4, DROPPED 104 (3 more than last time), KEPT 0.
+  - The same 4 S6 indices_1h variants are STILL IN: 31-35 trades each, from 9-10 signal days, and they largely overlap. Progress, not evidence. Nothing is a candidate.
+- **Short-term daily trial:** all 10 cells are TESTING, and every first checkpoint is at 100. Closed trades: E21a 15, N3 3, E20 1, C2 1, and the others 0.
+- **Strategy library A-S** (built 17 Dec 00:05): 186 trades. TESTING 31, DROPPED 1, KEPT 0.
+  - **Changed:** K on N100 stocks (variant mult=1.0|nonews=False) was **DROPPED**. It has 33 trades from 6 signal days, -19.99R (-0.61R a trade, and -0.44R before costs).
+- **+R leaderboard** (site, from the 16 Dec 10:52 scoreboard plus the journal):
+  - The 156 strategies (74 with trades) total -648.43R over 2563 trades.
+  - Top by total R:
+    - S21 day-trade insider buy: 14 trades, +4.59R.
+    - live.S26.bias: 6 trades, +4.16R.
+    - S6 opening-range breakout indices_1h: 9 trades, +3.32R.
+    - S44 ICT order block, NY killzone: 2 trades, +2.87R.
+    - H1 U17 + SMT: 19 trades, +2.73R.
+    - live.S26.base: 9 trades, +2.23R.
+    - S10 email check v2: 13 trades, +2.16R.
+    - S40 ICT Silver Bullet: 2 trades, +2.06R.
+    - X1701: 6 trades, +1.99R.
+    - S28 ICT sweep + BOS + IFVG 1h: 2 trades, +1.54R.
+  - Every leader is under 30 trades: too few to judge, and luck until judged.
+
+### Refinement round 43 (X4301)
+
+- **Idea:** bonds lead stocks.
+  - Source: Pitkäjärvi, Suominen and Vaittinen 2020 (J Financial Economics 136(1), "Cross-asset signals and time series momentum"). Past 12-month government bond returns predict next-month equity index returns with a positive sign.
+  - This is a new signal here (bond returns as the predictor).
+  - The rule:
+    - Use the same 16 index CFDs as rounds 41-42.
+    - At each month-end: if IEF (7-10 year Treasuries, dividend-adjusted) gained over the last 12 months, go long each index for the next month. If it lost, go short.
+    - Entry at the next open. Exit at the close of the second-to-last session before the next month-end. 5 ATR stop.
+  - Menu: two flags, "long" (long only) and "own" (the index's own 12-month return agrees with the side), each on or off: 4 variants.
+  - Written before the run: this is the third monthly cross-signal on these indices, after X4001 and X4201 failed. If it fails too, the family is closed.
+  - Registered and committed before the run (1a75d73), with 3 no-look-ahead tests (`tests/test_bond_lead_month.py`).
+- **Result** (development data only, bars before 2024):
+  - **Walk-forward:** 248 trades, all in 2010-2011, -0.10R net (-0.07R before costs). 95% interval -0.35 to +0.18. 0th percentile of random entries. From 2012 to 2023 it sat out every fold, because no variant's earlier record had a positive lower bound.
+  - In-sample (whole history, not usable for picking):
+    - Both sides: 3670 trades, -0.003R net (+0.041R before costs).
+    - Long only: 2493 trades, +0.039R.
+    - Long + own: 1600 trades, +0.032R.
+    - Own: 1867 trades, +0.028R.
+  - The shorts lose: about -0.09R net, derived from those totals. As with oil in round 42, what the long side earns is about the size of the equity premium. The bond signal adds nothing.
+- **Verdict:** no edge. Not a finalist, no locked look, not virtual-traded. X4301 is cell 122 in the search (strict level 0.99959). Don't re-run it.
+  - **The family "monthly cross-asset timing of index CFDs" is now closed** (X4001, X4201, X4301 all failed; X3301 is positive but not a finalist). Future rounds should try something else.
+- **Not done tonight:** the library adjustment round (it runs on Saturdays only).
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1. Unchanged.
+
+| Rank | Strategy | Worst lower 95% bound |
+|---|---|---|
+| 1 | B3 | +0.137R |
+| 2 | N4 | +0.118R |
+| 3 | ETF-TREND | +0.098R |
+| 4 | E24 | +0.039R |
+| 5 | C2 | +0.032R |
+| 6 | B1 | +0.025R |
+| 7 | X2501 | +0.022R |
+| 8 | C3 | +0.018R |
+| 9 | TREND | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.

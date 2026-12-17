@@ -241,6 +241,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X4201 | Striking oil: hold 16 index CFDs long after a month in which crude oil fell, short after it rose (monthly) | indices_16 | 0 | | | | | | | no |
 
+## Round 43 (122 cells in the search so far; strict level 0.99959)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X4301 | Bonds lead stocks: hold 16 index CFDs long after 12 months in which Treasuries gained, short after they lost (monthly) | indices_16 | 248 | 46.0 | -0.070 | -0.101 | -0.354 to +0.177 | -0.529 to +0.407 | 0.0 | no |
+
 ## Round 5 (36 cells in the search so far; strict level 0.99861)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
