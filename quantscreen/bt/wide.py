@@ -871,7 +871,51 @@ def _oil_month(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _bond_lead_month(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 43 (17 Dec 2026, before any run): cross-asset time-series momentum, bonds leading stocks (Pitkajarvi, Suominen and
+    Vaittinen 2020, J Financial Economics 136(1), 'Cross-asset signals and time series momentum': a positive past-12-month
+    government bond return predicts higher equity returns, a negative one lower, across markets). At each month's last session on
+    the peers' combined calendar (the running month left out; closes forward-filled, only closes up to that date), the bond peer's
+    (`peers[0]`, IEF: 7-10 year Treasuries, dividend-adjusted) return over the last `lookback_months` month-ends: above 0 -> long
+    this index for the next month, below 0 -> short. Bought / sold at this market's next open after that date, stop `stop_atr`
+    ATR(14) at the signal (stop first), closed at the close of this market's second-to-last session on or before the NEXT month-end
+    (exit fixed by the calendar). One trade per month. A back-filled entry open (equal to the previous close) is skipped.
+    Flags at the signal: long = the long side; own = the index's own return over the last `own_bars` sessions has the trade's sign
+    (the paper's own-asset momentum agreeing)."""
+    e = cfg["entry"]
+    k_stop, look, own_n = float(e.get("stop_atr", 5)), int(e.get("lookback_months", 12)), int(e.get("own_bars", 252))
+    closes = _peer_closes(df, cfg)
+    bond = str(e["peers"][0])
+    if bond not in closes.columns or len(df) < 30:
+        return []
+    ix = closes.index.tz_convert(None) if closes.index.tz is not None else closes.index
+    per = ix.to_period("M")
+    me = closes.index[np.r_[per[1:] != per[:-1], False]]  # the month's last date; the latest (running) month left out
+    px = closes[bond].loc[me]
+    bret = (px / px.shift(look) - 1).where((px > 0) & (px.shift(look) > 0))
+    a = atr(df)
+    o, c = df["Open"].to_numpy(float), df["Close"].to_numpy(float)
+    iv = df.index.values
+    sig = [(int(np.searchsorted(iv, t.to_datetime64(), side="right") - 1), bret.loc[t]) for t in me]
+    out = []
+    for k in range(len(sig) - 1):
+        i, r = sig[k]
+        j = sig[k + 1][0]
+        if i < 0 or pd.isna(r) or r == 0 or i + 1 >= len(df) or j >= len(df) or j - 1 < i + 2:
+            continue
+        if np.isnan(a[i]) or o[i + 1] == c[i]:
+            continue
+        side = 1 if r > 0 else -1
+        own = bool(i >= own_n and c[i - own_n] > 0 and (c[i] / c[i - own_n] - 1) * side > 0)
+        out.append({"i": i, "side": side, "type": "market", "stop_dist": k_stop * float(a[i]), "valid_until": i + 1,
+                    "exit_by": j - 1, "max_bars": None, "atr": float(a[i]),
+                    "flags": {"long": side == 1, "own": own}, "bond_r": float(r)})
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "bond_lead_month":
+        return _bond_lead_month(df, cfg)
     if cfg["entry"]["rule"] == "oil_month":
         return _oil_month(df, cfg)
     if cfg["entry"]["rule"] == "us_lead_month":

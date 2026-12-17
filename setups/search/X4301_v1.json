@@ -1,0 +1,26 @@
+{
+ "id": "X4301",
+ "version": 1,
+ "name": "Bonds lead stocks: hold 16 index CFDs long after 12 months in which Treasuries gained, short after they lost (monthly)",
+ "written": "2026-12-17, before any run (strategy search round 43, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 43,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW signal here (bond market returns as a predictor of equity returns), with a published basis: Pitkajarvi, Suominen and Vaittinen (2020, J Financial Economics 136(1), 'Cross-asset signals and time series momentum') found that past 12-month government bond returns positively predict next-month equity index returns across 20 countries (and past equity returns negatively predict bonds); their reading is that falling yields / rising bond prices signal easier funding and higher risk appetite that equities absorb slowly. Not tested here before: earlier cross-market rules used the dollar (X2202), the US index (X4001), stocks vs bonds month-to-date for rebalancing (X3301, a different, 1-month contrarian mechanism), hedging pressure (X3801) and oil (X4201). The same 16 index CFDs and monthly shape as rounds 41-42, so this is the third monthly cross-signal on them after X4001 and X4201 failed: it is run once, and if it fails this family (monthly cross-asset timing of index CFDs) is closed. Lots of trades: one trade a month per market, 16 index CFDs, folds 2010-2023 (about 2,600 possible trades before the walk-forward's sit-outs; no data looked at beyond IEF's daily bars starting 2002-07, so the first signal is 2003-07). Bond = IEF (iShares 7-10 year Treasury ETF, dividend-adjusted closes, so the return includes the coupons), the paper's 10-year government bond for the US; the US signal is used for every index (the paper uses each country's own bonds: a simplification written before the run). Cautions written before the run: the 2010-2023 folds are dominated by falling yields to 2020 (mostly long, i.e. the equity premium) and rising yields in 2022-2023 (short), so the result rests on few regime changes; the 16 indices move together, so the day-blocked interval counts each month as roughly one observation (about 170 months); a month-long index CFD hold pays the overnight fee every night (index_cfd profile); Asian and Latin American index CFD costs are the profile's estimates; T212 availability of every index is not rechecked.",
+ "how_it_works": "Daily bars. At each month's last date on the IEF + S&P 500 calendar (the running month left out), the bond's 12-month return = IEF's month-end close vs its month-end close 12 months earlier. Above 0: long the index; below 0: short. Entry at the index's first open after that date, 5 ATR(14) stop (stop first within a bar), exit at the close of the index's second-to-last session on or before the next month-end (the exit date is fixed by the calendar). Menu flags at the signal: long = the long side only; own = the index's own return over the last 252 sessions has the trade's sign. Trading 212 index CFD costs (index_cfd profile: spread plus the overnight fee every night held).",
+ "base": {
+  "file": "setups/search/search_bond_lead_month.json",
+  "config_hash": "6a8d818ae5bf",
+  "timeframe": "1d",
+  "direction": "both"
+ },
+ "same_day": false,
+ "groups": {
+  "indices_16": {
+   "markets": ["^GSPC", "^NDX", "^DJI", "^RUT", "^GDAXI", "^N225", "^STOXX50E", "^FCHI", "^HSI", "^GSPTSE", "^AEX", "^IBEX", "^SSMI", "^KS11", "^MXX", "^NSEI"],
+   "cost": "index_cfd",
+   "filters": ["long", "own"],
+   "t212": "4 US and 12 international cash indices with real opens, priced as Trading 212 index CFDs. Rows without a published T212 cost use estimates."
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "4 variants: long off/on x own off/on. One exit (second-to-last session before the next month-end, or the 5 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}

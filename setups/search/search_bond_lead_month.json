@@ -1,0 +1,20 @@
+{
+ "id": "search_bond_lead_month",
+ "timeframe": "1d",
+ "hypothesis": "Cross-asset time-series momentum: government bonds' past 12-month return predicts the NEXT month's stock market return with a positive sign, across countries (Pitkajarvi, Suominen and Vaittinen 2020, 'Cross-asset signals and time series momentum', Journal of Financial Economics 136(1)). After 12 months in which 7-10 year Treasuries (IEF) gained, hold the index long for the next month; after 12 months in which they lost, hold it short.",
+ "direction": "both",
+ "entry": {
+  "rule": "bond_lead_month",
+  "stop_atr": 5,
+  "lookback_months": 12,
+  "own_bars": 252,
+  "peers": ["IEF", "^GSPC"]
+ },
+ "stop": {"rule": "atr", "atr_mult": 5},
+ "targets": [],
+ "exit": {},
+ "universe": "indices_16_real_open",
+ "costs": ["index_cfd"],
+ "version": 1,
+ "written": "2026-12-17, before any run (strategy search round 43, strategy lab)"
+}
