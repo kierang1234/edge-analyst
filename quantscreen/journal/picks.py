@@ -15,6 +15,7 @@ journal's settler settles them like any plan (completed bars, stop first, cost i
 from __future__ import annotations
 
 import json
+import re
 import time
 
 SOURCE = "pick"
@@ -61,7 +62,8 @@ def take(code: str, journal=None, now: int | None = None, log=print) -> dict | N
              entry=float(s["entry"]) if has_levels else 0.0, stop=float(s["stop"]) if has_levels else 0.0,
              tp1=float(s["t1"]) if has_levels else 0.0, tp2=float(s["t2"]) if has_levels and s.get("t2") is not None else None,
              trigger_window_bars=1, max_hold_bars=1, taken=0, status="open" if has_levels else "pending",
-             snapshot=json.dumps({"card": s, "code": code.strip().upper()}, default=str),
+             snapshot=json.dumps({"card": {k: s.get(k) for k in CARD_KEYS if s.get(k) is not None},
+                                  "code": code.strip().upper()}, default=str),  # compact: the journal cuts long snapshots
              notes=(f"Your virtual pick of card {code.strip().upper()} ({s.get('name') or strat}): "
                     + ("settled by the journal from the card's levels." if has_levels else
                        "no levels until the close; follows the forward test's own trade for this market and day (same fill, exit and cost), "
@@ -73,13 +75,39 @@ def take(code: str, journal=None, now: int | None = None, log=print) -> dict | N
     return j.get(pid)
 
 
+CARD_KEYS = ("key", "strategy", "name", "market", "side", "timeframe", "entry", "stop", "t1", "t2", "order", "status")
+
+
+def _card(p: dict) -> dict:
+    """The pick's card from its snapshot. The journal cuts snapshots at db.SNAPSHOT_MAX characters, so picks taken before
+    17 Dec 2026 hold broken JSON: read the plain fields the settler needs (key, strategy, ...) from the text instead."""
+    raw = p.get("snapshot")
+    if not raw:
+        return {}
+    try:
+        return (json.loads(raw) or {}).get("card") or {}
+    except (TypeError, ValueError):
+        pass
+    out = {}
+    for k in ("key", "strategy"):  # all the settler needs; nested dicts (plan) come first, so other fields could be the wrong ones
+        m = re.search(rf'"{k}":\s*"((?:[^"\\]|\\.)*)"', raw)
+        if m:
+            out[k] = json.loads(f'"{m.group(1)}"')
+    return out
+
+
 def _linked(j, p: dict) -> dict | None:
-    card = (json.loads(p["snapshot"]) if p.get("snapshot") else {}).get("card") or {}
+    card = _card(p)
     day, strat, mkt = _day(card), card.get("strategy"), p.get("market")
     if not (day and strat and mkt):
         return None
+    try:  # the short-term trial stores its trades under the cash index (^STOXX50E for EU50, ...); best.* under the CFD name
+        from research.premarket import CASH
+    except Exception:
+        CASH = {}
+    names = {mkt, CASH.get(mkt, mkt)}
     rows = [r for r in j.plans("source = ? AND card_id LIKE ?", ("paper", f"%:{strat}:%"), limit=2000)
-            if str(r.get("card_id") or "").endswith(f":{mkt}:{day}T00:00:00+00:00:1") and r.get("market") == mkt]
+            if r.get("market") in names and str(r.get("card_id") or "").endswith(f":{r.get('market')}:{day}T00:00:00+00:00:1")]
     return max(rows, key=lambda r: r["created_utc"]) if rows else None
 
 
@@ -101,7 +129,7 @@ def settle(journal=None, now: int | None = None, log=print) -> dict:
                           notes=(p.get("notes") or "") + f" Settled from the forward test's trade (plan {r['id']}).")
             out["settled"] += 1
             continue
-        card = (json.loads(p["snapshot"]) if p.get("snapshot") else {}).get("card") or {}
+        card = _card(p)
         day = _day(card)
         if not r and day:
             import pandas as pd
