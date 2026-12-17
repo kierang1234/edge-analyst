@@ -1240,6 +1240,7 @@ answer is "no trade".
 - **Verdict:** no edge. Not a finalist, no locked look, not virtual-traded. X4301 is cell 122 in the search (strict level 0.99959). Don't re-run it.
   - **The family "monthly cross-asset timing of index CFDs" is now closed** (X4001, X4201, X4301 all failed; X3301 is positive but not a finalist). Future rounds should try something else.
 - **Not done tonight:** the library adjustment round (it runs on Saturdays only).
+- **Tests:** pytest after tonight's changes: 813 passed, 3 skipped (3 min 4 s), including the 3 new picks tests and the 3 new `tests/test_bond_lead_month.py` tests.
 
 ### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
 
