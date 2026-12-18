@@ -1261,3 +1261,30 @@ answer is "no trade".
 - E24 and C2 have made only about +0.002R a trade since 2010.
 - X2501's result depends on 2025 and on T-bill ETFs.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-18 (Fri, UK early-morning run for Thu 17 Dec): stopped early, the Mac's network was failing
+
+- **What failed.** The run started at 00:30 UK. Most network calls hung or failed until at least 09:24 UTC:
+  - `git pull` / `git fetch`: "Resolving timed out" (DNS) twice. One pull at about 01:00 UTC worked; main had no new commits.
+  - Online journal (Aiven): "can't reach" once, and a second query was stopped at its 10-minute limit.
+  - Website `/api/book/paper` and `/healthz`: no answer (HTTP 000).
+  - Yahoo: HTTP 429 (rate limited).
+  - `python -m quantscreen.book ladder` was stopped at its 10-minute limit, so the ranked list was **not rebuilt** tonight. BEST_STRATEGIES.md is unchanged from 17 Dec.
+- **Not done tonight (no guessing):**
+  - Thursday's virtual trades and the plumbing re-scan. They are in the online journal and get checked in the next run.
+  - The refinement round. It would need commits and a push that the network can't deliver.
+  - Push and website deploy. This entry is committed locally and goes out with the next working push.
+- **What could be read from the committed files** (built 17 Dec 03:49 UTC, about 29 hours old at 09:00 UTC; covers Wednesday, not Thursday):
+  - **Scoreboard** (109 cells): KEPT 0, STILL IN 0, TESTING 94, DROPPED 15. No status changes.
+    - Next to reach 30 trades: S9 etfs_1h (28 trades, -16.71R), S33 stocks (27, -12.04R), S56 nasdaq_stocks (24, -3.08R).
+  - **Forward test:** X1701 has 6 trades, +1.99R. The lab files (r25, r26, r33) still have 0 trades. Progress, not evidence.
+  - **Wide forward test:** 19,114 trades over 810 variants. TESTING 2059, STILL IN 4, DROPPED 115 (11 more than last time), KEPT 0.
+    - STILL IN: the same 4 overlapping S6 indices_1h variants, with 31-39 trades from 9-11 signal days (base 39 trades, +5.35R; vix_below_25|wide 31 trades, +9.26R).
+    - Progress, not evidence. Nothing is a candidate.
+  - **Short-term daily trial** (17 Dec 03:58): all 10 cells TESTING, and every first checkpoint is at 100.
+    - Closed trades: E21a 15 (-13.34R), N3 7 (-0.74R), E20 3 (-1.95R), E22 1, C2 1. The others have 0.
+    - N3 now has trades, so the 8 pending N3 picks from 14 Dec may link to them. Check in the next run.
+  - **Strategy library A-S** (17 Dec 00:05): 186 trades. TESTING 31, DROPPED 1, KEPT 0. Unchanged.
+  - **GitHub:** the emails job ran 13 times from 17 Dec 10:49 UTC to 18 Dec 06:55 UTC, all successful. The scan job's list didn't load.
+- **Ranked list:** not rebuilt (see above). The last build (17 Dec) had CONSISTENT = X2501, ETF-TREND, E24, N4, C2, B1.
+- Nothing is proven. The answer stays "no trade".
