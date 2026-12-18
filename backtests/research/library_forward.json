@@ -1,6 +1,6 @@
 {
- "built_utc": 1797465934,
- "built": "2026-12-17 00:05",
+ "built_utc": 1797588776,
+ "built": "2026-12-18 10:12",
  "prereg": "research/library/forward.json",
  "start": "2026-12-08",
  "code_hash_now": {
@@ -19,10 +19,10 @@
  },
  "code_changed": false,
  "n_tests": 139,
- "trades": 186,
+ "trades": 218,
  "counts": {
-  "TESTING": 31,
-  "DROPPED": 1,
+  "TESTING": 30,
+  "DROPPED": 2,
   "KEPT": 0
  },
  "rules": {
@@ -277,20 +277,20 @@
    "base": "L",
    "group": "stocks: N100",
    "variant": "insider=False|m=2",
-   "trades": 19,
-   "signal_days": 6,
-   "won_pct": 52.6,
-   "avg_r": 0.0608,
-   "total_r": 1.15,
-   "avg_r_gross": 0.2226,
+   "trades": 21,
+   "signal_days": 7,
+   "won_pct": 52.4,
+   "avg_r": 0.052,
+   "total_r": 1.09,
+   "avg_r_gross": 0.2131,
    "invest_longs": null,
-   "avg_r_pessimistic": -0.0202,
+   "avg_r_pessimistic": -0.0286,
    "ci95": [
-    -0.337,
-    0.459
+    -0.274,
+    0.378
    ],
    "from": "2026-12-08",
-   "to": "2026-12-16",
+   "to": "2026-12-17",
    "status": "TESTING",
    "label": "too few to judge"
   },
@@ -299,20 +299,20 @@
    "base": "L",
    "group": "stocks: N100",
    "variant": "insider=False|m=3",
-   "trades": 19,
-   "signal_days": 6,
-   "won_pct": 52.6,
-   "avg_r": 0.0608,
-   "total_r": 1.15,
-   "avg_r_gross": 0.2226,
+   "trades": 21,
+   "signal_days": 7,
+   "won_pct": 52.4,
+   "avg_r": 0.052,
+   "total_r": 1.09,
+   "avg_r_gross": 0.2131,
    "invest_longs": null,
-   "avg_r_pessimistic": -0.0202,
+   "avg_r_pessimistic": -0.0286,
    "ci95": [
-    -0.337,
-    0.459
+    -0.274,
+    0.378
    ],
    "from": "2026-12-08",
-   "to": "2026-12-16",
+   "to": "2026-12-17",
    "status": "TESTING",
    "label": "too few to judge"
   },
@@ -511,23 +511,23 @@
    "base": "K",
    "group": "stocks: N100",
    "variant": "mult=1.0|nonews=False",
-   "trades": 33,
-   "signal_days": 6,
-   "won_pct": 30.3,
-   "avg_r": -0.6058,
-   "total_r": -19.99,
-   "avg_r_gross": -0.442,
+   "trades": 42,
+   "signal_days": 7,
+   "won_pct": 26.2,
+   "avg_r": -0.6946,
+   "total_r": -29.18,
+   "avg_r_gross": -0.5232,
    "invest_longs": {
-    "trades": 6,
-    "avg_r": -0.2714
+    "trades": 7,
+    "avg_r": -0.1314
    },
-   "avg_r_pessimistic": -0.6877,
+   "avg_r_pessimistic": -0.7804,
    "ci95": [
-    -1.207,
-    -0.004
+    -1.11,
+    -0.279
    ],
    "from": "2026-12-09",
-   "to": "2026-12-16",
+   "to": "2026-12-17",
    "status": "DROPPED",
    "label": "DROPPED"
   },
@@ -536,45 +536,45 @@
    "base": "K",
    "group": "stocks: N100",
    "variant": "mult=1.0|nonews=True",
-   "trades": 28,
-   "signal_days": 6,
-   "won_pct": 25.0,
-   "avg_r": -0.689,
-   "total_r": -19.29,
-   "avg_r_gross": -0.5237,
+   "trades": 37,
+   "signal_days": 7,
+   "won_pct": 21.6,
+   "avg_r": -0.7696,
+   "total_r": -28.48,
+   "avg_r_gross": -0.596,
    "invest_longs": {
-    "trades": 5,
-    "avg_r": -0.375
+    "trades": 6,
+    "avg_r": -0.1943
    },
-   "avg_r_pessimistic": -0.7716,
+   "avg_r_pessimistic": -0.8564,
    "ci95": [
-    -1.286,
-    -0.092
+    -1.158,
+    -0.381
    ],
    "from": "2026-12-09",
-   "to": "2026-12-16",
-   "status": "TESTING",
-   "label": "too few to judge"
+   "to": "2026-12-17",
+   "status": "DROPPED",
+   "label": "DROPPED"
   },
   {
    "test": "K",
    "base": "K",
    "group": "stocks: N100",
    "variant": "mult=1.5|nonews=False",
-   "trades": 19,
-   "signal_days": 2,
-   "won_pct": 15.8,
-   "avg_r": -0.8467,
-   "total_r": -16.09,
-   "avg_r_gross": -0.6643,
+   "trades": 24,
+   "signal_days": 3,
+   "won_pct": 12.5,
+   "avg_r": -0.9229,
+   "total_r": -22.15,
+   "avg_r_gross": -0.7381,
    "invest_longs": null,
-   "avg_r_pessimistic": -0.938,
+   "avg_r_pessimistic": -1.0153,
    "ci95": [
-    -1.374,
-    -0.319
+    -1.232,
+    -0.614
    ],
    "from": "2026-12-09",
-   "to": "2026-12-16",
+   "to": "2026-12-17",
    "status": "TESTING",
    "label": "too few to judge"
   },
@@ -583,20 +583,20 @@
    "base": "K",
    "group": "stocks: N100",
    "variant": "mult=1.5|nonews=True",
-   "trades": 16,
-   "signal_days": 2,
-   "won_pct": 12.5,
-   "avg_r": -0.9136,
-   "total_r": -14.62,
-   "avg_r_gross": -0.7376,
+   "trades": 21,
+   "signal_days": 3,
+   "won_pct": 9.5,
+   "avg_r": -0.9848,
+   "total_r": -20.68,
+   "avg_r_gross": -0.8045,
    "invest_longs": null,
-   "avg_r_pessimistic": -1.0017,
+   "avg_r_pessimistic": -1.075,
    "ci95": [
-    -1.507,
-    -0.32
+    -1.31,
+    -0.66
    ],
    "from": "2026-12-09",
-   "to": "2026-12-16",
+   "to": "2026-12-17",
    "status": "TESTING",
    "label": "too few to judge"
   },
@@ -1167,7 +1167,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1178,7 +1178,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-16 20:00:00+00:00",
+   "last_bar": "2026-12-17 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1189,7 +1189,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1200,7 +1200,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1211,7 +1211,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:00:00+00:00",
+   "last_bar": "2026-12-17 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1222,7 +1222,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1244,7 +1244,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-16 20:45:00+00:00",
+   "last_bar": "2026-12-17 20:45:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1255,7 +1255,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1266,7 +1266,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-16 20:00:00+00:00",
+   "last_bar": "2026-12-17 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1277,7 +1277,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-18 09:15:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1288,7 +1288,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-18 09:15:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1299,7 +1299,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-18 09:15:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1310,7 +1310,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1321,7 +1321,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1332,7 +1332,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:00:00+00:00",
+   "last_bar": "2026-12-17 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1343,7 +1343,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-18 09:10:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1354,7 +1354,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-18 09:15:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1365,7 +1365,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:45:00+00:00",
+   "last_bar": "2026-12-17 20:45:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1376,7 +1376,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:45:00+00:00",
+   "last_bar": "2026-12-17 20:45:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1387,7 +1387,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:45:00+00:00",
+   "last_bar": "2026-12-17 20:45:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1398,7 +1398,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-16 20:00:00+00:00",
+   "last_bar": "2026-12-17 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1409,7 +1409,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 3,
-   "last_bar": "2026-12-16 19:00:00+00:00",
+   "last_bar": "2026-12-17 19:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1420,7 +1420,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 3,
-   "last_bar": "2026-12-16 19:00:00+00:00",
+   "last_bar": "2026-12-17 19:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1431,7 +1431,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1442,7 +1442,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 20:00:00+00:00",
+   "last_bar": "2026-12-17 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1453,7 +1453,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-16 19:00:00+00:00",
+   "last_bar": "2026-12-17 19:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1464,7 +1464,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "A.a1",
@@ -1500,7 +1500,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "C.a1",
@@ -1535,7 +1535,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-16 20:00:00+00:00",
+   "last_bar": "2026-12-17 20:00:00+00:00",
    "error": null,
    "adjusted": {
     "id": "E.a1",
@@ -1570,7 +1570,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-16 20:00:00+00:00",
+   "last_bar": "2026-12-17 20:00:00+00:00",
    "error": null,
    "adjusted": {
     "id": "E.a2",
@@ -1595,7 +1595,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "F.a1",
@@ -1630,7 +1630,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-16 20:45:00+00:00",
+   "last_bar": "2026-12-17 20:45:00+00:00",
    "error": null,
    "adjusted": {
     "id": "G.a1",
@@ -1666,7 +1666,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "H.a1",
@@ -1702,7 +1702,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-17 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "H.a2",
@@ -1728,7 +1728,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-16 20:00:00+00:00",
+   "last_bar": "2026-12-17 20:00:00+00:00",
    "error": null,
    "adjusted": {
     "id": "I.a1",
@@ -1764,7 +1764,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-18 09:15:00+00:00",
    "error": null,
    "adjusted": {
     "id": "J.a1",
@@ -1789,7 +1789,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-16 20:55:00+00:00",
+   "last_bar": "2026-12-18 09:10:00+00:00",
    "error": null,
    "adjusted": {
     "id": "M.a1",
@@ -1818,5 +1818,5 @@
   }
  ],
  "note": "Live virtual test, paper only. Under 30 trades is too few to judge; under 100 it's progress, not evidence. KEPT is a candidate for you to approve, never a trade call by itself.",
- "took_s": 2384
+ "took_s": 2087
 }
