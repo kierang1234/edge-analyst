@@ -17,7 +17,7 @@ Why not PASS: no walk-forward trades (no variant was positive on its training ye
 | 2026-01-01 to 2026-04-01 | sits out | None |
 | 2026-04-01 to 2026-07-01 | sits out | None |
 | 2026-07-01 to 2026-10-01 | sits out | None |
-| 2026-10-01 to 2026-12-12 | sits out | None |
+| 2026-10-01 to 2026-12-19 | sits out | None |
 
 Today's pick (from all trades so far): sits out.
 
@@ -25,6 +25,6 @@ Today's pick (from all trades so far): sits out.
 
 | variant | t | trades | avg_r | win_pct |
 |---|---|---|---|---|
-| t1 | 1.0 | 472 | -0.1797 | 45.6 |
-| t2 | 2.0 | 472 | -0.142 | 40.5 |
-| time | None | 472 | -0.1067 | 39.6 |
+| t1 | 1.0 | 477 | -0.1753 | 45.7 |
+| t2 | 2.0 | 477 | -0.1378 | 40.5 |
+| time | None | 477 | -0.1043 | 39.6 |

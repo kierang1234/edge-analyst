@@ -11,7 +11,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.122 < 0.95 after 514
 - 560 trades, 2008-01-02 to 2026-12-02, 2.47 a month
 - won 56.1%, +0.089R a trade (before spread and financing +0.120R; at 1.5x costs +0.074R; perfect fill None)
 - 95% day-blocked interval [-0.0053, 0.1804], profit factor 1.303, max drawdown 23.11R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 3.8%, longest losing run 11
-- deflated Sharpe (monthly R) 0.1215 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0952, 0.2741]; random entries {'reps': 200, 'random_mean': 0.002, 'random_p95': 0.0661, 'pctl': 98.5}; flipped signal -0.2016R; buy-and-hold over the same exposure {'strategy_pct': 141.02, 'buy_hold_pct': 92.43, 'beats': True}
+- deflated Sharpe (monthly R) 0.1215 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0952, 0.2741]; random entries {'reps': 200, 'random_mean': 0.0012, 'random_p95': 0.0717, 'pctl': 99.5}; flipped signal -0.2012R; buy-and-hold over the same exposure {'strategy_pct': 141.02, 'buy_hold_pct': 93.34, 'beats': True}
 - hold: median 144.0 h, max 168.0 h, 98.0% held overnight
 
 ## By market
@@ -95,7 +95,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.122 < 0.95 after 514
 | 2023-01-01 to 2024-01-01 | rsi3_r2_both | 0.0342 |
 | 2024-01-01 to 2025-01-01 | rsi3_r2_both | 0.035 |
 | 2025-01-01 to 2026-01-01 | rsi3_r2_both | 0.0502 |
-| 2026-01-01 to 2026-12-10 | rsi3_r2_both | 0.0504 |
+| 2026-01-01 to 2026-12-19 | rsi3_r2_both | 0.0504 |
 
 Today's pick (from all trades so far): rsi3_extreme5_long.
 
@@ -113,11 +113,11 @@ Today's pick (from all trades so far): rsi3_extreme5_long.
 | ema20_extreme5_long | ema20 | extreme5 | long | 1000 | 0.0567 | 56.2 |
 | ema20_r2_both | ema20 | r2 | both | 1341 | 0.0474 | 53.5 |
 | ema20_r2_long | ema20 | r2 | long | 992 | 0.0569 | 55.0 |
-| ema20_same_day_both | ema20 | same_day | both | 2331 | -0.0139 | 49.7 |
+| ema20_same_day_both | ema20 | same_day | both | 2332 | -0.0141 | 49.7 |
 | ema20_same_day_long | ema20 | same_day | long | 1676 | -0.0128 | 52.0 |
 | rsi3_extreme5_both | rsi3 | extreme5 | both | 871 | 0.1068 | 57.1 |
 | rsi3_extreme5_long | rsi3 | extreme5 | long | 660 | 0.1211 | 59.1 |
 | rsi3_r2_both | rsi3 | r2 | both | 871 | 0.1084 | 56.4 |
 | rsi3_r2_long | rsi3 | r2 | long | 660 | 0.1207 | 58.5 |
-| rsi3_same_day_both | rsi3 | same_day | both | 1093 | -0.0041 | 51.3 |
+| rsi3_same_day_both | rsi3 | same_day | both | 1094 | -0.0045 | 51.3 |
 | rsi3_same_day_long | rsi3 | same_day | long | 801 | 0.0069 | 54.7 |

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-12 11:18",
+ "built": "2026-12-19 11:02",
  "folder": "research/results/weekly",
  "trials": 521,
  "summary": [
@@ -43,7 +43,7 @@
    "hold_hours_max": 4344.0,
    "overnight_pct": 100.0,
    "dsr": 0.0263,
-   "random_pctl": 97.0,
+   "random_pctl": 96.5,
    "flipped_avg_r": -0.9147,
    "from": "2008-10-31",
    "to": "2025-10-31",
@@ -312,8 +312,8 @@
    "hold_hours_max": 168.0,
    "overnight_pct": 98.0,
    "dsr": 0.1215,
-   "random_pctl": 98.5,
-   "flipped_avg_r": -0.2016,
+   "random_pctl": 99.5,
+   "flipped_avg_r": -0.2012,
    "from": "2008-01-02",
    "to": "2026-12-02",
    "status": "PROMISING",
@@ -697,7 +697,7 @@
    "hold_hours_max": 192.0,
    "overnight_pct": 99.1,
    "dsr": 0.194,
-   "random_pctl": 95.5,
+   "random_pctl": 98.0,
    "flipped_avg_r": -0.1334,
    "from": "2008-01-02",
    "to": "2026-11-17",
@@ -880,60 +880,60 @@
    "group": "indices",
    "tf": "1d",
    "hold": "Multi-day (up to 1 days)",
-   "trades": 504,
-   "win_pct": 58.1,
-   "avg_r": 0.0638,
-   "avg_r_gross": 0.0713,
-   "avg_r_stress": 0.06,
+   "trades": 508,
+   "win_pct": 57.7,
+   "avg_r": 0.0613,
+   "avg_r_gross": 0.0688,
+   "avg_r_stress": 0.0576,
    "avg_r_perfect_fill": null,
    "ci95": [
-    0.025,
-    0.1023
+    0.0225,
+    0.0985
    ],
    "ci_bonferroni": [
-    -0.0131,
-    0.1407
+    -0.0142,
+    0.1369
    ],
-   "pf": 1.886,
+   "pf": 1.836,
    "max_dd_r": 3.14,
    "mc_dd_12m_p95_pct": 0.9,
    "max_losing_run": 9,
-   "trades_per_month": 2.23,
+   "trades_per_month": 2.24,
    "hold_hours_median": 24.0,
    "hold_hours_max": 24.0,
    "overnight_pct": 100.0,
-   "dsr": 0.5258,
+   "dsr": 0.4774,
    "random_pctl": 100.0,
-   "flipped_avg_r": -0.0693,
+   "flipped_avg_r": -0.0678,
    "from": "2008-02-04",
-   "to": "2026-12-07",
+   "to": "2026-12-14",
    "status": "PROMISING",
    "why_not": [
-    "deflated Sharpe 0.526 < 0.95 after 514 trials"
+    "deflated Sharpe 0.477 < 0.95 after 514 trials"
    ],
    "current_pick": "down_1pct_mon_close",
    "data_label": "end-of-day data",
    "caveat": "",
    "by_market": {
     "DIA": {
-     "trades": 90,
-     "win_pct": 60.0,
-     "avg_r": 0.0526
+     "trades": 91,
+     "win_pct": 59.3,
+     "avg_r": 0.048
     },
     "IWM": {
-     "trades": 169,
-     "win_pct": 57.4,
-     "avg_r": 0.055
+     "trades": 170,
+     "win_pct": 57.1,
+     "avg_r": 0.0533
     },
     "QQQ": {
-     "trades": 139,
-     "win_pct": 57.6,
-     "avg_r": 0.0743
+     "trades": 140,
+     "win_pct": 57.1,
+     "avg_r": 0.0729
     },
     "SPY": {
-     "trades": 106,
-     "win_pct": 58.5,
-     "avg_r": 0.0734
+     "trades": 107,
+     "win_pct": 57.9,
+     "avg_r": 0.0703
     }
    },
    "by_year": {
@@ -1028,9 +1028,9 @@
      "avg_r": -0.0089
     },
     "2026": {
-     "trades": 15,
-     "win_pct": 66.7,
-     "avg_r": 0.0561
+     "trades": 19,
+     "win_pct": 52.6,
+     "avg_r": -0.0071
     }
    },
    "filters": {
@@ -1056,18 +1056,18 @@
      "ci95": null
     },
     "events": {
-     "trades": 504,
-     "win_pct": 58.1,
-     "avg_r": 0.0638,
+     "trades": 508,
+     "win_pct": 57.7,
+     "avg_r": 0.0613,
      "delta_r": 0.0,
      "ci95": [
-      0.025,
-      0.1023
+      0.0225,
+      0.0985
      ]
     }
    },
    "file": "N3_indices.md",
-   "gross_by_variant": 0.0497
+   "gross_by_variant": 0.0483
   },
   {
    "id": "E48",
@@ -1100,7 +1100,7 @@
    "hold_hours_max": 120.0,
    "overnight_pct": 98.7,
    "dsr": 0.0194,
-   "random_pctl": 91.5,
+   "random_pctl": 92.0,
    "flipped_avg_r": -0.1308,
    "from": "2018-01-26",
    "to": "2026-11-24",
@@ -1108,7 +1108,7 @@
    "why_not": [
     "95% interval includes zero",
     "deflated Sharpe 0.019 < 0.95 after 514 trials",
-    "random-entry percentile 91.5 < 95"
+    "random-entry percentile 92.0 < 95"
    ],
    "current_pick": "m2",
    "data_label": "end-of-day data",
@@ -1248,7 +1248,7 @@
    "hold_hours_max": 240.0,
    "overnight_pct": 100.0,
    "dsr": 0.0087,
-   "random_pctl": 59.5,
+   "random_pctl": 61.0,
    "flipped_avg_r": -0.0836,
    "from": "2008-01-29",
    "to": "2026-11-25",
@@ -1257,8 +1257,8 @@
     "95% interval includes zero",
     "deflated Sharpe 0.009 < 0.95 after 514 trials",
     "profit factor 1.112 < 1.2",
-    "random-entry percentile 59.5 < 95",
-    "does not beat buy-and-hold over the same exposure (77.31% vs 147.68%)"
+    "random-entry percentile 61.0 < 95",
+    "does not beat buy-and-hold over the same exposure (77.31% vs 149.15%)"
    ],
    "current_pick": "second_last_day3",
    "data_label": "end-of-day data",
@@ -1453,7 +1453,7 @@
    "hold_hours_max": 168.0,
    "overnight_pct": 99.7,
    "dsr": 0.0069,
-   "random_pctl": 60.5,
+   "random_pctl": 69.0,
    "flipped_avg_r": -0.0846,
    "from": "2018-01-30",
    "to": "2026-11-17",
@@ -1462,8 +1462,8 @@
     "95% interval includes zero",
     "deflated Sharpe 0.007 < 0.95 after 514 trials",
     "profit factor 1.119 < 1.2",
-    "random-entry percentile 60.5 < 95",
-    "does not beat buy-and-hold over the same exposure (64.07% vs 64.57%)"
+    "random-entry percentile 69.0 < 95",
+    "does not beat buy-and-hold over the same exposure (64.07% vs 65.21%)"
    ],
    "current_pick": "s3.5",
    "data_label": "end-of-day data",
@@ -1608,7 +1608,7 @@
    "hold_hours_max": 192.0,
    "overnight_pct": 99.9,
    "dsr": 0.0102,
-   "random_pctl": 63.5,
+   "random_pctl": 63.0,
    "flipped_avg_r": -0.086,
    "from": "2011-01-19",
    "to": "2026-11-30",
@@ -1617,8 +1617,8 @@
     "95% interval includes zero",
     "deflated Sharpe 0.01 < 0.95 after 514 trials",
     "profit factor 1.075 < 1.2",
-    "random-entry percentile 63.5 < 95",
-    "does not beat buy-and-hold over the same exposure (49.6% vs 122.1%)"
+    "random-entry percentile 63.0 < 95",
+    "does not beat buy-and-hold over the same exposure (49.6% vs 123.3%)"
    ],
    "current_pick": "t0.15_ibs_high",
    "data_label": "end-of-day data",
@@ -1760,41 +1760,41 @@
    "group": "indices",
    "tf": "1d",
    "hold": "Multi-day (up to 5 days)",
-   "trades": 1231,
+   "trades": 1232,
    "win_pct": 53.0,
-   "avg_r": 0.005,
-   "avg_r_gross": 0.0292,
-   "avg_r_stress": -0.007,
+   "avg_r": 0.0058,
+   "avg_r_gross": 0.03,
+   "avg_r_stress": -0.0062,
    "avg_r_perfect_fill": null,
    "ci95": [
-    -0.0648,
-    0.0742
+    -0.0623,
+    0.0748
    ],
    "ci_bonferroni": [
-    -0.1331,
-    0.1432
+    -0.1305,
+    0.1421
    ],
-   "pf": 1.016,
+   "pf": 1.018,
    "max_dd_r": 26.86,
-   "mc_dd_12m_p95_pct": 6.5,
-   "max_losing_run": 14,
+   "mc_dd_12m_p95_pct": 6.7,
+   "max_losing_run": 15,
    "trades_per_month": 5.73,
    "hold_hours_median": 96.0,
    "hold_hours_max": 168.0,
    "overnight_pct": 98.4,
-   "dsr": 0.0019,
-   "random_pctl": 42.0,
-   "flipped_avg_r": -0.0825,
+   "dsr": 0.002,
+   "random_pctl": 48.5,
+   "flipped_avg_r": -0.0829,
    "from": "2009-01-09",
-   "to": "2026-12-04",
+   "to": "2026-12-11",
    "status": "PROMISING",
    "why_not": [
     "95% interval includes zero",
     "deflated Sharpe 0.002 < 0.95 after 514 trials",
-    "profit factor 1.016 < 1.2",
-    "not positive at 1.5x costs (-0.007)",
-    "random-entry percentile 42.0 < 95",
-    "does not beat buy-and-hold over the same exposure (-40.92% vs 206.69%)"
+    "profit factor 1.018 < 1.2",
+    "not positive at 1.5x costs (-0.0062)",
+    "random-entry percentile 48.5 < 95",
+    "does not beat buy-and-hold over the same exposure (-35.3% vs 208.94%)"
    ],
    "current_pick": "mom252_week5",
    "data_label": "end-of-day data",
@@ -1811,9 +1811,9 @@
      "avg_r": -0.0212
     },
     "QQQ": {
-     "trades": 310,
-     "win_pct": 52.3,
-     "avg_r": -0.0071
+     "trades": 311,
+     "win_pct": 52.4,
+     "avg_r": -0.0039
     },
     "SPY": {
      "trades": 310,
@@ -1873,9 +1873,9 @@
      "avg_r": -0.0405
     },
     "2026": {
-     "trades": 106,
-     "win_pct": 51.9,
-     "avg_r": -0.0071
+     "trades": 107,
+     "win_pct": 52.3,
+     "avg_r": 0.0022
     }
    },
    "filters": {
@@ -1883,45 +1883,45 @@
      "trades": 1043,
      "win_pct": 53.0,
      "avg_r": -0.0099,
-     "delta_r": -0.0149,
+     "delta_r": -0.0157,
      "ci95": [
       -0.0812,
       0.0626
      ]
     },
     "vix_term": {
-     "trades": 914,
-     "win_pct": 53.8,
-     "avg_r": -0.0121,
-     "delta_r": -0.0171,
+     "trades": 915,
+     "win_pct": 53.9,
+     "avg_r": -0.011,
+     "delta_r": -0.0168,
      "ci95": [
-      -0.0972,
-      0.0676
+      -0.0956,
+      0.0707
      ]
     },
     "vix_level": {
-     "trades": 1102,
+     "trades": 1103,
      "win_pct": 51.5,
-     "avg_r": -0.0378,
-     "delta_r": -0.0428,
+     "avg_r": -0.0368,
+     "delta_r": -0.0427,
      "ci95": [
-      -0.1067,
-      0.0334
+      -0.1072,
+      0.0352
      ]
     },
     "events": {
-     "trades": 944,
-     "win_pct": 50.7,
-     "avg_r": -0.0381,
-     "delta_r": -0.0431,
+     "trades": 945,
+     "win_pct": 50.8,
+     "avg_r": -0.037,
+     "delta_r": -0.0428,
      "ci95": [
-      -0.1211,
-      0.044
+      -0.1171,
+      0.0415
      ]
     }
    },
    "file": "E21a_indices.md",
-   "gross_by_variant": 0.0305
+   "gross_by_variant": 0.0308
   },
   {
    "id": "E20",
@@ -1954,7 +1954,7 @@
    "hold_hours_max": 0.0,
    "overnight_pct": 0.0,
    "dsr": 0.0011,
-   "random_pctl": 64.5,
+   "random_pctl": 61.5,
    "flipped_avg_r": -0.0554,
    "from": "2010-01-12",
    "to": "2026-11-04",
@@ -1966,8 +1966,8 @@
     "deflated Sharpe 0.001 < 0.95 after 514 trials",
     "profit factor 1.0 < 1.2",
     "not positive at 1.5x costs (-0.0054)",
-    "random-entry percentile 64.5 < 95",
-    "does not beat buy-and-hold over the same exposure (-3.12% vs 3.02%)"
+    "random-entry percentile 61.5 < 95",
+    "does not beat buy-and-hold over the same exposure (-3.12% vs 3.03%)"
    ],
    "current_pick": "down3_2.5_same_day",
    "data_label": "end-of-day data",
@@ -2069,7 +2069,7 @@
    "avg_r": -0.022,
    "avg_r_gross": 0.0145,
    "avg_r_stress": -0.0403,
-   "avg_r_perfect_fill": -0.2093,
+   "avg_r_perfect_fill": -0.2094,
    "ci95": [
     -0.3472,
     0.3577
@@ -2087,8 +2087,8 @@
    "hold_hours_max": 4.2,
    "overnight_pct": 0.0,
    "dsr": 0.0012,
-   "random_pctl": 49.0,
-   "flipped_avg_r": 0.0518,
+   "random_pctl": 55.5,
+   "flipped_avg_r": 0.0529,
    "from": "2018-07-20",
    "to": "2020-06-19",
    "status": "FAIL",
@@ -2099,9 +2099,9 @@
     "deflated Sharpe 0.001 < 0.95 after 514 trials",
     "profit factor 0.922 < 1.2",
     "not positive at 1.5x costs (-0.0403)",
-    "random-entry percentile 49.0 < 95",
-    "flipped signal does as well (+0.052R)",
-    "does not beat buy-and-hold over the same exposure (-1.58% vs 0.89%)"
+    "random-entry percentile 55.5 < 95",
+    "flipped signal does as well (+0.053R)",
+    "does not beat buy-and-hold over the same exposure (-1.58% vs 0.9%)"
    ],
    "current_pick": null,
    "data_label": "delayed data",
@@ -2198,7 +2198,7 @@
     }
    },
    "file": "E44_indices.md",
-   "gross_by_variant": -0.1906
+   "gross_by_variant": -0.1898
   },
   {
    "id": "N5",
@@ -2245,7 +2245,7 @@
     "not positive at 1.5x costs (-0.2891)",
     "random-entry percentile 0.0 < 95",
     "flipped signal does as well (-0.107R)",
-    "does not beat buy-and-hold over the same exposure (-78.29% vs 8.49%)"
+    "does not beat buy-and-hold over the same exposure (-78.29% vs 8.57%)"
    ],
    "current_pick": null,
    "data_label": "end-of-day data",
@@ -2385,7 +2385,7 @@
     "not positive at 1.5x costs (-0.347)",
     "random-entry percentile None < 95",
     "flipped signal does as well (-0.042R)",
-    "does not beat buy-and-hold over the same exposure (-2.61% vs 0.51%)"
+    "does not beat buy-and-hold over the same exposure (-2.61% vs 0.52%)"
    ],
    "current_pick": null,
    "data_label": "delayed data",
@@ -2458,7 +2458,7 @@
    "by_year": {},
    "filters": {},
    "file": "E19_indices.md",
-   "gross_by_variant": -0.0268
+   "gross_by_variant": -0.0254
   },
   {
    "id": "E19",
@@ -2500,7 +2500,7 @@
    "by_year": {},
    "filters": {},
    "file": "E19_commod_etf.md",
-   "gross_by_variant": -0.262
+   "gross_by_variant": -0.2625
   },
   {
    "id": "E21a",
@@ -2626,7 +2626,7 @@
    "by_year": {},
    "filters": {},
    "file": "E21b_indices.md",
-   "gross_by_variant": 0.3375
+   "gross_by_variant": 0.3353
   },
   {
    "id": "E21b",
@@ -2794,7 +2794,7 @@
    "by_year": {},
    "filters": {},
    "file": "E23_indices.md",
-   "gross_by_variant": -0.035
+   "gross_by_variant": -0.0352
   },
   {
    "id": "E23",
@@ -2836,7 +2836,7 @@
    "by_year": {},
    "filters": {},
    "file": "E23_commod_etf.md",
-   "gross_by_variant": -0.0399
+   "gross_by_variant": -0.0397
   },
   {
    "id": "E25",
@@ -2962,7 +2962,7 @@
    "by_year": {},
    "filters": {},
    "file": "E26_indices.md",
-   "gross_by_variant": -0.1065
+   "gross_by_variant": -0.1054
   },
   {
    "id": "E26",
@@ -3004,7 +3004,7 @@
    "by_year": {},
    "filters": {},
    "file": "E26_commod_etf.md",
-   "gross_by_variant": -0.1348
+   "gross_by_variant": -0.1356
   },
   {
    "id": "E27",
@@ -3046,7 +3046,7 @@
    "by_year": {},
    "filters": {},
    "file": "E27_indices.md",
-   "gross_by_variant": -0.1028
+   "gross_by_variant": -0.1029
   },
   {
    "id": "E27",
@@ -3088,7 +3088,7 @@
    "by_year": {},
    "filters": {},
    "file": "E27_commod_etf.md",
-   "gross_by_variant": -0.2351
+   "gross_by_variant": -0.2358
   },
   {
    "id": "E28",
@@ -3172,7 +3172,7 @@
    "by_year": {},
    "filters": {},
    "file": "E28_commod_fut.md",
-   "gross_by_variant": 0.2059
+   "gross_by_variant": 0.2058
   },
   {
    "id": "E28",
@@ -3424,7 +3424,7 @@
    "by_year": {},
    "filters": {},
    "file": "E30_gold_fut.md",
-   "gross_by_variant": -0.1067
+   "gross_by_variant": -0.1043
   },
   {
    "id": "E32",
@@ -3466,7 +3466,7 @@
    "by_year": {},
    "filters": {},
    "file": "E32_spy_qqq.md",
-   "gross_by_variant": -0.0065
+   "gross_by_variant": -0.0064
   },
   {
    "id": "E40",
@@ -3718,7 +3718,7 @@
    "by_year": {},
    "filters": {},
    "file": "N6_indices.md",
-   "gross_by_variant": -0.2641
+   "gross_by_variant": -0.2659
   }
  ],
  "meta_labelling": {

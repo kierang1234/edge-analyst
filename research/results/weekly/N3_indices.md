@@ -4,24 +4,24 @@ Brief new, tier 2. Timeframe 1d (end-of-day data). Markets: QQQ, SPY, DIA, IWM.
 
 **Status: PROMISING**. Holding period: Multi-day (up to 1 days).
 
-Why not PASS: deflated Sharpe 0.526 < 0.95 after 514 trials.
+Why not PASS: deflated Sharpe 0.477 < 0.95 after 514 trials.
 
 ## Walk-forward record (out of sample, after Trading 212 costs)
 
-- 504 trades, 2008-02-04 to 2026-12-07, 2.23 a month
-- won 58.1%, +0.064R a trade (before spread and financing +0.071R; at 1.5x costs +0.060R; perfect fill None)
-- 95% day-blocked interval [0.025, 0.1023], profit factor 1.886, max drawdown 3.14R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 0.9%, longest losing run 9
-- deflated Sharpe (monthly R) 0.5258 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0131, 0.1407]; random entries {'reps': 200, 'random_mean': -0.0097, 'random_p95': 0.0079, 'pctl': 100.0}; flipped signal -0.0693R; buy-and-hold over the same exposure {'strategy_pct': 307.63, 'buy_hold_pct': 17.88, 'beats': True}
+- 508 trades, 2008-02-04 to 2026-12-14, 2.24 a month
+- won 57.7%, +0.061R a trade (before spread and financing +0.069R; at 1.5x costs +0.058R; perfect fill None)
+- 95% day-blocked interval [0.0225, 0.0985], profit factor 1.836, max drawdown 3.14R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 0.9%, longest losing run 9
+- deflated Sharpe (monthly R) 0.4774 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0142, 0.1369]; random entries {'reps': 200, 'random_mean': -0.0085, 'random_p95': 0.0073, 'pctl': 100.0}; flipped signal -0.0678R; buy-and-hold over the same exposure {'strategy_pct': 302.55, 'buy_hold_pct': 18.21, 'beats': True}
 - hold: median 24.0 h, max 24.0 h, 100.0% held overnight
 
 ## By market
 
 | | trades | won | avg R |
 |---|---|---|---|
-| DIA | 90 | 60.0% | +0.053 |
-| IWM | 169 | 57.4% | +0.055 |
-| QQQ | 139 | 57.6% | +0.074 |
-| SPY | 106 | 58.5% | +0.073 |
+| DIA | 91 | 59.3% | +0.048 |
+| IWM | 170 | 57.1% | +0.053 |
+| QQQ | 140 | 57.1% | +0.073 |
+| SPY | 107 | 57.9% | +0.070 |
 
 ## By year
 
@@ -45,19 +45,19 @@ Why not PASS: deflated Sharpe 0.526 < 0.95 after 514 trials.
 | 2023 | 10 | 70.0% | +0.163 |
 | 2024 | 14 | 57.1% | +0.066 |
 | 2025 | 21 | 47.6% | -0.009 |
-| 2026 | 15 | 66.7% | +0.056 |
+| 2026 | 19 | 52.6% | -0.007 |
 
 ## By regime
 
 | | trades | won | avg R |
 |---|---|---|---|
-| ? ? | 504 | 58.1% | +0.064 |
+| ? ? | 508 | 57.7% | +0.061 |
 
 ## By hour (ET)
 
 | | trades | won | avg R |
 |---|---|---|---|
-| 19 | 182 | 50.5% | +0.024 |
+| 19 | 186 | 49.5% | +0.018 |
 | 20 | 322 | 62.4% | +0.086 |
 
 ## Filters on the record (each a counted trial)
@@ -67,7 +67,7 @@ Why not PASS: deflated Sharpe 0.526 < 0.95 after 514 trials.
 | trend200 | 0 | None% | +nan | +nan | None |
 | vix_term | 0 | None% | +nan | +nan | None |
 | vix_level | 0 | None% | +nan | +nan | None |
-| events | 504 | 58.1% | +0.064 | +0.000 | [0.025, 0.1023] |
+| events | 508 | 57.7% | +0.061 | +0.000 | [0.0225, 0.0985] |
 
 ## Walk-forward picks
 
@@ -91,7 +91,7 @@ Why not PASS: deflated Sharpe 0.526 < 0.95 after 514 trials.
 | 2023-01-01 to 2024-01-01 | down_1pct_mon_close | 0.0316 |
 | 2024-01-01 to 2025-01-01 | down_1pct_mon_close | 0.0331 |
 | 2025-01-01 to 2026-01-01 | down_1pct_mon_close | 0.0341 |
-| 2026-01-01 to 2026-12-09 | down_1pct_mon_close | 0.0324 |
+| 2026-01-01 to 2026-12-16 | down_1pct_mon_close | 0.0324 |
 
 Today's pick (from all trades so far): down_1pct_mon_close.
 
@@ -99,7 +99,7 @@ Today's pick (from all trades so far): down_1pct_mon_close.
 
 | variant | trigger | entry | trades | avg_r | win_pct |
 |---|---|---|---|---|---|
-| down_1pct_mon_close | down_1pct | mon_close | 810 | 0.0497 | 57.2 |
-| down_1pct_tue_open | down_1pct | tue_open | 810 | 0.0153 | 53.6 |
-| down_mon_close | down | mon_close | 2437 | 0.0136 | 53.4 |
-| down_tue_open | down | tue_open | 2437 | -0.002 | 50.8 |
+| down_1pct_mon_close | down_1pct | mon_close | 814 | 0.0483 | 56.9 |
+| down_1pct_tue_open | down_1pct | tue_open | 814 | 0.0136 | 53.3 |
+| down_mon_close | down | mon_close | 2441 | 0.0131 | 53.3 |
+| down_tue_open | down | tue_open | 2441 | -0.0026 | 50.7 |

@@ -11,7 +11,7 @@ Why not PASS: 60 trades (< 100); 95% interval includes zero; deflated Sharpe 0.0
 - 60 trades, 2008-10-31 to 2025-10-31, 0.29 a month
 - won 61.7%, +0.646R a trade (before spread and financing +0.857R; at 1.5x costs +0.541R; perfect fill None)
 - 95% day-blocked interval [-0.1196, 1.4004], profit factor 2.478, max drawdown 8.64R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 1.8%, longest losing run 6
-- deflated Sharpe (monthly R) 0.0263 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.8652, 2.1574]; random entries {'reps': 200, 'random_mean': 0.2281, 'random_p95': 0.6032, 'pctl': 97.0}; flipped signal -0.9147R; buy-and-hold over the same exposure {'strategy_pct': 288.21, 'buy_hold_pct': 222.36, 'beats': True}
+- deflated Sharpe (monthly R) 0.0263 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.8652, 2.1574]; random entries {'reps': 200, 'random_mean': 0.2207, 'random_p95': 0.5733, 'pctl': 96.5}; flipped signal -0.9147R; buy-and-hold over the same exposure {'strategy_pct': 288.21, 'buy_hold_pct': 224.61, 'beats': True}
 - hold: median 4272.0 h, max 4344.0 h, 100.0% held overnight
 
 ## By market

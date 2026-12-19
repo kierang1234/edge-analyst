@@ -4,14 +4,14 @@ Brief S44, tier 2. Timeframe 15m (delayed data). Markets: QQQ, SPY, DIA, IWM.
 
 **Status: FAIL**. Holding period: Intraday.
 
-Why not PASS: loses after costs (-0.022R a trade); 32 trades (< 100); 95% interval includes zero; deflated Sharpe 0.001 < 0.95 after 514 trials; profit factor 0.922 < 1.2; not positive at 1.5x costs (-0.0403); random-entry percentile 49.0 < 95; flipped signal does as well (+0.052R); does not beat buy-and-hold over the same exposure (-1.58% vs 0.89%).
+Why not PASS: loses after costs (-0.022R a trade); 32 trades (< 100); 95% interval includes zero; deflated Sharpe 0.001 < 0.95 after 514 trials; profit factor 0.922 < 1.2; not positive at 1.5x costs (-0.0403); random-entry percentile 55.5 < 95; flipped signal does as well (+0.053R); does not beat buy-and-hold over the same exposure (-1.58% vs 0.9%).
 
 ## Walk-forward record (out of sample, after Trading 212 costs)
 
 - 32 trades, 2018-07-20 to 2020-06-19, 1.39 a month
-- won 40.6%, -0.022R a trade (before spread and financing +0.015R; at 1.5x costs -0.040R; perfect fill -0.2093)
+- won 40.6%, -0.022R a trade (before spread and financing +0.015R; at 1.5x costs -0.040R; perfect fill -0.2094)
 - 95% day-blocked interval [-0.3472, 0.3577], profit factor 0.922, max drawdown 7.09R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 2.8%, longest losing run 15
-- deflated Sharpe (monthly R) 0.0012 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.7228, 0.6788]; random entries {'reps': 200, 'random_mean': 0.0153, 'random_p95': 0.3372, 'pctl': 49.0}; flipped signal 0.0518R; buy-and-hold over the same exposure {'strategy_pct': -1.58, 'buy_hold_pct': 0.89, 'beats': False}
+- deflated Sharpe (monthly R) 0.0012 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.7228, 0.6788]; random entries {'reps': 200, 'random_mean': -0.0156, 'random_p95': 0.3256, 'pctl': 55.5}; flipped signal 0.0529R; buy-and-hold over the same exposure {'strategy_pct': -1.58, 'buy_hold_pct': 0.9, 'beats': False}
 - hold: median 4.2 h, max 4.2 h, 0.0% held overnight
 
 ## By market
@@ -76,7 +76,7 @@ Why not PASS: loses after costs (-0.022R a trade); 32 trades (< 100); 95% interv
 | 2025-01-01 to 2025-07-01 | sits out | None |
 | 2025-07-01 to 2026-01-01 | sits out | None |
 | 2026-01-01 to 2026-07-01 | sits out | None |
-| 2026-07-01 to 2026-11-21 | sits out | None |
+| 2026-07-01 to 2026-12-19 | sits out | None |
 
 Today's pick (from all trades so far): sits out.
 
@@ -84,5 +84,5 @@ Today's pick (from all trades so far): sits out.
 
 | variant | t | trades | avg_r | win_pct |
 |---|---|---|---|---|
-| t0.3 | 0.3 | 182 | -0.1906 | 38.5 |
-| t0.5 | 0.5 | 75 | -0.3195 | 32.0 |
+| t0.3 | 0.3 | 186 | -0.1898 | 38.7 |
+| t0.5 | 0.5 | 78 | -0.3087 | 33.3 |
