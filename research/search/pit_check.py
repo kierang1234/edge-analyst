@@ -1,5 +1,5 @@
 """Survivorship check for a stock-group finalist (protocol amendment 1): its fixed pick on point-in-time Nasdaq-100 members.
-python research/search/pit_check.py X106"""
+python research/search/pit_check.py X106 [GROUP]   (GROUP defaults to stocks; e.g. nasdaq100 for X4401)"""
 from __future__ import annotations
 
 import json
@@ -30,13 +30,13 @@ def mem(day) -> frozenset:
     return nh.members(day) or frozenset()
 
 
-def main(sid: str):
+def main(sid: str, gid: str = "stocks"):
     spec = json.loads(next((ROOT / "setups" / "search").glob(f"{sid}_v*.json")).read_text())
     rnd = json.loads((HERE / f"round{spec['round']}.json").read_text())
-    cell = next(c for c in rnd["cells"] if c["id"] == sid and c["group"] == "stocks")
+    cell = next(c for c in rnd["cells"] if c["id"] == sid and c["group"] == gid)
     pick = cell["current_pick"]["variant"]
     cfg = W.base_cfg(spec)
-    g = spec["groups"]["stocks"]
+    g = spec["groups"][gid]
     filt = pick.split("|")[0].split("+") if pick.split("|")[0] != "base" else []
     W._init(DEV_END.isoformat())
     from quantscreen.data.yahoo import YahooBars
@@ -54,6 +54,7 @@ def main(sid: str):
         if len(df) < 260:
             missing.append(t)
             continue
+        df.attrs.update(symbol=sym, group=gid)  # rules that read per-stock data (X4401: earnings dates) need the symbol
         orders = orders_for(df, cfg)
         a = atr(df)
         keep = []
@@ -75,7 +76,7 @@ def main(sid: str):
     tr = pd.DataFrame(rows)
     r = tr[f"net_r_{g['cost']}"].to_numpy(float)
     lo, hi = day_ci(r, pd.to_datetime(tr["signal_time"], utc=True).dt.floor("D").to_numpy(), 0.95)
-    out = {"strategy": sid, "variant": pick, "members_ever": len(tickers), "missing_history": missing, "trades": int(len(tr)),
+    out = {"strategy": sid, "group": gid, "variant": pick, "members_ever": len(tickers), "missing_history": missing, "trades": int(len(tr)),
            "symbols": int(tr["symbol"].nunique()), "net_r": round(float(r.mean()), 4), "gross_r": round(float(tr["gross_r"].mean()), 4),
            "ci95": [round(lo, 4), round(hi, 4)], "pass": bool(r.mean() > 0 and lo > 0),
            "by_year": {int(k): round(float(v.mean()), 3) for k, v in pd.Series(r).groupby(pd.to_datetime(tr["signal_time"], utc=True).dt.year.to_numpy())}}
@@ -84,4 +85,4 @@ def main(sid: str):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], *(sys.argv[2:3]))

@@ -247,6 +247,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X4301 | Bonds lead stocks: hold 16 index CFDs long after 12 months in which Treasuries gained, short after they lost (monthly) | indices_16 | 248 | 46.0 | -0.070 | -0.101 | -0.354 to +0.177 | -0.529 to +0.407 | 0.0 | no |
 
+## Round 44 (123 cells in the search so far; strict level 0.99959)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X4401 | Earnings-announcement premium on Nasdaq-100 stocks as Invest shares (buy 5 sessions before the report date predicted from a year earlier, sell after the report) | nasdaq100 | 4103 | 54.8 | +0.096 | +0.068 | +0.046 to +0.089 | +0.031 to +0.104 | 100.0 | YES |
+
 ## Round 5 (36 cells in the search so far; strict level 0.99861)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

@@ -294,3 +294,17 @@ def test_a_touch_after_the_fill_window_is_not_a_fill(monkeypatch):
     df.iloc[20, df.columns.get_loc("Low")] = 98.5  # touches the 99.0 limit 16 bars after the signal: outside its 8-bar window
     s = live_scan.setups_for("QQQ", df, _strat(), pd.Timestamp("2026-12-04 21:00", tz="UTC"))[0]
     assert s["status"] == "expired (no fill)"
+
+
+def test_paper_plans_wait_for_the_finished_session():
+    """Live-scanner virtual trades (source paper) settle only PAPER_SETTLE_DELAY_S after the close, from the finished bars."""
+    from quantscreen.journal.settle import PAPER_SETTLE_DELAY_S
+    b = with_hist([[100.5, 100.6, 99.9, 100.2], [100.0, 100.5, 97.5, 98.0]])  # filled, then stopped before the close
+    p = limit_plan(exit_by_utc=CLOSE, source="paper")
+    close = pd.Timestamp(CLOSE, unit="s", tz="UTC")
+    assert settle_plan(p, b, now=close - pd.Timedelta(minutes=30)) is None
+    assert settle_plan(p, b, now=close + pd.Timedelta(seconds=PAPER_SETTLE_DELAY_S - 60)) is None
+    r = settle_plan(p, b, now=close + pd.Timedelta(seconds=PAPER_SETTLE_DELAY_S))
+    assert r["exit_reason"] == "stop"
+    other = limit_plan(exit_by_utc=CLOSE, source="alert")  # other plans (e.g. alerts the user may take) settle as before
+    assert settle_plan(other, b, now=close - pd.Timedelta(minutes=30))["exit_reason"] == "stop"

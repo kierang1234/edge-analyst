@@ -42,6 +42,13 @@ def _after_creation(bars: pd.DataFrame, created_utc: int, settle_tf: str) -> pd.
     return bars[bars.index >= created]
 
 
+# 19 Dec 2026 (strategy lab plumbing check): Yahoo's 15m bars for thin ETF proxies arrive late or are revised during the session
+# (CORN, 18 Dec: 12 virtual shorts were settled at 17:xx UTC from a 17:30 bar that opened above their stops, 0R gross; the revised
+# bars fill them at the 17:15 bar and stop them at 17:30, about -1R gross each). Live-scanner virtual trades (source 'paper', flat
+# by exit_by_utc) therefore settle only once the session has been closed this long. Other plans settle as before.
+PAPER_SETTLE_DELAY_S = 2 * 3600
+
+
 def settle_plan(plan: dict, bars: pd.DataFrame, now: pd.Timestamp | None = None) -> dict | None:
     """bars: completed bars on the plan's price basis (UTC index; daily bars stamped with their date).
     Returns the settlement fields, or None while the plan is still running."""
@@ -58,6 +65,8 @@ def settle_plan(plan: dict, bars: pd.DataFrame, now: pd.Timestamp | None = None)
     cap = plan.get("exit_by_utc")
     n = len(after) if not cap else int((after.index < pd.Timestamp(int(cap), unit="s", tz="UTC")).sum())
     now = now or pd.Timestamp.now(tz="UTC")
+    if cap and plan.get("source") == "paper" and now.timestamp() < int(cap) + PAPER_SETTLE_DELAY_S:
+        return None  # live-scanner virtual trades settle only from the finished session's bars (see PAPER_SETTLE_DELAY_S)
     capped = bool(cap) and (n < len(after) or now.timestamp() >= int(cap))  # no more bars can count
     # --- fill
     win = plan["trigger_window_bars"]
