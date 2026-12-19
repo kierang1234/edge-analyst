@@ -1,6 +1,6 @@
 {
- "built_utc": 1797588776,
- "built": "2026-12-18 10:12",
+ "built_utc": 1797674069,
+ "built": "2026-12-19 09:54",
  "prereg": "research/library/forward.json",
  "start": "2026-12-08",
  "code_hash_now": {
@@ -1818,5 +1818,5 @@
   }
  ],
  "note": "Live virtual test, paper only. Under 30 trades is too few to judge; under 100 it's progress, not evidence. KEPT is a candidate for you to approve, never a trade call by itself.",
- "took_s": 2087
+ "took_s": 36014
 }
