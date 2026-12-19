@@ -1,11 +1,29 @@
 {
- "built": "2026-12-18 02:39",
- "data_to": "2026-12-17",
- "for_session": "2026-12-18",
+ "built": "2026-12-19 02:59",
+ "data_to": "2026-12-18",
+ "for_session": "2026-12-21",
  "markets": [
   {
    "market": "US100",
-   "setups": [],
+   "setups": [
+    {
+     "trigger_cfd": 27548.5,
+     "stop_cfd_points": 1892.7,
+     "exit_rule": "tuesday_close",
+     "id": "N3",
+     "name": "Turnaround Tuesday",
+     "tier": 1,
+     "timeframe": "daily (Monday close to Tuesday close)",
+     "side": "long",
+     "data_to": "2026-12-18",
+     "trigger": "US100 (^NDX) closes Monday at or below 27,548.5 (1% under Friday's 27,826.8)",
+     "entry": "buy AT Monday's close (a manual order near the close)",
+     "stop": "3 ATR(14) below (ATR 630.9)",
+     "targets": "no fixed target: sell at Tuesday's close",
+     "invalidation": "Monday closes less than 1% down",
+     "evidence": "walk-forward +0.064R over 502 trades; unseen international data +0.025R over 4,049 trades (won 58%, 93% of markets positive); failed on US 1962-92. Not proven."
+    }
+   ],
    "positions": [],
    "watch": [
     {
@@ -15,28 +33,46 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "QQQ",
-     "data_to": "2026-12-17",
-     "trigger": "off: QQQ (667.39) is below its 200-day line (686.39), so there is no uptrend to buy a dip in",
+     "data_to": "2026-12-18",
+     "trigger": "off: QQQ (677.90) is below its 200-day line (686.80), so there is no uptrend to buy a dip in",
      "possible": false,
-     "fires_below_etf": 510.25,
-     "above_etf": 686.39,
-     "stop_cfd_points": 1568.7,
+     "fires_below_etf": 552.04,
+     "above_etf": 686.8,
+     "stop_cfd_points": 1596.8,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 20953.4,
-     "above_cfd": 28186.5,
+     "fires_below_cfd": 22660.4,
+     "above_cfd": 28192.1,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 15.28 on QQQ)",
+     "stop": "2.5 ATR(14) below the fill (ATR 15.56 on QQQ)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 91.8,
-     "last_close": 667.39,
+     "rsi2_now": 94.7,
+     "last_close": 677.9,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]
   },
   {
    "market": "US500",
-   "setups": [],
+   "setups": [
+    {
+     "trigger_cfd": 7228.3,
+     "stop_cfd_points": 362.0,
+     "exit_rule": "tuesday_close",
+     "id": "N3",
+     "name": "Turnaround Tuesday",
+     "tier": 1,
+     "timeframe": "daily (Monday close to Tuesday close)",
+     "side": "long",
+     "data_to": "2026-12-18",
+     "trigger": "US500 (^GSPC) closes Monday at or below 7,228.3 (1% under Friday's 7,301.3)",
+     "entry": "buy AT Monday's close (a manual order near the close)",
+     "stop": "3 ATR(14) below (ATR 120.7)",
+     "targets": "no fixed target: sell at Tuesday's close",
+     "invalidation": "Monday closes less than 1% down",
+     "evidence": "walk-forward +0.064R over 502 trades; unseen international data +0.025R over 4,049 trades (won 58%, 93% of markets positive); failed on US 1962-92. Not proven."
+    }
+   ],
    "positions": [],
    "watch": [
     {
@@ -46,21 +82,21 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "SPY",
-     "data_to": "2026-12-17",
-     "trigger": "off: SPY (719.14) is below its 200-day line (733.95), so there is no uptrend to buy a dip in",
+     "data_to": "2026-12-18",
+     "trigger": "off: SPY (727.39) is below its 200-day line (734.21), so there is no uptrend to buy a dip in",
      "possible": false,
-     "fires_below_etf": 599.93,
-     "above_etf": 733.95,
-     "stop_cfd_points": 292.2,
+     "fires_below_etf": 620.41,
+     "above_etf": 734.21,
+     "stop_cfd_points": 303.9,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 6003.6,
-     "above_cfd": 7344.8,
+     "fires_below_cfd": 6227.5,
+     "above_cfd": 7369.8,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 11.68 on SPY)",
+     "stop": "2.5 ATR(14) below the fill (ATR 12.11 on SPY)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 87.3,
-     "last_close": 719.14,
+     "rsi2_now": 92.0,
+     "last_close": 727.39,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]
@@ -81,7 +117,25 @@
   },
   {
    "market": "DE40",
-   "setups": [],
+   "setups": [
+    {
+     "trigger_cfd": 25210.2,
+     "stop_cfd_points": 952.2,
+     "exit_rule": "tuesday_close",
+     "id": "N3",
+     "name": "Turnaround Tuesday",
+     "tier": 1,
+     "timeframe": "daily (Monday close to Tuesday close)",
+     "side": "long",
+     "data_to": "2026-12-18",
+     "trigger": "DE40 (^GDAXI) closes Monday at or below 25,210.2 (1% under Friday's 25,464.9)",
+     "entry": "buy AT Monday's close (a manual order near the close)",
+     "stop": "3 ATR(14) below (ATR 317.4)",
+     "targets": "no fixed target: sell at Tuesday's close",
+     "invalidation": "Monday closes less than 1% down",
+     "evidence": "walk-forward +0.064R over 502 trades; unseen international data +0.025R over 4,049 trades (won 58%, 93% of markets positive); failed on US 1962-92. Not proven."
+    }
+   ],
    "positions": [
     {
      "id": "B3",
@@ -106,7 +160,25 @@
   },
   {
    "market": "US30",
-   "setups": [],
+   "setups": [
+    {
+     "trigger_cfd": 49078.9,
+     "stop_cfd_points": 2224.1,
+     "exit_rule": "tuesday_close",
+     "id": "N3",
+     "name": "Turnaround Tuesday",
+     "tier": 1,
+     "timeframe": "daily (Monday close to Tuesday close)",
+     "side": "long",
+     "data_to": "2026-12-18",
+     "trigger": "US30 (^DJI) closes Monday at or below 49,078.9 (1% under Friday's 49,574.6)",
+     "entry": "buy AT Monday's close (a manual order near the close)",
+     "stop": "3 ATR(14) below (ATR 741.4)",
+     "targets": "no fixed target: sell at Tuesday's close",
+     "invalidation": "Monday closes less than 1% down",
+     "evidence": "walk-forward +0.064R over 502 trades; unseen international data +0.025R over 4,049 trades (won 58%, 93% of markets positive); failed on US 1962-92. Not proven."
+    }
+   ],
    "positions": [
     {
      "id": "B3",
@@ -126,28 +198,46 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "DIA",
-     "data_to": "2026-12-17",
-     "trigger": "off: DIA (490.23) is below its 200-day line (505.89), so there is no uptrend to buy a dip in",
+     "data_to": "2026-12-18",
+     "trigger": "off: DIA (495.34) is below its 200-day line (505.99), so there is no uptrend to buy a dip in",
      "possible": false,
-     "fires_below_etf": 438.87,
-     "above_etf": 505.89,
-     "stop_cfd_points": 1745.7,
+     "fires_below_etf": 441.64,
+     "above_etf": 505.99,
+     "stop_cfd_points": 1844.0,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 43842.9,
-     "above_cfd": 50538.2,
+     "fires_below_cfd": 44200.2,
+     "above_cfd": 50640.5,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 6.99 on DIA)",
+     "stop": "2.5 ATR(14) below the fill (ATR 7.37 on DIA)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 78.8,
-     "last_close": 490.23,
+     "rsi2_now": 88.0,
+     "last_close": 495.34,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]
   },
   {
    "market": "US2000",
-   "setups": [],
+   "setups": [
+    {
+     "trigger_cfd": 2660.3,
+     "stop_cfd_points": 129.9,
+     "exit_rule": "tuesday_close",
+     "id": "N3",
+     "name": "Turnaround Tuesday",
+     "tier": 1,
+     "timeframe": "daily (Monday close to Tuesday close)",
+     "side": "long",
+     "data_to": "2026-12-18",
+     "trigger": "US2000 (^RUT) closes Monday at or below 2,660.3 (1% under Friday's 2,687.2)",
+     "entry": "buy AT Monday's close (a manual order near the close)",
+     "stop": "3 ATR(14) below (ATR 43.3)",
+     "targets": "no fixed target: sell at Tuesday's close",
+     "invalidation": "Monday closes less than 1% down",
+     "evidence": "walk-forward +0.064R over 502 trades; unseen international data +0.025R over 4,049 trades (won 58%, 93% of markets positive); failed on US 1962-92. Not proven."
+    }
+   ],
    "positions": [],
    "watch": [
     {
@@ -157,28 +247,46 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "IWM",
-     "data_to": "2026-12-17",
-     "trigger": "off: IWM (264.92) is below its 200-day line (279.42), so there is no uptrend to buy a dip in",
+     "data_to": "2026-12-18",
+     "trigger": "off: IWM (266.81) is below its 200-day line (279.51), so there is no uptrend to buy a dip in",
      "possible": false,
-     "fires_below_etf": 232.39,
-     "above_etf": 279.42,
-     "stop_cfd_points": 113.5,
+     "fires_below_etf": 242.04,
+     "above_etf": 279.51,
+     "stop_cfd_points": 116.1,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 2340.3,
-     "above_cfd": 2813.9,
+     "fires_below_cfd": 2437.7,
+     "above_cfd": 2815.1,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 4.51 on IWM)",
+     "stop": "2.5 ATR(14) below the fill (ATR 4.61 on IWM)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 82.9,
-     "last_close": 264.92,
+     "rsi2_now": 88.0,
+     "last_close": 266.81,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]
   },
   {
    "market": "UK100",
-   "setups": [],
+   "setups": [
+    {
+     "trigger_cfd": 10578.0,
+     "stop_cfd_points": 341.7,
+     "exit_rule": "tuesday_close",
+     "id": "N3",
+     "name": "Turnaround Tuesday",
+     "tier": 1,
+     "timeframe": "daily (Monday close to Tuesday close)",
+     "side": "long",
+     "data_to": "2026-12-18",
+     "trigger": "UK100 (^FTSE) closes Monday at or below 10,578.0 (1% under Friday's 10,684.8)",
+     "entry": "buy AT Monday's close (a manual order near the close)",
+     "stop": "3 ATR(14) below (ATR 113.9)",
+     "targets": "no fixed target: sell at Tuesday's close",
+     "invalidation": "Monday closes less than 1% down",
+     "evidence": "walk-forward +0.064R over 502 trades; unseen international data +0.025R over 4,049 trades (won 58%, 93% of markets positive); failed on US 1962-92. Not proven."
+    }
+   ],
    "positions": [
     {
      "id": "B3",
@@ -203,13 +311,49 @@
   },
   {
    "market": "JP225",
-   "setups": [],
+   "setups": [
+    {
+     "trigger_cfd": 59877.5,
+     "stop_cfd_points": 4221.3,
+     "exit_rule": "tuesday_close",
+     "id": "N3",
+     "name": "Turnaround Tuesday",
+     "tier": 1,
+     "timeframe": "daily (Monday close to Tuesday close)",
+     "side": "long",
+     "data_to": "2026-12-18",
+     "trigger": "JP225 (^N225) closes Monday at or below 59,877.5 (1% under Friday's 60,482.4)",
+     "entry": "buy AT Monday's close (a manual order near the close)",
+     "stop": "3 ATR(14) below (ATR 1,407.1)",
+     "targets": "no fixed target: sell at Tuesday's close",
+     "invalidation": "Monday closes less than 1% down",
+     "evidence": "walk-forward +0.064R over 502 trades; unseen international data +0.025R over 4,049 trades (won 58%, 93% of markets positive); failed on US 1962-92. Not proven."
+    }
+   ],
    "positions": [],
    "watch": []
   },
   {
    "market": "EU50",
-   "setups": [],
+   "setups": [
+    {
+     "trigger_cfd": 6059.4,
+     "stop_cfd_points": 226.9,
+     "exit_rule": "tuesday_close",
+     "id": "N3",
+     "name": "Turnaround Tuesday",
+     "tier": 1,
+     "timeframe": "daily (Monday close to Tuesday close)",
+     "side": "long",
+     "data_to": "2026-12-18",
+     "trigger": "EU50 (^STOXX50E) closes Monday at or below 6,059.4 (1% under Friday's 6,120.6)",
+     "entry": "buy AT Monday's close (a manual order near the close)",
+     "stop": "3 ATR(14) below (ATR 75.6)",
+     "targets": "no fixed target: sell at Tuesday's close",
+     "invalidation": "Monday closes less than 1% down",
+     "evidence": "walk-forward +0.064R over 502 trades; unseen international data +0.025R over 4,049 trades (won 58%, 93% of markets positive); failed on US 1962-92. Not proven."
+    }
+   ],
    "positions": [],
    "watch": []
   }
