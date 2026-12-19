@@ -1,0 +1,21 @@
+{
+ "id": "search_earn_premium",
+ "timeframe": "1d",
+ "hypothesis": "The earnings-announcement premium: stocks earn higher returns in the days around their scheduled earnings reports (Beaver 1968, JAR; Frazzini and Lamont 2007, 'The earnings announcement premium and trading volume', NBER w13090; Barber, De George, Lehavy and Trueman 2013, 'The earnings announcement premium around the globe', JFE 108(1)). Predict each report from the one a year earlier (+364 days), buy 5 sessions before the predicted date, sell at the open after the reaction session of the actual report (or after 15 sessions).",
+ "direction": "long",
+ "entry": {
+  "rule": "earn_premium",
+  "pre": 5,
+  "max_hold": 15,
+  "lag_days": 364,
+  "quiet_days": 300,
+  "stop_atr": 5
+ },
+ "stop": {"rule": "atr", "atr_mult": 5},
+ "targets": [],
+ "exit": {},
+ "universe": "nasdaq100_current",
+ "costs": ["shares"],
+ "version": 1,
+ "written": "2026-12-19, before any run (strategy search round 44, strategy lab: earnings-announcement premium, Invest shares)"
+}

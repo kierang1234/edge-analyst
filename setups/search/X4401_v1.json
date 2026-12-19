@@ -1,0 +1,26 @@
+{
+ "id": "X4401",
+ "version": 1,
+ "name": "Earnings-announcement premium on Nasdaq-100 stocks as Invest shares (buy 5 sessions before the report date predicted from a year earlier, sell after the report)",
+ "written": "2026-12-19, before any run (strategy search round 44, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 44,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism here, with a published basis: the earnings-announcement premium (Beaver 1968; Frazzini and Lamont 2007; Barber, De George, Lehavy and Trueman 2013, JFE: stocks expected to report earn a premium around the report, in the US and abroad). Not tested here before: X3901 and library strategy E traded the drift AFTER a report (post-earnings drift), not the run-up into it; S21/insider rules use filings, not report dates. Lots of trades: about 100 stocks x 4 reports a year, 2010-2023 folds (about 5,000 possible trades). The report date is predicted from the report a year earlier (Frazzini and Lamont's method), so the entry never uses the actual date; the exit waits for the actual report to be public. Cautions written before the run: today's Nasdaq-100 members (survivorship) through a bull market, so the random-entry baseline (random holds of the same lengths in the same stocks) is the real test, as it was for X3901 and X2701; Yahoo's earnings calendar (data/lib_cache/earnings.pkl, local to this Mac, gitignored) may miss or misdate old reports; the cloud nightly job has no earnings feed, so a forward test would need one; long only; the published premium is small (tens of basis points a window), and the Invest cost (shares profile) is charged on every trade.",
+ "how_it_works": "Daily bars. For each past report, predicted next-year date = its public date + 364 days. Signal = the close 5 sessions before the first session on or after the predicted date, only if no newer report is already public by that close. Buy at the next open, 5 ATR(14) stop (stop first within a bar), sell at the open after the reaction session of the first report published after the signal (the first session whose 16:00 New York close comes after its public time), or at the close 15 sessions after the fill if no report comes. One position at a time per stock. Menu flags at the signal: beat_last = the latest public report beat its EPS estimate; market_trend = the standard market-trend filter. Trading 212 Invest shares costs (shares profile).",
+ "base": {
+  "file": "setups/search/search_earn_premium.json",
+  "config_hash": "8d148e4094ef",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "nasdaq100": {
+   "markets": "nasdaq100_current",
+   "cost": "shares",
+   "filters": ["beat_last", "market_trend"],
+   "t212": "Nasdaq-100 stocks as Trading 212 Invest shares (today's members; survivorship bias)"
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "4 variants: beat_last off/on x market_trend off/on. One exit (after the report, 15 sessions, or the 5 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}

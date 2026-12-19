@@ -913,7 +913,65 @@ def _bond_lead_month(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _earn_premium(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 44 (19 Dec 2026, before any run): the earnings-announcement premium (Beaver 1968; Frazzini and Lamont 2007,
+    'The earnings announcement premium and trading volume'; Barber, De George, Lehavy and Trueman 2013, JFE, 'The earnings
+    announcement premium around the globe'): stocks earn more in the days around their scheduled reports. The report date is
+    PREDICTED from the report about a year earlier (its public date + `lag_days`), never taken from the actual next report.
+    Signal = the close `pre` sessions before the first session on or after the predicted date, provided no report has been
+    public since `quiet_days` after the reference report (closes up to the signal only). Buy at the next open, stop `stop_atr`
+    ATR(14); sell at the open after the reaction session (the first session whose 16:00 New York close is after the next report's
+    public time, i.e. once the report is out), or at the close `max_hold` sessions after the fill if no report comes. One position at
+    a time. Flag at the signal: beat_last = the latest report public by the signal's close beat its estimate. Long only."""
+    e = cfg["entry"]
+    pre, max_hold, k_stop = int(e.get("pre", 5)), int(e.get("max_hold", 15)), float(e.get("stop_atr", 5))
+    lag, quiet = pd.Timedelta(days=int(e.get("lag_days", 364))), pd.Timedelta(days=int(e.get("quiet_days", 300)))
+    sym = df.attrs.get("symbol")
+    if len(df) < 30:
+        return []
+    t = _earn_table(cfg, sym)
+    if t is None or not len(t):
+        return []
+    t = t.dropna(subset=["public_utc"]).copy()
+    t["public_utc"] = pd.to_datetime(t["public_utc"], utc=True)
+    t = t.drop_duplicates("public_utc").sort_values("public_utc").reset_index(drop=True)
+    pub = pd.DatetimeIndex(t["public_utc"])
+    surprise = t["surprise_pct"].to_numpy(float) if "surprise_pct" in t else np.full(len(t), np.nan)
+    idx = df.index.tz_convert(None) if df.index.tz is not None else df.index
+    days = pd.DatetimeIndex(idx.normalize())
+    closes_utc = (days.tz_localize("America/New_York") + pd.Timedelta(hours=16)).tz_convert("UTC")
+    a = atr(df)
+    n, out, busy = len(df), [], -1
+    for k in range(len(pub)):
+        pred = (pub[k] + lag).tz_convert(None).normalize()
+        s = int(days.searchsorted(pred, side="left"))  # first session on or after the predicted date
+        i = s - pre  # signal bar; the fill is the next open
+        if i < 1 or i + 1 >= n or i <= busy or np.isnan(a[i]) or a[i] <= 0:
+            continue
+        known = pub <= closes_utc[i]  # reports public by the signal's close
+        if ((pub > pub[k] + quiet) & known).any():
+            continue  # the next report is already out (an earlier date than predicted): no pre-report window left
+        if closes_utc[i] < pub[k]:
+            continue  # the reference report itself is not public yet
+        last = int(np.flatnonzero(known)[-1])
+        beat = bool(not np.isnan(surprise[last]) and surprise[last] > 0)
+        od = {"i": i, "side": 1, "type": "market", "stop_dist": k_stop * float(a[i]), "valid_until": i + 1, "exit_by": None,
+              "max_bars": max_hold + 1, "atr": float(a[i]), "flags": {"beat_last": beat}}
+        nxt = np.flatnonzero(~known)  # the exit waits for the first report published after the signal's close
+        end = i + 1 + max_hold
+        if len(nxt):
+            r = int(closes_utc.searchsorted(pub[nxt[0]], side="right"))  # reaction session
+            if r + 1 <= end and r + 1 < n:
+                od["exit_open"] = max(r + 1, i + 2)
+                end = od["exit_open"]
+        out.append(od)
+        busy = end
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "earn_premium":
+        return _earn_premium(df, cfg)
     if cfg["entry"]["rule"] == "bond_lead_month":
         return _bond_lead_month(df, cfg)
     if cfg["entry"]["rule"] == "oil_month":
