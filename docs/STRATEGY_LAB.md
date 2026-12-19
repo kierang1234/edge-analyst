@@ -1288,3 +1288,93 @@ answer is "no trade".
   - **GitHub:** the emails job ran 13 times from 17 Dec 10:49 UTC to 18 Dec 06:55 UTC, all successful. The scan job's list didn't load.
 - **Ranked list:** not rebuilt (see above). The last build (17 Dec) had CONSISTENT = X2501, ETF-TREND, E24, N4, C2, B1.
 - Nothing is proven. The answer stays "no trade".
+
+## 2026-12-19 (Sat, UK early-morning run for Fri 18 Dec)
+
+- **Network:** GitHub and the online journal worked. Yahoo answered 429 (rate limited) at first and recovered later in the run. The website was asleep at 02:00 UTC (no answer), so the paper summary and +R list came from the journal and the committed files.
+- **Friday's virtual trades** (live scanner, journal source `paper`): 37 logged, 22 filled, **-3.11R as logged** (see the data problem below: about -13.0R on the revised bars).
+  - WEAT longs hit T2: S25 base +1.22R, S43 base +1.18R, X702 base +1.08R. WEAT S34 shorts: +1.37R (T2) and -0.75R (stop).
+  - CORN: 12 shorts (S24, S25, S26, S43, X702, X1603 and their base / bias copies) were filled and stopped on the same bar: -0.38 to -0.80R each as logged. CORN longs S24 base +0.13R, S26 base +0.04R, S34 short +0.02R (time exit).
+  - DIA S32 base long -0.31R (stop). PPLT S26 base long -0.20R (time exit). The other 15 expired without a fill.
+  - Thursday: 14 logged, 2 filled: S32 base long on SPY -0.44R and on QQQ -0.35R.
+  - All of this is far too few trades to judge.
+- **Plumbing check:**
+  - GitHub on Friday: 14 emails runs and 45 scan runs, all successful.
+  - The re-scan of Friday's session found 35 setups, and every one matches a logged plan.
+    - The journal has 2 more (CORN S24 short without a variant, PPLT X1603). The live scan saw them; the revised bars don't recreate them.
+    - A few levels differ slightly (CORN S43 short entry 16.7253 logged vs 16.7224 on the revised bars).
+  - **Data problem, fixed:**
+    - Yahoo revised CORN's 15m bars after the hourly settlement. The settler had seen a 17:30 UTC bar opening at 16.78, above the shorts' stops (16.7427), so it booked a fill and exit at that open: 0R gross, cost only.
+    - The revised bars touch the entries at 17:15 and the stops at 17:30, which is about -1R gross each.
+    - Re-settled in memory (journal not changed), Friday's 22 filled trades come to **-13.02R, not -3.11R**.
+    - Since 10 Dec, 19 of 312 paper plans change on the revised bars (91 filled: **-15.9R logged vs -24.3R revised**). Almost all of the gap is Friday's CORN; 16 Dec moves +1.3R the other way.
+    - **Fix:** live-scanner virtual trades (source `paper`) now settle only 2 hours after the session close, from the finished bars (`settle.PAPER_SETTLE_DELAY_S`, with a test). Other plans, including alerts you take, settle as before. A day's paper trades now settle at the next weekday's first run.
+    - **Your call:** the journal still holds the old figures. A one-time re-settle of the paper plans from the last ~55 days (Yahoo keeps 60 days of 15m bars) would correct them. I haven't changed recorded results without your go-ahead.
+- **Scoreboard** (built 19 Dec 02:44 UTC, current; 109 cells): KEPT 0, STILL IN 0, TESTING 94, DROPPED 15. No status changes.
+  - Next to reach 30 trades: S9 etfs_1h (29 trades, -17.84R), S33 stocks (27, -12.04R), S56 nasdaq_stocks (27, -6.02R).
+  - Forward test: X1701 6 trades, +1.99R. The lab files (r25, r26, r33) still have 0 trades. Progress, not evidence.
+- **Wide forward test** (19 Dec 02:50): 21,057 trades over 821 variants. TESTING 2047, STILL IN 4, DROPPED 127 (12 more than at the last full read), KEPT 0.
+  - STILL IN: the same 4 overlapping S6 indices_1h variants, 39-47 trades from 11-13 signal days (base 47 trades, +10.22R; vix_below_25|wide 39 trades, +14.22R).
+  - Progress, not evidence. Nothing is a candidate.
+- **Short-term daily trial** (19 Dec 02:59): all 10 cells TESTING, and every first checkpoint is at 100.
+  - Closed trades: E21a 21 (-12.38R), B2 19 (+0.93R), E20 9 (-2.40R), N3 7 (-0.74R), E22 3 (-1.99R), C2 1 (-0.45R). The others have 0.
+- **+R leaderboard** (journal-free build from the committed files; 2967 trades, -928.5R in all):
+  - Leaders: S3 day-trade insider buy stocks_filings 16 trades +5.32R, S6 opening-range breakout indices_1h 9 trades +3.32R, U17 + SMT 23 trades +3.24R, email check v2 futures_1h 15 trades +3.15R.
+  - All are under 30 trades: too few to judge, and luck until judged.
+- **Strategy library A-S** (18 Dec 10:12): 218 trades. TESTING 30, DROPPED 2, KEPT 0.
+  - New DROPPED: K no-news gap fade, stocks N100, mult=1.0|nonews=True: 37 trades, -0.77R a trade (-0.60R before costs).
+  - **Saturday adjustment round: not written.** K loses before costs (-0.52 to -0.80R gross on every live variant). It has no development record on N100 (0 trades, RESULTS.md), so the cause isn't costs, and there is nothing in development data to base a tweak on. Tuning it on 7 live signal days would be fitting noise. No other version has 30 live trades.
+
+### Refinement round 44 (X4401)
+
+- **Idea:** the earnings-announcement premium. Stocks earn more in the days around their scheduled reports.
+  - Sources: Beaver 1968; Frazzini and Lamont 2007; Barber, De George, Lehavy and Trueman 2013 (JFE).
+  - New mechanism here: earlier rules traded the drift after a report (X3901, library E), not the run-up into it.
+  - The rule:
+    - Predict each report date as the same report a year earlier + 364 days, so the entry never uses the actual date.
+    - Buy at the open after the close 5 sessions before the predicted date, if no newer report is out yet.
+    - 5 ATR stop. Sell at the open after the reaction session of the actual report, or after 15 sessions.
+    - Long only, today's Nasdaq-100 members, as Invest shares.
+  - Menu: two flags, "beat_last" (the latest report beat its estimate) and "market_trend", each on or off: 4 variants.
+  - Registered and committed before the run (4a16d43), with 3 no-look-ahead tests (`tests/test_earn_premium.py`).
+- **Development result** (bars before 2024):
+  - **Walk-forward 2010-2023: 4103 trades, +0.068R net** (+0.096R before costs), 55% won. 95% interval +0.046 to +0.089R; the strict interval (+0.031 to +0.104R) is above 0.
+  - **100th percentile of random entries** (random holds of the same lengths in the same stocks).
+  - **FINALIST.** This is cell 123 in the search (strict level 0.99959). The pick at the end is the base variant.
+  - Survivorship check (point-in-time Nasdaq-100 members 2010-2023, base variant): **PASS**, 2743 trades on 79 stocks, +0.067R, 95% interval +0.041 to +0.094R.
+    - Caveat: the earnings history covers only today's 101 members, so this check mostly removes trades from before a stock joined. It can't add delisted names (57 members had no Yahoo history).
+  - In the year split, 2018 and 2022 were negative.
+- **One look at the locked years** (2024-01-01 to 2026-11-20, base variant): **FAIL** by the protocol.
+  - 1078 trades, **+0.025R net** (+0.048R before costs), 51% won.
+  - 95% interval **-0.020 to +0.068R**: it includes 0.
+  - **57th percentile of random entries.** By year: 2024 +0.008R, 2025 +0.034R, 2026 +0.033R.
+  - The edge shrank to about a third of its development size, and it no longer beats random holds of the same stocks.
+  - The look is logged in `research/search/holdout_used.json`. Never look again.
+- **Test ladder:** added X4401 (3 tests, read from the results files, with a test). The ladder's fixed rules grade the locked look POSITIVE (positive, interval includes 0), so its verdict is **PROMISING, NOT CONFIRMED**. It is not in the core set or the ranked list (no unseen PASS).
+- **Not added to virtual trading**, for three reasons:
+  - It failed its locked look.
+  - It is no better than random holds there.
+  - The cloud nightly job has no earnings feed: the earnings cache is local to this Mac, as with X3901.
+  - Your call if you want it tracked anyway: it would need a forward file plus an earnings step in book.yml.
+- Small tooling fixes: `pit_check.py` now takes a group and passes the symbol to the rule. It had silently produced no trades for an earnings rule.
+- **Tests:** full suite 817 passed, 3 skipped (13 min), plus the new ladder test.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** X2501, ETF-TREND, E24, N4, C2, B1. Unchanged.
+
+| Rank | Strategy | Worst lower 95% bound |
+|---|---|---|
+| 1 | B3 | +0.137R |
+| 2 | N4 | +0.118R |
+| 3 | ETF-TREND | +0.098R |
+| 4 | E24 | +0.039R |
+| 5 | C2 | +0.032R |
+| 6 | B1 | +0.025R |
+| 7 | X2501 | +0.022R |
+| 8 | C3 | +0.018R |
+| 9 | TREND | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.

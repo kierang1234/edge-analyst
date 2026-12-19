@@ -1,6 +1,6 @@
 # Best strategies (test ladder)
 
-Built 2026-12-19 09:12 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
+Built 2026-12-19 09:40 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
 
 A strategy's history is not a forecast. Live virtual trades are progress until each strategy's own judgement at 100 trades. Only the CONSISTENT set is a candidate for callouts.
 
@@ -72,6 +72,12 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 - Since 2010: 246 trades, -0.003R
 - Live virtual: 0 trades (too few to judge)
 
+### X4401 Earnings-announcement premium (buy 5 sessions before the predicted report): PROMISING, NOT CONFIRMED (2 of 3 tests passed)
+- PASS: Walk-forward, development 2010-2023 (today's members): 4103 trades, +0.068R (95% +0.046 to +0.089)
+- PASS: Point-in-time Nasdaq-100 members 2010-2023: 2743 trades, +0.067R (95% +0.041 to +0.094)
+- POSITIVE: Locked years 2024-2026, one look: 1078 trades, +0.025R (95% -0.020 to +0.068)
+- Live virtual: not tracked
+
 ### B3 Index momentum rotation (top 3): PROMISING, NOT CONFIRMED (1 of 1 tests passed)
 - PASS: 8 index CFDs, whole history 1960-2026 (rule fixed before): 286 trades, +0.356R (95% +0.137 to +0.624)
 - Since 2010: 132 trades, +0.226R
@@ -109,7 +115,7 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 - POSITIVE: 15 international indices: 3822 trades, +0.029R (95% -0.009 to +0.064)
 - POSITIVE: US indices 1983-1992: 182 trades, +0.023R (95% -0.109 to +0.159)
 - Since 2010: 2672 trades, +0.016R
-- Live virtual: 0 trades (too few to judge)
+- Live virtual: 8 trades (too few to judge)
 
 ### S2 Tight-base breakout (book): PROMISING, NOT CONFIRMED (0 of 1 tests passed)
 - POSITIVE: Walk-forward 2017-2026, today's stocks: 25619 trades, +0.032R (95% -0.000 to +0.067)

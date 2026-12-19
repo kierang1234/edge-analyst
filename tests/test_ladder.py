@@ -59,3 +59,9 @@ def test_x2501_since_2010_is_pooled_from_unseen_markets():
     from quantscreen.book.ladder import build
     r = next(r for r in build()["rows"] if r["id"] == "X2501")
     assert r["since_2010"]["trades"] > 0 and r["caveat"]
+
+
+def test_x4401_reads_its_results_files():
+    from quantscreen.book.ladder import build
+    r = next(r for r in build()["rows"] if r["id"] == "X4401")
+    assert [t["grade"] for t in r["tests"]] == ["PASS", "PASS", "POSITIVE"] and r["verdict"] == "PROMISING, NOT CONFIRMED"

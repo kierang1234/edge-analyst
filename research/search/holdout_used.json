@@ -39,5 +39,12 @@
   "variant": "base",
   "at": "2026-12-06 20:52",
   "exception": false
+ },
+ {
+  "id": "X4401",
+  "group": "nasdaq100",
+  "variant": "base",
+  "at": "2026-12-19 09:29",
+  "exception": false
  }
 ]
