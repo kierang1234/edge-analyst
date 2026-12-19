@@ -1,5 +1,5 @@
 {
- "built": "2026-12-19 12:04",
+ "built": "2026-12-19 16:32",
  "data_end": "2026-12-18",
  "proof_rule": "walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries",
  "strategies": [
@@ -13209,7 +13209,7 @@
     },
     "vix_below_25|wide": {
      "trades": 3926,
-     "net_r": -0.4734
+     "net_r": -0.4733
     }
    },
    "variant_log": {
@@ -13233,9 +13233,9 @@
      "to": "2026-12-18",
      "markets": 18,
      "won_pct": 29.2,
-     "gross_r": 0.054,
+     "gross_r": 0.0541,
      "net_r": -0.4587,
-     "total_r": -1950.4,
+     "total_r": -1950.3,
      "ci95": [
       -0.492,
       -0.4262
@@ -13429,11 +13429,11 @@
      "to": "2026-12-18",
      "markets": 18,
      "won_pct": 28.7,
-     "gross_r": 0.0489,
-     "net_r": -0.4734,
-     "total_r": -1858.5,
+     "gross_r": 0.049,
+     "net_r": -0.4733,
+     "total_r": -1858.4,
      "ci95": [
-      -0.507,
+      -0.5069,
       -0.4377
      ]
     }
@@ -13531,11 +13531,11 @@
    "all_history": {
     "base": {
      "trades": 13541,
-     "net_r": -0.6715
+     "net_r": -0.6716
     },
     "base|wide": {
      "trades": 13519,
-     "net_r": -0.6656
+     "net_r": -0.6657
     },
     "market_trend": {
      "trades": 12316,
@@ -13601,12 +13601,12 @@
      "to": "2026-12-18",
      "markets": 40,
      "won_pct": 25.7,
-     "gross_r": -0.0119,
-     "net_r": -0.6715,
-     "total_r": -9093.3,
+     "gross_r": -0.012,
+     "net_r": -0.6716,
+     "total_r": -9093.9,
      "ci95": [
       -0.6985,
-      -0.6448
+      -0.6449
      ]
     },
     "base|wide": {
@@ -13615,12 +13615,12 @@
      "to": "2026-12-18",
      "markets": 40,
      "won_pct": 25.0,
-     "gross_r": -0.007,
-     "net_r": -0.6656,
-     "total_r": -8998.8,
+     "gross_r": -0.0071,
+     "net_r": -0.6657,
+     "total_r": -8999.5,
      "ci95": [
-      -0.6943,
-      -0.6375
+      -0.6944,
+      -0.6376
      ]
     },
     "market_trend": {
@@ -15393,7 +15393,7 @@
    "all_history": {
     "base": {
      "trades": 428,
-     "net_r": -0.2663
+     "net_r": -0.2662
     },
     "market_trend": {
      "trades": 365,
@@ -15405,7 +15405,7 @@
     },
     "vix_below_25": {
      "trades": 379,
-     "net_r": -0.3171
+     "net_r": -0.317
     }
    },
    "variant_log": {
@@ -15416,11 +15416,11 @@
      "markets": 9,
      "won_pct": 36.4,
      "gross_r": null,
-     "net_r": -0.2663,
-     "total_r": -114.0,
+     "net_r": -0.2662,
+     "total_r": -113.9,
      "ci95": [
-      -0.3599,
-      -0.167
+      -0.3596,
+      -0.1669
      ]
     },
     "market_trend": {
@@ -15458,11 +15458,11 @@
      "markets": 9,
      "won_pct": 34.6,
      "gross_r": null,
-     "net_r": -0.3171,
-     "total_r": -120.2,
+     "net_r": -0.317,
+     "total_r": -120.1,
      "ci95": [
-      -0.4195,
-      -0.2287
+      -0.4192,
+      -0.2286
      ]
     }
    },
