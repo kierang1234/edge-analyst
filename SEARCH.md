@@ -253,6 +253,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X4401 | Earnings-announcement premium on Nasdaq-100 stocks as Invest shares (buy 5 sessions before the report date predicted from a year earlier, sell after the report) | nasdaq100 | 4103 | 54.8 | +0.096 | +0.068 | +0.046 to +0.089 | +0.031 to +0.104 | 100.0 | YES |
 
+## Round 45 (124 cells in the search so far; strict level 0.9996)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X4501 | Long-term reversal ('value everywhere'): the 10 equity ETFs with the worst returns from 5 years to 1 year ago, monthly, as Invest shares | etfs_equity | 0 | | | | | | | no |
+
 ## Round 5 (36 cells in the search so far; strict level 0.99861)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

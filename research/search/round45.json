@@ -1,0 +1,50 @@
+{
+ "round": 45,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 124,
+ "strict_level": 0.9996,
+ "built": "2026-12-20 11:52",
+ "cells": [
+  {
+   "id": "X4501",
+   "name": "Long-term reversal ('value everywhere'): the 10 equity ETFs with the worst returns from 5 years to 1 year ago, monthly, as Invest shares",
+   "group": "etfs_equity",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 282,
+     "net_r": 0.0667,
+     "gross_r": 0.1049
+    },
+    "recovering": {
+     "trades": 189,
+     "net_r": 0.0322,
+     "gross_r": 0.0743
+    },
+    "trend": {
+     "trades": 184,
+     "net_r": 0.0669,
+     "gross_r": 0.1093
+    },
+    "trend+recovering": {
+     "trades": 161,
+     "net_r": 0.08,
+     "gross_r": 0.123
+    }
+   }
+  }
+ ]
+}
