@@ -58,3 +58,10 @@ def test_no_look_ahead():
         alt = _lt_reversal(_df(changed, sym), {**CFG, "_peer_closes": changed})
         early = lambda xs: [(o["i"], round(o["stop_dist"], 9), o["flags"]) for o in xs if o["i"] < cut - 1]
         assert early(full) == early(alt)
+
+
+def test_dispatched_by_orders_for():
+    from quantscreen.bt.rules import orders_for
+    closes = _frames()
+    cfg = {**CFG, "_peer_closes": closes}
+    assert orders_for(_df(closes, "P0"), cfg) == _lt_reversal(_df(closes, "P0"), cfg)
