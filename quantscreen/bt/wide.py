@@ -528,6 +528,68 @@ def _xs_reversal_week(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def lt_reversal_scores(closes: pd.DataFrame, far: int = 60, near: int = 12, min_peers: int = 20) -> tuple:
+    """Round 45 (20 Dec 2026, before any run). Rows = each month-end date of the combined calendar (the running month left out).
+    score = the peer's return from its month-end close `far` month-ends back to its close `near` month-ends back (the negative of
+    Asness, Moskowitz and Pedersen's value proxy); rec = its return over the last `near` month-ends. Month-end closes dated on or
+    before the row's date only. Rows with fewer than `min_peers` scores are NaN."""
+    per = closes.index.tz_convert(None).to_period("M") if closes.index.tz is not None else closes.index.to_period("M")
+    me = closes.index[np.r_[per[1:] != per[:-1], False]]
+    mc = closes.loc[me]
+    score = mc.shift(near) / mc.shift(far) - 1
+    rec = mc / mc.shift(near) - 1
+    thin = score.notna().sum(axis=1) < min_peers
+    score[thin] = np.nan
+    return score, rec
+
+
+def _lt_reversal(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 45 (20 Dec 2026, before any run): long-term reversal / 'value everywhere' across equity ETFs. At each month-end hold
+    the `top` peers with the LOWEST lt_reversal_scores (the worst return from 60 to 12 months ago); bought at the next open (stop
+    `stop_atr` ATR), sold at the open after the first month-end out of the set. A stopped-out ETF is not re-bought until it has left
+    the set and come back. Flags at the entry: trend = close above its `trend_sma`-day average; recovering = its own last-12-month
+    return above 0. Long only."""
+    e = cfg["entry"]
+    k_top, k_stop = int(e.get("top", 10)), float(e.get("stop_atr", 5))
+    sym = df.attrs.get("symbol")
+    closes = _peer_closes(df, cfg)
+    if sym not in closes.columns:
+        return []
+    sc, rec = lt_reversal_scores(closes, int(e.get("far", 60)), int(e.get("near", 12)), int(e.get("min_peers", 20)))
+    sma = int(e.get("trend_sma", 210))
+    above = closes > closes.rolling(sma, min_periods=sma).mean()
+    a = atr(df)
+    idx = df.index
+    held, out, pending, flags = False, [], None, None
+
+    def _order(i_entry, fl, exit_i=None):
+        od = {"i": i_entry, "side": 1, "type": "market", "stop_dist": k_stop * float(a[i_entry]), "valid_until": i_entry + 1,
+              "exit_by": None, "max_bars": None, "atr": float(a[i_entry]), "flags": fl}
+        if exit_i is not None:
+            od.update(max_bars=exit_i - i_entry + 2, exit_open=exit_i + 1)
+        return od
+
+    for t in sc.index:
+        s = sc.loc[t].dropna()
+        low = set(s.sort_values().index[:k_top]) if len(s) >= k_top else set()
+        i = int(np.searchsorted(idx.values, t.to_datetime64(), side="right") - 1)
+        if i < 0:
+            continue
+        if sym in low and not held:
+            if np.isnan(a[i]):
+                continue
+            held, pending = True, i
+            flags = {"trend": bool(above.loc[t, sym]), "recovering": bool(rec.loc[t, sym] > 0)}
+        elif sym not in low and held:
+            held = False
+            if pending is not None and pending < len(df) - 1 and i + 1 < len(df):
+                out.append(_order(pending, flags, i))
+            pending = None
+    if held and pending is not None and pending < len(df) - 1:
+        out.append(_order(pending, flags))
+    return out
+
+
 _COT: dict = {}
 COT_FILE = "data/lib_cache/cot_full.pkl"  # quantscreen.lib.data.cot.history(1995..2026), CFTC legacy futures-only, stamped public_utc
 
@@ -970,6 +1032,8 @@ def _earn_premium(df: pd.DataFrame, cfg: dict) -> list:
 
 
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "lt_reversal":
+        return _lt_reversal(df, cfg)
     if cfg["entry"]["rule"] == "earn_premium":
         return _earn_premium(df, cfg)
     if cfg["entry"]["rule"] == "bond_lead_month":
