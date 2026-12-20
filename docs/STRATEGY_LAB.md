@@ -1378,3 +1378,61 @@ answer is "no trade".
 - E24 and C2 have made only about +0.002R a trade since 2010.
 - X2501's result depends on 2025 and on T-bill ETFs.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-20 (Sun, UK early-morning run after Saturday: no new market session)
+
+- **No new session since Friday**, so there is no new virtual-trade day. Friday's 18 Dec trades were covered in the last entry.
+  - Under the new 2-hour settle delay, Friday's paper plans settle at the next weekday's first hourly run (Monday). The one-time re-settle of the old CORN figures still waits for your go-ahead.
+  - The paper summary on the website (`/api/book/paper`) shows 2558 logged, 2337 filled, -743.7R, -0.318R a trade. These are the logged figures, before any re-settle.
+  - GitHub: Friday's last emails runs (18:01-21:50 UTC) all succeeded. There were no weekend runs to check.
+- **Scoreboard** (built 19 Dec 16:38 UTC by Saturday's weekly book job, current; 109 cells): KEPT 0, TESTING 94, DROPPED 15. No status changes.
+  - X1701: 6 trades, +1.99R. The lab files (r25, r26, r33) still have 0 trades.
+  - Progress, not evidence.
+- **Wide forward test** (19 Dec 16:42): 21,503 trades over 821 variants. TESTING 2045, STILL IN 4, DROPPED 129, KEPT 0.
+  - STILL IN: the same 4 S6 indices_1h variants, 39-47 trades from 11-13 signal days (base 47 trades, +10.22R; vix_below_25 39 trades, +13.09R).
+  - Progress, not evidence. Nothing is a candidate.
+- **Short-term daily trial** (19 Dec 16:47): all 10 cells TESTING, and every first checkpoint is at 100. No change since Friday.
+  - E21a 21 trades (-12.38R), B2 19 (+0.93R), E20 9 (-2.40R), N3 7 (-0.74R), E22 3 (-1.99R), C2 1 (-0.45R). The others have 0.
+- **+R leaderboard** (website, 3342 trades, -944.4R in all):
+  - Leaders: H1 (U17 + SMT) 25 trades +7.19R; S21 stocks_filings 17 trades +6.20R; live.S26.bias 7 trades +3.78R; S6 indices_1h 9 trades +3.32R; S33 etfs 3 trades +2.95R.
+  - All are under 30 trades: too few to judge, and luck until judged.
+- **Strategy library A-S** (19 Dec 09:54): 218 trades. TESTING 30, DROPPED 2, KEPT 0. No adjustment round: that runs on Saturdays only, and Saturday's run gave its reasons for skipping.
+
+### Refinement round 45 (X4501)
+
+- **Idea:** long-term reversal, or "value everywhere". Markets with the worst returns from 5 years ago to 1 year ago tend to earn more later.
+  - Sources: De Bondt and Thaler 1985; Richards 1997 (national indices); Asness, Moskowitz and Pedersen 2013 (minus the 60-to-12-month return as a value measure).
+  - New mechanism here: every earlier rotation bought past winners (B3, X2601, C2, C3, X2501), and X3701 was a one-week reversal.
+  - Peers: X2901's 120 equity ETFs, held as Invest shares (long only, no nightly fee).
+  - Rule: each month-end, hold the 10 ETFs with the lowest 60-to-12-month return. Buy at the next open with a 5 ATR stop. Sell at the open after the first month-end an ETF is out of the 10.
+  - Menu: two flags, trend and recovering (last 12 months up), each on or off: 4 variants.
+  - Registered and committed before the run (bba6d96), with no-look-ahead tests.
+  - Plumbing fix: the first start stopped with a KeyError before any result. The new rule name was missing from `bt/rules.py`'s routing list. Added it, with a test (no rule change).
+- **Result** (development data, bars before 2024):
+  - **Walk-forward: 0 trades.** It sat out every fold, because no variant was positive with its lower bound above 0 on earlier data.
+  - No record, no finalist, no locked look, and it doesn't join virtual trading.
+  - Whole history 2010-2023 (in-sample, for reference only, never a pick): base 282 trades, +0.067R net (+0.105R before costs). The flag variants ranged from +0.032R to +0.080R over 161-189 trades.
+  - That is small, and the walk-forward could never confirm it fold by fold.
+- **Ledger:** 124 cells. The strict level is now 0.9996. Don't re-run X4501 or re-pick a variant from it.
+- **Tests:** full suite 822 passed, 3 skipped (8 min).
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT:** N4, ETF-TREND, E24, C2, B1, X2501. Unchanged.
+
+| Rank | Strategy | Verdict | Worst lower 95% bound |
+|---|---|---|---|
+| 1 | B3 | PROMISING, NOT CONFIRMED | +0.137R |
+| 2 | N4 | CONSISTENT | +0.118R |
+| 3 | ETF-TREND | CONSISTENT | +0.098R |
+| 4 | E24 | CONSISTENT | +0.039R |
+| 5 | C2 | CONSISTENT | +0.032R |
+| 6 | B1 | CONSISTENT | +0.025R |
+| 7 | X2501 | CONSISTENT | +0.022R |
+| 8 | C3 | PROMISING, NOT CONFIRMED | +0.018R |
+| 9 | TREND | HELD UP, FADED SINCE 2010 | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Data:** nothing stale. The book files were built Saturday 16:38-16:47 UTC, from bars up to Friday's close.
+- **Nothing is proven.** For every strategy the answer is still **"no trade"**.
