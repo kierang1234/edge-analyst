@@ -1,0 +1,142 @@
+{
+ "built": "2026-12-21 14:55",
+ "prereg": "replicate_b3_v1",
+ "results": {
+  "B3_top3": {
+   "11 unseen international indices": {
+    "trades": 286,
+    "win_pct": 50.0,
+    "avg_r": 0.6783,
+    "avg_r_stress": 0.5942,
+    "ci95": [
+     0.279,
+     1.2771
+    ],
+    "markets_positive": 1.0,
+    "from": "1980-07-31",
+    "to": "2026-10-30",
+    "max_losing_run": 6,
+    "by_market": {
+     "^AEX": {
+      "trades": 31,
+      "avg_r": 0.2909
+     },
+     "^AXJO": {
+      "trades": 16,
+      "avg_r": -0.1949
+     },
+     "^BVSP": {
+      "trades": 32,
+      "avg_r": 0.7505
+     },
+     "^FCHI": {
+      "trades": 25,
+      "avg_r": -0.1153
+     },
+     "^GSPTSE": {
+      "trades": 31,
+      "avg_r": 0.3265
+     },
+     "^HSI": {
+      "trades": 31,
+      "avg_r": 0.7391
+     },
+     "^IBEX": {
+      "trades": 23,
+      "avg_r": 0.8853
+     },
+     "^KS11": {
+      "trades": 23,
+      "avg_r": 1.0583
+     },
+     "^MXX": {
+      "trades": 30,
+      "avg_r": 2.2021
+     },
+     "^NSEI": {
+      "trades": 22,
+      "avg_r": 0.4018
+     },
+     "^SSMI": {
+      "trades": 22,
+      "avg_r": 0.6504
+     }
+    },
+    "verdict": "replicates"
+   },
+   "11 unseen international indices (as shares)": {
+    "trades": 286,
+    "win_pct": 54.2,
+    "avg_r": 0.843,
+    "avg_r_stress": 0.5942,
+    "ci95": [
+     0.4209,
+     1.4678
+    ],
+    "markets_positive": 1.0,
+    "from": "1980-07-31",
+    "to": "2026-10-30",
+    "max_losing_run": 6,
+    "by_market": {
+     "^AEX": {
+      "trades": 31,
+      "avg_r": 0.3995
+     },
+     "^AXJO": {
+      "trades": 16,
+      "avg_r": -0.0359
+     },
+     "^BVSP": {
+      "trades": 32,
+      "avg_r": 0.875
+     },
+     "^FCHI": {
+      "trades": 25,
+      "avg_r": -0.0273
+     },
+     "^GSPTSE": {
+      "trades": 31,
+      "avg_r": 0.6418
+     },
+     "^HSI": {
+      "trades": 31,
+      "avg_r": 0.8731
+     },
+     "^IBEX": {
+      "trades": 23,
+      "avg_r": 1.0815
+     },
+     "^KS11": {
+      "trades": 23,
+      "avg_r": 1.1935
+     },
+     "^MXX": {
+      "trades": 30,
+      "avg_r": 2.3942
+     },
+     "^NSEI": {
+      "trades": 22,
+      "avg_r": 0.5718
+     },
+     "^SSMI": {
+      "trades": 22,
+      "avg_r": 0.8303
+     }
+    },
+    "verdict": "replicates"
+   }
+  }
+ },
+ "by_era": {
+  "B3_top3": {
+   "2010-on": {
+    "trades": 154,
+    "avg_r": 0.1774
+   },
+   "before 2010": {
+    "trades": 132,
+    "avg_r": 1.2626
+   }
+  }
+ }
+}

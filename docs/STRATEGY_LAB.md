@@ -1436,3 +1436,48 @@ answer is "no trade".
 - X2501's result depends on 2025 and on T-bill ETFs.
 - **Data:** nothing stale. The book files were built Saturday 16:38-16:47 UTC, from bars up to Friday's close.
 - **Nothing is proven.** For every strategy the answer is still **"no trade"**.
+
+## 2026-12-21 (Mon, UK early-morning run after Sunday: no new market session)
+
+- **No new session since Friday**, so there are no new virtual trades to check. Friday's paper plans settle at Monday's first hourly run.
+- **Scoreboard** (built 19 Dec 16:38 UTC by Saturday's weekly book job; 32 hours old, as expected, because the nightly job runs on weekdays only; 109 cells): KEPT 0, TESTING 94, DROPPED 15. No status changes.
+- **Wide forward test** (19 Dec 16:42): 21,503 trades over 821 variants. TESTING 2045, STILL IN 4, DROPPED 129, KEPT 0. Unchanged.
+- **Short-term daily trial** (19 Dec 16:47) and **strategy library A-S** (19 Dec 09:54; TESTING 30, DROPPED 2, KEPT 0): no change since Friday.
+- **+R leaderboard:** the website didn't answer within 5 minutes, so it was skipped. With no new trades it can't have changed since yesterday's entry. Every leader there is under 30 trades: too few to judge.
+- Forward numbers are progress, not evidence.
+
+### Refinement round 46: B3 replication on unseen markets (one look)
+
+- **Why:** B3 (index momentum rotation, top 3) was #1 in the ranked list but had only one test (its 8 index CFDs). It needed an independent second test before it could count as CONSISTENT. More independent trades, not a re-run.
+- **Test:** B3's frozen rule, unchanged (`research/batch2.py` rotation, top 3), on 11 international indices it never used: CAC 40, ASX 200, Hang Seng, TSX, AEX, IBEX, SMI, KOSPI, Bovespa, IPC Mexico and Nifty 50.
+  - It covers all stored history from 1979 to 4 Dec 2026, after Trading 212 CFD costs and financing.
+  - Registered and committed before the run (`research/replicate_b3.json`). The script refuses a second run.
+- **Result:** **REPLICATES.** 286 trades, 50% won, **+0.678R** a trade (95% interval +0.28 to +1.28; +0.59R at 1.5x costs). Every market with 30+ trades was positive; two smaller ones were negative (ASX 200 -0.19R over 16, CAC 40 -0.12R over 25).
+  - **Caveat 1, era:** most of the gain came before 2010 (+1.26R over 132 trades). Since 2010 it is +0.18R over 154 trades, with a 95% interval that includes zero (-0.07 to +0.45).
+  - **Caveat 1b, one trade:** a single Mexican trade (IPC, May 2003 to October 2007) made +69R, 36% of the total. The prices are real. Without it the average is +0.44R (95% +0.22 to +0.68, 285 trades), so the verdict holds but +0.68R overstates it. (Checked 22 Dec from the saved trades; not a re-run.)
+  - **Caveat 2, markets:** the biggest winners were emerging markets (IPC Mexico +2.2R, KOSPI +1.06R, Bovespa +0.75R). Trading 212 may not offer CFDs on some of them (not checked).
+  - **Caveat 3, independence:** national indices move together, so these are new markets but not fully independent returns.
+- **Ladder:** this is now B3's second rung (`quantscreen/book/ladder.py`, with a test). **B3 is now CONSISTENT (2 of 2 tests passed)** and joins the core set.
+  - B3 is already in live virtual trading (`research/forward_best.json`) with 0 closed trades: too few to judge. It trades a few times a year, so expect years before its 100-trade judgement.
+- No search-ledger cell was added: this is a replication of a frozen rule, not a new idea.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT (core set):** X2501, ETF-TREND, B3 (new), E24, N4, C2, B1.
+
+| Rank | Strategy | Verdict | Worst lower 95% bound |
+|---|---|---|---|
+| 1 | B3 | CONSISTENT (new tonight) | +0.137R |
+| 2 | N4 | CONSISTENT | +0.118R |
+| 3 | ETF-TREND | CONSISTENT | +0.098R |
+| 4 | E24 | CONSISTENT | +0.039R |
+| 5 | C2 | CONSISTENT | +0.032R |
+| 6 | B1 | CONSISTENT | +0.025R |
+| 7 | X2501 | CONSISTENT | +0.022R |
+| 8 | C3 | PROMISING, NOT CONFIRMED | +0.018R |
+| 9 | TREND | HELD UP, FADED SINCE 2010 | -0.173R |
+
+- E24 and C2 have made only about +0.002R a trade since 2010.
+- X2501's result depends on 2025 and on T-bill ETFs.
+- **Data:** the book files are from Saturday and are current. The index history used tonight runs to 4 Dec 2026.
+- **Nothing is proven.** CONSISTENT means a past record that held up on unseen data, not a forecast and not a trade call. For every strategy the answer is still **"no trade"**.

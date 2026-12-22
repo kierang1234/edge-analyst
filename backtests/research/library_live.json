@@ -1,6 +1,6 @@
 {
- "built_utc": 1797674069,
- "built": "2026-12-19 09:54",
+ "built_utc": 1797882482,
+ "built": "2026-12-21 19:48",
  "qualifying": [],
  "setups": [],
  "note": "Strategy-library setups from tests that qualify (backtest PROMISING, or a live virtual record with 30+ trades and its 95% range above 0). Not proven, paper only. Alpaca SIP bars are about 15 minutes delayed on the free plan."

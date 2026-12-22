@@ -689,6 +689,10 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   in 'My strategies'. TESTING <30, DROPPED avg<0 from 30 (sticky), judged once at 100 (day-blocked 95% interval > 0). ~1-3 trades a year a
   market in 2016-2023: expect years. Never edit; a change is a new registration: extra files research/forward_user_ict_*.json join with
   their own start (X3204 market-entry cells from 2026-12-11).
+- Round 46 (21 Dec 2026, strategy lab): B3's frozen rotation on 11 unseen international indices, one look (`research/replicate_b3.json`,
+  backtests/research/replicate_b3.json): REPLICATES, 286 trades +0.678R (95% +0.28 to +1.28), but one Mexican trade (+69R) is 36% of it (+0.44R
+  without) and since 2010 it is +0.18R over 154 with an interval including zero. Always give both caveats. Never re-run. Lab login: when
+  data/strategy_lab.log says the sign-in ended, the user runs `claude auth login`.
 - What's working (10 Dec 2026, user's request: 'keep track of what strategies and types of trades are working'): `quantscreen/book/working.py`,
   every settled, filled SYSTEM virtual trade (sources paper / scan / dashboard / alert / forward; the user's own trades apart) by source, strategy,
   side, market, entry type, New York time of the fill and the last 30 days; day-clustered intervals; labels fixed in the module (WORKING needs

@@ -8,6 +8,9 @@ LOG=data/strategy_lab.log
 STAMP=data/strategy_lab.last
 TODAY=$(date +%Y-%m-%d)
 mkdir -p data
+# 22 Dec 2026: a headless run stops background tasks 10 minutes after its last turn; the full test suite takes ~9, so round 46 was cut off
+# before its commit. Allow an hour.
+export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=3600000
 if [[ "$1" != "--force" && -f $STAMP && "$(cat $STAMP)" == "$TODAY" ]]; then
   echo "$(date) already ran today" >> $LOG; exit 0
 fi

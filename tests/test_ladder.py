@@ -65,3 +65,10 @@ def test_x4401_reads_its_results_files():
     from quantscreen.book.ladder import build
     r = next(r for r in build()["rows"] if r["id"] == "X4401")
     assert [t["grade"] for t in r["tests"]] == ["PASS", "PASS", "POSITIVE"] and r["verdict"] == "PROMISING, NOT CONFIRMED"
+
+
+def test_b3_has_its_round46_replication_rung():
+    d = build({}, {})
+    b3 = next(r for r in d["rows"] if r["id"] == "B3")
+    assert len(b3["tests"]) == 2 and all(t["kind"] == "unseen" for t in b3["tests"])
+    assert b3["tests"][1]["grade"] != "MISSING"

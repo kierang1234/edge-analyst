@@ -24,8 +24,11 @@ RB = "backtests/research/"
 # (label, kind, file, path); kind: dev = development walk-forward / in-sample, unseen = new markets or earlier years, locked = locked years
 LADDER = [
     {"id": "B3", "name": "Index momentum rotation (top 3)", "markets": "8 index CFDs", "hold": "months", "cost": "CFD",
-     "tests": [("8 index CFDs, whole history 1960-2026 (rule fixed before)", "unseen", RB + "batch2.json", ["results", "B3_top3", "8 index CFDs, whole history"])],
-     "era": (RB + "batch2.json", "B3_top3"), "live": ("tracker", "B3")},
+     "tests": [("8 index CFDs, whole history 1960-2026 (rule fixed before)", "unseen", RB + "batch2.json", ["results", "B3_top3", "8 index CFDs, whole history"]),
+               ("11 unseen international indices 1979-2026 (round 46, one look)", "unseen", RB + "replicate_b3.json", ["results", "B3_top3", "11 unseen international indices"])],
+     "era": (RB + "batch2.json", "B3_top3"), "live": ("tracker", "B3"),
+     "caveat": ("unseen indices: one Mexican trade (2003-07, +69R) is 36% of the total (+0.44R without it), and since 2010 those markets made "
+                "+0.18R over 154 trades with an interval that includes zero")},
     {"id": "E20", "name": "Index dip-buy", "markets": "index CFDs", "hold": "1-5 days", "cost": "CFD",
      "tests": [("Walk-forward, development (US indices)", "dev", "leaderboard", ("E20", "indices")),
                ("15 international indices 1980-2026", "unseen", RB + "replication.json", ["results", "E20", "international"]),
