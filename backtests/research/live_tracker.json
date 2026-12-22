@@ -1,5 +1,5 @@
 {
- "built": "2026-12-19 16:47",
+ "built": "2026-12-22 12:17",
  "account_eur": 10000.0,
  "risk_pct": 0.5,
  "rows": [
@@ -219,23 +219,23 @@
    "backtest_avg_r": 0.005,
    "backtest_trades": 3405,
    "evidence": "+0.005R (break-even)",
-   "closed": 25,
-   "win_pct": 56.0,
-   "avg_r": 0.2875,
-   "total_r": 7.188,
-   "eur": 359.41,
+   "closed": 26,
+   "win_pct": 53.8,
+   "avg_r": 0.259,
+   "total_r": 6.733,
+   "eur": 336.67,
    "max_dd_r": 3.444,
-   "losing_run_now": 0,
-   "last20_avg_r": 0.5194,
+   "losing_run_now": 1,
+   "last20_avg_r": 0.5089,
    "first": "2026-11-30",
-   "last": "2026-12-18",
+   "last": "2026-12-21",
    "ci95": [
-    -0.3268,
-    0.8786
+    -0.2997,
+    0.8341
    ],
    "vs_backtest": "in line",
    "status": "TESTING",
-   "note": "25 closed: too few to judge (30 needed)"
+   "note": "26 closed: too few to judge (30 needed)"
   },
   {
    "id": "S1-S4",
@@ -245,27 +245,27 @@
    "backtest_avg_r": 0.03,
    "backtest_trades": 146462,
    "evidence": "walk-forward on stocks: S1 117,513 trades +0.028R, S2 25,574 +0.032R, S3 1,102 +0.056R, S4 2,273 +0.091R (today's members: survivorship)",
-   "closed": 298,
-   "win_pct": 9.4,
-   "avg_r": -0.8058,
-   "total_r": -240.125,
-   "eur": -12006.25,
-   "max_dd_r": 243.681,
-   "losing_run_now": 0,
-   "last20_avg_r": -0.0396,
+   "closed": 314,
+   "win_pct": 12.1,
+   "avg_r": -0.7613,
+   "total_r": -239.054,
+   "eur": -11952.72,
+   "max_dd_r": 246.378,
+   "losing_run_now": 1,
+   "last20_avg_r": 0.3473,
    "first": "2026-11-25",
-   "last": "2026-12-18",
+   "last": "2026-12-21",
    "ci95": [
-    -1.0352,
-    -0.6611
+    -0.967,
+    -0.6204
    ],
    "vs_backtest": "worse",
-   "status": "AVOID",
-   "note": "the last 30 are below 0 and worse than the backtest; 100 reached: judge once"
+   "status": "TESTING",
+   "note": "30+ closed, not yet conclusive; 100 reached: judge once"
   }
  ],
  "summary": {
-  "closed_trades": 347,
+  "closed_trades": 364,
   "tier1_total_r": -0.655,
   "tier1_eur": -32.75
  },
