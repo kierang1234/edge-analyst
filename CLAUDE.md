@@ -580,6 +580,9 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   'pick', setup_id pick.<strategy>, card_id pick:<key>, taken 0, so never the user's own record). Research daily cards wait ('pending') for
   the forward test's own trade of that strategy / market / day and copy its fill, exit, R and cost; none within 4 days = 'expired' (condition
   not met). Cards with levels settle like any plan. Settled hourly in live_scan.every_15; `python -m quantscreen.journal.picks` = summary.
+  Automatic since 22 Dec 2026 (user's request): every e-mailed card is taken, no code needed: with levels by `alerts_book.log_alert` (source
+  'alert'), without levels as a pick (`picks.take_card` in setuplist.alert, `take_emailed` hourly for missed ones). An expired pick settles
+  after all if its trade closes later (45 days). One line in the Saturday report.
 - Round 16 (1 Dec 2026, the user's own method): sweep + BOS + limit at the FVG's 50% equilibrium with Stoch RSI / volume / discount and quick
   exits (X1601-X1603, setups/search/, exits quick1r / quick1_5r in walkforward.TARGETS). X1603 (15m, stop >= 0.5 ATR, pick volume+discount|
   quick1r) was the best intraday walk-forward so far (148 trades 2018-2023, +0.154R, 95% interval above 0, strict not) and got one look at

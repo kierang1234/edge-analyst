@@ -193,6 +193,14 @@ def weekly(now: pd.Timestamp | None = None, force: bool = False, preview: str | 
             summ.append(sl)
     except Exception:
         pass
+    try:  # 22 Dec 2026 (user's request): the e-mailed cards taken virtually (quantscreen/journal/picks.py)
+        from ..journal.picks import summary as picks_summary
+        pk = picks_summary()
+        if pk.get("picks"):
+            res = f"{pk['filled']} traded, {pk['won']} won, total {_r(pk['total_r'])}" if pk["filled"] else "none traded yet"
+            summ.append(f"E-mailed daily cards taken virtually: {pk['picks']} ({res}; {pk['expired']} not triggered, {pk['pending']} waiting; {pk['note']}).")
+    except Exception:
+        pass
     try:  # 10 Dec 2026 (user's request): what's working, every settled virtual trade by strategy and type (quantscreen/book/working.py)
         from ..book.working import load as working_load
         wk_ = working_load()

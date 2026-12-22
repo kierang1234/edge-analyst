@@ -77,3 +77,25 @@ def test_links_cash_index_name(tmp_path, monkeypatch):
                   exit_reason="time")
     assert P.settle(journal=j, now=DAY + 86400, log=lambda *_: None)["settled"] == 1
     assert j.get(p["id"])["realised_r"] == 0.2
+
+
+def test_every_emailed_card_is_taken(tmp_path, monkeypatch):
+    """No code needed: e-mailed cards without levels become picks once; unsent cards and cards with levels (alerts_book) don't."""
+    j = Journal(tmp_path / "j.db")
+    unsent = {**CARD, "key": "res:N3:EU50:2026-12-14", "market": "EU50"}
+    levels = {**CARD, "key": "live:S26:UNG:x", "entry": 10.0, "stop": 9.0, "t1": 11.0}
+    monkeypatch.setattr(SL, "load", lambda: {"setups": [CARD, unsent, levels]})
+    kw = dict(journal=j, now=DAY + 3600, log=lambda *_: None, sent=lambda k: k != unsent["key"])
+    assert P.take_emailed(**kw) == 1 and P.take_emailed(**kw) == 0
+    assert [p["card_id"] for p in j.plans("source = ?", ("pick",))] == ["pick:" + CARD["key"]]
+
+
+def test_expired_pick_settles_when_its_trade_closes_later(tmp_path):
+    j = Journal(tmp_path / "j.db")
+    p = P.take_card(CARD, journal=j, now=DAY + 3600, log=lambda *_: None)
+    q = dict(journal=j, log=lambda *_: None)
+    assert P.settle(now=DAY + 5 * 86400, **q)["expired"] == 1
+    assert P.settle(now=DAY + 6 * 86400, **q) == {"settled": 0, "expired": 0, "waiting": 0}
+    _paper(j, r=0.3)
+    assert P.settle(now=DAY + 7 * 86400, **q)["settled"] == 1
+    assert j.get(p["id"])["status"] == "settled" and j.get(p["id"])["realised_r"] == 0.3

@@ -10,6 +10,10 @@ hourly by live_scan.import_research) and copies its fill, exit, R and cost when 
 day, the card's condition wasn't met: status 'expired', no trade. Cards with their own entry / stop / T1 are recorded 'open' and the
 journal's settler settles them like any plan (completed bars, stop first, cost in R).
 
+Since 22 Dec 2026 (user's request: "keep sending set ups and taking those virtual trades") e-mailed cards are taken without a code:
+cards with levels by alerts_book.log_alert (source 'alert'), cards without levels here (`take_card` from setuplist.alert, and
+`take_emailed` hourly for any that were missed). Every e-mailed card is taken, never a selection.
+
 `settle()` runs hourly in live_scan.every_15. Under 30 picks: far too few to judge.
 """
 from __future__ import annotations
@@ -20,6 +24,7 @@ import time
 
 SOURCE = "pick"
 LINK_DAYS = 4
+RELINK_DAYS = 45  # an expired pick still settles if its trade closes later (rules that hold for days report a trade only once it's closed)
 
 
 def _setup(code: str) -> dict | None:
@@ -40,13 +45,33 @@ def _day(s: dict) -> str | None:
 
 
 def take(code: str, journal=None, now: int | None = None, log=print) -> dict | None:
-    from . import Journal
-    j = journal or Journal()
-    now = now or int(time.time())
     s = _setup(code)
     if not s:
         log(f"{code}: no card with this code in the saved setup list (today's cards only)")
         return None
+    return take_card(s, code, journal, now, log)
+
+
+def take_emailed(journal=None, now: int | None = None, log=print, sent=None) -> int:
+    """Take every e-mailed card without levels that isn't a pick yet (the saved setup list; `sent` = was this card key e-mailed?)."""
+    from .. import setuplist as SL
+    from . import Journal
+    if sent is None:
+        from ..notify.etf_monthly import was_sent as sent
+    j, n = journal or Journal(), 0
+    for s in (SL.load() or {}).get("setups") or []:
+        if any(s.get(k) is None for k in ("entry", "stop", "t1")) and s.get("key") and sent(s["key"]) \
+                and not j.plans("card_id = ?", (f"pick:{s['key']}",), limit=1, light=True):
+            n += bool(take_card(s, journal=j, now=now, log=log))
+    return n
+
+
+def take_card(s: dict, code: str | None = None, journal=None, now: int | None = None, log=print) -> dict | None:
+    from . import Journal
+    from ..setuplist import track_code
+    j = journal or Journal()
+    now = now or int(time.time())
+    code = str(code or (s.get("plan") or {}).get("code") or track_code(s))
     key = str(s.get("key"))
     card_id = f"pick:{key}"
     old = j.plans("card_id = ?", (card_id,), limit=1)
@@ -122,12 +147,16 @@ def settle(journal=None, now: int | None = None, log=print) -> dict:
     j = journal or Journal()
     now = now or int(time.time())
     out = {"settled": 0, "expired": 0, "waiting": 0}
-    for p in j.plans("source = ? AND status = ?", (SOURCE, "pending"), limit=500):
+    todo = j.plans("source = ? AND status = ?", (SOURCE, "pending"), limit=500)
+    todo += j.plans("source = ? AND status = ? AND created_utc > ?", (SOURCE, "expired", now - RELINK_DAYS * 86400), limit=500)
+    for p in todo:
         r = _linked(j, p)
         if r and r.get("status") == "settled":
             j.update_plan(p["id"], status="settled", **{k: r.get(k) for k in COPY},
                           notes=(p.get("notes") or "") + f" Settled from the forward test's trade (plan {r['id']}).")
             out["settled"] += 1
+            continue
+        if p["status"] == "expired":
             continue
         card = _card(p)
         day = _day(card)

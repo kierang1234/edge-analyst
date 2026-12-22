@@ -1519,6 +1519,9 @@ def alert(out: dict, log=print) -> int:
         try:  # every quality alert becomes a virtual trade of its own plan (alerts_book.py, user's request 1 Dec 2026)
             from .alerts_book import log_alert
             log_alert(s)
+            if s.get("entry") is None or s.get("stop") is None or s.get("t1") is None:  # no levels until the close: a pick follows the
+                from .journal.picks import take_card  # forward test's own trade (user's request, 22 Dec 2026)
+                take_card(s, log=log)
         except Exception as e:
             log(f"virtual alert trade not logged: {type(e).__name__}")
     log(f"setuplist: e-mailed {len(new)}")

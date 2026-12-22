@@ -327,7 +327,8 @@ def every_15(now: pd.Timestamp | None = None, log=print) -> dict:
         log(f"trade snapshots failed: {type(e).__name__}: {str(e)[:80]}")
     try:  # 14 Dec 2026 (user's request): settle the user's virtual picks from the forward tests' own trades (quantscreen/journal/picks.py)
         if now.minute < 15:
-            from ..journal.picks import settle as picks_settle
+            from ..journal.picks import settle as picks_settle, take_emailed
+            take_emailed(log=log)  # 22 Dec 2026: every e-mailed card is taken virtually, no code needed
             out["picks"] = picks_settle(log=log)
     except Exception as e:
         log(f"picks failed: {type(e).__name__}: {str(e)[:80]}")
