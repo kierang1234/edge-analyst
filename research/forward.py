@@ -121,6 +121,8 @@ def scheduled_callouts(today: pd.Timestamp) -> list:
         if len(ds) < 3 or k + 1 >= len(seq):
             continue
         nxt = list(seq[k + 1][1])
+        if len(nxt) < 3:  # the 70-day window ends in that month's first days (crashed the whole nightly step on 22 Dec 2026)
+            continue
         cell = next(c for c in PRE["cells"] if c["id"] == "E24")
         entry = ds[-2] if cell["variant"].startswith("second_last") else ds[-1]
         if entry >= today.normalize():

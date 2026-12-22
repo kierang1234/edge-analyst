@@ -74,16 +74,21 @@ jobs:
       - name: Research forward test (research/forward_research.json)
         continue-on-error: true
         run: |
-          python -m research.forward refresh
-          python -m research.forward run
-          python -m research.rulebook.forward
-          python -m research.search.user_ict_forward
-          python -m research.forward_calendar refresh
-          python -m research.forward_best
-          python -m research.forward_more refresh
-          python -m research.forward_short refresh
-          python -m research.tracker
-          python -m research.premarket
+          # each runs even if an earlier one fails (22 Dec 2026: one error stopped all of them and nothing showed it)
+          while read -r c; do
+            python -m $c < /dev/null || { echo "::error::python -m $c failed"; echo "$c" >> "$RUNNER_TEMP/research_failed"; }
+          done <<'LIST'
+          research.forward refresh
+          research.forward run
+          research.rulebook.forward
+          research.search.user_ict_forward
+          research.forward_calendar refresh
+          research.forward_best
+          research.forward_more refresh
+          research.forward_short refresh
+          research.tracker
+          research.premarket
+          LIST
       - name: Options snapshot for the backtest lab (research/lab/options.py; weekdays after the close only)
         continue-on-error: true
         run: python -m research.lab.options
@@ -96,3 +101,7 @@ jobs:
           git commit -m "Strategy book $([ "$WEEKLY" = true ] && echo 'walk-forward and signals' || echo signals) $(date -u +%Y-%m-%d) (scheduled, GitHub Actions)"
           git pull -q --rebase origin main && git push -q origin HEAD:main
           python -m app.deploy
+      - name: Report research failures (after the results are saved)
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/research_failed" ]; then echo "Research forward tests that failed:"; cat "$RUNNER_TEMP/research_failed"; exit 1; fi

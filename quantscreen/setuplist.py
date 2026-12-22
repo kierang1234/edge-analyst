@@ -336,11 +336,21 @@ def _daily_plan(s: dict, market: str) -> dict | None:
     return None
 
 
-def research_setups() -> list:
+def session_over(day: str | None, now: pd.Timestamp | None = None) -> bool:
+    """Has this session's New York close passed? Its 'at the next close' triggers are then history, not setups."""
+    if not day:
+        return False
+    now = now or pd.Timestamp.now(tz="UTC")
+    return now >= pd.Timestamp(day, tz="America/New_York") + pd.Timedelta(hours=16)
+
+
+def research_setups(now: pd.Timestamp | None = None) -> list:
     f = ROOT / "backtests" / "research" / "premarket.json"
     if not f.exists():
         return []
     d = json.loads(f.read_text())
+    if session_over(d.get("for_session"), now):  # the nightly rebuild is late or failed: yesterday's triggers are not today's setups
+        return []
     fwd = ROOT / "backtests" / "research" / "forward.json"
     bt = {c["id"]: c.get("backtest") or {} for c in (json.loads(fwd.read_text()).get("cells") or [])} if fwd.exists() else {}
     rep = ROOT / "backtests" / "research" / "replication_new.json"

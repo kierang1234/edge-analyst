@@ -693,6 +693,9 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   backtests/research/replicate_b3.json): REPLICATES, 286 trades +0.678R (95% +0.28 to +1.28), but one Mexican trade (+69R) is 36% of it (+0.44R
   without) and since 2010 it is +0.18R over 154 with an interval including zero. Always give both caveats. Never re-run. Lab login: when
   data/strategy_lab.log says the sign-in ended, the user runs `claude auth login`.
+- Nightly research step (fixed 22 Dec 2026): `forward.scheduled_callouts` crashed when its 70-day window ended in a month's first two trading days,
+  which silently stopped every research forward test that night. book.yml now runs each research command on its own and the run goes red
+  if any fails (after saving the rest). `setuplist.research_setups` drops triggers once their session has closed (16:00 New York).
 - What's working (10 Dec 2026, user's request: 'keep track of what strategies and types of trades are working'): `quantscreen/book/working.py`,
   every settled, filled SYSTEM virtual trade (sources paper / scan / dashboard / alert / forward; the user's own trades apart) by source, strategy,
   side, market, entry type, New York time of the fill and the last 30 days; day-clustered intervals; labels fixed in the module (WORKING needs
