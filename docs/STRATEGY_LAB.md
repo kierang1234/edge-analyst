@@ -1481,3 +1481,57 @@ answer is "no trade".
 - X2501's result depends on 2025 and on T-bill ETFs.
 - **Data:** the book files are from Saturday and are current. The index history used tonight runs to 4 Dec 2026.
 - **Nothing is proven.** CONSISTENT means a past record that held up on unseen data, not a forecast and not a trade call. For every strategy the answer is still **"no trade"**.
+
+## 2026-12-23 (Wed, UK early-morning run for Tue 22 Dec): daily update only, no refinement round
+
+- **Last night's run (22 Dec) didn't happen:** the lab's Claude login had expired (`data/strategy_lab.log`). It worked again tonight, but this run was very slow: the Mac was heavily loaded and its network was patchy. Yahoo answered 429 (rate limit), and the website didn't answer within 5 minutes.
+- **Virtual trades, Tue 22 Dec** (live scanner, read from the online journal):
+  - 43 setups were logged and every one is settled. 15 filled, 10 won, **+7.87R in total** (+0.52R a trade). 28 didn't trigger. No duplicates.
+  - By strategy:
+
+    | Strategy | Filled | Total R |
+    |---|---|---|
+    | S34 market entry (PPLT, DIA) | 6 | +5.08 |
+    | X702 base | 1 | +1.19 |
+    | S43 base | 1 | +0.87 |
+    | S25 base | 2 | +0.72 |
+    | S24 base | 2 | +0.27 |
+    | S26 base | 2 | +0.01 |
+    | S41 base | 1 | -0.26 |
+
+  - Markets were PPLT, UNG and DIA. The QQQ, SPY, BNO and USO limits did not fill.
+  - **One day of trades is far too few to judge.**
+  - Spot checks agree with the settlement rules: market fills at the next open, T2 or the stop, the rest flat by the New York close, cost subtracted. Example: the S34 PPLT short filled at 12.020 against 12.0138 and made +1.47R at T2.
+  - **Not checked tonight:** whether the scanner's re-scan of the session matches the log. That needs Yahoo, which was rate-limited from this Mac. The GitHub run list also timed out.
+- **Scoreboard** (built 22 Dec 12:06 UTC, 15 hours old; Tuesday's 23:15 UTC nightly job had not run yet by 02:45 UTC, GitHub's schedule is late again; 109 cells): KEPT 0, TESTING 93, DROPPED 16.
+  - **New since the last entry: S9 Failed breakout on etfs_1h was DROPPED** at its 30th trade on 21 Dec (-0.62R average).
+- **Wide forward test** (22 Dec 12:11): 22,968 trades over 823 variants. TESTING 2033, STILL IN 6, DROPPED 139 (up from 129), KEPT 0.
+  - STILL IN: S6 Opening-range breakout on indices_1h (4 variants, 41-49 trades each, +0.18 to +0.31R so far) and S8 Failed breakout on indices_1h (2 variants, 30 trades each).
+  - That is progress, not evidence. They are far from their 100-trade judgement and the strict bar of 1 - 0.05/2178.
+- **Short-term daily trial** (22 Dec 12:17): all 10 cells TESTING. Closed trades: E21a 21, B2 19, E20 9, N3 7, E22 3, C2 1, and E24, B1, D1 and L10 0. The first checkpoint is at 100.
+- **Strategy library A-S** (22 Dec 11:37): TESTING 37, DROPPED 2, KEPT 0. Nothing qualifies for delivery.
+- **+R leaderboard:** skipped because the website didn't answer.
+- **Refinement round:** none tonight. The run had already taken over six hours on an overloaded Mac (another app was using most of the CPU) with a failing network. A walk-forward started now would not finish reliably, and running half a round would still count in the ledger. No ideas were tried, so no ledger cells were added.
+- **Forward numbers are progress, not evidence. Nothing is proven:** for every strategy the answer is still **"no trade"**.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md, unchanged)
+
+- **CONSISTENT (core set):** X2501, ETF-TREND, B3, E24, N4, C2, B1.
+
+| Rank | Strategy | Verdict | Worst lower 95% bound |
+|---|---|---|---|
+| 1 | B3 | CONSISTENT | +0.137R |
+| 2 | N4 | CONSISTENT | +0.118R |
+| 3 | ETF-TREND | CONSISTENT | +0.098R |
+| 4 | E24 | CONSISTENT | +0.039R |
+| 5 | C2 | CONSISTENT | +0.032R |
+| 6 | B1 | CONSISTENT | +0.025R |
+| 7 | X2501 | CONSISTENT | +0.022R |
+| 8 | C3 | PROMISING, NOT CONFIRMED | +0.018R |
+| 9 | TREND | HELD UP, FADED SINCE 2010 | -0.173R |
+
+- **Caveats:**
+  - E24 and C2 have made only about +0.002R a trade since 2010.
+  - X2501's result depends on 2025 and on T-bill ETFs.
+  - B3's replication leans on pre-2010 trades and one Mexican trade.
+- **Ops note for the user:** the 22 Dec lab run failed on an expired login. If `data/strategy_lab.log` shows that again, run `claude auth login`.
