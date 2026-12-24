@@ -483,7 +483,7 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   `mail.py` (e-mail + marked chart; every one says PAPER TEST and that the rules lost money), `store.py` (data/scanner.db, copied to the online journal's table
   scanner_alerts), options `config/scanner_alerts.yaml`, past results `backtests/research/live_scanner_records.json` (`research.live_scanner.records`).
   `python -m quantscreen.scanner run [--send] [--until-close] | status`; without --send, e-mails go to data/scanner_outbox/. Mac job: `scripts/live_scanner.sh` + plist
-  (install only on the user's yes). `research.live_scanner.replay` = the live engine against the backtest: 253 setups over 225 sessions, 0 different.
+  (installed 24 Dec 2026 on the user's yes: weekdays 13:20 local, real e-mails from Mon 28 Dec, log data/live_scanner.log; retries each minute if the start fails). `research.live_scanner.replay` = the live engine against the backtest: 253 setups over 225 sessions, 0 different.
 - Stage 5 (24 Dec 2026): `track.py` gives every ENTRY alert its result in R, taken or not, with the backtest's own `simulate.after_entry` (entry 2 minutes after the alert,
   a minute touching both counts as a loss; `scanner settle`, also every 15 min inside `run`); `choices.py` + `app/scanner_page.py` = Take / Skip links in WATCH / ENTRY e-mails
   (`/scanner/{code}/{signature}`, signed with PUSH_SECRET, opening records nothing, no change once the result is known, table scanner_choices): never an order;
