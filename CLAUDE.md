@@ -461,6 +461,18 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   and close reminders (`setuplist.close_time_uk`: 18:00 UK on a half day), live-scanner virtual trades (`exit_by_utc`), `session_over`, the email slots,
   `us_phase` / `market_open` and the site's status bar (`/api/tape` special_days). `confluence_v3.py` still assumes 21:00 UK: it's pinned by hash.
 
+## Live opportunity scanner (24 Dec 2026, user's brief; docs/LIVE_SCANNER_PLAN.md, approved the same day)
+- Advisory only, built in stages with a stop after each: 1 data feed, 2 patterns, 3 backtest, 4 alerts, 5 review and tracking, 6 page.
+- Stage 1, `quantscreen/livefeed/`: `base.LiveFeed` (interface; new provider = one class + `get_feed`), `capital.py` (Capital.com DEMO: the host
+  is a constant and `_call` allows only session, ping, markets and prices, because its keys can all trade; never widen ALLOWED to orders,
+  positions or accounts: tests/test_livefeed.py fails), `service.py` (backfill, reconnect, refill the gap before alerts resume, `health()` =
+  may alerts run and why). Markets in `config/live_markets.yaml`. Candles: closed 15m / 1h by REST (bid under provider `capital`, ask under
+  `capital-ask`) in `data/live.db`; the stream gives live price only. Volume is broker volume.
+- `python -m quantscreen.livefeed check | find TEXT | history | run [--minutes N] [--drop-after S] | status`. Keys CAPITAL_DEMO_API_KEY,
+  CAPITAL_DEMO_LOGIN, CAPITAL_DEMO_PASSWORD in `.env`, added by the user: never ask for, read or print them.
+- Approved changes to the brief: BOS and FVG / order block count as one confluence category (3 of 6 needed); the 100+ negative block also
+  applies to the parent group; results assume entry 2 minutes after the alert; no alerts 30 min before to 15 min after high-impact news.
+
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every
   commit's email rewritten to the GitHub no-reply address (force-push; backup bundle kept off-repo). Commit only with
