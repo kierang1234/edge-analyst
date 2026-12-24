@@ -10,5 +10,6 @@ markets:
   US100:  {alpaca: QQQ, capital: US100,     name: US Tech 100,  type: index,     role: trade,     enabled: true}
   GOLD:   {alpaca: GLD, capital: GOLD,      name: Gold,         type: commodity, role: trade,     enabled: true}
   OIL:    {alpaca: USO, capital: OIL_CRUDE, name: Crude oil,    type: commodity, role: trade,     enabled: true}
-  US500:  {alpaca: SPY, capital: US500,     name: US 500,       type: index,     role: reference, enabled: false}
-  SILVER: {alpaca: SLV, capital: SILVER,    name: Silver,       type: commodity, role: reference, enabled: false}
+  US500:  {alpaca: SPY, capital: US500,     name: US 500,       type: index,     role: reference, enabled: true}
+  SILVER: {alpaca: SLV, capital: SILVER,    name: Silver,       type: commodity, role: reference, enabled: true}
+  BRENT:  {alpaca: BNO, capital: OIL_BRENT, name: Brent oil,    type: commodity, role: reference, enabled: true}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 13:20 Dublin: ten minutes before the earliest New York open (13:30 in the weeks the clocks differ, 14:30 otherwise) -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.edgeanalyst.live-scanner</string>
+  <key>ProgramArguments</key><array><string>/bin/zsh</string><string>/Users/kierangavin/edge-analyst/scripts/live_scanner.sh</string></array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>20</integer></dict>
+  <key>StandardOutPath</key><string>/Users/kierangavin/edge-analyst/data/live_scanner.launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/kierangavin/edge-analyst/data/live_scanner.launchd.log</string>
+</dict></plist>

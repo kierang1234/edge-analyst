@@ -1,0 +1,7 @@
+# Live scanner alerts (docs/LIVE_SCANNER_PLAN.md, stage 4). Paper only. The trading rules themselves are in config/scanner.yaml and research/live_scanner/prereg.json.
+max_a_day: 5                 # setups; WATCH, ENTRY and CANCELLED of one setup count once
+categories_needed: 3         # rule B
+examples_needed: 100         # rule A and the block
+price_gap_minutes: 5         # live prices missing this long while a setup is watched: cancelled, because the entry may have been missed
+partner_wait_seconds: 60     # how long a scan waits for the partner market's candle (SMT)
+experimental_until: 100      # live alerts with a positive average before a strategy loses the "Experimental" label

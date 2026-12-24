@@ -2,7 +2,7 @@
 Rules: research/live_scanner/PREREG.md. Every setup is known at `known`, the close of its BOS candle, from candles closed by then."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
@@ -29,6 +29,7 @@ class Setup:
     categories: tuple
     anchor: str                # what was swept / diverged: one id per market, side, strategy, timeframe and anchor
     r_after_cost: float
+    marks: dict = field(default_factory=dict, compare=False)      # what to draw: times and prices
 
 
 def four_hour_bos(d15: pd.DataFrame, rules: dict) -> list:
@@ -80,11 +81,12 @@ def _held(p, side, extreme, a, b) -> bool:
 
 
 def _anchors(p: P.Patterns, strategy: str, within: int):
-    """(BOS, extreme, anchor text) for one strategy; the latest qualifying anchor for each BOS."""
+    """(BOS, extreme, anchor text, what to draw) for one strategy; the latest qualifying anchor for each BOS."""
     if strategy == "power_of_3":
         by = {(e.i, e.side): e for e in p.bos}
         for x in p.power_of_3:
-            yield by[(x.known, x.side)], x.extreme, f"range {p.idx[x.start].isoformat()}"
+            yield by[(x.known, x.side)], x.extreme, f"range {p.idx[x.start].isoformat()}", {
+                "range": [p.idx[x.start].isoformat(), p.idx[x.end].isoformat(), x.bot, x.top], "sweep": [p.idx[x.sweep].isoformat(), x.extreme, None, "false break"]}
         return
     xs = p.sweeps if strategy == "sweep" else p.smt
     for e in p.bos:
@@ -94,10 +96,13 @@ def _anchors(p: P.Patterns, strategy: str, within: int):
         x = max(ok, key=lambda x: x.known)
         if strategy == "sweep":
             ext, frm, name = x.extreme, x.known + 1, f"{' + '.join(x.names)} {p.idx[x.pierce].isoformat()}"
+            mark = {"sweep": [p.idx[x.pierce].isoformat(), x.extreme, x.price, " + ".join(x.names)]}
         else:
             ext, frm, name = float(p.l[x.last] if x.side > 0 else p.h[x.last]), x.last + 1, f"divergence {p.idx[x.last].isoformat()}"
+            arr = p.l if x.side > 0 else p.h
+            mark = {"smt": [p.idx[x.prev].isoformat(), float(arr[x.prev]), p.idx[x.last].isoformat(), float(arr[x.last])]}
         if _held(p, e.side, ext, frm, e.i):
-            yield e, float(ext), name
+            yield e, float(ext), name, mark
 
 
 def find_setups(p: P.Patterns, up: list, strategy: str, cfg: dict, cost_pct: float) -> list:
@@ -108,7 +113,7 @@ def find_setups(p: P.Patterns, up: list, strategy: str, cfg: dict, cost_pct: flo
     end, lside = np.array([x.end for x in p.levels]), np.array([x.side for x in p.levels])
     near = lambda xs, e: any(x.side == e.side and 0 <= e.i - x.known <= n for x in xs)
     out = []
-    for e, extreme, anchor in _anchors(p, strategy, n):
+    for e, extreme, anchor, mark in _anchors(p, strategy, n):
         i, s, a = e.i, e.side, p.atr[e.i]
         if i >= w or not np.isfinite(a):
             continue
@@ -139,8 +144,10 @@ def find_setups(p: P.Patterns, up: list, strategy: str, cfg: dict, cost_pct: flo
         rising = i > 0 and s * (rsi[i] - rsi[i - 1]) > 0
         cats = [c for c, yes in zip(CATEGORIES, (trend[i] == s, near(p.sweeps, e), True, s * (rsi[i] - 50) > 0 and rising,
                                                   vol[i] >= cfg["volume_ratio"], near(p.smt, e))) if yes]
+        ts = lambda j: p.idx[int(j)].isoformat()
+        marks = {"zone": [ts(z.src), float(z.bot), float(z.top)], "bos": [ts(e.swing_i), float(e.level), ts(i)], **mark}
         out.append(Setup(strategy, p.tf, s, p.close_time[i], i, float(entry), float(stop), float(entry + s * dist[k]), zone, int(trend[i] * s),
-                         tuple(cats), anchor, float(r[k])))
+                         tuple(cats), anchor, float(r[k]), marks))
     return out
 
 

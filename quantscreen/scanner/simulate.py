@@ -82,7 +82,7 @@ def run(m: Minutes, s, cfg: dict, cost_pct: float, year_long: float, year_short:
     risk, alert = abs(s.entry - s.stop), int(m.t[k]) + MIN
     f = int(np.searchsorted(m.t, alert + cfg["fill_delay_min"] * MIN))
     if f >= len(m.t) or m.day[f] != m.day[k]:
-        return {"status": "expired"}
+        return {"status": "expired", "touched": True, "alert": pd.Timestamp(alert, tz="UTC")}
     d = min(m.day[k] + cfg["hold_sessions"][s.tf] - 1, len(m.last) - 1)
     b = int(m.last[d])
     year = year_long if s.side > 0 else year_short
@@ -105,14 +105,14 @@ def run(m: Minutes, s, cfg: dict, cost_pct: float, year_long: float, year_short:
         g, c = result(s.entry, x, s.stop)
         why, fill = "stop before fill", s.entry
     elif tg.any():
-        return {"status": "missed"}
+        return {"status": "missed", "touched": True, "alert": pd.Timestamp(alert, tz="UTC")}
     else:
         fill = m.o[f]
         if s.side * (fill - s.stop) <= 0:
             g, c = result(s.entry, f, s.stop)
             x, why, fill = f, "stop before fill", s.entry
         elif s.side * (s.target - fill) <= 0:
-            return {"status": "missed"}
+            return {"status": "missed", "touched": True, "alert": pd.Timestamp(alert, tz="UTC")}
         else:
             x, price, why = _exit(m, s, f, b)
             g, c = result(fill, x, price)

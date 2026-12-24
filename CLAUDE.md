@@ -479,6 +479,11 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   live code `quantscreen/scanner/setups.py` (`scan`) and `simulate.py`. 24 variants x 4 pools, no finalist. Tuning 2016-2023 / one test 2024 to 23 Dec 2026:
   15m sweep + BOS +0.016R/169, -0.093R/63; 15m SMT -0.175R/108, -0.393R/49; 1h sweep -0.900R/47, +0.802R/20 (contradictory, not an edge). The alert rules
   would have sent 132 alerts in 2024-2026: -0.113R each; rule A and the block never fired (no group reaches 100). Test used: never re-run.
+- Stage 4 (24 Dec 2026, user's call "Build, paper only"): `quantscreen/scanner/engine.py` (WATCH / ENTRY / CANCELLED, rules A / B / block, news, 5 a day, no duplicates),
+  `mail.py` (e-mail + marked chart; every one says PAPER TEST and that the rules lost money), `store.py` (data/scanner.db, copied to the online journal's table
+  scanner_alerts), options `config/scanner_alerts.yaml`, past results `backtests/research/live_scanner_records.json` (`research.live_scanner.records`).
+  `python -m quantscreen.scanner run [--send] [--until-close] | status`; without --send, e-mails go to data/scanner_outbox/. Mac job: `scripts/live_scanner.sh` + plist
+  (install only on the user's yes). `research.live_scanner.replay` = the live engine against the backtest: 253 setups over 225 sessions, 0 different.
 - Approved changes to the brief: BOS and FVG / order block count as one confluence category (3 of 6 needed); the 100+ negative block also
   applies to the parent group; results assume entry 2 minutes after the alert; no alerts 30 min before to 15 min after high-impact news.
 

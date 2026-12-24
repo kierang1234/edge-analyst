@@ -296,7 +296,7 @@ def test_dublin_time_across_the_clock_changes(tmp_path):
 
 def test_config_markets():
     cfg = load_config()
-    assert cfg["provider"] == "alpaca" and {k: v["epic"] for k, v in cfg["markets"].items()} == {"US100": "QQQ", "GOLD": "GLD", "OIL": "USO"}
+    assert cfg["provider"] == "alpaca" and {k: v["epic"] for k, v in cfg["markets"].items()} == {"US100": "QQQ", "GOLD": "GLD", "OIL": "USO", "US500": "SPY", "SILVER": "SLV", "BRENT": "BNO"}
 
 
 # ---- Alpaca

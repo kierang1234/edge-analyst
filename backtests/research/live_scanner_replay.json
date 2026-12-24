@@ -1,0 +1,13 @@
+{
+ "sessions": 225,
+ "setups": 253,
+ "backtest_said": {
+  "expired": 137,
+  "entered": 52,
+  "missed": 37,
+  "too late to send": 23,
+  "news": 4
+ },
+ "different": 0,
+ "examples": []
+}

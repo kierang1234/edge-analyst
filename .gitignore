@@ -42,3 +42,6 @@ research/library/results/*_TEST/
 data/live_status.*
 data/live_history.json
 results/live_scanner/
+data/scanner.db*
+data/scanner_outbox/
+data/live_scanner*.log

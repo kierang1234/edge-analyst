@@ -119,6 +119,12 @@ Code `quantscreen/scanner/patterns.py`, rules `config/scanner.yaml`, random real
 | 5 Review and tracking | Take / Skip, results in R, weekly report |
 | 6 Scanner page | Working on iPhone and Mac |
 
+### Stage 4 notes (24 Dec 2026): paper only
+- No live price seen while the 15-minute-late candle was on its way: no alert, because the entry may already have gone. Prices lost for over 5 minutes
+  while a setup is watched: cancelled. News calendar unreadable: new alerts are held back.
+- One market and side at a time: a second setup the same way is saved, not sent. Setups not sent are saved with the reason.
+- The live engine replayed over 225 past sessions says the same as the backtest on all 253 setups, to the minute (`backtests/research/live_scanner_replay.json`).
+
 ## 7. Problems
 
 1. **These patterns have already lost money here.** Your rulebook, tested on 2016-2026 after costs: U2 sweep + BOS + order block -0.295R (462 trades); U3 sweep + BOS + FVG -0.544R (193); U10 SMT -0.177R (1,867); U19 Asia/London sweep -0.775R (197). Power of 3 had only 16 trades. Your own block rule would silence most of these, so expect few or no alerts.
