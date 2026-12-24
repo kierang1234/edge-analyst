@@ -1397,6 +1397,32 @@ def tape_view():
         return {"ok": False, "rows": [], "note": f"Quotes unavailable ({type(e).__name__})."}
 
 
+@app.get("/api/book/trading_report")
+def trading_report_view():
+    """Trading report: tested and virtual results, best-supported holdings and dated entries, real-money readiness. Advisory only."""
+    from quantscreen.book.live import cached_signals
+    from quantscreen.book.trading_report import build
+    from quantscreen.book.working import load
+    try:
+        w = load()
+    except Exception:  # journal down: the tested half still shows
+        w = None
+    return jsonable(build(cached_signals(), w))
+
+
+@app.get("/api/outlook")
+def outlook_view(symbol: str = "US500"):
+    """Chance of a higher close and the usual price range by timeframe (direction_v1). Descriptive only: never changes a card or alert."""
+    import re
+    from quantscreen.outlook import live
+    if not re.fullmatch(r"[A-Za-z0-9.^=\-]{1,12}", symbol):
+        raise HTTPException(400, "Enter a ticker such as NVDA or US500")
+    try:
+        return jsonable(live(symbol))
+    except Exception as e:
+        return {"ok": False, "note": f"No outlook for {symbol.upper()} ({type(e).__name__})."}
+
+
 @app.get("/api/riskboard")
 def riskboard_view():
     """Risk board (TradingAgents' free risk maths, ported): per-market volatility / VaR / drawdown / beta, correlations, in-sample

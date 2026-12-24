@@ -292,6 +292,10 @@
       </form>
       <div class="scan-progress" id="scanProgress" hidden><div class="bar"><i id="scanBar"></i></div><span class="small muted" id="scanStatus"></span></div>
     </div>
+    <div class="card" id="outlookCard"><div class="card-h"><h2>Outlook by timeframe</h2><span class="small muted" id="outlookAsOf"></span></div>
+      <form id="outlookForm" class="scan-form" autocomplete="off"><input id="outlookSym" type="text" autocapitalize="characters" spellcheck="false" maxlength="12" aria-label="Stock or index for the outlook" placeholder="US500, US100, GOLD, NVDA...">
+        <button type="submit" class="btn small-btn">Show outlook</button></form>
+      <div id="outlookBody"></div></div>
     <div id="setupList"></div>
     <div id="ictLive"></div>
     <div id="liveSetups"></div>
@@ -619,6 +623,7 @@
 <script src="/static/aidesk.js"></script>
 <script src="/static/setuplist.js"></script>
 <script src="/static/riskboard.js"></script>
+<script src="/static/tradingreport.js"></script>
 <script src="/static/alerts.js"></script>
 <script src="/static/rulebook.js"></script>
 <script src="/static/report.js"></script>

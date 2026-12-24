@@ -444,6 +444,18 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   and the strategies that suit it" (`slFitCard`), brief section "Does it suit today's market?", email header line, push token. The split
   is in-sample per strategy: always say "past results, not a forecast".
 
+## Trading report and direction outlook (24 Dec 2026, user's request: report, list of best-supported trades, real money, predict direction)
+- `quantscreen/book/trading_report.py`: `python -m quantscreen.book trading-report` writes TRADING_REPORT.md; `/api/book/trading_report` builds it live for
+  the first card on the Strategies page (`app/static/tradingreport.js`): ladder ranking, virtual results (system trades only), what the CONSISTENT
+  strategies hold now, next dated entries, and four real-money checks (`READY_RULES`: CONSISTENT; 30+ closed virtual trades; virtual average above 0;
+  its own 100-trade judgement passed). None is ready. The checks are information: they never unlock anything. No order-placing code, ever.
+- Direction test direction_v1 (`research/direction/prereg.json`, committed before the code; `run.py` refuses a second run; result
+  `backtests/research/direction.json`): 9 daily-bar readings, pooled logistic, walk-forward 2005-2023, 8 indices / 4 commodities / Nasdaq-100 stocks at 1 day,
+  1 week, 1 month, 3 months: 0 of 12 beat the past rise rate, so no direction cell looked at 2024-2026. The 80% price range holds in 9 of 12
+  (development and 2024-2026; fails for indices 3 months, commodities 1 and 3 months). Never re-run; a new model is direction_v2 on fresh data.
+- `quantscreen/outlook.py` + `/api/outlook?symbol=`: "Outlook by timeframe" card on the Scan page: past rise rate where direction failed, and the usual range.
+  Descriptive only: never a gate, alert or card input. Never present its percentages as a prediction for that market.
+
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every
   commit's email rewritten to the GitHub no-reply address (force-push; backup bundle kept off-repo). Commit only with

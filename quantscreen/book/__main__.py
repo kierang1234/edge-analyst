@@ -21,6 +21,7 @@ def main(argv=None) -> int:
     sg = sub.add_parser("signals", help="today's book signals")
     sg.add_argument("--save", action="store_true", help="write backtests/book/signals.json (the website and emails read it)")
     sub.add_parser("ladder", help="rebuild BEST_STRATEGIES.md: every +R strategy, each independent test, and the ranked best list")
+    sub.add_parser("trading-report", help="write TRADING_REPORT.md: tested and virtual results, current holdings, real-money readiness")
     sub.add_parser("refresh", help="update the bars of every book market (polite, one request at a time)")
     e = sub.add_parser("export", help="trades CSV for replay (FX Replay / TradingView)")
     e.add_argument("strategy")
@@ -36,6 +37,9 @@ def main(argv=None) -> int:
     elif a.cmd == "live":
         from .live_scan import every_15
         print(every_15())
+    elif a.cmd == "trading-report":
+        from .trading_report import write
+        write()
     elif a.cmd == "report":
         print(report.write_md())
     elif a.cmd == "signals":
