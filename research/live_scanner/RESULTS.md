@@ -23,7 +23,8 @@ Every traded setup was recomputed with separate code (`recheck.py`): 364 + 149 t
 ## The alerts you would have had, 2024-2026
 132 alerts, about 44 a year or one a week, every one of type B: **-0.113R each, 33% won, -14.9R in total, worst fall 34R** (95% range -0.40 to +0.19). By year:
 2024 -0.448R (47), 2025 -0.287R (33), 2026 +0.301R (52). Rule A never fired. **The block never fired either**, because no strategy x market type x
-timeframe reached 100 past trades: all of these would have read "Limited data".
+timeframe had 100 past trades with a negative average (the largest, 15m US Tech 100 sweeps, has 101 in all, slightly positive): nearly all
+of these would have read "Limited data".
 
 ## Limits
 Night prices are not seen, so 1h stops fill at the next open. JOLTS, confidence and oil stock releases were not blocked. Oil's overnight fee is gold's,
