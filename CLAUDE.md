@@ -456,6 +456,11 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
 - `quantscreen/outlook.py` + `/api/outlook?symbol=`: "Outlook by timeframe" card on the Scan page: past rise rate where direction failed, and the usual range.
   Descriptive only: never a gate, alert or card input. Never present its percentages as a prediction for that market.
 
+## US holidays and half days (24 Dec 2026)
+- `quantscreen/data/sessions.py`: `ny_close_min(day)` (960, 780 on a half day, None when shut), `ny_close`, `special_days`. Used by the order tickets
+  and close reminders (`setuplist.close_time_uk`: 18:00 UK on a half day), live-scanner virtual trades (`exit_by_utc`), `session_over`, the email slots,
+  `us_phase` / `market_open` and the site's status bar (`/api/tape` special_days). `confluence_v3.py` still assumes 21:00 UK: it's pinned by hash.
+
 ## Public repository (28 Nov 2026, user's call: unlimited Actions minutes)
 - github.com/kierang1234/edge-analyst is PUBLIC. Before it went public the whole history was scanned for keys (none) and every
   commit's email rewritten to the GitHub no-reply address (force-push; backup bundle kept off-repo). Commit only with

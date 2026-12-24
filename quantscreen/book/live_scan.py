@@ -90,9 +90,9 @@ def _ratio(sym: str, etf_close: float) -> float | None:
 
 
 def _ny_close(ts: pd.Timestamp) -> int:
-    """16:00 New York on the bar's day, in UTC seconds (on a half day Yahoo has no bars after 13:00, so the last one counts)."""
-    d = ts.tz_convert("America/New_York")
-    return int(pd.Timestamp(d.date().isoformat() + " 16:00", tz="America/New_York").timestamp())
+    """New York's close on the bar's day (16:00, or 13:00 on a half day), in UTC seconds."""
+    from ..data.sessions import ny_close
+    return int(ny_close(ts.tz_convert("America/New_York").date()).timestamp())
 
 
 def daily_bars(sym: str) -> pd.DataFrame:

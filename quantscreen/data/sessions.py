@@ -1,6 +1,8 @@
 """US equity session labels for bar timestamps (bar open time), DST-aware."""
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
 import pandas as pd
 
@@ -20,6 +22,37 @@ def early_close(dates) -> np.ndarray:
     thx = (d.month == 11) & (d.dayofweek == 4) & (d.day >= 23) & (d.day <= 29)  # 4th Thursday + 1 = Friday 23-29
     dec24 = (d.month == 12) & (d.day == 24) & (d.dayofweek < 5)
     return np.asarray(jul3 | thx | dec24)
+
+
+@lru_cache(maxsize=16)
+def _nyse_holidays(year: int) -> frozenset:
+    from ..lib.data.base import NYSECalendar
+    return frozenset(d.date() for d in NYSECalendar().holidays(f"{year}-01-01", f"{year}-12-31"))
+
+
+def ny_close_min(day) -> int | None:
+    """New York's stock close on this date, in minutes after midnight there: 16:00, 13:00 on a half day, None when shut."""
+    d = pd.Timestamp(day)
+    if d.dayofweek >= 5 or d.date() in _nyse_holidays(d.year):
+        return None
+    return EARLY_CLOSE_MIN if bool(early_close([d.date()])[0]) else CLOSE_MIN
+
+
+def ny_close(day) -> pd.Timestamp:
+    """The same as a New York time (16:00 on a day it's shut: callers still need a cut-off for a stray bar)."""
+    d = pd.Timestamp(pd.Timestamp(day).date())
+    m = ny_close_min(d) or CLOSE_MIN
+    return (d + pd.Timedelta(minutes=m)).tz_localize(ET)
+
+
+def special_days(now: pd.Timestamp, days: int = 21) -> dict:
+    """{date: close in minutes, 0 = shut} for the weekdays ahead that aren't ordinary (the site's status bar)."""
+    out = {}
+    for d in pd.bdate_range(now.tz_convert(ET).date(), periods=days):
+        m = ny_close_min(d) or 0
+        if m != CLOSE_MIN:
+            out[str(d.date())] = m
+    return out
 
 
 def label_sessions(index: pd.DatetimeIndex, tf: str) -> np.ndarray:
@@ -58,9 +91,9 @@ PHASES = [  # (start minute ET, label)
 
 def us_phase(now: pd.Timestamp) -> str:
     """Where the US stock session is right now: pre-market, opening 15 minutes, morning, lunch, afternoon,
-    power hour, after hours, or closed (weekends; NYSE holidays are not modelled)."""
+    power hour, after hours, or closed (weekends and NYSE holidays)."""
     et = now.tz_convert(ET)
-    if et.dayofweek >= 5:
+    if ny_close_min(et.date()) is None:
         return "closed"
     m = et.hour * 60 + et.minute
     close = EARLY_CLOSE_MIN if bool(early_close([et.date()])[0]) else CLOSE_MIN
@@ -85,6 +118,8 @@ def market_open(now: pd.Timestamp, session: str, kind: str = "") -> bool:
     if session == "us" and kind not in ("index", "commodity"):
         return us_phase(now) in ("opening 15 minutes", "morning", "lunch", "afternoon", "power hour")
     if session in ("us", "fx", "us_fut"):
+        if (et.month, et.day) in ((12, 25), (1, 1)) and et.hour < 18:  # futures and FX shut; other holidays trade shortened hours
+            return False
         d, m = et.dayofweek, et.hour * 60 + et.minute
         if d == 5 or (d == 4 and m >= 17 * 60) or (d == 6 and m < 18 * 60):
             return False

@@ -74,10 +74,20 @@ def in_window(now: datetime, times: list) -> bool:
 
 
 def sessions_open(utc: datetime) -> bool:
-    """True while the London (08:00-16:30 London time) or New York (09:30-16:00 New York time) session is open, weekdays only."""
+    """True while the London (08:00-16:30 London time) or New York (09:30-16:00 New York time, 13:00 on a half day) session is open.
+    Weekdays only; not on NYSE holidays, nor on 25 / 26 December and 1 January for London."""
     from zoneinfo import ZoneInfo
+
+    from ..data.sessions import ny_close_min
     for tz, (a, b) in (("Europe/London", LONDON_HOURS), ("America/New_York", NEW_YORK_HOURS)):
         loc = utc.astimezone(ZoneInfo(tz))
+        if tz == "America/New_York":
+            m = ny_close_min(loc.date())
+            if m is None:
+                continue
+            b = divmod(m, 60)
+        elif (loc.month, loc.day) in ((12, 25), (12, 26), (1, 1)):
+            continue
         if loc.weekday() < 5 and a <= (loc.hour, loc.minute) < b:
             return True
     return False

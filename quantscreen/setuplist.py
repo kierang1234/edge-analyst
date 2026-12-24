@@ -238,7 +238,7 @@ def live_setups(scan_out: dict | None = None, log=print) -> list:
             pass
         label = s["variant"] if not s.get("bias_variant") else "every signal, daily and hourly bias agreeing"
         rows.append({"key": "live:" + s["key"], "source": "live scanner", "strategy": s["strategy"], "name": f"{s['name']} ({label})",
-                     "market": s["cfd"], "symbol": s["market"], "side": s["side"], "timeframe": "15m, same day (flat by 21:00 UK)",
+                     "market": s["cfd"], "symbol": s["market"], "side": s["side"], "timeframe": f"15m, same day (flat by {close_time_uk()} UK)",
                      "status": s["status"], "order": s.get("order"), "how": s.get("how"), "entry": s["entry"], "stop": s["stop"],
                      "t1": s["t1"], "t2": s.get("t2"), "r_t1": round(abs(s["t1"] - s["entry"]) / risk - (cost_r or 0), 2) if risk else None,
                      "r_t2": (round(2 - cost_r, 2) if cost_r is not None else 2.0) if s.get("t2") is not None else None, "cfd_levels": c or None, "valid_until": s.get("valid_until"),
@@ -295,7 +295,7 @@ def retest_setups(bars_cache: dict | None = None, log=print) -> list:
             side = "LONG" if sgn > 0 else "SHORT"
             out.append({"key": f"x1501:{sym}:{df.index[i].isoformat()}:{sgn}", "source": "your pattern", "strategy": "X1501",
                         "name": f"Your key-level break and retest ({'prior-day' if od.get('level') == 'pdh' else 'first 30 minutes'} level)",
-                        "market": L.MARKETS[sym][0], "symbol": sym, "side": side, "timeframe": "15m, same day (flat by 21:00 UK)",
+                        "market": L.MARKETS[sym][0], "symbol": sym, "side": side, "timeframe": f"15m, same day (flat by {close_time_uk()} UK)",
                         "status": "enter at market now" if i == len(df) - 1 else "signalled one bar ago",
                         "order": f"{side} at market, about {entry:.2f} ({sym})", "entry": round(entry, 4), "stop": round(stop, 4),
                         "t1": round(t1, 4), "t2": round(t2, 4), "r_t1": round(1 - cost_r, 2) if cost_r is not None else 1.0,
@@ -341,7 +341,8 @@ def session_over(day: str | None, now: pd.Timestamp | None = None) -> bool:
     if not day:
         return False
     now = now or pd.Timestamp.now(tz="UTC")
-    return now >= pd.Timestamp(day, tz="America/New_York") + pd.Timedelta(hours=16)
+    from .data.sessions import ny_close
+    return now >= ny_close(day)
 
 
 def research_setups(now: pd.Timestamp | None = None) -> list:
@@ -683,9 +684,10 @@ def track_code(s: dict) -> str:
 
 
 def close_time_uk(now: pd.Timestamp | None = None) -> str:
-    """The same-day close-out (16:00 New York) in UK time, e.g. '21:00' (20:00 for a few weeks a year when the clocks differ)."""
+    """The same-day close-out (New York's close) in UK time, e.g. '21:00' ('18:00' on a US half day)."""
+    from .data.sessions import ny_close
     now = now or pd.Timestamp.now(tz="UTC")
-    ny = now.tz_convert("America/New_York").normalize() + pd.Timedelta(hours=16)
+    ny = ny_close(now.tz_convert("America/New_York").date())
     return ny.tz_convert("Europe/London").strftime("%H:%M")
 
 

@@ -39,20 +39,27 @@ function sessions(d = new Date()) {
   return {
     ASIA: inWindow(zoned("Asia/Tokyo", d), 9 * 60, 15 * 60),
     LONDON: inWindow(zoned("Europe/London", d), 8 * 60, 16 * 60 + 30),
-    "NEW YORK": inWindow(zoned("America/New_York", d), 9 * 60 + 30, 16 * 60),
+    "NEW YORK": nyseLine(d).open,
   };
 }
+let SPECIAL = {};  // {"2026-12-24": 780, "2026-12-25": 0}: NYSE half days and holidays ahead, from /api/tape
 function nyseLine(d = new Date()) {
-  // Regular session 09:30-16:00 New York, weekdays. Exchange holidays and early closes are not included (said in the tooltip).
+  // Regular session 09:30 to 16:00 New York, or the special close; weekends and holidays are skipped.
   const z = zoned("America/New_York", d), t = z.h * 60 + z.m + z.s / 60;
+  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
   const fmt = (mins) => { const h = Math.floor(mins / 60), m = Math.floor(mins % 60); return `${h}h ${String(m).padStart(2, "0")}m`; };
-  if (!WEEKEND.has(z.wd) && t >= 570 && t < 960) return { open: true, text: `closes in ${fmt(960 - t)}` };
-  let days = 0;
-  const order = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  let wd = order.indexOf(z.wd);
-  if (!WEEKEND.has(z.wd) && t < 570) return { open: false, text: `opens in ${fmt(570 - t)}` };
-  do { wd = (wd + 1) % 7; days++; } while (wd === 0 || wd === 6);
-  return { open: false, text: `opens in ${fmt(days * 1440 - t + 570)}` };
+  const closeOn = (k) => {
+    const day = new Date(`${ymd}T12:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + k);
+    if (day.getUTCDay() === 0 || day.getUTCDay() === 6) return 0;
+    return SPECIAL[day.toISOString().slice(0, 10)] ?? 960;
+  };
+  const end = closeOn(0), half = end && end < 960 ? " (half day)" : "";
+  if (end && t >= 570 && t < end) return { open: true, text: `closes in ${fmt(end - t)}${half}` };
+  if (end && t < 570) return { open: false, text: `opens in ${fmt(570 - t)}${half}` };
+  let k = 1;
+  while (!closeOn(k) && k < 10) k++;
+  return { open: false, text: `${!end && ymd in SPECIAL ? "holiday, " : ""}opens in ${fmt(k * 1440 - t + 570)}` };
 }
 
 function statusBarInit() {
@@ -60,7 +67,7 @@ function statusBarInit() {
   bar.className = "t-status";
   bar.id = "tStatus";
   bar.innerHTML = `<span class="t-sess" aria-label="Trading sessions"></span>
-    <span class="t-nyse" title="NYSE regular session 09:30-16:00 New York. Exchange holidays and early closes are not included."></span>
+    <span class="t-nyse" title="NYSE regular session 09:30-16:00 New York. Holidays and half days are included."></span>
     <span class="t-clocks muted"></span>
     <span class="t-levels muted"></span>
     <span class="t-right"><span class="t-fresh"></span>
@@ -119,6 +126,7 @@ function tapeInit() {
     try {
       const r = await fetch("/api/tape");
       const d = await r.json();
+      SPECIAL = d.special_days || SPECIAL;
       if (!d.rows?.length) { el.querySelector(".t-tape-in").innerHTML = `<span class="muted">quotes unavailable</span>`; return; }
       TAPE.data = d;
       const today = new Date().toISOString().slice(0, 10);

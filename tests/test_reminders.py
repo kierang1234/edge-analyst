@@ -57,6 +57,9 @@ def test_limit_not_filled_expires():
 
 
 def test_ticket_steps_and_calendar(monkeypatch):
+    from quantscreen import setuplist
+    real = setuplist.close_time_uk
+    monkeypatch.setattr(setuplist, "close_time_uk", lambda now=None: real(pd.Timestamp("2026-12-03 15:00", tz="UTC")))  # an ordinary day
     monkeypatch.setattr(S, "_eur_per", lambda ccy: 1.0)
     s = {"side": "SHORT", "status": "now", "order": "SELL at market", "entry": 7351.42, "stop": 7372.71, "t1": 7332.42, "t2": 7311.13,
          "market": "US500", "symbol": "US500", "source": "engine", "timeframe": "15m", "key": "k1"}

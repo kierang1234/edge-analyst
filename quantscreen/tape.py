@@ -65,7 +65,8 @@ def build(fetch=_fetch, now: float | None = None) -> dict:
             missing.append(name)
             continue
         rows.append({"market": name, "symbol": sym, **q})
-    return {"rows": rows, "watch": list(WATCH), "missing": missing, "source": "Yahoo Finance daily bars",
+    from .data.sessions import special_days
+    return {"special_days": special_days(now_ny), "rows": rows, "watch": list(WATCH), "missing": missing, "source": "Yahoo Finance daily bars",
             "delay": "about 15 minutes delayed", "made_utc": pd.Timestamp(now or time.time(), unit="s", tz="UTC").isoformat(timespec="seconds"),
             "note": "Change is against the last completed daily close. Volume vs average: the last completed session against the 20 before it."}
 
