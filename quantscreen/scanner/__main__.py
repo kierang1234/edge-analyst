@@ -35,6 +35,7 @@ class Runner:
         self.svc, self.engine, self.cfg, self.records, self.send, self.copy, self.log, self.ratio = svc, engine, rules_cfg, records, send, copy, log, ratio or (lambda m, px: None)
         self.scanned: dict = {}
         self.waited: dict = {}
+        self.errors: dict = {}
         self.out = ThreadPoolExecutor(1)                      # e-mails go out one at a time, away from the price loop
         by = {v["epic"]: k for k, v in svc.cfg["markets"].items()}
         self.partner = {m: by.get(c["partner"]) for m, c in rules_cfg["markets"].items()}
@@ -45,31 +46,47 @@ class Runner:
         d = self.svc.store.load(market, "15m", self.svc.feed.name, now_utc() - pd.Timedelta(days=self.svc.cfg["backfill_days"]))
         return P.regular(d)
 
+    def safe(self, what: str, fn, *a) -> None:
+        """One error must not end the day's scanning: it is logged once per kind, and the next candle or price is tried as usual."""
+        try:
+            fn(*a)
+        except Exception as e:  # noqa: BLE001
+            k = f"{what}: {type(e).__name__}: {e}"
+            self.errors[k] = self.errors.get(k, 0) + 1
+            if self.errors[k] == 1:
+                self.log(f"{mail.dub(self.svc.clock())} ERROR {k}")
+
     def on_quote(self, market: str, q) -> None:
+        self.safe(f"{market} price", self._price, market, q)
+
+    def _price(self, market: str, q) -> None:
         if market in self.cfg["markets"]:
             mid = (q.bid + q.ask) / 2
             usual = mid * self.engine.costs[market][1] / 200   # the backtest's half spread; a trade has none of its own
             self.engine.price(market, self.svc.clock(), mid, mid, max((q.ask - q.bid) / 2, usual))
 
     def scan_due(self) -> None:
-        now = self.svc.clock()
         for m in self.cfg["markets"]:
-            mk, pk = self.svc.markets.get(m), self.svc.markets.get(self.partner[m])
-            t = mk and mk.ready and mk.last.get("15m")
-            if not t or self.scanned.get(m) == t:
-                continue
-            if m not in self.scanned and now - (t + P.M15) > pd.Timedelta(minutes=20):
-                self.scanned[m] = t                           # old candles found on starting are history, not news
-                continue
-            if pk is not None and (pk.last.get("15m") is None or pk.last["15m"] < t):
-                if now - self.waited.setdefault((m, t), now) < pd.Timedelta(seconds=self.engine.opts["partner_wait_seconds"]):
-                    continue
-            self.scanned[m] = t
-            d = self.frame(m)
-            if len(d) and d.index[-1] == t:                   # a pre-market candle isn't scanned
-                part = self.frame(self.partner[m]) if pk is not None else None
-                made = self.engine.candles(m, now, d, part, self.svc.health(m))
-                self.log(f"{mail.dub(now)} {m}: scanned the {mail.dub(t)} candle, {len(made)} setup(s)" + "".join(f"\n    {a['state']}: {a['id']} {a['reason']}" for a in made))
+            self.safe(f"{m} scan", self._scan, m)
+
+    def _scan(self, m: str) -> None:
+        now = self.svc.clock()
+        mk, pk = self.svc.markets.get(m), self.svc.markets.get(self.partner[m])
+        t = mk and mk.ready and mk.last.get("15m")
+        if not t or self.scanned.get(m) == t:
+            return
+        if m not in self.scanned and now - (t + P.M15) > pd.Timedelta(minutes=20):
+            self.scanned[m] = t                           # old candles found on starting are history, not news
+            return
+        if pk is not None and (pk.last.get("15m") is None or pk.last["15m"] < t):
+            if now - self.waited.setdefault((m, t), now) < pd.Timedelta(seconds=self.engine.opts["partner_wait_seconds"]):
+                return
+        self.scanned[m] = t
+        d = self.frame(m)
+        if len(d) and d.index[-1] == t:                   # a pre-market candle isn't scanned
+            part = self.frame(self.partner[m]) if pk is not None else None
+            made = self.engine.candles(m, now, d, part, self.svc.health(m))
+            self.log(f"{mail.dub(now)} {m}: scanned the {mail.dub(t)} candle, {len(made)} setup(s)" + "".join(f"\n    {a['state']}: {a['id']} {a['reason']}" for a in made))
 
     def emit(self, kind: str, a: dict) -> None:
         q = self.svc.markets[a["market"]].quote
@@ -93,7 +110,7 @@ class Runner:
         while True:
             await asyncio.sleep(2)
             self.scan_due()
-            self.engine.clock(self.svc.clock())
+            self.safe("expiry check", self.engine.clock, self.svc.clock())
             n += 1
             if self.copy and n % 30 == 0:
                 try:

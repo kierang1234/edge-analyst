@@ -267,6 +267,34 @@ def test_runner_scans_each_candle_once_and_waits_for_the_partner(eng):
     assert len(n) == 1                                                # an old candle found on starting isn't news
 
 
+def test_one_error_does_not_end_the_day(eng):
+    from quantscreen.livefeed.base import Quote
+    logs, n = [], []
+    M = lambda: type("M", (), {"ready": True, "last": {"15m": KNOWN - P.M15}, "quote": None})()
+
+    class Svc:
+        cfg = {"markets": {"US100": {"epic": "QQQ"}, "GOLD": {"epic": "GLD"}}, "backfill_days": 60}
+        markets = {"US100": M(), "GOLD": M()}
+
+        class store:
+            load = staticmethod(lambda *a, **k: candles())
+        feed = type("F", (), {"name": "x"})()
+        clock = staticmethod(lambda: NOW)
+        health = staticmethod(lambda m: (True, "live"))
+
+    def scan(m, *a):
+        n.append(m)
+        if m == "US100":
+            raise ValueError("odd candle")
+        return []
+    eng.candles = scan
+    eng.price = lambda *a: 1 / 0
+    r = R.Runner(Svc(), eng, CFG, REC, log=logs.append)
+    r.scan_due()
+    r.on_quote("US100", Quote("QQQ", 100, 100, NOW)), r.on_quote("US100", Quote("QQQ", 100, 100, NOW))
+    assert n == ["US100", "GOLD"] and sum("ERROR" in x for x in logs) == 2       # gold is still scanned; a repeat isn't logged again
+
+
 def test_a_trade_print_still_pays_the_usual_spread(eng):
     from quantscreen.livefeed.base import Quote
     seen = []
