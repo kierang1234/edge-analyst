@@ -1,0 +1,9 @@
+{"id": "live_scanner_v1", "written": "2026-12-24", "rules_version": 2, "dev_end": "2024-01-01",
+ "markets": {"US100": {"symbol": "QQQ", "partner": "SPY", "type": "index", "long_yr": 3.03, "short_yr": 5.07},
+             "GOLD": {"symbol": "GLD", "partner": "SLV", "type": "metal", "cost_pct": 0.028, "long_yr": 15.0, "short_yr": 4.05},
+             "OIL": {"symbol": "USO", "partner": "BNO", "type": "energy", "cost_pct": 0.056, "long_yr": 15.0, "short_yr": 4.05}},
+ "strategies": ["sweep", "smt", "power_of_3"], "timeframes": ["15m", "1h"], "filters": ["all", "trend", "3plus", "4plus"],
+ "bos_within": 12, "stop_beyond_atr": 0.1, "min_stop_atr": 0.5, "min_r": 2.0, "candle_delay_min": 16, "expiry_candles": {"15m": 8, "1h": 6},
+ "fill_delay_min": 2, "hold_sessions": {"15m": 1, "1h": 5}, "news_before_min": 30, "news_after_min": 15,
+ "volume_ratio": 1.5, "volume_sessions": 20, "cells_tried": 221,
+ "finalist": {"trades": 100, "stress": 1.5, "years_positive": 5}, "pass_trades": 100, "alerts_a_day": 5}
