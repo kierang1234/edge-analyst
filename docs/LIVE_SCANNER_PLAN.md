@@ -106,6 +106,8 @@ Code `quantscreen/scanner/patterns.py`, rules `config/scanner.yaml`, random real
 - A candle that touches both stop and target is a loss.
 - Report: trades, win rate, average R, max drawdown, each year.
 
+**Result (24 Dec 2026): nothing passes; the alert rules would have lost 0.113R an alert over 132 alerts in 2024-2026.** `research/live_scanner/RESULTS.md`.
+
 ## 6. Build order (stop and show you after each)
 
 | Stage | Done when |

@@ -475,6 +475,10 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
 - Stage 2, `quantscreen/scanner/patterns.py` (`analyse(d15, tf, rules, partner15, all_hours)`; built on `engine/smc/blocks.py`; every pattern has a
   `known` bar) with rules in `config/scanner.yaml`: one code path for live and backtest. Tests `tests/test_scanner_patterns.py` (incl. cutting the
   future off). Example charts: `python -m research.live_scanner.pattern_examples` -> `docs/scanner_examples/`.
+- Stage 3, `research/live_scanner/` (PREREG.md + prereg.json written first; `backtest.py dev|test`, `recheck.py`; RESULTS.md; `backtests/research/live_scanner_*.json`);
+  live code `quantscreen/scanner/setups.py` (`scan`) and `simulate.py`. 24 variants x 4 pools, no finalist. Tuning 2016-2023 / one test 2024 to 23 Dec 2026:
+  15m sweep + BOS +0.016R/169, -0.093R/63; 15m SMT -0.175R/108, -0.393R/49; 1h sweep -0.900R/47, +0.802R/20 (contradictory, not an edge). The alert rules
+  would have sent 132 alerts in 2024-2026: -0.113R each; rule A and the block never fired (no group reaches 100). Test used: never re-run.
 - Approved changes to the brief: BOS and FVG / order block count as one confluence category (3 of 6 needed); the 100+ negative block also
   applies to the parent group; results assume entry 2 minutes after the alert; no alerts 30 min before to 15 min after high-impact news.
 

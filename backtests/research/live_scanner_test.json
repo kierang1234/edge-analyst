@@ -1,0 +1,986 @@
+{
+ "id": "live_scanner_v1",
+ "part": "test",
+ "first": "2024-01-03 19:45:00+00:00",
+ "last": "2026-12-23 16:30:00+00:00",
+ "cost_pct": {
+  "US100": 0.0141,
+  "GOLD": 0.028,
+  "OIL": 0.056
+ },
+ "setups": {
+  "power_of_3 15m": {
+   "expired": 22,
+   "missed": 6,
+   "news": 0,
+   "traded": 7
+  },
+  "power_of_3 1h": {
+   "expired": 1,
+   "missed": 0,
+   "news": 0,
+   "traded": 4
+  },
+  "smt 15m": {
+   "expired": 143,
+   "missed": 45,
+   "news": 2,
+   "traded": 49
+  },
+  "smt 1h": {
+   "expired": 20,
+   "missed": 4,
+   "news": 0,
+   "traded": 4
+  },
+  "sweep 15m": {
+   "expired": 139,
+   "missed": 55,
+   "news": 3,
+   "traded": 64
+  },
+  "sweep 1h": {
+   "expired": 85,
+   "missed": 12,
+   "news": 0,
+   "traded": 21
+  }
+ },
+ "cells": [
+  {
+   "strategy": "sweep",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "all",
+   "trades": 63,
+   "win": 0.349,
+   "avg_r": -0.093,
+   "gross_r": -0.031,
+   "perfect_r": -0.12,
+   "stress_r": -0.125,
+   "total_r": -5.877,
+   "max_dd_r": 10.699,
+   "years": {
+    "2024": [
+     30,
+     -0.155
+    ],
+    "2025": [
+     15,
+     -0.055
+    ],
+    "2026": [
+     18,
+     -0.023
+    ]
+   },
+   "long": [
+    28,
+    -0.083
+   ],
+   "short": [
+    35,
+    -0.102
+   ],
+   "ci95": [
+    -0.352,
+    0.194
+   ],
+   "ci_strict": [
+    -0.56,
+    0.474
+   ]
+  },
+  {
+   "strategy": "sweep",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "US100",
+   "trades": 30,
+   "win": 0.367,
+   "avg_r": -0.008,
+   "gross_r": 0.028,
+   "perfect_r": -0.059,
+   "stress_r": -0.026,
+   "total_r": -0.246,
+   "max_dd_r": 3.673,
+   "years": {
+    "2024": [
+     17,
+     -0.09
+    ],
+    "2025": [
+     4,
+     -0.155
+    ],
+    "2026": [
+     9,
+     0.213
+    ]
+   },
+   "long": [
+    13,
+    0.085
+   ],
+   "short": [
+    17,
+    -0.079
+   ],
+   "ci95": [
+    -0.352,
+    0.414
+   ],
+   "ci_strict": [
+    -0.573,
+    0.838
+   ]
+  },
+  {
+   "strategy": "sweep",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "GOLD",
+   "trades": 15,
+   "win": 0.333,
+   "avg_r": -0.138,
+   "gross_r": -0.061,
+   "perfect_r": -0.129,
+   "stress_r": -0.177,
+   "total_r": -2.073,
+   "max_dd_r": 2.868,
+   "years": {
+    "2024": [
+     7,
+     -0.05
+    ],
+    "2025": [
+     5,
+     -0.033
+    ],
+    "2026": [
+     3,
+     -0.52
+    ]
+   },
+   "long": [
+    6,
+    0.123
+   ],
+   "short": [
+    9,
+    -0.312
+   ],
+   "ci95": [
+    -0.451,
+    0.169
+   ],
+   "ci_strict": [
+    -0.704,
+    0.421
+   ]
+  },
+  {
+   "strategy": "sweep",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "OIL",
+   "trades": 18,
+   "win": 0.333,
+   "avg_r": -0.198,
+   "gross_r": -0.103,
+   "perfect_r": -0.213,
+   "stress_r": -0.245,
+   "total_r": -3.558,
+   "max_dd_r": 6.954,
+   "years": {
+    "2024": [
+     6,
+     -0.461
+    ],
+    "2025": [
+     6,
+     -0.006
+    ],
+    "2026": [
+     6,
+     -0.127
+    ]
+   },
+   "long": [
+    9,
+    -0.461
+   ],
+   "short": [
+    9,
+    0.066
+   ],
+   "ci95": [
+    -0.79,
+    0.492
+   ],
+   "ci_strict": [
+    -1.111,
+    1.224
+   ]
+  },
+  {
+   "strategy": "sweep",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "all",
+   "trades": 20,
+   "win": 0.45,
+   "avg_r": 0.802,
+   "gross_r": 0.894,
+   "perfect_r": 0.809,
+   "stress_r": 0.756,
+   "total_r": 16.048,
+   "max_dd_r": 3.257,
+   "years": {
+    "2024": [
+     4,
+     1.641
+    ],
+    "2025": [
+     3,
+     -1.086
+    ],
+    "2026": [
+     13,
+     0.98
+    ]
+   },
+   "long": [
+    11,
+    0.618
+   ],
+   "short": [
+    9,
+    1.028
+   ],
+   "ci95": [
+    -0.242,
+    1.965
+   ],
+   "ci_strict": [
+    -0.896,
+    3.105
+   ]
+  },
+  {
+   "strategy": "sweep",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "US100",
+   "trades": 8,
+   "win": 0.25,
+   "avg_r": 0.518,
+   "gross_r": 0.574,
+   "perfect_r": 0.546,
+   "stress_r": 0.489,
+   "total_r": 4.142,
+   "max_dd_r": 4.301,
+   "years": {
+    "2024": [
+     2,
+     3.297
+    ],
+    "2025": [
+     3,
+     -1.086
+    ],
+    "2026": [
+     3,
+     0.268
+    ]
+   },
+   "long": [
+    4,
+    -0.067
+   ],
+   "short": [
+    4,
+    1.103
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "sweep",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "GOLD",
+   "trades": 6,
+   "win": 0.667,
+   "avg_r": 1.474,
+   "gross_r": 1.572,
+   "perfect_r": 1.45,
+   "stress_r": 1.425,
+   "total_r": 8.844,
+   "max_dd_r": 1.843,
+   "years": {
+    "2024": [
+     1,
+     -1.022
+    ],
+    "2026": [
+     5,
+     1.973
+    ]
+   },
+   "long": [
+    3,
+    1.305
+   ],
+   "short": [
+    3,
+    1.643
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "sweep",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "OIL",
+   "trades": 6,
+   "win": 0.5,
+   "avg_r": 0.51,
+   "gross_r": 0.644,
+   "perfect_r": 0.52,
+   "stress_r": 0.444,
+   "total_r": 3.062,
+   "max_dd_r": 2.245,
+   "years": {
+    "2024": [
+     1,
+     0.99
+    ],
+    "2026": [
+     5,
+     0.414
+    ]
+   },
+   "long": [
+    4,
+    0.787
+   ],
+   "short": [
+    2,
+    -0.042
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "smt",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "all",
+   "trades": 49,
+   "win": 0.224,
+   "avg_r": -0.393,
+   "gross_r": -0.303,
+   "perfect_r": -0.407,
+   "stress_r": -0.438,
+   "total_r": -19.249,
+   "max_dd_r": 19.249,
+   "years": {
+    "2024": [
+     15,
+     -0.516
+    ],
+    "2025": [
+     18,
+     -0.388
+    ],
+    "2026": [
+     16,
+     -0.283
+    ]
+   },
+   "long": [
+    21,
+    -0.598
+   ],
+   "short": [
+    28,
+    -0.239
+   ],
+   "ci95": [
+    -0.629,
+    -0.131
+   ],
+   "ci_strict": [
+    -0.827,
+    0.125
+   ]
+  },
+  {
+   "strategy": "smt",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "US100",
+   "trades": 20,
+   "win": 0.2,
+   "avg_r": -0.219,
+   "gross_r": -0.163,
+   "perfect_r": -0.209,
+   "stress_r": -0.247,
+   "total_r": -4.384,
+   "max_dd_r": 6.27,
+   "years": {
+    "2024": [
+     10,
+     -0.451
+    ],
+    "2025": [
+     7,
+     -0.139
+    ],
+    "2026": [
+     3,
+     0.367
+    ]
+   },
+   "long": [
+    7,
+    -0.854
+   ],
+   "short": [
+    13,
+    0.122
+   ],
+   "ci95": [
+    -0.64,
+    0.304
+   ],
+   "ci_strict": [
+    -0.875,
+    0.847
+   ]
+  },
+  {
+   "strategy": "smt",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "GOLD",
+   "trades": 23,
+   "win": 0.304,
+   "avg_r": -0.417,
+   "gross_r": -0.305,
+   "perfect_r": -0.431,
+   "stress_r": -0.473,
+   "total_r": -9.589,
+   "max_dd_r": 11.039,
+   "years": {
+    "2024": [
+     3,
+     -0.455
+    ],
+    "2025": [
+     11,
+     -0.547
+    ],
+    "2026": [
+     9,
+     -0.246
+    ]
+   },
+   "long": [
+    10,
+    -0.361
+   ],
+   "short": [
+    13,
+    -0.46
+   ],
+   "ci95": [
+    -0.751,
+    -0.095
+   ],
+   "ci_strict": [
+    -1.048,
+    0.17
+   ]
+  },
+  {
+   "strategy": "smt",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "OIL",
+   "trades": 6,
+   "win": 0.0,
+   "avg_r": -0.879,
+   "gross_r": -0.761,
+   "perfect_r": -0.975,
+   "stress_r": -0.939,
+   "total_r": -5.276,
+   "max_dd_r": 5.276,
+   "years": {
+    "2024": [
+     2,
+     -0.932
+    ],
+    "2026": [
+     4,
+     -0.853
+    ]
+   },
+   "long": [
+    4,
+    -0.745
+   ],
+   "short": [
+    2,
+    -1.149
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "smt",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "all",
+   "trades": 4,
+   "win": 0.5,
+   "avg_r": -0.478,
+   "gross_r": -0.236,
+   "perfect_r": -0.472,
+   "stress_r": -0.599,
+   "total_r": -1.913,
+   "max_dd_r": 7.132,
+   "years": {
+    "2024": [
+     1,
+     -5.963
+    ],
+    "2026": [
+     3,
+     1.35
+    ]
+   },
+   "long": [
+    3,
+    -1.35
+   ],
+   "short": [
+    1,
+    2.137
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "smt",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "US100",
+   "trades": 1,
+   "win": 1.0,
+   "avg_r": 3.082,
+   "gross_r": 3.151,
+   "perfect_r": 3.155,
+   "stress_r": 3.048,
+   "total_r": 3.082,
+   "max_dd_r": 0.0,
+   "years": {
+    "2026": [
+     1,
+     3.082
+    ]
+   },
+   "long": [
+    1,
+    3.082
+   ],
+   "short": [
+    0,
+    null
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "smt",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "GOLD",
+   "trades": 2,
+   "win": 0.5,
+   "avg_r": -1.913,
+   "gross_r": -1.556,
+   "perfect_r": -1.928,
+   "stress_r": -2.091,
+   "total_r": -3.825,
+   "max_dd_r": 5.963,
+   "years": {
+    "2024": [
+     1,
+     -5.963
+    ],
+    "2026": [
+     1,
+     2.137
+    ]
+   },
+   "long": [
+    1,
+    -5.963
+   ],
+   "short": [
+    1,
+    2.137
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "smt",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "OIL",
+   "trades": 1,
+   "win": 0.0,
+   "avg_r": -1.169,
+   "gross_r": -0.983,
+   "perfect_r": -1.186,
+   "stress_r": -1.262,
+   "total_r": -1.169,
+   "max_dd_r": 1.169,
+   "years": {
+    "2026": [
+     1,
+     -1.169
+    ]
+   },
+   "long": [
+    1,
+    -1.169
+   ],
+   "short": [
+    0,
+    null
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "power_of_3",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "all",
+   "trades": 7,
+   "win": 0.286,
+   "avg_r": -0.119,
+   "gross_r": -0.058,
+   "perfect_r": -0.028,
+   "stress_r": -0.15,
+   "total_r": -0.834,
+   "max_dd_r": 2.935,
+   "years": {
+    "2024": [
+     2,
+     -1.081
+    ],
+    "2025": [
+     2,
+     -0.386
+    ],
+    "2026": [
+     3,
+     0.7
+    ]
+   },
+   "long": [
+    5,
+    -0.611
+   ],
+   "short": [
+    2,
+    1.112
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "power_of_3",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "US100",
+   "trades": 5,
+   "win": 0.2,
+   "avg_r": -0.012,
+   "gross_r": 0.04,
+   "perfect_r": 0.066,
+   "stress_r": -0.038,
+   "total_r": -0.062,
+   "max_dd_r": 2.162,
+   "years": {
+    "2024": [
+     2,
+     -1.081
+    ],
+    "2026": [
+     3,
+     0.7
+    ]
+   },
+   "long": [
+    3,
+    -0.762
+   ],
+   "short": [
+    2,
+    1.112
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "power_of_3",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "GOLD",
+   "trades": 2,
+   "win": 0.5,
+   "avg_r": -0.386,
+   "gross_r": -0.304,
+   "perfect_r": -0.262,
+   "stress_r": -0.427,
+   "total_r": -0.772,
+   "max_dd_r": 1.213,
+   "years": {
+    "2025": [
+     2,
+     -0.386
+    ]
+   },
+   "long": [
+    2,
+    -0.386
+   ],
+   "short": [
+    0,
+    null
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "power_of_3",
+   "tf": "15m",
+   "filter": "all",
+   "pool": "OIL",
+   "trades": 0
+  },
+  {
+   "strategy": "power_of_3",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "all",
+   "trades": 4,
+   "win": 0.5,
+   "avg_r": 0.592,
+   "gross_r": 0.705,
+   "perfect_r": 0.602,
+   "stress_r": 0.536,
+   "total_r": 2.368,
+   "max_dd_r": 1.843,
+   "years": {
+    "2024": [
+     1,
+     -1.022
+    ],
+    "2026": [
+     3,
+     1.13
+    ]
+   },
+   "long": [
+    2,
+    0.233
+   ],
+   "short": [
+    2,
+    0.951
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "power_of_3",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "US100",
+   "trades": 0
+  },
+  {
+   "strategy": "power_of_3",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "GOLD",
+   "trades": 4,
+   "win": 0.5,
+   "avg_r": 0.592,
+   "gross_r": 0.705,
+   "perfect_r": 0.602,
+   "stress_r": 0.536,
+   "total_r": 2.368,
+   "max_dd_r": 1.843,
+   "years": {
+    "2024": [
+     1,
+     -1.022
+    ],
+    "2026": [
+     3,
+     1.13
+    ]
+   },
+   "long": [
+    2,
+    0.233
+   ],
+   "short": [
+    2,
+    0.951
+   ],
+   "ci95": [
+    null,
+    null
+   ],
+   "ci_strict": [
+    null,
+    null
+   ]
+  },
+  {
+   "strategy": "power_of_3",
+   "tf": "1h",
+   "filter": "all",
+   "pool": "OIL",
+   "trades": 0
+  }
+ ],
+ "alerts": {
+  "decisions": {
+   "B": 132,
+   "neither rule met": 15
+  },
+  "sent": {
+   "trades": 132,
+   "win": 0.326,
+   "avg_r": -0.113,
+   "gross_r": -0.031,
+   "perfect_r": -0.127,
+   "stress_r": -0.154,
+   "total_r": -14.864,
+   "max_dd_r": 34.205,
+   "years": {
+    "2024": [
+     47,
+     -0.448
+    ],
+    "2025": [
+     33,
+     -0.287
+    ],
+    "2026": [
+     52,
+     0.301
+    ]
+   },
+   "long": [
+    63,
+    -0.242
+   ],
+   "short": [
+    69,
+    0.005
+   ],
+   "ci95": [
+    -0.397,
+    0.189
+   ],
+   "ci_strict": [
+    -0.638,
+    0.456
+   ]
+  }
+ }
+}
