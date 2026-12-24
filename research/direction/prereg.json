@@ -1,0 +1,40 @@
+{
+ "id": "direction_v1",
+ "written": "2026-12-24, before any code or run (user's request: help me predict a stock's or index's direction on different timeframes)",
+ "question": "Knowing only completed daily bars, does a model forecast whether a market will be higher after N sessions better than simply quoting how often it rose in the past?",
+ "groups": {
+  "indices": ["^GSPC", "^NDX", "^DJI", "^RUT", "^GDAXI", "^FTSE", "^N225", "^STOXX50E"],
+  "commodities": ["GC=F", "SI=F", "CL=F", "NG=F"],
+  "stocks": "research.harness.data.stocks(): today's Nasdaq-100 members (survivorship bias: past rise rates are flattered)"
+ },
+ "horizons_sessions": {"1 day": 1, "1 week": 5, "1 month": 21, "3 months": 63},
+ "features_at_close_t": {
+  "note": "all from the market's own completed daily bars up to and including t; vol = std of the last 63 daily log returns; each clipped to +/-4",
+  "mom5": "5-session log return / (vol*sqrt(5))",
+  "mom21": "21-session log return / (vol*sqrt(21))",
+  "mom63": "63-session log return / (vol*sqrt(63))",
+  "mom252": "252-session log return / (vol*sqrt(252))",
+  "dist200": "log(close / 200-day average) / (vol*sqrt(200))",
+  "above200": "1 if close is above its 200-day average, else 0",
+  "rsi2": "(RSI(2) - 50) / 50",
+  "from_high": "log(close / highest close of 252 sessions) / (vol*sqrt(252))",
+  "vol_ratio": "log(std of the last 21 returns / vol)"
+ },
+ "model": "one pooled L2 logistic regression per group and horizon (features standardised on the training rows, penalty 1e-3 per row on the weights, not the intercept). No variants, no tuning.",
+ "baseline": "the group's rise rate over the same training rows",
+ "walk_forward": "each calendar year from 2005 is forecast by a model trained on all earlier years; training rows whose outcome ends on or after 1 January of the forecast year are dropped",
+ "sampling": "training and scoring use every session; uncertainty is judged by resampling whole calendar quarters (all markets together), 2000 draws, so overlapping outcomes and markets moving together do not count as independent",
+ "development_end": "2024-01-01: forecasts scored 2005-2023, outcomes must also end before 2024-01-01",
+ "locked_years": "2024-01-01 to 2026-12-23: one look, only for cells that pass development",
+ "score": "Brier skill = 1 - Brier(model) / Brier(baseline)",
+ "pass": "development skill above 0 with the interval's lower bound above 0 at 1 - 0.05/12 (3 groups x 4 horizons); then in the locked years skill above 0 with the 95% lower bound above 0",
+ "also_reported": ["share of forecasts on the right side of 50%, next to always saying 'up'", "rise rate by forecast bucket (calibration)"],
+ "range_forecast": {
+  "why": "how far a market moves is usually more predictable than which way; judged separately, never as a direction call",
+  "rule": "80% range for the N-session log return = the group's 10th and 90th training percentiles of (N-session return / (s*sqrt(N))), times s*sqrt(N); s = exponentially weighted std of daily returns, half-life 21 sessions",
+  "baseline": "the same percentiles with s = the market's full-history std up to t",
+  "pass": "actual coverage between 75% and 85% in development AND in the locked years, and mean pinball loss (10%, 90%) lower than the baseline in both. Range cells always get their locked look, since there is nothing to pick"
+ },
+ "use": "descriptive only: shown on the site with its test result. It never changes a card, gate, alert or virtual trade. A failed cell shows the plain past rise rate and says direction is not predictable there.",
+ "rules": ["one run on development, one look at the locked years; never re-run or tuned on them", "a changed feature or model is direction_v2 with its own registration and fresh data"]
+}
