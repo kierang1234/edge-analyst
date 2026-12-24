@@ -1,0 +1,32 @@
+# Live scanner pattern rules (docs/LIVE_SCANNER_PLAN.md, section 2). ATR = average true range of the last `atr` candles, same timeframe.
+# Changing a number after the backtest is a new version: bump `version` and re-test before it is used live.
+version: 1
+atr: 14
+swing_candles: 2                  # a swing needs this many lower highs (higher lows) on each side
+fvg:
+  min_atr: 0.15                   # smallest gap
+  consecutive: true               # its three candles must follow each other: an overnight gap is not an FVG
+sweep:
+  min_atr: 0.05                   # how far beyond the level
+  within: 3                       # candles to close back inside, counting the piercing one
+bos:
+  body_atr: 1.2                   # displacement: one body this big, or 3 candles in a row
+order_block:
+  lookback: 5
+  before: move_start              # move_start: last opposite candle at or before the move's lowest (highest) point; displacement: right before its strong part
+levels:
+  previous_day: true
+  hourly_swings: true
+  equal: true
+  sessions: true                  # Asia and London; only when the candles cover those hours (not on Alpaca)
+  equal_atr: 0.1                  # how close two swings must be to count as equal
+  max_age_days: 5                 # trading days a swing or equal level stays in play
+smt:
+  match_candles: 3                # the two markets' swings must be this close in time
+power_of_3:
+  min_candles: 6
+  max_atr: 1.0                    # the whole range fits inside this
+  sweep_within: 12                # candles from the end of the range to the sweep
+  bos_within: 12                  # candles from the sweep to the break the other way
+  must_hold: false                # true: cancelled if price goes beyond the false break before the BOS
+smt_pairs: {US100: US500, GOLD: SILVER, OIL: BRENT}

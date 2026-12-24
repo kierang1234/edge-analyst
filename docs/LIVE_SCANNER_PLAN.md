@@ -89,6 +89,16 @@ exchange); the Capital.com client stays, tested but never connected, for later.
 - The 2016-2026 test history is the same funds on the full tape, so problem 8 shrinks; problem 5 does too (the feed contacts price-only
   addresses, never Alpaca's trading one).
 
+### Stage 2 notes (24 Dec 2026): details the plan left open
+Code `quantscreen/scanner/patterns.py`, rules `config/scanner.yaml`, random real examples `docs/scanner_examples/`.
+- Regular-session candles only. 1h candles are built from the 15m ones, starting 09:30 New York.
+- An FVG's three candles must follow each other, so an overnight gap isn't one.
+- Levels: previous day's lasts one day; 1h swings and equal highs / lows last 5 trading days; each is swept or run through once.
+- Power of 3: the sweep must come within 12 candles of the range ending.
+- Waiting for the user, both switches off: (a) order block = last opposite candle right before the strong part of the move (`before: displacement`):
+  a different candle on 31-37% of breaks; (b) Power of 3 cancelled when price goes beyond the false break before the BOS (`must_hold`): US Tech 100
+  94 -> 49, gold 146 -> 84, oil 103 -> 68 patterns, 2016-2026. Counted before any result was looked at.
+
 ## 5. Backtest
 - Tune on 2016-2023. One test on 2024 to 23 Dec 2026. Registered in writing first. Correct for every variant, including the 100+ search cells already logged.
 - Costs: spread, slippage, overnight fee when held past the cut-off.

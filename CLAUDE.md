@@ -472,6 +472,9 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   (`candle_delay`; user's call: 13-46% of patterns on IEX's own candles aren't on the full tape, `research/live_scanner/feed_patterns.py`). The
   backtest must wait the same 15 minutes. Candles: provider name `alpaca-sip` in `data/live.db`.
 - `python -m quantscreen.livefeed check | history | run [--minutes N] [--drop-after S] | status`. The free plan may allow one stream at a time.
+- Stage 2, `quantscreen/scanner/patterns.py` (`analyse(d15, tf, rules, partner15, all_hours)`; built on `engine/smc/blocks.py`; every pattern has a
+  `known` bar) with rules in `config/scanner.yaml`: one code path for live and backtest. Tests `tests/test_scanner_patterns.py` (incl. cutting the
+  future off). Example charts: `python -m research.live_scanner.pattern_examples` -> `docs/scanner_examples/`.
 - Approved changes to the brief: BOS and FVG / order block count as one confluence category (3 of 6 needed); the 100+ negative block also
   applies to the parent group; results assume entry 2 minutes after the alert; no alerts 30 min before to 15 min after high-impact news.
 
