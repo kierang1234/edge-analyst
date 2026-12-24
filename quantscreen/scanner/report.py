@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from ..book.working import stats
-from .mail import NAMES, STRATEGY
+from .names import NAMES, STRATEGY
 from .setups import CATEGORIES
 
 MIN_SUGGEST = 30

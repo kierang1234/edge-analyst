@@ -147,6 +147,23 @@ def test_opening_a_link_records_nothing_and_pressing_does(site):
     assert "Choose Take or Skip" in web.post(url.split("?")[0], data={"choice": "buy"}).text and C.get(c, j)[1]["choice"] == "take"
 
 
+def test_the_page_works_where_the_chart_library_is_missing():
+    """The website installs requirements.txt only, which has no matplotlib (it broke the first deploy)."""
+    import subprocess
+    import sys
+    src = ("import sys\nclass B:\n def find_spec(self, n, p=None, t=None):\n  if n.split('.')[0] == 'matplotlib': raise ImportError(n)\nsys.meta_path.insert(0, B())\n"
+           "import json\nimport app.scanner_page as P\nfrom quantscreen.scanner import choices, report\nassert 'reached the website' in P.view(None, None)\n"
+           f"assert 'US Tech 100' in P.view(json.loads({json.dumps(json.dumps({**alert(), 'outcome': None, 'r': None, 'result': None}))}), None)")
+    r = subprocess.run([sys.executable, "-c", src], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-600:]
+
+
+def test_an_alert_not_online_yet_can_still_be_answered(site):
+    web, _, _, j = site
+    path = C.links("not copied yet")["skip"].replace(C.SITE, "").split("?")[0]
+    assert "reached the website yet" in web.get(path).text and "Saved: TAKE" in web.post(path, data={"choice": "take"}).text
+
+
 def test_a_wrong_link_is_refused(site):
     web, url, _, j = site
     path = url.split("?")[0]

@@ -13,17 +13,11 @@ from matplotlib.patches import Rectangle  # noqa: E402
 
 from ..notify.draw import BG, DOWN, FG, GRID, UP  # noqa: E402
 from . import patterns as P  # noqa: E402
+from .names import DUB, NAMES, STRATEGY, dub  # noqa: E402
 from .setups import CATEGORIES  # noqa: E402
 
-DUB = "Europe/Dublin"
-NAMES = {"US100": ("US Tech 100", "QQQ fund"), "GOLD": ("Gold", "GLD fund"), "OIL": ("Crude oil", "USO fund")}
-STRATEGY = {"sweep": "Liquidity sweep, then break of structure", "smt": "SMT divergence, then break of structure", "power_of_3": "Power of 3"}
 PARTNER = {"US100": "US 500", "GOLD": "silver", "OIL": "Brent oil"}
 BLUE, ORANGE, GREEN = "#4aa3ff", "#fbbf24", "#22c55e"
-
-
-def dub(t, fmt="%H:%M") -> str:
-    return pd.Timestamp(t).tz_convert(DUB).strftime(fmt)
 
 
 def agree_text(a: dict) -> tuple:

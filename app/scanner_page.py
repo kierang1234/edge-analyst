@@ -23,7 +23,7 @@ def page(body: str, status: int = 200) -> HTMLResponse:
 
 
 def view(a, ch, picked: str = "", note: str = "", bad: bool = False) -> str:
-    from quantscreen.scanner.mail import NAMES, dub
+    from quantscreen.scanner.names import NAMES, dub
     h = ["<div class=warn>PAPER TEST. These alert rules lost money in testing. Not a trade call.</div>"]
     if note:
         h.append(f"<p class='{'no' if bad else 'ok'}' role=status>{escape(note)}</p>")
