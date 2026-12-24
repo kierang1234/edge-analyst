@@ -1,6 +1,6 @@
 # Live opportunity scanner: plan for approval (24 Dec 2026)
 
-Status: **approved 24 Dec 2026; stage 1 (data feed) built, waiting for the demo key.** Advisory only: it never places, changes or cancels an order.
+Status: **approved 24 Dec 2026; stage 1 (data feed) built on Alpaca, live check at the US open under way.** Advisory only: it never places, changes or cancels an order.
 
 ## 1. What exists and what gets reused
 
@@ -69,6 +69,20 @@ The other existing strategies plug in through the same interface: live scanner r
 - Closed candles come from the price-history endpoint just after each close (it has bid, ask and volume). The stream supplies live price only, because its candles are documented as bid-only and nothing says whether the unfinished one is included.
 - Session renewed before its 10-minute expiry; ping inside 5 minutes; on a drop, reconnect with growing waits, resubscribe and backfill the gap before alerts resume.
 - Stale: no quote for 60 seconds while the market is open, or a missing closed candle. Alerts pause and the page says so.
+
+### Amendment 1 (24 Dec 2026, user's call): Alpaca instead of Capital.com
+Capital.com gives no API key, even for demo, until the account is identity-verified. The live provider is now Alpaca's free stream (IEX, one US
+exchange); the Capital.com client stays, tested but never connected, for later.
+- Markets are US funds standing in for the CFDs: QQQ (US Tech 100), GLD (gold), USO (crude oil). Levels must be converted for Trading 212 and
+  are approximate.
+- Regular New York session only (14:30-21:00 Dublin; clocks and half days handled). No Asia / London highs and lows live.
+- Candles are IEX trade prices from 27 Jul 2020 on. Against the full US tape, regular-session 15m candles 20 Oct - 23 Dec 2026, average
+  difference in highs / lows as a share of a normal candle's range: QQQ 0.04 / 0.03, GLD 0.06 / 0.06, USO 0.17 / 0.16; 1% of candles differ by more
+  than 0.21, 0.34 and 0.83. USO also had about 29 candles missing of 1,196. The sweep rule needs only 0.05 ATR, so oil patterns on this feed
+  may be wrong: stage 2 must count how many patterns differ between the two feeds before oil is alerted on.
+- IEX volume is 2-4% of the US total: usable only against its own past, never as total volume.
+- The 2016-2026 test history is the same funds on the full tape, so problem 8 shrinks; problem 5 does too (the feed contacts price-only
+  addresses, never Alpaca's trading one).
 
 ## 5. Backtest
 - Tune on 2016-2023. One test on 2024 to 23 Dec 2026. Registered in writing first. Correct for every variant, including the 100+ search cells already logged.

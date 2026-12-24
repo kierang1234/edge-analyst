@@ -32,7 +32,8 @@ class Market:
         self.last: dict = {}                         # timeframe -> open time of the newest closed candle stored
         self.ready = False                           # backfilled since the last (re)connect
         self.open = True                             # the provider's own market status
-        self.opened: pd.Timestamp | None = None      # when it was last seen reopening
+        self.opened: pd.Timestamp | None = None      # when this session opened (or was seen reopening)
+        self.shut: pd.Timestamp | None = None        # when it was seen closing
 
 
 class FeedService:
@@ -45,6 +46,7 @@ class FeedService:
         self.on_quote, self.on_candle = on_quote, on_candle
         self.max_wait, self.poll, self.status_path = max_wait, poll, status_path
         self.connected, self.drops, self.problem = False, 0, ""
+        self.started: pd.Timestamp | None = None     # when the current connection attempt began
         self._force: asyncio.Event | None = None     # made in run(): Python 3.9 ties an Event to the loop it is created in
 
     # ---- candles
@@ -66,7 +68,8 @@ class FeedService:
         if df.empty:
             return 0
         self.store.write(self.feed.name, m.key, tf, df[BID])
-        self.store.write(self.feed.name + "-ask", m.key, tf, df[ASK].set_axis(BID[:4], axis=1).assign(Volume=df["Volume"]))
+        if ASK[0] in df:
+            self.store.write(self.feed.name + "-ask", m.key, tf, df[ASK].set_axis(BID[:4], axis=1).assign(Volume=df["Volume"]))
         m.last[tf] = df.index[-1] if old is None else max(old, df.index[-1])
         new = df if old is None else df[df.index > old]
         if self.on_candle and m.ready:               # a backfill isn't live: it never reaches the scanner as news
@@ -110,7 +113,7 @@ class FeedService:
             rows.append({"market": k, "name": m.spec["name"], "state": why, "alerts_ok": ok, "bid": q and q.bid, "ask": q and q.ask,
                          "spread": q and round(q.ask - q.bid, 5), "price_time": q and q.ts.tz_convert(DUBLIN).strftime("%d %b %H:%M:%S"),
                          "candles": {tf: t.tz_convert(DUBLIN).strftime("%d %b %H:%M") for tf, t in m.last.items()}})
-        return {"provider": self.feed.name + " (demo)", "updated_utc": now.isoformat(timespec="seconds"), "updated": now.tz_convert(DUBLIN).strftime("%d %b %H:%M:%S"),
+        return {"provider": self.feed.label, "updated_utc": now.isoformat(timespec="seconds"), "updated": now.tz_convert(DUBLIN).strftime("%d %b %H:%M:%S"),
                 "connected": self.connected, "drops": self.drops, "problem": self.problem, "markets": rows}
 
     # ---- loops
@@ -129,26 +132,32 @@ class FeedService:
 
     async def _stream_once(self) -> None:
         gen, fill, nxt, forced = self.feed.quotes([m.epic for m in self.markets.values()]), None, None, None
+        self._force.clear()
+        self.started = self.clock()
         try:
             while True:
-                nxt, forced = asyncio.ensure_future(gen.__anext__()), asyncio.ensure_future(self._force.wait())
-                await asyncio.wait({nxt, forced}, return_when=asyncio.FIRST_COMPLETED)
+                nxt, forced = nxt or asyncio.ensure_future(gen.__anext__()), asyncio.ensure_future(self._force.wait())
+                await asyncio.wait({nxt, forced} | ({fill} if fill else set()), return_when=asyncio.FIRST_COMPLETED)
                 forced.cancel()
                 if self._force.is_set():
                     self._force.clear()
                     raise FeedError(self.problem or "Disconnected on purpose")
-                q = nxt.result()
-                if not self.connected:
-                    self.connected = True
-                    self.log("Connected: prices are streaming")
-                    fill = asyncio.create_task(self.backfill())     # after subscribing, so nothing falls between the two
                 if fill and fill.done():
                     fill.result()                                   # a failed backfill reconnects instead of passing as live
                     fill, self.problem = None, ""
-                self._take(q)
+                if not nxt.done():
+                    continue
+                q, nxt = nxt.result(), None
+                if not self.connected:
+                    self.connected = True
+                    self.log("Connected to the price stream")
+                    fill = asyncio.create_task(self.backfill())     # after subscribing, so nothing falls between the two
+                if q is not None:
+                    self._take(q)
         except StopAsyncIteration:
             raise FeedError("Price stream closed") from None
         finally:
+            self.started = None
             left = [t for t in (nxt, forced, fill) if t]
             for t in left:
                 t.cancel()
@@ -179,21 +188,20 @@ class FeedService:
         while True:
             await asyncio.sleep(self.poll)
             now, limit = self.clock(), self.cfg["stale_seconds"]
-            silent = []
             for m in self.markets.values():
                 try:
                     quiet = m.got is None or (now - m.got).total_seconds() > limit
-                    if (quiet or not m.open) and now >= asked.get(m.key, now):
-                        asked[m.key] = now + pd.Timedelta(seconds=limit)
-                        is_open = (await asyncio.to_thread(self.feed.market, m.epic)).open
-                        if is_open and not m.open:
-                            m.opened = now
+                    if self.feed.local_status or ((quiet or not m.open) and now >= asked.get(m.key, now)):
+                        is_open, since = await asyncio.to_thread(self.feed.status, m.epic)
+                        if since is not None or (is_open and not m.open):
+                            m.opened = since if since is not None else now
+                        if m.open and not is_open:
+                            m.shut = now
                         if is_open != m.open:
                             self.log(f"{m.key}: market {'open' if is_open else 'closed'}")
                         m.open = is_open
-                        if is_open and m.got is not None:
-                            silent.append(m.key)
-                    if m.ready and m.open:
+                        asked[m.key] = now + pd.Timedelta(seconds=limit)
+                    if m.ready and (m.open or (m.shut is not None and now - m.shut < pd.Timedelta(minutes=5))):     # and the session's last candle
                         for tf in self.cfg["timeframes"]:
                             due = (now - pd.Timedelta(seconds=3)).floor(STEP[tf]) - STEP[tf]
                             if m.last.get(tf) is None or m.last[tf] < due:
@@ -202,7 +210,9 @@ class FeedService:
                     raise
                 except FeedError as e:
                     self.log(f"{m.key}: {e}")
-            if self.connected and silent and all(k in silent or not m.open for k, m in self.markets.items()):
+            active = [m for m in self.markets.values() if m.open]
+            heard = max([self.started] + [m.got for m in active if m.got is not None]) if self.started is not None else now
+            if active and (now - heard).total_seconds() > limit:
                 self.problem = "Connected, but no prices are arriving"
                 self.drop()
 

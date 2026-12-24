@@ -28,6 +28,7 @@ GAP_S = 0.12              # under its 10 requests a second
 
 class CapitalFeed(LiveFeed):
     name = "capital"
+    label = "Capital.com (demo)"
 
     def __init__(self, http=None, connect=None, env=None, sleep=time.sleep):
         if http is None:
@@ -150,6 +151,8 @@ class CapitalFeed(LiveFeed):
                     if d.get("status") not in (None, "OK"):
                         self._tokens = {}         # a refused message is nearly always an expired session: log in again on the next try
                         raise FeedError("Capital.com refused the price stream")
+                    if d.get("destination") == "marketData.subscribe":
+                        yield None
                     if d.get("destination") == "quote":
                         p = d["payload"]
                         if p.get("bid") is not None and p.get("ofr") is not None:

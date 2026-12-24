@@ -1,14 +1,14 @@
-# Live scanner markets (docs/LIVE_SCANNER_PLAN.md). To add one: copy a block, set `epic` to the feed's own code
-# (python -m quantscreen.livefeed find "germany 40" lists them), then enabled: true.
+# Live scanner markets (docs/LIVE_SCANNER_PLAN.md). To add one: copy a line and set the code each provider uses
+# (alpaca: the US ticker; capital: python -m quantscreen.livefeed find "germany 40"), then enabled: true.
 # role: trade = scanned for setups; reference = only compared against (SMT divergence).
-provider: capital
+provider: alpaca           # alpaca (US funds, New York session) or capital (CFDs; needs a verified Capital.com account)
 timeframes: [15m, 1h]
 backfill_days: 60
 stale_seconds: 60          # no quote for this long while the market is open: alerts pause
 candle_grace_seconds: 90   # a closed candle this late counts as missing: alerts pause
 markets:
-  US100:  {epic: US100,       name: US Tech 100,  type: index,     role: trade,     enabled: true}
-  GOLD:   {epic: GOLD,        name: Gold,         type: commodity, role: trade,     enabled: true}
-  OIL:    {epic: OIL_CRUDE,   name: Crude oil,    type: commodity, role: trade,     enabled: true}
-  US500:  {epic: US500,       name: US 500,       type: index,     role: reference, enabled: false}
-  SILVER: {epic: SILVER,      name: Silver,       type: commodity, role: reference, enabled: false}
+  US100:  {alpaca: QQQ, capital: US100,     name: US Tech 100,  type: index,     role: trade,     enabled: true}
+  GOLD:   {alpaca: GLD, capital: GOLD,      name: Gold,         type: commodity, role: trade,     enabled: true}
+  OIL:    {alpaca: USO, capital: OIL_CRUDE, name: Crude oil,    type: commodity, role: trade,     enabled: true}
+  US500:  {alpaca: SPY, capital: US500,     name: US 500,       type: index,     role: reference, enabled: false}
+  SILVER: {alpaca: SLV, capital: SILVER,    name: Silver,       type: commodity, role: reference, enabled: false}

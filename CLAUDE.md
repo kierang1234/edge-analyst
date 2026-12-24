@@ -463,13 +463,15 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
 
 ## Live opportunity scanner (24 Dec 2026, user's brief; docs/LIVE_SCANNER_PLAN.md, approved the same day)
 - Advisory only, built in stages with a stop after each: 1 data feed, 2 patterns, 3 backtest, 4 alerts, 5 review and tracking, 6 page.
-- Stage 1, `quantscreen/livefeed/`: `base.LiveFeed` (interface; new provider = one class + `get_feed`), `capital.py` (Capital.com DEMO: the host
-  is a constant and `_call` allows only session, ping, markets and prices, because its keys can all trade; never widen ALLOWED to orders,
-  positions or accounts: tests/test_livefeed.py fails), `service.py` (backfill, reconnect, refill the gap before alerts resume, `health()` =
-  may alerts run and why). Markets in `config/live_markets.yaml`. Candles: closed 15m / 1h by REST (bid under provider `capital`, ask under
-  `capital-ask`) in `data/live.db`; the stream gives live price only. Volume is broker volume.
-- `python -m quantscreen.livefeed check | find TEXT | history | run [--minutes N] [--drop-after S] | status`. Keys CAPITAL_DEMO_API_KEY,
-  CAPITAL_DEMO_LOGIN, CAPITAL_DEMO_PASSWORD in `.env`, added by the user: never ask for, read or print them.
+- Stage 1, `quantscreen/livefeed/`: `base.LiveFeed` (interface; new provider = one class + `get_feed`), `service.py` (backfill, reconnect, refill
+  the gap before alerts resume, `health()` = may alerts run and why). Provider and each market's code per provider: `config/live_markets.yaml`.
+- Provider = Alpaca's free IEX stream (user's call, 24 Dec 2026: Capital.com gives no API key, even demo, without identity verification).
+  `alpaca.py` contacts data hosts only, never the trading host; `capital.py` (demo host constant, whitelisted requests) is tested but has never
+  connected. Never widen either ALLOWED list: tests/test_livefeed.py fails. QQQ / GLD / USO stand in for US100 / GOLD / OIL, New York session
+  only; no Asia / London levels live. IEX candles start 27 Jul 2020 and are close to the full tape on QQQ and GLD but not USO (highs and lows
+  off by ~0.17 of a candle's range): don't trust oil patterns on this feed until stage 2 has compared them. Candles: closed 15m / 1h,
+  provider name `alpaca-iex` in `data/live.db`.
+- `python -m quantscreen.livefeed check | history | run [--minutes N] [--drop-after S] | status`. The free plan may allow one stream at a time.
 - Approved changes to the brief: BOS and FVG / order block count as one confluence category (3 of 6 needed); the 100+ negative block also
   applies to the parent group; results assume entry 2 minutes after the alert; no alerts 30 min before to 15 min after high-impact news.
 

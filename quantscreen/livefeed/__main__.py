@@ -1,6 +1,6 @@
 """python -m quantscreen.livefeed check | find TEXT | history | run [--minutes N] [--drop-after SECONDS] | status
 
-Read-only demo prices. Nothing here can place, change or cancel an order.
+Read-only prices. Nothing here can place, change or cancel an order.
 """
 from __future__ import annotations
 
@@ -78,7 +78,7 @@ def main(argv=None) -> int:
             for m in feed.find(a.text)[:25]:
                 print(f"{m.epic:<22}{m.name:<40}{'open' if m.open else 'closed'}")
         elif a.cmd == "check":
-            print("Demo login works")
+            print(f"{feed.label}: key accepted")
             for k, s in cfg["markets"].items():
                 m = feed.market(s["epic"])
                 print(f"{k:<7}{m.name:<28}{'open' if m.open else 'closed':<8}bid {m.bid}  ask {m.ask}")

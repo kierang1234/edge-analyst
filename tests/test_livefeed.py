@@ -10,6 +10,7 @@ import pytest
 import websockets
 
 from quantscreen.data.store import BarStore
+from quantscreen.livefeed import alpaca as A
 from quantscreen.livefeed import capital as C
 from quantscreen.livefeed.__main__ import first_day, table
 from quantscreen.livefeed.base import FeedError, LoginError, Quote, load_config
@@ -82,7 +83,8 @@ def test_no_order_address_and_no_live_host_in_the_code():
     for f in Path(C.__file__).parent.glob("*.py"):
         s = f.read_text().lower()
         assert not re.search(r"/positions|workingorders|/orders|/confirms|/accounts", s), f.name
-        assert "//api-capital.backend" not in s, f.name          # the live-money host
+        for host in ("//api-capital.backend", "api.alpaca.markets", "paper-api", "broker-api"):     # hosts that can trade (demo Capital.com aside)
+            assert host not in s, f.name
     assert C.HOST.startswith("https://demo-")
 
 
@@ -294,4 +296,147 @@ def test_dublin_time_across_the_clock_changes(tmp_path):
 
 def test_config_markets():
     cfg = load_config()
-    assert list(cfg["markets"]) == ["US100", "GOLD", "OIL"] and cfg["markets"]["OIL"]["epic"] == "OIL_CRUDE"
+    assert cfg["provider"] == "alpaca" and {k: v["epic"] for k, v in cfg["markets"].items()} == {"US100": "QQQ", "GOLD": "GLD", "OIL": "USO"}
+
+
+# ---- Alpaca
+AENV = {"APCA_API_KEY_ID": "KEY-SECRET", "APCA_API_SECRET_KEY": "PASS-SECRET"}
+
+
+class AHttp:
+    def __init__(self, status=200, bars=()):
+        self.calls, self.status, self.bars = [], status, list(bars)
+
+    def get(self, url, params=None, headers=None, **kw):
+        assert url.startswith("https://data.alpaca.markets/v2/stocks/") and kw["allow_redirects"] is False
+        self.calls.append(url)
+        if not url.endswith("/bars"):
+            return Reply(self.status, {"quote": {"bp": 1.0, "ap": 1.1}})
+        half = len(self.bars) // 2
+        return Reply(self.status, {"bars": self.bars[half:]} if params.get("page_token") else {"bars": self.bars[:half], "next_page_token": "n"})
+
+
+def afeed(http=None, env=AENV, **kw):
+    return A.AlpacaFeed(http=http or AHttp(), env=env, **kw)
+
+
+@pytest.mark.parametrize("path", ["/v2/orders", "/v2/positions", "/v2/account", "/v2/stocks/QQQ/../orders", "/v2/stocks/QQQ/bars/x", "/v2/stocks/qqq;x/bars"])
+def test_alpaca_only_price_requests_leave(path):
+    h = AHttp()
+    with pytest.raises(PermissionError):
+        afeed(h)._get(path, {})
+    assert h.calls == []
+
+
+def test_alpaca_secrets_never_reach_an_error():
+    class Broken(AHttp):
+        def get(self, *a, **k):
+            raise OSError("KEY-SECRET PASS-SECRET")
+    for h, kind in ((AHttp(403), LoginError), (Broken(), FeedError)):
+        with pytest.raises(kind) as e:
+            afeed(h).login()
+        assert "SECRET" not in str(e.value) and e.value.__cause__ is None
+    with pytest.raises(LoginError, match="APCA_API_KEY_ID"):
+        afeed(env={}).login()
+
+
+def test_alpaca_candles_drop_the_forming_one_and_follow_pages():
+    now = pd.Timestamp.now(tz="UTC")
+    ts = pd.date_range(end=now.floor("15min"), periods=8, freq="15min")
+    bars = [{"t": t.isoformat(), "o": 1, "h": 2, "l": 0.5, "c": 1.5, "v": 9} for t in ts]
+    df = afeed(AHttp(bars=bars)).candles("QQQ", "15m", ts[0], now)
+    assert list(df.index) == list(ts[:-1]) and "AskClose" not in df
+
+
+@pytest.mark.parametrize("utc,is_open", [("2026-12-23 14:29", False), ("2026-12-23 14:30", True), ("2026-12-23 20:59", True), ("2026-12-23 21:00", False),
+                                         ("2026-12-24 17:59", True), ("2026-12-24 18:00", False),      # half day
+                                         ("2026-12-25 16:00", False), ("2026-12-26 16:00", False),     # Christmas, Saturday
+                                         ("2026-03-09 13:30", True), ("2026-03-06 13:30", False)])      # New York's clocks changed on 8 March
+def test_alpaca_session(utc, is_open):
+    assert A.session(T(utc))[0] is is_open
+
+
+class AServer:
+    """Alpaca's stream: hello, auth, subscription, then quotes (with a one-sided and a far-too-wide one mixed in)."""
+    def __init__(self, error=None):
+        self.error, self.conns = error, []
+
+    async def handle(self, ws):
+        self.conns.append(ws)
+        try:
+            await ws.send('[{"T":"success","msg":"connected"}]')
+            assert json.loads(await ws.recv())["action"] == "auth"
+            if self.error:
+                await ws.send(json.dumps([{"T": "error", "code": self.error, "msg": "KEY-SECRET"}]))
+                return await ws.wait_closed()
+            await ws.send('[{"T":"success","msg":"authenticated"}]')
+            syms = json.loads(await ws.recv())["quotes"]
+            await ws.send(json.dumps([{"T": "subscription", "quotes": syms}]))
+            while True:
+                t = pd.Timestamp.now(tz="UTC").isoformat()
+                await ws.send(json.dumps([{"T": "q", "S": s, "bp": b, "ap": a, "t": t} for s in syms for b, a in ((0, 101), (90, 110), (100, 100.1))]))
+                await asyncio.sleep(0.02)
+        except websockets.ConnectionClosed:
+            pass
+
+
+def alpaca_live(tmp_path, srv, script):
+    async def go():
+        async with websockets.serve(srv.handle, "127.0.0.1", 0) as s:
+            port = s.sockets[0].getsockname()[1]
+            end = pd.Timestamp.now(tz="UTC").floor("15min")
+            bars = [{"t": t.isoformat(), "o": 1, "h": 2, "l": 0.5, "c": 1.5, "v": 9} for t in pd.date_range(end=end, periods=20, freq="15min")]
+            f = afeed(AHttp(bars=bars), connect=lambda url, **k: websockets.connect(f"ws://127.0.0.1:{port}", **k))
+            f.status = lambda epic: (True, end - pd.Timedelta(hours=5))
+            mk = {"US100": {"epic": "QQQ", "name": "US Tech 100"}, "GOLD": {"epic": "GLD", "name": "Gold"}}
+            svc = FeedService(f, {**CFG, "timeframes": ["15m"], "markets": mk}, BarStore(tmp_path / "live.db"), log=lambda *_: None, max_wait=0.2, poll=0.05, status_path=None)
+            task = asyncio.create_task(svc.run())
+            try:
+                await script(svc, task)
+            finally:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+    asyncio.run(go())
+
+
+def test_alpaca_streams_filters_bad_quotes_and_recovers(tmp_path):
+    srv = AServer()
+
+    async def script(svc, task):
+        await until(lambda: ok(svc))
+        q = svc.markets["US100"].quote
+        assert (q.bid, q.ask) == (100, 100.1)
+        await srv.conns[0].close()
+        await until(lambda: svc.drops == 1)
+        await until(lambda: ok(svc))
+    alpaca_live(tmp_path, srv, script)
+
+
+@pytest.mark.parametrize("code,fatal", [(402, True), (406, False)])
+def test_alpaca_bad_key_stops_but_a_second_connection_waits(tmp_path, code, fatal):
+    async def script(svc, task):
+        if fatal:
+            with pytest.raises(LoginError) as e:
+                await asyncio.wait_for(asyncio.shield(task), 5)
+            assert "SECRET" not in str(e.value)
+        else:
+            await until(lambda: "another is open" in svc.problem)
+            assert not task.done() and not svc.connected
+    alpaca_live(tmp_path, AServer(code), script)
+
+
+def test_the_sessions_last_candle_is_fetched_after_the_close(tmp_path):
+    got = []
+
+    async def go():
+        svc = fixed(tmp_path, "2026-12-21 21:00:04", on_candle=lambda k, tf, ts, row: got.append((k, tf, ts)))
+        svc.poll, svc.feed.local_status = 0.01, True
+        svc.feed.status = lambda epic: (False, T("2026-12-21 14:30"))
+        for m in svc.markets.values():
+            m.last = {"15m": T("2026-12-21 20:30"), "1h": T("2026-12-21 19:00")}
+        t = asyncio.create_task(svc._check())
+        await until(lambda: len(got) == 4)
+        t.cancel()
+        assert svc.health("US100") == (False, "market closed")
+    asyncio.run(go())
+    assert ("US100", "15m", T("2026-12-21 20:45")) in got and ("GOLD", "1h", T("2026-12-21 20:00")) in got
