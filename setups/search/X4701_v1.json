@@ -1,0 +1,31 @@
+{
+ "id": "X4701",
+ "version": 1,
+ "name": "High-volume return premium on Nasdaq-100 stocks as Invest shares (buy after a 50-session volume high, hold 20 sessions)",
+ "written": "2026-12-24, before any run (strategy search round 47, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 47,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism here (investor attention / visibility from trading volume), with a published basis: Gervais, Kaniel and Mingelgrin 2001 (JF): stocks with unusually high volume on a day (the top of a 50-day window) earn more over the next month than those with unusually low volume; Kaniel, Ozoguz and Starks 2012 (JFE) find the same in 41 countries. Not tested here before: the ledger's volume rules are intraday breakout confirmations (X501/X502/X601, ICT volume checks, library RVOL breakout), not a volume-led monthly hold; X4401 was the run-up INTO a report, X3901 the drift after it. Lots of trades: about 100 stocks, a 50-session volume high a few times a year each, 20-session holds, one at a time, 2010-2023 folds (several thousand possible trades). Cautions written before the run: many 50-day volume highs are earnings-report days, so this overlaps post-earnings drift (X3901) and is not a clean test of visibility alone; today's Nasdaq-100 members (survivorship) through a bull market, so the random-entry baseline (random holds of the same lengths in the same stocks) is the real test, as it was for X2701, X3901 and X4401; long only, while the published result is high-minus-low volume; the published premium is about 1% a month before costs, small next to a 5 ATR stop, and the Invest cost (shares profile) is charged on every trade; Yahoo daily volume (split-adjusted) may contain errors in old bars. Its prompt is a published anomaly, never a forward trade.",
+ "how_it_works": "Daily bars. Signal = a completed session whose volume is above every one of the previous 49 sessions' volumes (all positive; volumes up to the signal bar only). Buy at the next open, 5 ATR(14) stop (stop first within a bar), sell at the close 20 sessions after the fill. One position at a time per stock. Menu flags at the signal: up_day = the signal session closed above the session before; market_trend = the standard market-trend filter. Trading 212 Invest shares costs (shares profile). Long only.",
+ "base": {
+  "file": "setups/search/search_hv_premium.json",
+  "config_hash": "34e0eac8a6ea",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "nasdaq100": {
+   "markets": "nasdaq100_current",
+   "cost": "shares",
+   "filters": [
+    "up_day",
+    "market_trend"
+   ],
+   "t212": "Nasdaq-100 stocks as Trading 212 Invest shares (today's members; survivorship bias)"
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_note": "4 variants: up_day off/on x market_trend off/on. One exit (20 sessions or the 5 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}

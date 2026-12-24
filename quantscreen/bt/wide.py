@@ -1031,7 +1031,38 @@ def _earn_premium(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _hv_premium(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 47 (24 Dec 2026, strategy lab, before any run): the high-volume return premium (Gervais, Kaniel and Mingelgrin 2001,
+    'The high-volume return premium', Journal of Finance 56(3); Kaniel, Ozoguz and Starks 2012, JFE, across 41 countries): a stock
+    whose trading volume is unusually high on one day tends to earn more over the following month (more visibility, more buyers).
+    Signal = a completed session whose volume is above every one of the previous `lookback` - 1 (49) sessions' volumes, all of them
+    positive (volumes up to the signal bar only). Buy at the next open, stop `stop_atr` (5) ATR(14) up to the signal bar; out at the
+    close `hold` (20) sessions after the fill. One position at a time per stock. Flag at the signal: up_day = the signal session closed
+    above the session before. Long only."""
+    e = cfg["entry"]
+    lb, hold, k_stop = int(e.get("lookback", 50)), int(e.get("hold", 20)), float(e.get("stop_atr", 5))
+    if len(df) < lb + 30 or "Volume" not in df:
+        return []
+    v = df["Volume"].to_numpy(float)
+    c = df["Close"].to_numpy(float)
+    a = atr(df)
+    prev = pd.Series(v).shift(1).rolling(lb - 1, min_periods=lb - 1)
+    pmax, pmin = prev.max().to_numpy(), prev.min().to_numpy()
+    n, out, busy = len(df), [], -1
+    for i in range(lb, n - 1):
+        if i <= busy or np.isnan(pmax[i]) or not (pmin[i] > 0) or not (v[i] > pmax[i]):
+            continue
+        if np.isnan(a[i]) or a[i] <= 0:
+            continue
+        out.append({"i": i, "side": 1, "type": "market", "stop_dist": k_stop * float(a[i]), "valid_until": i + 1, "exit_by": None,
+                    "max_bars": hold + 1, "atr": float(a[i]), "flags": {"up_day": bool(c[i] > c[i - 1])}})
+        busy = i + 1 + hold
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "hv_premium":
+        return _hv_premium(df, cfg)
     if cfg["entry"]["rule"] == "lt_reversal":
         return _lt_reversal(df, cfg)
     if cfg["entry"]["rule"] == "earn_premium":

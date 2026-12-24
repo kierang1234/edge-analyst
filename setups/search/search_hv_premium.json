@@ -1,0 +1,19 @@
+{
+ "id": "search_hv_premium",
+ "timeframe": "1d",
+ "hypothesis": "The high-volume return premium: a stock whose daily volume is unusually high (the highest of the last 50 sessions) tends to earn more over the following month, because the volume makes it more visible to investors (Gervais, Kaniel and Mingelgrin 2001, 'The high-volume return premium', Journal of Finance 56(3); Kaniel, Ozoguz and Starks 2012, 'The high volume return premium: cross-country evidence', JFE 103(2)). Buy at the next open after a 50-session volume high, hold 20 sessions, 5 ATR stop.",
+ "direction": "long",
+ "entry": {
+  "rule": "hv_premium",
+  "lookback": 50,
+  "hold": 20,
+  "stop_atr": 5
+ },
+ "stop": {"rule": "atr", "atr_mult": 5},
+ "targets": [],
+ "exit": {},
+ "universe": "nasdaq100_current",
+ "costs": ["shares"],
+ "version": 1,
+ "written": "2026-12-24, before any run (strategy search round 47, strategy lab: high-volume return premium, Invest shares)"
+}
