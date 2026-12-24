@@ -1,0 +1,76 @@
+{
+ "from": "2025-12-01T00:00:00Z",
+ "to": "2026-12-23T23:00:00Z",
+ "timeframe": "15m, regular session",
+ "markets": {
+  "QQQ": {
+   "FVG": {
+    "live": 1356,
+    "full": 1143,
+    "both": 1143,
+    "false_pct": 16,
+    "missed_pct": 0
+   },
+   "BOS": {
+    "live": 412,
+    "full": 394,
+    "both": 345,
+    "false_pct": 16,
+    "missed_pct": 12
+   },
+   "Sweep": {
+    "live": 684,
+    "full": 694,
+    "both": 596,
+    "false_pct": 13,
+    "missed_pct": 14
+   }
+  },
+  "GLD": {
+   "FVG": {
+    "live": 1714,
+    "full": 1261,
+    "both": 1261,
+    "false_pct": 26,
+    "missed_pct": 0
+   },
+   "BOS": {
+    "live": 390,
+    "full": 374,
+    "both": 272,
+    "false_pct": 30,
+    "missed_pct": 27
+   },
+   "Sweep": {
+    "live": 587,
+    "full": 617,
+    "both": 454,
+    "false_pct": 23,
+    "missed_pct": 26
+   }
+  },
+  "USO": {
+   "FVG": {
+    "live": 2603,
+    "full": 1423,
+    "both": 1413,
+    "false_pct": 46,
+    "missed_pct": 1
+   },
+   "BOS": {
+    "live": 366,
+    "full": 378,
+    "both": 238,
+    "false_pct": 35,
+    "missed_pct": 37
+   },
+   "Sweep": {
+    "live": 540,
+    "full": 595,
+    "both": 341,
+    "false_pct": 37,
+    "missed_pct": 43
+   }
+  }
+ }
+}

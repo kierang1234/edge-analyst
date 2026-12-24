@@ -80,6 +80,10 @@ exchange); the Capital.com client stays, tested but never connected, for later.
   difference in highs / lows as a share of a normal candle's range: QQQ 0.04 / 0.03, GLD 0.06 / 0.06, USO 0.17 / 0.16; 1% of candles differ by more
   than 0.21, 0.34 and 0.83. USO also had about 29 candles missing of 1,196. The sweep rule needs only 0.05 ATR, so oil patterns on this feed
   may be wrong: stage 2 must count how many patterns differ between the two feeds before oil is alerted on.
+- **Pattern check** (`research/live_scanner/feed_patterns.py`, 1 Dec 2025 - 23 Dec 2026, 15m regular session; patterns counted, no results). Share of
+  the live feed's patterns that don't exist on the full tape at the same candle, FVG / BOS / sweep: QQQ 16 / 16 / 13%, GLD 26 / 30 / 23%, USO 46 / 35 / 37%.
+  Share of the real ones it misses: QQQ 0 / 12 / 14%, GLD 0 / 27 / 26%, USO 1 / 37 / 43%. Proposed fix (awaiting the user): find patterns on the
+  full-tape candles, which are free 15 minutes late, and use the live stream only for the price reaching a zone; the backtest then waits the same 15 minutes.
 - IEX volume is 2-4% of the US total: usable only against its own past, never as total volume.
 - The 2016-2026 test history is the same funds on the full tape, so problem 8 shrinks; problem 5 does too (the feed contacts price-only
   addresses, never Alpaca's trading one).
