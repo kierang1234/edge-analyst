@@ -259,6 +259,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X4501 | Long-term reversal ('value everywhere'): the 10 equity ETFs with the worst returns from 5 years to 1 year ago, monthly, as Invest shares | etfs_equity | 0 | | | | | | | no |
 
+## Round 47 (125 cells in the search so far; strict level 0.9996)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X4701 | High-volume return premium on Nasdaq-100 stocks as Invest shares (buy after a 50-session volume high, hold 20 sessions) | nasdaq100 | 2083 | 54.2 | +0.091 | +0.065 | +0.029 to +0.101 | -0.002 to +0.124 | 0.0 | no |
+
 ## Round 5 (36 cells in the search so far; strict level 0.99861)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

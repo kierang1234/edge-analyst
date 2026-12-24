@@ -1535,3 +1535,79 @@ answer is "no trade".
   - X2501's result depends on 2025 and on T-bill ETFs.
   - B3's replication leans on pre-2010 trades and one Mexican trade.
 - **Ops note for the user:** the 22 Dec lab run failed on an expired login. If `data/strategy_lab.log` shows that again, run `claude auth login`.
+
+## 2026-12-24 (Thu, UK early-morning run for Wed 23 Dec): daily update + refinement round 47
+
+- **Virtual trades, Wed 23 Dec** (live scanner, read from the online journal):
+  - 33 setups were logged and every one is settled. 11 filled, 3 won, **-5.16R in total**. 22 didn't trigger. No duplicates.
+  - By strategy:
+
+    | Strategy | Filled | Total R |
+    |---|---|---|
+    | S34 market entry (UNG, CPER) | 2 | +2.29 |
+    | S26 base (USO short) | 1 | +0.20 |
+    | S43 base (UNG) | 1 | -0.11 |
+    | S24 base, S40, S40 base, S41, S41 base (UNG longs) | 5 | -5.35 |
+    | S42 base (USO long) | 1 | -1.06 |
+    | X702 base (UNG) | 1 | -1.15 |
+
+  - Most of the loss was one bet: seven UNG longs at the same levels (entry 10.35 or nearby, stop 10.27). They all filled and were all stopped. These count as separate virtual trades but they are one market move.
+  - **One day is far too few to judge.**
+  - Spot checks agree with the settlement rules: S43 UNG took half at T1 and the rest was stopped (net -0.11R after cost); the S26 USO short took half at T1 and the rest closed at the New York close (+0.20R); the S34 market entries filled at the next open and reached T2.
+  - **Tests:** full suite 832 passed, 3 skipped (3 min), after round 47's rule was added.
+  - **Plumbing:** re-scanning the session gives the same 33 setups, with the same markets (UNG 12, CPER 6, USO 5, SLV 4, IWM 3, BNO 2, PALL 1) and matching stops. GitHub: 27 scan.yml runs since 13:00 UTC and every emails.yml run on 23 Dec succeeded. The only error in the logs is NBIS (Yahoo has no 1h history for it), which isn't a scanner market.
+- **Scoreboard** (built 23 Dec 04:00 UTC, 20 hours old; the 23 Dec nightly book job hadn't started by 00:30 UTC): 109 cells, KEPT 0, TESTING 93, DROPPED 16. No status changes since the last entry.
+- **Wide forward test** (23 Dec 04:05): 23,808 trades over 823 variants. TESTING 2030, STILL IN 6, DROPPED 142 (up from 139), KEPT 0.
+  - STILL IN: four S6 opening-range-breakout variants on indices_1h (45-53 trades, +0.12 to +0.23R a trade) and two S8 failed-breakout variants (31 trades each).
+  - Progress, not evidence: they are far from the 100-trade judgement and the strict bar.
+- **Short-term daily trial** (23 Dec 04:12): all 10 cells TESTING. E21a 21, B2 19, E20 9, N3 7, E22 3, C2 1; the rest 0. The first checkpoint for every cell is 100.
+- **Strategy library A-S** (23 Dec 17:22): TESTING 36, DROPPED 3, KEPT 0.
+  - **Newly DROPPED: K on Nasdaq-100 stocks, mult=1.5|nonews=False**, at 32 trades (-0.69R average; -0.49R before costs). It joins the two other K N100 versions dropped earlier.
+  - Nothing qualifies for delivery.
+- **+R leaderboard** (website):
+  - Leaders: S21 stocks_filings (17 trades, +6.20R), H1 (28, +5.80R), S33 etfs (4, +3.89R), live.S26.bias (7, +3.78R), S6 indices_1h (9, +3.32R).
+  - All are under 30 trades: too few to judge, and luck until judged.
+
+### Refinement round 47 (X4701)
+
+- **Idea:** the high-volume return premium. A stock whose volume is unusually high on a day tends to earn more over the next month, because more investors notice it.
+  - Sources: Gervais, Kaniel and Mingelgrin 2001 (Journal of Finance); Kaniel, Ozoguz and Starks 2012 (JFE, 41 countries).
+  - New mechanism here: earlier volume rules were intraday breakout confirmations, not a volume-led monthly hold.
+  - **The rule:**
+    - A session whose volume beats each of the previous 49 sessions.
+    - Buy at the next open with a 5 ATR stop, and sell at the close 20 sessions after the fill. One position at a time.
+    - Today's Nasdaq-100 members, long only, as Invest shares.
+  - **Menu:** two flags, up_day and market_trend, each on or off (4 variants).
+  - **Registered and committed before the run** (1de6a1c), with 3 no-look-ahead tests (`tests/test_hv_premium.py`).
+  - Caution written in advance: many volume highs are earnings days, so this overlaps post-earnings drift.
+- **Result** (development data, bars before 2024, in-sample walk-forward):
+  - Walk-forward 2010-2023: **2083 trades, +0.065R net** (+0.091R before costs), 54% won.
+  - 95% interval +0.029 to +0.101R. The **strict interval (-0.002 to +0.124R) includes 0.**
+  - **0th percentile of random entries.** Random holds of the same lengths in the same stocks did better every time.
+  - The positive R is the drift of today's Nasdaq-100 survivors through a bull market, not a volume effect.
+- **Verdict:** not a finalist, and no locked look.
+  - **Not added to virtual trading.** By the letter of the lab rule (100+ walk-forward trades, positive net R) it qualifies. I held it back because it is worse than random holds, the same reason X2701 and X3901 were held back. Your call if you want it tracked.
+  - X4701 is cell 125 in the search (strict level 0.9996). Don't re-run it or re-pick a variant from it.
+  - On Nasdaq-100 survivors, four rules (X2701 breakout, X3901 drift, X4401 premium, X4701 volume) now look positive in absolute R but don't beat random holds out of sample. Future rounds should avoid single-stock long-only holds on today's members.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md, unchanged)
+
+- **CONSISTENT (core set):** X2501, ETF-TREND, B3, E24, N4, C2, B1.
+
+| Rank | Strategy | Verdict | Worst lower 95% bound |
+|---|---|---|---|
+| 1 | B3 | CONSISTENT | +0.137R |
+| 2 | N4 | CONSISTENT | +0.118R |
+| 3 | ETF-TREND | CONSISTENT | +0.098R |
+| 4 | E24 | CONSISTENT | +0.039R |
+| 5 | C2 | CONSISTENT | +0.032R |
+| 6 | B1 | CONSISTENT | +0.025R |
+| 7 | X2501 | CONSISTENT | +0.022R |
+| 8 | C3 | PROMISING, NOT CONFIRMED | +0.018R |
+| 9 | TREND | HELD UP, FADED SINCE 2010 | -0.173R |
+
+- **Caveats:**
+  - E24 and C2 have made only about +0.002R a trade since 2010.
+  - X2501's result depends on 2025 and on T-bill ETFs.
+  - B3's replication leans on pre-2010 trades and one Mexican trade.
+- **Forward numbers are progress, not evidence. Nothing is proven:** for every strategy the answer is still **"no trade"**.

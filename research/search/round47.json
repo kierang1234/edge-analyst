@@ -1,0 +1,65 @@
+{
+ "round": 47,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 125,
+ "strict_level": 0.9996,
+ "built": "2026-12-24 00:37",
+ "cells": [
+  {
+   "id": "X4701",
+   "name": "High-volume return premium on Nasdaq-100 stocks as Invest shares (buy after a 50-session volume high, hold 20 sessions)",
+   "group": "nasdaq100",
+   "timeframe": "1d",
+   "record": {
+    "trades": 2083,
+    "from": "2010-01-05",
+    "to": "2023-11-29",
+    "net_r": 0.0647,
+    "gross_r": 0.0913,
+    "won_pct": 54.2,
+    "ci95": [
+     0.0286,
+     0.1007
+    ],
+    "ci_strict": [
+     -0.0018,
+     0.1237
+    ],
+    "trades_per_month": 12.48
+   },
+   "random_pctl": 0.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "up_day",
+    "train_lower_bound": 0.0669,
+    "trades": 0
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 9525,
+     "net_r": 0.076,
+     "gross_r": 0.0987
+    },
+    "market_trend": {
+     "trades": 5886,
+     "net_r": 0.0731,
+     "gross_r": 0.0977
+    },
+    "up_day": {
+     "trades": 4758,
+     "net_r": 0.0896,
+     "gross_r": 0.1129
+    },
+    "up_day+market_trend": {
+     "trades": 3046,
+     "net_r": 0.078,
+     "gross_r": 0.1031
+    }
+   }
+  }
+ ]
+}
