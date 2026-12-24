@@ -7,6 +7,7 @@ from quantscreen.engine.smc import blocks as B
 from quantscreen.scanner import patterns as P
 
 R = P.load_rules()
+V1 = {**R, "order_block": {**R["order_block"], "before": "move_start"}, "power_of_3": {**R["power_of_3"], "must_hold": False}}      # version 1
 
 
 def ts(day="2026-12-01", n=26, days=1):
@@ -158,10 +159,10 @@ def test_smt_needs_the_swings_within_three_candles():
     assert pats(low_pair(97.5, 19), partner15=frame(low_pair(98.4, 23))).smt == []
 
 
-def po3(rally):
+def po3(rally, rules=R):
     big = [[100, 101.5, 98.5, 100.2], [100.2, 101.6, 98.6, 100]] * 8            # ATR 3
     quiet = [[100, 100.5, 99.5, 100]] * 3 + [[100, 100.8, 99.6, 100]] + [[100, 100.5, 99.5, 100]] * 3
-    return pats(big + quiet + [[100, 100.2, 97.5, 99.8]] + rally)
+    return pats(big + quiet + [[100, 100.2, 97.5, 99.8]] + rally, rules=rules)
 
 
 def test_power_of_3_range_false_break_then_a_break_the_other_way():
@@ -172,20 +173,12 @@ def test_power_of_3_range_false_break_then_a_break_the_other_way():
 
 def test_power_of_3_must_hold_drops_a_false_break_that_was_not_false():
     beyond, held = [[99.8, 99.9, 97.2, 99.7], [99.7, 104, 99.6, 103.9]], [[99.8, 99.9, 97.6, 99.7], [99.7, 104, 99.6, 103.9]]
-    assert len(po3(beyond).power_of_3) == 1
-    strict = {**R, "power_of_3": {**R["power_of_3"], "must_hold": True}}
-    out = []
-    for rally in (beyond, held):
-        big = [[100, 101.5, 98.5, 100.2], [100.2, 101.6, 98.6, 100]] * 8
-        quiet = [[100, 100.5, 99.5, 100]] * 3 + [[100, 100.8, 99.6, 100]] + [[100, 100.5, 99.5, 100]] * 3
-        out.append(len(pats(big + quiet + [[100, 100.2, 97.5, 99.8]] + rally, rules=strict).power_of_3))
-    assert out == [0, 1]
+    assert [len(po3(r, v).power_of_3) for v in (V1, R) for r in (beyond, held)] == [1, 1, 0, 1]
 
 
 def test_order_block_right_before_the_displacement():
     rows = flat(20) + SWING + [[100, 100.2, 99.0, 99.5], [99.5, 100.3, 99.4, 100.2], [100.2, 100.3, 99.8, 99.9], [99.9, 102.4, 99.8, 102.2]]
-    near = {**R, "order_block": {**R["order_block"], "before": "displacement"}}
-    assert pats(rows).order_blocks[0].src == 24 and pats(rows, rules=near).order_blocks[0].src == 26
+    assert pats(rows, rules=V1).order_blocks[0].src == 24 and pats(rows).order_blocks[0].src == 26
 
 
 # ---- 1h candles
@@ -220,7 +213,7 @@ def known(p, upto, close_time):
 def test_cutting_the_future_changes_nothing_already_known(tf, seed):
     d, q = walk(seed), walk(seed + 10)
     q[P.OHLC] = d[P.OHLC] * .5 + q[P.OHLC] * .5
-    rules = R if seed == 1 else {**R, "order_block": {**R["order_block"], "before": "displacement"}, "power_of_3": {**R["power_of_3"], "must_hold": True}}
+    rules = R if seed == 1 else V1
     full, seen = P.analyse(d, tf, rules, q), set()
     for cut in range(120, len(d), 23):
         part = P.analyse(d.iloc[:cut], tf, rules, q.iloc[:cut])
@@ -234,4 +227,5 @@ def test_cutting_the_future_changes_nothing_already_known(tf, seed):
 def test_rules_file_has_the_approved_numbers():
     assert (R["atr"], R["swing_candles"], R["fvg"]["min_atr"], R["sweep"]["min_atr"], R["sweep"]["within"], R["bos"]["body_atr"]) == (14, 2, .15, .05, 3, 1.2)
     assert R["smt"]["match_candles"] == 3 and R["power_of_3"]["bos_within"] == 12
+    assert R["version"] == 2 and R["order_block"]["before"] == "displacement" and R["power_of_3"]["must_hold"] is True
     assert B.SESSIONS_ET["asia"] == ((20, 0), (24, 0)) and B.SESSIONS_ET["london"] == ((2, 0), (5, 0))

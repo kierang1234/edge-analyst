@@ -127,7 +127,7 @@ def main(seed=24):
             zone(ax, z, e.i + 9, "order\nblock")
         panels.append((f"{'Bullish' if e.side > 0 else 'Bearish'}, {m}, {when(p, e.i)}", draw))
     sheet("bos_order_block", "Break of structure (BOS) and order block", "A candle closes beyond the last swing (orange) with displacement. The order block (blue) is the last "
-          "opposite candle before that move, wicks included.", panels)
+          "opposite candle right before the strong part of that move, wicks included.", panels)
 
     panels = []
     for m, p, s in pick("smt", k=2):
@@ -158,7 +158,7 @@ def main(seed=24):
             say(ax, "2 false break", s.sweep, s.extreme, s.side < 0)
             say(ax, "3 BOS", s.known, p.h[s.known] if s.side > 0 else p.l[s.known], s.side > 0)
         panels.append((f"{'Bullish' if s.side > 0 else 'Bearish'}, {m}, {when(p, s.known)}", draw))
-    sheet("power_of_3", "Power of 3", "A tight range (blue) of 6+ candles, a false break of one side, then a break of structure the other way within 12 candles.", panels)
+    sheet("power_of_3", "Power of 3", "A tight range (blue) of 6+ candles, a false break of one side, then a BOS the other way within 12 candles. Price never goes beyond the false break first.", panels)
 
 
 if __name__ == "__main__":

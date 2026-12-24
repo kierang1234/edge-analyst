@@ -1,6 +1,6 @@
 # Live scanner pattern rules (docs/LIVE_SCANNER_PLAN.md, section 2). ATR = average true range of the last `atr` candles, same timeframe.
 # Changing a number after the backtest is a new version: bump `version` and re-test before it is used live.
-version: 1
+version: 2                        # 2 (24 Dec 2026, user's call, before any backtest): order block right before the displacement; Power of 3 must hold
 atr: 14
 swing_candles: 2                  # a swing needs this many lower highs (higher lows) on each side
 fvg:
@@ -13,7 +13,7 @@ bos:
   body_atr: 1.2                   # displacement: one body this big, or 3 candles in a row
 order_block:
   lookback: 5
-  before: move_start              # move_start: last opposite candle at or before the move's lowest (highest) point; displacement: right before its strong part
+  before: displacement            # move_start: last opposite candle at or before the move's lowest (highest) point; displacement: right before its strong part
 levels:
   previous_day: true
   hourly_swings: true
@@ -28,5 +28,5 @@ power_of_3:
   max_atr: 1.0                    # the whole range fits inside this
   sweep_within: 12                # candles from the end of the range to the sweep
   bos_within: 12                  # candles from the sweep to the break the other way
-  must_hold: false                # true: cancelled if price goes beyond the false break before the BOS
+  must_hold: true                 # true: cancelled if price goes beyond the false break before the BOS
 smt_pairs: {US100: US500, GOLD: SILVER, OIL: BRENT}

@@ -26,11 +26,11 @@ ATR = ATR(14) on the same timeframe. Every number is a setting in one versioned 
 | Liquidity levels | Asia and London high/low, previous day high/low, 1h swing highs/lows, equal highs/lows (2+ swings within 0.1 ATR) |
 | Liquidity sweep | Price goes at least 0.05 ATR beyond a level, then a candle closes back inside within 3 candles, counting the piercing one. Otherwise it's a run, not a sweep |
 | BOS | A candle CLOSES beyond the latest confirmed swing. Each swing breaks once. The move needs displacement: one body of at least 1.2 ATR, or 3 candles in a row |
-| Order block | Last opposite-colour candle before that move, up to 5 candles back; full candle including wicks. Dead once a candle closes through it |
+| Order block | Last opposite-colour candle right before the strong part of that move (the big body, or the 3 in a row), up to 5 candles back; full candle including wicks. Dead once a candle closes through it |
 | Asia session | 20:00-00:00 New York (01:00-05:00 Dublin). Level usable only after it ends |
 | London session | 02:00-05:00 New York (07:00-10:00 Dublin). Level usable only after it ends |
 | SMT divergence | At each market's last two confirmed swings: one makes a lower low, the other a higher low (bullish); highs mirrored (bearish). Matching swings must be within 3 candles. Pairs: US100/US500, gold/silver, WTI/Brent |
-| Power of 3 | Accumulation: 6+ candles inside 1 ATR. Manipulation: a sweep of one side of that range. Distribution: a BOS the other way within 12 candles |
+| Power of 3 | Accumulation: 6+ candles inside 1 ATR. Manipulation: a sweep of one side of that range. Distribution: a BOS the other way within 12 candles, with price never going beyond the false break first |
 
 Sessions are computed from New York time with the time-zone database, then shown in Europe/Dublin, so the weeks when the clocks differ are right.
 
@@ -95,7 +95,7 @@ Code `quantscreen/scanner/patterns.py`, rules `config/scanner.yaml`, random real
 - An FVG's three candles must follow each other, so an overnight gap isn't one.
 - Levels: previous day's lasts one day; 1h swings and equal highs / lows last 5 trading days; each is swept or run through once.
 - Power of 3: the sweep must come within 12 candles of the range ending.
-- Waiting for the user, both switches off: (a) order block = last opposite candle right before the strong part of the move (`before: displacement`):
+- **Rules version 2 (user's call, 24 Dec 2026, before any backtest), both on:** (a) order block = last opposite candle right before the strong part of the move (`before: displacement`):
   a different candle on 31-37% of breaks; (b) Power of 3 cancelled when price goes beyond the false break before the BOS (`must_hold`): US Tech 100
   94 -> 49, gold 146 -> 84, oil 103 -> 68 patterns, 2016-2026. Counted before any result was looked at.
 
