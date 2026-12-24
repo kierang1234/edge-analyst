@@ -1,5 +1,5 @@
 {
- "built": "2026-12-24 01:19",
+ "built": "2026-12-24 04:06",
  "preregs": [
   "forward_short_v1",
   "forward_short_d1",
@@ -25,7 +25,7 @@
    "start": "2026-12-07",
    "markets": 19,
    "closed": 9,
-   "open": 0,
+   "open": 1,
    "total_r": -2.4,
    "avg_r_so_far": -0.2662,
    "won_pct": 44.4,
@@ -36,11 +36,11 @@
    "next_checkpoint_est": "2027-08-04",
    "backtest": {
     "trades_per_year": 148.8,
-    "avg_r": 0.0362,
+    "avg_r": 0.0363,
     "sd_r": 0.578,
     "trades": 1775
    },
-   "trades_needed_if_backtest_edge_holds": 2847
+   "trades_needed_if_backtest_edge_holds": 2831
   },
   {
    "id": "E22",
@@ -50,7 +50,7 @@
    "start": "2026-12-07",
    "markets": 19,
    "closed": 3,
-   "open": 0,
+   "open": 1,
    "total_r": -1.99,
    "avg_r_so_far": -0.664,
    "won_pct": 0.0,
@@ -61,11 +61,11 @@
    "next_checkpoint_est": "2027-11-30",
    "backtest": {
     "trades_per_year": 103.8,
-    "avg_r": 0.0177,
+    "avg_r": 0.0178,
     "sd_r": 0.862,
     "trades": 1238
    },
-   "trades_needed_if_backtest_edge_holds": 26482
+   "trades_needed_if_backtest_edge_holds": 26185
   },
   {
    "id": "E21a",
@@ -74,12 +74,12 @@
    "prereg": "forward_short_v1",
    "start": "2026-12-07",
    "markets": 19,
-   "closed": 21,
-   "open": 14,
-   "total_r": -12.38,
-   "avg_r_so_far": -0.5897,
-   "won_pct": 19.0,
-   "signal_days": 2,
+   "closed": 22,
+   "open": 13,
+   "total_r": -13.42,
+   "avg_r_so_far": -0.6102,
+   "won_pct": 18.2,
+   "signal_days": 3,
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
@@ -161,11 +161,11 @@
    "next_checkpoint_est": "2027-05-03",
    "backtest": {
     "trades_per_year": 227.1,
-    "avg_r": 0.0143,
+    "avg_r": 0.0144,
     "sd_r": 0.522,
     "trades": 2710
    },
-   "trades_needed_if_backtest_edge_holds": 14879
+   "trades_needed_if_backtest_edge_holds": 14673
   },
   {
    "id": "C2",
@@ -183,7 +183,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2028-01-01",
+   "next_checkpoint_est": "2028-01-02",
    "backtest": {
     "trades_per_year": 96.7,
     "avg_r": 0.0051,
@@ -1286,6 +1286,23 @@
    "net_r": -0.2496955255240339,
    "gross_r": -0.2371550404101461,
    "exit_reason": "time",
+   "timeframe": "1d",
+   "prefix": "short"
+  },
+  {
+   "strategy": "E21a",
+   "group": "short",
+   "name": "Daily trend, <=5 days",
+   "symbol": "^HSI",
+   "side": -1,
+   "signal_time": "2026-12-18 00:00:00+00:00",
+   "fill_time": "2026-12-21 00:00:00+00:00",
+   "exit_time": "2026-12-23 00:00:00+00:00",
+   "fill": 22037.529296875,
+   "stop": 22661.810546875,
+   "net_r": -1.0416917305309015,
+   "gross_r": -1.025,
+   "exit_reason": "stop",
    "timeframe": "1d",
    "prefix": "short"
   }
