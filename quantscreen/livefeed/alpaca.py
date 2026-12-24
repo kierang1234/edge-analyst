@@ -22,7 +22,7 @@ STREAM = "wss://stream.data.alpaca.markets/v2/iex"
 ALLOWED = (r"/v2/stocks/[A-Z.]{1,6}/bars", r"/v2/stocks/[A-Z.]{1,6}/quotes/latest")
 KEYS = ("APCA_API_KEY_ID", "APCA_API_SECRET_KEY")
 TIMEFRAME = {"15m": "15Min", "1h": "1Hour"}
-MAX_SPREAD = 0.003         # a wider quote is one side stepping away from this one exchange, not a price
+MAX_SPREAD = 0.0005        # a wider quote on this one exchange isn't the market's price (backtests/research/live_feed_price.json)
 
 
 def session(now: pd.Timestamp) -> tuple:
@@ -108,7 +108,7 @@ class AlpacaFeed(LiveFeed):
                     for m in json.loads(raw):
                         t = m.get("T")
                         if t == "success" and m.get("msg") == "authenticated":
-                            await ws.send(json.dumps({"action": "subscribe", "quotes": epics}))
+                            await ws.send(json.dumps({"action": "subscribe", "quotes": epics, "trades": epics}))
                         elif t == "subscription":
                             yield None
                         elif t == "error":
@@ -118,6 +118,8 @@ class AlpacaFeed(LiveFeed):
                             raise FeedError("Alpaca allows one live connection and another is open" if code == 406 else f"Alpaca stream error (code {code})")
                         elif t == "q" and m["bp"] > 0 and 0 <= m["ap"] - m["bp"] <= MAX_SPREAD * m["ap"]:
                             yield Quote(m["S"], float(m["bp"]), float(m["ap"]), pd.Timestamp(m["t"]))
+                        elif t == "t" and m["p"] > 0:       # a real trade: bid = ask = its price
+                            yield Quote(m["S"], float(m["p"]), float(m["p"]), pd.Timestamp(m["t"]))
         except (FeedError, asyncio.CancelledError, GeneratorExit):
             raise
         except Exception as e:

@@ -394,11 +394,13 @@ class AServer:
                 await ws.send(json.dumps([{"T": "error", "code": self.error, "msg": "KEY-SECRET"}]))
                 return await ws.wait_closed()
             await ws.send('[{"T":"success","msg":"authenticated"}]')
-            syms = json.loads(await ws.recv())["quotes"]
+            sub = json.loads(await ws.recv())
+            syms, self.trades = sub["quotes"], sub["trades"]
             await ws.send(json.dumps([{"T": "subscription", "quotes": syms}]))
             while True:
                 t = pd.Timestamp.now(tz="UTC").isoformat()
-                await ws.send(json.dumps([{"T": "q", "S": s, "bp": b, "ap": a, "t": t} for s in syms for b, a in ((0, 101), (90, 110), (100, 100.1))]))
+                await ws.send(json.dumps([{"T": "q", "S": s, "bp": b, "ap": a, "t": t} for s in syms for b, a in ((0, 101), (90, 110), (100, 100.1), (100, 100.04))]
+                                         + ([{"T": "t", "S": "GLD", "p": 99.5, "s": 5, "t": t}] if "GLD" in self.trades else [])))
                 await asyncio.sleep(0.02)
         except websockets.ConnectionClosed:
             pass
@@ -429,7 +431,8 @@ def test_alpaca_streams_filters_bad_quotes_and_recovers(tmp_path):
     async def script(svc, task):
         await until(lambda: ok(svc))
         q = svc.markets["US100"].quote
-        assert (q.bid, q.ask) == (100, 100.1)
+        assert (q.bid, q.ask) == (100, 100.04)                        # the wide quotes were dropped
+        await until(lambda: svc.markets["GOLD"].quote.bid == svc.markets["GOLD"].quote.ask == 99.5)     # a real trade counts
         await srv.conns[0].close()
         await until(lambda: svc.drops == 1)
         await until(lambda: ok(svc))

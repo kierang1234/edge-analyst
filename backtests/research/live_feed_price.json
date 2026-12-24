@@ -1,0 +1,180 @@
+{
+ "days": [
+  "2026-12-16",
+  "2026-12-18",
+  "2026-12-22",
+  "2026-12-23"
+ ],
+ "slots_new_york": [
+  [
+   "09:35",
+   "09:45"
+  ],
+  [
+   "12:00",
+   "12:10"
+  ],
+  [
+   "15:00",
+   "15:10"
+  ]
+ ],
+ "markets": {
+  "QQQ": {
+   "midpoint": {
+    "seconds_with_a_price": 7199,
+    "outside_the_real_range": 0.0108,
+    "outside_by_over_0.05pct": 0.0,
+    "worst_pct": 0.021,
+    "longest_wait_s": [
+     1,
+     2
+    ]
+   },
+   "trade": {
+    "seconds_with_a_price": 1563,
+    "outside_the_real_range": 0.0,
+    "outside_by_over_0.05pct": 0.0,
+    "worst_pct": 0.003,
+    "longest_wait_s": [
+     31,
+     62
+    ]
+   },
+   "trades + quotes within 0.03%": {
+    "seconds_with_a_price": 6894,
+    "outside_the_real_range": 0.0036,
+    "outside_by_over_0.05pct": 0.0,
+    "worst_pct": 0.019,
+    "longest_wait_s": [
+     2,
+     8
+    ]
+   },
+   "trades + quotes within 0.05%": {
+    "seconds_with_a_price": 7059,
+    "outside_the_real_range": 0.0101,
+    "outside_by_over_0.05pct": 0.0,
+    "worst_pct": 0.022,
+    "longest_wait_s": [
+     2,
+     5
+    ]
+   },
+   "trades + quotes within 0.08%": {
+    "seconds_with_a_price": 7168,
+    "outside_the_real_range": 0.0135,
+    "outside_by_over_0.05pct": 0.0,
+    "worst_pct": 0.025,
+    "longest_wait_s": [
+     1,
+     3
+    ]
+   }
+  },
+  "GLD": {
+   "midpoint": {
+    "seconds_with_a_price": 5477,
+    "outside_the_real_range": 0.0811,
+    "outside_by_over_0.05pct": 0.0135,
+    "worst_pct": 0.141,
+    "longest_wait_s": [
+     8,
+     72
+    ]
+   },
+   "trade": {
+    "seconds_with_a_price": 690,
+    "outside_the_real_range": 0.0,
+    "outside_by_over_0.05pct": 0.0,
+    "worst_pct": 0.003,
+    "longest_wait_s": [
+     74,
+     108
+    ]
+   },
+   "trades + quotes within 0.03%": {
+    "seconds_with_a_price": 5188,
+    "outside_the_real_range": 0.0114,
+    "outside_by_over_0.05pct": 0.0,
+    "worst_pct": 0.024,
+    "longest_wait_s": [
+     10,
+     28
+    ]
+   },
+   "trades + quotes within 0.05%": {
+    "seconds_with_a_price": 5378,
+    "outside_the_real_range": 0.0364,
+    "outside_by_over_0.05pct": 0.0,
+    "worst_pct": 0.024,
+    "longest_wait_s": [
+     8,
+     28
+    ]
+   },
+   "trades + quotes within 0.08%": {
+    "seconds_with_a_price": 5511,
+    "outside_the_real_range": 0.0508,
+    "outside_by_over_0.05pct": 0.0,
+    "worst_pct": 0.027,
+    "longest_wait_s": [
+     8,
+     28
+    ]
+   }
+  },
+  "USO": {
+   "midpoint": {
+    "seconds_with_a_price": 5181,
+    "outside_the_real_range": 0.2496,
+    "outside_by_over_0.05pct": 0.0122,
+    "worst_pct": 0.127,
+    "longest_wait_s": [
+     8,
+     40
+    ]
+   },
+   "trade": {
+    "seconds_with_a_price": 165,
+    "outside_the_real_range": 0.0303,
+    "outside_by_over_0.05pct": 0.0,
+    "worst_pct": 0.039,
+    "longest_wait_s": [
+     198,
+     600
+    ]
+   },
+   "trades + quotes within 0.03%": {
+    "seconds_with_a_price": 3968,
+    "outside_the_real_range": 0.2034,
+    "outside_by_over_0.05pct": 0.003,
+    "worst_pct": 0.081,
+    "longest_wait_s": [
+     15,
+     42
+    ]
+   },
+   "trades + quotes within 0.05%": {
+    "seconds_with_a_price": 4966,
+    "outside_the_real_range": 0.2215,
+    "outside_by_over_0.05pct": 0.0028,
+    "worst_pct": 0.098,
+    "longest_wait_s": [
+     9,
+     40
+    ]
+   },
+   "trades + quotes within 0.08%": {
+    "seconds_with_a_price": 5107,
+    "outside_the_real_range": 0.226,
+    "outside_by_over_0.05pct": 0.0031,
+    "worst_pct": 0.098,
+    "longest_wait_s": [
+     9,
+     40
+    ]
+   }
+  }
+ }
+}

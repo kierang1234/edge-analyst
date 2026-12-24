@@ -267,6 +267,17 @@ def test_runner_scans_each_candle_once_and_waits_for_the_partner(eng):
     assert len(n) == 1                                                # an old candle found on starting isn't news
 
 
+def test_a_trade_print_still_pays_the_usual_spread(eng):
+    from quantscreen.livefeed.base import Quote
+    seen = []
+    eng.price = lambda m, t, lo, hi, half: seen.append(half)
+    svc = type("Svc", (), {"cfg": {"markets": {"US100": {"epic": "QQQ"}}}, "clock": staticmethod(lambda: NOW)})()
+    r = R.Runner(svc, eng, CFG, REC, log=lambda *a: None)
+    r.on_quote("US100", Quote("QQQ", 100, 100, NOW))
+    r.on_quote("US100", Quote("QQQ", 100, 100.04, NOW))
+    assert seen == [pytest.approx(100 * eng.costs["US100"][1] / 200), pytest.approx(.02)]
+
+
 def test_scanner_code_cannot_order():
     for f in (ROOT / "quantscreen/scanner").glob("*.py"):
         code = f.read_text().lower()

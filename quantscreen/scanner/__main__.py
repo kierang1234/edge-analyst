@@ -48,7 +48,8 @@ class Runner:
     def on_quote(self, market: str, q) -> None:
         if market in self.cfg["markets"]:
             mid = (q.bid + q.ask) / 2
-            self.engine.price(market, self.svc.clock(), mid, mid, (q.ask - q.bid) / 2)
+            usual = mid * self.engine.costs[market][1] / 200   # the backtest's half spread; a trade has none of its own
+            self.engine.price(market, self.svc.clock(), mid, mid, max((q.ask - q.bid) / 2, usual))
 
     def scan_due(self) -> None:
         now = self.svc.clock()
