@@ -1,5 +1,8 @@
 {
  "K|stocks: N100|mult=1.0|nonews=False": "DROPPED",
  "K|stocks: N100|mult=1.0|nonews=True": "DROPPED",
- "K|stocks: N100|mult=1.5|nonews=False": "DROPPED"
+ "K|stocks: N100|mult=1.5|nonews=False": "DROPPED",
+ "K|stocks: N100|mult=1.5|nonews=True": "DROPPED",
+ "L|stocks: N100|insider=False|m=2": "DROPPED",
+ "L|stocks: N100|insider=False|m=3": "DROPPED"
 }
