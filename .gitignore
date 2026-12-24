@@ -41,3 +41,4 @@ data/lib_cache/
 research/library/results/*_TEST/
 data/live_status.*
 data/live_history.json
+results/live_scanner/
