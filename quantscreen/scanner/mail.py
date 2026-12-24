@@ -126,8 +126,17 @@ def chart(a: dict, d15: pd.DataFrame, price: float | None = None) -> bytes:
     return buf.getvalue()
 
 
-def build(kind: str, a: dict, rec: dict, png: bytes | None = None, price: float | None = None, ratio: float | None = None) -> dict:
-    """An email for notify.emails.send. ratio: Trading 212 level / fund price, approximate."""
+def _buttons(links: dict | None) -> str:
+    if not links:
+        return ""
+    b = "display:inline-block;padding:12px 26px;margin:0 10px 6px 0;border:1px solid #d1d4dc;color:#d1d4dc;text-decoration:none;font-weight:bold"
+    return (f"<p style='margin:14px 0 4px'><a href='{escape(links['take'], quote=True)}' style='{b}'>Take</a><a href='{escape(links['skip'], quote=True)}' style='{b}'>Skip</a></p>"
+            "<p style='margin:0 0 14px;font-size:13px;color:#9aa0ab'>These only record your choice, with a reason if you like. They never place a trade. The result is tracked either way.</p>")
+
+
+def build(kind: str, a: dict, rec: dict, png: bytes | None = None, price: float | None = None, ratio: float | None = None, links: dict | None = None) -> dict:
+    """An email for notify.emails.send. ratio: Trading 212 level / fund price, approximate.
+    links: the Take / Skip pages (choices.links)."""
     p, long = a["payload"], a["side"] > 0
     name, fund = NAMES.get(a["market"], (a["market"], "fund"))
     way = "BUY idea" if long else "SELL idea"
@@ -155,6 +164,7 @@ def build(kind: str, a: dict, rec: dict, png: bytes | None = None, price: float 
                  + ("Closed by the end of the New York session." if a["tf"] == "15m" else "Held up to 5 sessions.") + "</p>",
                  f"<p style='border-left:3px solid #fbbf24;padding-left:10px'><b>Check the price on Trading 212 first.</b> These levels come from the {escape(fund)}, "
                  "so Trading 212's price will differ. " + ("Its levels above are approximate: use" if ratio else "Use") + " the % distances from its own price.</p>",
+                 _buttons(links),
                  "<img src='cid:setup' style='width:100%;max-width:740px' alt='Chart of the setup'>" if png else "",
                  f"<h3 style='margin:14px 0 2px'>Type {a['rule']}: {'past data' if a['rule'] == 'A' else 'confluence'}</h3><p style='margin:0'>{escape(STRATEGY[a['strategy']])}, {a['tf']} candles. {escape(p['why'])}.</p>",
                  "<h3 style='margin:14px 0 2px'>What lined up</h3>", ul(yes), "<h3 style='margin:0 0 2px'>What argues against it</h3>",

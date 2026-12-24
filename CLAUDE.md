@@ -484,6 +484,11 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   scanner_alerts), options `config/scanner_alerts.yaml`, past results `backtests/research/live_scanner_records.json` (`research.live_scanner.records`).
   `python -m quantscreen.scanner run [--send] [--until-close] | status`; without --send, e-mails go to data/scanner_outbox/. Mac job: `scripts/live_scanner.sh` + plist
   (install only on the user's yes). `research.live_scanner.replay` = the live engine against the backtest: 253 setups over 225 sessions, 0 different.
+- Stage 5 (24 Dec 2026): `track.py` gives every ENTRY alert its result in R, taken or not, with the backtest's own `simulate.after_entry` (entry 2 minutes after the alert,
+  a minute touching both counts as a loss; `scanner settle`, also every 15 min inside `run`); `choices.py` + `app/scanner_page.py` = Take / Skip links in WATCH / ENTRY e-mails
+  (`/scanner/{code}/{signature}`, signed with PUSH_SECRET, opening records nothing, no change once the result is known, table scanner_choices): never an order;
+  `report.py` = section in the Saturday report (strategy, market, A vs B, Takes vs Skips; suggested re-tests need 30+ results and a clear interval, never applied by code).
+  Check: `research.live_scanner.check_tracking` (60 past trades, 0 different from the backtest). Never commit an e-mail holding a real signed link.
 - Approved changes to the brief: BOS and FVG / order block count as one confluence category (3 of 6 needed); the 100+ negative block also
   applies to the parent group; results assume entry 2 minutes after the alert; no alerts 30 min before to 15 min after high-impact news.
 

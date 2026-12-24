@@ -166,6 +166,8 @@ def watchdog_view():
 app.middleware("http")(rate_limit)
 app.middleware("http")(guard)  # password lock when .access-password / QS_PASSWORD is set
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+from app.scanner_page import router as _scanner_router  # noqa: E402  (Take / Skip links in the live scanner's e-mails)
+app.include_router(_scanner_router)
 
 
 @app.middleware("http")

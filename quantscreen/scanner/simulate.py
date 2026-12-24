@@ -79,7 +79,13 @@ def run(m: Minutes, s, cfg: dict, cost_pct: float, year_long: float, year_short:
     k = a1 + i
     if blackout(int(m.t[k]) + MIN, news, nb, na):
         return {"status": "news"}
-    risk, alert = abs(s.entry - s.stop), int(m.t[k]) + MIN
+    return after_entry(m, s, k, int(m.t[k]) + MIN, cfg, cost_pct, year_long, year_short)
+
+
+def after_entry(m: Minutes, s, k: int, alert: int, cfg: dict, cost_pct: float, year_long: float, year_short: float) -> dict:
+    """What followed an ENTRY alert sent at `alert` (ns UTC), price having reached the entry in minute k. Used by the backtest and by live tracking."""
+    risk = abs(s.entry - s.stop)
+    reach = lambda a, b: (m.h[a:b] >= s.target) if s.side > 0 else (m.l[a:b] <= s.target)
     f = int(np.searchsorted(m.t, alert + cfg["fill_delay_min"] * MIN))
     if f >= len(m.t) or m.day[f] != m.day[k]:
         return {"status": "expired", "touched": True, "alert": pd.Timestamp(alert, tz="UTC")}

@@ -1,4 +1,4 @@
-"""python -m quantscreen.scanner run [--send] [--minutes N] [--until-close] | status
+"""python -m quantscreen.scanner run [--send] [--minutes N] [--until-close] | settle | status
 The live scanner. Without --send nothing is e-mailed: alerts are saved and written to data/scanner_outbox/. It never places, changes or cancels an order."""
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from ..data.sessions import ET, ny_close, ny_close_min
 from ..livefeed.base import FeedError, get_feed, load_config
 from ..livefeed.service import FeedService, now_utc
 from . import engine as E
-from . import mail
+from . import choices, mail
 from . import patterns as P
 from .store import AlertStore
 
@@ -31,8 +31,9 @@ def costs(cfg: dict, dev: Path = ROOT / "backtests/research/live_scanner_test.js
 
 
 class Runner:
-    def __init__(self, svc: FeedService, engine: E.Engine, rules_cfg: dict, records: dict, send=None, copy=None, log=print, ratio=None):
+    def __init__(self, svc: FeedService, engine: E.Engine, rules_cfg: dict, records: dict, send=None, copy=None, log=print, ratio=None, settle=None):
         self.svc, self.engine, self.cfg, self.records, self.send, self.copy, self.log, self.ratio = svc, engine, rules_cfg, records, send, copy, log, ratio or (lambda m, px: None)
+        self.settle = settle
         self.scanned: dict = {}
         self.waited: dict = {}
         self.errors: dict = {}
@@ -97,7 +98,7 @@ class Runner:
     def _deliver(self, kind: str, a: dict, price) -> None:
         try:
             png = None if kind == E.CANCELLED else mail.chart(a, self.frame(a["market"]), price if kind == E.ENTRY else None)
-            m = mail.build(kind, a, self.records, png, price, self.ratio(a["market"], price))
+            m = mail.build(kind, a, self.records, png, price, self.ratio(a["market"], price), choices.links(a["id"]))
             if self.send:
                 self.send(m)
             else:
@@ -111,6 +112,11 @@ class Runner:
             await asyncio.sleep(2)
             self.scan_due()
             self.safe("expiry check", self.engine.clock, self.svc.clock())
+            if self.settle and n % 450 == 5:                 # results: on starting, then every 15 minutes
+                try:
+                    await asyncio.to_thread(self.settle)
+                except Exception as e:  # noqa: BLE001
+                    self.log(f"Results wait: {type(e).__name__}")
             n += 1
             if self.copy and n % 30 == 0:
                 try:
@@ -136,6 +142,16 @@ def cfd_ratio(market: str, price):
     return _ratio({"US100": "QQQ", "GOLD": "GLD", "OIL": "USO"}[market], price)
 
 
+def settle_now(cfg: dict, live: dict, log=print) -> int:
+    """Give finished alerts their result in R. Its own feed and store, so it can run beside the price loop."""
+    from . import track
+    if not AlertStore().rows("state = 'ENTRY' AND outcome IS NULL"):
+        return 0
+    feed = get_feed(live["provider"])
+    feed.login()
+    return track.settle(AlertStore(), lambda m, a, b: feed.candles(live["markets"][m]["epic"], "1m", a, b), cfg, now_utc(), log)
+
+
 async def go(svc, runner, minutes) -> None:
     jobs = [asyncio.create_task(svc.run()), asyncio.create_task(runner.loop())]
     try:
@@ -151,7 +167,7 @@ async def go(svc, runner, minutes) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m quantscreen.scanner", description=__doc__)
-    ap.add_argument("cmd", choices=("run", "status"))
+    ap.add_argument("cmd", choices=("run", "status", "settle"))
     ap.add_argument("--send", action="store_true")
     ap.add_argument("--minutes", type=float)
     ap.add_argument("--until-close", action="store_true")
@@ -163,6 +179,13 @@ def main(argv=None) -> int:
         for r in rows[-15:]:
             print(f"  {mail.dub(r['known_utc'], '%d %b %H:%M')} {r['state']:<9} {r['id']}  {r['reason']}")
         return 0
+    if a.cmd == "settle":
+        try:
+            print(settle_now(json.loads(CFG.read_text()), load_config()), "result(s) added,", store.copy_online(), "row(s) copied online")
+            return 0
+        except Exception as e:  # noqa: BLE001
+            print(f"Not finished ({type(e).__name__}); it is tried again on the next run")
+            return 1
     now, minutes = now_utc(), a.minutes
     if a.until_close:
         day = now.tz_convert(ET).date()
@@ -183,7 +206,8 @@ def main(argv=None) -> int:
         send = None
         if a.send:
             from ..notify.emails import send
-        r = Runner(svc, eng, cfg, records, send, store.copy_online, lambda *x: print(*x, flush=True), cfd_ratio)
+        log = lambda *x: print(*x, flush=True)  # noqa: E731
+        r = Runner(svc, eng, cfg, records, send, store.copy_online, log, cfd_ratio, lambda: settle_now(cfg, live, log))
         print(f"Scanner on for {minutes:.0f} minutes" if minutes else "Scanner on", "- e-mails", "on" if a.send else "off", flush=True)
         asyncio.run(go(svc, r, minutes))
     except FeedError as e:

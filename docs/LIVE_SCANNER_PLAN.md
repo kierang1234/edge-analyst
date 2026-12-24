@@ -125,6 +125,11 @@ Code `quantscreen/scanner/patterns.py`, rules `config/scanner.yaml`, random real
 - One market and side at a time: a second setup the same way is saved, not sent. Setups not sent are saved with the reason.
 - The live engine replayed over 225 past sessions says the same as the backtest on all 253 setups, to the minute (`backtests/research/live_scanner_replay.json`).
 
+### Stage 5 notes (24 Dec 2026)
+- A Take or Skip made after the trade was already over is shown apart and not counted. No answer is its own group.
+- Results use the alert's levels on the fund's full-market 1m candles, not the user's Trading 212 fills.
+- Suggestions are never applied by code: 30+ results in a group and an interval clear of zero, allowing for how many groups are looked at.
+
 ## 7. Problems
 
 1. **These patterns have already lost money here.** Your rulebook, tested on 2016-2026 after costs: U2 sweep + BOS + order block -0.295R (462 trades); U3 sweep + BOS + FVG -0.544R (193); U10 SMT -0.177R (1,867); U19 Asia/London sweep -0.775R (197). Power of 3 had only 16 trades. Your own block rule would silence most of these, so expect few or no alerts.

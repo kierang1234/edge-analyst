@@ -9,7 +9,7 @@ import pandas as pd
 import yaml
 
 CONFIG = Path(__file__).resolve().parents[2] / "config" / "live_markets.yaml"
-STEP = {"15m": pd.Timedelta(minutes=15), "1h": pd.Timedelta(hours=1)}
+STEP = {"1m": pd.Timedelta(minutes=1), "15m": pd.Timedelta(minutes=15), "1h": pd.Timedelta(hours=1)}
 BID = ["Open", "High", "Low", "Close", "Volume"]
 ASK = ["AskOpen", "AskHigh", "AskLow", "AskClose"]
 

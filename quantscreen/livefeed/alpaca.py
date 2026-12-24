@@ -21,7 +21,7 @@ HOST = "https://data.alpaca.markets"
 STREAM = "wss://stream.data.alpaca.markets/v2/iex"
 ALLOWED = (r"/v2/stocks/[A-Z.]{1,6}/bars", r"/v2/stocks/[A-Z.]{1,6}/quotes/latest")
 KEYS = ("APCA_API_KEY_ID", "APCA_API_SECRET_KEY")
-TIMEFRAME = {"15m": "15Min", "1h": "1Hour"}
+TIMEFRAME = {"1m": "1Min", "15m": "15Min", "1h": "1Hour"}
 MAX_SPREAD = 0.0005        # a wider quote on this one exchange isn't the market's price (backtests/research/live_feed_price.json)
 
 

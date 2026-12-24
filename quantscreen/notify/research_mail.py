@@ -262,6 +262,16 @@ def weekly(now: pd.Timestamp | None = None, force: bool = False, preview: str | 
                                                                           f"{dr['skipped']} items skipped (too small a move, or outside hours)"]))
     except Exception:  # noqa: BLE001
         pass
+    try:  # 24 Dec 2026 (user's brief): the live scanner's alerts, taken or not (quantscreen/scanner/report.py)
+        from ..scanner.choices import everything
+        from ..scanner.report import build, sections as scanner_sections
+        rows, choices = everything()
+        if rows:
+            s_, x_ = scanner_sections(build(rows, choices, now.tz_convert("UTC")), section)
+            summ += s_
+            sections += x_
+    except Exception as e:  # noqa: BLE001
+        log(f"live scanner section left out: {type(e).__name__}")
     flags = []
     for name in ("forward.json", "my_forward.json"):
         for c in _load(name).get("cells") or []:
