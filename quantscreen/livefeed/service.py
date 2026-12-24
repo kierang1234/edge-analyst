@@ -52,7 +52,7 @@ class FeedService:
     # ---- candles
     def expected(self, m: Market, tf: str, now: pd.Timestamp) -> pd.Timestamp:
         """The newest candle that should have arrived by now."""
-        return (now - pd.Timedelta(seconds=self.cfg["candle_grace_seconds"])).floor(STEP[tf]) - STEP[tf]
+        return (now - self.feed.candle_delay - pd.Timedelta(seconds=self.cfg["candle_grace_seconds"])).floor(STEP[tf]) - STEP[tf]
 
     def update(self, m: Market, tf: str) -> int:
         """Fetch and store closed candles after the newest one held (or the whole backfill). Returns how many are new."""
@@ -201,9 +201,9 @@ class FeedService:
                             self.log(f"{m.key}: market {'open' if is_open else 'closed'}")
                         m.open = is_open
                         asked[m.key] = now + pd.Timedelta(seconds=limit)
-                    if m.ready and (m.open or (m.shut is not None and now - m.shut < pd.Timedelta(minutes=5))):     # and the session's last candle
+                    if m.ready and (m.open or (m.shut is not None and now - m.shut < self.feed.candle_delay + pd.Timedelta(minutes=5))):     # and the session's last candle
                         for tf in self.cfg["timeframes"]:
-                            due = (now - pd.Timedelta(seconds=3)).floor(STEP[tf]) - STEP[tf]
+                            due = (now - self.feed.candle_delay - pd.Timedelta(seconds=3)).floor(STEP[tf]) - STEP[tf]
                             if m.last.get(tf) is None or m.last[tf] < due:
                                 await asyncio.to_thread(self.update, m, tf)
                 except LoginError:

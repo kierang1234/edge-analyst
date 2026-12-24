@@ -1,9 +1,9 @@
-"""Alpaca's free real-time stream (the IEX exchange), read-only.
+"""Alpaca, free plan, read-only: live prices from the IEX exchange, closed candles from the full US tape (SIP) 15 minutes late.
 
 Prices come from Alpaca's DATA hosts only. Trading lives on a different host that this file never contacts, and `_get` accepts only the two
 price requests in ALLOWED. The markets are US-listed funds (QQQ, GLD, USO) standing in for the CFDs, in the regular New York session.
-IEX is one exchange, a few % of US volume: its candles are trade prices close to the full tape's on QQQ and GLD, noticeably rougher on USO
-(measured 24 Dec 2026, docs/LIVE_SCANNER_PLAN.md). The free plan may allow one stream connection at a time.
+IEX is one exchange, a few % of US volume: patterns found on its own candles are too often not there on the full tape (13-46%, measured 24 Dec
+2026, docs/LIVE_SCANNER_PLAN.md), so it only says where the price is now. The free plan may allow one stream connection at a time.
 """
 from __future__ import annotations
 
@@ -35,8 +35,9 @@ def session(now: pd.Timestamp) -> tuple:
 
 
 class AlpacaFeed(LiveFeed):
-    name = "alpaca-iex"
-    label = "Alpaca (live IEX prices)"
+    name = "alpaca-sip"
+    label = "Alpaca (live price; full-market candles 15 min late)"
+    candle_delay = pd.Timedelta(minutes=15, seconds=10)
     local_status = True
 
     def __init__(self, http=None, connect=None, env=None):
@@ -61,6 +62,8 @@ class AlpacaFeed(LiveFeed):
                                headers={"APCA-API-KEY-ID": self._cred[0], "APCA-API-SECRET-KEY": self._cred[1]})
         except Exception as e:
             raise FeedError(f"Alpaca didn't answer ({type(e).__name__})") from None
+        if r.status_code == 403 and "subscription" in (r.json().get("message") or ""):
+            raise FeedError("Alpaca hasn't released those candles yet")
         if r.status_code in (401, 403):
             raise LoginError(f"Alpaca refused the key (status {r.status_code})")
         if r.status_code != 200:
@@ -84,8 +87,8 @@ class AlpacaFeed(LiveFeed):
         raise FeedError("Alpaca has US-listed stocks and funds only: use the ticker (e.g. SPY, SLV, NVDA) as the market's code")
 
     def candles(self, epic: str, tf: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
-        end = min(end, pd.Timestamp.now(tz="UTC"))
-        rows, params = [], {"timeframe": TIMEFRAME[tf], "start": start.isoformat(), "end": end.isoformat(), "feed": "iex", "limit": 10000,
+        end = min(end, pd.Timestamp.now(tz="UTC") - self.candle_delay)      # the free plan refuses anything newer
+        rows, params = [], {"timeframe": TIMEFRAME[tf], "start": start.isoformat(), "end": end.isoformat(), "feed": "sip", "limit": 10000,
                             "adjustment": "split", "sort": "asc"}     # split only: dividend adjustment would move old levels off the prices traded
         while start < end:
             d = self._get(f"/v2/stocks/{epic}/bars", params)

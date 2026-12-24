@@ -342,10 +342,34 @@ def test_alpaca_secrets_never_reach_an_error():
 
 def test_alpaca_candles_drop_the_forming_one_and_follow_pages():
     now = pd.Timestamp.now(tz="UTC")
-    ts = pd.date_range(end=now.floor("15min"), periods=8, freq="15min")
+    late = (now - pd.Timedelta(minutes=15, seconds=10)).floor("15min")         # the candle still forming 15 minutes ago
+    ts = pd.date_range(end=late, periods=8, freq="15min")
     bars = [{"t": t.isoformat(), "o": 1, "h": 2, "l": 0.5, "c": 1.5, "v": 9} for t in ts]
     df = afeed(AHttp(bars=bars)).candles("QQQ", "15m", ts[0], now)
     assert list(df.index) == list(ts[:-1]) and "AskClose" not in df
+
+
+def test_alpaca_too_new_is_a_wait_not_a_bad_key():
+    class New(AHttp):
+        def get(self, *a, **k):
+            return Reply(403, {"message": "subscription does not permit querying recent SIP data"})
+    with pytest.raises(FeedError) as e:
+        afeed(New()).candles("QQQ", "15m", pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=2), pd.Timestamp.now(tz="UTC"))
+    assert not isinstance(e.value, LoginError)
+
+
+def test_late_candles_count_as_missing_only_after_their_release(tmp_path):
+    svc = fixed(tmp_path, "2026-12-21 15:16:31")
+    svc.feed.candle_delay = A.AlpacaFeed.candle_delay
+    m = svc.markets["US100"]
+
+    def at(t):
+        svc.now = T(t)
+        m.quote, m.got = Quote("US100", 1, 2, svc.now), svc.now
+        return svc.health("US100")
+    assert at("2026-12-21 15:16:31") == at("2026-12-21 15:31:39") == (True, "live")      # the 15:00 candle comes out at 15:30:10
+    assert at("2026-12-21 15:31:41") == (False, "15m candle missing")
+    assert at("2026-12-21 16:31:41")[1] == "15m candle missing"
 
 
 @pytest.mark.parametrize("utc,is_open", [("2026-12-23 14:29", False), ("2026-12-23 14:30", True), ("2026-12-23 20:59", True), ("2026-12-23 21:00", False),

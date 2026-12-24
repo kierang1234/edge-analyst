@@ -42,6 +42,7 @@ class MarketInfo:
 class LiveFeed:
     name = "base"            # also the name its candles are stored under
     label = "base"
+    candle_delay = pd.Timedelta(0)     # how long after a candle closes the provider releases it
     local_status = False     # True: status() needs no request, so it can be asked every few seconds
 
     def login(self) -> None:
