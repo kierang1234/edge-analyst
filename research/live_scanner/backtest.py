@@ -32,7 +32,7 @@ def cost_pct(m: str) -> tuple:
     if m == "US100":
         last = BarStore().load("QQQ", "1d", "yahoo")
         px = float(last["Close"].iloc[-1]) if len(last) else float(BarStore().load("QQQ", "15m", "alpaca")["Close"].iloc[-1])
-        spread = cost_row("US100")["spread"] / (px * QQQ_TO_US100) * 100
+        spread = float(cost_row("US100")["spread"]) / (px * QQQ_TO_US100) * 100
         return spread + 0.01, spread
     c = CFG["markets"][m]["cost_pct"]
     return c, c - 0.01
