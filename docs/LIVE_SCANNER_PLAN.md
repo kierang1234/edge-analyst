@@ -151,7 +151,8 @@ Code `quantscreen/scanner/patterns.py`, rules `config/scanner.yaml`, random real
 | Your Mac | free | Must be on, awake, lid open, and online |
 | Oracle Always Free | free | Can be reclaimed when idle (under 20% CPU over 7 days), which a light scanner would be |
 | Hetzner CX23 | about EUR 5.49-5.99 a month | Third-party prices; reported sold out in October 2026 |
-| Render worker | about $7 a month | Third-party price; same company as the site, 512 MB |
+| Fly.io, 512 MB | about $3.89-4.39 a month | Checked 24 Dec 2026; its own pages disagree on the exact figure |
+| Render worker | $7 a month | Checked 24 Dec 2026; same company as the site, 512 MB |
 
 ## Stage 6: the page (built 24 Dec 2026)
 - "Live scanner" on the site: feed status and last update, active setups (or "No valid setup"), recent alerts, results in R, and "Experimental" on every
