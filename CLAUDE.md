@@ -489,6 +489,9 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   (`/scanner/{code}/{signature}`, signed with PUSH_SECRET, opening records nothing, no change once the result is known, table scanner_choices): never an order;
   `report.py` = section in the Saturday report (strategy, market, A vs B, Takes vs Skips; suggested re-tests need 30+ results and a clear interval, never applied by code).
   Check: `research.live_scanner.check_tracking` (60 past trades, 0 different from the backtest). Never commit an e-mail holding a real signed link.
+- Stage 6 (24 Dec 2026): `quantscreen/scanner/status.py` (the runner publishes one row to the online journal's table scanner_status about once a minute; no report for 3 minutes
+  while New York is open = offline), `/api/scanner`, "Live scanner" button (`app/static/scanner.js`, `/?v=scanner`, `g v`). Public view never holds the user's Takes / Skips or signed links:
+  those need X-Push-Secret. status.py must not import mail.py (no matplotlib on Render). Render's free plan sleeps, so the scanner runs on the Mac.
 - Approved changes to the brief: BOS and FVG / order block count as one confluence category (3 of 6 needed); the 100+ negative block also
   applies to the parent group; results assume entry 2 minutes after the alert; no alerts 30 min before to 15 min after high-impact news.
 

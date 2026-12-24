@@ -152,3 +152,9 @@ Code `quantscreen/scanner/patterns.py`, rules `config/scanner.yaml`, random real
 | Oracle Always Free | free | Can be reclaimed when idle (under 20% CPU over 7 days), which a light scanner would be |
 | Hetzner CX23 | about EUR 5.49-5.99 a month | Third-party prices; reported sold out in October 2026 |
 | Render worker | about $7 a month | Third-party price; same company as the site, 512 MB |
+
+## Stage 6: the page (built 24 Dec 2026)
+- "Live scanner" on the site: feed status and last update, active setups (or "No valid setup"), recent alerts, results in R, and "Experimental" on every
+  strategy until it has 100+ live paper results with a positive average.
+- The scanner on the Mac reports once a minute; after 3 minutes of silence during New York hours the page says it is offline.
+- Your Takes and Skips show only on a device that has your alert code saved.

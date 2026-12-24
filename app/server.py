@@ -801,6 +801,24 @@ def pd_ts(x):
     return t.tz_localize("Europe/Dublin") if t.tzinfo is None else t
 
 
+_SCANNER_FILES: dict = {}
+
+
+@app.get("/api/scanner")
+def scanner_view(request: Request):
+    """The live scanner's page (quantscreen/scanner/status.py). The user's own Takes and Skips only with the alert code."""
+    from quantscreen.notify import push
+    from quantscreen.scanner import status
+    if not _SCANNER_FILES:
+        root = STATIC.parents[1]
+        _SCANNER_FILES.update(cfg=json.loads((root / "research/live_scanner/prereg.json").read_text()),
+                              tested=json.loads((root / "backtests/research/live_scanner_records.json").read_text())["alerts_test"])
+    try:
+        return jsonable(status.load(_SCANNER_FILES["cfg"], _SCANNER_FILES["tested"], push.secret_ok(request.headers.get("x-push-secret"))))
+    except Exception:  # noqa: BLE001
+        raise HTTPException(503, "the online journal can't be reached")
+
+
 @app.get("/api/book/working")
 def book_working():
     """What's working: every settled system virtual trade by strategy and type of trade (saved hourly by the GitHub job)."""

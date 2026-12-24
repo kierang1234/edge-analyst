@@ -18,6 +18,7 @@ from ..livefeed.service import FeedService, now_utc
 from . import engine as E
 from . import choices, mail
 from . import patterns as P
+from . import status
 from .store import AlertStore
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,9 +32,9 @@ def costs(cfg: dict, dev: Path = ROOT / "backtests/research/live_scanner_test.js
 
 
 class Runner:
-    def __init__(self, svc: FeedService, engine: E.Engine, rules_cfg: dict, records: dict, send=None, copy=None, log=print, ratio=None, settle=None):
+    def __init__(self, svc: FeedService, engine: E.Engine, rules_cfg: dict, records: dict, send=None, copy=None, log=print, ratio=None, settle=None, publish=None):
         self.svc, self.engine, self.cfg, self.records, self.send, self.copy, self.log, self.ratio = svc, engine, rules_cfg, records, send, copy, log, ratio or (lambda m, px: None)
-        self.settle = settle
+        self.settle, self.publish = settle, publish
         self.scanned: dict = {}
         self.waited: dict = {}
         self.errors: dict = {}
@@ -106,6 +107,14 @@ class Runner:
         except Exception as e:  # noqa: BLE001  (an unsent e-mail must not stop the scanner; it is logged and the alert is saved)
             self.log(f"{kind} e-mail for {a['id']} failed: {type(e).__name__}: {e}")
 
+    def tell(self, stopped: bool = False) -> None:
+        """The website's status, about once a minute. It must never stop the scanner."""
+        if self.publish:
+            try:
+                self.publish(status.snapshot(self.svc, self.scanned, self.cfg["markets"], bool(self.send), self.errors, stopped))
+            except Exception as e:  # noqa: BLE001
+                self.log(f"Status waits: {type(e).__name__}")
+
     async def loop(self) -> None:
         n = 0
         while True:
@@ -118,6 +127,8 @@ class Runner:
                 except Exception as e:  # noqa: BLE001
                     self.log(f"Results wait: {type(e).__name__}")
             n += 1
+            if n % 30 == 1:
+                await asyncio.to_thread(self.tell)
             if self.copy and n % 30 == 0:
                 try:
                     await asyncio.to_thread(self.copy)
@@ -163,6 +174,7 @@ async def go(svc, runner, minutes) -> None:
             t.cancel()
         await asyncio.gather(*jobs, return_exceptions=True)
         runner.out.shutdown(wait=True)
+        runner.tell(stopped=True)
 
 
 def main(argv=None) -> int:
@@ -207,7 +219,7 @@ def main(argv=None) -> int:
         if a.send:
             from ..notify.emails import send
         log = lambda *x: print(*x, flush=True)  # noqa: E731
-        r = Runner(svc, eng, cfg, records, send, store.copy_online, log, cfd_ratio, lambda: settle_now(cfg, live, log))
+        r = Runner(svc, eng, cfg, records, send, store.copy_online, log, cfd_ratio, lambda: settle_now(cfg, live, log), status.publish)
         print(f"Scanner on for {minutes:.0f} minutes" if minutes else "Scanner on", "- e-mails", "on" if a.send else "off", flush=True)
         asyncio.run(go(svc, r, minutes))
     except FeedError as e:

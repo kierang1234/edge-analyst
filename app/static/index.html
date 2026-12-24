@@ -38,6 +38,7 @@
              placeholder="Ticker, e.g. NVDA" aria-label="Ticker symbol" maxlength="12">
       <button type="submit" class="btn primary">Analyze</button>
       <button type="button" class="btn" id="scanBtn" title="Rank today's best setups">Scan</button>
+      <button type="button" class="btn" id="scannerBtn" title="The live scanner: feed status, active setups, alerts and results (paper test)">Live scanner</button>
       <button type="button" class="btn" id="setupsBtn" title="Validated setups only: no trade unless one passed">Setups</button>
       <button type="button" class="btn" id="journalBtn" title="Every plan and how it turned out">Journal</button>
       <button type="button" class="btn" id="filingsBtn" title="Economic calendar, insider and congress trades, government contracts (public filings, not signals)">Filings</button>
@@ -310,6 +311,12 @@
     <div id="scanList" class="scan-list"></div>
     </details>
     <p class="muted small" id="scanFoot"></p>
+  </section>
+
+  <section id="scannerView" class="dash" hidden>
+    <div class="card"><div class="card-h"><h2>Live scanner</h2><button type="button" class="btn small-btn ghost" id="scannerClose">Close</button></div>
+      <p class="small" id="scannerTested"><b>Paper test only.</b> No strategy passed its test.</p></div>
+    <div id="scannerBody" aria-live="polite"></div>
   </section>
 
   <section id="bookView" class="dash" hidden>
@@ -622,6 +629,7 @@
 <script src="/static/book.js"></script>
 <script src="/static/aidesk.js"></script>
 <script src="/static/setuplist.js"></script>
+<script src="/static/scanner.js"></script>
 <script src="/static/riskboard.js"></script>
 <script src="/static/tradingreport.js"></script>
 <script src="/static/alerts.js"></script>

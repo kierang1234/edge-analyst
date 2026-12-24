@@ -611,3 +611,12 @@ main { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16
 .gal-tile { margin: 0; border: 1px solid var(--border); padding: 6px; }
 .gal-chart { height: 200px; }
 .gal-filters { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+
+/* live scanner page */
+#scannerView { scroll-margin-top: 96px; }
+@media (max-width: 760px) { #scannerView .sc-fund { display: none; } }
+#scannerView .table-wrap { max-width: 100%; }
+#scannerView table { white-space: nowrap; }
+#scannerView td.sc-wrap { white-space: normal; min-width: 150px; }
+#scannerView .sc-lv { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 8px 0; }
+@media (min-width: 760px) { #scannerView .sc-lv { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

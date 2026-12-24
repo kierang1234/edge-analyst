@@ -7,7 +7,7 @@ const T = {
   fx: null,
   tfMap: { "5m": "5m", "15m": "15m", "1h": "1H", "4h": "4H", "1d": "1D", "1w": "1W", "1mo": "1M", "tv": "TV" },
   cmds: {
-    scan: "#scanBtn", setups: "#setupsBtn", journal: "#journalBtn", filings: "#filingsBtn", calendar: "#filingsBtn",
+    scan: "#scanBtn", scanner: "#scannerBtn", live: "#scannerBtn", setups: "#setupsBtn", journal: "#journalBtn", filings: "#filingsBtn", calendar: "#filingsBtn",
     strategies: "#bookBtn", book: "#bookBtn", edge: "#edgeBtn", library: "#libraryBtn", risk: "#riskBtn", alerts: "#alertsBtn", ai: "#aiStatus",
   },
 };
@@ -190,7 +190,7 @@ function commandInit() {
 }
 
 // ---------- keyboard ----------
-const VIEWS = [["#scanView", "#scanClose"], ["#bookView", "#bookClose"], ["#edgeView", "#edgeClose"], ["#libraryView", "#libraryClose"],
+const VIEWS = [["#scannerView", "#scannerClose"], ["#scanView", "#scanClose"], ["#bookView", "#bookClose"], ["#edgeView", "#edgeClose"], ["#libraryView", "#libraryClose"],
   ["#altView", "#altClose"], ["#setupsView", "#setupsClose"], ["#journalView", "#journalClose"]];
 function keysInit() {
   let g = 0;
@@ -208,7 +208,7 @@ function keysInit() {
     }
     if (e.key === "g") { g = Date.now(); return; }
     if (Date.now() - g < 1200) {
-      const go = { s: "#scanBtn", u: "#setupsBtn", j: "#journalBtn", r: "#riskBtn", b: "#bookBtn", e: "#edgeBtn", l: "#libraryBtn", f: "#filingsBtn", a: "#alertsBtn" }[e.key];
+      const go = { s: "#scanBtn", v: "#scannerBtn", u: "#setupsBtn", j: "#journalBtn", r: "#riskBtn", b: "#bookBtn", e: "#edgeBtn", l: "#libraryBtn", f: "#filingsBtn", a: "#alertsBtn" }[e.key];
       g = 0;
       if (go) { e.preventDefault(); document.querySelector(go)?.click(); }
       return;
@@ -233,13 +233,13 @@ function helpOpen() {
     d.innerHTML = `<h2 id="helpTitle">help --keys</h2>
       <table><tbody>
         ${row("⌘K / Ctrl+K", "command bar")}${row("/", "command bar")}${row("?", "this help")}${row("Esc", "close the open view")}
-        ${row("g s", "Scan")}${row("g u", "Setups")}${row("g j", "Journal")}${row("g r", "Risk")}${row("g b", "Strategies")}
+        ${row("g s", "Scan")}${row("g v", "Live scanner")}${row("g u", "Setups")}${row("g j", "Journal")}${row("g r", "Risk")}${row("g b", "Strategies")}
         ${row("g e", "Edge report")}${row("g l", "Library")}${row("g f", "Filings")}${row("g a", "Alerts")}${row("1 … 6", "chart timeframe tabs")}
       </tbody></table>
       <h2>commands</h2>
       <table><tbody>
         ${row("US100", "open a market")}${row("US100 15m", "open it on a timeframe (5m 15m 1h 4h 1d 1w 1mo tv)")}
-        ${row("scan · setups · journal · risk", "open that view")}${row("strategies · edge · library · filings · alerts · ai", "open that view")}
+        ${row("scan · scanner · setups · journal · risk", "open that view")}${row("strategies · edge · library · filings · alerts · ai", "open that view")}
         ${row("invest · trade", "switch mode")}${row("fx on · fx off", "scanlines, glow and motion")}${row("home", "start screen")}
       </tbody></table>
       <p class="muted small">Commands only open what the buttons open. Effects are off automatically when your device asks for reduced motion.</p>
