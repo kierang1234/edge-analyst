@@ -1,5 +1,5 @@
 {
- "built": "2026-12-23 04:11",
+ "built": "2026-12-24 01:18",
  "prereg": "research/forward_best.json",
  "start": "2026-12-01",
  "cells": [
@@ -41,9 +41,9 @@
    "fill_time": "2026-12-01",
    "fill": 50771.17,
    "stop": 46374.25,
-   "mark_r": -0.225,
-   "nights": 21,
-   "financing_r": 0.0201
+   "mark_r": -0.151,
+   "nights": 22,
+   "financing_r": 0.0211
   },
   {
    "strategy": "B3",
@@ -51,9 +51,9 @@
    "fill_time": "2026-12-01",
    "fill": 25558.6,
    "stop": 23531.62,
-   "mark_r": 0.113,
-   "nights": 20,
-   "financing_r": 0.0209
+   "mark_r": 0.188,
+   "nights": 21,
+   "financing_r": 0.022
   },
   {
    "strategy": "B3",
@@ -61,9 +61,9 @@
    "fill_time": "2026-12-01",
    "fill": 10694.3,
    "stop": 10115.48,
-   "mark_r": 0.102,
-   "nights": 20,
-   "financing_r": 0.0307
+   "mark_r": 0.187,
+   "nights": 21,
+   "financing_r": 0.0322
   }
  ],
  "rotation": {
