@@ -1,5 +1,5 @@
 {
- "built": "2026-12-25 01:45",
+ "built": "2026-12-25 03:57",
  "preregs": [
   "forward_short_v1",
   "forward_short_d1",
@@ -186,11 +186,11 @@
    "next_checkpoint_est": "2028-01-03",
    "backtest": {
     "trades_per_year": 96.7,
-    "avg_r": 0.0051,
+    "avg_r": 0.0052,
     "sd_r": 0.587,
     "trades": 1154
    },
-   "trades_needed_if_backtest_edge_holds": 147916
+   "trades_needed_if_backtest_edge_holds": 142282
   },
   {
    "id": "B1",
