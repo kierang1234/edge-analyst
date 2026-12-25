@@ -164,9 +164,15 @@ def settle_now(cfg: dict, live: dict, log=print) -> int:
 
 
 async def go(svc, runner, minutes) -> None:
+    async def until(end):                                 # by the clock: a plain timeout stands still while the Mac sleeps
+        while now_utc() < end:
+            await asyncio.sleep(2)
+
     jobs = [asyncio.create_task(svc.run()), asyncio.create_task(runner.loop())]
+    if minutes:
+        jobs.append(asyncio.create_task(until(now_utc() + pd.Timedelta(minutes=minutes))))
     try:
-        done, _ = await asyncio.wait(jobs, timeout=minutes and minutes * 60, return_when=asyncio.FIRST_COMPLETED)
+        done, _ = await asyncio.wait(jobs, return_when=asyncio.FIRST_COMPLETED)
         for t in done:
             t.result()
     finally:

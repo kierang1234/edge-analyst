@@ -311,3 +311,30 @@ def test_scanner_code_cannot_order():
         code = f.read_text().lower()
         for word in ("/orders", "/positions", "submit_order", "place_order", "paper-api", "api.alpaca.markets", "requests.post"):
             assert word not in code, (f.name, word)
+
+
+def test_stops_by_the_clock_even_if_the_mac_slept(monkeypatch):
+    import asyncio
+    import time
+    t = [pd.Timestamp("2026-12-01 20:00", tz="UTC")]
+    monkeypatch.setattr(R, "now_utc", lambda: t[0])
+    nap = asyncio.sleep
+
+    async def asleep(s):                                   # each short wait turns out to be an hour with the lid shut
+        t[0] += pd.Timedelta(hours=1)
+        await nap(0)
+    ended = []
+
+    class Forever:
+        out = type("O", (), {"shutdown": lambda self, wait: None})()
+
+        async def run(self):
+            await nap(30)
+        loop = run
+
+        def tell(self, stopped=False):
+            ended.append(stopped)
+    monkeypatch.setattr(R.asyncio, "sleep", asleep)
+    t0 = time.time()
+    asyncio.run(R.go(Forever(), Forever(), 65))
+    assert ended == [True] and time.time() - t0 < 5
