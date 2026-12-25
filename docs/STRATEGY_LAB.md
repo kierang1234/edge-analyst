@@ -1611,3 +1611,46 @@ answer is "no trade".
   - X2501's result depends on 2025 and on T-bill ETFs.
   - B3's replication leans on pre-2010 trades and one Mexican trade.
 - **Forward numbers are progress, not evidence. Nothing is proven:** for every strategy the answer is still **"no trade"**.
+
+## 2026-12-25 (Fri, UK early-morning run for Thu 24 Dec, a US half day): daily update only, no refinement round
+
+- **Network trouble on the Mac tonight.** At 00:38 UTC github.com didn't resolve. After that, the website timed out twice: `/api/book/paper` returned nothing in 120 s, then nothing in about 14 minutes. Re-running the 24 Dec scanner session was stopped after 20 minutes without finishing (Yahoo was answering 429).
+  - So the **CFD-proxy virtual trades (`live.*`) and the plumbing check were not done tonight**. Nothing about them is filled in here; check them in the next run.
+  - The GitHub emails runs on 24 Dec all succeeded (15 runs from 08:36 to 21:12 UTC, plus 00:01 UTC on 25 Dec). The scan.yml list timed out, so it wasn't checked.
+- **Forward trades closed on 24 Dec** (signals.json `scoreboard.virtual_trades`, nightly run at 03:43 UTC on 25 Dec): **112 trades, +2.01R in total (+0.018R a trade)**.
+  - S19 stocks 59 trades +3.86R; S1 stocks 7 trades +5.07R; S4 filings 3 trades +4.86R; S31 stocks 8 trades +2.79R; S23 filings 8 trades +0.83R.
+  - S6 on commodities (1h) lost: 15 trades, -10.52R. It was a short half-day session, and most of those trades ended at the early close or at the stop.
+  - None of them were on the CFD proxies.
+  - One day: far too few to judge.
+- **Scoreboard** (built 25 Dec 03:43 UTC, fresh): 109 cells, KEPT 0, TESTING 93, DROPPED 16. No status changes.
+- **Wide forward test** (25 Dec 03:49): 26,325 trades over 859 variants. TESTING 2027, STILL IN 6, DROPPED 145, KEPT 0.
+  - STILL IN: four S6 opening-range-breakout variants on indices_1h (50-58 trades, +0.07 to +0.16R a trade) and two S8 failed-breakout variants (33 trades each, +0.13 / +0.17R).
+  - Progress, not evidence: they are far from the 100-trade judgement and the strict bar.
+- **Short-term daily trial** (25 Dec 03:57): all 10 cells TESTING. E21a 22, B2 19, E20 9, N3 7, E22 3, C2 1; the rest 0. The first checkpoint for every cell is 100.
+- **Strategy library A-S** (24 Dec run): TESTING 37, DROPPED 6, KEPT 0.
+  - **Newly DROPPED** (3 since the last entry):
+    - two L versions on Nasdaq-100 stocks (insider=False, m=2 and m=3), each at 30 trades, -0.13R average;
+    - a fourth K version on Nasdaq-100 stocks.
+  - Every K and L version dropped so far is on Nasdaq-100 stocks, which pay the 0.27% stock spread.
+  - Nothing qualifies for delivery.
+- **+R leaderboard:** not read (the website didn't answer).
+- **Refinement round:** none tonight. About four hours of the run went on network timeouts, so I didn't start a new study I couldn't finish cleanly. No ledger cells were added, so the strict bar is unchanged (125 cells). The queue is empty; the next run picks a new mechanism.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
+
+- **CONSISTENT (core set):** X2501, ETF-TREND, B3, E24, N4, C2, B1.
+- **Ranked by the worst lower 95% bound:**
+  1. B3 +0.137R
+  2. N4 +0.118R
+  3. ETF-TREND +0.098R
+  4. E24 +0.039R
+  5. C2 +0.032R
+  6. B1 +0.025R
+  7. X2501 +0.022R
+  8. C3 +0.018R (promising, not confirmed)
+  9. TREND -0.173R (held up, faded since 2010)
+- **Caveats (unchanged):**
+  - E24 and C2 have made only about +0.002R a trade since 2010.
+  - X2501's result depends on 2025 and on T-bill ETFs.
+  - B3's replication leans on pre-2010 trades and one Mexican trade.
+- **Forward numbers are progress, not evidence. Nothing is proven:** for every strategy the answer is still **"no trade"**.
