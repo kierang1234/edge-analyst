@@ -1635,6 +1635,7 @@ answer is "no trade".
   - Nothing qualifies for delivery.
 - **+R leaderboard:** not read (the website didn't answer).
 - **Refinement round:** none tonight. About four hours of the run went on network timeouts, so I didn't start a new study I couldn't finish cleanly. No ledger cells were added, so the strict bar is unchanged (125 cells). The queue is empty; the next run picks a new mechanism.
+- **Deploy failed:** `python -m app.deploy` didn't finish in 20 minutes and was stopped. The website may not show tonight's notes until the next deploy.
 
 ### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md)
 
