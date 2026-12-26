@@ -1655,3 +1655,64 @@ answer is "no trade".
   - X2501's result depends on 2025 and on T-bill ETFs.
   - B3's replication leans on pre-2010 trades and one Mexican trade.
 - **Forward numbers are progress, not evidence. Nothing is proven:** for every strategy the answer is still **"no trade"**.
+
+## 2026-12-26 (Sat, UK early-morning run after Fri 25 Dec, Christmas: US markets shut, no new session)
+
+- **No new market day.** No virtual trades for 25 Dec. The nightly book job for 25 Dec hadn't run yet at 00:35 UTC, so signals.json is from 25 Dec 03:42 UTC (about 21 hours old, inside the 30-hour limit).
+- **Plumbing check for Thu 24 Dec (a half day, close 13:00 New York), done tonight because the network failed last night:**
+  - A re-scan of that session found 14 live-scanner setups. All 14 are in the virtual-trade log once, with the same strategy, market, side, entry and stop.
+  - Live-scanner virtual trades logged on 24 Dec: 31. Two filled, both BNO long, both closed at the half-day close (17:45 UTC bar):
+    - S25 base: -0.40R (-0.25R before costs);
+    - S26 base: -0.48R (-0.36R before costs).
+  - The other 29 never reached their limit before the close, so they're logged as not filled. That includes 17 USO / BNO shorts the scanner found on the last bar (18:00 UTC), when the session was already over. Settlement matches the rules: flat by the half-day close, cost subtracted.
+  - Two days of trades: far too few to judge.
+  - All 15 emails runs on 24 Dec succeeded (checked last night). scan.yml: the last 40 runs (25-26 Dec) all succeeded.
+- **All virtual trades** (`/api/book/paper`, live scanner plus imported forward trades): 3120 closed, 37.7% won, -0.26R a trade, -810R in total. That's enough trades to say these losses are not small; none of it is a proven result either way.
+- **Scoreboard** (25 Dec 03:43): 109 cells: KEPT 0, TESTING 93, DROPPED 16. No status changes.
+- **Wide forward test** (25 Dec 03:49): 26,325 trades over 859 variants; nothing KEPT. Unchanged since the last entry.
+- **Short-term daily trial** (25 Dec 03:57): all 10 cells TESTING, none near the first checkpoint (100 trades).
+- **Strategy library A-S** (25 Dec 15:02): TESTING 37, DROPPED 6, KEPT 0. Nothing qualifies for delivery.
+- **+R leaderboard** (top by total R; every one is under 100 trades, so each is luck until it's judged):
+  - S21 stocks_filings: 19 trades, +6.54R, 8 signal days (too few to judge).
+  - H1 research tracker: 30 trades, +5.97R (progress, not evidence).
+  - live.S26.bias: 7 trades, +3.78R (too few to judge).
+  - S6 indices_1h: 9 trades, +3.32R (too few to judge).
+  - S33 etfs: 6 trades, +3.26R (too few to judge).
+  - In all, 22 strategies are positive and 66 negative; -1000R over 3904 trades.
+
+### Refinement round 48 (X4801, development data only, in-sample walk-forward)
+
+- **Idea: attack a measured cost problem.**
+  - X1901 (round 19) put E20's dip-buy on 180 ETFs as Invest shares. Over the whole history it was positive before costs (+0.057R over 22,899 trades) and negative after (-0.107R). The 0.31% round trip was about 0.16R per trade against a 2.5 ATR stop and a 1-5 day hold.
+  - X4801 keeps the entry: a close above the 200-day average with RSI(2) under 10, buy at the next open. It widens the stop to 4 ATR and holds until the close beats the previous 10-session high, for up to 40 sessions.
+  - Basis: Connors and Alvarez 2008; Jegadeesh 1990; Lehmann 1990.
+  - Registered and committed before the run (1606fc4), with no-look-ahead tests (`tests/test_dip_hold.py`).
+  - Caution written in advance: the idea came from X1901's own results on the same markets and years, so it isn't independent.
+- **Result** (bars before 2024):
+  - Whole history, in-sample: the gross edge rose to +0.080 to +0.105R a trade, but net was about 0 (-0.026 to +0.000R over 12,291-14,946 trades).
+  - The cost moved from about 0.16R to about 0.10R a trade, and that still took the whole edge.
+  - Walk-forward: **2137 trades, all in 2010-2012, -0.069R net** (+0.044R gross). 95% interval -0.175 to +0.030. **17th percentile of random holds.**
+  - From 2013 the walk-forward sat out every fold: no variant was positive on the earlier data.
+- **Verdict:** not a finalist, no locked look, and not added to virtual trading (net R is negative).
+  - X4801 is cell 126 in the search (strict level 0.9996). Don't re-run it.
+  - The dip-buy on ETFs is now closed as Invest shares at both hold lengths.
+  - What tonight shows: on Trading 212, short holds go on CFDs, where nightly fees rule out long holds, and long holds go on Invest, which is long only at 0.31%. Most cheap mechanisms tested so far don't clear either venue.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md, unchanged apart from the build time)
+
+- **CONSISTENT (core set):** X2501, ETF-TREND, B3, E24, N4, C2, B1.
+- **Ranked by the worst lower 95% bound:**
+  1. B3 +0.137R
+  2. N4 +0.118R
+  3. ETF-TREND +0.098R
+  4. E24 +0.039R
+  5. C2 +0.032R
+  6. B1 +0.025R
+  7. X2501 +0.022R
+  8. C3 +0.018R (promising, not confirmed)
+  9. TREND -0.173R (held up, faded since 2010)
+- **Caveats:**
+  - E24 and C2 have made only about +0.002R a trade since 2010.
+  - X2501's result depends on 2025 and on T-bill ETFs.
+  - B3's replication leans on pre-2010 trades and one Mexican trade.
+- **Nothing is proven:** for every strategy the answer is still **"no trade"**.
