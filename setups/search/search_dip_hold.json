@@ -1,0 +1,20 @@
+{
+ "id": "search_dip_hold",
+ "timeframe": "1d",
+ "hypothesis": "Short-term dips in a long-term uptrend revert (Connors and Alvarez 2008, RSI(2) in a 200-day uptrend; short-term reversal, Jegadeesh 1990, Lehmann 1990). Held until the dip has recovered to a 10-session high (up to 40 sessions) behind a 4 ATR stop, so the Invest round-trip cost is a smaller share of the risk than in E20's 5-day, 2.5 ATR version.",
+ "direction": "long",
+ "entry": {
+  "rule": "dip_hold",
+  "rsi2_below": 10,
+  "stop_atr": 4,
+  "exit_high_days": 10,
+  "max_days": 40
+ },
+ "stop": {"rule": "atr", "atr_mult": 4},
+ "targets": [],
+ "exit": {"max_bars": 40},
+ "universe": "etfs",
+ "costs": ["shares"],
+ "version": 1,
+ "written": "2026-12-26, before any run (strategy search round 48, strategy lab: E20's dip entry with a longer hold, Invest shares)"
+}

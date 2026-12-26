@@ -1060,7 +1060,40 @@ def _hv_premium(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _dip_hold(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 48 (26 Dec 2026, strategy lab, before any run): E20's dip entry with a longer hold and a wider stop, for Invest shares.
+    Entry as dip_buy_e20: a completed close above its 200-day average with RSI(2) (Wilder) under `rsi2_below` (10): buy at the next
+    open. Stop `stop_atr` (4) ATR(14) up to the signal bar. Exit at the open after the first close above the highest high of the
+    `exit_high_days` (10) sessions before that close (the dip has recovered), else at the close of bar `max_days` (40) after the signal.
+    One position at a time per market (the next signal must come after this trade's exit bar). Long only."""
+    e = cfg["entry"]
+    c, h = df["Close"].to_numpy(float), df["High"].to_numpy(float)
+    a = atr(df)
+    sma = df["Close"].rolling(200, min_periods=200).mean().to_numpy()
+    r2 = _rsi_wilder(c, 2)
+    hold, nh = int(e.get("max_days", 40)), int(e.get("exit_high_days", 10))
+    prev_hi = pd.Series(h).shift(1).rolling(nh, min_periods=nh).max().to_numpy()  # highest high of the nh sessions before bar k
+    out, busy = [], -1
+    for i in np.nonzero((c > sma) & (r2 < e.get("rsi2_below", 10)))[0]:
+        if i <= busy or np.isnan(a[i]) or a[i] <= 0 or i >= len(df) - 1:
+            continue
+        od = {"i": int(i), "side": 1, "type": "market", "stop_dist": float(e.get("stop_atr", 4)) * float(a[i]), "valid_until": int(i) + 1,
+              "exit_by": None, "max_bars": hold, "atr": float(a[i])}  # fill bar i+1; time exit at the close of bar i+hold
+        end = i + hold
+        for k in range(i + 1, min(i + hold, len(df) - 1) + 1):
+            if np.isfinite(prev_hi[k]) and c[k] > prev_hi[k]:  # recovery seen on bar k's close: sold at bar k+1's open
+                if k + 1 <= i + hold:
+                    od["exit_open"] = k + 1
+                    end = k + 1
+                break
+        out.append(od)
+        busy = end
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "dip_hold":
+        return _dip_hold(df, cfg)
     if cfg["entry"]["rule"] == "hv_premium":
         return _hv_premium(df, cfg)
     if cfg["entry"]["rule"] == "lt_reversal":
