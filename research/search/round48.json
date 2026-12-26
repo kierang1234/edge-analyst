@@ -1,0 +1,64 @@
+{
+ "round": 48,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 126,
+ "strict_level": 0.9996,
+ "built": "2026-12-26 00:36",
+ "cells": [
+  {
+   "id": "X4801",
+   "name": "Dip-buy in an uptrend held to recovery on 180 ETFs as Invest shares (E20's entry, 4 ATR stop, out on a 10-session high, up to 40 sessions)",
+   "group": "etfs_180",
+   "timeframe": "1d",
+   "record": {
+    "trades": 2137,
+    "from": "2010-01-04",
+    "to": "2012-12-28",
+    "net_r": -0.0686,
+    "gross_r": 0.0443,
+    "won_pct": 61.3,
+    "ci95": [
+     -0.1745,
+     0.0302
+    ],
+    "ci_strict": [
+     -0.2433,
+     0.1058
+    ],
+    "trades_per_month": 59.66
+   },
+   "random_pctl": 16.7,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 14946,
+     "net_r": -0.0067,
+     "gross_r": 0.096
+    },
+    "market_trend": {
+     "trades": 13547,
+     "net_r": 0.0002,
+     "gross_r": 0.1048
+    },
+    "market_trend+vix_below_25": {
+     "trades": 12291,
+     "net_r": -0.0215,
+     "gross_r": 0.0861
+    },
+    "vix_below_25": {
+     "trades": 13063,
+     "net_r": -0.0256,
+     "gross_r": 0.0805
+    }
+   }
+  }
+ ]
+}

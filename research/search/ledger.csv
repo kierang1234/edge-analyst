@@ -124,3 +124,4 @@ round,id,group,trades,net_r,finalist
 44,X4401,nasdaq100,4103,0.0675,True
 45,X4501,etfs_equity,0,,False
 47,X4701,nasdaq100,2083,0.0647,False
+48,X4801,etfs_180,2137,-0.0686,False

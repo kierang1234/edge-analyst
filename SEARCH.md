@@ -265,6 +265,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X4701 | High-volume return premium on Nasdaq-100 stocks as Invest shares (buy after a 50-session volume high, hold 20 sessions) | nasdaq100 | 2083 | 54.2 | +0.091 | +0.065 | +0.029 to +0.101 | -0.002 to +0.124 | 0.0 | no |
 
+## Round 48 (126 cells in the search so far; strict level 0.9996)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X4801 | Dip-buy in an uptrend held to recovery on 180 ETFs as Invest shares (E20's entry, 4 ATR stop, out on a 10-session high, up to 40 sessions) | etfs_180 | 2137 | 61.3 | +0.044 | -0.069 | -0.174 to +0.030 | -0.243 to +0.106 | 16.7 | no |
+
 ## Round 5 (36 cells in the search so far; strict level 0.99861)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
