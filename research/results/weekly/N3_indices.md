@@ -4,14 +4,14 @@ Brief new, tier 2. Timeframe 1d (end-of-day data). Markets: QQQ, SPY, DIA, IWM.
 
 **Status: PROMISING**. Holding period: Multi-day (up to 1 days).
 
-Why not PASS: deflated Sharpe 0.477 < 0.95 after 514 trials.
+Why not PASS: deflated Sharpe 0.476 < 0.95 after 514 trials.
 
 ## Walk-forward record (out of sample, after Trading 212 costs)
 
 - 508 trades, 2008-02-04 to 2026-12-14, 2.24 a month
 - won 57.7%, +0.061R a trade (before spread and financing +0.069R; at 1.5x costs +0.058R; perfect fill None)
-- 95% day-blocked interval [0.0225, 0.0985], profit factor 1.836, max drawdown 3.14R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 0.9%, longest losing run 9
-- deflated Sharpe (monthly R) 0.4774 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0142, 0.1369]; random entries {'reps': 200, 'random_mean': -0.0085, 'random_p95': 0.0073, 'pctl': 100.0}; flipped signal -0.0678R; buy-and-hold over the same exposure {'strategy_pct': 302.55, 'buy_hold_pct': 18.21, 'beats': True}
+- 95% day-blocked interval [0.0224, 0.0984], profit factor 1.835, max drawdown 3.14R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 0.9%, longest losing run 9
+- deflated Sharpe (monthly R) 0.4762 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0143, 0.1368]; random entries {'reps': 200, 'random_mean': -0.0087, 'random_p95': 0.0083, 'pctl': 100.0}; flipped signal -0.0678R; buy-and-hold over the same exposure {'strategy_pct': 302.38, 'buy_hold_pct': 18.26, 'beats': True}
 - hold: median 24.0 h, max 24.0 h, 100.0% held overnight
 
 ## By market
@@ -45,7 +45,7 @@ Why not PASS: deflated Sharpe 0.477 < 0.95 after 514 trials.
 | 2023 | 10 | 70.0% | +0.163 |
 | 2024 | 14 | 57.1% | +0.066 |
 | 2025 | 21 | 47.6% | -0.009 |
-| 2026 | 19 | 52.6% | -0.007 |
+| 2026 | 19 | 52.6% | -0.008 |
 
 ## By regime
 
@@ -67,7 +67,7 @@ Why not PASS: deflated Sharpe 0.477 < 0.95 after 514 trials.
 | trend200 | 0 | None% | +nan | +nan | None |
 | vix_term | 0 | None% | +nan | +nan | None |
 | vix_level | 0 | None% | +nan | +nan | None |
-| events | 508 | 57.7% | +0.061 | +0.000 | [0.0225, 0.0985] |
+| events | 508 | 57.7% | +0.061 | +0.000 | [0.0224, 0.0984] |
 
 ## Walk-forward picks
 
@@ -99,7 +99,7 @@ Today's pick (from all trades so far): down_1pct_mon_close.
 
 | variant | trigger | entry | trades | avg_r | win_pct |
 |---|---|---|---|---|---|
-| down_1pct_mon_close | down_1pct | mon_close | 814 | 0.0483 | 56.9 |
+| down_1pct_mon_close | down_1pct | mon_close | 814 | 0.0482 | 56.9 |
 | down_1pct_tue_open | down_1pct | tue_open | 814 | 0.0136 | 53.3 |
 | down_mon_close | down | mon_close | 2441 | 0.0131 | 53.3 |
 | down_tue_open | down | tue_open | 2441 | -0.0026 | 50.7 |

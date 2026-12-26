@@ -17,16 +17,16 @@ Validation: `research/validation_v3.json` (anchored walk-forward, purge/embargo,
 | # | Strategy | Markets | Hold | Trades | Won | Avg R | Avg R 1.5x costs | 95% interval | PF | Max DD | MC DD 12m p95 | Losing run | Deflated Sharpe | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | N4 Halloween (Nov-Apr) | indices | Long hold (expected 123 days, max 130 days) | 60 | 61.7% | +0.646R | +0.541R | -0.120 to +1.400 | 2.478 | 8.64R | 1.8% | 6 | 0.0263 | **PROMISING** |
-| 2 | E35_E22_p0.6 Meta-labelled E22 (P >= 0.6) | indices | Multi-day (up to 5 days) | 114 | 59.6% | +0.128R | +0.114R | -0.111 to +0.363 | 1.387 | 10.94R | 2.2% | 9 | 0.0366 | **PROMISING** |
+| 2 | E35_E22_p0.6 Meta-labelled E22 (P >= 0.6) | indices | Multi-day (up to 5 days) | 114 | 59.6% | +0.128R | +0.114R | -0.111 to +0.363 | 1.387 | 10.94R | 2.1% | 9 | 0.0366 | **PROMISING** |
 | 3 | E34 Ensemble confluence (E20/E22/E24/E48) | indices | Multi-day (up to 5 days) | 497 | 65.0% | +0.118R | +0.106R | +0.041 to +0.194 | 1.569 | 10.65R | 2.7% | 9 | 0.3305 | **PROMISING** |
-| 4 | E22 Weekly trend, daily pullback | indices | Multi-day (up to 5 days) | 560 | 56.1% | +0.089R | +0.074R | -0.005 to +0.180 | 1.303 | 23.11R | 3.8% | 11 | 0.1215 | **PROMISING** |
+| 4 | E22 Weekly trend, daily pullback | indices | Multi-day (up to 5 days) | 561 | 56.0% | +0.088R | +0.073R | -0.003 to +0.187 | 1.299 | 23.11R | 3.8% | 11 | 0.1173 | **PROMISING** |
 | 5 | E35_E20_p0.5 Meta-labelled E20 (P >= 0.5) | indices | Multi-day (up to 5 days) | 465 | 68.0% | +0.074R | +0.065R | +0.007 to +0.136 | 1.407 | 7.95R | 2.6% | 5 | 0.2066 | **PROMISING** |
-| 6 | E35_E22_p0.5 Meta-labelled E22 (P >= 0.5) | indices | Multi-day (up to 5 days) | 316 | 57.3% | +0.074R | +0.060R | -0.063 to +0.200 | 1.23 | 14.71R | 3.5% | 9 | 0.0332 | **PROMISING** |
+| 6 | E35_E22_p0.5 Meta-labelled E22 (P >= 0.5) | indices | Multi-day (up to 5 days) | 316 | 57.3% | +0.074R | +0.060R | -0.063 to +0.200 | 1.23 | 14.69R | 3.5% | 9 | 0.0332 | **PROMISING** |
 | 7 | E35_E20_p0.6 Meta-labelled E20 (P >= 0.6) | indices | Multi-day (up to 5 days) | 370 | 67.6% | +0.074R | +0.064R | -0.005 to +0.147 | 1.394 | 8.44R | 2.4% | 5 | 0.1659 | **PROMISING** |
 | 8 | E35_E22_p0.55 Meta-labelled E22 (P >= 0.55) | indices | Multi-day (up to 5 days) | 227 | 59.5% | +0.072R | +0.058R | -0.088 to +0.222 | 1.215 | 13.77R | 3.1% | 9 | 0.0204 | **PROMISING** |
 | 9 | E35_E20_p0.55 Meta-labelled E20 (P >= 0.55) | indices | Multi-day (up to 5 days) | 432 | 67.4% | +0.070R | +0.060R | +0.001 to +0.138 | 1.369 | 7.86R | 2.7% | 5 | 0.1586 | **PROMISING** |
 | 10 | E20 Index dip-buy in an uptrend | indices | Multi-day (up to 5 days) | 548 | 66.8% | +0.068R | +0.058R | +0.007 to +0.128 | 1.377 | 7.71R | 2.4% | 7 | 0.194 | **PROMISING** |
-| 11 | N3 Turnaround Tuesday | indices | Multi-day (up to 1 days) | 508 | 57.7% | +0.061R | +0.058R | +0.022 to +0.099 | 1.836 | 3.14R | 0.9% | 9 | 0.4774 | **PROMISING** |
+| 11 | N3 Turnaround Tuesday | indices | Multi-day (up to 1 days) | 508 | 57.7% | +0.061R | +0.058R | +0.022 to +0.098 | 1.835 | 3.14R | 0.9% | 9 | 0.4762 | **PROMISING** |
 | 12 | E48 Month-end rebalancing | spy_qqq | Multi-day (up to 3 days) | 154 | 56.5% | +0.061R | +0.050R | -0.067 to +0.186 | 1.308 | 4.91R | 2.0% | 6 | 0.0194 | **PROMISING** |
 | 13 | E24 Turn of the month | indices | Multi-day (up to 5 days) | 860 | 57.7% | +0.023R | +0.013R | -0.045 to +0.090 | 1.112 | 15.37R | 3.6% | 16 | 0.0087 | **PROMISING** |
 | 14 | N2 Double seven | indices | Multi-day (up to 5 days) | 396 | 55.6% | +0.023R | +0.015R | -0.043 to +0.091 | 1.119 | 17.76R | 3.3% | 10 | 0.0069 | **PROMISING** |
@@ -98,22 +98,22 @@ Validation: `research/validation_v3.json` (anchored walk-forward, purge/embargo,
 - N4 indices (PROMISING): 60 trades (< 100); 95% interval includes zero; deflated Sharpe 0.026 < 0.95 after 514 trials
 - E35_E22_p0.6 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.037 < 0.95 after 521 trials
 - E34 indices (PROMISING): deflated Sharpe 0.331 < 0.95 after 521 trials
-- E22 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.122 < 0.95 after 514 trials
+- E22 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.117 < 0.95 after 514 trials
 - E35_E20_p0.5 indices (PROMISING): deflated Sharpe 0.207 < 0.95 after 521 trials
 - E35_E22_p0.5 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.033 < 0.95 after 521 trials
 - E35_E20_p0.6 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.166 < 0.95 after 521 trials
 - E35_E22_p0.55 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.02 < 0.95 after 521 trials
 - E35_E20_p0.55 indices (PROMISING): deflated Sharpe 0.159 < 0.95 after 521 trials
 - E20 indices (PROMISING): deflated Sharpe 0.194 < 0.95 after 514 trials
-- N3 indices (PROMISING): deflated Sharpe 0.477 < 0.95 after 514 trials
-- E48 spy_qqq (PROMISING): 95% interval includes zero; deflated Sharpe 0.019 < 0.95 after 514 trials; random-entry percentile 92.0 < 95
-- E24 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.009 < 0.95 after 514 trials; profit factor 1.112 < 1.2; random-entry percentile 61.0 < 95; does not beat buy-and-hold over the same exposure (77.31% vs 149.15%)
-- N2 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.007 < 0.95 after 514 trials; profit factor 1.119 < 1.2; random-entry percentile 69.0 < 95; does not beat buy-and-hold over the same exposure (64.07% vs 65.21%)
-- N1 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.01 < 0.95 after 514 trials; profit factor 1.075 < 1.2; random-entry percentile 63.0 < 95; does not beat buy-and-hold over the same exposure (49.6% vs 123.3%)
-- E21a indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.002 < 0.95 after 514 trials; profit factor 1.018 < 1.2; not positive at 1.5x costs (-0.0062); random-entry percentile 48.5 < 95; does not beat buy-and-hold over the same exposure (-35.3% vs 208.94%)
-- E20 commod_fut (FAIL): loses after costs (+0.000R a trade); 93 trades (< 100); 95% interval includes zero; deflated Sharpe 0.001 < 0.95 after 514 trials; profit factor 1.0 < 1.2; not positive at 1.5x costs (-0.0054); random-entry percentile 61.5 < 95; does not beat buy-and-hold over the same exposure (-3.12% vs 3.03%)
-- E44 indices (FAIL): loses after costs (-0.022R a trade); 32 trades (< 100); 95% interval includes zero; deflated Sharpe 0.001 < 0.95 after 514 trials; profit factor 0.922 < 1.2; not positive at 1.5x costs (-0.0403); random-entry percentile 55.5 < 95; flipped signal does as well (+0.053R); does not beat buy-and-hold over the same exposure (-1.58% vs 0.9%)
-- N5 indices (FAIL): loses after costs (-0.281R a trade); 52 trades (< 100); 95% interval includes zero; deflated Sharpe 0.0 < 0.95 after 514 trials; profit factor 0.304 < 1.2; not positive at 1.5x costs (-0.2891); random-entry percentile 0.0 < 95; flipped signal does as well (-0.107R); does not beat buy-and-hold over the same exposure (-78.29% vs 8.57%)
+- N3 indices (PROMISING): deflated Sharpe 0.476 < 0.95 after 514 trials
+- E48 spy_qqq (PROMISING): 95% interval includes zero; deflated Sharpe 0.019 < 0.95 after 514 trials; random-entry percentile 94.0 < 95
+- E24 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.009 < 0.95 after 514 trials; profit factor 1.112 < 1.2; random-entry percentile 65.5 < 95; does not beat buy-and-hold over the same exposure (77.31% vs 149.67%)
+- N2 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.007 < 0.95 after 514 trials; profit factor 1.119 < 1.2; random-entry percentile 64.5 < 95; does not beat buy-and-hold over the same exposure (64.07% vs 65.45%)
+- N1 indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.01 < 0.95 after 514 trials; profit factor 1.075 < 1.2; random-entry percentile 61.0 < 95; does not beat buy-and-hold over the same exposure (49.6% vs 123.75%)
+- E21a indices (PROMISING): 95% interval includes zero; deflated Sharpe 0.002 < 0.95 after 514 trials; profit factor 1.018 < 1.2; not positive at 1.5x costs (-0.0063); random-entry percentile 48.5 < 95; does not beat buy-and-hold over the same exposure (-35.49% vs 209.68%)
+- E20 commod_fut (FAIL): loses after costs (+0.000R a trade); 93 trades (< 100); 95% interval includes zero; deflated Sharpe 0.001 < 0.95 after 514 trials; profit factor 1.0 < 1.2; not positive at 1.5x costs (-0.0054); random-entry percentile 61.5 < 95; does not beat buy-and-hold over the same exposure (-3.12% vs 3.02%)
+- E44 indices (FAIL): loses after costs (-0.022R a trade); 32 trades (< 100); 95% interval includes zero; deflated Sharpe 0.001 < 0.95 after 514 trials; profit factor 0.922 < 1.2; not positive at 1.5x costs (-0.0403); random-entry percentile 49.5 < 95; flipped signal does as well (+0.053R); does not beat buy-and-hold over the same exposure (-1.58% vs 0.91%)
+- N5 indices (FAIL): loses after costs (-0.281R a trade); 52 trades (< 100); 95% interval includes zero; deflated Sharpe 0.0 < 0.95 after 514 trials; profit factor 0.304 < 1.2; not positive at 1.5x costs (-0.2891); random-entry percentile 0.0 < 95; flipped signal does as well (-0.107R); does not beat buy-and-hold over the same exposure (-78.29% vs 8.6%)
 - E31 indices (FAIL): loses after costs (-0.337R a trade); 12 trades (< 100); 95% interval includes zero; deflated Sharpe None < 0.95 after 514 trials; profit factor 0.288 < 1.2; 12-month MC drawdown p95 None% > 10.0%; not positive at 1.5x costs (-0.347); random-entry percentile None < 95; flipped signal does as well (-0.042R); does not beat buy-and-hold over the same exposure (-2.61% vs 0.52%)
 - E19 indices (FAIL): no walk-forward trades (no variant was positive on its training years)
 - E19 commod_etf (FAIL): no walk-forward trades (no variant was positive on its training years)
@@ -150,7 +150,7 @@ Validation: `research/validation_v3.json` (anchored walk-forward, purge/embargo,
 ## Grades (meta-labelling, E35)
 
 - E35_e20_dip_buy: 495 scored trades, Brier 0.2287 vs base rate 0.2188. Grades: A 112 trades won 68.8% +0.079R, A+ 258 trades won 67.1% +0.071R, B 62 trades won 66.1% +0.046R, C 63 trades won 69.8% +0.154R
-- E35_e22_weekly_pullback: 495 scored trades, Brier 0.2575 vs base rate 0.2462. Grades: A 52 trades won 63.5% +0.182R, A+ 62 trades won 56.5% +0.082R, B 113 trades won 59.3% +0.016R, C 268 trades won 53.4% +0.112R
+- E35_e22_weekly_pullback: 496 scored trades, Brier 0.2572 vs base rate 0.2463. Grades: A 52 trades won 63.5% +0.182R, A+ 62 trades won 56.5% +0.082R, B 113 trades won 59.3% +0.016R, C 269 trades won 53.2% +0.110R
 
 ## Not tested today
 

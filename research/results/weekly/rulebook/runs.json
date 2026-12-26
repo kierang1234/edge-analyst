@@ -1,5 +1,5 @@
 {
- "built": "2026-12-19 11:06",
+ "built": "2026-12-26 12:11",
  "logs": {
   "QQQ": [
    {
@@ -275,22 +275,22 @@
    {
     "u": "U8",
     "run": "as_written",
-    "trades": 672
+    "trades": 673
    },
    {
     "u": "U8",
     "run": "exit_r2",
-    "trades": 1084
+    "trades": 1085
    },
    {
     "u": "U8",
     "run": "exit_r3",
-    "trades": 1061
+    "trades": 1062
    },
    {
     "u": "U8",
     "run": "exit_trail",
-    "trades": 1117
+    "trades": 1119
    },
    {
     "u": "U8",
@@ -300,22 +300,22 @@
    {
     "u": "U8",
     "run": "stop_atr1",
-    "trades": 926
+    "trades": 929
    },
    {
     "u": "U8",
     "run": "stop_atr2",
-    "trades": 666
+    "trades": 667
    },
    {
     "u": "U8",
     "run": "stop_atr3",
-    "trades": 449
+    "trades": 450
    },
    {
     "u": "U8",
     "run": "tf_1m",
-    "trades": 981
+    "trades": 982
    },
    {
     "u": "U9",
@@ -365,22 +365,22 @@
    {
     "u": "U10",
     "run": "as_written",
-    "trades": 619
+    "trades": 621
    },
    {
     "u": "U10",
     "run": "exit_r2",
-    "trades": 1179
+    "trades": 1184
    },
    {
     "u": "U10",
     "run": "exit_r3",
-    "trades": 1160
+    "trades": 1165
    },
    {
     "u": "U10",
     "run": "exit_trail",
-    "trades": 1328
+    "trades": 1333
    },
    {
     "u": "U10",
@@ -390,17 +390,17 @@
    {
     "u": "U10",
     "run": "stop_atr1",
-    "trades": 922
+    "trades": 926
    },
    {
     "u": "U10",
     "run": "stop_atr2",
-    "trades": 705
+    "trades": 708
    },
    {
     "u": "U10",
     "run": "stop_atr3",
-    "trades": 492
+    "trades": 493
    },
    {
     "u": "U10",
@@ -410,172 +410,172 @@
    {
     "u": "U11",
     "run": "as_written",
-    "trades": 728
+    "trades": 729
    },
    {
     "u": "U11",
     "run": "exit_r2",
-    "trades": 1184
+    "trades": 1186
    },
    {
     "u": "U11",
     "run": "exit_r3",
-    "trades": 1138
+    "trades": 1139
    },
    {
     "u": "U11",
     "run": "exit_trail",
-    "trades": 1245
+    "trades": 1246
    },
    {
     "u": "U11",
     "run": "exit_opp",
-    "trades": 524
+    "trades": 526
    },
    {
     "u": "U11",
     "run": "stop_atr1",
-    "trades": 823
+    "trades": 824
    },
    {
     "u": "U11",
     "run": "stop_atr2",
-    "trades": 560
+    "trades": 561
    },
    {
     "u": "U11",
     "run": "stop_atr3",
-    "trades": 379
+    "trades": 380
    },
    {
     "u": "U12",
     "run": "as_written",
-    "trades": 594
+    "trades": 596
    },
    {
     "u": "U12",
     "run": "exit_r2",
-    "trades": 1080
+    "trades": 1083
    },
    {
     "u": "U12",
     "run": "exit_r3",
-    "trades": 1065
+    "trades": 1068
    },
    {
     "u": "U12",
     "run": "exit_trail",
-    "trades": 1232
+    "trades": 1235
    },
    {
     "u": "U12",
     "run": "exit_opp",
-    "trades": 109
+    "trades": 110
    },
    {
     "u": "U12",
     "run": "stop_atr1",
-    "trades": 949
+    "trades": 952
    },
    {
     "u": "U12",
     "run": "stop_atr2",
-    "trades": 708
+    "trades": 711
    },
    {
     "u": "U12",
     "run": "stop_atr3",
-    "trades": 449
+    "trades": 451
    },
    {
     "u": "U13",
     "run": "as_written",
-    "trades": 1050
+    "trades": 1052
    },
    {
     "u": "U13",
     "run": "exit_r2",
-    "trades": 1881
+    "trades": 1883
    },
    {
     "u": "U13",
     "run": "exit_r3",
-    "trades": 1832
+    "trades": 1834
    },
    {
     "u": "U13",
     "run": "exit_trail",
-    "trades": 2012
+    "trades": 2013
    },
    {
     "u": "U13",
     "run": "exit_opp",
-    "trades": 649
+    "trades": 650
    },
    {
     "u": "U13",
     "run": "stop_atr1",
-    "trades": 1287
+    "trades": 1289
    },
    {
     "u": "U13",
     "run": "stop_atr2",
-    "trades": 915
+    "trades": 917
    },
    {
     "u": "U13",
     "run": "stop_atr3",
-    "trades": 637
+    "trades": 639
    },
    {
     "u": "U14",
     "run": "as_written",
-    "trades": 1217
+    "trades": 1220
    },
    {
     "u": "U14",
     "run": "exit_r2",
-    "trades": 1256
+    "trades": 1259
    },
    {
     "u": "U14",
     "run": "exit_r3",
-    "trades": 1232
+    "trades": 1235
    },
    {
     "u": "U14",
     "run": "exit_trail",
-    "trades": 1255
+    "trades": 1259
    },
    {
     "u": "U14",
     "run": "exit_opp",
-    "trades": 1256
+    "trades": 1259
    },
    {
     "u": "U14",
     "run": "stop_atr1",
-    "trades": 1087
+    "trades": 1091
    },
    {
     "u": "U14",
     "run": "stop_atr2",
-    "trades": 701
+    "trades": 704
    },
    {
     "u": "U14",
     "run": "stop_atr3",
-    "trades": 472
+    "trades": 474
    },
    {
     "u": "U14",
     "run": "entry_ce",
-    "trades": 1055
+    "trades": 1058
    },
    {
     "u": "U14",
     "run": "stop_run_start",
-    "trades": 1196
+    "trades": 1199
    },
    {
     "u": "U15",
@@ -630,27 +630,27 @@
    {
     "u": "U16",
     "run": "exit_mine",
-    "trades": 603
+    "trades": 604
    },
    {
     "u": "U16",
     "run": "exit_r2",
-    "trades": 1012
+    "trades": 1014
    },
    {
     "u": "U16",
     "run": "exit_r3",
-    "trades": 999
+    "trades": 1001
    },
    {
     "u": "U16",
     "run": "exit_trail",
-    "trades": 1028
+    "trades": 1031
    },
    {
     "u": "U16",
     "run": "stop_atr1",
-    "trades": 623
+    "trades": 624
    },
    {
     "u": "U16",
@@ -665,52 +665,52 @@
    {
     "u": "U17",
     "run": "as_written",
-    "trades": 1747
+    "trades": 1751
    },
    {
     "u": "U17",
     "run": "exit_mine",
-    "trades": 531
+    "trades": 533
    },
    {
     "u": "U17",
     "run": "exit_r3",
-    "trades": 1747
+    "trades": 1751
    },
    {
     "u": "U17",
     "run": "exit_trail",
-    "trades": 1747
+    "trades": 1751
    },
    {
     "u": "U17",
     "run": "exit_opp",
-    "trades": 288
+    "trades": 289
    },
    {
     "u": "U17",
     "run": "stop_atr1",
-    "trades": 1647
+    "trades": 1650
    },
    {
     "u": "U17",
     "run": "stop_atr2",
-    "trades": 1741
+    "trades": 1745
    },
    {
     "u": "U17",
     "run": "stop_atr3",
-    "trades": 1748
+    "trades": 1752
    },
    {
     "u": "U17",
     "run": "stop_mid",
-    "trades": 1722
+    "trades": 1726
    },
    {
     "u": "U17",
     "run": "exit_mine",
-    "trades": 531
+    "trades": 533
    },
    {
     "u": "U18",
@@ -755,27 +755,27 @@
    {
     "u": "U19",
     "run": "as_written",
-    "trades": 27
+    "trades": 28
    },
    {
     "u": "U19",
     "run": "exit_r2",
-    "trades": 158
+    "trades": 160
    },
    {
     "u": "U19",
     "run": "exit_r3",
-    "trades": 158
+    "trades": 160
    },
    {
     "u": "U19",
     "run": "exit_trail",
-    "trades": 167
+    "trades": 169
    },
    {
     "u": "U19",
     "run": "exit_opp",
-    "trades": 16
+    "trades": 17
    },
    {
     "u": "U19",
@@ -785,12 +785,12 @@
    {
     "u": "U19",
     "run": "stop_atr2",
-    "trades": 69
+    "trades": 70
    },
    {
     "u": "U19",
     "run": "stop_atr3",
-    "trades": 50
+    "trades": 51
    },
    {
     "u": "U19",
@@ -1167,17 +1167,17 @@
    {
     "u": "U7",
     "run": "exit_r2",
-    "trades": 84
+    "trades": 85
    },
    {
     "u": "U7",
     "run": "exit_r3",
-    "trades": 84
+    "trades": 85
    },
    {
     "u": "U7",
     "run": "exit_trail",
-    "trades": 84
+    "trades": 85
    },
    {
     "u": "U7",
@@ -1197,47 +1197,47 @@
    {
     "u": "U8",
     "run": "as_written",
-    "trades": 617
+    "trades": 618
    },
    {
     "u": "U8",
     "run": "exit_r2",
-    "trades": 1042
+    "trades": 1045
    },
    {
     "u": "U8",
     "run": "exit_r3",
-    "trades": 1028
+    "trades": 1031
    },
    {
     "u": "U8",
     "run": "exit_trail",
-    "trades": 1063
+    "trades": 1066
    },
    {
     "u": "U8",
     "run": "exit_opp",
-    "trades": 464
+    "trades": 465
    },
    {
     "u": "U8",
     "run": "stop_atr1",
-    "trades": 875
+    "trades": 878
    },
    {
     "u": "U8",
     "run": "stop_atr2",
-    "trades": 605
+    "trades": 607
    },
    {
     "u": "U8",
     "run": "stop_atr3",
-    "trades": 389
+    "trades": 391
    },
    {
     "u": "U8",
     "run": "tf_1m",
-    "trades": 973
+    "trades": 975
    },
    {
     "u": "U9",
@@ -1287,47 +1287,47 @@
    {
     "u": "U10",
     "run": "as_written",
-    "trades": 564
+    "trades": 565
    },
    {
     "u": "U10",
     "run": "exit_r2",
-    "trades": 1165
+    "trades": 1167
    },
    {
     "u": "U10",
     "run": "exit_r3",
-    "trades": 1146
+    "trades": 1148
    },
    {
     "u": "U10",
     "run": "exit_trail",
-    "trades": 1282
+    "trades": 1284
    },
    {
     "u": "U10",
     "run": "exit_opp",
-    "trades": 347
+    "trades": 348
    },
    {
     "u": "U10",
     "run": "stop_atr1",
-    "trades": 862
+    "trades": 863
    },
    {
     "u": "U10",
     "run": "stop_atr2",
-    "trades": 635
+    "trades": 636
    },
    {
     "u": "U10",
     "run": "stop_atr3",
-    "trades": 444
+    "trades": 445
    },
    {
     "u": "U10",
     "run": "trade_leader",
-    "trades": 453
+    "trades": 455
    },
    {
     "u": "U11",
@@ -1337,17 +1337,17 @@
    {
     "u": "U11",
     "run": "exit_r2",
-    "trades": 1254
+    "trades": 1255
    },
    {
     "u": "U11",
     "run": "exit_r3",
-    "trades": 1214
+    "trades": 1215
    },
    {
     "u": "U11",
     "run": "exit_trail",
-    "trades": 1328
+    "trades": 1329
    },
    {
     "u": "U11",
@@ -1372,22 +1372,22 @@
    {
     "u": "U12",
     "run": "as_written",
-    "trades": 622
+    "trades": 624
    },
    {
     "u": "U12",
     "run": "exit_r2",
-    "trades": 1113
+    "trades": 1115
    },
    {
     "u": "U12",
     "run": "exit_r3",
-    "trades": 1099
+    "trades": 1101
    },
    {
     "u": "U12",
     "run": "exit_trail",
-    "trades": 1280
+    "trades": 1282
    },
    {
     "u": "U12",
@@ -1397,107 +1397,107 @@
    {
     "u": "U12",
     "run": "stop_atr1",
-    "trades": 999
+    "trades": 1001
    },
    {
     "u": "U12",
     "run": "stop_atr2",
-    "trades": 709
+    "trades": 712
    },
    {
     "u": "U12",
     "run": "stop_atr3",
-    "trades": 469
+    "trades": 472
    },
    {
     "u": "U13",
     "run": "as_written",
-    "trades": 1057
+    "trades": 1059
    },
    {
     "u": "U13",
     "run": "exit_r2",
-    "trades": 1828
+    "trades": 1834
    },
    {
     "u": "U13",
     "run": "exit_r3",
-    "trades": 1777
+    "trades": 1781
    },
    {
     "u": "U13",
     "run": "exit_trail",
-    "trades": 1966
+    "trades": 1971
    },
    {
     "u": "U13",
     "run": "exit_opp",
-    "trades": 626
+    "trades": 628
    },
    {
     "u": "U13",
     "run": "stop_atr1",
-    "trades": 1302
+    "trades": 1304
    },
    {
     "u": "U13",
     "run": "stop_atr2",
-    "trades": 898
+    "trades": 899
    },
    {
     "u": "U13",
     "run": "stop_atr3",
-    "trades": 622
+    "trades": 623
    },
    {
     "u": "U14",
     "run": "as_written",
+    "trades": 1232
+   },
+   {
+    "u": "U14",
+    "run": "exit_r2",
+    "trades": 1261
+   },
+   {
+    "u": "U14",
+    "run": "exit_r3",
     "trades": 1229
    },
    {
     "u": "U14",
-    "run": "exit_r2",
-    "trades": 1258
-   },
-   {
-    "u": "U14",
-    "run": "exit_r3",
-    "trades": 1226
-   },
-   {
-    "u": "U14",
     "run": "exit_trail",
-    "trades": 1252
+    "trades": 1257
    },
    {
     "u": "U14",
     "run": "exit_opp",
-    "trades": 1258
+    "trades": 1261
    },
    {
     "u": "U14",
     "run": "stop_atr1",
-    "trades": 1094
+    "trades": 1097
    },
    {
     "u": "U14",
     "run": "stop_atr2",
-    "trades": 689
+    "trades": 691
    },
    {
     "u": "U14",
     "run": "stop_atr3",
-    "trades": 428
+    "trades": 429
    },
    {
     "u": "U14",
     "run": "entry_ce",
-    "trades": 1045
+    "trades": 1049
    },
    {
     "u": "U14",
     "run": "stop_run_start",
-    "trades": 1199
+    "trades": 1203
    },
    {
     "u": "U15",
@@ -1547,7 +1547,7 @@
    {
     "u": "U16",
     "run": "as_written",
-    "trades": 460
+    "trades": 461
    },
    {
     "u": "U16",
@@ -1557,82 +1557,82 @@
    {
     "u": "U16",
     "run": "exit_r2",
-    "trades": 981
+    "trades": 983
    },
    {
     "u": "U16",
     "run": "exit_r3",
-    "trades": 974
+    "trades": 976
    },
    {
     "u": "U16",
     "run": "exit_trail",
-    "trades": 996
+    "trades": 998
    },
    {
     "u": "U16",
     "run": "stop_atr1",
-    "trades": 605
+    "trades": 606
    },
    {
     "u": "U16",
     "run": "stop_atr2",
-    "trades": 353
+    "trades": 354
    },
    {
     "u": "U16",
     "run": "stop_atr3",
-    "trades": 191
+    "trades": 192
    },
    {
     "u": "U17",
     "run": "as_written",
-    "trades": 1737
+    "trades": 1741
    },
    {
     "u": "U17",
     "run": "exit_mine",
-    "trades": 589
+    "trades": 590
    },
    {
     "u": "U17",
     "run": "exit_r3",
-    "trades": 1737
+    "trades": 1741
    },
    {
     "u": "U17",
     "run": "exit_trail",
-    "trades": 1737
+    "trades": 1741
    },
    {
     "u": "U17",
     "run": "exit_opp",
-    "trades": 377
+    "trades": 378
    },
    {
     "u": "U17",
     "run": "stop_atr1",
-    "trades": 1651
+    "trades": 1655
    },
    {
     "u": "U17",
     "run": "stop_atr2",
-    "trades": 1735
+    "trades": 1739
    },
    {
     "u": "U17",
     "run": "stop_atr3",
-    "trades": 1743
+    "trades": 1747
    },
    {
     "u": "U17",
     "run": "stop_mid",
-    "trades": 1695
+    "trades": 1699
    },
    {
     "u": "U17",
     "run": "exit_mine",
-    "trades": 589
+    "trades": 590
    },
    {
     "u": "U18",
@@ -1722,12 +1722,12 @@
    {
     "u": "ABL",
     "run": "core",
-    "trades": 483
+    "trades": 486
    },
    {
     "u": "ABL",
     "run": "entry_ob_edge",
-    "trades": 371
+    "trades": 372
    },
    {
     "u": "ABL",
@@ -1737,17 +1737,17 @@
    {
     "u": "ABL",
     "run": "entry_fvg_edge",
-    "trades": 122
+    "trades": 123
    },
    {
     "u": "ABL",
     "run": "entry_fvg_ce",
-    "trades": 97
+    "trades": 98
    },
    {
     "u": "ABL",
     "run": "entry_eq",
-    "trades": 388
+    "trades": 389
    },
    {
     "u": "ABL",
@@ -1767,7 +1767,7 @@
    {
     "u": "ABL",
     "run": "+smt",
-    "trades": 130
+    "trades": 131
    },
    {
     "u": "ABL",
@@ -1777,17 +1777,17 @@
    {
     "u": "ABL",
     "run": "+pressure",
-    "trades": 334
+    "trades": 336
    },
    {
     "u": "ABL",
     "run": "+news",
-    "trades": 481
+    "trades": 484
    },
    {
     "u": "ABL",
     "run": "source_session",
-    "trades": 267
+    "trades": 269
    },
    {
     "u": "ABL",
@@ -1797,7 +1797,7 @@
    {
     "u": "ABL",
     "run": "source_htf",
-    "trades": 193
+    "trades": 194
    },
    {
     "u": "ABL",
@@ -1809,47 +1809,47 @@
    {
     "u": "U19",
     "run": "as_written",
-    "trades": 64
+    "trades": 65
    },
    {
     "u": "U19",
     "run": "exit_r2",
-    "trades": 129
+    "trades": 131
    },
    {
     "u": "U19",
     "run": "exit_r3",
-    "trades": 127
+    "trades": 129
    },
    {
     "u": "U19",
     "run": "exit_trail",
-    "trades": 133
+    "trades": 135
    },
    {
     "u": "U19",
     "run": "exit_opp",
-    "trades": 44
+    "trades": 46
    },
    {
     "u": "U19",
     "run": "stop_atr1",
-    "trades": 107
+    "trades": 108
    },
    {
     "u": "U19",
     "run": "stop_atr2",
-    "trades": 107
+    "trades": 108
    },
    {
     "u": "U19",
     "run": "stop_atr3",
-    "trades": 102
+    "trades": 103
    },
    {
     "u": "U19",
     "run": "entry_5m",
-    "trades": 122
+    "trades": 123
    }
   ]
  }

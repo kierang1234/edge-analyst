@@ -62,7 +62,7 @@ Why not PASS: loses after costs (-0.337R a trade); 12 trades (< 100); 95% interv
 | 2025-01-01 to 2025-07-01 | sits out | None |
 | 2025-07-01 to 2026-01-01 | sits out | None |
 | 2026-01-01 to 2026-07-01 | sits out | None |
-| 2026-07-01 to 2026-12-19 | sits out | None |
+| 2026-07-01 to 2026-12-25 | sits out | None |
 
 Today's pick (from all trades so far): sits out.
 
@@ -70,6 +70,6 @@ Today's pick (from all trades so far): sits out.
 
 | variant | mode | s | trades | avg_r | win_pct |
 |---|---|---|---|---|---|
-| fade0.3 | fade | 0.3 | 2884 | -4653021891.17 | 44.9 |
-| fade0.5 | fade | 0.5 | 4960 | -3399938360.1709 | 46.6 |
+| fade0.3 | fade | 0.3 | 2892 | -4640150461.3262 | 44.8 |
+| fade0.5 | fade | 0.5 | 4969 | -3393780291.0986 | 46.5 |
 | go1.0 | go | 1.0 | 392 | -0.0272 | 57.1 |

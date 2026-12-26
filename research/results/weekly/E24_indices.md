@@ -4,14 +4,14 @@ Brief S24, tier 1. Timeframe 1d (end-of-day data). Markets: QQQ, SPY, DIA, IWM.
 
 **Status: PROMISING**. Holding period: Multi-day (up to 5 days).
 
-Why not PASS: 95% interval includes zero; deflated Sharpe 0.009 < 0.95 after 514 trials; profit factor 1.112 < 1.2; random-entry percentile 61.0 < 95; does not beat buy-and-hold over the same exposure (77.31% vs 149.15%).
+Why not PASS: 95% interval includes zero; deflated Sharpe 0.009 < 0.95 after 514 trials; profit factor 1.112 < 1.2; random-entry percentile 65.5 < 95; does not beat buy-and-hold over the same exposure (77.31% vs 149.67%).
 
 ## Walk-forward record (out of sample, after Trading 212 costs)
 
 - 860 trades, 2008-01-29 to 2026-11-25, 3.81 a month
 - won 57.7%, +0.023R a trade (before spread and financing +0.044R; at 1.5x costs +0.013R; perfect fill None)
 - 95% day-blocked interval [-0.0453, 0.0897], profit factor 1.112, max drawdown 15.37R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 3.6%, longest losing run 16
-- deflated Sharpe (monthly R) 0.0087 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.1109, 0.1575]; random entries {'reps': 200, 'random_mean': 0.0152, 'random_p95': 0.0543, 'pctl': 61.0}; flipped signal -0.0836R; buy-and-hold over the same exposure {'strategy_pct': 77.31, 'buy_hold_pct': 149.15, 'beats': False}
+- deflated Sharpe (monthly R) 0.0087 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.1109, 0.1575]; random entries {'reps': 200, 'random_mean': 0.0147, 'random_p95': 0.0519, 'pctl': 65.5}; flipped signal -0.0836R; buy-and-hold over the same exposure {'strategy_pct': 77.31, 'buy_hold_pct': 149.67, 'beats': False}
 - hold: median 144.0 h, max 240.0 h, 100.0% held overnight
 
 ## By market
