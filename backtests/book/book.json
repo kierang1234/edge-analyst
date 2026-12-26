@@ -1,5 +1,5 @@
 {
- "built": "2026-12-26 13:10",
+ "built": "2026-12-26 17:56",
  "data_end": "2026-12-25",
  "proof_rule": "walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries",
  "strategies": [
