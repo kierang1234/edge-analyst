@@ -1091,7 +1091,57 @@ def _dip_hold(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def new_moons(start: str, end: str) -> list:
+    """Mean new moons (Meeus, Astronomical Algorithms ch. 49, mean phase: JDE = 2451550.09766 + 29.530588861 k), as UTC dates.
+    Astronomical arithmetic only, known centuries in advance; the mean phase is within about 14 hours of the true one."""
+    t0, t1 = pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
+    epoch = pd.Timestamp("2000-01-06 14:20:39", tz="UTC")  # JDE 2451550.09766 (TT, ~1 min from UTC: immaterial for dates)
+    syn = 29.530588861
+    k0 = int(np.floor((t0 - epoch) / pd.Timedelta(days=syn))) - 1
+    k1 = int(np.ceil((t1 - epoch) / pd.Timedelta(days=syn))) + 1
+    out = [(epoch + pd.Timedelta(days=syn * k)).normalize() for k in range(k0, k1 + 1)]
+    return [d for d in out if t0 <= d <= t1]
+
+
+def _lunar_cycle(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 49 (27 Dec 2026, strategy lab, before any run): the lunar-cycle effect (Yuan, Zheng and Zhu 2006, 'Are investors
+    moonstruck? Lunar phases and stock returns', Journal of Empirical Finance 13(1): returns in 48 countries are higher in the
+    15 days around new moons than around full moons; Dichev and Janes 2003). For each mean new moon N, hold this index over the
+    calendar window [N - half, N + half] (half = 7 days): bought at its first session's open on or after the window's first day
+    (signal = its last session before that day), sold at the open of its first session after the window's last day; stop
+    `stop_atr` ATR(14) up to the signal bar (stop first). A back-filled entry open (equal to the previous close) is skipped.
+    Flag at the signal bar: trend = close above its `trend_sma`-day average. Long only. Uses only the calendar and closes up to
+    the signal bar."""
+    e = cfg["entry"]
+    k_stop, sma, half = float(e.get("stop_atr", 3)), int(e.get("trend_sma", 200)), int(e.get("half_days", 7))
+    if len(df) < 2:
+        return []
+    a = atr(df)
+    o, c = df["Open"].to_numpy(float), df["Close"].to_numpy(float)
+    ma = pd.Series(c).rolling(sma, min_periods=sma).mean().to_numpy()
+    d = df.index.normalize()
+    if d.tz is None:
+        d = d.tz_localize("UTC")
+    dv = d.values
+    out = []
+    for nm in new_moons(str(d[0].date()), str((d[-1] + pd.Timedelta(days=half + 1)).date())):
+        lo, hi = nm - pd.Timedelta(days=half), nm + pd.Timedelta(days=half)
+        ent = int(np.searchsorted(dv, lo.to_datetime64(), side="left"))
+        ex = int(np.searchsorted(dv, hi.to_datetime64(), side="right"))
+        i = ent - 1
+        if i < 0 or ent >= len(df) or ex >= len(df) or ex <= ent or np.isnan(a[i]) or o[ent] == c[i]:
+            continue
+        if d[ent] > hi:
+            continue
+        out.append({"i": i, "side": 1, "type": "market", "stop_dist": k_stop * float(a[i]), "valid_until": i + 1,
+                    "exit_by": None, "max_bars": ex - i + 1, "exit_open": ex, "atr": float(a[i]),
+                    "flags": {"trend": bool(not np.isnan(ma[i]) and c[i] > ma[i])}})
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "lunar_cycle":
+        return _lunar_cycle(df, cfg)
     if cfg["entry"]["rule"] == "dip_hold":
         return _dip_hold(df, cfg)
     if cfg["entry"]["rule"] == "hv_premium":

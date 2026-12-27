@@ -1,0 +1,47 @@
+{
+ "id": "X4901",
+ "version": 1,
+ "name": "Lunar cycle: hold 16 index CFDs over the 15 days around each new moon",
+ "written": "2026-12-27, before any run (strategy search round 49, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 49,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism, not a new knob on a failed one, from a published anomaly (never forward trades). Basis: Yuan, Zheng and Zhu 2006 (Journal of Empirical Finance 13(1)): across 48 national indices, returns in the 15 days around new moons beat those around full moons by about 3-5% a year; Dichev and Janes 2003 found the same in US and international indices. Not tested here before: the ledger's calendar rules are turn of month, pre-holiday, Halloween, Turnaround Tuesday, opex week, FOMC cycle and seasonality, none tied to the moon, and the windows are known centuries in advance (no look-ahead possible in the timing). Lots of trades: about 12 windows a year on 16 markets, so the walk-forward (2010-2023) can reach about 2,700 trades. Cautions written before the run: the published gap is small (a few basis points a day), so after Trading 212's index CFD spread and about 10 nights of overnight fees a trade, the expected net edge is likely near zero or negative; long only on equity indices, so most of any gain is the equity premium (the random-entry baseline with matched holding lengths controls for it); the indices move together, so the day-blocked interval counts days, not markets; the post-2000 literature reports the effect weakening; rows without a published T212 cost use estimates. Its prompt is a published anomaly, never a forward trade.",
+ "how_it_works": "Daily bars. Mean new moons (Meeus mean phase, as UTC dates). For each new moon N, window = calendar days [N-7, N+7]: buy at the index's first session's open on or after N-7 (signal = its last session before), sell at the open of its first session after N+7; 3 ATR(14) stop (stop first within a bar). A back-filled entry open (equal to the previous close) is skipped. Menu flag at the signal: trend = close above its 200-day average. Trading 212 index CFD costs (index_cfd profile).",
+ "base": {
+  "file": "setups/search/search_lunar_cycle.json",
+  "config_hash": "15ff24138cc6",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "indices_16": {
+   "markets": [
+    "^GSPC",
+    "^NDX",
+    "^DJI",
+    "^RUT",
+    "^GDAXI",
+    "^N225",
+    "^STOXX50E",
+    "^FCHI",
+    "^HSI",
+    "^GSPTSE",
+    "^AEX",
+    "^IBEX",
+    "^SSMI",
+    "^KS11",
+    "^MXX",
+    "^NSEI"
+   ],
+   "cost": "index_cfd",
+   "filters": [
+    "trend"
+   ],
+   "t212": "4 US and 12 international cash indices with real opens, priced as Trading 212 index CFDs. Rows without a published T212 cost use estimates."
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_note": "2 variants: trend off/on. One exit (open after the window, 3 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}

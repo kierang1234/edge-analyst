@@ -1,0 +1,19 @@
+{
+ "id": "search_lunar_cycle",
+ "timeframe": "1d",
+ "hypothesis": "The lunar-cycle effect: stock index returns in 48 countries are higher in the 15 days around new moons than in the 15 days around full moons (Yuan, Zheng and Zhu 2006, 'Are investors moonstruck? Lunar phases and stock returns', Journal of Empirical Finance 13(1); Dichev and Janes 2003, 'Lunar cycle effects in stock returns', Journal of Private Equity). Hold an index over the 15 calendar days centred on each new moon only.",
+ "direction": "long",
+ "entry": {
+  "rule": "lunar_cycle",
+  "stop_atr": 3,
+  "trend_sma": 200,
+  "half_days": 7
+ },
+ "stop": {"rule": "atr", "atr_mult": 3},
+ "targets": [],
+ "exit": {},
+ "universe": "indices_16_real_open",
+ "costs": ["index_cfd"],
+ "version": 1,
+ "written": "2026-12-27, before any run (strategy search round 49, strategy lab)"
+}
