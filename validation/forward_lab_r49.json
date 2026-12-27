@@ -1,0 +1,192 @@
+{
+ "id": "forward_lab_r49_v1",
+ "written": "2026-12-27, after round 49's walk-forward (not a finalist: strict interval includes 0 and only the 51st percentile of random holds, so no locked-years look), before any forward data; lab rule (4 Dec 2026): every cell with 100+ walk-forward trades and positive net R joins virtual trading",
+ "forward_start": "2026-12-28",
+ "counts": "closed trades whose signal bar opens on or after forward_start, simulated with the book's engine on daily bars as they arrive (completed bars, next-bar fills at the open on or after 7 days before each mean new moon, out at the open after 7 days past it, 3 ATR stop, stop first, costs: index_cfd = Trading 212 index CFD spread + overnight fee each night; rows without a published T212 cost are unconfirmed estimates). Earlier bars are indicator warm-up only.",
+ "freeze_closed_trades": true,
+ "judge_min_signal_days": 20,
+ "cells": [
+  {
+   "strategy": "X4901",
+   "name": "Lunar cycle: hold 16 index CFDs over the 15 days around each new moon",
+   "timeframe": "1d",
+   "group": "indices_16",
+   "variant": "trend",
+   "spec_file": "setups/search/X4901_v1.json",
+   "record_before": {
+    "trades": 1807,
+    "from": "2010-01-07",
+    "to": "2023-12-04",
+    "net_r": 0.0243,
+    "gross_r": 0.0626,
+    "won_pct": 54.5,
+    "ci95": [
+     -0.0714,
+     0.1215
+    ],
+    "ci_strict": [
+     -0.1353,
+     0.1824
+    ],
+    "trades_per_month": 10.82,
+    "sample": "walk-forward on development data (each fold traded only when the pick's earlier record had a positive lower bound), 2010-2023; in-sample selection of the variant per fold, out-of-sample fold scoring",
+    "random_pctl": 51.0,
+    "current_pick": {
+     "from": "2024-01-01",
+     "to": "2024-01-02",
+     "variant": "trend",
+     "train_lower_bound": 0.0358,
+     "trades": 0
+    },
+    "by_market": {
+     "^AEX": {
+      "trades": 123,
+      "net_r": -0.0494,
+      "gross_r": -0.0123,
+      "ci95": [
+       -0.1806,
+       0.0852
+      ]
+     },
+     "^DJI": {
+      "trades": 131,
+      "net_r": 0.0618,
+      "gross_r": 0.1058,
+      "ci95": [
+       -0.0689,
+       0.2
+      ]
+     },
+     "^FCHI": {
+      "trades": 111,
+      "net_r": 0.0273,
+      "gross_r": 0.0625,
+      "ci95": [
+       -0.1039,
+       0.1708
+      ]
+     },
+     "^GDAXI": {
+      "trades": 122,
+      "net_r": 0.0105,
+      "gross_r": 0.0441,
+      "ci95": [
+       -0.1136,
+       0.132
+      ]
+     },
+     "^GSPC": {
+      "trades": 131,
+      "net_r": 0.1027,
+      "gross_r": 0.1459,
+      "ci95": [
+       -0.0274,
+       0.2318
+      ]
+     },
+     "^GSPTSE": {
+      "trades": 103,
+      "net_r": -0.0905,
+      "gross_r": -0.0404,
+      "ci95": [
+       -0.2296,
+       0.0465
+      ]
+     },
+     "^HSI": {
+      "trades": 91,
+      "net_r": 0.0404,
+      "gross_r": 0.0729,
+      "ci95": [
+       -0.132,
+       0.218
+      ]
+     },
+     "^IBEX": {
+      "trades": 85,
+      "net_r": -0.0201,
+      "gross_r": 0.0113,
+      "ci95": [
+       -0.1542,
+       0.125
+      ]
+     },
+     "^KS11": {
+      "trades": 103,
+      "net_r": -0.0466,
+      "gross_r": -0.0075,
+      "ci95": [
+       -0.1924,
+       0.1005
+      ]
+     },
+     "^MXX": {
+      "trades": 97,
+      "net_r": -0.0975,
+      "gross_r": -0.0609,
+      "ci95": [
+       -0.2401,
+       0.0402
+      ]
+     },
+     "^N225": {
+      "trades": 108,
+      "net_r": 0.1084,
+      "gross_r": 0.1572,
+      "ci95": [
+       -0.0651,
+       0.2916
+      ]
+     },
+     "^NDX": {
+      "trades": 143,
+      "net_r": 0.1547,
+      "gross_r": 0.1874,
+      "ci95": [
+       0.0177,
+       0.2889
+      ]
+     },
+     "^NSEI": {
+      "trades": 130,
+      "net_r": 0.0649,
+      "gross_r": 0.1018,
+      "ci95": [
+       -0.0786,
+       0.21
+      ]
+     },
+     "^RUT": {
+      "trades": 119,
+      "net_r": 0.0843,
+      "gross_r": 0.1187,
+      "ci95": [
+       -0.0572,
+       0.2301
+      ]
+     },
+     "^SSMI": {
+      "trades": 109,
+      "net_r": -0.0659,
+      "gross_r": -0.0238,
+      "ci95": [
+       -0.2026,
+       0.0764
+      ]
+     },
+     "^STOXX50E": {
+      "trades": 101,
+      "net_r": 0.0052,
+      "gross_r": 0.0409,
+      "ci95": [
+       -0.1279,
+       0.1408
+      ]
+     }
+    }
+   },
+   "forward_bars": "Yahoo daily bars of the 16 cash indices, kept by the nightly book refresh (walkforward.refresh_jobs adds every lab file's daily markets)"
+  }
+ ],
+ "judge": "progress only under 30 closed trades; judged once at 100 closed trades and 20 signal days: day-blocked 95% interval above 0 and the drawdown limit (forward.judge). Virtual only (index CFDs, paper): never a trade call before that, and not after unless it passes. Not a finalist in development: +0.024R net over 1807 walk-forward trades with the 95% interval including 0 and no better than random holds of the same length (51st percentile), so it is expected to be mostly the equity premium. The 16 markets trade the same ~12 windows a year, so 20 signal days take about 2 years."
+}
