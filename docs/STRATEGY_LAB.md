@@ -1716,3 +1716,51 @@ answer is "no trade".
   - X2501's result depends on 2025 and on T-bill ETFs.
   - B3's replication leans on pre-2010 trades and one Mexican trade.
 - **Nothing is proven:** for every strategy the answer is still **"no trade"**.
+
+## 2026-12-27 (Sun, UK early-morning run after Sat 26 Dec: no new US session since Thu 24 Dec)
+
+- **No new market day**, so there are no new virtual trades and no plumbing check tonight. The 24 Dec half day was checked in the last entry: all 14 setups were logged.
+- **Status files** (nightly job of 26 Dec, under 30 hours old):
+  - Scoreboard (26 Dec 18:02): 109 cells. KEPT 0, TESTING 93, DROPPED 16. No status changes.
+  - Wide forward test (26 Dec 18:09): 26,325 trades over 859 variants. KEPT 0, STILL IN 6, TESTING 2027, DROPPED 145. Unchanged.
+  - Short-term daily trial (26 Dec 18:18): all 10 cells TESTING.
+  - Strategy library A-S (26 Dec 06:00): TESTING 37, DROPPED 6, KEPT 0.
+- **Website:** `/api/book/paper` didn't answer within 120 s (the site was probably asleep). With no new session there was nothing new to read, so tonight's virtual-trade and +R figures are the same as in the last entry.
+
+### Refinement round 49 (X4901, development data only, in-sample walk-forward)
+
+- **Idea:** a new calendar mechanism from a published anomaly, the lunar-cycle effect.
+  - Yuan, Zheng and Zhu (2006, Journal of Empirical Finance) found returns in 48 countries' indices are higher in the 15 days around new moons than around full moons. Dichev and Janes (2003) found the same.
+  - Rule: hold each of 16 index CFDs from the open on or after 7 days before each mean new moon to the open after 7 days past it. 3 ATR stop. Optional filter: close above the 200-day average.
+  - The timing is pure astronomy, known in advance, so look-ahead isn't possible.
+  - Registered and committed before the run (ee11028), with no-look-ahead tests (`tests/test_lunar_cycle.py`).
+  - Caution written in advance: the published effect is small and mostly equity premium, against about 10 nights of fees a trade.
+- **Result** (bars before 2024; whole-history figures are in-sample):
+  - Whole history: base +0.075R net over 5650 trades; trend +0.099R over 3545.
+  - Walk-forward: **1807 trades, 2010-2023, +0.024R net** (+0.063R gross), 54.5% won. 95% interval -0.071 to +0.122.
+  - **51st percentile of random holds of the same length:** no better than holding the index at random times.
+  - 9 of 16 markets were positive. The US indices and the Nikkei were best; Toronto, Mexico and Switzerland were worst.
+  - The fees took about 60% of the gross edge.
+- **Verdict:** not a finalist, no locked look.
+  - X4901 is cell 127 in the search (strict level 0.9996). Don't re-run it.
+  - It has 100+ walk-forward trades and positive net R, so under the lab rule it **joins virtual trading**: `validation/forward_lab_r49.json`, frozen variant trend, from Mon 28 Dec. It is judged once at 100 trades and 20 signal days.
+  - Expect it to track the equity premium: it is a virtual test, not a candidate.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md, unchanged apart from the build time)
+
+- **CONSISTENT (core set):** X2501, ETF-TREND, B3, E24, N4, C2, B1.
+- **Ranked by the worst lower 95% bound:**
+  1. B3 +0.137R
+  2. N4 +0.118R
+  3. ETF-TREND +0.098R
+  4. E24 +0.039R
+  5. C2 +0.032R
+  6. B1 +0.025R
+  7. X2501 +0.022R
+  8. C3 +0.018R (promising, not confirmed)
+  9. TREND -0.173R (held up, faded since 2010)
+- **Caveats:**
+  - E24 and C2 have made only about +0.002R a trade since 2010.
+  - X2501's result depends on 2025 and on T-bill ETFs.
+  - B3's replication leans on pre-2010 trades and one Mexican trade.
+- **Nothing is proven:** for every strategy the answer is still **"no trade"**.
