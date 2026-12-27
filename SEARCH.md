@@ -271,6 +271,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X4801 | Dip-buy in an uptrend held to recovery on 180 ETFs as Invest shares (E20's entry, 4 ATR stop, out on a 10-session high, up to 40 sessions) | etfs_180 | 2137 | 61.3 | +0.044 | -0.069 | -0.174 to +0.030 | -0.243 to +0.106 | 16.7 | no |
 
+## Round 49 (127 cells in the search so far; strict level 0.99961)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X4901 | Lunar cycle: hold 16 index CFDs over the 15 days around each new moon | indices_16 | 1807 | 54.5 | +0.063 | +0.024 | -0.071 to +0.121 | -0.135 to +0.182 | 51.0 | no |
+
 ## Round 5 (36 cells in the search so far; strict level 0.99861)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

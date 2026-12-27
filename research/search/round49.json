@@ -1,0 +1,328 @@
+{
+ "round": 49,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 127,
+ "strict_level": 0.99961,
+ "built": "2026-12-27 03:58",
+ "cells": [
+  {
+   "id": "X4901",
+   "name": "Lunar cycle: hold 16 index CFDs over the 15 days around each new moon",
+   "group": "indices_16",
+   "timeframe": "1d",
+   "record": {
+    "trades": 1807,
+    "from": "2010-01-07",
+    "to": "2023-12-04",
+    "net_r": 0.0243,
+    "gross_r": 0.0626,
+    "won_pct": 54.5,
+    "ci95": [
+     -0.0714,
+     0.1215
+    ],
+    "ci_strict": [
+     -0.1353,
+     0.1824
+    ],
+    "trades_per_month": 10.82
+   },
+   "random_pctl": 51.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "trend",
+    "train_lower_bound": 0.0358,
+    "trades": 0
+   },
+   "by_market": {
+    "^AEX": {
+     "trades": 123,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": -0.0494,
+     "gross_r": -0.0123,
+     "won_pct": 50.4,
+     "ci95": [
+      -0.1806,
+      0.0852
+     ],
+     "ci_strict": [
+      -0.1806,
+      0.0852
+     ],
+     "trades_per_month": 0.74
+    },
+    "^DJI": {
+     "trades": 131,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": 0.0618,
+     "gross_r": 0.1058,
+     "won_pct": 56.5,
+     "ci95": [
+      -0.0689,
+      0.2
+     ],
+     "ci_strict": [
+      -0.0689,
+      0.2
+     ],
+     "trades_per_month": 0.78
+    },
+    "^FCHI": {
+     "trades": 111,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": 0.0273,
+     "gross_r": 0.0625,
+     "won_pct": 52.3,
+     "ci95": [
+      -0.1039,
+      0.1708
+     ],
+     "ci_strict": [
+      -0.1039,
+      0.1708
+     ],
+     "trades_per_month": 0.66
+    },
+    "^GDAXI": {
+     "trades": 122,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": 0.0105,
+     "gross_r": 0.0441,
+     "won_pct": 54.9,
+     "ci95": [
+      -0.1136,
+      0.132
+     ],
+     "ci_strict": [
+      -0.1136,
+      0.132
+     ],
+     "trades_per_month": 0.73
+    },
+    "^GSPC": {
+     "trades": 131,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": 0.1027,
+     "gross_r": 0.1459,
+     "won_pct": 61.8,
+     "ci95": [
+      -0.0274,
+      0.2318
+     ],
+     "ci_strict": [
+      -0.0274,
+      0.2318
+     ],
+     "trades_per_month": 0.78
+    },
+    "^GSPTSE": {
+     "trades": 103,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": -0.0905,
+     "gross_r": -0.0404,
+     "won_pct": 50.5,
+     "ci95": [
+      -0.2296,
+      0.0465
+     ],
+     "ci_strict": [
+      -0.2296,
+      0.0465
+     ],
+     "trades_per_month": 0.62
+    },
+    "^HSI": {
+     "trades": 91,
+     "from": "2010-01-07",
+     "to": "2023-06-09",
+     "net_r": 0.0404,
+     "gross_r": 0.0729,
+     "won_pct": 51.6,
+     "ci95": [
+      -0.132,
+      0.218
+     ],
+     "ci_strict": [
+      -0.132,
+      0.218
+     ],
+     "trades_per_month": 0.56
+    },
+    "^IBEX": {
+     "trades": 85,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": -0.0201,
+     "gross_r": 0.0113,
+     "won_pct": 54.1,
+     "ci95": [
+      -0.1542,
+      0.125
+     ],
+     "ci_strict": [
+      -0.1542,
+      0.125
+     ],
+     "trades_per_month": 0.51
+    },
+    "^KS11": {
+     "trades": 103,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": -0.0466,
+     "gross_r": -0.0075,
+     "won_pct": 49.5,
+     "ci95": [
+      -0.1924,
+      0.1005
+     ],
+     "ci_strict": [
+      -0.1924,
+      0.1005
+     ],
+     "trades_per_month": 0.62
+    },
+    "^MXX": {
+     "trades": 97,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": -0.0975,
+     "gross_r": -0.0609,
+     "won_pct": 50.5,
+     "ci95": [
+      -0.2401,
+      0.0402
+     ],
+     "ci_strict": [
+      -0.2401,
+      0.0402
+     ],
+     "trades_per_month": 0.58
+    },
+    "^N225": {
+     "trades": 108,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": 0.1084,
+     "gross_r": 0.1572,
+     "won_pct": 59.3,
+     "ci95": [
+      -0.0651,
+      0.2916
+     ],
+     "ci_strict": [
+      -0.0651,
+      0.2916
+     ],
+     "trades_per_month": 0.65
+    },
+    "^NDX": {
+     "trades": 143,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": 0.1547,
+     "gross_r": 0.1874,
+     "won_pct": 61.5,
+     "ci95": [
+      0.0177,
+      0.2889
+     ],
+     "ci_strict": [
+      0.0177,
+      0.2889
+     ],
+     "trades_per_month": 0.86
+    },
+    "^NSEI": {
+     "trades": 130,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": 0.0649,
+     "gross_r": 0.1018,
+     "won_pct": 55.4,
+     "ci95": [
+      -0.0786,
+      0.21
+     ],
+     "ci_strict": [
+      -0.0786,
+      0.21
+     ],
+     "trades_per_month": 0.78
+    },
+    "^RUT": {
+     "trades": 119,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": 0.0843,
+     "gross_r": 0.1187,
+     "won_pct": 55.5,
+     "ci95": [
+      -0.0572,
+      0.2301
+     ],
+     "ci_strict": [
+      -0.0572,
+      0.2301
+     ],
+     "trades_per_month": 0.71
+    },
+    "^SSMI": {
+     "trades": 109,
+     "from": "2010-01-07",
+     "to": "2023-06-09",
+     "net_r": -0.0659,
+     "gross_r": -0.0238,
+     "won_pct": 48.6,
+     "ci95": [
+      -0.2026,
+      0.0764
+     ],
+     "ci_strict": [
+      -0.2026,
+      0.0764
+     ],
+     "trades_per_month": 0.68
+    },
+    "^STOXX50E": {
+     "trades": 101,
+     "from": "2010-01-07",
+     "to": "2023-12-04",
+     "net_r": 0.0052,
+     "gross_r": 0.0409,
+     "won_pct": 54.5,
+     "ci95": [
+      -0.1279,
+      0.1408
+     ],
+     "ci_strict": [
+      -0.1279,
+      0.1408
+     ],
+     "trades_per_month": 0.6
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 5650,
+     "net_r": 0.0749,
+     "gross_r": 0.1077
+    },
+    "trend": {
+     "trades": 3545,
+     "net_r": 0.0993,
+     "gross_r": 0.137
+    }
+   }
+  }
+ ]
+}
