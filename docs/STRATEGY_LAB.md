@@ -1764,3 +1764,51 @@ answer is "no trade".
   - X2501's result depends on 2025 and on T-bill ETFs.
   - B3's replication leans on pre-2010 trades and one Mexican trade.
 - **Nothing is proven:** for every strategy the answer is still **"no trade"**.
+
+## 2026-12-28 (Mon, UK early-morning run after Sun 27 Dec: no new US session since Thu 24 Dec)
+
+- **No new market day**, so there are no new virtual trades and no plumbing check tonight.
+- **Status files** are from the nightly job of Sat 26 Dec, about 31 hours old. There has been no weekday run since then, so that is expected; Monday night's job should refresh them.
+  - Scoreboard (26 Dec 18:02): 109 cells. KEPT 0, TESTING 93, DROPPED 16. No status changes.
+  - Wide forward test (26 Dec 18:09): 26,325 trades. KEPT 0, STILL IN 6, TESTING 2027, DROPPED 145. Unchanged.
+  - Short-term daily trial (26 Dec 18:18): all 10 cells TESTING.
+  - Strategy library A-S (26 Dec 06:00): TESTING 37, DROPPED 6, KEPT 0.
+- **Website:** `/api/book/paper` didn't answer within 120 s (the site was probably asleep). With no new session there was nothing new to read.
+
+### Refinement round 50 (X5001, development data only, in-sample walk-forward)
+
+- **Idea:** a new cross-market mechanism, the daily US lead.
+  - Published basis: Eun and Shim 1989 and Becker, Finnerty and Gupta 1990 found US moves are passed on to other markets the next day. Rapach, Strauss and Zhou 2013 explain the US lead as slow spread of information.
+  - Rule: after an S&P 500 session moving at least 1 standard deviation of its last 20 daily returns, trade 10 European and Asian index CFDs in the same direction, from their next open to that session's close. 1 ATR stop. Same day, so no overnight fee.
+  - Canada and Mexico were left out because they trade at the same time as the US. A session is skipped if the index already traded after that US close.
+  - Menu: big move (2+ standard deviations), trend, longs only; 8 variants.
+  - Registered and committed before the run (7380955), with no-look-ahead tests (`tests/test_us_lead_day.py`).
+  - Caution written in advance: the foreign open already gaps toward the US move, so most of the effect may come before the fill.
+- **Result** (bars before 2024; whole-history figures are in-sample):
+  - Whole history: base +0.029R net over 16,806 trades; big moves +0.047R over 3444.
+  - Walk-forward: **3313 trades, 2010-2023, +0.011R net** (+0.020R gross), 50.3% won. 95% interval -0.028 to +0.052.
+  - **98th percentile of random entries.**
+  - By market: Europe 50 +0.15R, Switzerland +0.07R, Japan +0.06R, Germany +0.04R. Hong Kong -0.10R and Korea -0.09R. Each has about 330 trades; these are noted, not picked.
+- **Verdict:** not a finalist (the strict interval includes 0), so no locked look.
+  - X5001 is cell 128 in the search (strict level 0.9996). Don't re-run it.
+  - It has 100+ walk-forward trades and positive net R, so under the lab rule it **joins virtual trading**: `validation/forward_lab_r50.json`, frozen variant base, from Tue 29 Dec. It is judged once at 100 trades and 20 signal days.
+  - At about +0.01R a trade, 100 forward trades can't tell it from zero. It is a virtual test, not a candidate.
+
+### Ranked list (test ladder, rebuilt tonight; BEST_STRATEGIES.md, unchanged apart from the build time)
+
+- **CONSISTENT (core set):** X2501, ETF-TREND, B3, E24, N4, C2, B1.
+- **Ranked by the worst lower 95% bound:**
+  1. B3 +0.137R
+  2. N4 +0.118R
+  3. ETF-TREND +0.098R
+  4. E24 +0.039R
+  5. C2 +0.032R
+  6. B1 +0.025R
+  7. X2501 +0.022R
+  8. C3 +0.018R (promising, not confirmed)
+  9. TREND -0.173R (held up, faded since 2010)
+- **Caveats:**
+  - E24 and C2 have made only about +0.002R a trade since 2010.
+  - X2501's result depends on 2025 and on T-bill ETFs.
+  - B3's replication leans on pre-2010 trades and one Mexican trade.
+- **Nothing is proven:** for every strategy the answer is still **"no trade"**.
