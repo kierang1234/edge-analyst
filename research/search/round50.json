@@ -1,0 +1,256 @@
+{
+ "round": 50,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 128,
+ "strict_level": 0.99961,
+ "built": "2026-12-28 10:58",
+ "cells": [
+  {
+   "id": "X5001",
+   "name": "US lead, daily: trade 10 European and Asian index CFDs open to close in the direction of a large S&P 500 session",
+   "group": "intl_indices_10",
+   "timeframe": "1d",
+   "record": {
+    "trades": 3313,
+    "from": "2010-01-04",
+    "to": "2023-12-20",
+    "net_r": 0.011,
+    "gross_r": 0.0202,
+    "won_pct": 50.3,
+    "ci95": [
+     -0.0283,
+     0.0515
+    ],
+    "ci_strict": [
+     -0.0588,
+     0.0816
+    ],
+    "trades_per_month": 19.76
+   },
+   "random_pctl": 98.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "base",
+    "train_lower_bound": 0.0116,
+    "trades": 0
+   },
+   "by_market": {
+    "^AEX": {
+     "trades": 339,
+     "from": "2010-01-04",
+     "to": "2023-12-20",
+     "net_r": -0.0004,
+     "gross_r": 0.0076,
+     "won_pct": 50.4,
+     "ci95": [
+      -0.0649,
+      0.0672
+     ],
+     "ci_strict": [
+      -0.0649,
+      0.0672
+     ],
+     "trades_per_month": 2.02
+    },
+    "^FCHI": {
+     "trades": 339,
+     "from": "2010-01-04",
+     "to": "2023-12-20",
+     "net_r": 0.0105,
+     "gross_r": 0.0179,
+     "won_pct": 47.8,
+     "ci95": [
+      -0.0564,
+      0.0779
+     ],
+     "ci_strict": [
+      -0.0564,
+      0.0779
+     ],
+     "trades_per_month": 2.02
+    },
+    "^GDAXI": {
+     "trades": 338,
+     "from": "2010-01-04",
+     "to": "2023-12-20",
+     "net_r": 0.0413,
+     "gross_r": 0.0488,
+     "won_pct": 51.8,
+     "ci95": [
+      -0.0274,
+      0.1073
+     ],
+     "ci_strict": [
+      -0.0274,
+      0.1073
+     ],
+     "trades_per_month": 2.02
+    },
+    "^HSI": {
+     "trades": 330,
+     "from": "2010-01-04",
+     "to": "2023-12-20",
+     "net_r": -0.1028,
+     "gross_r": -0.0966,
+     "won_pct": 42.7,
+     "ci95": [
+      -0.1657,
+      -0.0363
+     ],
+     "ci_strict": [
+      -0.1657,
+      -0.0363
+     ],
+     "trades_per_month": 1.97
+    },
+    "^IBEX": {
+     "trades": 339,
+     "from": "2010-01-04",
+     "to": "2023-12-20",
+     "net_r": -0.0189,
+     "gross_r": -0.0124,
+     "won_pct": 48.1,
+     "ci95": [
+      -0.0847,
+      0.0502
+     ],
+     "ci_strict": [
+      -0.0847,
+      0.0502
+     ],
+     "trades_per_month": 2.02
+    },
+    "^KS11": {
+     "trades": 321,
+     "from": "2010-01-04",
+     "to": "2023-12-20",
+     "net_r": -0.0857,
+     "gross_r": -0.0776,
+     "won_pct": 44.2,
+     "ci95": [
+      -0.1522,
+      -0.0164
+     ],
+     "ci_strict": [
+      -0.1522,
+      -0.0164
+     ],
+     "trades_per_month": 1.91
+    },
+    "^N225": {
+     "trades": 322,
+     "from": "2010-01-04",
+     "to": "2023-12-20",
+     "net_r": 0.06,
+     "gross_r": 0.084,
+     "won_pct": 52.2,
+     "ci95": [
+      -0.0062,
+      0.1259
+     ],
+     "ci_strict": [
+      -0.0062,
+      0.1259
+     ],
+     "trades_per_month": 1.92
+    },
+    "^NSEI": {
+     "trades": 324,
+     "from": "2010-01-04",
+     "to": "2023-12-20",
+     "net_r": -0.0143,
+     "gross_r": -0.006,
+     "won_pct": 50.0,
+     "ci95": [
+      -0.0796,
+      0.0515
+     ],
+     "ci_strict": [
+      -0.0796,
+      0.0515
+     ],
+     "trades_per_month": 1.93
+    },
+    "^SSMI": {
+     "trades": 329,
+     "from": "2010-01-04",
+     "to": "2023-12-20",
+     "net_r": 0.0674,
+     "gross_r": 0.0767,
+     "won_pct": 56.2,
+     "ci95": [
+      -0.0012,
+      0.1368
+     ],
+     "ci_strict": [
+      -0.0012,
+      0.1368
+     ],
+     "trades_per_month": 1.96
+    },
+    "^STOXX50E": {
+     "trades": 332,
+     "from": "2010-01-04",
+     "to": "2023-12-20",
+     "net_r": 0.1509,
+     "gross_r": 0.1582,
+     "won_pct": 59.0,
+     "ci95": [
+      0.0754,
+      0.2272
+     ],
+     "ci_strict": [
+      0.0754,
+      0.2272
+     ],
+     "trades_per_month": 1.98
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 16806,
+     "net_r": 0.0293,
+     "gross_r": 0.038
+    },
+    "big": {
+     "trades": 3444,
+     "net_r": 0.0468,
+     "gross_r": 0.0558
+    },
+    "big+long": {
+     "trades": 1653,
+     "net_r": -0.0043,
+     "gross_r": 0.005
+    },
+    "big+trend": {
+     "trades": 1802,
+     "net_r": 0.0108,
+     "gross_r": 0.0197
+    },
+    "big+trend+long": {
+     "trades": 1051,
+     "net_r": -0.0185,
+     "gross_r": -0.008
+    },
+    "long": {
+     "trades": 10419,
+     "net_r": 0.0108,
+     "gross_r": 0.0197
+    },
+    "trend": {
+     "trades": 10039,
+     "net_r": 0.0168,
+     "gross_r": 0.0256
+    },
+    "trend+long": {
+     "trades": 6498,
+     "net_r": -0.0013,
+     "gross_r": 0.0086
+    }
+   }
+  }
+ ]
+}

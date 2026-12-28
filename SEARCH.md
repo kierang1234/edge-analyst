@@ -288,6 +288,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X502 | Break of structure + volume to liquidity (5m) | cfd_proxies | 0 | | | | | | | no |
 | X502 | Break of structure + volume to liquidity (5m) | nasdaq_stocks | 0 | | | | | | | no |
 
+## Round 50 (128 cells in the search so far; strict level 0.99961)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X5001 | US lead, daily: trade 10 European and Asian index CFDs open to close in the direction of a large S&P 500 session | intl_indices_10 | 3313 | 50.3 | +0.020 | +0.011 | -0.028 to +0.051 | -0.059 to +0.082 | 98.0 | no |
+
 ## Round 6 (42 cells in the search so far; strict level 0.99881)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
