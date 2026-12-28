@@ -1,0 +1,138 @@
+{
+ "id": "forward_lab_r50_v1",
+ "written": "2026-12-28, after round 50's walk-forward (not a finalist: strict interval includes 0, so no locked-years look), before any forward data; lab rule (4 Dec 2026): every cell with 100+ walk-forward trades and positive net R joins virtual trading",
+ "forward_start": "2026-12-29",
+ "counts": "closed trades whose signal bar opens on or after forward_start, simulated with the book's engine on daily bars as they arrive (completed bars; S&P 500 closes dated before the trade's session only; market order at the session's open, out at its close, 1 ATR stop, stop first; costs: index_cfd = Trading 212 index CFD spread, no overnight fee (same day); rows without a published T212 cost are unconfirmed estimates). Earlier bars are indicator warm-up only.",
+ "freeze_closed_trades": true,
+ "judge_min_signal_days": 20,
+ "cells": [
+  {
+   "strategy": "X5001",
+   "name": "US lead, daily: trade 10 European and Asian index CFDs open to close in the direction of a large S&P 500 session",
+   "timeframe": "1d",
+   "group": "intl_indices_10",
+   "variant": "base",
+   "spec_file": "setups/search/X5001_v1.json",
+   "record_before": {
+    "trades": 3313,
+    "from": "2010-01-04",
+    "to": "2023-12-20",
+    "net_r": 0.011,
+    "gross_r": 0.0202,
+    "won_pct": 50.3,
+    "ci95": [
+     -0.0283,
+     0.0515
+    ],
+    "ci_strict": [
+     -0.0588,
+     0.0816
+    ],
+    "trades_per_month": 19.76,
+    "sample": "walk-forward on development data (each fold traded only when the pick's earlier record had a positive lower bound), 2010-2023; in-sample selection of the variant per fold, out-of-sample fold scoring",
+    "random_pctl": 98.0,
+    "current_pick": {
+     "from": "2024-01-01",
+     "to": "2024-01-02",
+     "variant": "base",
+     "train_lower_bound": 0.0116,
+     "trades": 0
+    },
+    "by_market": {
+     "^AEX": {
+      "trades": 339,
+      "net_r": -0.0004,
+      "gross_r": 0.0076,
+      "ci95": [
+       -0.0649,
+       0.0672
+      ]
+     },
+     "^FCHI": {
+      "trades": 339,
+      "net_r": 0.0105,
+      "gross_r": 0.0179,
+      "ci95": [
+       -0.0564,
+       0.0779
+      ]
+     },
+     "^GDAXI": {
+      "trades": 338,
+      "net_r": 0.0413,
+      "gross_r": 0.0488,
+      "ci95": [
+       -0.0274,
+       0.1073
+      ]
+     },
+     "^HSI": {
+      "trades": 330,
+      "net_r": -0.1028,
+      "gross_r": -0.0966,
+      "ci95": [
+       -0.1657,
+       -0.0363
+      ]
+     },
+     "^IBEX": {
+      "trades": 339,
+      "net_r": -0.0189,
+      "gross_r": -0.0124,
+      "ci95": [
+       -0.0847,
+       0.0502
+      ]
+     },
+     "^KS11": {
+      "trades": 321,
+      "net_r": -0.0857,
+      "gross_r": -0.0776,
+      "ci95": [
+       -0.1522,
+       -0.0164
+      ]
+     },
+     "^N225": {
+      "trades": 322,
+      "net_r": 0.06,
+      "gross_r": 0.084,
+      "ci95": [
+       -0.0062,
+       0.1259
+      ]
+     },
+     "^NSEI": {
+      "trades": 324,
+      "net_r": -0.0143,
+      "gross_r": -0.006,
+      "ci95": [
+       -0.0796,
+       0.0515
+      ]
+     },
+     "^SSMI": {
+      "trades": 329,
+      "net_r": 0.0674,
+      "gross_r": 0.0767,
+      "ci95": [
+       -0.0012,
+       0.1368
+      ]
+     },
+     "^STOXX50E": {
+      "trades": 332,
+      "net_r": 0.1509,
+      "gross_r": 0.1582,
+      "ci95": [
+       0.0754,
+       0.2272
+      ]
+     }
+    }
+   },
+   "forward_bars": "Yahoo daily bars of the 10 cash indices and ^GSPC (the rule's peer), kept by the nightly book refresh (walkforward.refresh_jobs adds every lab file's daily markets and rule peers)"
+  }
+ ],
+ "judge": "progress only under 30 closed trades; judged once at 100 closed trades and 20 signal days: day-blocked 95% interval above 0 and the drawdown limit (forward.judge). Virtual only (index CFDs, paper): never a trade call before that, and not after unless it passes. Not a finalist in development: +0.011R net (+0.020R gross) over 3313 walk-forward trades, 95% interval -0.028 to +0.052, 98th percentile of random entries; the edge per trade is so small that 100 forward trades cannot separate it from zero."
+}
