@@ -1,0 +1,26 @@
+{
+ "id": "X5001",
+ "version": 1,
+ "name": "US lead, daily: trade 10 European and Asian index CFDs open to close in the direction of a large S&P 500 session",
+ "written": "2026-12-28, before any run (strategy search round 50, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 50,
+ "why": "Widened focus (user's call, 4 Dec 2026): a NEW mechanism (cross-market transmission at the daily horizon, same-day, cheapest CFD costs), from published work, never forward trades. Basis: Eun and Shim 1989 (JFQA) and Becker, Finnerty and Gupta 1990 (J Finance): US market innovations move other national markets the next day; Rapach, Strauss and Zhou 2013 (J Finance) and Hong, Torous and Valkanov 2007 explain the US lead as gradual information diffusion. Not tested here before: X4001 was the MONTHLY US lead (48 trades, failed); E31 / X103 / X104 gap rules used each US market's own gap; X3001 was payrolls day only. Lots of trades: a US session with |z| >= 1 happens on roughly a quarter to a third of days, 10 markets, 2010-2023 (estimate several thousand walk-forward trades before filters; no data looked at for it). Markets: X4001's international list minus ^GSPTSE and ^MXX (they trade at the same time as the US, so the US close is not before their session); ^FTSE, ^AXJO and ^BVSP were already excluded for back-filled opens. Same-day, so no overnight fee. Cautions written before the run: the foreign open already gaps toward the US move, so most of the transmission may be in the gap (before our fill), and the open-to-close part may be zero or a reversal; the published effect is strongest in the 1980s-1990s, before our walk-forward years; the 10 markets trade the same signal day, so the day-blocked interval counts days, not trades; Asian index CFD costs use the index_cfd profile's estimates; T212 availability of every index is not rechecked. Its prompt is published work, never a forward trade.",
+ "how_it_works": "Daily bars. For each session j of the index: the S&P 500's last session dated before j (u). Skip if the index traded after u (its previous session is dated after u). z = u's close-to-close return / sd of the 20 S&P 500 returns up to u. If |z| >= 1: market order at j's open in the direction of the S&P 500 move (next-bar fill after the signal bar j-1), stop 1 ATR(14) of the sessions up to j-1 (stop first within the bar), out at j's close. A back-filled open (equal to the previous close) is skipped. Menu flags: big = |z| >= 2; trend = the index's close at j-1 on the trade's side of its 200-day average; long = long trades only. Trading 212 index CFD costs (index_cfd profile; no overnight fee, same day).",
+ "base": {
+  "file": "setups/search/search_us_lead_day.json",
+  "config_hash": "75f804e11f64",
+  "timeframe": "1d",
+  "direction": "both"
+ },
+ "same_day": true,
+ "groups": {
+  "intl_indices_10": {
+   "markets": ["^GDAXI", "^N225", "^STOXX50E", "^FCHI", "^HSI", "^AEX", "^IBEX", "^SSMI", "^KS11", "^NSEI"],
+   "cost": "index_cfd",
+   "filters": ["big", "trend", "long"],
+   "t212": "10 European and Asian cash indices with real opens, priced as Trading 212 index CFDs. Rows without a published T212 cost use estimates."
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "8 variants: big x trend x long, each on/off. One exit (that session's close, 1 ATR stop). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}

@@ -1139,7 +1139,52 @@ def _lunar_cycle(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _us_lead_day(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 50 (28 Dec 2026, strategy lab, before any run): the US lead at the daily horizon (Eun and Shim 1989, JFQA 24(2):
+    US innovations are transmitted to other markets the next day; Becker, Finnerty and Gupta 1990, J Finance 45(4); Rapach,
+    Strauss and Zhou 2013: gradual information diffusion). For this non-US index's session j, take the S&P 500 (`peers[0]`)
+    session u = the last US session dated before j's date. It closes after session j-1 (US close 20-21 UTC follows every
+    European / Asian close of the same date); if this market traded after u (date(j-1) > date(u)) the news is stale: skip.
+    US move z = u's close-to-close return / sd of the 20 US returns up to u. |z| >= `z_min`: trade j open to j close in the
+    direction of the US move (market order at j's open, signal bar j-1, stop `stop_atr` ATR(14) up to j-1, out at j's close).
+    A back-filled open (equal to the previous close) is skipped. Flags: big = |z| >= `z_big`; trend = j-1's close on the
+    trade's side of its `trend_sma`-day average; long = a long trade. Uses only US closes up to u and this market's bars up to j-1."""
+    e = cfg["entry"]
+    k_stop, sma, zmin, zbig = float(e.get("stop_atr", 1)), int(e.get("trend_sma", 200)), float(e.get("z_min", 1)), float(e.get("z_big", 2))
+    sym, lead = df.attrs.get("symbol"), str(e["peers"][0])
+    if sym == lead or len(df) < 30:
+        return []
+    us = _peer_closes(df, cfg)[lead].dropna()
+    ud = us.index.tz_convert(None).normalize() if us.index.tz is not None else us.index.normalize()
+    us = pd.Series(us.to_numpy(float), index=ud)
+    us = us[~us.index.duplicated(keep="last")]
+    ret = us.pct_change()
+    z = (ret / ret.rolling(20, min_periods=20).std()).to_numpy()
+    uv = us.index.values
+    a = atr(df)
+    o, c = df["Open"].to_numpy(float), df["Close"].to_numpy(float)
+    ma = pd.Series(c).rolling(sma, min_periods=sma).mean().to_numpy()
+    fd = df.index.tz_convert(None).normalize() if df.index.tz is not None else df.index.normalize()
+    fv = fd.values
+    out = []
+    for j in range(1, len(df)):
+        i = j - 1
+        k = int(np.searchsorted(uv, fv[j], side="left")) - 1  # last US date strictly before j's date
+        if k < 0 or np.isnan(z[k]) or abs(z[k]) < zmin or np.isnan(a[i]) or o[j] == c[i]:
+            continue
+        if fv[i] > uv[k]:  # this market traded after that US session: stale
+            continue
+        side = 1 if z[k] > 0 else -1
+        out.append({"i": i, "side": side, "type": "market", "stop_dist": k_stop * float(a[i]), "valid_until": i + 1,
+                    "exit_by": i + 1, "max_bars": 1, "atr": float(a[i]),
+                    "flags": {"big": bool(abs(z[k]) >= zbig), "long": side == 1,
+                              "trend": bool(not np.isnan(ma[i]) and (c[i] - ma[i]) * side > 0)}})
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "us_lead_day":
+        return _us_lead_day(df, cfg)
     if cfg["entry"]["rule"] == "lunar_cycle":
         return _lunar_cycle(df, cfg)
     if cfg["entry"]["rule"] == "dip_hold":

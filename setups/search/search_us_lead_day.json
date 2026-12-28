@@ -1,0 +1,21 @@
+{
+ "id": "search_us_lead_day",
+ "timeframe": "1d",
+ "hypothesis": "The US lead at the daily horizon: news in the US session is transmitted to other national markets the next day (Eun and Shim 1989, 'International transmission of stock market movements', JFQA 24(2); Becker, Finnerty and Gupta 1990, J Finance 45(4); gradual information diffusion, Rapach, Strauss and Zhou 2013, J Finance 68(4)). After a large S&P 500 session, trade a European or Asian index from its next open to its close in the US move's direction.",
+ "direction": "both",
+ "entry": {
+  "rule": "us_lead_day",
+  "stop_atr": 1,
+  "trend_sma": 200,
+  "z_min": 1,
+  "z_big": 2,
+  "peers": ["^GSPC"]
+ },
+ "stop": {"rule": "atr", "atr_mult": 1},
+ "targets": [],
+ "exit": {"max_bars": 1},
+ "universe": "intl_indices_real_open",
+ "costs": ["index_cfd"],
+ "version": 1,
+ "written": "2026-12-28, before any run (strategy search round 50, strategy lab)"
+}
