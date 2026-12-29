@@ -1182,7 +1182,38 @@ def _us_lead_day(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _near_high_hold(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 51 (29 Dec 2026, strategy lab, before any run): C2's frozen 52-week-high rule (registry amendment 7,
+    research/batch3.high52; George and Hwang 2004, 'The 52-week high and momentum investing', JF 59(5)) moved to ETFs as Invest shares.
+    Signal = the first completed close within `near` (3%) of the highest close of the last `lookback` (252) sessions (that close
+    included; closes up to the signal bar only) after a close that was not. Buy at the next open, stop `stop_atr` (5) ATR(14) up to the
+    signal bar. Exit at the open after the first later close that is no longer within 3% of its own 252-session high. A trade whose
+    exit close is not in the data yet is not counted (as in batch3). One position at a time. Long only."""
+    e = cfg["entry"]
+    lb, near, k_stop = int(e.get("lookback", 252)), float(e.get("near", 0.03)), float(e.get("stop_atr", 5))
+    c = df["Close"].to_numpy(float)
+    if len(c) < lb + 2:
+        return []
+    hi = pd.Series(c).rolling(lb, min_periods=lb).max().to_numpy()
+    cond = np.where(np.isnan(hi), False, c >= (1 - near) * hi)
+    a = atr(df)
+    out, k, n = [], 1, len(c)
+    while k < n - 1:
+        if cond[k] and not cond[k - 1] and np.isfinite(a[k]) and a[k] > 0:
+            ex = next((j for j in range(k + 1, n) if not cond[j]), None)
+            if ex is None or ex + 1 >= n:
+                break
+            out.append({"i": k, "side": 1, "type": "market", "stop_dist": k_stop * float(a[k]), "valid_until": k + 1, "exit_by": None,
+                        "max_bars": ex - k + 2, "exit_open": ex + 1, "atr": float(a[k])})
+            k = ex + 1
+            continue
+        k += 1
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "near_high_hold":
+        return _near_high_hold(df, cfg)
     if cfg["entry"]["rule"] == "us_lead_day":
         return _us_lead_day(df, cfg)
     if cfg["entry"]["rule"] == "lunar_cycle":

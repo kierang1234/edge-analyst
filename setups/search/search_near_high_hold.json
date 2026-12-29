@@ -1,0 +1,24 @@
+{
+ "id": "search_near_high_hold",
+ "timeframe": "1d",
+ "hypothesis": "52-week-high momentum (George and Hwang 2004, 'The 52-week high and momentum investing', Journal of Finance 59(5)): investors anchor on the 52-week high, so news that lifts a price near it is absorbed slowly and the price keeps drifting. C2's rule as frozen in registry amendment 7 (research/batch3.high52): buy at the next open after a close first comes within 3% of its 252-session high, 5 ATR stop, sell at the open after the first close outside the band.",
+ "direction": "long",
+ "entry": {
+  "rule": "near_high_hold",
+  "lookback": 252,
+  "near": 0.03,
+  "stop_atr": 5
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 5
+ },
+ "targets": [],
+ "exit": {},
+ "universe": "etfs",
+ "costs": [
+  "shares"
+ ],
+ "version": 1,
+ "written": "2026-12-29, before any run (strategy search round 51, strategy lab: C2's 52-week-high rule on ETFs as Invest shares)"
+}
