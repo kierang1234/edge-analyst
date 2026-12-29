@@ -1,0 +1,65 @@
+{
+ "round": 51,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 129,
+ "strict_level": 0.99961,
+ "built": "2026-12-29 11:28",
+ "cells": [
+  {
+   "id": "X5101",
+   "name": "52-week-high momentum on 176 ETFs as Invest shares (C2's frozen rule: buy within 3% of the 52-week high, out when it leaves the band, 5 ATR stop)",
+   "group": "etfs_176",
+   "timeframe": "1d",
+   "record": {
+    "trades": 7545,
+    "from": "2010-01-04",
+    "to": "2023-12-21",
+    "net_r": -0.0216,
+    "gross_r": 0.0273,
+    "won_pct": 26.5,
+    "ci95": [
+     -0.0462,
+     0.0042
+    ],
+    "ci_strict": [
+     -0.0611,
+     0.0213
+    ],
+    "trades_per_month": 44.98
+   },
+   "random_pctl": 0.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "base",
+    "train_lower_bound": 0.0024,
+    "trades": 0
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 13791,
+     "net_r": 0.0248,
+     "gross_r": 0.0743
+    },
+    "market_trend": {
+     "trades": 12778,
+     "net_r": 0.0181,
+     "gross_r": 0.0681
+    },
+    "market_trend+vix_below_25": {
+     "trades": 12130,
+     "net_r": 0.0119,
+     "gross_r": 0.0625
+    },
+    "vix_below_25": {
+     "trades": 12720,
+     "net_r": 0.0171,
+     "gross_r": 0.0674
+    }
+   }
+  }
+ ]
+}

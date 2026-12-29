@@ -294,6 +294,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X5001 | US lead, daily: trade 10 European and Asian index CFDs open to close in the direction of a large S&P 500 session | intl_indices_10 | 3313 | 50.3 | +0.020 | +0.011 | -0.028 to +0.051 | -0.059 to +0.082 | 98.0 | no |
 
+## Round 51 (129 cells in the search so far; strict level 0.99961)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X5101 | 52-week-high momentum on 176 ETFs as Invest shares (C2's frozen rule: buy within 3% of the 52-week high, out when it leaves the band, 5 ATR stop) | etfs_176 | 7545 | 26.5 | +0.027 | -0.022 | -0.046 to +0.004 | -0.061 to +0.021 | 0.0 | no |
+
 ## Round 6 (42 cells in the search so far; strict level 0.99881)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
