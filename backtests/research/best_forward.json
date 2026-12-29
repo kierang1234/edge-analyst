@@ -1,5 +1,5 @@
 {
- "built": "2026-12-26 18:17",
+ "built": "2026-12-29 02:42",
  "prereg": "research/forward_best.json",
  "start": "2026-12-01",
  "cells": [
@@ -41,9 +41,9 @@
    "fill_time": "2026-12-01",
    "fill": 50771.17,
    "stop": 46374.25,
-   "mark_r": -0.053,
-   "nights": 23,
-   "financing_r": 0.022
+   "mark_r": -0.066,
+   "nights": 27,
+   "financing_r": 0.0259
   },
   {
    "strategy": "B3",
@@ -51,9 +51,9 @@
    "fill_time": "2026-12-01",
    "fill": 25558.6,
    "stop": 23531.62,
-   "mark_r": 0.369,
-   "nights": 22,
-   "financing_r": 0.023
+   "mark_r": 0.442,
+   "nights": 27,
+   "financing_r": 0.0283
   },
   {
    "strategy": "B3",

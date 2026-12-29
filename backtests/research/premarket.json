@@ -1,21 +1,12 @@
 {
- "built": "2026-12-26 18:18",
- "data_to": "2026-12-24",
- "for_session": "2026-12-25",
+ "built": "2026-12-29 02:43",
+ "data_to": "2026-12-28",
+ "for_session": "2026-12-29",
  "markets": [
   {
    "market": "US100",
    "setups": [],
-   "positions": [
-    {
-     "id": "E21a",
-     "name": "Daily trend, \u22645 days",
-     "side": "long",
-     "status": "open since 2026-12-21 at 679.91 on QQQ (stop 648.8107, now +0.03R)",
-     "exit": "out after 5 days",
-     "evidence": "walk-forward +0.006R"
-    }
-   ],
+   "positions": [],
    "watch": [
     {
      "id": "E20",
@@ -24,21 +15,21 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "QQQ",
-     "data_to": "2026-12-24",
-     "trigger": "off: QQQ (680.84) is below its 200-day line (688.25), so there is no uptrend to buy a dip in",
+     "data_to": "2026-12-28",
+     "trigger": "off: QQQ (678.67) is below its 200-day line (688.68), so there is no uptrend to buy a dip in",
      "possible": false,
-     "fires_below_etf": 639.11,
-     "above_etf": 688.25,
-     "stop_cfd_points": 1509.5,
+     "fires_below_etf": 658.89,
+     "above_etf": 688.68,
+     "stop_cfd_points": 1477.1,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 26287.1,
-     "above_cfd": 28308.3,
+     "fires_below_cfd": 27110.8,
+     "above_cfd": 28336.5,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 14.68 on QQQ)",
+     "stop": "2.5 ATR(14) below the fill (ATR 14.36 on QQQ)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 80.5,
-     "last_close": 680.84,
+     "rsi2_now": 58.9,
+     "last_close": 678.67,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]
@@ -55,14 +46,6 @@
      "status": "in: above its 210-day average and its level a year ago at the last month-end",
      "exit": "out after the first month-end that fails either test; 5 ATR stop",
      "evidence": "unseen international data +0.93R over 407 trades; most of it before 2010 (-0.20R 2010-19). Not proven."
-    },
-    {
-     "id": "E21a",
-     "name": "Daily trend, \u22645 days",
-     "side": "long",
-     "status": "open since 2026-12-21 at 731.34 on SPY (stop 707.1115, now +0.37R)",
-     "exit": "out after 5 days",
-     "evidence": "walk-forward +0.006R"
     }
    ],
    "watch": [
@@ -73,21 +56,21 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "SPY",
-     "data_to": "2026-12-24",
-     "trigger": "can't fire next session: a close low enough for RSI(2) under 10 (692.62) would also break the 200-day line (735.51)",
+     "data_to": "2026-12-28",
+     "trigger": "can't fire next session: a close low enough for RSI(2) under 10 (715.60) would also break the 200-day line (735.92)",
      "possible": false,
-     "fires_below_etf": 692.62,
-     "above_etf": 735.51,
-     "stop_cfd_points": 292.9,
+     "fires_below_etf": 715.6,
+     "above_etf": 735.92,
+     "stop_cfd_points": 286.3,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 6953.0,
-     "above_cfd": 7383.5,
+     "fires_below_cfd": 7188.1,
+     "above_cfd": 7392.3,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 11.67 on SPY)",
+     "stop": "2.5 ATR(14) below the fill (ATR 11.40 on SPY)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 92.8,
-     "last_close": 740.23,
+     "rsi2_now": 72.1,
+     "last_close": 738.58,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]
@@ -143,14 +126,6 @@
      "status": "held after the 2026-11-30 month-end (top 3 by 1-year return, above the 210-day line)",
      "exit": "out at the next open after a month-end it drops out of the top 3; 5 ATR stop",
      "evidence": "unseen data +0.36R a trade (CFD) over 286 trades, interval +0.14 to +0.62, positive every decade. Not proven."
-    },
-    {
-     "id": "E21a",
-     "name": "Daily trend, \u22645 days",
-     "side": "long",
-     "status": "open since 2026-12-21 at 496.62 on DIA (stop 481.8712, now +0.54R)",
-     "exit": "out after 5 days",
-     "evidence": "walk-forward +0.006R"
     }
    ],
    "watch": [
@@ -161,21 +136,21 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "DIA",
-     "data_to": "2026-12-24",
-     "trigger": "off: DIA (504.53) is below its 200-day line (506.60), so there is no uptrend to buy a dip in",
+     "data_to": "2026-12-28",
+     "trigger": "off: DIA (504.08) is below its 200-day line (506.82), so there is no uptrend to buy a dip in",
      "possible": false,
-     "fires_below_etf": 473.58,
-     "above_etf": 506.6,
-     "stop_cfd_points": 1727.9,
+     "fires_below_etf": 488.83,
+     "above_etf": 506.82,
+     "stop_cfd_points": 1667.4,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 47438.9,
-     "above_cfd": 50746.5,
+     "fires_below_cfd": 48954.7,
+     "above_cfd": 50756.3,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 6.90 on DIA)",
+     "stop": "2.5 ATR(14) below the fill (ATR 6.66 on DIA)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 97.6,
-     "last_close": 504.53,
+     "rsi2_now": 86.6,
+     "last_close": 504.08,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]
@@ -183,16 +158,7 @@
   {
    "market": "US2000",
    "setups": [],
-   "positions": [
-    {
-     "id": "E21a",
-     "name": "Daily trend, \u22645 days",
-     "side": "long",
-     "status": "open since 2026-12-21 at 267.47 on IWM (stop 258.2539, now +0.07R)",
-     "exit": "out after 5 days",
-     "evidence": "walk-forward +0.006R"
-    }
-   ],
+   "positions": [],
    "watch": [
     {
      "id": "E20",
@@ -201,21 +167,21 @@
      "timeframe": "daily (signal on the close, in at the next open)",
      "side": "long",
      "etf": "IWM",
-     "data_to": "2026-12-24",
-     "trigger": "off: IWM (268.07) is below its 200-day line (279.85), so there is no uptrend to buy a dip in",
+     "data_to": "2026-12-28",
+     "trigger": "off: IWM (267.21) is below its 200-day line (279.96), so there is no uptrend to buy a dip in",
      "possible": false,
-     "fires_below_etf": 257.81,
-     "above_etf": 279.85,
-     "stop_cfd_points": 109.1,
+     "fires_below_etf": 262.51,
+     "above_etf": 279.96,
+     "stop_cfd_points": 103.3,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 2598.0,
-     "above_cfd": 2820.1,
+     "fires_below_cfd": 2644.8,
+     "above_cfd": 2820.7,
      "entry": "buy at the next session's open after that close",
-     "stop": "2.5 ATR(14) below the fill (ATR 4.33 on IWM)",
+     "stop": "2.5 ATR(14) below the fill (ATR 4.10 on IWM)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
      "invalidation": "the close is not below the trigger, or it falls below the 200-day line (no uptrend)",
-     "rsi2_now": 81.0,
-     "last_close": 268.07,
+     "rsi2_now": 50.8,
+     "last_close": 267.21,
      "evidence": "walk-forward +0.068R a trade over 548 trades after costs; unseen international data +0.030R over 3,757 trades (won 64%); failed on US 1962-92. Not proven."
     }
    ]

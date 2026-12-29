@@ -1,8 +1,8 @@
 {
- "built": "2026-12-26 18:16",
+ "built": "2026-12-29 02:41",
  "prereg": "research/forward_research.json",
  "start": "2026-11-30",
- "data_to": "2026-12-24",
+ "data_to": "2026-12-28",
  "cells": [
   {
    "id": "E20",
@@ -42,32 +42,32 @@
   },
   {
    "id": "E21a",
-   "closed": 4,
-   "open": 4,
+   "closed": 8,
+   "open": 0,
    "backtest": {
     "trades": 1223,
     "avg_r": 0.0069,
     "win_pct": 53.1
    },
-   "win_pct": 0.0,
-   "avg_r": -0.718,
+   "win_pct": 25.0,
+   "avg_r": -0.278,
    "ci95": [
     null,
     null
    ],
-   "profit_factor": 0.0,
-   "max_dd_r": 2.87,
-   "current_losing_run": 4,
-   "last20": -0.718,
-   "last50": -0.718,
+   "profit_factor": 0.25,
+   "max_dd_r": 2.93,
+   "current_losing_run": 1,
+   "last20": -0.278,
+   "last50": -0.278,
    "band_5_95": [
-    -0.634678648439235,
-    0.6387923826926171
+    -0.44765275234606033,
+    0.4571248877028993
    ],
-   "vs_backtest": "worse",
-   "equity_eur": -143.61,
+   "vs_backtest": "in line",
+   "equity_eur": -111.21,
    "status": "TESTING",
-   "status_note": "4 closed trades: too few to judge (30 needed)"
+   "status_note": "8 closed trades: too few to judge (30 needed)"
   },
   {
    "id": "E48",
@@ -203,62 +203,13 @@
    "stop": "3 ATR(14) from the fill"
   }
  ],
- "open": [
-  {
-   "strategy": "E21a",
-   "symbol": "QQQ",
-   "side": "long",
-   "fill_time": "2026-12-21 00:00:00+00:00",
-   "fill": 679.91,
-   "stop": 648.8107,
-   "mark_r": 0.03,
-   "nights": 3,
-   "financing_r": 0.0054,
-   "financing_eur": 0.27
-  },
-  {
-   "strategy": "E21a",
-   "symbol": "SPY",
-   "side": "long",
-   "fill_time": "2026-12-21 00:00:00+00:00",
-   "fill": 731.34,
-   "stop": 707.1115,
-   "mark_r": 0.367,
-   "nights": 3,
-   "financing_r": 0.0075,
-   "financing_eur": 0.38
-  },
-  {
-   "strategy": "E21a",
-   "symbol": "DIA",
-   "side": "long",
-   "fill_time": "2026-12-21 00:00:00+00:00",
-   "fill": 496.62,
-   "stop": 481.8712,
-   "mark_r": 0.536,
-   "nights": 3,
-   "financing_r": 0.0084,
-   "financing_eur": 0.42
-  },
-  {
-   "strategy": "E21a",
-   "symbol": "IWM",
-   "side": "long",
-   "fill_time": "2026-12-21 00:00:00+00:00",
-   "fill": 267.47,
-   "stop": 258.2539,
-   "mark_r": 0.065,
-   "nights": 3,
-   "financing_r": 0.0072,
-   "financing_eur": 0.36
-  }
- ],
+ "open": [],
  "portfolio": {
   "trades": 6,
-  "closed": 3,
-  "avg_r": -0.6105,
-  "total_r": -1.831,
-  "equity_eur": -91.57,
+  "closed": 6,
+  "avg_r": -0.1883,
+  "total_r": -1.13,
+  "equity_eur": -56.49,
   "rules": "one account across every cell: 0.5% risk a trade, at most 3 open positions, at most 1 per market, no new trade the day after the account loses 2R or more in a day"
  },
  "virtual_trades": [
@@ -327,6 +278,74 @@
    "net_r": -1.0406977774876995,
    "gross_r": -1.025,
    "exit_reason": "stop",
+   "timeframe": "1d",
+   "prefix": "res"
+  },
+  {
+   "strategy": "E21a",
+   "group": "indices",
+   "name": "research E21a",
+   "symbol": "QQQ",
+   "side": 1,
+   "signal_time": "2026-12-18 00:00:00+00:00",
+   "fill_time": "2026-12-21 00:00:00+00:00",
+   "exit_time": "2026-12-28 00:00:00+00:00",
+   "fill": 679.9099731445312,
+   "stop": 648.8106948317517,
+   "net_r": -0.05564953348510791,
+   "gross_r": -0.03987199387406533,
+   "exit_reason": "time",
+   "timeframe": "1d",
+   "prefix": "res"
+  },
+  {
+   "strategy": "E21a",
+   "group": "indices",
+   "name": "research E21a",
+   "symbol": "SPY",
+   "side": 1,
+   "signal_time": "2026-12-18 00:00:00+00:00",
+   "fill_time": "2026-12-21 00:00:00+00:00",
+   "exit_time": "2026-12-28 00:00:00+00:00",
+   "fill": 731.3400268554688,
+   "stop": 707.111511546966,
+   "net_r": 0.2765286053346999,
+   "gross_r": 0.2988210438067656,
+   "exit_reason": "time",
+   "timeframe": "1d",
+   "prefix": "res"
+  },
+  {
+   "strategy": "E21a",
+   "group": "indices",
+   "name": "research E21a",
+   "symbol": "DIA",
+   "side": 1,
+   "signal_time": "2026-12-18 00:00:00+00:00",
+   "fill_time": "2026-12-21 00:00:00+00:00",
+   "exit_time": "2026-12-28 00:00:00+00:00",
+   "fill": 496.6199951171875,
+   "stop": 481.8711700668974,
+   "net_r": 0.4807136781028487,
+   "gross_r": 0.5058024235585722,
+   "exit_reason": "time",
+   "timeframe": "1d",
+   "prefix": "res"
+  },
+  {
+   "strategy": "E21a",
+   "group": "indices",
+   "name": "research E21a",
+   "symbol": "IWM",
+   "side": 1,
+   "signal_time": "2026-12-18 00:00:00+00:00",
+   "fill_time": "2026-12-21 00:00:00+00:00",
+   "exit_time": "2026-12-28 00:00:00+00:00",
+   "fill": 267.4700012207031,
+   "stop": 258.25390298421644,
+   "net_r": -0.05378376746749337,
+   "gross_r": -0.02821256446633967,
+   "exit_reason": "time",
    "timeframe": "1d",
    "prefix": "res"
   }
