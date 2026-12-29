@@ -1,5 +1,5 @@
 {
- "built": "2026-12-29 02:43",
+ "built": "2026-12-29 05:29",
  "data_to": "2026-12-28",
  "for_session": "2026-12-29",
  "markets": [
@@ -175,7 +175,7 @@
      "stop_cfd_points": 103.3,
      "exit_rule": "pdh5",
      "fires_below_cfd": 2644.8,
-     "above_cfd": 2820.7,
+     "above_cfd": 2820.6,
      "entry": "buy at the next session's open after that close",
      "stop": "2.5 ATR(14) below the fill (ATR 4.10 on IWM)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
