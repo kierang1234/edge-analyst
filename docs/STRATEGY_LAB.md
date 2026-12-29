@@ -1812,3 +1812,56 @@ answer is "no trade".
   - X2501's result depends on 2025 and on T-bill ETFs.
   - B3's replication leans on pre-2010 trades and one Mexican trade.
 - **Nothing is proven:** for every strategy the answer is still **"no trade"**.
+
+## 2026-12-29 (Tue, UK run after the Mon 28 Dec US session; started 00:45 UTC, finished late morning because the Mac slept)
+
+- **Virtual trades, Mon 28 Dec** (live scanner, journal source `paper`, read straight from the Aiven journal: the website didn't answer in 2 x 120 s):
+  - 53 setups logged, all settled. 44 limits weren't filled. 9 filled, **-2.06R in total**:
+    - S34 (sell at market): CPER short +0.37R, BNO short +0.15R, PPLT short +0.31R, PPLT short -0.27R.
+    - S25.base DIA long -0.08R, S26.base DIA long -0.06R (both flat at the close).
+    - S32.base: EWU long -1.11R, CORN short -1.04R, PPLT short -0.32R (all stopped out).
+  - One day's trades: too few to judge.
+- **Plumbing:**
+  - Fills, exits and costs follow the settlement rules: stop checked first on bars touching both, gap fills at the open, R against the planned risk, flat by the close.
+    - CORN and PPLT (S32.base) opened past their limit, almost at the stop. That is why their gross R is -0.20R and -0.08R, yet they lose about 1R after costs.
+    - S32.base uses its rule's own limit order; the frozen S32 uses market entries, as documented.
+  - Not done: re-running Monday's scan to match setups one by one. `live_scan.scan(ttl=0)` didn't finish in 20 minutes on this Mac.
+  - Not done: the hourly-job check. `gh run list` hung for over 5 minutes. An earlier listing showed every Emails run on 28 Dec succeeded.
+  - Nothing was fixed in code tonight.
+- **Status files** (nightly job of Tue 29 Dec, 05:19 UTC; about 6 hours late, so this entry's first reads used the 26 Dec files):
+  - Scoreboard: 109 cells, KEPT 0, TESTING 93, DROPPED 16, 3410 forward trades (+104).
+    - No status changes.
+    - S22 on filings stocks reached 100 trades but was already DROPPED, and stays DROPPED.
+  - Wide forward test: 28,100 trades. KEPT 0, STILL IN 6, TESTING 2023, DROPPED 149 (4 new drops; the compact summary doesn't name them).
+    - STILL IN: S6 indices_1h (4 variants, 52-60 trades) and S8 indices_1h (2 variants, 35 trades), each with 16-18 signal days.
+  - Short-term daily trial: all 10 cells TESTING, none at its first checkpoint (100). E21a has 29 closed trades.
+  - Lab virtual cells (r25, r26, r33, r49, r50): no closed trades yet. X5001 started today.
+  - Strategy library A-S: file from 26 Dec 06:00, TESTING 37, DROPPED 6, KEPT 0. Tonight's library job hit many connection errors at 04:01.
+- **+R leaderboard** (built from local files, so it leaves out the live-scanner paper trades the website adds):
+  - Top: S21 stocks_filings 19 trades +6.5R; H1 32 trades +6.5R; S33 etfs 6 trades +3.3R; S44 cfd_proxies 2 trades +2.9R; S6 indices_1h 11 trades +2.2R.
+  - All of these are under 100 trades: luck until judged.
+  - All sources: 3924 trades, -997R.
+
+### Refinement round 51 (X5101, development data only, in-sample walk-forward)
+
+- **Idea:** a cross-market test of a CONSISTENT mechanism. C2 is 52-week-high momentum (George and Hwang 2004).
+  - C2's frozen rule, unchanged, on 176 ETFs (the 180-ETF list minus BIL, SHV, SHY and VCSH, excluded before the run) as Invest shares, long only.
+  - Buy at the next open when a close first comes within 3% of its 252-session high. Sell at the open after the first close outside that band. 5 ATR stop.
+  - Menu: market_trend and vix_below_25 filters (4 variants).
+  - Registered and committed before the run (09721c9), with no-look-ahead tests (`tests/test_near_high_hold.py`).
+  - The first launch stopped before simulating anything (the rule name wasn't registered in `bt/rules.py`); nothing was logged.
+  - Disclosure: round 1's X107 tried a different 52-week-high rule on 40 ETFs (143 trades, -0.27R).
+- **Result** (bars before 2024):
+  - Whole history, in-sample: +0.012 to +0.025R net over 12,130-13,791 trades (+0.06 to +0.07R gross).
+  - Walk-forward: **7545 trades, 2010-2023, -0.022R net** (+0.027R gross), 26.5% won, 95% interval -0.046 to +0.004.
+  - **0th percentile of random holds.**
+- **Verdict:** not a finalist, no locked look, and not added to virtual trading (net R is negative).
+  - X5101 is cell 129 (strict level 0.9996). Don't re-run it.
+  - On ETFs, C2's band entry adds nothing over simply holding them. The Invest cost (about 0.05R a trade) takes the small gross edge.
+
+### Ranked list (test ladder rebuilt; BEST_STRATEGIES.md unchanged apart from the build time)
+
+- CONSISTENT: X2501, ETF-TREND, B3, E24, N4, C2, B1.
+- Ranked: 1. B3 +0.137R, 2. N4 +0.118R, 3. ETF-TREND +0.098R, 4. E24 +0.039R, 5. C2 +0.032R, 6. B1 +0.025R, 7. X2501 +0.022R, 8. C3 +0.018R (promising, not confirmed), 9. TREND -0.173R (faded since 2010).
+- Caveats: E24 and C2 have made only about +0.002R a trade since 2010; X2501 depends on 2025 and the T-bill ETFs; B3's replication leans on pre-2010 trades and one Mexican trade.
+- **Nothing is proven: for every strategy the answer is still "no trade".**
