@@ -38,3 +38,5 @@ check emails.yml 70 360 1320 -f mode=due
 # nightly strategy book (signals, scoreboard, virtual trades; 23:15 UTC Mon-Fri): GitHub skipped it on 1 Dec 2026. Tue-Fri mornings
 # 00:30-10:00 UTC, start it if the last run is over 20 hours old (Monday mornings follow Friday's run, so they're skipped).
 (( dow != 1 )) && check book.yml 1200 30 600
+# insider filings (Form 4) before the US open: once a weekday morning
+check insider.yml 1080 375 840

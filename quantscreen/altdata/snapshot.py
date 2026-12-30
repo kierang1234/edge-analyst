@@ -23,6 +23,26 @@ def _clean(df: pd.DataFrame) -> list:
     return json.loads(df.to_json(orient="records", date_format="iso")) if len(df) else []
 
 
+def _insider_rows(ins: pd.DataFrame, lo: str) -> pd.DataFrame:
+    """Every purchase, and sales of $1M+ (routine plan sales are many and small), newest first."""
+    from .insider_live import without_covered
+    ins = without_covered(ins)
+    ins = ins[(ins["filing_date"] >= lo) & ((ins["code"] == "P") | (pd.to_numeric(ins["value"], errors="coerce") >= 1e6))]
+    return ins.sort_values(["filing_date", "value"], ascending=[False, False])
+
+
+def with_live(d: dict, saved: pd.DataFrame, now: pd.Timestamp | None = None) -> dict:
+    """The snapshot with the daily Form 4 file merged in: that file is newer than the twice-weekly snapshot."""
+    if not len(saved):
+        return d
+    now = now or pd.Timestamp.now(tz="UTC")
+    lo = (now - pd.Timedelta(days=180)).strftime("%Y-%m-%d")
+    both = pd.concat([saved, pd.DataFrame(d.get("insider") or [], columns=saved.columns)], ignore_index=True)
+    both = both.drop_duplicates(["accession", "trans_sk"], keep="last")
+    # a covered filing whose quarterly rows are all small sales isn't in the snapshot, but its live rows are small too: dropped below
+    return {**d, "insider": _clean(_insider_rows(both, lo))}
+
+
 def _studies() -> list:
     out = []
     for s in EVENT_SETUPS:
@@ -47,9 +67,7 @@ def build(store: AltStore | None = None, now: pd.Timestamp | None = None, days_b
         ts = pd.to_datetime(ev["ts_utc"], utc=True)
         ev = ev[(ts >= now - pd.Timedelta(days=2)) & (ts <= now + pd.Timedelta(days=days_ahead))].sort_values("ts_utc")
     ins = store.load("insider", "filing_date >= ?", (lo,))
-    if len(ins):  # every purchase; sales of $1M+ (routine plan sales are many and small)
-        ins = ins[(ins["code"] == "P") | (pd.to_numeric(ins["value"], errors="coerce") >= 1e6)]
-        ins = ins.sort_values(["filing_date", "value"], ascending=[False, False])
+    ins = _insider_rows(ins, lo) if len(ins) else ins
     cg = store.load("congress", "filing_date >= ?", (lo,))
     cg = cg.sort_values(["filing_date", "doc_id", "line"], ascending=[False, True, True]) if len(cg) else cg
     ct = store.load("contracts", "public_date >= ? AND public_date <= ?", (lo_c, now.strftime("%Y-%m-%d")))
@@ -77,20 +95,21 @@ def write(store: AltStore | None = None, path: Path | None = None) -> Path:
 
 def load_for_site(store_path: Path | None = None, committed: Path | None = None) -> dict:
     """The live local database when it has data (the Mac), else the committed snapshot (Render)."""
+    from .insider_live import SAVED, read_saved
     from .store import DB_PATH
     db = Path(store_path or DB_PATH)
     if db.exists():
         st = AltStore(db)
         if len(st.load("events")):
-            d = build(st)
+            d = with_live(build(st), read_saved())
             d["source"] = "local database"
             return d
     f = Path(committed or OUT)
     if not f.exists():
         return {}
-    key = (str(f), f.stat().st_mtime)
+    key = (str(f), f.stat().st_mtime, SAVED.stat().st_mtime if SAVED.exists() else None)
     if _PARSED.get("key") != key:  # 1.3 MB: parse once per file version, not on every page build
-        d = json.loads(f.read_text())
+        d = with_live(json.loads(f.read_text()), read_saved())
         d["source"] = "snapshot"
         _PARSED.update(key=key, data=d)
     return _PARSED["data"]

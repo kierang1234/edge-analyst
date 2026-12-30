@@ -5,23 +5,69 @@ For each business day: read edgar/daily-index/<year>/QTR<q>/form.<yyyymmdd>.idx,
 issuer's CIK, fetch each filing's text and read its ownershipDocument XML. Rows go into the same `insider` table with the
 same columns (trans_sk 'L<n>' marks a live row). The filing date is the date EDGAR lists, used exactly as the quarterly data.
 Polite: SEC asks for a contact email in the User-Agent (QS_CONTACT_EMAIL, sec.gov only) and at most 10 requests a second;
-this uses about 4."""
+this uses about 4.
+
+SAVED (backtests/altdata/insider_live.csv.gz, committed) keeps every live row until SEC's quarterly file covers that filing: the cloud
+jobs' data/altdata.db never kept them, so the website's Insider tab stopped at the last quarter (found 29 Dec 2026). Only
+.github/workflows/insider.yml writes it, so two jobs never change the same file. `load` adds it to data/altdata.db."""
 from __future__ import annotations
 
 import json
 import re
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import pandas as pd
 
 from . import http
 from .insider import CODES, default_symbols
-from .store import AltStore
+from .store import TABLES, AltStore
 
 TICKERS = "https://www.sec.gov/files/company_tickers.json"
 INDEX = "https://www.sec.gov/Archives/edgar/daily-index/{y}/QTR{q}/form.{d}.idx"
 DOC = "https://www.sec.gov/Archives/{path}"
 GAP = 0.25
+SAVED = Path(__file__).resolve().parents[2] / "backtests" / "altdata" / "insider_live.csv.gz"
+
+
+def read_saved(path: Path | None = None) -> pd.DataFrame:
+    path = Path(path or SAVED)
+    if not path.exists():
+        return pd.DataFrame(columns=TABLES["insider"])
+    return pd.read_csv(path, dtype={"accession": str, "trans_sk": str, "symbol": str, "owner_cik": str}, keep_default_na=False,
+                       na_values={"shares": [""], "price": [""], "value": [""], "title": [""], "trans_date": [""]})
+
+
+def is_live(df: pd.DataFrame) -> pd.Series:
+    return df["trans_sk"].astype(str).str.startswith("L")
+
+
+def without_covered(df: pd.DataFrame) -> pd.DataFrame:
+    """Drop live rows of a filing that the quarterly data set also holds, so no trade is listed twice."""
+    if not len(df):
+        return df
+    live = is_live(df)
+    return df[~(live & df["accession"].isin(set(df.loc[~live, "accession"])))]
+
+
+def load_saved(store: AltStore | None = None, path: Path | None = None) -> int:
+    """Add the saved live rows to the store, then drop every live row whose filing the quarterly data now covers."""
+    store = store or AltStore()
+    df = read_saved(path)
+    n = store.upsert("insider", df)
+    with store._conn() as c:
+        c.execute("DELETE FROM insider WHERE trans_sk LIKE 'L%' AND accession IN (SELECT accession FROM insider WHERE trans_sk NOT LIKE 'L%')")
+    return n
+
+
+def save(store: AltStore | None = None, path: Path | None = None) -> int:
+    """Write every live row in the store, plus those already saved, to SAVED. The same rows always give the same bytes."""
+    store, path = store or AltStore(), Path(path or SAVED)
+    df = pd.concat([read_saved(path), store.load("insider", "trans_sk LIKE 'L%'")], ignore_index=True)
+    df = df.drop_duplicates(["accession", "trans_sk"], keep="last").sort_values(["filing_date", "accession", "trans_sk"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(path, index=False, compression={"method": "gzip", "mtime": 0})
+    return len(df)
 
 
 def issuer_ciks(symbols: set) -> dict:
@@ -119,6 +165,12 @@ def update(days: int = 5, store: AltStore | None = None, today: pd.Timestamp | N
     return n
 
 
-if __name__ == "__main__":  # python -m quantscreen.altdata.insider_live [days]
+if __name__ == "__main__":  # python -m quantscreen.altdata.insider_live [days] [--save] | load
     import sys
-    print(update(int(sys.argv[1]) if len(sys.argv) > 1 else 5), "rows")
+    args = sys.argv[1:]
+    print(load_saved(), "saved rows loaded")
+    if "load" not in args:
+        days = [a for a in args if a.isdigit()]
+        print(update(int(days[0]) if days else 5), "new rows")
+        if "--save" in args:
+            print(save(), "rows saved")

@@ -91,12 +91,20 @@ function altRows(tab) {
      Under 100 trades fails the sample rule. Each idea is now being forward-tested on new filings (FORWARD.md).</p>`;
 }
 
+function newestFiling(tab) {  // each feed's own newest item: the snapshot's date alone once hid a three-month gap (29 Dec 2026)
+  const key = { insider: "filing_date", congress: "filing_date", contracts: "public_date" }[tab];
+  const days = key ? (alt.data[tab] || []).map((r) => altDate(r[key])).filter((x) => x !== "–").sort() : [];
+  if (!days.length) return "";
+  const top = days[days.length - 1], old = (Date.now() - new Date(top)) / 86400000;
+  return ` Newest on this tab: <b>${esc(top)}</b>${old > (tab === "insider" ? 7 : 21) ? ` <b class="down">(${Math.round(old)} days ago: may be out of date)</b>` : ""}.`;
+}
+
 function renderFilings() {
   const d = alt.data;
   $("#altTabs").innerHTML = Object.entries(ALT_TABS).map(([k, v]) => `<button type="button" data-tab="${k}" class="${alt.tab === k ? "on" : ""}">${v}</button>`).join("");
   const age = (Date.now() - new Date(d.generated_at)) / 86400000;
   $("#altIntro").innerHTML = `<span class="pill">NOT VALIDATED</span> Public filings and scheduled events, listed by the date they became public.
-    None of it is a trading signal. Data as of ${esc(altDate(d.generated_at))} (${esc(d.source || "")})${age > 7 ? ` <b class="down">: ${Math.round(age)} days old, stale</b>` : ""}.`;
+    None of it is a trading signal. Data as of ${esc(altDate(d.generated_at))} (${esc(d.source || "")})${age > 7 ? ` <b class="down">: ${Math.round(age)} days old, stale</b>` : ""}.${newestFiling(alt.tab)}`;
   $("#altBody").innerHTML = `<div class="table-wrap">${altRows(alt.tab)}</div>`;
   const n = d.notes || {};
   $("#altFoot").textContent = [n.public_date, n.gaps, n.survivorship].filter(Boolean).join(" ") + " Not financial advice.";

@@ -40,6 +40,8 @@ def main(argv=None) -> int:
                 elif f == "insider":
                     from .insider import update
                     update(store, since=a.since or "2006q1")
+                    from .insider_live import load_saved
+                    print("insider: daily filings loaded:", load_saved(store))
                 elif f == "congress":
                     from .congress import update
                     update(store, years=list(range(int(a.since or 2013), pd.Timestamp.now().year + 1)))

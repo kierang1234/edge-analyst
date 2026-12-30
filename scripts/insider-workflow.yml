@@ -1,0 +1,50 @@
+# Insider filings (SEC Form 4) for the website's Insider tab and the insider rules, every weekday morning before the US open.
+# Reads EDGAR's daily index for the last 5 business days, adds new rows to backtests/altdata/insider_live.csv.gz, commits, redeploys.
+# This is the only job that writes that file. The website's server and the Mac start it if GitHub's timer misses it.
+name: Insider filings
+
+on:
+  schedule:
+    - cron: "10 6 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Business days to read back"
+        default: "5"
+
+concurrency:
+  group: insider
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  insider:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      PYTHONWARNINGS: ignore
+      QS_CONTACT_EMAIL: ${{ secrets.QS_CONTACT_EMAIL }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      DAYS: ${{ inputs.days || '5' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install
+        run: pip install -q -r requirements.txt -r requirements-emails.txt
+      - name: New filings
+        run: python -m quantscreen.altdata.insider_live "$DAYS" --save
+      - name: Commit and redeploy
+        run: |
+          git config user.name "edge-bot"
+          git config user.email "edge-bot@users.noreply.github.com"
+          git add backtests/altdata/insider_live.csv.gz
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "Insider filings $(date -u +%Y-%m-%d) (scheduled, GitHub Actions)"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
+          python -m app.deploy

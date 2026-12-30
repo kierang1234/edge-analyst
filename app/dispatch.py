@@ -15,7 +15,8 @@ from datetime import datetime, timezone
 API = "https://api.github.com"
 # workflow, max age in minutes, from / to (minutes after 00:00 UTC), inputs, skip on Monday
 RULES = [("news.yml", 8, 360, 1320, None, False), ("scan.yml", 17, 420, 1290, None, False),
-         ("emails.yml", 70, 360, 1320, {"mode": "due"}, False), ("book.yml", 1200, 30, 600, None, True)]
+         ("emails.yml", 70, 360, 1320, {"mode": "due"}, False), ("book.yml", 1200, 30, 600, None, True),
+         ("insider.yml", 1080, 375, 840, None, False)]
 LOG: list = []  # recent actions for /api/latency-style checks: (utc, text)
 
 

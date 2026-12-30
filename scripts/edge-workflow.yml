@@ -79,6 +79,7 @@ jobs:
         if: github.event.schedule == '0 7 * * 6' || inputs.mode == 'weekly'
         continue-on-error: true
         run: |
+          python -m quantscreen.altdata.insider_live load || true   # daily Form 4s, until SEC's quarterly file
           python -m quantscreen.bt forward
           python -m quantscreen.edge papers --forward
       - name: Open a pull request with the results

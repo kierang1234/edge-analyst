@@ -9,6 +9,7 @@
   "trades_counted": "closed trades only; earlier bars feed the ATR only. Never reads any holdout.",
   "source": "bars: BarStore; filings: data/altdata.db (SEC insider transactions data sets, published quarterly)"},
  "data_lag": "SEC publishes the insider data sets quarterly, so forward trades can only be counted once the quarter's file is out (weeks after the quarter ends). Progress will arrive in steps, not daily.",
+ "amendment_1": "30 Dec 2026, user's call, with 0 trades counted so far: filings are also read daily from SEC EDGAR (altdata/insider_live.py, same Form 4s, same filing dates) until the quarterly file covers them, so trades are counted sooner. Rules, start date, universe and criteria unchanged.",
  "costs": "shares cost profile in data/costs.csv (estimates, confirmed=false); shorts carry no borrow or CFD financing beyond that table",
  "criteria": {"file": "validation/criteria.json", "rule": "as validation/forward_events.json, plus config/objective.json: 100+ closed trades, day-blocked bootstrap 95% interval of net R above zero, drawdown limit"},
  "revalidation_trigger": {"trades": 100, "rule": "each hypothesis judged once, at 100 closed trades. Progress only until then; the answer stays no trade."},

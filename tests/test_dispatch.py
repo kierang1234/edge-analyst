@@ -34,6 +34,7 @@ def test_emails_get_mode_due_and_windows():
     assert posts["emails.yml"] == {"ref": "main", "inputs": {"mode": "due"}}
     assert "scan.yml" not in posts  # scan starts at 07:00 UTC
     assert "book.yml" in posts  # Tue-Fri mornings
+    assert posts["insider.yml"] == {"ref": "main"}  # insider filings, before the US open
 
 
 def test_off_without_token_weekends_and_monday_book():

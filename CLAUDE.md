@@ -121,6 +121,11 @@ upcoming event risk.
   `/api/altdata` and `/api/eventrisk`: the Mac's `data/altdata.db`, else the committed `backtests/altdata/snapshot.json`
   (Render). Refresh the site's copy: `update`, then `python -m quantscreen.altdata snapshot`, commit, push, deploy.
   The page shows the snapshot date and flags it stale after 7 days.
+- Daily insider filings (30 Dec 2026, user's call): `.github/workflows/insider.yml` (weekdays 06:10 UTC, copy scripts/insider-workflow.yml, started by both
+  watchdogs if missed) reads EDGAR's daily index and is the ONLY writer of `backtests/altdata/insider_live.csv.gz` (`python -m quantscreen.altdata.insider_live 5
+  --save`; `load` adds it to data/altdata.db). Rows leave the site and stores once SEC's quarterly file covers that filing (`without_covered`). The site merges the
+  file into the snapshot when it loads (`snapshot.with_live`); each Filings tab shows its newest item. Before this the Insider tab stopped at 30 Sep: the cloud
+  stores never kept daily rows. The insider forward test reads them too (amendment 1 in `validation/forward_insider_us_large.json`).
 - Scheduled refresh: GitHub Actions (`schedules.yml`, Mon/Thu 07:00 UTC) since 20 Nov 2026; the Mac launchd job
   `com.edgeanalyst.altdata-refresh` was removed (plist renamed `.disabled-20261120`). `scripts/refresh_altdata.sh --dry-run`
   still works for a manual local run.

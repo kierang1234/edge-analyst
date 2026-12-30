@@ -196,3 +196,35 @@ def test_house_index_with_no_ptrs_has_columns():
     df = congress.parse_index(b.getvalue())
     assert df.empty and "doc_id" in df.columns
     assert df[df["doc_id"].astype(str).str.startswith("2")].empty
+
+
+# ---------------------------------------------------------------- daily Form 4s saved until the quarterly file covers them
+def _ins(acc, sk, sym="MCHP", day="2026-12-21", code="P", value=1_914_000.0):
+    return dict(accession=acc, trans_sk=sk, symbol=sym, filing_date=day, trans_date=day, owner="Doe Jane", owner_cik="0001", title=None,
+                relationship="Officer", code=code, acq_disp="A", shares=10.0, price=value / 10, value=value)
+
+
+def test_live_insider_rows_are_saved_loaded_and_dropped_once_the_quarter_covers_them(tmp_path):
+    from quantscreen.altdata import insider_live as IL
+    f, a, b = tmp_path / "live.csv.gz", AltStore(tmp_path / "a.db"), AltStore(tmp_path / "b.db")
+    a.upsert("insider", pd.DataFrame([_ins("0001-26-1", "L0"), _ins("0001-26-2", "L0", "CRH"), _ins("0001-26-0", "77", "ADI")]))
+    assert IL.save(a, f) == 2  # live rows only
+    raw = f.read_bytes()
+    assert IL.save(a, f) == 2 and f.read_bytes() == raw  # nothing new: same bytes, so no commit
+    b.upsert("insider", pd.DataFrame([_ins("0001-26-1", "9078", "MCHP")]))  # the quarterly file has the first filing
+    assert IL.load_saved(b, f) == 2
+    got = b.load("insider")
+    assert sorted(zip(got.accession, got.trans_sk)) == [("0001-26-1", "9078"), ("0001-26-2", "L0")]
+    assert got.set_index("symbol").loc["CRH", "owner_cik"] == "0001"  # leading zeros survive the file
+
+
+def test_site_snapshot_takes_the_daily_filings_without_listing_a_trade_twice():
+    from quantscreen.altdata import snapshot
+    now = pd.Timestamp("2026-12-30", tz="UTC")
+    d = {"insider": [_ins("0001-26-1", "9078", day="2026-09-30")], "congress": ["kept"]}
+    saved = pd.DataFrame([_ins("0001-26-1", "L0", day="2026-09-30"), _ins("0001-26-2", "L0", "CRH", "2026-12-29"),
+                          _ins("0001-26-3", "L0", "VRT", "2026-12-28", "S", 50_000.0), _ins("0001-26-4", "L0", "OLD", "2026-01-02")])
+    out = snapshot.with_live(d, saved, now)
+    assert [(r["symbol"], r["trans_sk"]) for r in out["insider"]] == [("CRH", "L0"), ("MCHP", "9078")]  # newest first; small sale and old out
+    assert out["congress"] == ["kept"] and len(d["insider"]) == 1
+    assert snapshot.with_live(d, saved.head(0), now) is d
