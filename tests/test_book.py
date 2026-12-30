@@ -128,6 +128,8 @@ def test_live_form4_parsing():
 </nonDerivativeTransaction></nonDerivativeTable></ownershipDocument></XML></SEC-DOCUMENT>"""
     rows = IL.parse_filing(doc, "PLD", "2026-11-19", "0001045609-26-000123")
     assert len(rows) == 1 and rows[0]["relationship"] == "Director" and rows[0]["value"] == 120500.0 and rows[0]["filing_date"] == "2026-11-19"
+    own = doc.replace("<issuer>", "<issuer><issuerCik>0000912463</issuerCik>")  # Berkshire-style: listed under the owner, about another company
+    assert IL.parse_filing(own, "PLD", "2026-11-19", "x", 1045609) == [] and len(IL.parse_filing(own, "PLD", "2026-11-19", "x", 912463)) == 1
 
 
 def _intraday(days=60, seed=5):

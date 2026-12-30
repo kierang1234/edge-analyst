@@ -107,12 +107,17 @@ def _v(node, path):
     return (x.text or "").strip() if x is not None and x.text else ""
 
 
-def parse_filing(text: str, symbol: str, filing_date: str, accession: str) -> list:
-    """Open-market purchase / sale rows (codes in insider.CODES) from one Form 4's ownershipDocument."""
+def parse_filing(text: str, symbol: str, filing_date: str, accession: str, cik: int | None = None) -> list:
+    """Open-market purchase / sale rows (codes in insider.CODES) from one Form 4's ownershipDocument.
+    cik: the covered company. EDGAR lists a filing under its owner too, so Berkshire buying another company's shares appears under
+    Berkshire: when the issuer in the document isn't `cik`, the filing isn't about this stock and gives no rows."""
     m = re.search(r"<ownershipDocument>.*?</ownershipDocument>", text, re.S)
     if not m:
         return []
     doc = ET.fromstring(m.group(0))
+    issuer = _v(doc, "issuer/issuerCik")
+    if cik is not None and issuer.isdigit() and int(issuer) != int(cik):
+        return []
     own = doc.find("reportingOwner")
     rel = own.find("reportingOwnerRelationship") if own is not None else None
     flags = [k for k, tag in (("Director", "isDirector"), ("Officer", "isOfficer"), ("TenPercentOwner", "isTenPercentOwner"), ("Other", "isOther"))
@@ -154,10 +159,13 @@ def update(days: int = 5, store: AltStore | None = None, today: pd.Timestamp | N
             if acc in have:
                 continue
             try:
-                rows += parse_filing(http.get(DOC.format(path=path), gap=GAP).decode("latin-1"), ciks[cik], fdate, acc)
+                got = parse_filing(http.get(DOC.format(path=path), gap=GAP).decode("latin-1"), ciks[cik], fdate, acc, cik)
             except Exception as e:
                 store.log("insider_live", acc, 0, str(e)[:200])
-            have.add(acc)
+                continue
+            if got:  # an empty read may be the owner's listing of a filing about another covered company
+                have.add(acc)
+                rows += got
         if rows:
             n += store.upsert("insider", pd.DataFrame(rows)) or len(rows)
         store.log("insider_live", str(d.date()), len(rows))
