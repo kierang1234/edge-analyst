@@ -1,0 +1,22 @@
+{
+ "id": "search_halloween",
+ "timeframe": "1d",
+ "hypothesis": "The Halloween effect (Bouman and Jacobsen 2002, AER 92(5): stocks earn more from November to April than from May to October in 36 of 37 markets; Jacobsen and Visaltanachoti 2009, Financial Review 44(3): in most US sectors and industries). N4's rule as frozen in registry amendment 5 (research/strategies/e64_halloween.py): long from the open of the first November session to the close of the last April session, 5 ATR stop.",
+ "direction": "long",
+ "entry": {
+  "rule": "halloween",
+  "stop_atr": 5
+ },
+ "stop": {
+  "rule": "atr",
+  "atr_mult": 5
+ },
+ "targets": [],
+ "exit": {},
+ "universe": "etfs",
+ "costs": [
+  "shares"
+ ],
+ "version": 1,
+ "written": "2026-12-30, before any run (strategy search round 52, strategy lab: N4's Halloween rule on equity ETFs as Invest shares)"
+}

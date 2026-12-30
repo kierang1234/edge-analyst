@@ -1211,7 +1211,38 @@ def _near_high_hold(df: pd.DataFrame, cfg: dict) -> list:
     return out
 
 
+def _halloween(df: pd.DataFrame, cfg: dict) -> list:
+    """Round 52 (30 Dec 2026, strategy lab, before any run): N4's frozen Halloween rule (registry amendment 5,
+    research/strategies/e64_halloween.py; Bouman and Jacobsen 2002, AER 92(5); Jacobsen and Visaltanachoti 2009, 'The Halloween effect
+    in US sectors', Financial Review 44(3)) moved to equity ETFs as Invest shares. Signal bar i = the last October session (known from
+    the calendar: the next bar is dated November). Buy at the open of the first November session (bar i+1), stop `stop_atr` (5) ATR(14)
+    up to the signal bar, out at the close of the last April session. A trade whose last April close is not in the data yet is not
+    counted. Flag `trend`: the signal bar's close above its 200-session average. Long only."""
+    e = cfg["entry"]
+    k_stop = float(e.get("stop_atr", 5))
+    idx = df.index.tz_convert(None) if df.index.tz is not None else df.index
+    m = np.asarray(idx.month)
+    c = df["Close"].to_numpy(float)
+    sma = df["Close"].rolling(200, min_periods=200).mean().to_numpy()
+    a = atr(df)
+    out, n = [], len(df)
+    for j in np.flatnonzero(np.r_[False, (m[1:] == 11) & (m[:-1] == 10)]):
+        i = int(j - 1)
+        may = np.flatnonzero(m[j:] == 5)
+        if not len(may):
+            break
+        last_apr = int(j + may[0] - 1)
+        if last_apr <= j or m[last_apr] != 4 or not np.isfinite(a[i]) or a[i] <= 0:
+            continue
+        out.append({"i": i, "side": 1, "type": "market", "stop_dist": k_stop * float(a[i]), "valid_until": i + 1, "exit_by": None,
+                    "max_bars": last_apr - i, "atr": float(a[i]),
+                    "flags": {"trend": bool(np.isfinite(sma[i]) and c[i] > sma[i])}})
+    return out
+
+
 def orders(df: pd.DataFrame, cfg: dict) -> list:
+    if cfg["entry"]["rule"] == "halloween":
+        return _halloween(df, cfg)
     if cfg["entry"]["rule"] == "near_high_hold":
         return _near_high_hold(df, cfg)
     if cfg["entry"]["rule"] == "us_lead_day":
