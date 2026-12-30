@@ -94,16 +94,25 @@ def trend(now: pd.Timestamp | None = None, force: bool = False, preview: str | N
         return False
     rep = (_load("replication.json").get("results") or {}).get("TREND", {})
     ev = "; ".join(f"{k}: {v['trades']} trades, {v['avg_r']:+.3f}R ({v['verdict']})" for k, v in rep.items())
-    ins = [m for m, v in mk.items() if v.get("trend_condition_now") == "above"]
-    outs = [m for m, v in mk.items() if v.get("trend_condition_now") != "above"]
+    # what the tested rule itself holds (forward_calendar.trend_position), not just "above the line today": after a stop it stays out
+    pos = {m: (v.get("trend") or {}) for m, v in mk.items()}
+    if not all(p.get("position") for p in pos.values()):
+        log("index trend: the rule's positions are missing from calendar_forward.json; nothing sent")
+        return False
+    by = {k: [m for m, p in pos.items() if p["position"] == k] for k in ("buy", "hold", "stopped", "out")}
+    ins, outs = by["buy"] + by["hold"], by["stopped"] + by["out"]
+    lst = lambda k: E(", ".join(by[k]) or "none")  # noqa: E731
+    stopped = ", ".join(f"{m} (stopped {pd.Timestamp(pos[m]['stopped_on']):%d %b %Y})" for m in by["stopped"]) or "none"
     evb = [f"<b>{E(sample_name(k))}</b>: {v['trades']:,} trades, {v['avg_r']:+.3f}R a trade ({E(v['verdict'])})" for k, v in rep.items()]
     rot = (_load("best_forward.json") or {}).get("rotation") or {}
-    summ = [f"<b>IN</b> (hold): {E(', '.join(ins) or 'none')}", f"<b>OUT</b> (don't hold): {E(', '.join(outs) or 'none')}"]
+    summ = [f"<b>IN</b>: {E(', '.join(ins) or 'none')}", f"<b>OUT</b> (don't hold): {E(', '.join(outs) or 'none')}"]
     if rot.get("hold_cfd"):
         summ.append(f"<b>Rotation picks</b> (the steadiest strategy since 2010): {E(', '.join(rot['hold_cfd']))}")
     secs = [section(f"Monthly index trend, after the {data_to:%d %b} close", [
-                f"<b>IN</b>: {E(', '.join(ins) or 'none')}: hold, or buy at the next open",
-                f"<b>OUT</b>: {E(', '.join(outs) or 'none')}: sell at the next open if you hold one",
+                f"<b>New signal</b>: {lst('buy')}: the rule buys at the next open",
+                f"<b>Already in</b>: {lst('hold')}: the rule keeps holding (it doesn't buy late)",
+                f"<b>Stopped out</b>: {E(stopped)}: above its trend, but the rule waits for a month-end that fails and then a new signal",
+                f"<b>Out</b>: {lst('out')}: the trend test failed; the rule sells at the next open if it holds one",
                 "<b>Stop</b>: 5 × ATR(14) below the entry",
                 "<b>How it behaves</b>: wins rarely (35-40% of trades) but the wins are big; holds last months",
                 "<b>Cost</b>: CFD financing every night; holding the index ETF as shares avoids it"]),

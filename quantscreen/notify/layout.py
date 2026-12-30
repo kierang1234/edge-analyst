@@ -37,8 +37,8 @@ GLOSSARY = {
                 "multi-day hold.",
     "financing": "a CFD held overnight pays a small fee every night; long holds add up (holding the index ETF as shares avoids it).",
     "unseen": "markets or years the rule was never built or tuned on (one look only): the strongest test short of live trading.",
-    "trend_in_out": "IN = the index closed the month above its 210-day average AND above its level a year ago: hold it. OUT = it failed "
-                    "either test: don't hold it.",
+    "trend_in_out": "IN = the tested rule holds it: a month-end closed above its 210-day average AND above its level a year ago, and the "
+                    "stop hasn't been hit. OUT = it failed either test, or was stopped out and is waiting for a new signal.",
     "rotation": "each month-end, hold the 3 indices with the best 1-year return among those above their 210-day average; swap any that "
                 "drop out at the next open.",
     "turn_of_month": "indices have tended to rise from the second-last trading day of a month to the third trading day of the next "

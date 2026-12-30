@@ -4,9 +4,9 @@ import pandas as pd
 from quantscreen.notify import research_mail as RM
 
 
-def setup(monkeypatch, data_to="2026-11-30", entry="2026-12-30"):
-    files = {"calendar_forward.json": {"markets": {"US500": {"next_turn_of_month_entry": entry, "data_to": data_to, "trend_condition_now": "above"},
-                                                   "DE40": {"next_turn_of_month_entry": entry, "data_to": data_to, "trend_condition_now": "below"}}},
+def setup(monkeypatch, data_to="2026-11-30", entry="2026-12-30", us="hold"):
+    files = {"calendar_forward.json": {"markets": {"US500": {"next_turn_of_month_entry": entry, "data_to": data_to, "trend_condition_now": "above", "trend": {"position": us}},
+                                                   "DE40": {"next_turn_of_month_entry": entry, "data_to": data_to, "trend_condition_now": "below", "trend": {"position": "out"}}}},
              "replication.json": {"results": {}}}
     sent = []
     monkeypatch.setattr(RM, "_load", lambda n: files.get(n, {}))
@@ -30,6 +30,36 @@ def test_trend_mail_needs_data_to_the_month_end(monkeypatch):
     assert RM.trend(now=pd.Timestamp("2026-12-01 08:00", tz="Europe/London"))
     assert sent[0][0] == "trend:2026-11" and "1 in, 1 out" in sent[0][1]
     assert not RM.trend(now=pd.Timestamp("2026-12-09 08:00", tz="Europe/London"))  # past the first week: stale, not sent
+
+
+def test_trend_mail_never_calls_a_stopped_market_in(monkeypatch):
+    sent = setup(monkeypatch, us="stopped")
+    RM._load("calendar_forward.json")["markets"]["US500"]["trend"]["stopped_on"] = "2026-11-20"
+    assert RM.trend(now=pd.Timestamp("2026-12-01 08:00", tz="Europe/London"))
+    assert "0 in, 2 out" in sent[0][1]  # above its line, but the rule was stopped out
+    sent = setup(monkeypatch, us=None)  # an older file without the rule's positions: send nothing rather than guess
+    assert not RM.trend(now=pd.Timestamp("2026-12-01 08:00", tz="Europe/London")) and not sent
+
+
+def test_trend_position_follows_the_tested_rule():
+    import numpy as np
+    from research import forward_calendar as FC
+    idx = pd.bdate_range("2024-01-01", "2026-11-30")
+    up = pd.DataFrame({"Close": np.linspace(100, 200, len(idx))}, index=idx)
+    none = pd.DataFrame()
+    p = FC.trend_position("^FTSE", up, none)
+    assert p["position"] == "hold" and p["month_end"] == "2026-11-30"  # the last bar is the month's last trading day
+    assert FC.trend_position("^FTSE", up.iloc[:-1], none)["month_end"] == "2026-10-30"  # November not finished yet
+    stop = pd.DataFrame({"signal_time": [pd.Timestamp(p["since"], tz="UTC")], "exit_time": ["2026-11-20"], "exit_reason": ["stop"]})
+    q = FC.trend_position("^FTSE", up, stop)
+    assert q["position"] == "stopped" and q["stopped_on"] == "2026-11-20"
+    down = up.copy()
+    down.iloc[-3:] = 50.0
+    assert FC.trend_position("^FTSE", down, none)["position"] == "out"
+    turn = up.copy()
+    turn.loc["2026-10-20":"2026-10-30"] = 50.0  # October failed, November passes: a new signal on the last bar
+    assert FC.trend_position("^FTSE", turn, none)["position"] == "buy"
+    assert FC._month_done("^GDAXI", pd.Timestamp("2026-12-30")) and not FC._month_done("^GSPC", pd.Timestamp("2026-12-30"))
 
 
 def test_big_money_panel_lean_and_flat_term_structure(monkeypatch):

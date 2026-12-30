@@ -39,6 +39,47 @@ def refresh(log=print):
         time.sleep(0.6)
 
 
+NO_31_DEC = {"^GDAXI", "^N225"}  # Frankfurt and Tokyo don't trade on 31 December
+
+
+def _month_done(sym: str, last: pd.Timestamp) -> bool:
+    """Is `last` its month's final trading day on this market?"""
+    days = pd.bdate_range(last + pd.Timedelta(days=1), last + pd.Timedelta(days=12))
+    if sym in ("^GSPC", "^NDX", "^DJI", "^RUT"):
+        from research.forward import NYSE_HOLIDAYS
+        days = days[~days.isin(NYSE_HOLIDAYS)]
+    if sym in NO_31_DEC:
+        days = days[~((days.month == 12) & (days.day == 31))]
+    return days[0].month != last.month
+
+
+def trend_position(sym: str, df: pd.DataFrame | None = None, trades: pd.DataFrame | None = None) -> dict:
+    """What the tested monthly-trend rule (replicate.trend) does after the last completed month-end: `buy` (a new signal),
+    `hold`, `stopped` (its stop was hit: out until a month-end fails and a later one passes), or `out`.
+    A stop hit after that month-end shows at once."""
+    df = D.daily(sym) if df is None else df
+    if len(df) < 300:
+        return {}
+    c, per = df["Close"], df.index.to_period("M")
+    ok = ((c > c.rolling(210).mean()) & (c > c.shift(252))).to_numpy()
+    ends = np.flatnonzero(np.r_[per[1:] != per[:-1], _month_done(sym, df.index[-1])])
+    if not len(ends):
+        return {}
+    e = ends[-1]
+    out = {"month_end": str(df.index[e].date()), "since": None, "stopped_on": None}
+    if not ok[e]:
+        return {**out, "position": "out"}
+    failed = [x for x in ends if not ok[x]]
+    start = next(x for x in ends if ok[x] and (not failed or x > failed[-1]))  # the signal the rule entered on
+    out["since"] = str(df.index[start].date())
+    if start + 1 < len(df):
+        t = trend(sym, keep_open=True) if trades is None else trades
+        t = t[pd.to_datetime(t["signal_time"], utc=True).dt.strftime("%Y-%m-%d") == out["since"]] if len(t) else t
+        if len(t) and t["exit_reason"].iloc[-1] == "stop":
+            return {**out, "position": "stopped", "stopped_on": str(t["exit_time"].iloc[-1])[:10]}
+    return {**out, "position": "buy" if start == e else "hold"}
+
+
 def state(sym: str) -> dict:
     """Where each strategy stands on this market after the last completed day (for callouts)."""
     df = D.daily(sym)
@@ -62,7 +103,7 @@ def state(sym: str) -> dict:
             nxt = ds[-2]
         if nxt is not None:
             break
-    return {"trend_condition_now": "above" if ok else "below", "last_close": round(float(c.iloc[-1]), 2), "data_to": str(last.date()),
+    return {"trend": trend_position(sym, df), "trend_condition_now": "above" if ok else "below", "last_close": round(float(c.iloc[-1]), 2), "data_to": str(last.date()),
             "next_turn_of_month_entry": None if nxt is None else str(pd.Timestamp(nxt).date())}
 
 

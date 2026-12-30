@@ -89,7 +89,7 @@ def build(log=print) -> dict:
     cal = json.loads((RES / "calendar_forward.json").read_text()) if (RES / "calendar_forward.json").exists() else {}
     rot = best.get("rotation") or {}
     held = set(rot.get("hold_cfd") or [])
-    trend = {k: v.get("trend_condition_now") for k, v in (cal.get("markets") or {}).items()}
+    trend = {k: (v.get("trend") or {}).get("position") for k, v in (cal.get("markets") or {}).items()}
     open_pos = fwd.get("open") or []
     spx = D.daily("^GSPC")
     last = spx.index[-1] if len(spx) else pd.Timestamp.now().normalize()
@@ -145,7 +145,7 @@ def build(log=print) -> dict:
                                      "status": f"held after the {rot.get('month_end')} month-end (top 3 by 1-year return, above the 210-day line)",
                                      "exit": "out at the next open after a month-end it drops out of the top 3; 5 ATR stop",
                                      "evidence": "unseen data +0.36R a trade (CFD) over 286 trades, interval +0.14 to +0.62, positive every decade. Not proven."})
-        if trend.get(cfd) == "above":
+        if trend.get(cfd) in ("buy", "hold"):  # what the tested rule holds; not a market it was stopped out of
             e = ev["TREND"]
             row["positions"].append({"id": "TREND", "name": e["name"], "tier": 2, "side": "long",
                                      "status": "in: above its 210-day average and its level a year ago at the last month-end",
