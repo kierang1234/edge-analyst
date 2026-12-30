@@ -53,7 +53,7 @@ def build(fwd_all: dict | None, fwd_book: dict | None) -> dict:
             sc = c.get("score") or ({"status": "ERROR"} if c.get("error") else score(None))
             rows.append({"strategy": c["strategy"], "name": c.get("name"), "group": c["group"], "timeframe": c.get("timeframe"),
                          "variant": c.get("variant"), "source": src, "error": c.get("error"), "signal_days": c.get("signal_days"),
-                         "waiting": c.get("waiting"), **sc})
+                         "waiting": c.get("waiting"), "fair": c.get("fair"), **sc})
     rows.sort(key=lambda r: (ORDER.get(r["status"], 9), -(r.get("trades") or 0), r["strategy"]))
     counts = {k: sum(r["status"] == k for r in rows) for k in ORDER}
     return {"built": (fwd_all or fwd_book or {}).get("built"), "start": {"forward_all": (fwd_all or {}).get("forward_start"),
@@ -61,6 +61,8 @@ def build(fwd_all: dict | None, fwd_book: dict | None) -> dict:
             "rules": "Under 30 trades: TESTING. From 30 on, checked after every trade: average below 0R = DROPPED (stays dropped). "
                      "At 100 trades and 20 different signal days (amendment 2, 25 Nov 2026): judged once; pass = KEPT, fail = DROPPED. "
                      "Fixed in validation/forward_all.json before any forward data.",
+            "fair_note": "Fair score: only signals old enough that all their trades have had time to finish. Stops close first and winners later, so "
+                         "for strategies that hold for weeks the main score looks too bad early on. Information only: it changes no status.",
             "note": "Virtual trades only, simulated on Yahoo bars with Trading 212 costs. Before 100 trades the R figures are progress, "
                     "not evidence; under 30 they are too few to judge. A refined strategy is a new cell with its own count."}
 

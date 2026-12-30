@@ -60,8 +60,13 @@ def due_slice(t: pd.DataFrame) -> pd.DataFrame:
     return t.iloc[:k] if k else t
 
 
-def variant_rows(cell: dict, t: pd.DataFrame, n_tests: int) -> list:
+def variant_rows(cell: dict, t: pd.DataFrame, n_tests: int, now: pd.Timestamp | None = None) -> list:
     """One row per variant on the cell's menu (variants with no trade yet are TESTING with 0)."""
+    from .fairscore import fair, max_hold
+    try:
+        hold = max_hold(cell) if now is not None else None
+    except Exception:  # information only: never let it break the test
+        hold = None
     out = []
     for v in cell["variants"]:
         tv = t[t["variant"] == v] if len(t) else t
@@ -72,7 +77,7 @@ def variant_rows(cell: dict, t: pd.DataFrame, n_tests: int) -> list:
         else:
             sc = score(tv, None)
         out.append({"strategy": cell["strategy"], "name": cell.get("name"), "group": cell["group"], "timeframe": cell.get("timeframe"),
-                    "variant": v, "signal_days": days, **sc})
+                    "variant": v, "signal_days": days, "fair": fair(tv, hold, now) if hold else None, **sc})
     return out
 
 
@@ -93,10 +98,11 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Pa
                 except Exception as e:
                     errors.append(f"{cell['strategy']} {cell['group']}: {type(e).__name__}: {str(e)[:60]}")
                     t = freeze(pd.DataFrame(), cell, fpath, now, fstore)  # a failed night keeps the frozen trades, adds none
-                rows += variant_rows(cell, t, n_tests)
+                rows += variant_rows(cell, t, n_tests, now)
         write_frozen(fstore)
     else:
         rows = [r for c in pre["cells"] for r in variant_rows(c, pd.DataFrame(), n_tests)]
+    from .fairscore import summary
     counts = {k: sum(r["status"] == k for r in rows) for k in ORDER}
     traded = [r for r in rows if r["trades"]]
     best = sorted([r for r in traded if r["status"] != "DROPPED"], key=lambda r: (-(r["trades"] >= MIN_JUDGE), -(r["avg_r_so_far"] or 0)))[:top]
@@ -104,6 +110,6 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Pa
     return {"id": pre["id"], "built": str(now)[:16], "forward_start": pre["forward_start"], "n_tests": n_tests,
             "bar": f"1 - 0.05/{n_tests}", "counts": counts, "variants_with_trades": len(traded),
             "trades": int(sum(r["trades"] for r in rows)), "kept": [r for r in rows if r["status"] == "KEPT"],
-            "still_in": [r for r in rows if r["status"] == "STILL IN"][:100], "best_so_far": best, "errors": errors[:20],
+            "still_in": [r for r in rows if r["status"] == "STILL IN"][:100], "best_so_far": best, "errors": errors[:20], "fair": summary(rows),
             "rules": pre["rules"], "note": "Virtual trades only. Before 30 trades a figure is too few to judge; before the 100-trade judgement "
                                            "it is progress, not evidence. A KEPT variant is a candidate for the user to review, not a trade call."}

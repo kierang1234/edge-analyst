@@ -281,6 +281,11 @@ upcoming event risk.
   the user, never a trade call by itself. `/api/book/wide`, Strategies-page card. The weekly walk-forward also logs every variant's
   whole-history result (`book.json` cells[].variant_log) and every variant on every market (`backtests/book/site_trades/ledger_markets.csv.gz`;
   site_trades because the workflow commits only that folder); `/api/book/log`, Strategies-page card. In-sample: never pick from it.
+- Fair score (30 Dec 2026, user's call): `quantscreen/book/fairscore.py`. The scoreboard counts closed trades, and stops close weeks before
+  winners, so multi-week strategies look too bad early (S1's recent backtest trades: -1.01R closed within 14 days, +0.44R later). `fair` =
+  signals older than the rule's longest hold + 3 New York sessions, shown beside the score (30 trades and 20 signal days needed); the wide
+  test lists dropped variants that are positive on it. Information only: drop rules and past decisions unchanged (S30 / S31 stocks were
+  dropped before any signal could finish). A good dropped one needs its own new pre-registered test.
 - Frozen forward trades (28 Nov 2026, user's call; amendment 3 forward_all, 1 forward_wide, 1 forward_book): a closed forward trade
   stays as first counted (`forward.freeze`, `backtests/book/site_trades/frozen_<id>.csv.gz`, committed nightly): Yahoo revises the last
   session after the close, so re-runs used to drop or move trades. A new trade overlapping a frozen one (market, variant, side) isn't

@@ -213,6 +213,7 @@ def judge(t: pd.DataFrame, per_month: float) -> dict:
 def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Path = PREREG, paper_log: bool = True,
         trade_rows: bool = False) -> dict:
     from . import walkforward as W
+    from .fairscore import fair, max_hold
     from .scoreboard import score
     pre = json.loads(Path(prereg).read_text())
     start = pd.Timestamp(pre["forward_start"], tz="UTC")
@@ -243,6 +244,11 @@ def run(now: pd.Timestamp | None = None, workers: int = 2, log=print, prereg: Pa
                 row["waiting"] = f"judged at {TRIGGER} trades and {pre.get('judge_min_signal_days')} signal days: {days} days so far"
             verdict = the_verdict(pre, cell, t, per_m) if judged else None
             row["score"] = score(t, verdict)
+            try:
+                row["fair"] = fair(t, max_hold(cell), now)  # finished signals only; shown beside the score, decides nothing
+            except Exception as e:  # information only: never let it break the scoreboard
+                row["fair"] = None
+                log(f"fair score {cell['strategy']} {cell['group']}: {type(e).__name__}")
             for k in ("name", "timeframe", "book_status"):
                 if k in cell:
                     row[k] = cell[k]

@@ -143,6 +143,12 @@ function forwardCard(f) {
     ${logs || `<p class="small muted">No paper trades yet: the first ones come from signals on or after ${esc(f.forward_start)}.</p>`}</div>`;
 }
 
+function fairCell(f) {  // finished signals only (book/fairscore.py): information, never a status
+  if (!f) return "–";
+  if (!f.trades) return `<span class="muted">none finished yet</span>`;
+  return `<b>${rTxt(f.avg_r, 2)}</b> a trade<br><span class="muted">${f.trades} trades, ${f.signal_days} days${f.enough ? "" : ": too few"}</span>`;
+}
+
 function scoreboardCard(d) {
   if (!d || !d.rows) return "";
   const cls = { KEPT: "up", "STILL IN": "neutral", TESTING: "neutral", DROPPED: "down", ERROR: "down" };
@@ -150,6 +156,7 @@ function scoreboardCard(d) {
     <td><b>${esc(r.strategy)}</b> ${esc(r.name || "")}</td><td class="small">${esc(r.group)}${r.timeframe ? ` · ${esc(r.timeframe)}` : ""}</td>
     <td class="mono">${r.trades || 0} / 100</td>
     <td class="mono">${r.trades ? rTxt(r.total_r, 2) : "–"}${r.trades && r.trades < 30 ? ' <span class="muted">(too few)</span>' : ""}</td>
+    <td class="small">${fairCell(r.fair)}</td>
     <td class="small">${r.dropped_at ? `trade ${r.dropped_at.trade}, ${esc(r.dropped_at.date)}: ${esc(r.dropped_at.why)}` : r.error ? esc(r.error) : ""}</td></tr>`;
   const live = d.rows.filter((r) => r.status !== "DROPPED"), gone = d.rows.filter((r) => r.status === "DROPPED");
   const c = d.counts || {};
@@ -157,9 +164,10 @@ function scoreboardCard(d) {
       <span class="small muted">from ${esc((d.start || {}).forward_all || "")} · updated ${esc(d.built || "–")} UTC</span></div>
     <p class="small"><b>${c.KEPT || 0} kept · ${c["STILL IN"] || 0} still in · ${c.TESTING || 0} testing · ${c.DROPPED || 0} dropped.</b> ${esc(d.rules)}</p>
     <p class="small muted">${esc(d.note)} The live scanner stops showing a strategy once it is dropped.</p>
-    <div class="table-wrap"><table class="small"><thead><tr><th>Status</th><th>Strategy</th><th>Markets</th><th>Trades</th><th>Total R so far</th><th></th></tr></thead>
+    ${d.fair_note ? `<p class="small muted">${esc(d.fair_note)}</p>` : ""}
+    <div class="table-wrap"><table class="small"><thead><tr><th>Status</th><th>Strategy</th><th>Markets</th><th>Trades</th><th>Total R so far</th><th>Fair score</th><th></th></tr></thead>
     <tbody>${live.map(row).join("")}</tbody></table></div>
-    ${gone.length ? `<details class="small"><summary>Dropped (${gone.length})</summary><div class="table-wrap"><table class="small"><tbody>${gone.map(row).join("")}</tbody></table></div></details>` : ""}</div>`;
+    ${gone.length ? `<details class="small"><summary>Dropped (${gone.length})</summary><div class="table-wrap"><table class="small"><thead><tr><th>Status</th><th>Strategy</th><th>Markets</th><th>Trades</th><th>Total R so far</th><th>Fair score</th><th>Dropped at</th></tr></thead><tbody>${gone.map(row).join("")}</tbody></table></div></details>` : ""}</div>`;
 }
 
 function labMd(t) {  // the lab's plain Markdown: headings, bullets, bold, code; everything escaped first
@@ -421,12 +429,18 @@ function wideCard(d) {
   const row = (r) => `<tr><td>${esc(r.strategy)}</td><td>${esc(r.name || "")}</td><td>${esc(r.group)}</td><td class="mono small">${esc(r.variant)}</td>
     <td>${esc(r.status)}</td><td>${r.trades}</td><td>${r.signal_days ?? ""}</td><td>${r.avg_r_so_far == null ? "" : num(r.avg_r_so_far, 2) + "R"}</td></tr>`;
   const best = (d.best_so_far || []).slice(0, 15);
+  const fr = d.fair, fl = (fr && fr.list) || [];
+  const fair = !fr ? "" : `<div class="sub-h">Fair score: strategies that hold for a week or more</div>
+    <p class="small">${fr.dropped} of ${fr.long_hold_variants} such variants are dropped. ${fr.dropped_with_30_finished} of those have 30+ finished trades, and ${fr.dropped_but_positive} average above 0R on them.</p>
+    <p class="small muted">${esc(fr.note)}</p>
+    ${fl.length ? `<div class="table-wrap"><table class="small"><tr><th>Strategy</th><th></th><th>Markets</th><th>Variant</th><th>Closed-trades avg</th><th>Fair score</th></tr>${fl.map((r) =>
+      `<tr><td>${esc(r.strategy)}</td><td>${esc(r.name || "")}</td><td>${esc(r.group)}</td><td class="mono small">${esc(r.variant)}</td><td>${rTxt(r.avg_r_so_far, 2)}</td><td>${fairCell(r.fair)}</td></tr>`).join("")}</table></div>` : ""}`;
   return `<div class="card"><div class="card-h"><h2>Wide test: every variant of every strategy</h2><span class="small muted">built ${esc(d.built || "")} · from ${esc(d.forward_start || "")}</span></div>
     <p class="small">${d.n_tests} strategy variants on every market group, virtually traded with fixed rules. KEPT ${c.KEPT || 0} · STILL IN ${c["STILL IN"] || 0} ·
       TESTING ${c.TESTING || 0} · DROPPED ${c.DROPPED || 0}. ${d.variants_with_trades || 0} variants have traded (${d.trades || 0} trades).</p>
     <p class="small muted">Kept only at 100 trades and 20 signal days with the interval above 0 at ${esc(d.bar || "")}: with this many variants, some look good by luck.
       ${esc(d.note || "")}</p>
-    ${best.length ? `<table class="small"><tr><th>Strategy</th><th></th><th>Markets</th><th>Variant</th><th>Status</th><th>Trades</th><th>Days</th><th>Avg so far</th></tr>${best.map(row).join("")}</table>` : `<p class="small">No trades yet.</p>`}</div>`;
+    ${best.length ? `<table class="small"><tr><th>Strategy</th><th></th><th>Markets</th><th>Variant</th><th>Status</th><th>Trades</th><th>Days</th><th>Avg so far</th></tr>${best.map(row).join("")}</table>` : `<p class="small">No trades yet.</p>`}${fair}</div>`;
 }
 
 async function loadLog(where) {
