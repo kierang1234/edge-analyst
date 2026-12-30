@@ -1,5 +1,5 @@
 {
- "built": "2026-12-29 05:29",
+ "built": "2026-12-30 03:08",
  "account_eur": 10000.0,
  "risk_pct": 0.5,
  "rows": [
@@ -229,19 +229,19 @@
    "backtest_avg_r": 0.005,
    "backtest_trades": 3405,
    "evidence": "+0.005R (break-even)",
-   "closed": 32,
-   "win_pct": 53.1,
-   "avg_r": 0.2044,
-   "total_r": 6.54,
-   "eur": 327.0,
+   "closed": 33,
+   "win_pct": 54.5,
+   "avg_r": 0.2156,
+   "total_r": 7.114,
+   "eur": 355.68,
    "max_dd_r": 3.444,
    "losing_run_now": 0,
-   "last20_avg_r": 0.3194,
+   "last20_avg_r": 0.3995,
    "first": "2026-11-30",
-   "last": "2026-12-28",
+   "last": "2026-12-29",
    "ci95": [
-    -0.2626,
-    0.6544
+    -0.2521,
+    0.6734
    ],
    "vs_backtest": "in line",
    "status": "VALIDATED (flag)",
@@ -255,19 +255,19 @@
    "backtest_avg_r": 0.03,
    "backtest_trades": 146462,
    "evidence": "walk-forward on stocks: S1 117,513 trades +0.028R, S2 25,574 +0.032R, S3 1,102 +0.056R, S4 2,273 +0.091R (today's members: survivorship)",
-   "closed": 350,
-   "win_pct": 17.7,
-   "avg_r": -0.6335,
-   "total_r": -221.731,
-   "eur": -11086.54,
-   "max_dd_r": 246.893,
-   "losing_run_now": 0,
-   "last20_avg_r": 0.5309,
+   "closed": 352,
+   "win_pct": 17.6,
+   "avg_r": -0.6324,
+   "total_r": -222.617,
+   "eur": -11130.86,
+   "max_dd_r": 246.014,
+   "losing_run_now": 2,
+   "last20_avg_r": 0.4695,
    "first": "2026-11-25",
-   "last": "2026-12-28",
+   "last": "2026-12-29",
    "ci95": [
-    -0.7951,
-    -0.5314
+    -0.7908,
+    -0.5312
    ],
    "vs_backtest": "worse",
    "status": "TESTING",
@@ -275,7 +275,7 @@
   }
  ],
  "summary": {
-  "closed_trades": 414,
+  "closed_trades": 417,
   "tier1_total_r": -0.655,
   "tier1_eur": -32.75
  },
