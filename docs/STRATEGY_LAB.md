@@ -1878,6 +1878,8 @@ answer is "no trade".
   - Book: the nightly job succeeded at 02:11 UTC on 30 Dec (dispatched, 59 min), so its files are fresh.
   - Not done: re-running the scan to match setups one by one (the journal and the website were unreachable).
   - No code was fixed.
+  - Tests: the full suite was too slow on this loaded Mac tonight. It was stopped after about 150 tests with no failures.
+    The 46 tests covering the changed code (search rules, the new `halloween` rule, wide board) all passed.
 - **Status files** (built 30 Dec, 02:51-03:08 UTC):
   - **Scoreboard:** 109 cells: KEPT 0, TESTING 93, DROPPED 16. 3429 forward trades (+19 since the last entry). No status changes.
   - **Wide forward test:** 29,200 trades. KEPT 0, STILL IN 8, TESTING 2020, DROPPED 150.
