@@ -1865,3 +1865,58 @@ answer is "no trade".
 - Ranked: 1. B3 +0.137R, 2. N4 +0.118R, 3. ETF-TREND +0.098R, 4. E24 +0.039R, 5. C2 +0.032R, 6. B1 +0.025R, 7. X2501 +0.022R, 8. C3 +0.018R (promising, not confirmed), 9. TREND -0.173R (faded since 2010).
 - Caveats: E24 and C2 have made only about +0.002R a trade since 2010; X2501 depends on 2025 and the T-bill ETFs; B3's replication leans on pre-2010 trades and one Mexican trade.
 - **Nothing is proven: for every strategy the answer is still "no trade".**
+
+## 2026-12-30 (Wed, UK run after the Tue 29 Dec US session; started 00:56 UTC, finished in the afternoon: the Mac was slow and shared its CPU with the library-forward job)
+
+- **Virtual trades, Tue 29 Dec: not read tonight.**
+  - The journal database refused the connection from this Mac's network.
+  - The website's `/api/book/paper` didn't answer in 2 tries of 120 s.
+  - So tonight there's no per-trade list and no check of setups against the virtual-trade summary.
+- **Plumbing:**
+  - Emails: all 12 runs on 29 Dec succeeded except one cancelled at 10:36 UTC (20 min). That was before the US session.
+  - Scan: the last 40 runs all succeeded.
+  - Book: the nightly job succeeded at 02:11 UTC on 30 Dec (dispatched, 59 min), so its files are fresh.
+  - Not done: re-running the scan to match setups one by one (the journal and the website were unreachable).
+  - No code was fixed.
+- **Status files** (built 30 Dec, 02:51-03:08 UTC):
+  - **Scoreboard:** 109 cells: KEPT 0, TESTING 93, DROPPED 16. 3429 forward trades (+19 since the last entry). No status changes.
+  - **Wide forward test:** 29,200 trades. KEPT 0, STILL IN 8, TESTING 2020, DROPPED 150.
+    - 1 variant newly dropped (the compact summary doesn't name it).
+    - 2 newly STILL IN: S8 indices_1h vix_below_25 and vix_below_25|wide, 32 trades each over 15 signal days.
+    - The S6 indices_1h variants are at 55-63 trades and the S8 base variants at 38.
+    - All of this is progress, not evidence.
+  - **Short-term daily trial:** all 10 cells TESTING, none at its first checkpoint (100 trades).
+    - E21a 35 closed trades; B2 19; D1 14; E20 9; N3 9; B1 4; E22 3; C2 1; E24 0; L10 0.
+  - **Lab virtual cells** (r25, r26, r33, r49, r50): X2501 etfs has 1 trade (-1.43R); the rest have none yet.
+  - **Strategy library A-S:** file from 29 Dec 11:56. TESTING 37, DROPPED 6, KEPT 0.
+- **+R leaderboard** (built from local files, so it leaves out the live-scanner paper trades the website adds):
+  - H1 33 trades +7.1R; S21 stocks_filings 19 trades +6.5R; S33 etfs 6 trades +3.3R; X1701 19 trades +3.1R; D1 14 trades +3.0R.
+  - Every one is under 100 trades: luck until judged.
+  - All sources together: 3960 trades, -1005R.
+
+### Refinement round 52 (X5201, development data only, in-sample walk-forward)
+
+- **Idea:** a cross-market test of a CONSISTENT mechanism.
+  - N4 is the Halloween effect (Bouman and Jacobsen 2002). Jacobsen and Visaltanachoti 2009 found it in most US sectors.
+  - N4's frozen rule, unchanged, ran on the 120 equity ETFs of rounds 29 and 45 as Invest shares (no nightly fee), long only.
+  - Buy at the first November open, sell at the last April close, 5 ATR stop. Menu: N4's own trend filter (2 variants).
+  - Registered and committed before the run (0b140ce), with no-look-ahead tests (`tests/test_halloween_etf.py`).
+  - The first launch was stopped by a time limit before it logged anything; the rerun is the only logged result.
+- **Result** (bars before 2024):
+  - Whole history, in-sample: +0.60R net over 2279 trades (trend variant +0.79R over 1371).
+  - Walk-forward: **862 trades, but only 12 signal days** (one a year, 2011-2022, every ETF on the same day).
+    - **+0.59R net** (+0.65R gross), 55% won.
+    - 95% interval -0.22 to +1.42, so it includes zero. 100th percentile of random holds.
+- **Verdict:** not a finalist, so no locked look.
+  - It is cell 130 (strict level 0.99962).
+  - As warned before the run, the 862 trades are really about 12 correlated bets on equities, one each winter.
+  - The large average is mostly the equity premium over six-month holds in a bull decade. The timing beats random holds, but one year can swing it.
+- **Joins virtual trading** under the lab rule (100+ walk-forward trades, positive net R): `validation/forward_lab_r52.json`, from 31 Dec 2026, frozen variant `trend`.
+  - Its first signal is the last session of October 2027, and its first trades close in April 2028.
+  - Its 20-signal-day judgement is about 20 years away. Never a trade call before then.
+
+### Ranked list (test ladder rebuilt; BEST_STRATEGIES.md unchanged apart from the build time)
+
+- Ranked: 1. B3 +0.137R, 2. N4 +0.118R, 3. ETF-TREND +0.098R, 4. E24 +0.039R, 5. C2 +0.032R, 6. B1 +0.025R, 7. X2501 +0.022R, 8. C3 +0.018R (promising, not confirmed), 9. TREND -0.173R (faded since 2010).
+- Caveats: E24 and C2 have made only about +0.002R a trade since 2010; X2501 depends on 2025 and the T-bill ETFs; B3's replication leans on pre-2010 trades and one Mexican trade.
+- **Nothing is proven: for every strategy the answer is still "no trade".**
