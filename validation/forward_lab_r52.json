@@ -1,0 +1,47 @@
+{
+ "id": "forward_lab_r52_v1",
+ "written": "2026-12-30, after round 52's walk-forward (not a finalist: strict interval includes 0, so no locked-years look), before any forward data; lab rule (4 Dec 2026): every cell with 100+ walk-forward trades and positive net R joins virtual trading",
+ "forward_start": "2026-12-31",
+ "counts": "closed trades whose signal bar opens on or after forward_start, simulated with the book's engine on daily bars as they arrive (completed bars; signal = the last October session, market order at the first November open, out at the last April close, 5 ATR stop, stop first; costs: shares = Trading 212 Invest shares, long only). Earlier bars are indicator warm-up only. The first possible signal is the last session of October 2027; the first closed trades end in April 2028.",
+ "freeze_closed_trades": true,
+ "judge_min_signal_days": 20,
+ "cells": [
+  {
+   "strategy": "X5201",
+   "name": "Halloween (Nov-Apr) on 120 equity ETFs as Invest shares (N4's frozen rule: buy the first November open, out at the last April close, 5 ATR stop)",
+   "timeframe": "1d",
+   "group": "etfs_equity",
+   "variant": "trend",
+   "spec_file": "setups/search/X5201_v1.json",
+   "record_before": {
+    "trades": 862,
+    "from": "2011-10-31",
+    "to": "2022-10-31",
+    "net_r": 0.5908,
+    "gross_r": 0.6467,
+    "won_pct": 55.1,
+    "ci95": [
+     -0.2244,
+     1.4213
+    ],
+    "ci_strict": [
+     -0.7547,
+     2.057
+    ],
+    "trades_per_month": 6.52,
+    "sample": "walk-forward on development data (each fold traded only when the pick's earlier record had a positive lower bound), 2011-2022 signal years; in-sample selection of the variant per fold, out-of-sample fold scoring",
+    "random_pctl": 100.0,
+    "current_pick": {
+     "from": "2024-01-01",
+     "to": "2024-01-02",
+     "variant": "trend",
+     "train_lower_bound": 0.1971,
+     "trades": 0
+    },
+    "by_market": {}
+   },
+   "forward_bars": "Yahoo daily bars of the 120 equity ETFs, kept by the nightly book refresh (walkforward.refresh_jobs adds every lab file's daily markets)"
+  }
+ ],
+ "judge": "progress only under 30 closed trades; judged once at 100 closed trades and 20 signal days: day-blocked 95% interval above 0 and the drawdown limit (forward.judge). Virtual only (Invest shares, paper): never a trade call before that, and not after unless it passes. Not a finalist in development: +0.59R net (+0.65R gross) over 862 walk-forward trades on only 12 signal days (one a year, every ETF the same day), 95% interval -0.22 to +1.42, 100th percentile of random holds. One signal day a year means 20 signal days take about 20 years: this cell will not reach its judgement for a very long time, and its trades are one correlated bet a year."
+}

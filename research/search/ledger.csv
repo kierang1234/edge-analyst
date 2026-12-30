@@ -128,3 +128,4 @@ round,id,group,trades,net_r,finalist
 49,X4901,indices_16,1807,0.0243,False
 50,X5001,intl_indices_10,3313,0.011,False
 51,X5101,etfs_176,7545,-0.0216,False
+52,X5201,etfs_equity,862,0.5908,False

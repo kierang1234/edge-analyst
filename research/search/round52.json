@@ -1,0 +1,55 @@
+{
+ "round": 52,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 130,
+ "strict_level": 0.99962,
+ "built": "2026-12-30 09:16",
+ "cells": [
+  {
+   "id": "X5201",
+   "name": "Halloween (Nov-Apr) on 120 equity ETFs as Invest shares (N4's frozen rule: buy the first November open, out at the last April close, 5 ATR stop)",
+   "group": "etfs_equity",
+   "timeframe": "1d",
+   "record": {
+    "trades": 862,
+    "from": "2011-10-31",
+    "to": "2022-10-31",
+    "net_r": 0.5908,
+    "gross_r": 0.6467,
+    "won_pct": 55.1,
+    "ci95": [
+     -0.2244,
+     1.4213
+    ],
+    "ci_strict": [
+     -0.7547,
+     2.057
+    ],
+    "trades_per_month": 6.52
+   },
+   "random_pctl": 100.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "trend",
+    "train_lower_bound": 0.1971,
+    "trades": 0
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 2279,
+     "net_r": 0.6041,
+     "gross_r": 0.6458
+    },
+    "trend": {
+     "trades": 1371,
+     "net_r": 0.7923,
+     "gross_r": 0.8425
+    }
+   }
+  }
+ ]
+}
