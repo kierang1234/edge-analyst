@@ -147,8 +147,11 @@ def settle(journal=None, now: int | None = None, log=print) -> dict:
     j = journal or Journal()
     now = now or int(time.time())
     out = {"settled": 0, "expired": 0, "waiting": 0}
+    from ..news import picks as news_picks  # trades taken from a news e-mail settle by the news-drift rule
+    out["settled"] += news_picks.settle(j, log=log)
     todo = j.plans("source = ? AND status = ?", (SOURCE, "pending"), limit=500)
     todo += j.plans("source = ? AND status = ? AND created_utc > ?", (SOURCE, "expired", now - RELINK_DAYS * 86400), limit=500)
+    todo = [p for p in todo if p["setup_id"] != news_picks.SETUP]
     for p in todo:
         r = _linked(j, p)
         if r and r.get("status") == "settled":

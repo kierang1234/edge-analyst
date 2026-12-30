@@ -909,6 +909,9 @@ index or commodity is a buy or sell"; and "if I log demo trades, figure out stra
   item from 30 Nov (00:00-15:00 NY, weekdays) -> one virtual trade in the direction of the first 15 minutes (skip under 0.05%), entry at the
   +15m open, 0.3% stop, exit at the 15:55 NY close; H2 fade = the same trades reversed. Settled inside the 5-minute news job; shown on the
   News card (`/api/news` -> drift) and in the Saturday report. Judged once at 100 trades.
+- News e-mail trades (30 Dec 2026, user's request): `python -m quantscreen.news.picks take URL` records one virtual trade per market named in a news
+  e-mail with the registered news-drift rule unchanged, 25+ minutes after the item was first seen (journal setup pick.news_drift, prices from QQQ / SPY /
+  GLD / USO; DE40 has no price after Frankfurt closes). Settled hourly with the other picks. Extra to the registered test, which trades only the first market.
 - Server job watchdog (4 Dec 2026, user's request; GitHub's timer barely fires and the Mac sleeps): `app/dispatch.py` on Render, every
   5 minutes while the server is awake (weekdays ~07:00-21:15 UTC), same rules as the Mac script. Needs GH_DISPATCH_TOKEN in Render env
   (fine-grained token, this repo only, Actions read/write; never print it). `/api/watchdog` shows on/off and recent starts. Token set and working since 4 Dec 2026 21:16 UTC.
