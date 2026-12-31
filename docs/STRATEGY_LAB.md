@@ -1922,3 +1922,61 @@ answer is "no trade".
 - Ranked: 1. B3 +0.137R, 2. N4 +0.118R, 3. ETF-TREND +0.098R, 4. E24 +0.039R, 5. C2 +0.032R, 6. B1 +0.025R, 7. X2501 +0.022R, 8. C3 +0.018R (promising, not confirmed), 9. TREND -0.173R (faded since 2010).
 - Caveats: E24 and C2 have made only about +0.002R a trade since 2010; X2501 depends on 2025 and the T-bill ETFs; B3's replication leans on pre-2010 trades and one Mexican trade.
 - **Nothing is proven: for every strategy the answer is still "no trade".**
+
+## 2026-12-31 (Thu, UK run after the Wed 30 Dec US session; started 00:30 UTC)
+
+- **Virtual trades** (website `/api/book/paper`, which answered tonight):
+  - **Tue 29 Dec (settled; not readable in the last entry):** 97 logged, 42 filled, 55 not filled.
+    - Filled total **-22.7R after costs** (-4.5R before).
+    - By source: live scanner 24 trades -10.4R; forward-test copies (`fwd.*`) 15 trades -14.0R; rulebook (`rb.*`) 3 trades +1.7R.
+    - Live scanner: S34 13 trades -8.1R (most stopped out); S32.base 2 trades +2.7R (CORN T2, PPLT T1 then time); the rest -0.2 to -1.4R each.
+    - One day's trades: too few to judge.
+  - **Wed 30 Dec:** 67 scanner setups logged, all still **open** at 00:30 UTC.
+    - The morning catch-up run settles the previous weekday, so their results go in the next entry.
+    - Markets: SLV, BNO and USO shorts; WEAT and UNG longs; IWM and EWU shorts; S34 longs on DIA, SPY, UNG and PPLT.
+  - All virtual trades so far: 3379 settled, -0.249R a trade, -839.9R in total.
+- **Plumbing:**
+  - Re-ran Wednesday's scan (`scan(now=30 Dec 21:00 UTC, ttl=0)`, about 7 minutes): 67 setups. Each one appears once in the virtual-trade log.
+    - Strategy, market, side, entry and stop all match, with one exception: three S34 market-entry setups (DIA, and UNG twice) differ by 0.1-0.25R.
+    - That is because Yahoo revised the bars after the session. The journal keeps the levels it first logged (known issue).
+  - Settled 29 Dec trades follow the rules. "T1 then stop" exits show 0.0R gross (half +1R, half -1R). The CORN T2 shows +2.07R gross because the limit filled at a better open.
+  - Emails: every run on 30 Dec succeeded. There were no runs 11:00-13:30 UTC, before the US session.
+  - Scan: the last 40 runs all succeeded.
+  - Book: the last nightly job finished 30 Dec 04:17 UTC. Wednesday's job (23:15 UTC) hadn't run yet at 00:30, so the files are about 20 hours old (under the 30-hour limit).
+  - No code was fixed.
+- **Status files** (built 30 Dec 04:06-04:17 UTC):
+  - **Scoreboard:** 109 cells: KEPT 0, TESTING 93, DROPPED 16. 3477 forward trades. No status changes.
+  - **Wide forward test:** 29,598 trades: KEPT 0, STILL IN 8, TESTING 2020, DROPPED 150.
+    - STILL IN: S6 indices_1h (4 variants, 55-63 trades, +0.06 to +0.14R so far) and S8 indices_1h (4 variants, 32-38 trades, +0.11 to +0.17R).
+    - All of this is progress, not evidence.
+  - **Short-term daily trial:** all 10 cells TESTING, none at its first checkpoint (100 trades).
+    - E21a 35 closed trades; B2 19; D1 14; E20 9; N3 9; B1 4; E22 3; C2 1; E24 0; L10 0.
+  - **Lab virtual cells:** X2501 etfs 1 trade (-1.43R); the rest have none yet. r52 (X5201) starts today; its first signal is October 2027.
+  - **Strategy library A-S:** file from 30 Dec 16:16. TESTING 37, DROPPED 6, KEPT 0.
+- **+R leaderboard** (website; 4178 trades, -1028R over every source):
+  - Top: H1 33 trades +7.1R; S21 stocks_filings 19 trades +6.5R; live.S26.bias 7 trades +3.8R; X1701 19 trades +3.1R; S33 etfs 7 trades +3.0R; D1 14 trades +3.0R.
+  - Every one is under 100 trades: luck until judged.
+
+### Refinement round 53 (X5301 / X5302, development data only, in-sample walk-forward)
+
+- **Idea:** a cross-market test of a CONSISTENT mechanism, B3, the #1 ranked strategy.
+  - B3 is momentum rotation: hold the top 3 by 252-day return among markets above their 210-day average, re-ranked each month-end, 5 ATR stop.
+  - Published basis: Richards 1997, Moskowitz and Grinblatt 1999, Asness, Moskowitz and Pedersen 2013.
+  - B3 had only been run on index CFDs, plus commodities in round 21 (X2101, failed).
+  - Its frozen rule, with code unchanged, ran as Invest shares on two sets: the 120 equity ETFs (X5301) and 176 ETFs across asset classes (X5302).
+  - Registered and committed before the run (628e2ba). No new code.
+- **Result** (bars before 2024):
+  - Walk-forward: **0 record trades for both.** The rule trades a fold only when its earlier record has a positive lower bound, and that never happened, so it sat out every fold.
+  - Whole history, in-sample only: X5301 349 trades +0.126R net (+0.159R gross); X5302 355 trades +0.086R net (+0.121R gross).
+  - About 25 trades a year can't show a positive lower bound fold by fold.
+- **Verdict:** not finalists, no locked look, and not added to virtual trading (no walk-forward record).
+  - They are cells 131-132 (strict level 0.99962). Don't re-run them.
+  - The positive whole-history figure is in-sample and mostly the equity premium in a bull market. It is not evidence.
+- No library round tonight (Saturdays only). No new cell joins the short-term trial.
+
+### Ranked list (test ladder rebuilt; unchanged)
+
+- CONSISTENT: X2501, ETF-TREND, B3, E24, N4, C2, B1.
+- Ranked: 1. B3 +0.137R, 2. N4 +0.118R, 3. ETF-TREND +0.098R, 4. E24 +0.039R, 5. C2 +0.032R, 6. B1 +0.025R, 7. X2501 +0.022R, 8. C3 +0.018R (promising, not confirmed), 9. TREND -0.173R (faded since 2010).
+- Caveats: E24 and C2 have made only about +0.002R a trade since 2010; X2501 depends on 2025 and the T-bill ETFs; B3's replication leans on pre-2010 trades and one Mexican trade.
+- **Nothing is proven: for every strategy the answer is still "no trade".**
