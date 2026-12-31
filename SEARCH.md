@@ -306,6 +306,13 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X5201 | Halloween (Nov-Apr) on 120 equity ETFs as Invest shares (N4's frozen rule: buy the first November open, out at the last April close, 5 ATR stop) | etfs_equity | 862 | 55.1 | +0.647 | +0.591 | -0.224 to +1.421 | -0.755 to +2.057 | 100.0 | no |
 
+## Round 53 (132 cells in the search so far; strict level 0.99962)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X5301 | Momentum rotation, top 3 of 120 ETFs as Invest shares (B3's frozen rule) | etfs_equity | 0 | | | | | | | no |
+| X5302 | Momentum rotation, top 3 of 176 ETFs as Invest shares (B3's frozen rule) | etfs_176 | 0 | | | | | | | no |
+
 ## Round 6 (42 cells in the search so far; strict level 0.99881)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
