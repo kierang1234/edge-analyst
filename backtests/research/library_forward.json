@@ -1,6 +1,6 @@
 {
- "built_utc": 1798647371,
- "built": "2026-12-30 16:16",
+ "built_utc": 1798678056,
+ "built": "2026-12-31 00:47",
  "prereg": "research/library/forward.json",
  "start": "2026-12-08",
  "code_hash_now": {
@@ -19,9 +19,9 @@
  },
  "code_changed": false,
  "n_tests": 139,
- "trades": 361,
+ "trades": 386,
  "counts": {
-  "TESTING": 37,
+  "TESTING": 40,
   "DROPPED": 6,
   "KEPT": 0
  },
@@ -219,25 +219,6 @@
    "label": "too few to judge"
   },
   {
-   "test": "L",
-   "base": "L",
-   "group": "stocks: N100",
-   "variant": "insider=True|m=3",
-   "trades": 8,
-   "signal_days": 4,
-   "won_pct": 50.0,
-   "avg_r": 0.2553,
-   "total_r": 2.04,
-   "avg_r_gross": 0.4191,
-   "invest_longs": null,
-   "avg_r_pessimistic": 0.1735,
-   "ci95": null,
-   "from": "2026-12-09",
-   "to": "2026-12-21",
-   "status": "TESTING",
-   "label": "too few to judge"
-  },
-  {
    "test": "O",
    "base": "O",
    "group": "commodities: GLD SLV",
@@ -339,28 +320,6 @@
    "label": "too few to judge"
   },
   {
-   "test": "L",
-   "base": "L",
-   "group": "stocks: N100",
-   "variant": "insider=True|m=2",
-   "trades": 11,
-   "signal_days": 4,
-   "won_pct": 54.5,
-   "avg_r": 0.146,
-   "total_r": 1.61,
-   "avg_r_gross": 0.3112,
-   "invest_longs": null,
-   "avg_r_pessimistic": 0.0634,
-   "ci95": [
-    -0.173,
-    0.465
-   ],
-   "from": "2026-12-09",
-   "to": "2026-12-21",
-   "status": "TESTING",
-   "label": "too few to judge"
-  },
-  {
    "test": "S",
    "base": "S",
    "group": "commodities: GLD SLV USO UNG CPER",
@@ -424,6 +383,28 @@
    "test": "L",
    "base": "L",
    "group": "stocks: N100",
+   "variant": "insider=True|m=2",
+   "trades": 20,
+   "signal_days": 9,
+   "won_pct": 50.0,
+   "avg_r": -0.0994,
+   "total_r": -1.99,
+   "avg_r_gross": 0.0727,
+   "invest_longs": null,
+   "avg_r_pessimistic": -0.1855,
+   "ci95": [
+    -0.558,
+    0.359
+   ],
+   "from": "2026-12-09",
+   "to": "2026-12-29",
+   "status": "TESTING",
+   "label": "too few to judge"
+  },
+  {
+   "test": "L",
+   "base": "L",
+   "group": "stocks: N100",
    "variant": "insider=False|m=2",
    "trades": 37,
    "signal_days": 13,
@@ -463,6 +444,28 @@
    "to": "2026-12-29",
    "status": "DROPPED",
    "label": "DROPPED"
+  },
+  {
+   "test": "L",
+   "base": "L",
+   "group": "stocks: N100",
+   "variant": "insider=True|m=3",
+   "trades": 18,
+   "signal_days": 8,
+   "won_pct": 44.4,
+   "avg_r": -0.1178,
+   "total_r": -2.12,
+   "avg_r_gross": 0.0574,
+   "invest_longs": null,
+   "avg_r_pessimistic": -0.2054,
+   "ci95": [
+    -0.528,
+    0.292
+   ],
+   "from": "2026-12-09",
+   "to": "2026-12-29",
+   "status": "TESTING",
+   "label": "too few to judge"
   },
   {
    "test": "N",
@@ -537,6 +540,28 @@
    "ci95": null,
    "from": "2026-12-11",
    "to": "2026-12-24",
+   "status": "TESTING",
+   "label": "too few to judge"
+  },
+  {
+   "test": "B",
+   "base": "B",
+   "group": "stocks: N100",
+   "variant": "m=1|mcap=False|trend=False",
+   "trades": 4,
+   "signal_days": 4,
+   "won_pct": 25.0,
+   "avg_r": -0.3058,
+   "total_r": -1.22,
+   "avg_r_gross": 0.0833,
+   "invest_longs": {
+    "trades": 4,
+    "avg_r": -0.2562
+   },
+   "avg_r_pessimistic": -0.5004,
+   "ci95": null,
+   "from": "2026-12-08",
+   "to": "2026-12-29",
    "status": "TESTING",
    "label": "too few to judge"
   },
@@ -872,7 +897,7 @@
    "test": "B",
    "base": "B",
    "group": "stocks: N100",
-   "variant": "m=1|mcap=False|trend=False",
+   "variant": "m=2|mcap=False|trend=False",
    "trades": 1,
    "signal_days": 1,
    "won_pct": 0.0,
@@ -894,20 +919,64 @@
    "test": "B",
    "base": "B",
    "group": "stocks: N100",
-   "variant": "m=2|mcap=False|trend=False",
+   "variant": "m=1|mcap=False|trend=True",
    "trades": 1,
    "signal_days": 1,
    "won_pct": 0.0,
-   "avg_r": -1.2602,
-   "total_r": -1.26,
-   "avg_r_gross": -1.0449,
+   "avg_r": -1.2783,
+   "total_r": -1.28,
+   "avg_r_gross": -1.1554,
    "invest_longs": {
     "trades": 1,
-    "avg_r": -1.281
+    "avg_r": -1.236
    },
-   "avg_r_pessimistic": -1.3678,
+   "avg_r_pessimistic": -1.3397,
    "ci95": null,
-   "from": "2026-12-11",
+   "from": "2026-12-08",
+   "to": "2026-12-11",
+   "status": "TESTING",
+   "label": "too few to judge"
+  },
+  {
+   "test": "B",
+   "base": "B",
+   "group": "stocks: N100",
+   "variant": "m=1|mcap=True|trend=False",
+   "trades": 1,
+   "signal_days": 1,
+   "won_pct": 0.0,
+   "avg_r": -1.2783,
+   "total_r": -1.28,
+   "avg_r_gross": -1.1554,
+   "invest_longs": {
+    "trades": 1,
+    "avg_r": -1.236
+   },
+   "avg_r_pessimistic": -1.3397,
+   "ci95": null,
+   "from": "2026-12-08",
+   "to": "2026-12-11",
+   "status": "TESTING",
+   "label": "too few to judge"
+  },
+  {
+   "test": "B",
+   "base": "B",
+   "group": "stocks: N100",
+   "variant": "m=1|mcap=True|trend=True",
+   "trades": 1,
+   "signal_days": 1,
+   "won_pct": 0.0,
+   "avg_r": -1.2783,
+   "total_r": -1.28,
+   "avg_r_gross": -1.1554,
+   "invest_longs": {
+    "trades": 1,
+    "avg_r": -1.236
+   },
+   "avg_r_pessimistic": -1.3397,
+   "ci95": null,
+   "from": "2026-12-08",
    "to": "2026-12-11",
    "status": "TESTING",
    "label": "too few to judge"
@@ -1397,7 +1466,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-29 20:55:00+00:00",
+   "last_bar": "2026-12-30 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1408,7 +1477,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-29 20:00:00+00:00",
+   "last_bar": "2026-12-30 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1419,7 +1488,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-29 20:55:00+00:00",
+   "last_bar": "2026-12-30 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1430,7 +1499,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-29 20:55:00+00:00",
+   "last_bar": "2026-12-30 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1441,7 +1510,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-29 20:00:00+00:00",
+   "last_bar": "2026-12-30 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1474,7 +1543,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-29 20:45:00+00:00",
+   "last_bar": "2026-12-30 20:45:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1485,7 +1554,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-29 20:55:00+00:00",
+   "last_bar": "2026-12-30 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1496,7 +1565,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 8,
-   "last_bar": "2026-12-29 20:00:00+00:00",
+   "last_bar": "2026-12-30 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1551,7 +1620,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-29 20:55:00+00:00",
+   "last_bar": "2026-12-30 20:55:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1562,7 +1631,7 @@
    "kind": "base",
    "start": "2026-12-08",
    "variants": 4,
-   "last_bar": "2026-12-29 20:00:00+00:00",
+   "last_bar": "2026-12-30 20:00:00+00:00",
    "error": null,
    "adjusted": null
   },
@@ -1694,7 +1763,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-29 20:55:00+00:00",
+   "last_bar": "2026-12-30 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "A.a1",
@@ -1765,7 +1834,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-29 20:00:00+00:00",
+   "last_bar": "2026-12-30 20:00:00+00:00",
    "error": null,
    "adjusted": {
     "id": "E.a1",
@@ -1800,7 +1869,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-29 20:00:00+00:00",
+   "last_bar": "2026-12-30 20:00:00+00:00",
    "error": null,
    "adjusted": {
     "id": "E.a2",
@@ -1860,7 +1929,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-29 20:45:00+00:00",
+   "last_bar": "2026-12-30 20:45:00+00:00",
    "error": null,
    "adjusted": {
     "id": "G.a1",
@@ -1896,7 +1965,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-29 20:55:00+00:00",
+   "last_bar": "2026-12-30 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "H.a1",
@@ -1932,7 +2001,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-29 20:55:00+00:00",
+   "last_bar": "2026-12-30 20:55:00+00:00",
    "error": null,
    "adjusted": {
     "id": "H.a2",
@@ -1958,7 +2027,7 @@
    "kind": "adjusted",
    "start": "2026-12-08",
    "variants": 1,
-   "last_bar": "2026-12-29 20:00:00+00:00",
+   "last_bar": "2026-12-30 20:00:00+00:00",
    "error": null,
    "adjusted": {
     "id": "I.a1",
@@ -2048,5 +2117,5 @@
   }
  ],
  "note": "Live virtual test, paper only. Under 30 trades is too few to judge; under 100 it's progress, not evidence. KEPT is a candidate for you to approve, never a trade call by itself.",
- "took_s": 42888
+ "took_s": 1851
 }
