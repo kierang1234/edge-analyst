@@ -1,0 +1,30 @@
+{
+ "id": "X5401",
+ "version": 1,
+ "name": "Dip-buy in an uptrend on 18 commodity futures (E20's frozen rule, commodity CFDs)",
+ "written": "2027-01-01, before any run (strategy search round 54, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 54,
+ "why": "Widened focus (user's call, 4 Dec 2026): cross-market versions of mechanisms that held up on unseen data. E20 (dip-buy in a 200-day uptrend) held up on 15 international indices in its one-look replication (REPLICATION.md: +0.030R over 3757 trades; it failed on US indices 1963-92) and is one of the steady three. It has only been run on indices and, as Invest shares, on 180 ETFs (X1901, round 19: no walk-forward record, the 0.31% share cost). Never on commodity futures, whose CFDs are among the cheapest T212 markets. Its frozen live variant (RSI(2) under 10, 2.5 ATR stop, out on a close above the previous high, max 5 days) runs UNCHANGED on the 18 commodity futures of the book's commodities group (X2101's group). Published basis: short-term reversal (Jegadeesh 1990; Lehmann 1990) and Connors and Alvarez (2008) RSI(2) pullbacks in a 200-day uptrend. Cautions written before the run: commodity futures are known for trends (time-series momentum) more than reversals, so a failure is plausible; B3 rotation (X2101) and the monthly trend (B4) failed on commodity CFDs; S33 (RSI(2) in a range) lost on the book's commodities; Yahoo continuous futures splice contracts at each roll, so a roll gap can look like a dip; pre-2001 bars pay the engine's pre-decimal 0.30% convention; the cost profile is X2101's (us100_cfd_est: commodity spread by asset class from data/costs.csv, partly unconfirmed estimates, plus the assumed 7%/yr long funding per night). Its prompt is a published anomaly and E20's ladder record, never a forward trade.",
+ "how_it_works": "Daily bars. A close above the 200-day average with RSI(2) under 10: buy at the next open. Stop 2.5 ATR(14). Sell at the open after the first close above the previous day's high, else at the close of the 5th bar after the signal. One trade at a time per market. Long only (commodity CFDs).",
+ "base": {
+  "file": "setups/search/search_dip_buy_e20.json",
+  "config_hash": "c0290bd155c6",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "commodities": {
+   "markets": "commodities",
+   "cost": "us100_cfd_est",
+   "filters": [
+    "vix_below_25"
+   ],
+   "t212": "gold, silver, platinum, palladium, copper, oil, Brent, natural gas, gasoline, heating oil, corn, wheat, soybeans, coffee, sugar, cocoa, cotton, cattle CFDs (Yahoo continuous futures; T212 availability of each not rechecked)"
+  }
+ },
+ "exits": {
+  "base": null
+ },
+ "menu_note": "2 variants: vix_below_25 off/on (a filter from X1901's menu; SPY's market_trend left out because it is about equities). Exit fixed (E20's own). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}
