@@ -1,0 +1,20 @@
+{
+  "id": "account_level_v1",
+  "written": "2027-01-01",
+  "status": "pre-registered before any run",
+  "question": "Held as Trading 212 Invest shares with no borrowing, would the two best-supported ETF rules have served an account better than simply holding the S&P 500 (SPY)?",
+  "independence_note": "The rules, trades and price history have all been seen before. Only the account-level view is new. Descriptive: it proves no edge and changes no verdict, forward test, alert or gate.",
+  "rules": {"ETF-TREND": "setups/search/X203_v1.json + X401_v1.json, variant base, unchanged", "X2501": "setups/search/X2501_v1.json, variant base, unchanged"},
+  "account": "Each ETF has one equal slot: 1 / (ETFs with 260+ completed bars before that day). The slot is in the ETF while the rule holds it, otherwise in cash earning 0%. No borrowing, no picking between ETFs. MIX = half of each rule. Slots are rebalanced daily (that cost is not charged: a simplification).",
+  "fills": "the backtest engine's own fill and exit prices; 0.34% round-trip cost (STOCK_INVEST estimate, unconfirmed), half at entry, half at exit",
+  "window": ["2008-01-02", "2026-11-30"],
+  "compare": ["SPY held throughout", "the same ETFs held equally, no rule (the ETF list's own survivorship)", "SPY at the rule's average invested share, rest in cash (is it only less exposure?)"],
+  "measures": ["growth a year", "volatility", "Sharpe (cash at 0)", "max drawdown", "average invested share", "worst calendar year", "2008-2009, 2010-2023, 2024-2026"],
+  "decision": {
+    "BETTER": "a rule's Sharpe beats SPY's over the whole window AND from 2010 on, with the 97.5% interval of the whole-window Sharpe difference above 0 (21-day moving blocks, 2000 resamples, seed 7)",
+    "SAFER, NOT RICHER": "not BETTER, and its max drawdown is under half of SPY's while growth a year is lower",
+    "NO BETTER": "anything else"
+  },
+  "caveats": ["today's ETFs only: closed ones are missing", "US dollar returns: the EUR account's currency swings are not included", "prices are dividend-adjusted; withholding tax is not charged"],
+  "one_look": "run once; a changed version is a new id"
+}
