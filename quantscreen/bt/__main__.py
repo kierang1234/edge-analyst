@@ -74,7 +74,9 @@ def main(argv=None) -> int:
             e = r["expectancy_so_far"]
             print(f"{r['setup']:<26} {r['group']:<18} {p['n']:>3} of {p['trigger']} {r['unit']:<6} "
                   f"net so far {'none yet' if e is None else round(e, 3)}  est. trigger date {p['eta'] or 'unknown'}")
-        print("Too early to judge: progress only, not evidence, until each hypothesis reaches its trigger.")
+            if r.get("judged"):
+                print(f"    JUDGED: {r['judged']['verdict']}, {r['judged']['avg_r']:+.3f}R over {r['judged']['trades']} trades, 95% {r['judged']['ci95']}")
+        print("Too early to judge the rest: progress only, not evidence, until each hypothesis reaches its trigger.")
         print(f"Wrote {OUT_MD}")
         return 0
     if a.cmd == "devrate":

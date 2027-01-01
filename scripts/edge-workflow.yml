@@ -90,6 +90,7 @@ jobs:
           b="edge/run-$(date -u +%Y%m%d-%H%M)"
           git checkout -b "$b"
           git add backtests/edge/recent.json FORWARD.md backtests/edge/papers.json 2>/dev/null || true
+          git add backtests/forward_judged.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -m "Edge engine weekly monitoring replay (last 8 weeks)"
           git push origin "$b"

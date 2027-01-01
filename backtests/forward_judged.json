@@ -1,0 +1,36 @@
+{
+ "daily_pullback_uptrend_us_large": {
+  "verdict": "Rejected",
+  "trades": 112,
+  "signal_days": 10,
+  "from": "2026-11-23",
+  "to": "2026-12-16",
+  "won_pct": 25.0,
+  "avg_r": -0.5001,
+  "gross_avg_r": -0.4412,
+  "ci95": [
+   -1.0316,
+   -0.3515
+  ],
+  "avg_r_costs_doubled": -0.559,
+  "judged": "2027-01-01 22:42",
+  "note": "out-of-sample (forward), virtual trades, estimated costs; stops close sooner than winners, so the first 100 to close lean towards losers"
+ },
+ "futures_v3_5of6_anydir": {
+  "verdict": "Watch",
+  "trades": 100,
+  "signal_days": 22,
+  "from": "2026-11-12",
+  "to": "2026-12-14",
+  "won_pct": 44.0,
+  "avg_r": 0.1572,
+  "gross_avg_r": 0.2608,
+  "ci95": [
+   -0.1316,
+   0.5172
+  ],
+  "avg_r_costs_doubled": 0.0535,
+  "judged": "2027-01-01 22:42",
+  "note": "out-of-sample (forward), virtual trades, estimated costs; stops close sooner than winners, so the first 100 to close lean towards losers"
+ }
+}

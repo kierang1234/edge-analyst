@@ -105,6 +105,10 @@ upcoming event risk.
 - Judge each hypothesis once, at its trigger. Before that every forward number is progress, not evidence: never quote
   it as a win rate or expectancy, and the answer stays "no trade". A changed setup needs a new pre-registration.
 
+- Judgement (1 Jan 2027): `bt/judge.py` judges each hypothesis once, on the first 100 trades to close, and freezes it in `backtests/forward_judged.json` (never edit or
+  redo); `FORWARD.md` shows it under "Judged". It was missing before: two tests had passed 100 and still read "too early". Judged: `daily_pullback_uptrend_us_large` REJECTED
+  (112 trades, -0.50R), `futures_v3_5of6_anydir` WATCH (100 trades, +0.16R, 95% -0.13 to +0.52; the next 63 averaged -0.19R). "Passed the first checks" is not an approval.
+
 ## Public alternative data (`quantscreen/altdata/`, event setups)
 - Feeds into `data/altdata.db` (gitignored): economic / FOMC / earnings calendar (bls.gov, bea.gov, census.gov,
   federalreserve.gov, Yahoo), SEC Form 4 insider trades (quarterly data sets, 2006 on), House periodic transaction

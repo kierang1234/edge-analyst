@@ -253,6 +253,7 @@ def evaluate(h: dict, store, start: pd.Timestamp, prereg: dict, runs: Path | Non
     as_of = start if pd.isna(last_bar) or last_bar < start else last_bar.normalize()
     return {"id": h["id"], "setup": cfg["id"], "start": str(start.date()), "group": h["group"], "timeframe": tf, "unit": h["unit"],
             "config_hash": got, "caveat": h.get("caveat"), "universe": h.get("universe"),
+            "trades": None if rot or not len(t) else t.assign(net_r=t["net_r_shares"])[["symbol", "signal_time", "exit_time", "net_r", "gross_r"]],
             "unit_expectancy": "% a week vs QQQ" if rot else "R (shares costs)",
             "expectancy_so_far": float(r.mean()) if len(r) else None,
             "data_through": None if pd.isna(last_bar) else str(last_bar),
@@ -272,6 +273,8 @@ def run_forward(store=None, prereg_path: Path | None = None, runs: Path | None =
             continue
         start = forward_start(pr)
         rows += [evaluate(h, store, start, pr, runs, alt) for h in pr["hypotheses"]]
+    from .judge import JUDGED, apply
+    apply(rows, out_md.with_name("forward_judged.json") if out_md else JUDGED)
     (out_md or OUT_MD).write_text(render(rows, prereg))
     return rows
 
@@ -289,7 +292,7 @@ def render(rows: list, prereg: dict) -> str:
            f"Run {time.strftime('%Y-%m-%d %H:%M')}. Pre-registration: `validation/forward.json` (written 2026-11-05, before "
            f"this code) and, for the event setups, `validation/forward_events.json`. Criteria: `validation/criteria.json`. "
            f"Counted: closed trades signalled on or after each row's start date (UTC) only.",
-           "", "**It is too early to judge any of these. Each hypothesis is judged once, when it reaches its trigger "
+           "", "**It is too early to judge any of these" + (" except the ones under Judged" if any(r.get("judged") for r in rows) else "") + ". Each hypothesis is judged once, when it reaches its trigger "
            "(100 trades, or 100 weeks for the rotation); until then the numbers below are progress, not evidence, "
            "and the answer for every setup stays \"no trade\" (see VALIDATION.md).**", "",
            "| Hypothesis | Market | TF | From | So far | Net expectancy so far (progress only) | Data through | "
@@ -301,6 +304,17 @@ def render(rows: list, prereg: dict) -> str:
                 if d["per_day"] else "no development trades")
         out.append(f"| {r['id'] if r.get('universe') else r['setup']} | {r['group']} | {r['timeframe']} | {r.get('start', start)} | {p['n']} of {p['trigger']} {r['unit']} | {_fmt_e(r)} | "
                    f"{(r['data_through'] or 'no bars')[:16]} | {rate} | {p['eta'] or 'unknown'} |")
+    judged = [r for r in rows if r.get("judged")]
+    if judged:
+        out += ["", "## Judged", "", "Each was judged once, on the first 100 trades to close, and the result is frozen (`backtests/forward_judged.json`). "
+                "Rejected = lost money after costs. Watch = made money, but it could be luck. Neither may be traded.", "",
+                "| Hypothesis | Verdict | Trades | Signal days | Dates | Won | Average after costs | 95% range | Costs doubled |", "|---|---|---|---|---|---|---|---|---|"]
+        f = lambda x: "n/a" if x is None else f"{x:+.3f}R"
+        for r in judged:
+            j = r["judged"]
+            out.append(f"| {r['id']} | **{j['verdict']}** | {j['trades']} | {j['signal_days']} | {j['from']} to {j['to']} | {j['won_pct']}% | {f(j['avg_r'])} | "
+                       f"{f(j['ci95'][0])} to {f(j['ci95'][1])} | {f(j['avg_r_costs_doubled'])} |")
+        out += ["", "Stops close sooner than winners, so the first 100 trades to close lean towards losers; the rule was fixed before the data and is kept."]
     out += ["", "## Notes", "",
             "- Net expectancy uses the shares cost profile in `data/costs.csv`; every row there is `confirmed=false`, "
             "so costs are estimates.",

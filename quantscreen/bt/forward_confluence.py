@@ -88,10 +88,10 @@ def settle_legs(symbol: str, plan: dict, entry_type: str, created: int, after: p
     if not a.get("triggered"):
         return {"filled": False}
     cost = trade_cost("shares", symbol, plan["entry"], 0, 1 if long_ else -1) / plan["risk_points"]
-    return {"filled": True, "net_r": (a["gross_r"] + b["gross_r"]) / 2 - cost, "exit_utc": max(a["exit_utc"], b["exit_utc"])}
+    return {"filled": True, "net_r": (a["gross_r"] + b["gross_r"]) / 2 - cost, "gross_r": (a["gross_r"] + b["gross_r"]) / 2, "exit_utc": max(a["exit_utc"], b["exit_utc"])}
 
 
-def trades(symbol: str, df: pd.DataFrame, start: pd.Timestamp, h: dict, rules: dict) -> tuple:
+def trades(symbol: str, df: pd.DataFrame, start: pd.Timestamp, h: dict, rules: dict, log: list | None = None) -> tuple:
     """(net R of closed trades, unfilled count). One trade per sweep; no new signal until the last trade has closed."""
     bars, seen, out, unfilled = _bars(df), set(), [], 0
     i = int(df.index.searchsorted(start))
@@ -110,6 +110,8 @@ def trades(symbol: str, df: pd.DataFrame, start: pd.Timestamp, h: dict, rules: d
                 unfilled += 1
                 continue
             out.append(got["net_r"])
+            if log is not None:
+                log.append({"symbol": symbol, "signal_time": df.index[i], "exit_time": pd.Timestamp(got["exit_utc"], unit="s", tz="UTC"), "net_r": got["net_r"], "gross_r": got["gross_r"]})
             step = int(df.index.searchsorted(pd.Timestamp(got["exit_utc"], unit="s", tz="UTC"))) + 1
             break
         i = step
@@ -151,20 +153,20 @@ def rows(pr: dict, store) -> list:
         got = code_hash(h["code"])
         if got != h["code_hash"]:
             raise RuntimeError(f"{h['id']}: the rule code changed after pre-registration ({got} != {h['code_hash']}): that is a new hypothesis")
-        rs, unfilled, last = [], 0, pd.NaT
+        rs, unfilled, last, log = [], 0, pd.NaT, []
         for s in h["symbols"]:
             df = _load(store, s, start - pd.Timedelta(days=WARM_DAYS), h)
             if len(df) < 60:
                 continue
             last = max(last, df.index.max()) if not pd.isna(last) else df.index.max()
-            r, u = trades(s, df, start, h, pr["rules"])
+            r, u = trades(s, df, start, h, pr["rules"], log)
             rs += r
             unfilled += u
         a = np.array(rs, float)
         rate = rates.get(h["id"]) or {"n": 0, "per_day": None, "from": None, "to": None}
         as_of = start if pd.isna(last) or last < start else last.normalize()
         out.append({"id": h["id"], "setup": h["setup"], "start": str(start.date()), "group": h["group"], "timeframe": h["timeframe"], "unit": h["unit"], "config_hash": got,
-                    "caveat": h["caveat"], "unit_expectancy": "R (shares costs)", "expectancy_so_far": float(a.mean()) if len(a) else None, "unfilled": unfilled,
+                    "caveat": h["caveat"], "trades": pd.DataFrame(log), "unit_expectancy": "R (shares costs)", "expectancy_so_far": float(a.mean()) if len(a) else None, "unfilled": unfilled,
                     "data_through": None if pd.isna(last) else str(last), "dev_rate": rate, "progress": progress(len(a), pr["revalidation_trigger"]["trades"], rate["per_day"], as_of)})
     return out
 
