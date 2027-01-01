@@ -1,0 +1,4 @@
+# the `edge` terminal (app/terminal/), Mac only
+rich==15.0.0
+prompt_toolkit==3.0.52
+fpdf2==2.8.4

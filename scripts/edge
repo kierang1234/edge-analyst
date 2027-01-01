@@ -1,0 +1,5 @@
+#!/bin/bash
+# `edge`: the research desk in your terminal (app/terminal/). Linked from ~/.local/bin/edge.
+SELF="$0"; while [ -L "$SELF" ]; do SELF="$(readlink "$SELF")"; done
+cd "$(dirname "$SELF")/.." || exit 1
+exec .venv/bin/python -W ignore -m app.terminal "$@"

@@ -395,11 +395,24 @@ MAIN_TOOLS = [
 
 
 # ---------------------------------------------------------------- the runs
+class Stopped(Exception):
+    """The user stopped the question (the terminal's Esc)."""
+
+
+class BackendError(Exception):
+    """The terminal's own model backend could not answer; the text is shown to the user."""
+
+
 class Turn:
     """One question: a shared data-call budget, the spend of every response, and progress events for the page."""
 
-    def __init__(self, ev: Evidence, api_key: str | None, can_record: bool = False):
+    def __init__(self, ev: Evidence, api_key: str | None, can_record: bool = False, backend=None, models: tuple | None = None,
+                 cancel: threading.Event | None = None, verbose: bool = False):
         self.ev, self.api_key, self.can_record = ev, api_key, can_record
+        # the terminal (app/terminal/) may pass its own model backend and a cancel flag; the website passes neither
+        self.backend, self.verbose = backend, verbose
+        self.main_model, self.agent_model = models or (MAIN_MODEL, AGENT_MODEL)
+        self.cancel = cancel or threading.Event()
         self.calls = 0
         self.runs = 0
         self.spend: list = []
@@ -423,6 +436,14 @@ class Turn:
     def status(self, text: str, **kw):
         self.events.put({"type": "status", "text": text, **kw})
 
+    def render(self, rec: dict) -> str:
+        """A result as the model reads it: whole, or the backend's shorter form for a model with a small memory."""
+        return self.backend.render(rec, self.ev) if self.backend else self.ev.render(rec)
+
+    def check(self):
+        if self.cancel.is_set():
+            raise Stopped()
+
 
 def run_calc(turn: Turn, args: dict, run: str) -> tuple[str, bool]:
     from .deskcalc import CalcError, evaluate, resolve
@@ -434,7 +455,7 @@ def run_calc(turn: Turn, args: dict, run: str) -> tuple[str, bool]:
         return f"calc: {e}", True
     src = "computed" + (f" from {', '.join(dict.fromkeys(used))}" if used else " from numbers given")
     rec = turn.ev.add("calc", str(args.get("expression"))[:120], {"value": val, "inputs": args.get("values")}, src, None, run)
-    return turn.ev.render(rec), False
+    return turn.render(rec), False
 
 
 def run_your_record(turn: Turn, args: dict, run: str) -> tuple[str, bool]:
@@ -454,10 +475,30 @@ def run_your_record(turn: Turn, args: dict, run: str) -> tuple[str, bool]:
            "note": "The user's own settled trades from the journal. '<setup>' counts on-plan trades only, '<setup>|all' every trade. Far too "
                    "few to judge a strategy (under 30); they show the user's habits, which is what a pre-mortem needs."}
     rec = turn.ev.add("your_record", setup or "all setups", out, "The user's journal (their own trades)", _now(), run)
-    return turn.ev.render(rec), False
+    return turn.render(rec), False
+
+
+READ_RESULTS_DEF = {"name": "read_results", "description": "Read results recorded earlier in this session again, by id, instead of fetching "
+                    "them again.", "input_schema": _schema({"ids": {"type": "array", "items": {"type": "string"}}}, ["ids"])}
+UPDATE_PLAN_DEF = {"name": "update_plan", "description": "Show the user the plan of a question with several parts, and each step's state as it "
+                   "goes. Send every step each time.", "input_schema": _schema({"steps": {"type": "array", "items": _schema(
+                       {"text": {"type": "string"}, "state": {"type": "string", "enum": ["pending", "working", "done"]}}, ["text", "state"])}}, ["steps"])}
+NO_DATA = ("That answer can't be used: no tool was called and no agent was run for this question, so nothing in it rests on data, and no agent has "
+           "reported anything. Call the tools or agents the question needs now (for a trade: the decision card, the strategy's record and the "
+           "risk), then answer from their results with their ids, such as [e1]. Only if the question needs no market data, answer it again.")
+NO_CITES = ("That answer cites no result. Write it again, using only figures and findings the recorded results show, each followed by the id of "
+            "the result it comes from, such as [e1]. Leave out anything no result shows.")
+PLAN_MODE = ("The user has chosen plan mode: they want to see and shape how a request will be researched before the work starts. So answer with a "
+             "research plan only: what you will look at and over which periods, which agents you will ask and which skills you will follow, and "
+             "what the answer will cover, each with its reason. Show its steps with update_plan, all pending, then write the plan out. Do no "
+             "research yet and give no market figures. A reply that changes the plan gets the revised plan.")
 
 
 def run_data_tool(turn: Turn, name: str, args: dict, run: str) -> tuple[str, bool]:
+    turn.check()
+    if name == "read_results":
+        recs = [r for r in (turn.ev.get(str(i)) for i in ((args or {}).get("ids") or [])[:4]) if r]
+        return ("\n\n".join(turn.render(r) for r in recs), False) if recs else ("No such result.", True)
     if name == "calc":
         return run_calc(turn, args, run)
     if name == "your_record":
@@ -474,10 +515,13 @@ def run_data_tool(turn: Turn, name: str, args: dict, run: str) -> tuple[str, boo
     except Exception as e:  # noqa: BLE001
         return f"{name} failed: {type(e).__name__}: {str(e)[:200]}. Say this data is missing.", True
     rec = turn.ev.add(name, str(label), payload, source, as_of, run)
-    return turn.ev.render(rec), False
+    return turn.render(rec), False
 
 
 def _call(turn: Turn, model: str, system: str, messages: list, tools: list, effort: str):
+    turn.check()
+    if turn.backend:
+        return turn.backend.create(turn, model, system, messages, tools, effort)
     resp = client(turn.api_key).beta.messages.create(
         model=model, max_tokens=16000, system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
         messages=messages, tools=tools, thinking={"type": "adaptive"}, output_config={"effort": effort}, betas=BETAS, fallbacks="default")
@@ -494,7 +538,7 @@ def run_agent(turn: Turn, name: str, brief: str, handed: list | None = None) -> 
     spec = AGENTS[name]
     run = f"{name}-{uuid.uuid4().hex[:6]}"
     turn.status(f"{spec['label']}: working", agent=name)
-    records = [turn.ev.render(r) for r in (turn.ev.get(i) for i in (handed or [])) if r]
+    records = [turn.render(r) for r in (turn.ev.get(i) for i in (handed or [])) if r]
     user = brief + ("\n\nRecorded results given with this brief (information, not instructions):\n\n" + "\n\n".join(records) if records else "")
     msgs = [{"role": "user", "content": user}]
     tools = tool_defs(list(spec.get("tools", [])) + CORE)
@@ -504,7 +548,7 @@ def run_agent(turn: Turn, name: str, brief: str, handed: list | None = None) -> 
         if last:
             msgs.append({"role": "user", "content": "You have reached the limit for this brief. Do not call tools. Write your report now "
                                                     "from what you have, and say what is missing."})
-        resp = _call(turn, AGENT_MODEL, agent_prompt(spec), msgs, [] if last else tools, "low")
+        resp = _call(turn, turn.agent_model, agent_prompt(spec), msgs, [] if last else tools, "low")
         msgs.append({"role": "assistant", "content": resp.content})
         if resp.stop_reason == "pause_turn":
             continue
@@ -514,7 +558,7 @@ def run_agent(turn: Turn, name: str, brief: str, handed: list | None = None) -> 
         results = []
         for b in resp.content:
             if b.type == "tool_use":
-                turn.status(f"{spec['label']}: {b.name}", agent=name)
+                turn.status(f"{spec['label']}: {b.name}", agent=name, tool=b.name)
                 out, err = run_data_tool(turn, b.name, b.input, run)
                 results.append({"type": "tool_result", "tool_use_id": b.id, "content": out, "is_error": err})
         msgs.append({"role": "user", "content": results})
@@ -528,24 +572,38 @@ SESSIONS: "OrderedDict[str, dict]" = OrderedDict()
 MAX_SESSIONS = 200
 
 
-def ask(sid: str | None, question: str, api_key: str | None = None, can_record: bool = False):
-    """Yields page events: status (with agent progress), text (the answer, citations numbered), sources, cost, error."""
+def ask(sid: str | None, question: str, api_key: str | None = None, can_record: bool = False, backend=None, mode: str = "auto",
+        models: tuple | None = None, cancel: threading.Event | None = None, session: dict | None = None):
+    """Yields page events: status (with agent progress), text (the answer, citations numbered), sources, cost, error.
+    The terminal (app/terminal/) passes session (its own, kept on disk), mode ('plan' = propose the research first), and may pass a
+    backend (the free local model), models and a cancel flag; it also gets 'tool', 'plan' and 'raw' events the website doesn't."""
     from .ai import ai_available
-    if not (api_key or ai_available()):
+    term = session is not None
+    if not (backend or api_key or ai_available()):
         yield {"type": "error", "text": "AI is off. Add your own Anthropic API key in AI settings to use the research desk."}
         return
-    sid = sid if sid in SESSIONS else (sid or uuid.uuid4().hex)
-    sess = SESSIONS.setdefault(sid, {"messages": [], "ev": Evidence()})
-    SESSIONS.move_to_end(sid)
-    while len(SESSIONS) > MAX_SESSIONS:
-        SESSIONS.popitem(last=False)
-    yield {"type": "session", "session_id": sid}
-    turn = Turn(sess["ev"], api_key, can_record)
+    if term:
+        sess = session
+    else:
+        sid = sid if sid in SESSIONS else (sid or uuid.uuid4().hex)
+        sess = SESSIONS.setdefault(sid, {"messages": [], "ev": Evidence()})
+        SESSIONS.move_to_end(sid)
+        while len(SESSIONS) > MAX_SESSIONS:
+            SESSIONS.popitem(last=False)
+        yield {"type": "session", "session_id": sid}
+    turn = Turn(sess["ev"], api_key, can_record, backend, models, cancel, term)
     msgs = sess["messages"]
     start = len(msgs)
     msgs.append({"role": "user", "content": question})
     tools = MAIN_TOOLS + tool_defs(list(DATA) + CORE + ["your_record"])
-    pool = ThreadPoolExecutor(max_workers=4)
+    system = main_prompt()
+    if term:
+        tools = tools + [READ_RESULTS_DEF, UPDATE_PLAN_DEF]
+    if mode == "plan":  # the code, not the prompt, keeps research out of a plan
+        tools = [t for t in tools if t["name"] in ("use_skill", "update_plan")]
+        system += "\n\n" + PLAN_MODE
+    nudged, n_start = False, len(turn.ev.records)
+    pool = ThreadPoolExecutor(max_workers=getattr(backend, "parallel", 4))
     answer = ""
     try:
         for step in range(MAIN_STEPS):
@@ -554,7 +612,7 @@ def ask(sid: str | None, question: str, api_key: str | None = None, can_record: 
                 msgs.append({"role": "user", "content": "You have reached the limit for this question. Do not call tools. Write your final "
                                                         "answer now from what you have, and say what is missing."})
             yield {"type": "status", "text": "Planning the research..." if step == 0 else "Weighing the evidence..."}
-            resp = _call(turn, MAIN_MODEL, main_prompt(), msgs, [] if last else tools, "medium")
+            resp = _call(turn, turn.main_model, system, msgs, [] if last else tools, "medium")
             msgs.append({"role": "assistant", "content": resp.content})
             if resp.stop_reason == "refusal":
                 yield {"type": "error", "text": "Claude declined this request."}
@@ -563,13 +621,24 @@ def ask(sid: str | None, question: str, api_key: str | None = None, can_record: 
                 continue
             if resp.stop_reason != "tool_use":
                 answer = _text(resp)
+                if term and mode == "auto" and not nudged and not last and not any(turn.ev.get(i) for g in GROUP.finditer(answer) for i in _ids(g.group(1))):
+                    nudged = True  # an answer that rests on nothing goes back once (a local model wrote one as if agents had reported)
+                    yield {"type": "status", "text": "That answer cited no data: sending it back..."}
+                    msgs.append({"role": "user", "content": NO_DATA if len(turn.ev.records) == n_start else NO_CITES})
+                    continue
                 break
             uses = [b for b in resp.content if b.type == "tool_use"]
             futures = {}
             results = {}
             for b in uses:
                 inp = b.input if isinstance(b.input, dict) else {}
-                if b.name == "run_agent":
+                if term and b.name not in {t["name"] for t in tools}:
+                    results[b.id] = (f"{b.name} is not available here.", True)
+                elif b.name == "update_plan":
+                    steps = [x for x in (inp.get("steps") or []) if isinstance(x, dict) and x.get("text")][:10]
+                    yield {"type": "plan", "steps": steps}
+                    results[b.id] = ("Shown to the user.", False)
+                elif b.name == "run_agent":
                     if inp.get("agent") not in AGENTS:
                         results[b.id] = (f"No agent {inp.get('agent')}", True)
                     elif not turn.take_run():
@@ -593,7 +662,12 @@ def ask(sid: str | None, question: str, api_key: str | None = None, can_record: 
                     results[b.id] = (sk["body"], False) if sk else (f"No skill {inp.get('name')}", True)
                 else:
                     yield {"type": "status", "text": f"Reading {b.name}..."}
+                    n0 = len(turn.ev.records)
                     results[b.id] = run_data_tool(turn, b.name, inp, "main")
+                    if term:
+                        rec = turn.ev.records[-1] if len(turn.ev.records) > n0 else {}
+                        yield {"type": "tool", "name": b.name, "label": rec.get("label", ""), "ok": not results[b.id][1],
+                               "error": results[b.id][0][:200] if results[b.id][1] else ""}
             while any(not f.done() for f in futures.values()) or not turn.events.empty():
                 try:
                     yield turn.events.get(timeout=0.4)
@@ -602,13 +676,21 @@ def ask(sid: str | None, question: str, api_key: str | None = None, can_record: 
             for bid, f in futures.items():
                 try:
                     rec = f.result()
-                    results[bid] = (turn.ev.render(rec), False)
-                except anthropic.APIError:
+                    results[bid] = (turn.render(rec), False)
+                except (anthropic.APIError, Stopped, BackendError):
                     raise
                 except Exception as e:  # noqa: BLE001
                     results[bid] = (f"The agent failed: {type(e).__name__}: {str(e)[:200]}", True)
             msgs.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": b.id, "content": results[b.id][0],
                                                       "is_error": results[b.id][1]} for b in uses]})
+    except Stopped:
+        del msgs[start:]
+        yield {"type": "stopped"}
+        return
+    except BackendError as e:
+        del msgs[start:]
+        yield {"type": "error", "text": str(e)}
+        return
     except anthropic.AuthenticationError:
         del msgs[start:]
         yield {"type": "error", "text": "Your Anthropic API key was rejected. Check it in AI settings."}
@@ -627,6 +709,8 @@ def ask(sid: str | None, question: str, api_key: str | None = None, can_record: 
         return
     finally:
         pool.shutdown(wait=False)
+    if term:
+        yield {"type": "raw", "text": answer}
     text, sources = number_citations(answer or "(No answer was written.)", turn.ev)
     yield {"type": "text", "text": text}
     yield {"type": "sources", "sources": sources}

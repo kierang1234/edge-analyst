@@ -369,6 +369,15 @@ upcoming event risk.
   lead agent and Risk Analysis.
 - `/api/desk/memory` (owner only, X-Push-Secret; 403 otherwise) feeds the Strategies-page card "Research desk: its views and how they went"; every Decision Card has an "Ask the desk" button (a trade check of that market).
 
+## Terminal (`edge`, 1 Jan 2027, user's request: "set up the way the trading agents program works")
+- `app/terminal/` on `app/desk.py` (guide docs/TERMINAL.md): `scripts/edge` linked from ~/.local/bin/edge; needs requirements-terminal.txt (Mac only, not on Render).
+  `local.py` = Ollama backend (edge-weekly, 24k context, short results, agents one at a time), `core.py` one question, `ui.py` prompt_toolkit + rich, `store.py`
+  ~/.edge-analyst (sessions, history, config; EDGE_HOME overrides it; private, never in the repo), `export.py` PDF / Markdown.
+- The local model once answered "should I trade US500" without reading any data, naming agents it never ran. So `desk.ask(session=...)` sends an answer with no
+  citation back once, then marks it; `core.figure_check` lists figures no result shows (agents' reports don't count). Never loosen either.
+- Ollama silently drops a call to a tool name it wasn't given: `local.offer` lists every agent and skill under its own name; `hidden_calls` recovers the rest.
+- The website passes no session / backend to `desk.ask` and behaves as before. Tests: `tests/test_terminal.py`. EDGE_NO_RECORD=1 when testing (no desk views recorded).
+
 ## Daily AI desk and your-trades pattern finder (6 Dec 2026, user's request: "run like the TradingAgents system ... decide if a stock,
 index or commodity is a buy or sell"; and "if I log demo trades, figure out strategies that would have got those profits")
 - `quantscreen/agents/desk_daily.py`: per market, evidence in code (weekly / daily / hourly `tf_summary`, daily returns, 50/200-day and
