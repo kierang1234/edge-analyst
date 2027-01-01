@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The Desk button's free answers (app/deskfree.py): waits for questions asked on the website and answers them on this Mac -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.edgeanalyst.desk</string>
+  <key>ProgramArguments</key><array><string>/Users/kierangavin/edge-analyst/.venv/bin/python</string><string>-u</string><string>-W</string><string>ignore</string><string>-m</string><string>app.deskfree</string></array>
+  <key>WorkingDirectory</key><string>/Users/kierangavin/edge-analyst</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>StandardOutPath</key><string>/Users/kierangavin/edge-analyst/data/desk_worker.log</string>
+  <key>StandardErrorPath</key><string>/Users/kierangavin/edge-analyst/data/desk_worker.log</string>
+</dict></plist>

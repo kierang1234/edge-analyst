@@ -66,6 +66,7 @@ def main(argv=None) -> int:
     ap.add_argument("-c", "--continue", action="store_true", dest="cont", help="take up the latest session")
     ap.add_argument("--resume", metavar="ID", help="take up a session")
     ap.add_argument("--model", help="the model for this run")
+    ap.add_argument("--free", action="store_true", help="only a free model on this Mac, never a paid one")
     ap.add_argument("--plan", action="store_true", help="start in plan mode")
     ap.add_argument("--version", action="version", version=f"Edge Analyst {VERSION}")
     a = ap.parse_args(argv)
@@ -78,6 +79,8 @@ def main(argv=None) -> int:
         print(f"There is no session {a.resume}. `edge sessions` lists them.", file=sys.stderr)
         return 2
     model = core.pick_model(a.model)
+    if a.free and model in core.CLAUDE:
+        model = next(iter(sorted(core.local.models(), key=lambda m: not m.startswith("edge-weekly"))), None)
     if a.model and not model:
         print(f"No model called {a.model} can be used now.", file=sys.stderr)
         return 2

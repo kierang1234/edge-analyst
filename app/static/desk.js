@@ -9,7 +9,9 @@
     const b = document.getElementById("deskBtn");
     if (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", on); }
     const ta = document.getElementById("msgInput");
-    if (ta) ta.placeholder = on ? "Ask the research desk (several agents, every figure sourced)..." : "Ask about this stock or chart...";
+    const pick = document.getElementById("deskEngine");
+    if (pick) pick.hidden = !on;
+    if (ta) ta.placeholder = on ? "Ask the research desk" : state.ai ? "Ask about this stock or chart..." : "AI is off: tap AI at the top to pick one";
     try { localStorage.setItem("qs_desk", on ? "1" : "0"); } catch (e) { /* private mode */ }
   }
 
@@ -19,7 +21,102 @@
     return rows.length ? `<ul class="desk-agents">${rows.join("")}</ul>` : "";
   }
 
+  // ---- the free option: the question waits online, the user's Mac answers it with its free model (app/deskfree.py)
+  const ownerCode = () => (typeof AL !== "undefined" && localStorage.getItem(AL.key)) || "";
+  const keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+  const kept = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const engine = () => kept("qs_desk_engine") === "claude" ? "claude" : "free";
+  const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+  async function freeCall(path, body) {
+    const r = await fetch(`/api/desk/free${path}`, { method: body ? "POST" : "GET", body: body ? JSON.stringify(body) : undefined,
+      headers: { "Content-Type": "application/json", "X-Push-Secret": ownerCode() } });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(d.detail || `Request failed (${r.status})`); e.status = r.status; throw e; }
+    return d;
+  }
+
+  function freeStep(d) {
+    if (!d.online) return d.status === "queued" ? "Your Mac is offline. Your question is saved: it's answered once the Mac is awake (within 12 hours)."
+      : "Your Mac has gone quiet. It carries on when it's awake.";
+    if (d.status === "queued") return d.ahead ? `Waiting: ${d.ahead} question${d.ahead > 1 ? "s" : ""} ahead of this one...` : "Your Mac is picking this up...";
+    return d.step || "Working...";
+  }
+
+  function showFree(ai, d) {
+    ai.querySelector(".status")?.remove();
+    ai.querySelector(".stop")?.remove();
+    ai.querySelector(".hint")?.remove();
+    const body = ai.querySelector(".body");
+    if (d.status !== "done") {
+      const why = d.status === "cancelled" ? "Stopped." : d.status === "expired" ? "Your Mac wasn't awake in time, so this question has lapsed. Ask it again." : d.error || "It couldn't answer.";
+      body.innerHTML = `<p>${esc(why)}</p>`;
+      return;
+    }
+    const src = d.sources || [];
+    const warn = [];
+    if (d.uncited) warn.push("This answer cites no data: treat it as the model talking, not research.");
+    if ((d.not_found || []).length) warn.push(`Not found in the sources: ${d.not_found.join(", ")}. Don't rely on these figures.`);
+    body.innerHTML = renderMd(d.text || "") + warn.map((w) => `<p class="small"><b>! ${esc(w)}</b></p>`).join("") + (src.length
+      ? `<details class="desk-sources"><summary>Sources (${src.length})</summary><ol>${src.map((s) => `<li value="${Number(s.n)}">${esc(s.text)}</li>`).join("")}</ol></details>` : "");
+    if (typeof markSecondOpinion === "function") markSecondOpinion(body);
+    const mins = d.seconds >= 90 ? `${Math.round(d.seconds / 60)} min` : `${d.seconds || 0} s`;
+    ai.insertAdjacentHTML("beforeend", `<div class="small muted">free, on your Mac · ${mins} · ${d.used_agents || 0} agents, ${d.data_calls || 0} data calls · a small model can misread figures: check the sources · paper trading only</div>`);
+  }
+
+  async function followFree(id, first) {
+    if (document.querySelector(`[data-job="${id}"]`)) return;
+    let d = first || await freeCall(`/${id}`);
+    addMsg("user", esc(d.question));
+    const ai = addMsg("ai desk", `<div class="desk-tag small muted">Research desk · free</div><div class="status"><span class="dot"></span><span class="st"></span></div><div class="agents"></div>
+      <div class="body"></div><p class="small muted hint">A full trade check takes about 5 to 7 minutes. You can close the app: the answer is kept, and devices with alerts on get a notification.</p>
+      <button type="button" class="btn small-btn stop">Stop</button>`);
+    ai.dataset.job = id;
+    ai.querySelector(".stop").addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      try { await freeCall(`/${id}/stop`, {}); } catch (x) { toast(x.message); e.target.disabled = false; }
+    });
+    ai.scrollIntoView({ behavior: "smooth", block: "start" });
+    let misses = 0;
+    while (!d.finished) {
+      ai.querySelector(".st").textContent = freeStep(d);
+      ai.querySelector(".agents").innerHTML = agentsHtml(d.agents || {});
+      await pause(d.status === "queued" && !d.online ? 20000 : 4000);
+      if (document.hidden) continue;
+      try { d = await freeCall(`/${id}`); misses = 0; } catch (e) {
+        if (e.status === 403 || e.status === 404 || ++misses > 30) { ai.querySelector(".status")?.remove(); ai.querySelector(".body").innerHTML = `<p>${esc(e.message)}</p>`; return; }
+      }
+    }
+    ai.querySelector(".agents").innerHTML = agentsHtml(d.agents || {});
+    if (d.session) state.freeSession = d.session;
+    if (kept("qs_desk_job") === id) keep("qs_desk_job", null);
+    showFree(ai, d);
+  }
+
+  function needCode() {
+    addMsg("err", `The free desk runs on your Mac, so it needs your alert code on this device. <button type="button" class="btn small-btn" data-desk-code>Enter the code</button>`);
+  }
+
+  async function sendFree(text) {
+    if (!ownerCode()) { needCode(); return; }
+    try {
+      const d = await freeCall("", { question: text, session: state.freeSession || null, market: (state.mode === "trade" ? state.tpack?.symbol : state.pack?.ticker) || null });
+      keep("qs_desk_job", d.id);
+      await followFree(d.id, d);
+    } catch (e) {
+      if (e.status === 403) needCode(); else addMsg("err", esc(e.message));
+    }
+  }
+
+  async function resumeFree() {
+    const link = new URLSearchParams(location.search).get("desk");
+    const id = /^[0-9a-f]{32}$/.test(link || "") ? link : kept("qs_desk_job");
+    if (!id || !ownerCode()) return;
+    try { await followFree(id); } catch (e) { if (e.status === 404) keep("qs_desk_job", null); }
+  }
+
   async function sendDesk(text) {
+    if (engine() === "free") return sendFree(text);
     if (!state.ai) { toast("AI is off: pick one in AI settings"); openAiSettings(); return; }
     if (state.provider && state.provider !== "claude") { toast("The research desk needs Claude: switch the AI to Claude in AI settings"); return; }
     if (state.busy) return;
@@ -88,14 +185,22 @@
     const form = document.getElementById("composer");
     if (!form || document.getElementById("deskBtn")) return;
     form.insertAdjacentHTML("afterbegin", `<button type="button" id="deskBtn" class="btn icon desk-btn" aria-pressed="false"
-      title="Research desk: specialist agents research the question together and every figure is sourced (uses your Claude key)">Desk</button>`);
+      title="Research desk: specialist agents research the question together and every figure is sourced">Desk</button>
+      <select id="deskEngine" class="desk-engine" aria-label="Which AI the desk uses" hidden><option value="free">Free</option><option value="claude">Claude (paid)</option></select>`);
+    const pick = document.getElementById("deskEngine");
+    pick.value = engine();
+    const mark = () => pick.classList.toggle("free", pick.value === "free");
+    mark();
+    pick.addEventListener("change", () => { keep("qs_desk_engine", pick.value); mark(); });
+    document.addEventListener("click", (e) => { if (e.target.closest("[data-desk-code]") && typeof openAlerts === "function") openAlerts(); });
     document.getElementById("deskBtn").addEventListener("click", () => setDesk(!state.desk));
     let on = false;
     try { on = localStorage.getItem("qs_desk") === "1"; } catch (e) { /* private mode */ }
     setDesk(on);
+    setTimeout(resumeFree, 1200);  // an answer still on its way, or opened from its notification
     // runs before app.js's own submit handler (capture on the document), only when the desk is on and nothing is attached
     document.addEventListener("submit", (e) => {
-      if (e.target.id !== "composer" || !state.desk || state.attach) return;
+      if (e.target.id !== "composer" || !state.desk || state.attach) return;  // a picture goes to the normal chat
       const ta = document.getElementById("msgInput");
       const text = ta.value.trim();
       if (!text) return;

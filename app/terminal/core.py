@@ -137,7 +137,7 @@ class Run:
                                    "model": self.model, "mode": self.mode, "at": time.time(), "seconds": round(secs, 1),
                                    "plan_ready": self.mode == "plan" and bool(raw)})
         self.session.save()
-        yield {"type": "end", "seconds": secs, "usd": cost.get("usd"), "agents": cost.get("agents", 0), "data_calls": cost.get("data_calls", 0),
+        yield {"type": "end", "session": self.session.id, "seconds": secs, "usd": cost.get("usd"), "agents": cost.get("agents", 0), "data_calls": cost.get("data_calls", 0),
                "tokens": self.backend.tokens if self.backend else None}
 
 

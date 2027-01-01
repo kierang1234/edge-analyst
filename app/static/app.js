@@ -144,7 +144,7 @@ function refreshAi() {
   pill.textContent = state.ai ? `AI: ${PROVIDER_LABEL[state.provider]}` : "AI off";
   pill.className = `ai-status ${state.ai ? "on" : "off"}`;
   pill.title = "AI settings";
-  $("#msgInput").placeholder = state.ai ? MODE_COPY[state.mode].chat : "AI is off: tap AI at the top to pick one";
+  $("#msgInput").placeholder = state.desk ? "Ask the research desk" : state.ai ? MODE_COPY[state.mode].chat : "AI is off: tap AI at the top to pick one";
 }
 
 function openAiSettings() { openProviderSettings(); }

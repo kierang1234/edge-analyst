@@ -384,6 +384,13 @@ upcoming event risk.
   agent the code and refuse another market's card (the local model took the Nasdaq for US30 and quoted the Dow's stop). `agent_tool`: the news agent is `news_agent`.
 - The website passes no session / backend to `desk.ask` and behaves as before. Tests: `tests/test_terminal.py`. EDGE_NO_RECORD=1 when testing (no desk views recorded).
 
+### The same desk, free, on the website / app (1 Jan 2027, user's request)
+- Desk button -> Free (default; `app/static/desk.js`, select #deskEngine, hidden on phones while Free): the question waits in the online journal (table desk_jobs),
+  the worker on the Mac (`app/deskfree.py`, launchd com.edgeanalyst.desk, always on, log data/desk_worker.log) answers it with `python -m app.terminal --json --free`
+  and writes the progress back; `/api/desk/free[/id[/stop]]`, owner only (alert code): never open it to visitors, it runs things on the Mac.
+- Mac asleep = "offline"; a question is kept 12 hours. Push when ready (tag desk:<id>, link /?m=trade&desk=<id>). Never log a question. Tests: `tests/test_deskfree.py`.
+- After changing app/deskfree.py: `launchctl kickstart -k gui/$(id -u)/com.edgeanalyst.desk` (the terminal engine itself is started fresh for each question).
+
 ## Daily AI desk and your-trades pattern finder (6 Dec 2026, user's request: "run like the TradingAgents system ... decide if a stock,
 index or commodity is a buy or sell"; and "if I log demo trades, figure out strategies that would have got those profits")
 - `quantscreen/agents/desk_daily.py`: per market, evidence in code (weekly / daily / hourly `tf_summary`, daily returns, 50/200-day and

@@ -27,6 +27,7 @@ def _malloc_limits() -> None:
 
 _malloc_limits()
 
+from pydantic import BaseModel
 from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, Response, StreamingResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
@@ -1680,6 +1681,43 @@ def desk_memory(request: Request, market: Optional[str] = None):
     _push_auth(request)
     from quantscreen.deskmemory import memory
     return jsonable(memory(market))
+
+
+class DeskQuestion(BaseModel):
+    question: str
+    session: Optional[str] = None
+    market: Optional[str] = None
+
+
+@app.post("/api/desk/free")
+def desk_free_ask(q: DeskQuestion, request: Request):
+    """The Desk's free option (app/deskfree.py): the question waits in the online journal until the user's Mac answers it. Owner only."""
+    _push_auth(request)
+    from . import deskfree
+    try:
+        return deskfree.ask(q.question, q.session, q.market)
+    except deskfree.Refused as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/desk/free/{job}")
+def desk_free_view(job: str, request: Request):
+    _push_auth(request)
+    from . import deskfree
+    d = deskfree.view(job)
+    if d is None:
+        raise HTTPException(404, "That question isn't here.")
+    return d
+
+
+@app.post("/api/desk/free/{job}/stop")
+def desk_free_stop(job: str, request: Request):
+    _push_auth(request)
+    from . import deskfree
+    d = deskfree.stop(job)
+    if d is None:
+        raise HTTPException(404, "That question isn't here.")
+    return d
 
 
 @app.post("/api/desk")

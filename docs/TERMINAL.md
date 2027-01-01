@@ -34,3 +34,8 @@ No Tauric account, data or sync; no web search on the free model; the answer app
 on the free model (one model in memory). Claude is offered by `/model` after `/login` with your own paid Anthropic key.
 
 Sessions, history and a saved key stay in `~/.edge-analyst` on this Mac (readable only by you), outside this public repository.
+
+## The same desk in the app
+
+On the website or the installed app, press **Desk** and ask. It is free: your Mac answers with the same engine, so the Mac must be on and awake with Ollama open.
+If it is asleep, the question is kept for 12 hours. The device needs your alert code (Alerts button). Conversations asked in the app also appear under `/resume` here.
