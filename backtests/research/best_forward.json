@@ -1,5 +1,5 @@
 {
- "built": "2026-12-31 04:33",
+ "built": "2027-01-01 02:16",
  "prereg": "research/forward_best.json",
  "start": "2026-12-01",
  "cells": [
@@ -41,9 +41,9 @@
    "fill_time": "2026-12-01",
    "fill": 50771.17,
    "stop": 46374.25,
-   "mark_r": -0.184,
-   "nights": 29,
-   "financing_r": 0.0278
+   "mark_r": -0.284,
+   "nights": 30,
+   "financing_r": 0.0288
   },
   {
    "strategy": "B3",
@@ -67,35 +67,35 @@
   }
  ],
  "rotation": {
-  "month_end": "2026-11-30",
+  "month_end": "2026-12-31",
   "hold": [
    "^FTSE",
-   "^DJI",
+   "^STOXX50E",
    "^GDAXI"
   ],
   "ranking": {
-   "^N225": 18.7,
-   "^FTSE": 10.8,
-   "^RUT": 7.5,
-   "^STOXX50E": 6.7,
-   "^GSPC": 6.7,
-   "^DJI": 5.8,
-   "^GDAXI": 5.2,
-   "^NDX": 5.0
+   "^N225": 14.0,
+   "^FTSE": 8.0,
+   "^NDX": 5.9,
+   "^STOXX50E": 4.7,
+   "^GDAXI": 4.6,
+   "^GSPC": 4.3,
+   "^DJI": 0.7,
+   "^RUT": -0.4
   },
   "above_210d": {
    "^GSPC": false,
    "^NDX": false,
-   "^DJI": true,
+   "^DJI": false,
    "^RUT": false,
    "^GDAXI": true,
    "^FTSE": true,
    "^N225": false,
-   "^STOXX50E": false
+   "^STOXX50E": true
   },
   "hold_cfd": [
    "UK100",
-   "US30",
+   "EU50",
    "DE40"
   ]
  },

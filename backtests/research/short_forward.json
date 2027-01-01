@@ -1,5 +1,5 @@
 {
- "built": "2026-12-31 04:35",
+ "built": "2027-01-01 02:17",
  "preregs": [
   "forward_short_v1",
   "forward_short_d1",
@@ -33,7 +33,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-08-09",
+   "next_checkpoint_est": "2027-08-10",
    "backtest": {
     "trades_per_year": 148.8,
     "avg_r": 0.0363,
@@ -58,7 +58,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-12-03",
+   "next_checkpoint_est": "2027-12-04",
    "backtest": {
     "trades_per_year": 103.8,
     "avg_r": 0.0178,
@@ -74,12 +74,12 @@
    "prereg": "forward_short_v1",
    "start": "2026-12-07",
    "markets": 19,
-   "closed": 35,
-   "open": 6,
-   "total_r": -1.25,
-   "avg_r_so_far": -0.0357,
-   "won_pct": 48.6,
-   "signal_days": 3,
+   "closed": 36,
+   "open": 5,
+   "total_r": -2.29,
+   "avg_r_so_far": -0.0637,
+   "won_pct": 47.2,
+   "signal_days": 4,
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
@@ -108,7 +108,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-06-09",
+   "next_checkpoint_est": "2027-06-10",
    "backtest": {
     "trades_per_year": 227.7,
     "avg_r": 0.015,
@@ -133,7 +133,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-10-13",
+   "next_checkpoint_est": "2027-10-14",
    "backtest": {
     "trades_per_year": 116.2,
     "avg_r": 0.0314,
@@ -158,7 +158,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-05-10",
+   "next_checkpoint_est": "2027-05-11",
    "backtest": {
     "trades_per_year": 227.1,
     "avg_r": 0.0144,
@@ -183,7 +183,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2028-01-09",
+   "next_checkpoint_est": "2028-01-10",
    "backtest": {
     "trades_per_year": 96.7,
     "avg_r": 0.0052,
@@ -208,7 +208,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2029-07-23",
+   "next_checkpoint_est": "2029-07-24",
    "backtest": {
     "trades_per_year": 37.5,
     "avg_r": 0.0389,
@@ -233,7 +233,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-10-09",
+   "next_checkpoint_est": "2027-10-10",
    "backtest": {
     "trades_per_year": 111.1,
     "avg_r": 0.0157,
@@ -258,7 +258,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2031-01-23",
+   "next_checkpoint_est": "2031-01-24",
    "backtest": {
     "trades_per_year": 24.6,
     "avg_r": 0.1761,
@@ -1879,7 +1879,7 @@
    "fill": 25409.599609375,
    "stop": 24705.41190011161,
    "net_r": -0.4979425943886449,
-   "gross_r": -0.46997301202002834,
+   "gross_r": -0.4699730120200283,
    "exit_reason": "time",
    "timeframe": "1d",
    "prefix": "short"
@@ -1898,6 +1898,23 @@
    "net_r": -0.6224282429858053,
    "gross_r": -0.5874662650250346,
    "exit_reason": "time",
+   "timeframe": "1d",
+   "prefix": "short"
+  },
+  {
+   "strategy": "E21a",
+   "group": "short",
+   "name": "Daily trend, <=5 days",
+   "symbol": "^RUT",
+   "side": 1,
+   "signal_time": "2026-12-24 00:00:00+00:00",
+   "fill_time": "2026-12-28 00:00:00+00:00",
+   "exit_time": "2026-12-31 00:00:00+00:00",
+   "fill": 2693.1298828125,
+   "stop": 2611.2398507254466,
+   "net_r": -1.042751688569973,
+   "gross_r": -1.0250000000000001,
+   "exit_reason": "stop",
    "timeframe": "1d",
    "prefix": "short"
   }

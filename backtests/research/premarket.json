@@ -1,7 +1,7 @@
 {
- "built": "2026-12-31 04:35",
- "data_to": "2026-12-30",
- "for_session": "2026-12-31",
+ "built": "2027-01-01 02:17",
+ "data_to": "2026-12-31",
+ "for_session": "2027-01-01",
  "markets": [
   {
    "market": "US100",
@@ -20,10 +20,10 @@
      "possible": false,
      "fires_below_etf": 668.22,
      "above_etf": 689.41,
-     "stop_cfd_points": 1450.5,
+     "stop_cfd_points": 1435.2,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 27497.2,
-     "above_cfd": 28369.1,
+     "fires_below_cfd": 27207.0,
+     "above_cfd": 28069.7,
      "entry": "buy at the next session's open after that close",
      "stop": "2.5 ATR(14) below the fill (ATR 14.10 on QQQ)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
@@ -51,10 +51,10 @@
      "possible": false,
      "fires_below_etf": 727.77,
      "above_etf": 736.6,
-     "stop_cfd_points": 276.8,
+     "stop_cfd_points": 274.3,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 7313.0,
-     "above_cfd": 7401.7,
+     "fires_below_cfd": 7247.3,
+     "above_cfd": 7335.2,
      "entry": "buy at the next session's open after that close",
      "stop": "2.5 ATR(14) below the fill (ATR 11.02 on SPY)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
@@ -88,7 +88,7 @@
      "name": "Index momentum rotation",
      "tier": 1,
      "side": "long",
-     "status": "held after the 2026-11-30 month-end (top 3 by 1-year return, above the 210-day line)",
+     "status": "held after the 2026-12-31 month-end (top 3 by 1-year return, above the 210-day line)",
      "exit": "out at the next open after a month-end it drops out of the top 3; 5 ATR stop",
      "evidence": "unseen data +0.36R a trade (CFD) over 286 trades, interval +0.14 to +0.62, positive every decade. Not proven."
     },
@@ -107,26 +107,7 @@
   {
    "market": "US30",
    "setups": [],
-   "positions": [
-    {
-     "id": "B3",
-     "name": "Index momentum rotation",
-     "tier": 1,
-     "side": "long",
-     "status": "held after the 2026-11-30 month-end (top 3 by 1-year return, above the 210-day line)",
-     "exit": "out at the next open after a month-end it drops out of the top 3; 5 ATR stop",
-     "evidence": "unseen data +0.36R a trade (CFD) over 286 trades, interval +0.14 to +0.62, positive every decade. Not proven."
-    },
-    {
-     "id": "TREND",
-     "name": "Monthly index trend",
-     "tier": 2,
-     "side": "long",
-     "status": "in: above its 210-day average and its level a year ago at the last month-end",
-     "exit": "out after the first month-end that fails either test; 5 ATR stop",
-     "evidence": "unseen international data +0.93R over 407 trades; most of it before 2010 (-0.20R 2010-19). Not proven."
-    }
-   ],
+   "positions": [],
    "watch": [
     {
      "id": "E20",
@@ -140,10 +121,10 @@
      "possible": false,
      "fires_below_etf": 497.56,
      "above_etf": 507.17,
-     "stop_cfd_points": 1582.6,
+     "stop_cfd_points": 1568.6,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 49838.3,
-     "above_cfd": 50800.9,
+     "fires_below_cfd": 49397.7,
+     "above_cfd": 50351.8,
      "entry": "buy at the next session's open after that close",
      "stop": "2.5 ATR(14) below the fill (ATR 6.32 on DIA)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
@@ -171,10 +152,10 @@
      "possible": false,
      "fires_below_etf": 262.57,
      "above_etf": 280.13,
-     "stop_cfd_points": 102.0,
+     "stop_cfd_points": 101.1,
      "exit_rule": "pdh5",
-     "fires_below_cfd": 2646.4,
-     "above_cfd": 2823.4,
+     "fires_below_cfd": 2622.6,
+     "above_cfd": 2798.0,
      "entry": "buy at the next session's open after that close",
      "stop": "2.5 ATR(14) below the fill (ATR 4.05 on IWM)",
      "targets": "no fixed target: sell at the next open after a close above the previous day's high; out after 5 days at most",
@@ -194,7 +175,7 @@
      "name": "Index momentum rotation",
      "tier": 1,
      "side": "long",
-     "status": "held after the 2026-11-30 month-end (top 3 by 1-year return, above the 210-day line)",
+     "status": "held after the 2026-12-31 month-end (top 3 by 1-year return, above the 210-day line)",
      "exit": "out at the next open after a month-end it drops out of the top 3; 5 ATR stop",
      "evidence": "unseen data +0.36R a trade (CFD) over 286 trades, interval +0.14 to +0.62, positive every decade. Not proven."
     }
@@ -210,7 +191,17 @@
   {
    "market": "EU50",
    "setups": [],
-   "positions": [],
+   "positions": [
+    {
+     "id": "B3",
+     "name": "Index momentum rotation",
+     "tier": 1,
+     "side": "long",
+     "status": "held after the 2026-12-31 month-end (top 3 by 1-year return, above the 210-day line)",
+     "exit": "out at the next open after a month-end it drops out of the top 3; 5 ATR stop",
+     "evidence": "unseen data +0.36R a trade (CFD) over 286 trades, interval +0.14 to +0.62, positive every decade. Not proven."
+    }
+   ],
    "watch": []
   }
  ],
@@ -225,35 +216,35 @@
   }
  ],
  "rotation": {
-  "month_end": "2026-11-30",
+  "month_end": "2026-12-31",
   "hold": [
    "^FTSE",
-   "^DJI",
+   "^STOXX50E",
    "^GDAXI"
   ],
   "ranking": {
-   "^N225": 18.7,
-   "^FTSE": 10.8,
-   "^RUT": 7.5,
-   "^STOXX50E": 6.7,
-   "^GSPC": 6.7,
-   "^DJI": 5.8,
-   "^GDAXI": 5.2,
-   "^NDX": 5.0
+   "^N225": 14.0,
+   "^FTSE": 8.0,
+   "^NDX": 5.9,
+   "^STOXX50E": 4.7,
+   "^GDAXI": 4.6,
+   "^GSPC": 4.3,
+   "^DJI": 0.7,
+   "^RUT": -0.4
   },
   "above_210d": {
    "^GSPC": false,
    "^NDX": false,
-   "^DJI": true,
+   "^DJI": false,
    "^RUT": false,
    "^GDAXI": true,
    "^FTSE": true,
    "^N225": false,
-   "^STOXX50E": false
+   "^STOXX50E": true
   },
   "hold_cfd": [
    "UK100",
-   "US30",
+   "EU50",
    "DE40"
   ]
  },
