@@ -39,7 +39,8 @@ def refresh(log=print):
         time.sleep(0.6)
 
 
-NO_31_DEC = {"^GDAXI", "^N225"}  # Frankfurt and Tokyo don't trade on 31 December
+# Frankfurt and Tokyo don't trade on 31 December; Yahoo's Euro Stoxx 50 has had no usable 31 December bar since 2010 (missing or flat)
+NO_31_DEC = {"^GDAXI", "^N225", "^STOXX50E"}
 
 
 def _month_done(sym: str, last: pd.Timestamp) -> bool:

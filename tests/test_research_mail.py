@@ -59,6 +59,7 @@ def test_trend_position_follows_the_tested_rule():
     turn = up.copy()
     turn.loc["2026-10-20":"2026-10-30"] = 50.0  # October failed, November passes: a new signal on the last bar
     assert FC.trend_position("^FTSE", turn, none)["position"] == "buy"
+    assert FC._month_done("^STOXX50E", pd.Timestamp("2026-12-30"))  # the 1 Jan 2027 e-mail called EU50 out on November's close
     assert FC._month_done("^GDAXI", pd.Timestamp("2026-12-30")) and not FC._month_done("^GSPC", pd.Timestamp("2026-12-30"))
 
 
