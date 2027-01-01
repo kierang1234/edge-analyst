@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01 02:17",
+ "built": "2027-01-01 04:34",
  "preregs": [
   "forward_short_v1",
   "forward_short_d1",
@@ -1913,7 +1913,7 @@
    "fill": 2693.1298828125,
    "stop": 2611.2398507254466,
    "net_r": -1.042751688569973,
-   "gross_r": -1.0250000000000001,
+   "gross_r": -1.025,
    "exit_reason": "stop",
    "timeframe": "1d",
    "prefix": "short"

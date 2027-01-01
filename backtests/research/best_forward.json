@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01 02:16",
+ "built": "2027-01-01 04:33",
  "prereg": "research/forward_best.json",
  "start": "2026-12-01",
  "cells": [
@@ -61,9 +61,9 @@
    "fill_time": "2026-12-01",
    "fill": 10694.3,
    "stop": 10115.48,
-   "mark_r": 0.439,
-   "nights": 29,
-   "financing_r": 0.0445
+   "mark_r": 0.46,
+   "nights": 30,
+   "financing_r": 0.046
   }
  ],
  "rotation": {
@@ -75,7 +75,7 @@
   ],
   "ranking": {
    "^N225": 14.0,
-   "^FTSE": 8.0,
+   "^FTSE": 8.1,
    "^NDX": 5.9,
    "^STOXX50E": 4.7,
    "^GDAXI": 4.6,
