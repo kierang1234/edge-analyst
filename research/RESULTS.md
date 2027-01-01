@@ -314,3 +314,8 @@ figure use DE40's spread % and US500's fee, estimates). Walk-forward (developmen
 development history (in-sample, every year): base +0.074R over 684 trades (gross +0.122R), trend +0.103R over 439, but random holds of the
 same indices and lengths did better: the gain is the equity premium, not the seasonal ranking. Not a finalist; nothing joins virtual trading
 (negative walk-forward record). Never re-run; a changed rule (e.g. long-short, commodities) is a new id.
+
+## Account-level check of the ETF rules (1 Jan 2027, `research/account_level.json` -> ACCOUNT_LEVEL.md)
+Registered before the run, one look, on data already seen (descriptive). 2008-01 to 2026-11, 180 ETFs, equal slots, no borrowing, estimated Invest costs.
+ETF-TREND 3.39% a year (Sharpe 0.53, max drawdown -13.8%), X2501 3.98% (0.53, -15.4%), half of each 3.74% (0.60, -10.9%); SPY held 10.90% (0.62, -52.3%).
+Verdict for all three: SAFER, NOT RICHER. Uninvested cash earned 0% by assumption. Never re-run; a changed version is a new id.

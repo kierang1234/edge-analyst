@@ -309,6 +309,12 @@ upcoming event risk.
   UTC walk-forward + signals; commits to main and deploys. Universes: `us_broad` (S&P 500/400/600 + Nasdaq-100 today's members,
   `data/sp500.py fetch_broad`), `commodities` (18 Yahoo futures), `us_filings` (us_large_frozen + Nasdaq-100).
 
+## Account-level check (1 Jan 2027)
+- `research/account_level.json` / `.py` -> ACCOUNT_LEVEL.md, backtests/research/account_level.json (one look, never re-run; seen data, descriptive): ETF-TREND, X2501
+  and half of each, as Invest shares without borrowing, 2008 to Nov 2026: 3.4-4.0% a year with an 11-15% max drawdown, against 10.9% and 52% for holding SPY.
+  SAFER, NOT RICHER. A positive average R is not the same as beating an index fund: say so whenever these rules are presented as opportunities.
+- E24's open trades never show in calendar_forward.json: its plug-in only makes a trade once the exit bar (trading day 3) exists. Not a fault.
+
 ## Installed app and push alerts (4 Dec 2026, user's request; free only)
 - The site is a PWA (`app/static/manifest.json`, id "/", start_url "/?m=trade"; `/sw.js` with Service-Worker-Allowed: /; no caching of
   /api data). iPhone: Safari > Share > Add to Home Screen (iOS 16.4+); Mac: Safari > File > Add to Dock (or Chrome's install).
