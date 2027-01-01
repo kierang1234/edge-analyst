@@ -201,6 +201,11 @@ def due(only: str | None = None) -> int:
             research_due()
         except Exception as e:
             print(f"research callouts failed: {type(e).__name__}")
+        try:  # the monthly shortlist (1 Jan 2027): full paper plans from the rules that held up, once per month-end
+            from .shortlist import maybe_send as shortlist_send
+            shortlist_send()
+        except Exception as e:
+            print(f"shortlist email failed: {type(e).__name__}")
         try:  # the monthly ETF trend email (Invest, TRIAL): once per new month-end, whatever the market hours
             from .etf_monthly import maybe_send
             maybe_send()
@@ -227,7 +232,7 @@ def due(only: str | None = None) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="quantscreen.notify")
-    ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop", "settle", "results", "send-report", "etf-trend", "research-weekly", "turn-of-month", "index-trend"])
+    ap.add_argument("cmd", choices=["setup", "setups", "movers", "due", "stop", "settle", "results", "send-report", "etf-trend", "research-weekly", "turn-of-month", "index-trend", "shortlist"])
     ap.add_argument("file", nargs="?", help="send-report: the report file to email")
     ap.add_argument("--subject", default="Edge Analyst report")
     ap.add_argument("--preview", help="write the email to this HTML file instead of sending it")
@@ -244,6 +249,10 @@ def main(argv=None) -> int:
         fn = {"research-weekly": RM.weekly, "turn-of-month": RM.turn_of_month, "index-trend": RM.trend}[a.cmd]
         fn(force=a.force, preview=a.preview)
         return
+    if a.cmd == "shortlist":
+        from .shortlist import maybe_send
+        maybe_send(force=a.force, preview=a.preview)
+        return 0
     if a.cmd == "etf-trend":  # the monthly ETF trend email: --preview FILE to look, --force to send again
         from .etf_monthly import maybe_send
         maybe_send(force=a.force, preview=a.preview)

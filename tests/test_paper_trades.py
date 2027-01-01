@@ -173,7 +173,10 @@ def test_scanner_covers_every_15m_strategy_twice():
     from quantscreen.book import live_scan as L
     st = L.strategies()
     ids = {s["id"] for s in st}
-    assert {"S43", "S25", "S26", "X702", "S34", "S40"} <= ids and len(L.MARKETS) == 18
+    from quantscreen.book.live import cached_signals
+    rows = (cached_signals().get("scoreboard") or {}).get("rows", [])
+    dropped = {r["strategy"] for r in rows if r["group"] == "cfd_proxies" and r["status"] == "DROPPED"}  # S34 since 1 Jan 2027
+    assert {"S43", "S25", "S26", "X702", "S34", "S40"} - dropped <= ids and not ids & dropped and len(L.MARKETS) == 18
     assert all(s["spec"]["base"]["timeframe"] == "15m" for s in st)
     s43 = [s for s in st if s["id"] == "S43"]
     assert {s["variant"] for s in s43} == {"stoch_rsi+volume+order_flow+htf_bias", "base"} and sum(s["every_signal"] for s in s43) == 1

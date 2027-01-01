@@ -85,6 +85,10 @@ def run(log=print) -> dict:
                           "nights": int(x["nights"]), "financing_r": round(float(fin / x["risk"]), 4)})
     st = rotation_state(3)
     st["hold_cfd"] = [PRE["markets"].get(s, s) for s in st["hold"]]
+    st["levels"] = {}  # 1 Jan 2027, for the monthly shortlist e-mail: the month-end close and the frozen rule's 5 ATR stop from it
+    for s in st["hold"]:
+        d = D.daily(s).loc[:pd.Timestamp(st["month_end"], tz="UTC") + pd.Timedelta(hours=23)].iloc[-1]
+        st["levels"][PRE["markets"].get(s, s)] = {"close": round(float(d["Close"]), 2), "stop": round(float(d["Close"] - 5 * d["atr"]), 2), "gain_1y": st["ranking"].get(s)}
     vt = [{"strategy": x["strategy"], "group": "best", "name": NAMES.get(x["strategy"]), "symbol": PRE["markets"].get(x["market"], x["market"]),
            "side": int(x["side"]), "signal_time": str(x["signal_time"]), "fill_time": str(x["fill_time"]), "exit_time": str(x["exit_time"]),
            "fill": float(x["fill"]), "stop": float(x["stop"]), "net_r": float(x["net_r"]), "gross_r": float(x["gross_r"]),

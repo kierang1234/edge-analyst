@@ -313,6 +313,10 @@ upcoming event risk.
 - `research/account_level.json` / `.py` -> ACCOUNT_LEVEL.md, backtests/research/account_level.json (one look, never re-run; seen data, descriptive): ETF-TREND, X2501
   and half of each, as Invest shares without borrowing, 2008 to Nov 2026: 3.4-4.0% a year with an 11-15% max drawdown, against 10.9% and 52% for holding SPY.
   SAFER, NOT RICHER. A positive average R is not the same as beating an index fund: say so whenever these rules are presented as opportunities.
+- Monthly shortlist e-mail (user's call "Keep both", 1 Jan 2027; intraday e-mails unchanged): `quantscreen/notify/shortlist.py`, from the hourly `notify due`, once per
+  month-end in the first 7 days: a full paper plan for each NEW position of ETF-TREND and B3 (levels from best_forward.json `rotation.levels`), what they drop, other dated
+  ideas. `python -m quantscreen.notify shortlist --preview FILE | --force`. Missing data is said, never filled.
+- `altdata.snapshot.load_for_site` uses the committed snapshot when its calendar is newer than the Mac's data/altdata.db.
 - E24's open trades never show in calendar_forward.json: its plug-in only makes a trade once the exit bar (trading day 3) exists. Not a fault.
 
 ## Installed app and push alerts (4 Dec 2026, user's request; free only)

@@ -94,17 +94,21 @@ def write(store: AltStore | None = None, path: Path | None = None) -> Path:
 
 
 def load_for_site(store_path: Path | None = None, committed: Path | None = None) -> dict:
-    """The live local database when it has data (the Mac), else the committed snapshot (Render)."""
+    """The live local database when it has data (the Mac) and isn't older than the committed snapshot, else that snapshot (Render).
+    The cloud refreshes the snapshot twice a week; the Mac's database can be weeks behind (found 1 Jan 2027: no jobs or CPI dates)."""
     from .insider_live import SAVED, read_saved
     from .store import DB_PATH
     db = Path(store_path or DB_PATH)
+    f = Path(committed or OUT)
     if db.exists():
         st = AltStore(db)
         if len(st.load("events")):
-            d = with_live(build(st), read_saved())
-            d["source"] = "local database"
-            return d
-    f = Path(committed or OUT)
+            d = build(st)
+            theirs = (json.loads(f.read_text()).get("fetched") or {}).get("calendar") if f.exists() else None
+            if not theirs or theirs <= ((d.get("fetched") or {}).get("calendar") or ""):
+                d = with_live(d, read_saved())
+                d["source"] = "local database"
+                return d
     if not f.exists():
         return {}
     key = (str(f), f.stat().st_mtime, SAVED.stat().st_mtime if SAVED.exists() else None)

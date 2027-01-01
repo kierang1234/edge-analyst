@@ -155,6 +155,10 @@ def test_snapshot_falls_back_to_committed_file(tmp_path):
     assert d["source"] == "snapshot" and set(d) >= {"events", "insider", "congress", "contracts", "studies", "notes"}
     assert snapshot.load_for_site(tmp_path / "live.db", snap)["source"] == "local database"
     assert snapshot.load_for_site(tmp_path / "missing.db", tmp_path / "none.json") == {}
+    newer = json.loads(snap.read_text())
+    newer["fetched"] = {**(newer.get("fetched") or {}), "calendar": "2099-01-01T00:00:00+00:00"}
+    snap.write_text(json.dumps(newer))
+    assert snapshot.load_for_site(tmp_path / "live.db", snap)["source"] == "snapshot"  # the Mac's own copy is behind: use the newer one
 
 
 def test_api_eventrisk(monkeypatch):
