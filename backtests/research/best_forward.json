@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01 04:33",
+ "built": "2027-01-01 21:22",
  "prereg": "research/forward_best.json",
  "start": "2026-12-01",
  "cells": [
@@ -97,7 +97,24 @@
    "UK100",
    "EU50",
    "DE40"
-  ]
+  ],
+  "levels": {
+   "UK100": {
+    "close": 10960.3,
+    "stop": 10451.41,
+    "gain_1y": 8.1
+   },
+   "EU50": {
+    "close": 6311.32,
+    "stop": 5958.75,
+    "gain_1y": 4.7
+   },
+   "DE40": {
+    "close": 26585.06,
+    "stop": 24982.25,
+    "gain_1y": 4.6
+   }
+  }
  },
  "virtual_trades": [
   {

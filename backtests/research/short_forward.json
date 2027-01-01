@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01 04:34",
+ "built": "2027-01-01 21:23",
  "preregs": [
   "forward_short_v1",
   "forward_short_d1",
@@ -58,7 +58,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-12-04",
+   "next_checkpoint_est": "2027-12-05",
    "backtest": {
     "trades_per_year": 103.8,
     "avg_r": 0.0178,
@@ -83,7 +83,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-02-13",
+   "next_checkpoint_est": "2027-02-14",
    "backtest": {
     "trades_per_year": 536.7,
     "avg_r": -0.0251,
@@ -108,7 +108,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-06-10",
+   "next_checkpoint_est": "2027-06-11",
    "backtest": {
     "trades_per_year": 227.7,
     "avg_r": 0.015,
@@ -158,7 +158,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-05-11",
+   "next_checkpoint_est": "2027-05-12",
    "backtest": {
     "trades_per_year": 227.1,
     "avg_r": 0.0144,
@@ -233,7 +233,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2027-10-10",
+   "next_checkpoint_est": "2027-10-11",
    "backtest": {
     "trades_per_year": 111.1,
     "avg_r": 0.0157,
@@ -258,7 +258,7 @@
    "status": "TESTING",
    "looks": [],
    "next_checkpoint": 100,
-   "next_checkpoint_est": "2031-01-24",
+   "next_checkpoint_est": "2031-01-25",
    "backtest": {
     "trades_per_year": 24.6,
     "avg_r": 0.1761,

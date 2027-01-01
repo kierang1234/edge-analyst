@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01 04:33",
+ "built": "2027-01-01 21:22",
  "prereg": "research/forward_calendar.json",
  "start": "2026-11-30",
  "cells": [
@@ -116,7 +116,7 @@
     "position": "out"
    },
    "trend_condition_now": "below",
-   "last_close": 49520.8,
+   "last_close": 49520.78,
    "data_to": "2026-12-31",
    "next_turn_of_month_entry": "2027-01-28"
   },
