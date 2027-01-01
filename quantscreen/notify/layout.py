@@ -29,7 +29,7 @@ GLOSSARY = {
     "virtual": "a paper trade the system records automatically, with the same rules and Trading 212 costs: no money is used.",
     "closed": "trades that have finished (hit the stop, a target or the time exit). Open trades aren't counted until they close.",
     "too_few": "under 30 closed trades is too few to judge: a few wins or losses in a row mean little.",
-    "testing": "TESTING = still collecting trades; VALIDATED = 30+ trades in line with its backtest (a flag for you, never automatic); "
+    "testing": "TESTING = still collecting trades; ON TRACK, NOT PROVEN = 30+ trades, positive and in line with its backtest, which can still be luck; "
                "AVOID = the last 30 are below zero and worse than the backtest.",
     "vs_backtest": "whether the live (virtual) average so far is better than, in line with, or worse than the backtest's average.",
     "eur": "what the R total would be in euros at 0.5% risk a trade on a €10,000 account (€50 a trade).",

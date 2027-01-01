@@ -285,7 +285,8 @@ def weekly(now: pd.Timestamp | None = None, force: bool = False, preview: str | 
     for name in ("forward.json", "my_forward.json"):
         for c in _load(name).get("cells") or []:
             if c.get("status") in ("VALIDATED", "AVOID") or c.get("vs_backtest") == "worse":
-                flags.append(f"{c['id']}: {c.get('status')}{' (worse than its backtest)' if c.get('vs_backtest') == 'worse' else ''}")
+                shown = "on track, not proven" if c.get("status") == "VALIDATED" else c.get("status")  # the registration's word, which says too much
+                flags.append(f"{c['id']}: {shown}{' (worse than its backtest)' if c.get('vs_backtest') == 'worse' else ''}")
     summ.append(("Flags this week: " + "; ".join(flags)) if flags else "No promotions, downgrades or drift this week.")
     html_ = page("Weekly virtual-trade report", [E(x) for x in summ], sections,
                  ["virtual", "closed", "R", "after_costs", "win_rate", "avg_r", "eur", "too_few", "testing", "vs_backtest", "drift"])

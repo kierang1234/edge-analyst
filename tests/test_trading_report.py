@@ -24,3 +24,11 @@ def test_report_builds_without_the_journal():
     assert d["best"] and d["held"] and d["virtual"] is None
     md = T.markdown(d)
     assert "no trade" in md and "unavailable" in md
+
+
+def test_a_positive_average_alone_never_passes_the_judgement(monkeypatch):
+    """The forward tests' 'VALIDATED' means positive and in line with the backtest; the readiness rule also needs the range above 0."""
+    def passed(closed, ci):
+        monkeypatch.setattr(T, "_j", lambda f: {"cells": [{"id": "N3", "closed": closed, "avg_r": 0.2, "status": "VALIDATED", "ci95": ci}]} if f.startswith("best") else {})
+        return T.live_counts({})["N3"][2]
+    assert not passed(150, [-0.2, 0.6]) and not passed(150, None) and not passed(35, [0.1, 0.6]) and passed(150, [0.05, 0.6])

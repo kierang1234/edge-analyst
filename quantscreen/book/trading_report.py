@@ -42,11 +42,12 @@ def next_pre_holiday(day: pd.Timestamp, sessions: list | None = None) -> dict | 
 
 def live_counts(signals: dict) -> dict:
     """Closed virtual trades per best-supported strategy: {id: (closed, total_r, passed its own judgement)}."""
-    out, ok = {}, lambda st, n: st in PASSED and n >= JUDGE
+    out, ok = {}, lambda st, n, ci=None: st in PASSED and n >= JUDGE and (st != "VALIDATED" or bool(ci and ci[0] is not None and ci[0] > 0))
+    # "VALIDATED" only means positive and in line with the backtest, so the range itself must be above 0 as READY_RULES says
     for f in ("best_forward.json", "calendar_forward.json", "more_forward.json"):
         for c in _j(f).get("cells", []):
             k = int(c.get("closed") or 0)
-            out[c["id"]] = (k, round((c.get("avg_r") or 0) * k, 3), ok(c.get("status"), k))
+            out[c["id"]] = (k, round((c.get("avg_r") or 0) * k, 3), ok(c.get("status"), k, c.get("ci95")))
     cells = ((signals.get("scoreboard") or {}).get("lab") or {}).get("forward_lab_r25", {}).get("cells", [])
     n, t = sum(int(c["score"].get("trades") or 0) for c in cells), sum(float(c["score"].get("total_r") or 0) for c in cells)
     out["X2501"] = (n, round(t, 3), bool(cells) and all(ok(c["score"].get("status"), int(c["score"].get("trades") or 0)) for c in cells))

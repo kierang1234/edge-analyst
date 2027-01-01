@@ -639,7 +639,7 @@ async function loadResearch(where) {
     const rows = (d.cells || []).map((c) => `<tr><td>${esc(c.id)}</td><td class="num">${c.closed}${c.open ? ` <small class="muted">+${c.open} open</small>` : ""}</td>` +
       `<td class="num">${isNum(c.win_pct) ? c.win_pct + "%" : "–"}</td><td class="num">${R(c.avg_r)}</td><td class="num">${ci(c.ci95)}</td><td class="num">${c.profit_factor ?? "–"}</td>` +
       `<td class="num">${isNum(c.max_dd_r) ? c.max_dd_r + "R" : "–"}</td><td class="num">${c.current_losing_run ?? "–"}</td><td class="num">${R(c.last20)}</td><td class="num">${R(c.last50)}</td>` +
-      `<td class="num">${R(c.backtest?.avg_r)} <small class="muted">${c.backtest?.trades ?? 0}</small></td><td>${esc(c.vs_backtest || "–")}</td><td title="${esc(c.status_note || "")}"><b>${esc(c.status)}</b></td></tr>`).join("");
+      `<td class="num">${R(c.backtest?.avg_r)} <small class="muted">${c.backtest?.trades ?? 0}</small></td><td>${esc(c.vs_backtest || "–")}</td><td title="${esc(c.status_note || "")}"><b>${esc(c.status === "VALIDATED" ? "ON TRACK, NOT PROVEN" : c.status)}</b></td></tr>`).join("");
     const open = (d.open || []).map((o) => `<li>${esc(o.strategy)} ${esc(o.side)} ${esc(o.symbol)} from ${esc(o.fill)} (stop ${esc(o.stop)}): ${R(o.mark_r)} now, ${o.nights} night(s), financing so far ${R(o.financing_r)} (€${o.financing_eur})</li>`).join("");
     const calls = [...(d.callouts || []).map((c) => `${esc(c.strategy)}: ${esc(c.side)} ${esc(c.symbol)} at ${esc(c.entry)}, stop ${esc(c.stop_distance)} away (${esc(c.exit)})`),
       ...(d.scheduled || []).map((c) => `${esc(c.strategy)}: ${esc(c.side)} ${esc(c.symbol)} at ${esc(c.entry)}, out at ${esc(c.exit)}; stop ${esc(c.stop)}`)].map((x) => `<li>${x}</li>`).join("");
@@ -650,7 +650,7 @@ async function loadResearch(where) {
       <div class="sub-h">Next entries (virtual; place them yourself only if you choose to)</div><ul class="bullets small">${calls || "<li>none due</li>"}</ul>
       ${open ? `<div class="sub-h">Open virtual trades</div><ul class="bullets small">${open}</ul>` : ""}
       <p class="small">Portfolio account (${esc(p.rules || "")}): ${p.closed ?? 0} closed, ${R(p.avg_r)} a trade, ${isNum(p.equity_eur) ? "€" + p.equity_eur : "–"} at ${esc(d.sizing || "")}.</p>
-      <p class="small muted">All multi-day (up to 5 days): overnight CFD financing is charged every night held, as in the backtest. Under 30 closed trades a figure is too few to judge; VALIDATED is a flag for you, never an automatic switch. Rules: research/forward_research.json.</p></div>`;
+      <p class="small muted">All multi-day (up to 5 days): overnight CFD financing is charged every night held, as in the backtest. Under 30 closed trades a figure is too few to judge; ON TRACK, NOT PROVEN = 30+ trades, positive and in line with the backtest, which can still be luck: never an automatic switch. Rules: research/forward_research.json.</p></div>`;
   } catch (e) { el.innerHTML = ""; }
 }
 
@@ -667,13 +667,13 @@ async function loadCalendar(where) {
     const ci = (c) => (c && isNum(c[0]) ? `${num(c[0], 2)} to ${num(c[1], 2)}` : "–");
     const repRows = Object.entries(rep).flatMap(([sid, ds]) => Object.entries(ds).map(([k, x]) =>
       `<tr><td>${esc(sid)}</td><td>${esc(k)}</td><td class="num">${x.trades}</td><td class="num">${x.win_pct}%</td><td class="num">${R(x.avg_r)}</td><td class="num">${ci(x.ci95)}</td><td><b>${esc(x.verdict)}</b></td></tr>`)).join("");
-    const cells = (f.cells || []).map((c) => `<tr><td>${esc(c.id)} ${esc(c.name)}</td><td>${esc(c.hold)}</td><td class="num">${c.closed}${c.open ? ` <small class="muted">+${c.open} open</small>` : ""}</td><td class="num">${isNum(c.win_pct) ? c.win_pct + "%" : "–"}</td><td class="num">${R(c.avg_r)}</td><td><b>${esc(c.status)}</b></td></tr>`).join("");
+    const cells = (f.cells || []).map((c) => `<tr><td>${esc(c.id)} ${esc(c.name)}</td><td>${esc(c.hold)}</td><td class="num">${c.closed}${c.open ? ` <small class="muted">+${c.open} open</small>` : ""}</td><td class="num">${isNum(c.win_pct) ? c.win_pct + "%" : "–"}</td><td class="num">${R(c.avg_r)}</td><td><b>${esc(c.status === "VALIDATED" ? "ON TRACK, NOT PROVEN" : c.status)}</b></td></tr>`).join("");
     const mk = Object.entries(f.markets || {}).map(([m, s]) => `<tr><td>${esc(m)}</td><td>${esc(s.trend_condition_now || "–")}${s.trend?.position ? ` <small class="muted">rule: ${esc({ buy: "new signal", hold: "in", stopped: "stopped out " + (s.trend.stopped_on || ""), out: "out" }[s.trend.position] || s.trend.position)}</small>` : ""}</td><td>${esc(s.next_turn_of_month_entry || "–")}</td><td class="small muted">${esc(s.data_to || "")}</td></tr>`).join("");
     const open = (f.open || []).map((o) => `<li>${esc(o.strategy)} ${esc(o.market)} from ${o.fill} (${esc(o.fill_time)}), stop ${o.stop}: ${R(o.mark_r)} now, ${o.nights} nights, financing ${R(o.financing_r)} (€${o.financing_eur})</li>`).join("");
     const pf = d.portfolio || {}, best = d.best || {};
     const pfRows = Object.entries(pf.strategies || {}).map(([k, x]) => `<tr><td>${esc(k)}</td><td class="num">${x.signals ?? x.trades}</td><td class="num">${x.r_per_year > 0 ? "+" : ""}${x.r_per_year}</td><td class="num">${x.max_drawdown_pct}%</td><td class="num">${isNum(pf.eras?.["2010-2026"]?.[k]) ? (pf.eras["2010-2026"][k] > 0 ? "+" : "") + pf.eras["2010-2026"][k] : "–"}</td></tr>`).join("");
     const pc = pf.combined || {}, recent = pf.eras?.["2010-2026"]?.combined || {};
-    const bestRows = (best.cells || []).map((c) => `<tr><td>${esc(c.id)} ${esc(c.name)}</td><td>${esc(c.hold)}</td><td class="num">${c.closed}${c.open ? ` <small class="muted">+${c.open} open</small>` : ""}</td><td class="num">${R(c.avg_r)}</td><td><b>${esc(c.status)}</b></td></tr>`).join("");
+    const bestRows = (best.cells || []).map((c) => `<tr><td>${esc(c.id)} ${esc(c.name)}</td><td>${esc(c.hold)}</td><td class="num">${c.closed}${c.open ? ` <small class="muted">+${c.open} open</small>` : ""}</td><td class="num">${R(c.avg_r)}</td><td><b>${esc(c.status === "VALIDATED" ? "ON TRACK, NOT PROVEN" : c.status)}</b></td></tr>`).join("");
     const rot = best.rotation || {};
     el.innerHTML = `<div class="card"><div class="card-h"><h2>Best strategies: the ones that held up, combined</h2><span class="small muted">results/2026-11-30-new/BEST_STRATEGIES.md</span></div>
       <p class="small">Combined at 0.5% risk per signal: <b>${pc.pct_per_year_at_0_5 > 0 ? "+" : ""}${pc.pct_per_year_at_0_5 ?? "–"}% a year</b> since 1980 (max drawdown ${pc.max_drawdown_pct ?? "–"}%), <b>${recent.pct_per_year_at_0_5 > 0 ? "+" : ""}${recent.pct_per_year_at_0_5 ?? "–"}% a year since 2010</b>. The strategies barely move together, which is why combining helps.</p>

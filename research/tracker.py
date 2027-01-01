@@ -55,6 +55,10 @@ def _trades(source: str, keys: list) -> pd.DataFrame:
     return t.sort_values("exit_time")
 
 
+def lo_ok(out: dict) -> bool:
+    return bool(out.get("ci95")) and out["ci95"][0] is not None and out["ci95"][0] > 0
+
+
 def stats(t: pd.DataFrame, bt_avg: float) -> dict:
     if t.empty:
         return {"closed": 0, "status": "TESTING", "note": "no closed virtual trades yet"}
@@ -82,7 +86,7 @@ def stats(t: pd.DataFrame, bt_avg: float) -> dict:
     elif r[-30:].mean() < 0 and out["vs_backtest"] == "worse":
         out["status"], out["note"] = "AVOID", "the last 30 are below 0 and worse than the backtest"
     elif r.mean() > 0 and out["vs_backtest"] in ("in line", "better"):
-        out["status"], out["note"] = "VALIDATED (flag)", "30+ in line with the backtest and positive: a flag for you, never automatic"
+        out["status"], out["note"] = "ON TRACK, NOT PROVEN", ("30+ trades, positive and in line with the backtest" + ("" if lo_ok(out) else "; its 95% range still includes 0, so it could be luck"))
     else:
         out["status"], out["note"] = "TESTING", "30+ closed, not yet conclusive"
     if n >= 100:

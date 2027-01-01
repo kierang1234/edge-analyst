@@ -106,6 +106,6 @@ def test_tracker_stats_status_rules():
     s = stats(t([0.5, -1.0, 1.0]), 0.1)
     assert s["status"] == "TESTING" and s["closed"] == 3 and s["eur"] == round(0.5 * 50, 2) and s["losing_run_now"] == 0
     good = stats(t(list(np.tile([1.0, -0.5], 20))), 0.1)
-    assert good["status"].startswith("VALIDATED") and good["ci95"]
+    assert good["status"] == "ON TRACK, NOT PROVEN" and good["ci95"]
     bad = stats(t([-1.0] * 35), 0.5)
     assert bad["status"] == "AVOID" and bad["losing_run_now"] == 35
