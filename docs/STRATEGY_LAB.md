@@ -2031,3 +2031,4 @@ answer is "no trade".
 - Ranked: 1. B3 +0.137R, 2. N4 +0.118R, 3. ETF-TREND +0.098R, 4. E24 +0.039R, 5. C2 +0.032R, 6. B1 +0.025R, 7. X2501 +0.022R, 8. C3 +0.018R (promising, not confirmed), 9. TREND -0.173R (faded since 2010).
 - Caveats: E24 and C2 have made only about +0.002R a trade since 2010; X2501 depends on 2025 and the T-bill ETFs; B3's replication leans on pre-2010 trades and one Mexican trade.
 - **Nothing is proven: for every strategy the answer is still "no trade".**
+- **Deploy:** `python -m app.deploy` did not confirm the site was live within 20 minutes and was stopped (the network was unreliable tonight). The Strategies page may show last night's notes until the next deploy.
