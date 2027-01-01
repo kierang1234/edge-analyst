@@ -494,6 +494,24 @@ PLAN_MODE = ("The user has chosen plan mode: they want to see and shape how a re
              "research yet and give no market figures. A reply that changes the plan gets the revised plan.")
 
 
+def our_code(name):
+    """'nasdaq', 'S&P 500', 'XAUUSD' -> the code the system files that market under (US100, US500, GOLD); anything else unchanged."""
+    from quantscreen.instruments import ALIASES, INSTRUMENTS
+    if not isinstance(name, str):
+        return name
+    k = re.sub(r"[\s/_-]+", "", name.upper())
+    k = ALIASES.get(k, k)
+    return k if k in INSTRUMENTS else name
+
+
+def our_codes(tool: str, args: dict) -> dict:
+    """A tool's arguments with market names as our codes: 'NASDAQ' found no setups while US100 had two (1 Jan 2027)."""
+    if tool in ("stock_analysis", "valuation", "market_context"):  # stock tickers: ES and NQ are companies there
+        return args
+    return {k: our_code(v) if k in ("symbol", "market") else [our_code(x) for x in v] if k == "symbols" and isinstance(v, list) else v
+            for k, v in args.items()}
+
+
 def run_data_tool(turn: Turn, name: str, args: dict, run: str) -> tuple[str, bool]:
     turn.check()
     if name == "read_results":
@@ -509,7 +527,7 @@ def run_data_tool(turn: Turn, name: str, args: dict, run: str) -> tuple[str, boo
         return "The question's limit on data calls is reached: answer from what you have and say what is missing.", True
     fn = DATA[name][0]
     try:
-        payload, source, as_of, label = fn(**(args if isinstance(args, dict) else {}))
+        payload, source, as_of, label = fn(**our_codes(name, args if isinstance(args, dict) else {}))
     except TypeError as e:
         return f"Bad arguments for {name}: {e}", True
     except Exception as e:  # noqa: BLE001

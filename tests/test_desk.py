@@ -166,3 +166,13 @@ def test_your_record_only_for_the_owner(monkeypatch):
     assert not err and "chased" in out and "OIL" in out
     out, _ = desk.run_data_tool(desk.Turn(desk.Evidence(), None, can_record=False), "your_record", {}, "x")
     assert "Not available" in out and "chased" not in out
+
+
+def test_everyday_market_names_reach_the_tools_as_our_codes(monkeypatch):
+    seen = {}
+    monkeypatch.setitem(desk.DATA, "setups_now", (lambda market=None: (seen.update(m=market) or {}, "s", None, market), "", {}))
+    for said, code in (("NASDAQ", "US100"), ("nasdaq 100", "US100"), ("S&P 500", "US500"), ("gold", "GOLD"), ("XAUUSD", "GOLD"), ("NVDA", "NVDA"), ("QQQ", "QQQ")):
+        desk.run_data_tool(desk.Turn(desk.Evidence(), None), "setups_now", {"market": said}, "main")
+        assert seen["m"] == code, said
+    assert desk.our_codes("returns_risk", {"symbols": ["nasdaq", "TSLA"], "period": "1y"}) == {"symbols": ["US100", "TSLA"], "period": "1y"}
+    assert desk.our_codes("stock_analysis", {"ticker": "ES"}) == {"ticker": "ES"}
