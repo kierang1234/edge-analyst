@@ -313,6 +313,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 | X5301 | Momentum rotation, top 3 of 120 ETFs as Invest shares (B3's frozen rule) | etfs_equity | 0 | | | | | | | no |
 | X5302 | Momentum rotation, top 3 of 176 ETFs as Invest shares (B3's frozen rule) | etfs_176 | 0 | | | | | | | no |
 
+## Round 54 (133 cells in the search so far; strict level 0.99962)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X5401 | Dip-buy in an uptrend on 18 commodity futures (E20's frozen rule, commodity CFDs) | commodities | 0 | | | | | | | no |
+
 ## Round 6 (42 cells in the search so far; strict level 0.99881)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

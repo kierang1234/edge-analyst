@@ -1,6 +1,6 @@
 # Best strategies (test ladder)
 
-Built 2026-12-31 00:34 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
+Built 2027-01-01 07:05 UTC by `python -m quantscreen.book ladder` from the results files. PASS = average R after costs above 0 with the 95% interval above 0; POSITIVE = above 0 but the interval includes 0; FAIL = 0 or below. CONSISTENT = nothing below 0, 2+ PASS including unseen data (new markets, earlier years or the locked years) and positive since 2010. Re-running the same data is not a new test.
 
 A strategy's history is not a forecast. Live virtual trades are progress until each strategy's own judgement at 100 trades. Only the CONSISTENT set is a candidate for callouts.
 
@@ -124,7 +124,7 @@ Ranked by the worst 95% lower bound across unseen-data tests (most cautious firs
 
 ### S3 Insider buy follow (book): PROMISING, NOT CONFIRMED (0 of 1 tests passed)
 - POSITIVE: Walk-forward 2014-2026, filings stocks: 1102 trades, +0.056R (95% -0.017 to +0.127)
-- Live virtual: 0 trades (too few to judge)
+- Live virtual: 2 trades (too few to judge)
 
 ### E20 Index dip-buy: FAILED ON UNSEEN DATA (2 of 3 tests passed)
 - PASS: Walk-forward, development (US indices): 548 trades, +0.068R (95% +0.007 to +0.128)

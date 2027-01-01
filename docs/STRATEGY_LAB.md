@@ -1980,3 +1980,54 @@ answer is "no trade".
 - Ranked: 1. B3 +0.137R, 2. N4 +0.118R, 3. ETF-TREND +0.098R, 4. E24 +0.039R, 5. C2 +0.032R, 6. B1 +0.025R, 7. X2501 +0.022R, 8. C3 +0.018R (promising, not confirmed), 9. TREND -0.173R (faded since 2010).
 - Caveats: E24 and C2 have made only about +0.002R a trade since 2010; X2501 depends on 2025 and the T-bill ETFs; B3's replication leans on pre-2010 trades and one Mexican trade.
 - **Nothing is proven: for every strategy the answer is still "no trade".**
+
+## 2027-01-01 (Fri, New Year's Day; UK run after the Thu 31 Dec US session; started 00:31 UTC)
+
+- **Virtual trades** (website `/api/book/paper`: it timed out twice and answered on the third try, about 01:30 UTC):
+  - **Wed 30 Dec (settled):** 91 logged, 46 filled. Filled total **+8.2R after costs** (+18.9R before).
+    - By source: live scanner 22 trades +9.3R; forward-test copies (`fwd.*`) 22 trades -2.0R; rulebook (`rb.*`) 2 trades +0.9R.
+    - Best: fwd.S6 indices_1h, 4 index shorts, +7.7R. S32 IWM short (T2, +1.65R, base and bias copies). S24 / S26 BNO shorts (T2, about +1.4R each).
+    - Worst: fwd.S7 etfs_1h (INDA stop -2.6R). live.S34 7 trades -1.4R.
+  - **Thu 31 Dec (settled):** only 28 logged, 15 filled, **-8.1R after costs** (-6.6R before).
+    - Almost all were BNO shorts from several ICT strategies (S24 / S25 / S26 / S43 / X702 / X1603: stops and T1-then-stop) plus EWU shorts closed on time.
+    - These are one bet repeated, not independent trades.
+  - Two days' trades: too few to judge.
+  - All virtual trades so far: 3541 settled, -0.249R a trade, -882.9R in total.
+- **Status change:** **S34 on cfd_proxies DROPPED** at its 30th trade (-0.317R a trade, 30 Dec). The live scanner skips strategies dropped on cfd_proxies, so S34 callouts stop.
+- **Plumbing:**
+  - The re-run of Thursday's scan (`scan(now=31 Dec 21:00 UTC, ttl=0)`) was stopped at its 20-minute limit. It usually takes about 7 minutes; Yahoo was answering 429 (rate limited) and two other Mac jobs (library forward, AI desk) were running. **The setup-by-setup check was not done tonight.**
+  - Emails on 31 Dec: 14 of 16 runs succeeded. Two runs (15:27 and 19:10 UTC) were cancelled at the 20-minute job limit after slow Yahoo downloads. There were no runs 10:00-14:00 UTC.
+  - Scan: the last 40 runs all succeeded. Book: the nightly job (dispatched 01:21 UTC) finished; files built 1 Jan 02:00-02:17 UTC.
+  - The direct `data/bars.db` query was too slow while another job used it; the store loader worked. No code was fixed.
+- **Status files** (built 1 Jan 02:00-02:17 UTC):
+  - **Scoreboard:** 109 cells: KEPT 0, TESTING 92, DROPPED 17. 3621 forward trades.
+  - **Wide forward test:** 32,274 trades: KEPT 0, STILL IN 8, TESTING 2002, DROPPED 168 (up from 150 two nights ago).
+    - STILL IN: S6 indices_1h (4 variants, 63-71 trades, +0.16 to +0.25R so far) and S8 indices_1h (4 variants, 32-38 trades, +0.11 to +0.17R). Progress, not evidence.
+  - **Short-term daily trial:** all 10 cells TESTING, none at its first checkpoint (100): E21a 36, B2 19, D1 14, E20 10, N3 9, B1 4, E22 4, C2 1, E24 0, L10 0.
+  - **Lab virtual cells:** X2501 etfs 1 trade (-1.43R); the rest have none yet.
+  - **Strategy library A-S:** file from 31 Dec 00:47. TESTING 40, DROPPED 6, KEPT 0.
+- **+R leaderboard** (built locally; 4380 trades, -1089R over every source):
+  - Top: S6 indices_1h 18 trades +10.4R; H1 35 trades +8.1R; S21 stocks_filings 19 trades +6.5R; live.S26.bias 10 trades +4.5R; live.S32.bias 6 trades +3.6R; S33 etfs 7 trades +3.0R; D1 14 trades +3.0R.
+  - Every one is under 100 trades: luck until judged.
+
+### Refinement round 54 (X5401, development data only, in-sample walk-forward)
+
+- **Idea:** a cross-market test of E20, the dip-buy that held up on international indices.
+  - Its frozen live rule, unchanged: RSI(2) under 10 above the 200-day average, 2.5 ATR stop, out on a close above the previous high, at most 5 days.
+  - It ran on the 18 commodity futures as commodity CFDs, where it had never been run. Menu: VIX-below-25 filter on/off.
+  - Published basis: Jegadeesh 1990; Lehmann 1990; Connors and Alvarez 2008.
+  - Registered and committed before the run (355ffc8). The first launch was stopped by a time limit before it logged anything; the re-run is the only logged result.
+- **Result** (bars 2000-2023):
+  - Walk-forward: **0 record trades.** No variant was ever positive on earlier data, so it sat out every fold.
+  - Whole history, in-sample only: 2213 trades, **+0.032R before costs, -0.036R after** (VIX filter: 1812 trades, +0.030R / -0.039R).
+  - The dip-buy edge on commodities is about the size of the CFD cost. As warned before the run, commodities trend more than they revert.
+- **Verdict:** not a finalist, no locked look, and not added to virtual trading (no walk-forward record).
+  - It is cell 133 (strict level 0.99962). Don't re-run it.
+- No library round (Saturdays only). Nothing joins the short-term trial.
+
+### Ranked list (test ladder rebuilt; unchanged)
+
+- CONSISTENT: X2501, ETF-TREND, B3, E24, N4, C2, B1.
+- Ranked: 1. B3 +0.137R, 2. N4 +0.118R, 3. ETF-TREND +0.098R, 4. E24 +0.039R, 5. C2 +0.032R, 6. B1 +0.025R, 7. X2501 +0.022R, 8. C3 +0.018R (promising, not confirmed), 9. TREND -0.173R (faded since 2010).
+- Caveats: E24 and C2 have made only about +0.002R a trade since 2010; X2501 depends on 2025 and the T-bill ETFs; B3's replication leans on pre-2010 trades and one Mexican trade.
+- **Nothing is proven: for every strategy the answer is still "no trade".**

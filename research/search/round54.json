@@ -1,0 +1,40 @@
+{
+ "round": 54,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 133,
+ "strict_level": 0.99962,
+ "built": "2027-01-01 07:05",
+ "cells": [
+  {
+   "id": "X5401",
+   "name": "Dip-buy in an uptrend on 18 commodity futures (E20's frozen rule, commodity CFDs)",
+   "group": "commodities",
+   "timeframe": "1d",
+   "record": {
+    "trades": 0
+   },
+   "random_pctl": null,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": null,
+    "why": "no variant positive on earlier data: sits out"
+   },
+   "by_market": {},
+   "all_history_dev": {
+    "base": {
+     "trades": 2213,
+     "net_r": -0.0355,
+     "gross_r": 0.0323
+    },
+    "vix_below_25": {
+     "trades": 1812,
+     "net_r": -0.0386,
+     "gross_r": 0.0295
+    }
+   }
+  }
+ ]
+}
