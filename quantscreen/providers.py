@@ -212,6 +212,12 @@ class YahooProvider:
                         df = self.t.history(period=shorter, interval=i, auto_adjust=True)
                         if df is not None and not df.empty:
                             break
+            if (df is None or df.empty) and p == "5d" and i in ("2m", "5m", "15m", "30m", "60m", "90m", "1h"):
+                # Yahoo answers a 5-day futures request with nothing around a holiday while the 1-month one has every bar (1 Jan 2027):
+                # take that and keep the days asked for. The bars keep their own times, so the freshness checks still see their age.
+                df = self.t.history(period="1mo", interval=i, auto_adjust=True)
+                if df is not None and not df.empty:
+                    df = df[df.index >= df.index[-1] - pd.Timedelta(days=self._PERIOD_DAYS["5d"])]
             if df is None or df.empty:  # yfinance sometimes returns empty instead of raising when throttled
                 # Yahoo returns nothing both for a symbol it doesn't know and when it is throttling us
                 raise RuntimeError(f"Yahoo returned no data for {self.symbol}: check the symbol, or try again in a minute "
