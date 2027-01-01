@@ -94,6 +94,24 @@ def test_agents_take_turns_and_report(ollama):
     assert [s["id"] for s in r.session.turns[-1]["sources"]] == ["e2", "e1"]
 
 
+def test_an_agent_that_read_nothing_is_sent_back_and_told_the_market(ollama):
+    ollama.replies += [Reply(calls=[("quant", {"brief": "vol"})]), Reply("Let me try again."), Reply(calls=[("returns_risk", {"symbols": ["nasdaq"]})]),
+                       Reply("Vol 29.13 [e1]."), Reply("Volatile [e2].")]
+    r, _ = run("how risky is the nasdaq")
+    assert r.session.ev.records[0]["label"] == "US100" and r.session.ev.records[1]["payload"] == "Vol 29.13 [e1]."
+    brief = next(m for m in ollama.sent[1]["messages"] if m["role"] == "user")["content"]
+    assert '"nasdaq" is US100' in brief and "read nothing yet" in ollama.sent[2]["messages"][-1]["content"]
+
+
+def test_the_news_tool_and_the_news_agent_are_not_confused(ollama, monkeypatch):
+    monkeypatch.setitem(desk.DATA, "news", (lambda market=None, limit=20: ({"items": ["Fed minutes"]}, "feed", None, market), "news", desk.DATA["news"][2]))
+    ollama.replies += [Reply(calls=[("news_agent", {"brief": "gold news"})]), Reply(calls=[("news", {"market": "GOLD"})]), Reply("Fed minutes [e1]."), Reply("Quiet [e2].")]
+    r, _ = run()
+    assert [x["tool"] for x in r.session.ev.records] == ["news", "run_agent"]
+    names = [t["function"]["name"] for t in ollama.sent[0]["tools"]]
+    assert len(names) == len(set(names)) and {"news", "news_agent", "quant"} <= set(names)
+
+
 def test_a_call_ollama_hides_is_recovered_and_an_empty_reply_is_an_error(ollama):
     hidden = Reply()
     hidden.lines[0] = json.dumps({"message": {"content": ""}, "logprobs": [{"token": '<tool_call>\n{"name": "trade-check", '},

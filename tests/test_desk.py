@@ -176,3 +176,31 @@ def test_everyday_market_names_reach_the_tools_as_our_codes(monkeypatch):
         assert seen["m"] == code, said
     assert desk.our_codes("returns_risk", {"symbols": ["nasdaq", "TSLA"], "period": "1y"}) == {"symbols": ["US100", "TSLA"], "period": "1y"}
     assert desk.our_codes("stock_analysis", {"ticker": "ES"}) == {"ticker": "ES"}
+
+
+def test_markets_named_in_a_question():
+    assert desk.markets_in("should i trade the nasdaq on monday") == {"nasdaq": "US100"}
+    assert set(desk.markets_in("Is gold riskier than the S&P 500 or the dow?").values()) == {"GOLD", "US500", "US30"}
+    assert desk.markets_in("is it es or no, and what of my etf?") == {}
+
+
+def test_another_markets_card_is_refused_when_the_question_names_one(monkeypatch):
+    monkeypatch.setitem(desk.DATA, "decision_card", (lambda symbol: ({"stop": 1}, "s", None, symbol), "", {}))
+    t = desk.Turn(desk.Evidence(), None)
+    t.markets = desk.markets_in("should i trade the nasdaq")
+    out, err = desk.run_data_tool(t, "decision_card", {"symbol": "US30"}, "risk")
+    assert err and "US100" in out and not t.ev.records
+    assert not desk.run_data_tool(t, "decision_card", {"symbol": "nasdaq"}, "risk")[1] and t.ev.records[0]["label"] == "US100"
+    t.markets = {}
+    assert not desk.run_data_tool(t, "decision_card", {"symbol": "US30"}, "risk")[1]
+
+
+def test_news_dates_are_readable(monkeypatch):
+    class S:
+        jsonable = staticmethod(lambda x: x)
+
+        @staticmethod
+        def news(market, limit):
+            return {"items": [{"title": "Minutes", "published_utc": 1798657200, "first_seen_utc": None}]}
+    monkeypatch.setattr(desk, "_server", lambda: S)
+    assert desk.t_news("GOLD")[0]["items"][0] == {"title": "Minutes", "published_utc": "2026-12-30 19:00 UTC", "first_seen_utc": None}

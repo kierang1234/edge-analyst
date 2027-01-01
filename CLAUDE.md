@@ -376,6 +376,8 @@ upcoming event risk.
 - The local model once answered "should I trade US500" without reading any data, naming agents it never ran. So `desk.ask(session=...)` sends an answer with no
   citation back once, then marks it; `core.figure_check` lists figures no result shows (agents' reports don't count). Never loosen either.
 - Ollama silently drops a call to a tool name it wasn't given: `local.offer` lists every agent and skill under its own name; `hidden_calls` recovers the rest.
+- Market names: `desk.our_codes` turns everyday names into our codes for every tool (website too); in the terminal `markets_in` / `glossary` / `wrong_market` tell each
+  agent the code and refuse another market's card (the local model took the Nasdaq for US30 and quoted the Dow's stop). `agent_tool`: the news agent is `news_agent`.
 - The website passes no session / backend to `desk.ask` and behaves as before. Tests: `tests/test_terminal.py`. EDGE_NO_RECORD=1 when testing (no desk views recorded).
 
 ## Daily AI desk and your-trades pattern finder (6 Dec 2026, user's request: "run like the TradingAgents system ... decide if a stock,

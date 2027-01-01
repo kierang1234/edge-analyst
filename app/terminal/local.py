@@ -113,12 +113,17 @@ def _dumps(x) -> str:
 # ------------------------------------------------- agents and skills as tools of their own
 # qwen3 calls "trade-check" rather than use_skill(name="trade-check"), and Ollama silently drops a call to a name it wasn't given
 # (an empty reply, 1 Jan 2027). So each is offered under its own name and turned back into the desk's call.
+def agent_tool(name: str) -> str:
+    """The tool name an agent is offered under: its own, unless a data tool has it ("news" is both)."""
+    return name + "_agent" if name in desk.DATA else name
+
+
 def offer(tools: list) -> list:
     out = []
     for t in tools:
         if t["name"] == "run_agent":
             props = {"brief": t["input_schema"]["properties"]["brief"]}
-            out += [{"name": n, "description": f"Agent, {a['label']}: {a['description']}", "input_schema": desk._schema(props, ["brief"])}
+            out += [{"name": agent_tool(n), "description": f"Agent, {a['label']}: {a['description']}", "input_schema": desk._schema(props, ["brief"])}
                     for n, a in desk.AGENTS.items()]
         elif t["name"] == "use_skill":
             out += [{"name": n, "description": f"Skill (read its playbook first, then follow it): {k['description']}", "input_schema": desk._schema({}, [])}
@@ -129,14 +134,15 @@ def offer(tools: list) -> list:
 
 
 def to_desk(name: str, args: dict) -> tuple:
-    if name in desk.AGENTS:
-        return "run_agent", {"agent": name, "brief": str(args.get("brief") or args)}
+    agent = next((n for n in desk.AGENTS if agent_tool(n) == name), None)
+    if agent:
+        return "run_agent", {"agent": agent, "brief": str(args.get("brief") or args)}
     return ("use_skill", {"name": name}) if name in desk.SKILLS else (name, args)
 
 
 def from_desk(name: str, args: dict) -> tuple:
     if name == "run_agent":
-        return args.get("agent", name), {"brief": args.get("brief", "")}
+        return agent_tool(args.get("agent", name)), {"brief": args.get("brief", "")}
     return (args.get("name", name), {}) if name == "use_skill" else (name, args)
 
 
@@ -181,7 +187,7 @@ def to_ollama(system: str, messages: list) -> list:
                     name, text = names.get(_get(b, "tool_use_id"), ""), str(_get(b, "content"))
                     if name in desk.SKILLS:  # a playbook names agents by title; a small model needs the tools' names, and to be told it isn't data
                         text += ("\n\nThis playbook is a method, not data: nothing has been looked up yet. Call the agents it names now, each with a "
-                                 "brief: " + ", ".join(f"{n} = {a['label']}" for n, a in desk.AGENTS.items()) + ".")
+                                 "brief: " + ", ".join(f"{agent_tool(n)} = {a['label']}" for n, a in desk.AGENTS.items()) + ".")
                     out.append({"role": "tool", "tool_name": name, "content": text})
     return out
 
