@@ -32,5 +32,56 @@
   "avg_r_costs_doubled": 0.0535,
   "judged": "2027-01-01 22:42",
   "note": "out-of-sample (forward), virtual trades, estimated costs; stops close sooner than winners, so the first 100 to close lean towards losers"
+ },
+ "insider_sell_follow_us_large": {
+  "verdict": "Rejected",
+  "trades": 100,
+  "signal_days": 17,
+  "from": "2026-11-23",
+  "to": "2026-12-29",
+  "won_pct": 26.0,
+  "avg_r": -0.4984,
+  "gross_avg_r": -0.4505,
+  "ci95": [
+   -0.7941,
+   -0.2775
+  ],
+  "avg_r_costs_doubled": -0.5462,
+  "judged": "2027-01-02 15:07",
+  "note": "out-of-sample (forward), virtual trades, estimated costs; stops close sooner than winners, so the first 100 to close lean towards losers"
+ },
+ "email_confluence_4of6_pooled": {
+  "verdict": "Rejected",
+  "trades": 100,
+  "signal_days": 35,
+  "from": "2026-11-10",
+  "to": "2026-12-30",
+  "won_pct": 26.0,
+  "avg_r": -0.4992,
+  "gross_avg_r": -0.2552,
+  "ci95": [
+   -0.7733,
+   -0.1311
+  ],
+  "avg_r_costs_doubled": -0.7432,
+  "judged": "2027-01-02 15:07",
+  "note": "out-of-sample (forward), virtual trades, estimated costs; stops close sooner than winners, so the first 100 to close lean towards losers"
+ },
+ "futures_v3_5of6": {
+  "verdict": "Rejected",
+  "trades": 100,
+  "signal_days": 32,
+  "from": "2026-11-11",
+  "to": "2026-12-31",
+  "won_pct": 42.0,
+  "avg_r": -0.1948,
+  "gross_avg_r": -0.103,
+  "ci95": [
+   -0.3919,
+   0.0068
+  ],
+  "avg_r_costs_doubled": -0.2866,
+  "judged": "2027-01-02 15:07",
+  "note": "out-of-sample (forward), virtual trades, estimated costs; stops close sooner than winners, so the first 100 to close lean towards losers"
  }
 }
