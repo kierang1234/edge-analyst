@@ -319,6 +319,12 @@ Development data: bars before 2024-01-01. Locked: 2024-01-01 to 2026-11-21 (one 
 |---|---|---|---|---|---|---|---|---|---|---|
 | X5401 | Dip-buy in an uptrend on 18 commodity futures (E20's frozen rule, commodity CFDs) | commodities | 0 | | | | | | | no |
 
+## Round 55 (134 cells in the search so far; strict level 0.99963)
+
+| ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |
+|---|---|---|---|---|---|---|---|---|---|---|
+| X5501 | Dip-buy in an uptrend on 16 index CFDs, with or without the Halloween season (E20's frozen rule; Nov-Apr flag) | indices_16 | 855 | 64.6 | +0.051 | +0.037 | -0.029 to +0.099 | -0.073 to +0.145 | 99.0 | no |
+
 ## Round 6 (42 cells in the search so far; strict level 0.99881)
 
 | ID | Strategy | Markets | Trades | Win % | Gross R | Net R | 95% interval | Strict interval | Random pctl | Finalist |

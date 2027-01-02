@@ -132,3 +132,4 @@ round,id,group,trades,net_r,finalist
 53,X5301,etfs_equity,0,,False
 53,X5302,etfs_176,0,,False
 54,X5401,commodities,0,,False
+55,X5501,indices_16,855,0.0366,False

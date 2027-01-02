@@ -1,0 +1,328 @@
+{
+ "round": 55,
+ "protocol": "strategy_search_v1",
+ "dev_end": "2024-01-01",
+ "cells_in_search": 134,
+ "strict_level": 0.99963,
+ "built": "2027-01-02 00:34",
+ "cells": [
+  {
+   "id": "X5501",
+   "name": "Dip-buy in an uptrend on 16 index CFDs, with or without the Halloween season (E20's frozen rule; Nov-Apr flag)",
+   "group": "indices_16",
+   "timeframe": "1d",
+   "record": {
+    "trades": 855,
+    "from": "2010-01-12",
+    "to": "2023-12-21",
+    "net_r": 0.0366,
+    "gross_r": 0.0514,
+    "won_pct": 64.6,
+    "ci95": [
+     -0.0289,
+     0.0986
+    ],
+    "ci_strict": [
+     -0.0727,
+     0.1453
+    ],
+    "trades_per_month": 5.11
+   },
+   "random_pctl": 99.0,
+   "finalist": false,
+   "current_pick": {
+    "from": "2024-01-01",
+    "to": "2024-01-02",
+    "variant": "winter",
+    "train_lower_bound": 0.0263,
+    "trades": 0
+   },
+   "by_market": {
+    "^AEX": {
+     "trades": 69,
+     "from": "2010-01-12",
+     "to": "2023-04-25",
+     "net_r": 0.0599,
+     "gross_r": 0.0734,
+     "won_pct": 71.0,
+     "ci95": [
+      -0.0895,
+      0.1959
+     ],
+     "ci_strict": [
+      -0.0895,
+      0.1959
+     ],
+     "trades_per_month": 0.43
+    },
+    "^DJI": {
+     "trades": 59,
+     "from": "2010-01-22",
+     "to": "2023-04-26",
+     "net_r": 0.1653,
+     "gross_r": 0.1811,
+     "won_pct": 74.6,
+     "ci95": [
+      0.0238,
+      0.2929
+     ],
+     "ci_strict": [
+      0.0238,
+      0.2929
+     ],
+     "trades_per_month": 0.37
+    },
+    "^FCHI": {
+     "trades": 55,
+     "from": "2010-01-21",
+     "to": "2023-04-26",
+     "net_r": -0.0114,
+     "gross_r": 0.001,
+     "won_pct": 65.5,
+     "ci95": [
+      -0.1888,
+      0.1518
+     ],
+     "ci_strict": [
+      -0.1888,
+      0.1518
+     ],
+     "trades_per_month": 0.35
+    },
+    "^GDAXI": {
+     "trades": 46,
+     "from": "2010-01-12",
+     "to": "2023-12-18",
+     "net_r": -0.0154,
+     "gross_r": -0.0019,
+     "won_pct": 60.9,
+     "ci95": [
+      -0.1824,
+      0.1364
+     ],
+     "ci_strict": [
+      -0.1824,
+      0.1364
+     ],
+     "trades_per_month": 0.27
+    },
+    "^GSPC": {
+     "trades": 48,
+     "from": "2010-01-22",
+     "to": "2023-04-25",
+     "net_r": 0.0748,
+     "gross_r": 0.0892,
+     "won_pct": 66.7,
+     "ci95": [
+      -0.1056,
+      0.2503
+     ],
+     "ci_strict": [
+      -0.1056,
+      0.2503
+     ],
+     "trades_per_month": 0.3
+    },
+    "^GSPTSE": {
+     "trades": 53,
+     "from": "2010-01-15",
+     "to": "2023-11-27",
+     "net_r": 0.0573,
+     "gross_r": 0.0774,
+     "won_pct": 69.8,
+     "ci95": [
+      -0.1107,
+      0.2135
+     ],
+     "ci_strict": [
+      -0.1107,
+      0.2135
+     ],
+     "trades_per_month": 0.32
+    },
+    "^HSI": {
+     "trades": 53,
+     "from": "2010-01-13",
+     "to": "2023-04-21",
+     "net_r": 0.0899,
+     "gross_r": 0.1032,
+     "won_pct": 62.3,
+     "ci95": [
+      -0.0538,
+      0.227
+     ],
+     "ci_strict": [
+      -0.0538,
+      0.227
+     ],
+     "trades_per_month": 0.33
+    },
+    "^IBEX": {
+     "trades": 42,
+     "from": "2010-01-12",
+     "to": "2023-04-25",
+     "net_r": -0.0471,
+     "gross_r": -0.0348,
+     "won_pct": 57.1,
+     "ci95": [
+      -0.2225,
+      0.1302
+     ],
+     "ci_strict": [
+      -0.2225,
+      0.1302
+     ],
+     "trades_per_month": 0.26
+    },
+    "^KS11": {
+     "trades": 42,
+     "from": "2010-01-25",
+     "to": "2023-04-26",
+     "net_r": -0.1117,
+     "gross_r": -0.0953,
+     "won_pct": 54.8,
+     "ci95": [
+      -0.303,
+      0.0847
+     ],
+     "ci_strict": [
+      -0.303,
+      0.0847
+     ],
+     "trades_per_month": 0.26
+    },
+    "^MXX": {
+     "trades": 51,
+     "from": "2010-01-15",
+     "to": "2023-03-15",
+     "net_r": 0.012,
+     "gross_r": 0.0272,
+     "won_pct": 58.8,
+     "ci95": [
+      -0.1438,
+      0.1599
+     ],
+     "ci_strict": [
+      -0.1438,
+      0.1599
+     ],
+     "trades_per_month": 0.32
+    },
+    "^N225": {
+     "trades": 50,
+     "from": "2010-01-26",
+     "to": "2023-12-05",
+     "net_r": 0.1845,
+     "gross_r": 0.2048,
+     "won_pct": 70.0,
+     "ci95": [
+      0.0138,
+      0.3447
+     ],
+     "ci_strict": [
+      0.0138,
+      0.3447
+     ],
+     "trades_per_month": 0.3
+    },
+    "^NDX": {
+     "trades": 51,
+     "from": "2010-01-22",
+     "to": "2023-04-20",
+     "net_r": -0.0102,
+     "gross_r": 0.0008,
+     "won_pct": 62.7,
+     "ci95": [
+      -0.2008,
+      0.1798
+     ],
+     "ci_strict": [
+      -0.2008,
+      0.1798
+     ],
+     "trades_per_month": 0.32
+    },
+    "^NSEI": {
+     "trades": 72,
+     "from": "2010-01-12",
+     "to": "2023-02-22",
+     "net_r": -0.0886,
+     "gross_r": -0.0749,
+     "won_pct": 54.2,
+     "ci95": [
+      -0.2427,
+      0.0594
+     ],
+     "ci_strict": [
+      -0.2427,
+      0.0594
+     ],
+     "trades_per_month": 0.46
+    },
+    "^RUT": {
+     "trades": 49,
+     "from": "2010-01-22",
+     "to": "2023-02-21",
+     "net_r": 0.1229,
+     "gross_r": 0.1388,
+     "won_pct": 71.4,
+     "ci95": [
+      -0.0427,
+      0.279
+     ],
+     "ci_strict": [
+      -0.0427,
+      0.279
+     ],
+     "trades_per_month": 0.31
+    },
+    "^SSMI": {
+     "trades": 65,
+     "from": "2010-01-22",
+     "to": "2023-12-21",
+     "net_r": 0.1085,
+     "gross_r": 0.1245,
+     "won_pct": 66.2,
+     "ci95": [
+      -0.0464,
+      0.259
+     ],
+     "ci_strict": [
+      -0.0464,
+      0.259
+     ],
+     "trades_per_month": 0.39
+    },
+    "^STOXX50E": {
+     "trades": 50,
+     "from": "2010-01-12",
+     "to": "2023-04-26",
+     "net_r": -0.0399,
+     "gross_r": -0.0269,
+     "won_pct": 64.0,
+     "ci95": [
+      -0.2176,
+      0.1357
+     ],
+     "ci_strict": [
+      -0.2176,
+      0.1357
+     ],
+     "trades_per_month": 0.31
+    }
+   },
+   "all_history_dev": {
+    "base": {
+     "trades": 4063,
+     "net_r": 0.0439,
+     "gross_r": 0.0587
+    },
+    "winter": {
+     "trades": 1907,
+     "net_r": 0.064,
+     "gross_r": 0.0783
+    }
+   }
+  }
+ ]
+}
