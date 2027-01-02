@@ -1,0 +1,26 @@
+{
+ "id": "X5501",
+ "version": 1,
+ "name": "Dip-buy in an uptrend on 16 index CFDs, with or without the Halloween season (E20's frozen rule; Nov-Apr flag)",
+ "written": "2027-01-02, before any run (strategy search round 55, strategy lab; development data only, bars before 2024-01-01)",
+ "round": 55,
+ "why": "Widened focus (user's call, 4 Dec 2026): a regime condition written BEFORE looking, joining two mechanisms that each held up on unseen data. E20 (RSI(2) dip-buy in a 200-day uptrend; Connors and Alvarez 2008; short-term reversal, Jegadeesh 1990, Lehmann 1990) replicated on 15 international indices (REPLICATION.md: +0.030R over 3757 trades; failed on US indices 1963-92), a small edge per trade. N4, the Halloween effect (Bouman and Jacobsen 2002, AER 92(5); Jacobsen and Visaltanachoti 2009), replicated internationally: most of the equity premium is earned November to April. Hypothesis: a dip bought in an uptrend recovers more often when the market's underlying drift is larger, so E20's trades in the winter half should beat those in the summer half. Not tested here before: E20 has never been split by season; N4 holds the whole season; X5201 is N4 on ETFs. E20's frozen live variant (RSI(2) under 10, 2.5 ATR stop, out at the open after a close above the previous high, else the close of the 5th bar) runs UNCHANGED on the 16 index CFDs of X4101 (4 US cash indices and 12 international with real opens). Menu: the signal bar's month in Nov-Apr off/on (2 variants). Lots of trades: E20 fires on about a hundred market-days a year across 16 indices, so 2010-2023 walk-forward can reach 300+ even on the winter half. Cautions written before the run: these indices overlap E20's replication markets, so this is a test of the SEASON SPLIT, not new evidence for E20 itself; the indices move together (the day-blocked interval counts days); long only, so part of any gain is the equity premium (random entries with the same holding lengths are the baseline); index_cfd costs (spread plus the overnight fee for up to 5 nights), Asian and Latin American rows are estimates; T212 availability of each index not rechecked. Its prompt is two published anomalies and the ladder, never a forward trade.",
+ "how_it_works": "Daily bars. A close above the 200-day average with RSI(2) under 10: buy at the next open. Stop 2.5 ATR(14). Sell at the open after the first close above the previous day's high, else at the close of the 5th bar after the signal. One trade at a time per market. Long only. Variant 'winter': only signals whose signal bar is dated November to April.",
+ "base": {
+  "file": "setups/search/search_dip_buy_e20.json",
+  "config_hash": "c0290bd155c6",
+  "timeframe": "1d",
+  "direction": "long"
+ },
+ "same_day": false,
+ "groups": {
+  "indices_16": {
+   "markets": ["^GSPC", "^NDX", "^DJI", "^RUT", "^GDAXI", "^N225", "^STOXX50E", "^FCHI", "^HSI", "^GSPTSE", "^AEX", "^IBEX", "^SSMI", "^KS11", "^MXX", "^NSEI"],
+   "cost": "index_cfd",
+   "filters": ["winter"],
+   "t212": "4 US and 12 international cash indices with real opens (X4101's list), priced as Trading 212 index CFDs. Rows without a published T212 cost use estimates."
+  }
+ },
+ "exits": {"base": null},
+ "menu_note": "2 variants: winter off/on (a flag made by the rule from the signal bar's date). Exit fixed (E20's own). The walk-forward trades a fold only when the pick's earlier record has a positive lower bound."
+}

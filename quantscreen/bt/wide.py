@@ -220,12 +220,17 @@ def _dip_buy_e20(df: pd.DataFrame, cfg: dict) -> list:
     sma = df["Close"].rolling(200, min_periods=200).mean().to_numpy()
     r2 = _rsi_wilder(c, 2)
     hold = int(e.get("max_days", 5))
+    idx = df.index.tz_convert(None) if df.index.tz is not None else df.index
+    mon = np.asarray(idx.month)
     out = []
     for i in np.nonzero((c > sma) & (r2 < e.get("rsi2_below", 10)))[0]:
         if np.isnan(a[i]) or i >= len(df) - 1:
             continue
         od = {"i": int(i), "side": 1, "type": "market", "stop_dist": float(e.get("stop_atr", 2.5)) * float(a[i]), "valid_until": int(i) + 1,
-              "exit_by": None, "max_bars": hold, "atr": float(a[i])}  # fill bar i+1; time exit at the close of bar i+hold
+              "exit_by": None, "max_bars": hold, "atr": float(a[i]),  # fill bar i+1; time exit at the close of bar i+hold
+              # round 55 (2 Jan 2027, before any run): the Halloween season (Bouman and Jacobsen 2002) from the SIGNAL bar's own date,
+              # November to April; a flag only (used when a setup lists "winter" as a filter), so earlier users' trades are unchanged
+              "flags": {"winter": bool(mon[i] in (11, 12, 1, 2, 3, 4))}}
         for k in range(i + 1, min(i + hold, len(df) - 1) + 1):
             if c[k] > h[k - 1]:  # strength seen on bar k's close: sold at bar k+1's open (if that is before the time exit)
                 if k + 1 <= i + hold:
