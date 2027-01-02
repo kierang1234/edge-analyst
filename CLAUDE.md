@@ -382,6 +382,8 @@ upcoming event risk.
 - Ollama silently drops a call to a tool name it wasn't given: `local.offer` lists every agent and skill under its own name; `hidden_calls` recovers the rest.
 - Market names: `desk.our_codes` turns everyday names into our codes for every tool (website too); in the terminal `markets_in` / `glossary` / `wrong_market` tell each
   agent the code and refuse another market's card (the local model took the Nasdaq for US30 and quoted the Dow's stop). `agent_tool`: the news agent is `news_agent`.
+- Event risk (2 Jan 2027): `core.event_risk` adds the next 7 days' scheduled events to every trade answer in code (terminal, free Desk, exports); the local model left the jobs
+  report out of a gold check. US data, the Fed and listed earnings only. Never leave it to the model.
 - The website passes no session / backend to `desk.ask` and behaves as before. Tests: `tests/test_terminal.py`. EDGE_NO_RECORD=1 when testing (no desk views recorded).
 
 ### The same desk, free, on the website / app (1 Jan 2027, user's request)

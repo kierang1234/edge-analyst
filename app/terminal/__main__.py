@@ -39,6 +39,8 @@ def one_question(run, as_json: bool) -> int:
             elif k == "uncited":
                 from .core import UNCITED
                 print("\n! " + UNCITED)
+            elif k == "events":
+                print("\n" + ev["text"])
             elif k == "check":
                 print("\n! Not found in the sources: " + ", ".join(ev["numbers"]) + ". Don't rely on these figures.")
     except KeyboardInterrupt:

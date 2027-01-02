@@ -95,6 +95,28 @@ def figure_check(text: str, ev: desk.Evidence, question: str) -> list:
     return bad
 
 
+def event_risk(markets: list, days: int = 7) -> str:
+    """The scheduled events ahead for the markets an answer is about, written by code: the local model left the US jobs report out of a
+    gold trade check (1 Jan 2027), and the house rules want event risk with every trade idea. A gap is said, never filled."""
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    dublin, seen, notes = ZoneInfo("Europe/Dublin"), {}, []
+    for m in markets:
+        try:
+            d = desk.t_events(m, days)[0]
+            for e in d.get("events") or []:
+                at = dt.datetime.fromisoformat(str(e["when_utc"]).replace("Z", "+00:00")).astimezone(dublin)
+                seen[(at, e["event"], e.get("symbol") or "")] = f"{at:%a} {at.day} {at:%b %H:%M} {e['event']}" + (f" ({e['symbol']})" if e.get("symbol") else "")
+        except Exception:
+            notes.append(f"the calendar for {m} could not be read, so check it yourself")
+            continue
+        if d.get("stale") and not any("old" in n for n in notes):
+            notes.append(f"the calendar is {d.get('age_days')} days old, so check it yourself")
+    body = "; ".join(seen[k] for k in sorted(seen)) or ("" if notes else "nothing listed")
+    return (f"Event risk, next {days} days ({', '.join(markets)}; Dublin time): " + ". ".join(x for x in [body] + [n[0].upper() + n[1:] for n in notes] if x)
+            + ". Covers US data, the Fed and listed earnings only.")
+
+
 class Run:
     def __init__(self, session: store.Session, question: str, model: str, mode: str):
         self.session, self.question, self.model, self.mode = session, question, model, mode
@@ -104,10 +126,19 @@ class Run:
         self.backend = None if model in CLAUDE else local.Local(model)
         self.answer = ""
 
+    def _markets(self, before: int) -> list:
+        """What the answer is about: the markets named, the cards read for it, else (a follow-up) the last answer's markets."""
+        found = list(desk.markets_in(self.question).values())
+        found += [str(r["label"]) for r in self.session.ev.records[before:] if r["tool"] in ("decision_card", "stock_analysis")]
+        if not found and self.session.turns:
+            found = self.session.turns[-1].get("markets") or []
+        return list(dict.fromkeys(found))[:4]
+
     def events(self):
         """The desk's events, then {"type": "end", ...}; an answered question is saved before "end"."""
         raw, sources, cost = "", [], {}
         sess = self.session.context()
+        before = len(self.session.ev.records)
         for ev in desk.ask(None, self.question, None, can_record=os.environ.get("EDGE_NO_RECORD") != "1", backend=self.backend, mode=self.mode,
                            models=CLAUDE.get(self.model), cancel=self.cancel, session=sess):
             if self.cancel.is_set():
@@ -132,8 +163,12 @@ class Run:
         uncited = self.mode == "auto" and not sources
         if uncited:
             yield {"type": "uncited"}
+        markets = self._markets(before) if self.mode == "auto" and self.answer else []
+        risk = event_risk(markets) if markets else ""
+        if risk:
+            yield {"type": "events", "text": risk}
         secs = time.time() - self.started
-        self.session.turns.append({"q": self.question, "raw": raw, "text": self.answer, "sources": sources, "unsourced": unsourced, "uncited": uncited,
+        self.session.turns.append({"q": self.question, "raw": raw, "text": self.answer, "sources": sources, "unsourced": unsourced, "uncited": uncited, "markets": markets, "events": risk,
                                    "model": self.model, "mode": self.mode, "at": time.time(), "seconds": round(secs, 1),
                                    "plan_ready": self.mode == "plan" and bool(raw)})
         self.session.save()

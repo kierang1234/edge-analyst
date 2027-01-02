@@ -14,11 +14,15 @@ from app.terminal import core, export, local, store
 from app.terminal import ui as tui
 
 
+NFP = [{"when_utc": "2027-01-08T13:30:00+00:00", "event": "Jobs report (NFP)", "symbol": ""}]
+
+
 @pytest.fixture(autouse=True)
 def home(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "HOME", tmp_path / "edge")
     monkeypatch.setitem(desk.DATA, "returns_risk", (lambda symbols, period="1y": ({"vol": 29.13, "corr": 0.3529}, "Yahoo", "2026-12-31", ", ".join(symbols)),
                                                     "risk", desk.DATA["returns_risk"][2]))
+    monkeypatch.setattr(desk, "t_events", lambda m, days=7: ({"stale": False, "age_days": 1, "events": NFP}, "calendar", None, m))
 
 
 class Reply:
@@ -204,6 +208,20 @@ def test_export_never_overwrites_and_keeps_the_warning(tmp_path):
     pytest.importorskip("fpdf")
     if export.FONTS.exists():
         assert export.save(s, "pdf", str(tmp_path / "x.pdf")).read_bytes()[:4] == b"%PDF"
+
+
+def test_event_risk_is_added_by_code_and_follows_the_conversation(ollama, monkeypatch):
+    ask = [Reply(calls=[("returns_risk", {"symbols": ["GOLD"]})]), Reply("No trade: volatility 29.13% [e1].")]
+    ollama.replies += ask
+    r, evs = run("Should I trade gold?")
+    text = next(e["text"] for e in evs if e["type"] == "events")
+    assert "GOLD" in text and "Fri 8 Jan 13:30 Jobs report (NFP)" in text and text in export.answer_md(r.session.turns[-1])
+    ollama.replies += [Reply("The stop stays [e1].")]
+    assert "GOLD" in next(e["text"] for e in run("what about the stop?", r.session)[1] if e["type"] == "events")
+    monkeypatch.setattr(desk, "t_events", lambda m, days=7: ({"stale": True, "age_days": 9.5, "events": []}, "calendar", None, m))
+    assert "9.5 days old" in core.event_risk(["GOLD"]) and "nothing listed" not in core.event_risk(["GOLD"])
+    monkeypatch.setattr(desk, "t_events", lambda m, days=7: 1 / 0)
+    assert "could not be read" in core.event_risk(["GOLD"])
 
 
 def test_commands_modes_and_login(monkeypatch, capsys):

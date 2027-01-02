@@ -14,6 +14,7 @@ FONTS = Path("/System/Library/Fonts/Supplemental")
 def answer_md(turn: dict) -> str:
     warn = f"\n\nFigures not found in the sources: {', '.join(turn['unsourced'])}." if turn.get("unsourced") else ""
     warn = ("\n\n" + UNCITED if turn.get("uncited") else "") + warn
+    warn += "\n\n" + turn["events"] if turn.get("events") else ""
     return (turn["text"] + warn + ("\n\n" + sources_md(turn["sources"]).replace("\n", "  \n") if turn["sources"] else "")).strip()
 
 
@@ -78,6 +79,8 @@ def write_pdf(turn: dict, path: Path) -> None:
         para(UNCITED, 9.5, "B", (156, 106, 15))
     if turn.get("unsourced"):
         para("Figures not found in the sources: " + ", ".join(turn["unsourced"]) + ".", 9.5, "B", (156, 106, 15))
+    if turn.get("events"):
+        para(turn["events"], 9.5, "B")
     if turn["sources"]:
         pdf.ln(2)
         para("Sources", 11, "B", gap=1)

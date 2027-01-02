@@ -113,6 +113,8 @@ class App:
             self.out(Padding(Text("! Not found in the sources: " + ", ".join(t["unsourced"]) + ". Don't rely on these figures.", style=f"bold {PLAN}"), (0, 0, 1, 2)))
         if t.get("uncited"):
             self.out(Padding(Text("! " + core.UNCITED, style=f"bold {PLAN}"), (0, 0, 1, 2)))
+        if t.get("events"):
+            self.out(Padding(Text(t["events"], style="bold"), (0, 0, 1, 2)))
         if t.get("sources"):
             self.out(Padding(Text(core.sources_md(t["sources"]), style="dim"), (0, 0, 1, 2)))
 

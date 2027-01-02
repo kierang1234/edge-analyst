@@ -25,7 +25,7 @@ class Proc:
 
 
 EVENTS = [{"type": "status", "text": "Planning the research..."}, {"type": "status", "agent": "risk", "text": "Risk Analysis: events"}, {"type": "status", "agent": "risk", "text": "x", "done": True},
-          {"type": "text", "text": "No trade [1]."}, {"type": "sources", "sources": [{"n": 1, "text": "card"}]}, {"type": "check", "numbers": ["77"]},
+          {"type": "text", "text": "No trade [1]."}, {"type": "sources", "sources": [{"n": 1, "text": "card"}]}, {"type": "check", "numbers": ["77"]}, {"type": "events", "text": "Event risk: NFP"},
           {"type": "end", "session": "abcd1234", "seconds": 61.2, "agents": 1, "data_calls": 3}]
 
 
@@ -37,7 +37,7 @@ def test_a_question_goes_out_and_the_answer_comes_back(j):
     assert q["question"] == "should I trade gold?" and D.claim(j) is None
     D.answer(q, j, popen=lambda *a, **k: Proc(EVENTS), push=lambda q, b, ok: pushes.append(ok))
     v = D.view(d["id"], j)
-    assert v["status"] == "done" and v["online"] and v["text"] == "No trade [1]." and v["session"] == "abcd1234" and v["not_found"] == ["77"]
+    assert v["status"] == "done" and v["online"] and v["text"] == "No trade [1]." and v["session"] == "abcd1234" and v["not_found"] == ["77"] and v["events"] == "Event risk: NFP"
     assert v["agents"]["risk"] == {"last": "events", "done": True} and v["seconds"] == 61 and pushes == [True]
 
 

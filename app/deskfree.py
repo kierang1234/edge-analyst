@@ -155,6 +155,8 @@ def fold(body: dict, ev: dict) -> bool:
         body["sources"] = ev["sources"]
     elif k == "check":
         body["not_found"] = ev["numbers"]
+    elif k == "events":
+        body["events"] = ev["text"]
     elif k == "uncited":
         body["uncited"] = True
     elif k == "error":

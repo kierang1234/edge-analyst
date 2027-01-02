@@ -57,7 +57,7 @@
     const warn = [];
     if (d.uncited) warn.push("This answer cites no data: treat it as the model talking, not research.");
     if ((d.not_found || []).length) warn.push(`Not found in the sources: ${d.not_found.join(", ")}. Don't rely on these figures.`);
-    body.innerHTML = renderMd(d.text || "") + warn.map((w) => `<p class="small"><b>! ${esc(w)}</b></p>`).join("") + (src.length
+    body.innerHTML = renderMd(d.text || "") + warn.map((w) => `<p class="small"><b>! ${esc(w)}</b></p>`).join("") + (d.events ? `<p class="small"><b>${esc(d.events)}</b></p>` : "") + (src.length
       ? `<details class="desk-sources"><summary>Sources (${src.length})</summary><ol>${src.map((s) => `<li value="${Number(s.n)}">${esc(s.text)}</li>`).join("")}</ol></details>` : "");
     if (typeof markSecondOpinion === "function") markSecondOpinion(body);
     const mins = d.seconds >= 90 ? `${Math.round(d.seconds / 60)} min` : `${d.seconds || 0} s`;
