@@ -41,6 +41,21 @@ def test_a_question_goes_out_and_the_answer_comes_back(j):
     assert v["agents"]["risk"] == {"last": "events", "done": True} and v["seconds"] == 61 and pushes == [True]
 
 
+def test_a_dropped_connection_does_not_lose_the_answer(j, monkeypatch):
+    d = D.ask("gold?", journal=j)
+    q, real, calls, pushes = D.claim(j), D.save, [], []
+
+    def flaky(*a, **k):
+        calls.append(1)
+        if len(calls) in (2, 3, 4):
+            raise OSError("no network")
+        return real(*a, **k)
+    monkeypatch.setattr(D, "save", flaky)
+    monkeypatch.setattr(D.time, "sleep", lambda s: None)
+    D.answer(q, j, popen=lambda *a, **k: Proc(EVENTS), tick=0, push=lambda q, b, ok: pushes.append(ok))
+    assert D.view(d["id"], j)["status"] == "done" and pushes == [True]
+
+
 def test_stopping_ends_the_run_and_sends_nothing(j):
     d = D.ask("gold?", journal=j)
     q = D.claim(j)

@@ -200,9 +200,9 @@ def answer(q: dict, journal=None, popen=subprocess.Popen, tick: float = 3, push=
         late = t - started > LONGEST
         if t - beaten > BEAT:
             beaten = t
-            beat(journal)
+            _try(beat, journal)
         if t - sent > tick or late:
-            sent, alive = t, save(q["id"], body, journal=journal)
+            sent, alive = t, _try(save, q["id"], body, journal=journal) is not False  # unreachable isn't "stopped": keep answering
             if late or not alive:
                 stopped = not alive
                 if late:
@@ -215,9 +215,28 @@ def answer(q: dict, journal=None, popen=subprocess.Popen, tick: float = 3, push=
     if not body.get("text") and not body.get("error"):
         body["error"] = "The free model gave no answer. Check the Ollama app is open on your Mac, then ask again."
     ok = not body.get("error")
-    if save(q["id"], body, "done" if ok else "error", session, journal):
+    if _keep(q["id"], body, "done" if ok else "error", session, journal):
         (push or _push)(q, body, ok)
     return body
+
+
+def _try(fn, *a, **k):
+    """None when the database can't be reached: a dropped connection (2 Jan 2027: the Mac slept mid-answer) must not lose the answer."""
+    try:
+        return fn(*a, **k)
+    except Exception as e:  # noqa: BLE001
+        print(time.strftime("%Y-%m-%d %H:%M"), "no database:", type(e).__name__, flush=True)
+        return None
+
+
+def _keep(job, body, status, session, journal, wait: float = 20, tries: int = 540) -> bool:
+    """Save the finished answer, trying for about 3 hours awake if the database is out of reach."""
+    for n in range(tries):
+        got = _try(save, job, body, status, session, journal)
+        if got is not None:
+            return got
+        time.sleep(wait)
+    return False
 
 
 def _end(p) -> None:
@@ -259,6 +278,7 @@ def work() -> None:
                 continue
         except Exception as e:  # noqa: BLE001 - no network, database asleep: keep trying
             print(time.strftime("%Y-%m-%d %H:%M"), type(e).__name__, flush=True)
+            first = True  # nothing is running now: put a question left half-answered back in the queue
             time.sleep(25)
         time.sleep(POLL)
 
