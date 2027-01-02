@@ -4,24 +4,24 @@ Brief S21, tier 1. Timeframe 1d (end-of-day data). Markets: QQQ, SPY, DIA, IWM.
 
 **Status: PROMISING**. Holding period: Multi-day (up to 5 days).
 
-Why not PASS: 95% interval includes zero; deflated Sharpe 0.002 < 0.95 after 514 trials; profit factor 1.018 < 1.2; not positive at 1.5x costs (-0.0063); random-entry percentile 48.5 < 95; does not beat buy-and-hold over the same exposure (-35.49% vs 209.68%).
+Why not PASS: 95% interval includes zero; deflated Sharpe 0.002 < 0.95 after 514 trials; profit factor 1.02 < 1.2; not positive at 1.5x costs (-0.0057); random-entry percentile 46.5 < 95; does not beat buy-and-hold over the same exposure (-33.33% vs 208.06%).
 
 ## Walk-forward record (out of sample, after Trading 212 costs)
 
-- 1232 trades, 2009-01-09 to 2026-12-11, 5.73 a month
+- 1235 trades, 2009-01-09 to 2026-12-18, 5.74 a month
 - won 53.0%, +0.006R a trade (before spread and financing +0.030R; at 1.5x costs -0.006R; perfect fill None)
-- 95% day-blocked interval [-0.0623, 0.0748], profit factor 1.018, max drawdown 26.86R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 6.7%, longest losing run 15
-- deflated Sharpe (monthly R) 0.002 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.1305, 0.1421]; random entries {'reps': 200, 'random_mean': 0.0079, 'random_p95': 0.0531, 'pctl': 48.5}; flipped signal -0.083R; buy-and-hold over the same exposure {'strategy_pct': -35.49, 'buy_hold_pct': 209.68, 'beats': False}
+- 95% day-blocked interval [-0.061, 0.0764], profit factor 1.02, max drawdown 26.86R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 6.7%, longest losing run 13
+- deflated Sharpe (monthly R) 0.0021 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.1303, 0.143]; random entries {'reps': 200, 'random_mean': 0.008, 'random_p95': 0.0512, 'pctl': 46.5}; flipped signal -0.0825R; buy-and-hold over the same exposure {'strategy_pct': -33.33, 'buy_hold_pct': 208.06, 'beats': False}
 - hold: median 96.0 h, max 168.0 h, 98.4% held overnight
 
 ## By market
 
 | | trades | won | avg R |
 |---|---|---|---|
-| DIA | 304 | 54.9% | +0.035 |
-| IWM | 307 | 51.5% | -0.021 |
+| DIA | 305 | 55.1% | +0.036 |
+| IWM | 308 | 51.3% | -0.021 |
 | QQQ | 311 | 52.4% | -0.004 |
-| SPY | 310 | 53.2% | +0.014 |
+| SPY | 311 | 53.4% | +0.015 |
 
 ## By year
 
@@ -37,7 +37,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.002 < 0.95 after 514
 | 2023 | 109 | 59.6% | +0.115 |
 | 2024 | 112 | 58.9% | +0.105 |
 | 2025 | 110 | 48.2% | -0.041 |
-| 2026 | 107 | 52.3% | +0.002 |
+| 2026 | 110 | 52.7% | +0.008 |
 
 ## By regime
 
@@ -45,7 +45,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.002 < 0.95 after 514
 |---|---|---|---|
 | ? ? | 41 | 70.7% | +0.503 |
 | QQQ<200d VIX<20 | 28 | 39.3% | -0.211 |
-| QQQ<200d VIX>=20 | 172 | 48.3% | -0.071 |
+| QQQ<200d VIX>=20 | 175 | 48.6% | -0.066 |
 | QQQ>200d VIX<20 | 732 | 53.6% | -0.021 |
 | QQQ>200d VIX>=20 | 259 | 53.3% | +0.078 |
 
@@ -53,7 +53,7 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.002 < 0.95 after 514
 
 | | trades | won | avg R |
 |---|---|---|---|
-| 19 | 431 | 49.4% | -0.028 |
+| 19 | 434 | 49.5% | -0.026 |
 | 20 | 801 | 54.9% | +0.024 |
 
 ## Filters on the record (each a counted trial)
@@ -61,9 +61,9 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.002 < 0.95 after 514
 | filter | trades | won | avg R | change | 95% interval |
 |---|---|---|---|---|---|
 | trend200 | 1043 | 53.0% | -0.010 | -0.016 | [-0.0812, 0.0626] |
-| vix_term | 915 | 53.9% | -0.011 | -0.017 | [-0.0956, 0.0706] |
-| vix_level | 1103 | 51.5% | -0.037 | -0.043 | [-0.1072, 0.0352] |
-| events | 945 | 50.8% | -0.037 | -0.043 | [-0.1171, 0.0415] |
+| vix_term | 918 | 53.9% | -0.010 | -0.017 | [-0.092, 0.0695] |
+| vix_level | 1106 | 51.5% | -0.036 | -0.043 | [-0.1076, 0.0351] |
+| events | 948 | 50.8% | -0.036 | -0.043 | [-0.1129, 0.0432] |
 
 ## Walk-forward picks
 
@@ -87,7 +87,8 @@ Why not PASS: 95% interval includes zero; deflated Sharpe 0.002 < 0.95 after 514
 | 2023-01-01 to 2024-01-01 | mom252_week5 | 0.0002 |
 | 2024-01-01 to 2025-01-01 | mom252_week5 | 0.0037 |
 | 2025-01-01 to 2026-01-01 | mom252_week5 | 0.0074 |
-| 2026-01-01 to 2026-12-25 | mom252_week5 | 0.0048 |
+| 2026-01-01 to 2027-01-01 | mom252_week5 | 0.0048 |
+| 2027-01-01 to 2027-01-01 | mom252_week5 | 0.0043 |
 
 Today's pick (from all trades so far): mom252_week5.
 
@@ -95,11 +96,11 @@ Today's pick (from all trades so far): mom252_week5.
 
 | variant | rule | hold | trades | avg_r | win_pct |
 |---|---|---|---|---|---|
-| mom126_daily1 | mom126 | daily1 | 14492 | -0.0201 | 49.4 |
-| mom126_week5 | mom126 | week5 | 3218 | 0.0047 | 51.8 |
-| mom252_daily1 | mom252 | daily1 | 14240 | -0.017 | 50.0 |
-| mom252_week5 | mom252 | week5 | 3154 | 0.0308 | 53.1 |
-| sma100_daily1 | sma100 | daily1 | 14548 | -0.0149 | 48.9 |
-| sma100_week5 | sma100 | week5 | 3220 | -0.0033 | 50.7 |
-| sma200_daily1 | sma200 | daily1 | 14348 | -0.0196 | 48.5 |
-| sma200_week5 | sma200 | week5 | 3185 | -0.0024 | 51.4 |
+| mom126_daily1 | mom126 | daily1 | 14500 | -0.02 | 49.5 |
+| mom126_week5 | mom126 | week5 | 3222 | 0.0044 | 51.8 |
+| mom252_daily1 | mom252 | daily1 | 14248 | -0.0171 | 50.0 |
+| mom252_week5 | mom252 | week5 | 3157 | 0.031 | 53.1 |
+| sma100_daily1 | sma100 | daily1 | 14556 | -0.0148 | 48.9 |
+| sma100_week5 | sma100 | week5 | 3221 | -0.0034 | 50.6 |
+| sma200_daily1 | sma200 | daily1 | 14356 | -0.0196 | 48.5 |
+| sma200_week5 | sma200 | week5 | 3189 | -0.0027 | 51.3 |

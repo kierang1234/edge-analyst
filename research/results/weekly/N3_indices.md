@@ -11,7 +11,7 @@ Why not PASS: deflated Sharpe 0.476 < 0.95 after 514 trials.
 - 508 trades, 2008-02-04 to 2026-12-14, 2.24 a month
 - won 57.7%, +0.061R a trade (before spread and financing +0.069R; at 1.5x costs +0.058R; perfect fill None)
 - 95% day-blocked interval [0.0224, 0.0984], profit factor 1.835, max drawdown 3.14R, 12-month Monte Carlo drawdown (95th pct, 0.5% risk) 0.9%, longest losing run 9
-- deflated Sharpe (monthly R) 0.4762 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0143, 0.1368]; random entries {'reps': 200, 'random_mean': -0.0087, 'random_p95': 0.0083, 'pctl': 100.0}; flipped signal -0.0678R; buy-and-hold over the same exposure {'strategy_pct': 302.38, 'buy_hold_pct': 18.26, 'beats': True}
+- deflated Sharpe (monthly R) 0.4762 over 514 trials (stricter, trials' own spread: 0.0); Bonferroni interval [-0.0143, 0.1368]; random entries {'reps': 200, 'random_mean': -0.0101, 'random_p95': 0.0067, 'pctl': 100.0}; flipped signal -0.0678R; buy-and-hold over the same exposure {'strategy_pct': 302.38, 'buy_hold_pct': 18.07, 'beats': True}
 - hold: median 24.0 h, max 24.0 h, 100.0% held overnight
 
 ## By market
@@ -91,7 +91,7 @@ Why not PASS: deflated Sharpe 0.476 < 0.95 after 514 trials.
 | 2023-01-01 to 2024-01-01 | down_1pct_mon_close | 0.0316 |
 | 2024-01-01 to 2025-01-01 | down_1pct_mon_close | 0.0331 |
 | 2025-01-01 to 2026-01-01 | down_1pct_mon_close | 0.0341 |
-| 2026-01-01 to 2026-12-16 | down_1pct_mon_close | 0.0324 |
+| 2026-01-01 to 2026-12-30 | down_1pct_mon_close | 0.0324 |
 
 Today's pick (from all trades so far): down_1pct_mon_close.
 
@@ -101,5 +101,5 @@ Today's pick (from all trades so far): down_1pct_mon_close.
 |---|---|---|---|---|---|
 | down_1pct_mon_close | down_1pct | mon_close | 814 | 0.0482 | 56.9 |
 | down_1pct_tue_open | down_1pct | tue_open | 814 | 0.0136 | 53.3 |
-| down_mon_close | down | mon_close | 2441 | 0.0131 | 53.3 |
-| down_tue_open | down | tue_open | 2441 | -0.0026 | 50.7 |
+| down_mon_close | down | mon_close | 2445 | 0.013 | 53.3 |
+| down_tue_open | down | tue_open | 2445 | -0.0026 | 50.6 |

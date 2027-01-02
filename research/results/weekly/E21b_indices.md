@@ -28,7 +28,7 @@ Why not PASS: no walk-forward trades (no variant was positive on its training ye
 | 2023-01-01 to 2024-01-01 | sits out | None |
 | 2024-01-01 to 2025-01-01 | sits out | None |
 | 2025-01-01 to 2026-01-01 | sits out | None |
-| 2026-01-01 to 2026-12-18 | sits out | None |
+| 2026-01-01 to 2026-12-30 | sits out | None |
 
 Today's pick (from all trades so far): sits out.
 
@@ -36,7 +36,7 @@ Today's pick (from all trades so far): sits out.
 
 | variant | rule | trades | avg_r | win_pct |
 |---|---|---|---|---|
-| mom126 | mom126 | 413 | 0.0051 | 33.9 |
+| mom126 | mom126 | 414 | 0.0051 | 34.1 |
 | mom252 | mom252 | 215 | 0.3353 | 35.3 |
 | sma100 | sma100 | 613 | -0.0386 | 21.4 |
-| sma200 | sma200 | 405 | -0.0471 | 16.8 |
+| sma200 | sma200 | 406 | -0.0474 | 16.7 |
