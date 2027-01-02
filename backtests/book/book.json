@@ -1,6 +1,6 @@
 {
- "built": "2026-12-26 17:56",
- "data_end": "2026-12-25",
+ "built": "2027-01-02 12:39",
+ "data_end": "2027-01-01",
  "proof_rule": "walk-forward (user's call, 22 Nov 2026): 100+ out-of-sample trades, strict day-blocked interval above zero, drawdown limit, better than 90% of random entries",
  "strategies": [
   {
@@ -2459,7 +2459,7 @@
    "markets": 18,
    "markets_traded": 18,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -2560,19 +2560,25 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
    "t212": "gold, silver, platinum, palladium, copper, oil, Brent, natural gas, gasoline, heating oil, corn, wheat, soybeans, coffee, sugar, cocoa, cotton, cattle CFDs (Yahoo continuous futures)",
-   "random_pctl": 3.0,
+   "random_pctl": 1.0,
    "record": {
     "trades": 58,
     "from": "2012-01-04",
@@ -2955,7 +2961,7 @@
      -20.33
     ]
    ],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S1",
@@ -2966,7 +2972,7 @@
    "markets": 40,
    "markets_traded": 40,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -3067,19 +3073,25 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
    "t212": "US-listed ETFs: sectors, international, bonds, gold, silver, oil, gas, agriculture (shares)",
-   "random_pctl": 17.0,
+   "random_pctl": 12.0,
    "record": {
     "trades": 165,
     "from": "2010-01-04",
@@ -3109,12 +3121,12 @@
    ],
    "all_history": {
     "base": {
-     "trades": 4771,
-     "net_r": -0.035
+     "trades": 4772,
+     "net_r": -0.0352
     },
     "base|wide": {
-     "trades": 4766,
-     "net_r": -0.0179
+     "trades": 4767,
+     "net_r": -0.0182
     },
     "market_trend": {
      "trades": 4345,
@@ -3157,8 +3169,8 @@
      "net_r": 0.0172
     },
     "vix_below_25": {
-     "trades": 4344,
-     "net_r": -0.0458
+     "trades": 4345,
+     "net_r": -0.0461
     },
     "vix_below_25+rvol_1_5": {
      "trades": 1032,
@@ -3169,37 +3181,37 @@
      "net_r": -0.0066
     },
     "vix_below_25|wide": {
-     "trades": 4340,
-     "net_r": -0.0302
+     "trades": 4341,
+     "net_r": -0.0305
     }
    },
    "variant_log": {
     "base": {
-     "trades": 4771,
+     "trades": 4772,
      "from": "1997-05-30",
-     "to": "2026-12-09",
+     "to": "2026-12-21",
      "markets": 40,
-     "won_pct": 48.9,
-     "gross_r": 0.0797,
-     "net_r": -0.035,
-     "total_r": -166.9,
+     "won_pct": 48.8,
+     "gross_r": 0.0794,
+     "net_r": -0.0352,
+     "total_r": -168.2,
      "ci95": [
-      -0.0727,
-      0.0042
+      -0.0719,
+      0.0027
      ]
     },
     "base|wide": {
-     "trades": 4766,
+     "trades": 4767,
      "from": "1997-05-30",
-     "to": "2026-12-09",
+     "to": "2026-12-21",
      "markets": 40,
      "won_pct": 45.5,
-     "gross_r": 0.0968,
-     "net_r": -0.0179,
-     "total_r": -85.5,
+     "gross_r": 0.0965,
+     "net_r": -0.0182,
+     "total_r": -86.8,
      "ci95": [
-      -0.0626,
-      0.025
+      -0.0647,
+      0.0264
      ]
     },
     "market_trend": {
@@ -3343,17 +3355,17 @@
      ]
     },
     "vix_below_25": {
-     "trades": 4344,
+     "trades": 4345,
      "from": "1997-05-30",
-     "to": "2026-12-09",
+     "to": "2026-12-21",
      "markets": 40,
      "won_pct": 48.5,
-     "gross_r": 0.0726,
-     "net_r": -0.0458,
-     "total_r": -198.9,
+     "gross_r": 0.0723,
+     "net_r": -0.0461,
+     "total_r": -200.2,
      "ci95": [
-      -0.0855,
-      -0.0038
+      -0.0875,
+      -0.0076
      ]
     },
     "vix_below_25+rvol_1_5": {
@@ -3385,17 +3397,17 @@
      ]
     },
     "vix_below_25|wide": {
-     "trades": 4340,
+     "trades": 4341,
      "from": "1997-05-30",
-     "to": "2026-12-09",
+     "to": "2026-12-21",
      "markets": 40,
      "won_pct": 45.1,
-     "gross_r": 0.0883,
-     "net_r": -0.0302,
-     "total_r": -131.1,
+     "gross_r": 0.088,
+     "net_r": -0.0305,
+     "total_r": -132.3,
      "ci95": [
-      -0.0736,
-      0.0128
+      -0.076,
+      0.0155
      ]
     }
    },
@@ -3461,7 +3473,7 @@
      -20.14
     ]
    ],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S1",
@@ -3472,7 +3484,7 @@
    "markets": 6,
    "markets_traded": 6,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -3572,14 +3584,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -3885,7 +3903,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S1",
@@ -3896,7 +3914,7 @@
    "markets": 1516,
    "markets_traded": 1494,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -4012,39 +4030,46 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
      "variant": "base|wide",
      "train_lower_bound": 0.0419,
-     "trades": 7524
+     "trades": 7586
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
+     "variant": "base|wide",
+     "train_lower_bound": 0.0407,
+     "trades": 0
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": "base|wide",
-    "train_lower_bound": 0.0408,
+    "train_lower_bound": 0.0407,
     "trades": 0
    },
    "t212": "US stocks (today's S&P 500, MidCap 400, SmallCap 600 and Nasdaq-100 members; survivorship bias)",
    "random_pctl": 0.0,
    "record": {
-    "trades": 118054,
+    "trades": 118116,
     "from": "2010-01-04",
-    "to": "2026-12-16",
-    "net_r": 0.0257,
+    "to": "2026-12-29",
+    "net_r": 0.0255,
     "won_pct": 46.3,
     "ci95": [
-     0.0028,
-     0.0483
+     0.0026,
+     0.0485
     ],
     "ci_strict": [
-     -0.0111,
-     0.0654
+     -0.0139,
+     0.0639
     ],
     "strict_level": 0.9995,
-    "trades_per_month": 579.28,
-    "r_per_month": 14.873,
-    "drawdown_12m_p95_pct": 63.2,
+    "trades_per_month": 578.93,
+    "r_per_month": 14.784,
+    "drawdown_12m_p95_pct": 62.6,
     "max_drawdown_r": 1477.7,
     "p5_r": -1.128,
     "long_pct": 100.0,
@@ -4053,297 +4078,297 @@
    "status": "watch",
    "why_not": [
     "strict interval (99.95%) includes zero or less",
-    "12-month drawdown (95th pct) 63.2% over the 10.0% limit"
+    "12-month drawdown (95th pct) 62.6% over the 10.0% limit"
    ],
    "all_history": {
     "base": {
-     "trades": 231911,
-     "net_r": 0.0327
+     "trades": 231973,
+     "net_r": 0.0326
     },
     "base|wide": {
-     "trades": 231423,
-     "net_r": 0.0548
+     "trades": 231485,
+     "net_r": 0.0547
     },
     "insider_net_buy": {
-     "trades": 345,
-     "net_r": 0.0788
+     "trades": 357,
+     "net_r": 0.0734
     },
     "insider_net_buy|wide": {
-     "trades": 345,
-     "net_r": 0.1087
+     "trades": 357,
+     "net_r": 0.0983
     },
     "market_trend": {
-     "trades": 176375,
+     "trades": 176382,
      "net_r": 0.0326
     },
     "market_trend+insider_net_buy": {
-     "trades": 314,
-     "net_r": 0.0935
+     "trades": 322,
+     "net_r": 0.087
     },
     "market_trend+insider_net_buy|wide": {
-     "trades": 314,
-     "net_r": 0.1306
+     "trades": 322,
+     "net_r": 0.1187
     },
     "market_trend+rel_strength": {
-     "trades": 141394,
+     "trades": 141401,
      "net_r": 0.0367
     },
     "market_trend+rel_strength+insider_net_buy": {
-     "trades": 261,
-     "net_r": 0.1054
+     "trades": 269,
+     "net_r": 0.0973
     },
     "market_trend+rel_strength+insider_net_buy|wide": {
-     "trades": 261,
-     "net_r": 0.1272
+     "trades": 269,
+     "net_r": 0.1131
     },
     "market_trend+rel_strength|wide": {
-     "trades": 141158,
-     "net_r": 0.0553
+     "trades": 141165,
+     "net_r": 0.0552
     },
     "market_trend|wide": {
-     "trades": 176060,
-     "net_r": 0.0526
+     "trades": 176067,
+     "net_r": 0.0525
     },
     "rel_strength": {
-     "trades": 166387,
-     "net_r": 0.0278
+     "trades": 166450,
+     "net_r": 0.0277
     },
     "rel_strength+insider_net_buy": {
-     "trades": 290,
-     "net_r": 0.0846
+     "trades": 301,
+     "net_r": 0.0816
     },
     "rel_strength+insider_net_buy|wide": {
-     "trades": 290,
-     "net_r": 0.1034
+     "trades": 301,
+     "net_r": 0.095
     },
     "rel_strength|wide": {
-     "trades": 166087,
-     "net_r": 0.0441
+     "trades": 166150,
+     "net_r": 0.044
     }
    },
    "variant_log": {
     "base": {
-     "trades": 231911,
+     "trades": 231973,
      "from": "1962-10-15",
-     "to": "2026-12-16",
+     "to": "2026-12-29",
      "markets": 1494,
      "won_pct": 49.6,
-     "gross_r": 0.1008,
-     "net_r": 0.0327,
-     "total_r": 7578.3,
+     "gross_r": 0.1007,
+     "net_r": 0.0326,
+     "total_r": 7565.9,
      "ci95": [
-      0.02,
-      0.0459
+      0.0194,
+      0.0445
      ]
     },
     "base|wide": {
-     "trades": 231423,
+     "trades": 231485,
      "from": "1962-10-15",
-     "to": "2026-12-16",
+     "to": "2026-12-29",
      "markets": 1494,
      "won_pct": 46.7,
-     "gross_r": 0.1229,
-     "net_r": 0.0548,
-     "total_r": 12673.7,
+     "gross_r": 0.1228,
+     "net_r": 0.0547,
+     "total_r": 12659.0,
      "ci95": [
-      0.0416,
-      0.0686
+      0.0401,
+      0.0693
      ]
     },
     "insider_net_buy": {
-     "trades": 345,
+     "trades": 357,
      "from": "2006-01-06",
-     "to": "2026-11-24",
-     "markets": 46,
-     "won_pct": 52.8,
-     "gross_r": 0.1445,
-     "net_r": 0.0788,
-     "total_r": 27.2,
+     "to": "2026-12-29",
+     "markets": 53,
+     "won_pct": 52.7,
+     "gross_r": 0.1387,
+     "net_r": 0.0734,
+     "total_r": 26.2,
      "ci95": [
-      -0.0354,
-      0.1865
+      -0.0362,
+      0.183
      ]
     },
     "insider_net_buy|wide": {
-     "trades": 345,
+     "trades": 357,
      "from": "2006-01-06",
-     "to": "2026-11-24",
-     "markets": 46,
-     "won_pct": 47.8,
-     "gross_r": 0.1744,
-     "net_r": 0.1087,
-     "total_r": 37.5,
+     "to": "2026-12-29",
+     "markets": 53,
+     "won_pct": 47.6,
+     "gross_r": 0.1636,
+     "net_r": 0.0983,
+     "total_r": 35.1,
      "ci95": [
-      -0.0253,
-      0.2323
+      -0.0339,
+      0.2267
      ]
     },
     "market_trend": {
-     "trades": 176375,
+     "trades": 176382,
      "from": "1993-11-11",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 1494,
      "won_pct": 49.8,
      "gross_r": 0.1013,
      "net_r": 0.0326,
-     "total_r": 5750.2,
+     "total_r": 5742.6,
      "ci95": [
-      0.0164,
-      0.0473
+      0.0165,
+      0.0494
      ]
     },
     "market_trend+insider_net_buy": {
-     "trades": 314,
+     "trades": 322,
      "from": "2006-01-06",
-     "to": "2026-11-30",
-     "markets": 44,
-     "won_pct": 54.1,
-     "gross_r": 0.1605,
-     "net_r": 0.0935,
-     "total_r": 29.4,
+     "to": "2026-12-29",
+     "markets": 49,
+     "won_pct": 53.7,
+     "gross_r": 0.1539,
+     "net_r": 0.087,
+     "total_r": 28.0,
      "ci95": [
-      -0.0264,
-      0.2163
+      -0.0315,
+      0.2065
      ]
     },
     "market_trend+insider_net_buy|wide": {
-     "trades": 314,
+     "trades": 322,
      "from": "2006-01-06",
-     "to": "2026-11-30",
-     "markets": 44,
-     "won_pct": 49.0,
-     "gross_r": 0.1975,
-     "net_r": 0.1306,
-     "total_r": 41.0,
+     "to": "2026-12-29",
+     "markets": 49,
+     "won_pct": 48.8,
+     "gross_r": 0.1856,
+     "net_r": 0.1187,
+     "total_r": 38.2,
      "ci95": [
-      -0.0103,
-      0.2731
+      -0.0205,
+      0.261
      ]
     },
     "market_trend+rel_strength": {
-     "trades": 141394,
+     "trades": 141401,
      "from": "1993-11-11",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 1494,
      "won_pct": 50.0,
-     "gross_r": 0.103,
+     "gross_r": 0.1029,
      "net_r": 0.0367,
-     "total_r": 5191.2,
+     "total_r": 5183.6,
      "ci95": [
-      0.0203,
-      0.0524
+      0.0192,
+      0.0542
      ]
     },
     "market_trend+rel_strength+insider_net_buy": {
-     "trades": 261,
+     "trades": 269,
      "from": "2006-01-06",
-     "to": "2026-11-30",
-     "markets": 44,
-     "won_pct": 54.8,
-     "gross_r": 0.17,
-     "net_r": 0.1054,
-     "total_r": 27.5,
+     "to": "2026-12-29",
+     "markets": 49,
+     "won_pct": 54.3,
+     "gross_r": 0.1619,
+     "net_r": 0.0973,
+     "total_r": 26.2,
      "ci95": [
-      -0.0309,
-      0.2368
+      -0.0362,
+      0.2269
      ]
     },
     "market_trend+rel_strength+insider_net_buy|wide": {
-     "trades": 261,
+     "trades": 269,
      "from": "2006-01-06",
-     "to": "2026-11-30",
-     "markets": 44,
-     "won_pct": 49.8,
-     "gross_r": 0.1919,
-     "net_r": 0.1272,
-     "total_r": 33.2,
+     "to": "2026-12-29",
+     "markets": 49,
+     "won_pct": 49.4,
+     "gross_r": 0.1778,
+     "net_r": 0.1131,
+     "total_r": 30.4,
      "ci95": [
-      -0.0181,
-      0.2735
+      -0.0339,
+      0.2617
      ]
     },
     "market_trend+rel_strength|wide": {
-     "trades": 141158,
+     "trades": 141165,
      "from": "1993-11-11",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 1494,
      "won_pct": 47.0,
-     "gross_r": 0.1216,
-     "net_r": 0.0553,
-     "total_r": 7802.4,
+     "gross_r": 0.1215,
+     "net_r": 0.0552,
+     "total_r": 7794.8,
      "ci95": [
-      0.0364,
-      0.073
+      0.0359,
+      0.075
      ]
     },
     "market_trend|wide": {
-     "trades": 176060,
+     "trades": 176067,
      "from": "1993-11-11",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 1494,
      "won_pct": 46.9,
-     "gross_r": 0.1214,
-     "net_r": 0.0526,
-     "total_r": 9259.9,
+     "gross_r": 0.1213,
+     "net_r": 0.0525,
+     "total_r": 9252.3,
      "ci95": [
-      0.0341,
-      0.0697
+      0.0346,
+      0.0719
      ]
     },
     "rel_strength": {
-     "trades": 166387,
+     "trades": 166450,
      "from": "1993-04-30",
-     "to": "2026-12-16",
+     "to": "2026-12-29",
      "markets": 1494,
      "won_pct": 49.6,
-     "gross_r": 0.0924,
-     "net_r": 0.0278,
-     "total_r": 4626.7,
+     "gross_r": 0.0923,
+     "net_r": 0.0277,
+     "total_r": 4612.9,
      "ci95": [
-      0.0133,
-      0.0425
+      0.0135,
+      0.042
      ]
     },
     "rel_strength+insider_net_buy": {
-     "trades": 290,
+     "trades": 301,
      "from": "2006-01-06",
-     "to": "2026-11-24",
-     "markets": 45,
-     "won_pct": 53.1,
-     "gross_r": 0.148,
-     "net_r": 0.0846,
-     "total_r": 24.5,
+     "to": "2026-12-29",
+     "markets": 51,
+     "won_pct": 53.2,
+     "gross_r": 0.1447,
+     "net_r": 0.0816,
+     "total_r": 24.6,
      "ci95": [
-      -0.0406,
-      0.1964
+      -0.0482,
+      0.2086
      ]
     },
     "rel_strength+insider_net_buy|wide": {
-     "trades": 290,
+     "trades": 301,
      "from": "2006-01-06",
-     "to": "2026-11-24",
-     "markets": 45,
-     "won_pct": 48.3,
-     "gross_r": 0.1668,
-     "net_r": 0.1034,
-     "total_r": 30.0,
+     "to": "2026-12-29",
+     "markets": 51,
+     "won_pct": 48.2,
+     "gross_r": 0.1582,
+     "net_r": 0.095,
+     "total_r": 28.6,
      "ci95": [
-      -0.0355,
-      0.2306
+      -0.051,
+      0.243
      ]
     },
     "rel_strength|wide": {
-     "trades": 166087,
+     "trades": 166150,
      "from": "1993-04-30",
-     "to": "2026-12-16",
+     "to": "2026-12-29",
      "markets": 1494,
      "won_pct": 46.7,
-     "gross_r": 0.1087,
-     "net_r": 0.0441,
-     "total_r": 7321.0,
+     "gross_r": 0.1086,
+     "net_r": 0.044,
+     "total_r": 7304.3,
      "ci95": [
-      0.028,
-      0.0602
+      0.0273,
+      0.0604
      ]
     }
    },
@@ -5335,11 +5360,11 @@
     ],
     [
      "2026-12",
-     151,
-     3030.99
+     213,
+     3016.21
     ]
    ],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S2",
@@ -5350,7 +5375,7 @@
    "markets": 18,
    "markets_traded": 18,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -5450,14 +5475,21 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
+     "variant": "market_trend",
+     "train_lower_bound": 0.0012,
+     "trades": 0
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": "market_trend",
     "train_lower_bound": 0.0012,
     "trades": 0
@@ -5467,9 +5499,9 @@
    "record": {
     "trades": 0
    },
-   "status": "sits out",
+   "status": "no trades",
    "why_not": [
-    "no variant had a positive lower 95% bound on earlier data in any fold"
+    "no record trades"
    ],
    "all_history": {
     "base": {
@@ -5764,7 +5796,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S2",
@@ -5775,7 +5807,7 @@
    "markets": 40,
    "markets_traded": 40,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -5875,14 +5907,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -6188,7 +6226,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S2",
@@ -6199,7 +6237,7 @@
    "markets": 6,
    "markets_traded": 6,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -6302,20 +6340,26 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
      "variant": "base",
      "train_lower_bound": 0.0049,
      "trades": 4
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
    "t212": "US500, US100, US30, US2000, Germany 40, UK 100 CFDs (ETF / cash-index proxies)",
-   "random_pctl": 4.0,
+   "random_pctl": 1.0,
    "record": {
     "trades": 19,
     "from": "2010-04-23",
@@ -6698,7 +6742,7 @@
      -9.07
     ]
    ],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S2",
@@ -6707,9 +6751,9 @@
    "group": "stocks",
    "timeframe": "1d",
    "markets": 1516,
-   "markets_traded": 1458,
+   "markets_traded": 1459,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -6825,15 +6869,22 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
      "variant": "rel_strength",
      "train_lower_bound": 0.0542,
-     "trades": 1018
+     "trades": 1024
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
+     "variant": "rel_strength",
+     "train_lower_bound": 0.0515,
+     "trades": 0
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": "rel_strength",
     "train_lower_bound": 0.0515,
     "trades": 0
@@ -6841,22 +6892,22 @@
    "t212": "US stocks (today's S&P 500, MidCap 400, SmallCap 600 and Nasdaq-100 members; survivorship bias)",
    "random_pctl": 0.0,
    "record": {
-    "trades": 25637,
+    "trades": 25643,
     "from": "2010-01-04",
-    "to": "2026-12-11",
+    "to": "2026-12-18",
     "net_r": 0.0321,
     "won_pct": 47.7,
     "ci95": [
-     -0.0004,
-     0.0654
+     0.0006,
+     0.0668
     ],
     "ci_strict": [
-     -0.0242,
-     0.087
+     -0.0234,
+     0.0902
     ],
     "strict_level": 0.9995,
-    "trades_per_month": 125.8,
-    "r_per_month": 4.038,
+    "trades_per_month": 125.69,
+    "r_per_month": 4.028,
     "drawdown_12m_p95_pct": 34.1,
     "max_drawdown_r": 506.2,
     "p5_r": -1.105,
@@ -6870,12 +6921,12 @@
    ],
    "all_history": {
     "base": {
-     "trades": 73715,
-     "net_r": 0.0496
+     "trades": 73723,
+     "net_r": 0.0495
     },
     "base|wide": {
-     "trades": 73715,
-     "net_r": 0.0496
+     "trades": 73723,
+     "net_r": 0.0495
     },
     "insider_net_buy": {
      "trades": 103,
@@ -6886,7 +6937,7 @@
      "net_r": -0.0252
     },
     "market_trend": {
-     "trades": 53045,
+     "trades": 53051,
      "net_r": -0.0116
     },
     "market_trend+insider_net_buy": {
@@ -6898,7 +6949,7 @@
      "net_r": -0.0368
     },
     "market_trend+rel_strength": {
-     "trades": 38920,
+     "trades": 38925,
      "net_r": 0.0675
     },
     "market_trend+rel_strength+insider_net_buy": {
@@ -6910,15 +6961,15 @@
      "net_r": 0.0464
     },
     "market_trend+rel_strength|wide": {
-     "trades": 38920,
+     "trades": 38925,
      "net_r": 0.0675
     },
     "market_trend|wide": {
-     "trades": 53045,
+     "trades": 53051,
      "net_r": -0.0116
     },
     "rel_strength": {
-     "trades": 44268,
+     "trades": 44274,
      "net_r": 0.0737
     },
     "rel_strength+insider_net_buy": {
@@ -6930,37 +6981,37 @@
      "net_r": 0.0614
     },
     "rel_strength|wide": {
-     "trades": 44268,
+     "trades": 44274,
      "net_r": 0.0737
     }
    },
    "variant_log": {
     "base": {
-     "trades": 73715,
+     "trades": 73723,
      "from": "1962-03-14",
-     "to": "2026-12-11",
-     "markets": 1458,
+     "to": "2026-12-18",
+     "markets": 1459,
      "won_pct": 48.6,
-     "gross_r": 0.1723,
-     "net_r": 0.0496,
-     "total_r": 3652.9,
+     "gross_r": 0.1722,
+     "net_r": 0.0495,
+     "total_r": 3651.9,
      "ci95": [
-      -0.0776,
-      0.1195
+      -0.0721,
+      0.1212
      ]
     },
     "base|wide": {
-     "trades": 73715,
+     "trades": 73723,
      "from": "1962-03-14",
-     "to": "2026-12-11",
-     "markets": 1458,
+     "to": "2026-12-18",
+     "markets": 1459,
      "won_pct": 48.6,
-     "gross_r": 0.1723,
-     "net_r": 0.0496,
-     "total_r": 3652.9,
+     "gross_r": 0.1722,
+     "net_r": 0.0495,
+     "total_r": 3651.9,
      "ci95": [
-      -0.0776,
-      0.1195
+      -0.0721,
+      0.1212
      ]
     },
     "insider_net_buy": {
@@ -6992,17 +7043,17 @@
      ]
     },
     "market_trend": {
-     "trades": 53045,
+     "trades": 53051,
      "from": "1993-11-11",
      "to": "2026-12-03",
-     "markets": 1458,
+     "markets": 1459,
      "won_pct": 48.0,
-     "gross_r": 0.1332,
+     "gross_r": 0.1333,
      "net_r": -0.0116,
-     "total_r": -617.6,
+     "total_r": -615.2,
      "ci95": [
-      -0.1849,
-      0.0843
+      -0.1817,
+      0.0862
      ]
     },
     "market_trend+insider_net_buy": {
@@ -7034,17 +7085,17 @@
      ]
     },
     "market_trend+rel_strength": {
-     "trades": 38920,
+     "trades": 38925,
      "from": "1993-11-11",
      "to": "2026-12-03",
      "markets": 1443,
      "won_pct": 48.2,
      "gross_r": 0.1319,
      "net_r": 0.0675,
-     "total_r": 2627.1,
+     "total_r": 2628.6,
      "ci95": [
-      0.043,
-      0.0926
+      0.0434,
+      0.0925
      ]
     },
     "market_trend+rel_strength+insider_net_buy": {
@@ -7076,45 +7127,45 @@
      ]
     },
     "market_trend+rel_strength|wide": {
-     "trades": 38920,
+     "trades": 38925,
      "from": "1993-11-11",
      "to": "2026-12-03",
      "markets": 1443,
      "won_pct": 48.2,
      "gross_r": 0.1319,
      "net_r": 0.0675,
-     "total_r": 2627.1,
+     "total_r": 2628.6,
      "ci95": [
-      0.043,
-      0.0926
+      0.0434,
+      0.0925
      ]
     },
     "market_trend|wide": {
-     "trades": 53045,
+     "trades": 53051,
      "from": "1993-11-11",
      "to": "2026-12-03",
-     "markets": 1458,
+     "markets": 1459,
      "won_pct": 48.0,
-     "gross_r": 0.1332,
+     "gross_r": 0.1333,
      "net_r": -0.0116,
-     "total_r": -617.6,
+     "total_r": -615.2,
      "ci95": [
-      -0.1849,
-      0.0843
+      -0.1817,
+      0.0862
      ]
     },
     "rel_strength": {
-     "trades": 44268,
+     "trades": 44274,
      "from": "1993-04-30",
-     "to": "2026-12-11",
+     "to": "2026-12-18",
      "markets": 1444,
      "won_pct": 48.4,
-     "gross_r": 0.1375,
+     "gross_r": 0.1374,
      "net_r": 0.0737,
-     "total_r": 3264.4,
+     "total_r": 3263.4,
      "ci95": [
-      0.0526,
-      0.0964
+      0.0525,
+      0.0954
      ]
     },
     "rel_strength+insider_net_buy": {
@@ -7146,17 +7197,17 @@
      ]
     },
     "rel_strength|wide": {
-     "trades": 44268,
+     "trades": 44274,
      "from": "1993-04-30",
-     "to": "2026-12-11",
+     "to": "2026-12-18",
      "markets": 1444,
      "won_pct": 48.4,
-     "gross_r": 0.1375,
+     "gross_r": 0.1374,
      "net_r": 0.0737,
-     "total_r": 3264.4,
+     "total_r": 3263.4,
      "ci95": [
-      0.0526,
-      0.0964
+      0.0525,
+      0.0954
      ]
     }
    },
@@ -8163,16 +8214,16 @@
     ],
     [
      "2026-11",
-     81,
-     836.6
+     83,
+     837.46
     ],
     [
      "2026-12",
-     13,
-     822.89
+     17,
+     821.9
     ]
    ],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S3",
@@ -9311,7 +9362,7 @@
    "markets": 349,
    "markets_traded": 86,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -9423,39 +9474,46 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
      "variant": "base|wide",
      "train_lower_bound": 0.051,
-     "trades": 242
+     "trades": 244
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
+     "variant": "base|wide",
+     "train_lower_bound": 0.055,
+     "trades": 0
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": "base|wide",
-    "train_lower_bound": 0.0551,
+    "train_lower_bound": 0.055,
     "trades": 0
    },
    "t212": "US stocks with stored filings (346 large US stocks + Nasdaq-100)",
-   "random_pctl": 93.3,
+   "random_pctl": 100.0,
    "record": {
-    "trades": 2299,
+    "trades": 2301,
     "from": "2014-01-06",
-    "to": "2026-12-08",
-    "net_r": 0.091,
+    "to": "2026-12-28",
+    "net_r": 0.0908,
     "won_pct": 46.2,
     "ci95": [
-     0.0313,
-     0.1525
+     0.0319,
+     0.1531
     ],
     "ci_strict": [
-     -0.0187,
-     0.1926
+     -0.0156,
+     0.1977
     ],
     "strict_level": 0.9995,
     "trades_per_month": 11.28,
-    "r_per_month": 1.027,
-    "drawdown_12m_p95_pct": 12.6,
+    "r_per_month": 1.024,
+    "drawdown_12m_p95_pct": 12.2,
     "max_drawdown_r": 49.73,
     "p5_r": -1.163,
     "long_pct": 100.0,
@@ -9464,101 +9522,101 @@
    "status": "watch",
    "why_not": [
     "strict interval (99.95%) includes zero or less",
-    "12-month drawdown (95th pct) 12.6% over the 10.0% limit"
+    "12-month drawdown (95th pct) 12.2% over the 10.0% limit"
    ],
    "all_history": {
     "base": {
-     "trades": 3300,
-     "net_r": 0.0778
+     "trades": 3301,
+     "net_r": 0.078
     },
     "base|wide": {
-     "trades": 3272,
-     "net_r": 0.1064
+     "trades": 3274,
+     "net_r": 0.1063
     },
     "market_trend": {
      "trades": 2693,
      "net_r": 0.0707
     },
     "market_trend+rel_strength": {
-     "trades": 1472,
-     "net_r": 0.0535
+     "trades": 1473,
+     "net_r": 0.0541
     },
     "market_trend+rel_strength+vix_below_25": {
-     "trades": 1383,
-     "net_r": 0.0546
+     "trades": 1384,
+     "net_r": 0.0553
     },
     "market_trend+rel_strength+vix_below_25|wide": {
-     "trades": 1372,
-     "net_r": 0.0675
+     "trades": 1373,
+     "net_r": 0.0682
     },
     "market_trend+rel_strength|wide": {
-     "trades": 1461,
-     "net_r": 0.0704
+     "trades": 1462,
+     "net_r": 0.0711
     },
     "market_trend+vix_below_25": {
-     "trades": 2523,
-     "net_r": 0.0706
+     "trades": 2524,
+     "net_r": 0.0709
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 2497,
-     "net_r": 0.0979
+     "trades": 2498,
+     "net_r": 0.0982
     },
     "market_trend|wide": {
-     "trades": 2665,
-     "net_r": 0.0992
+     "trades": 2666,
+     "net_r": 0.0996
     },
     "rel_strength": {
      "trades": 1841,
      "net_r": 0.0436
     },
     "rel_strength+vix_below_25": {
-     "trades": 1554,
-     "net_r": 0.0451
+     "trades": 1556,
+     "net_r": 0.0463
     },
     "rel_strength+vix_below_25|wide": {
-     "trades": 1543,
-     "net_r": 0.0621
+     "trades": 1545,
+     "net_r": 0.0633
     },
     "rel_strength|wide": {
      "trades": 1829,
      "net_r": 0.059
     },
     "vix_below_25": {
-     "trades": 2789,
-     "net_r": 0.0621
+     "trades": 2792,
+     "net_r": 0.063
     },
     "vix_below_25|wide": {
-     "trades": 2764,
-     "net_r": 0.0878
+     "trades": 2767,
+     "net_r": 0.0888
     }
    },
    "variant_log": {
     "base": {
-     "trades": 3300,
+     "trades": 3301,
      "from": "2007-10-05",
      "to": "2026-12-08",
      "markets": 86,
      "won_pct": 50.2,
-     "gross_r": 0.1572,
-     "net_r": 0.0778,
-     "total_r": 256.7,
+     "gross_r": 0.1574,
+     "net_r": 0.078,
+     "total_r": 257.5,
      "ci95": [
-      0.037,
-      0.12
+      0.0365,
+      0.1198
      ]
     },
     "base|wide": {
-     "trades": 3272,
+     "trades": 3274,
      "from": "2007-10-05",
-     "to": "2026-12-08",
+     "to": "2026-12-28",
      "markets": 86,
      "won_pct": 46.9,
-     "gross_r": 0.1859,
-     "net_r": 0.1064,
-     "total_r": 348.2,
+     "gross_r": 0.1858,
+     "net_r": 0.1063,
+     "total_r": 347.9,
      "ci95": [
-      0.0583,
-      0.1596
+      0.0545,
+      0.1579
      ]
     },
     "market_trend": {
@@ -9576,101 +9634,101 @@
      ]
     },
     "market_trend+rel_strength": {
-     "trades": 1472,
+     "trades": 1473,
      "from": "2007-10-05",
      "to": "2026-12-03",
      "markets": 69,
      "won_pct": 49.3,
-     "gross_r": 0.1404,
-     "net_r": 0.0535,
-     "total_r": 78.8,
+     "gross_r": 0.141,
+     "net_r": 0.0541,
+     "total_r": 79.8,
      "ci95": [
-      -0.0075,
-      0.1177
+      -0.0087,
+      0.1165
      ]
     },
     "market_trend+rel_strength+vix_below_25": {
-     "trades": 1383,
+     "trades": 1384,
      "from": "2007-10-05",
      "to": "2026-12-03",
      "markets": 67,
-     "won_pct": 49.0,
-     "gross_r": 0.1433,
-     "net_r": 0.0546,
-     "total_r": 75.5,
+     "won_pct": 49.1,
+     "gross_r": 0.144,
+     "net_r": 0.0553,
+     "total_r": 76.5,
      "ci95": [
-      -0.0096,
-      0.1194
+      -0.0086,
+      0.118
      ]
     },
     "market_trend+rel_strength+vix_below_25|wide": {
-     "trades": 1372,
+     "trades": 1373,
      "from": "2007-10-05",
      "to": "2026-12-03",
      "markets": 67,
      "won_pct": 45.6,
-     "gross_r": 0.1564,
-     "net_r": 0.0675,
-     "total_r": 92.6,
+     "gross_r": 0.1571,
+     "net_r": 0.0682,
+     "total_r": 93.6,
      "ci95": [
-      -0.0054,
-      0.1467
+      -0.0068,
+      0.1389
      ]
     },
     "market_trend+rel_strength|wide": {
-     "trades": 1461,
+     "trades": 1462,
      "from": "2007-10-05",
      "to": "2026-12-03",
      "markets": 69,
      "won_pct": 45.9,
-     "gross_r": 0.1575,
-     "net_r": 0.0704,
-     "total_r": 102.8,
+     "gross_r": 0.1581,
+     "net_r": 0.0711,
+     "total_r": 103.9,
      "ci95": [
-      0.0019,
-      0.1427
+      0.007,
+      0.143
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 2523,
+     "trades": 2524,
      "from": "2007-10-05",
      "to": "2026-12-02",
      "markets": 77,
      "won_pct": 49.5,
-     "gross_r": 0.1579,
-     "net_r": 0.0706,
-     "total_r": 178.0,
+     "gross_r": 0.1582,
+     "net_r": 0.0709,
+     "total_r": 179.0,
      "ci95": [
-      0.0215,
-      0.1188
+      0.0202,
+      0.1198
      ]
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 2497,
+     "trades": 2498,
      "from": "2007-10-05",
      "to": "2026-12-02",
      "markets": 77,
      "won_pct": 46.3,
-     "gross_r": 0.1854,
-     "net_r": 0.0979,
-     "total_r": 244.3,
+     "gross_r": 0.1857,
+     "net_r": 0.0982,
+     "total_r": 245.4,
      "ci95": [
-      0.0365,
-      0.1514
+      0.0402,
+      0.1527
      ]
     },
     "market_trend|wide": {
-     "trades": 2665,
+     "trades": 2666,
      "from": "2007-10-05",
      "to": "2026-12-02",
      "markets": 79,
      "won_pct": 46.3,
-     "gross_r": 0.1848,
-     "net_r": 0.0992,
-     "total_r": 264.4,
+     "gross_r": 0.1852,
+     "net_r": 0.0996,
+     "total_r": 265.4,
      "ci95": [
-      0.0436,
-      0.1527
+      0.0459,
+      0.1535
      ]
     },
     "rel_strength": {
@@ -9688,31 +9746,31 @@
      ]
     },
     "rel_strength+vix_below_25": {
-     "trades": 1554,
+     "trades": 1556,
      "from": "2007-10-05",
      "to": "2026-12-11",
      "markets": 69,
-     "won_pct": 48.6,
-     "gross_r": 0.1312,
-     "net_r": 0.0451,
-     "total_r": 70.1,
+     "won_pct": 48.7,
+     "gross_r": 0.1323,
+     "net_r": 0.0463,
+     "total_r": 72.1,
      "ci95": [
-      -0.0129,
-      0.1057
+      -0.0102,
+      0.1079
      ]
     },
     "rel_strength+vix_below_25|wide": {
-     "trades": 1543,
+     "trades": 1545,
      "from": "2007-10-05",
      "to": "2026-12-11",
      "markets": 69,
-     "won_pct": 45.6,
-     "gross_r": 0.1483,
-     "net_r": 0.0621,
-     "total_r": 95.8,
+     "won_pct": 45.7,
+     "gross_r": 0.1495,
+     "net_r": 0.0633,
+     "total_r": 97.8,
      "ci95": [
-      -0.0083,
-      0.1347
+      -0.0059,
+      0.1314
      ]
     },
     "rel_strength|wide": {
@@ -9730,31 +9788,31 @@
      ]
     },
     "vix_below_25": {
-     "trades": 2789,
+     "trades": 2792,
      "from": "2007-10-05",
      "to": "2026-12-14",
      "markets": 80,
      "won_pct": 49.3,
-     "gross_r": 0.1471,
-     "net_r": 0.0621,
-     "total_r": 173.1,
+     "gross_r": 0.1479,
+     "net_r": 0.063,
+     "total_r": 175.9,
      "ci95": [
-      0.0157,
-      0.1096
+      0.0189,
+      0.1085
      ]
     },
     "vix_below_25|wide": {
-     "trades": 2764,
+     "trades": 2767,
      "from": "2007-10-05",
      "to": "2026-12-14",
      "markets": 80,
      "won_pct": 46.2,
-     "gross_r": 0.173,
-     "net_r": 0.0878,
-     "total_r": 242.8,
+     "gross_r": 0.1739,
+     "net_r": 0.0888,
+     "total_r": 245.6,
      "ci95": [
-      0.0324,
-      0.1423
+      0.032,
+      0.147
      ]
     }
    },
@@ -10526,16 +10584,16 @@
     ],
     [
      "2026-11",
-     20,
-     214.56
+     21,
+     215.31
     ],
     [
      "2026-12",
-     5,
-     209.23
+     6,
+     208.92
     ]
    ],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S5",
@@ -10974,7 +11032,7 @@
    "markets": 18,
    "markets_traded": 18,
    "variants": 16,
-   "folds": 7,
+   "folds": 8,
    "picks": [
     {
      "from": "2025-04-01",
@@ -11014,14 +11072,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -11183,7 +11247,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S6",
@@ -11194,7 +11258,7 @@
    "markets": 40,
    "markets_traded": 40,
    "variants": 16,
-   "folds": 10,
+   "folds": 11,
    "picks": [
     {
      "from": "2024-07-01",
@@ -11252,14 +11316,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -11274,298 +11344,298 @@
    ],
    "all_history": {
     "base": {
-     "trades": 23921,
-     "net_r": -0.4454
+     "trades": 24053,
+     "net_r": -0.4445
     },
     "base|wide": {
-     "trades": 23921,
-     "net_r": -0.4439
+     "trades": 24053,
+     "net_r": -0.4429
     },
     "market_trend": {
-     "trades": 21440,
-     "net_r": -0.4563
+     "trades": 21536,
+     "net_r": -0.4558
     },
     "market_trend+rvol_1_5": {
-     "trades": 2649,
-     "net_r": -0.3555
+     "trades": 2651,
+     "net_r": -0.3551
     },
     "market_trend+rvol_1_5|wide": {
-     "trades": 2649,
-     "net_r": -0.359
+     "trades": 2651,
+     "net_r": -0.3586
     },
     "market_trend+vix_below_25": {
-     "trades": 20957,
-     "net_r": -0.4606
+     "trades": 21053,
+     "net_r": -0.4602
     },
     "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 2534,
-     "net_r": -0.3634
+     "trades": 2536,
+     "net_r": -0.3631
     },
     "market_trend+vix_below_25+rvol_1_5|wide": {
-     "trades": 2534,
-     "net_r": -0.3679
+     "trades": 2536,
+     "net_r": -0.3675
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 20957,
-     "net_r": -0.459
+     "trades": 21053,
+     "net_r": -0.4584
     },
     "market_trend|wide": {
-     "trades": 21440,
-     "net_r": -0.4545
+     "trades": 21536,
+     "net_r": -0.4539
     },
     "rvol_1_5": {
-     "trades": 2974,
-     "net_r": -0.3352
+     "trades": 2978,
+     "net_r": -0.3346
     },
     "rvol_1_5|wide": {
-     "trades": 2974,
-     "net_r": -0.3331
+     "trades": 2978,
+     "net_r": -0.3325
     },
     "vix_below_25": {
-     "trades": 22288,
-     "net_r": -0.4562
+     "trades": 22420,
+     "net_r": -0.4551
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 2646,
-     "net_r": -0.3561
+     "trades": 2650,
+     "net_r": -0.3553
     },
     "vix_below_25+rvol_1_5|wide": {
-     "trades": 2646,
-     "net_r": -0.3598
+     "trades": 2650,
+     "net_r": -0.359
     },
     "vix_below_25|wide": {
-     "trades": 22288,
-     "net_r": -0.4548
+     "trades": 22420,
+     "net_r": -0.4537
     }
    },
    "variant_log": {
     "base": {
-     "trades": 23921,
+     "trades": 24053,
      "from": "2023-12-27",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
-     "won_pct": 31.9,
-     "gross_r": 0.0229,
-     "net_r": -0.4454,
-     "total_r": -10654.8,
+     "won_pct": 32.0,
+     "gross_r": 0.0245,
+     "net_r": -0.4445,
+     "total_r": -10690.9,
      "ci95": [
-      -0.4684,
-      -0.4234
+      -0.4679,
+      -0.4216
      ]
     },
     "base|wide": {
-     "trades": 23921,
+     "trades": 24053,
      "from": "2023-12-27",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 30.6,
-     "gross_r": 0.0244,
-     "net_r": -0.4439,
-     "total_r": -10619.0,
+     "gross_r": 0.026,
+     "net_r": -0.4429,
+     "total_r": -10653.4,
      "ci95": [
-      -0.4699,
-      -0.4194
+      -0.4688,
+      -0.4187
      ]
     },
     "market_trend": {
-     "trades": 21440,
+     "trades": 21536,
      "from": "2023-12-27",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 31.3,
-     "gross_r": 0.0215,
-     "net_r": -0.4563,
-     "total_r": -9782.3,
+     "gross_r": 0.0225,
+     "net_r": -0.4558,
+     "total_r": -9816.2,
      "ci95": [
-      -0.4796,
-      -0.4329
+      -0.4766,
+      -0.4338
      ]
     },
     "market_trend+rvol_1_5": {
-     "trades": 2649,
+     "trades": 2651,
      "from": "2024-01-30",
-     "to": "2026-12-04",
+     "to": "2026-12-28",
      "markets": 40,
-     "won_pct": 32.8,
-     "gross_r": 0.0228,
-     "net_r": -0.3555,
-     "total_r": -941.7,
+     "won_pct": 32.9,
+     "gross_r": 0.0229,
+     "net_r": -0.3551,
+     "total_r": -941.5,
      "ci95": [
-      -0.3917,
-      -0.3171
+      -0.3933,
+      -0.3172
      ]
     },
     "market_trend+rvol_1_5|wide": {
-     "trades": 2649,
+     "trades": 2651,
      "from": "2024-01-30",
-     "to": "2026-12-04",
+     "to": "2026-12-28",
      "markets": 40,
      "won_pct": 31.6,
-     "gross_r": 0.0193,
-     "net_r": -0.359,
-     "total_r": -950.9,
+     "gross_r": 0.0194,
+     "net_r": -0.3586,
+     "total_r": -950.7,
      "ci95": [
-      -0.3981,
-      -0.3176
+      -0.3996,
+      -0.3169
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 20957,
+     "trades": 21053,
      "from": "2023-12-27",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 31.1,
-     "gross_r": 0.0197,
-     "net_r": -0.4606,
-     "total_r": -9653.8,
+     "gross_r": 0.0207,
+     "net_r": -0.4602,
+     "total_r": -9687.8,
      "ci95": [
-      -0.4813,
-      -0.438
+      -0.481,
+      -0.4371
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 2534,
+     "trades": 2536,
      "from": "2024-01-30",
-     "to": "2026-12-04",
+     "to": "2026-12-28",
      "markets": 40,
      "won_pct": 32.7,
-     "gross_r": 0.0184,
-     "net_r": -0.3634,
-     "total_r": -920.9,
+     "gross_r": 0.0185,
+     "net_r": -0.3631,
+     "total_r": -920.7,
      "ci95": [
-      -0.4019,
-      -0.3248
+      -0.4042,
+      -0.3236
      ]
     },
     "market_trend+vix_below_25+rvol_1_5|wide": {
-     "trades": 2534,
+     "trades": 2536,
      "from": "2024-01-30",
-     "to": "2026-12-04",
+     "to": "2026-12-28",
      "markets": 40,
      "won_pct": 31.4,
-     "gross_r": 0.014,
-     "net_r": -0.3679,
-     "total_r": -932.2,
+     "gross_r": 0.0141,
+     "net_r": -0.3675,
+     "total_r": -932.0,
      "ci95": [
-      -0.4076,
-      -0.3267
+      -0.4102,
+      -0.3239
      ]
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 20957,
+     "trades": 21053,
      "from": "2023-12-27",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 29.8,
-     "gross_r": 0.0213,
-     "net_r": -0.459,
-     "total_r": -9619.2,
+     "gross_r": 0.0225,
+     "net_r": -0.4584,
+     "total_r": -9650.4,
      "ci95": [
-      -0.4818,
-      -0.4332
+      -0.4824,
+      -0.4335
      ]
     },
     "market_trend|wide": {
-     "trades": 21440,
+     "trades": 21536,
      "from": "2023-12-27",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 30.0,
-     "gross_r": 0.0233,
-     "net_r": -0.4545,
-     "total_r": -9744.9,
+     "gross_r": 0.0244,
+     "net_r": -0.4539,
+     "total_r": -9776.1,
      "ci95": [
-      -0.4797,
-      -0.4285
+      -0.4775,
+      -0.4288
      ]
     },
     "rvol_1_5": {
-     "trades": 2974,
+     "trades": 2978,
      "from": "2024-01-30",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 34.0,
-     "gross_r": 0.0306,
-     "net_r": -0.3352,
-     "total_r": -997.0,
+     "gross_r": 0.0309,
+     "net_r": -0.3346,
+     "total_r": -996.3,
      "ci95": [
-      -0.3805,
-      -0.2919
+      -0.3808,
+      -0.2926
      ]
     },
     "rvol_1_5|wide": {
-     "trades": 2974,
+     "trades": 2978,
      "from": "2024-01-30",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 32.9,
-     "gross_r": 0.0327,
-     "net_r": -0.3331,
-     "total_r": -990.8,
+     "gross_r": 0.0329,
+     "net_r": -0.3325,
+     "total_r": -990.2,
      "ci95": [
-      -0.3811,
-      -0.2832
+      -0.3821,
+      -0.2838
      ]
     },
     "vix_below_25": {
-     "trades": 22288,
+     "trades": 22420,
      "from": "2023-12-27",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 31.4,
-     "gross_r": 0.0206,
-     "net_r": -0.4562,
-     "total_r": -10167.2,
+     "gross_r": 0.0223,
+     "net_r": -0.4551,
+     "total_r": -10203.3,
      "ci95": [
-      -0.4782,
-      -0.4348
+      -0.4767,
+      -0.4354
      ]
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 2646,
+     "trades": 2650,
      "from": "2024-01-30",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 33.1,
-     "gross_r": 0.021,
-     "net_r": -0.3561,
-     "total_r": -942.3,
+     "gross_r": 0.0213,
+     "net_r": -0.3553,
+     "total_r": -941.7,
      "ci95": [
-      -0.3943,
-      -0.3191
+      -0.3938,
+      -0.3203
      ]
     },
     "vix_below_25+rvol_1_5|wide": {
-     "trades": 2646,
+     "trades": 2650,
      "from": "2024-01-30",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 31.9,
-     "gross_r": 0.0173,
-     "net_r": -0.3598,
-     "total_r": -952.1,
+     "gross_r": 0.0177,
+     "net_r": -0.359,
+     "total_r": -951.5,
      "ci95": [
-      -0.4013,
-      -0.32
+      -0.3977,
+      -0.3206
      ]
     },
     "vix_below_25|wide": {
-     "trades": 22288,
+     "trades": 22420,
      "from": "2023-12-27",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
-     "won_pct": 30.1,
-     "gross_r": 0.022,
-     "net_r": -0.4548,
-     "total_r": -10137.4,
+     "won_pct": 30.2,
+     "gross_r": 0.0238,
+     "net_r": -0.4537,
+     "total_r": -10171.7,
      "ci95": [
-      -0.4779,
-      -0.4305
+      -0.4768,
+      -0.4313
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S6",
@@ -11576,7 +11646,7 @@
    "markets": 4,
    "markets_traded": 4,
    "variants": 16,
-   "folds": 10,
+   "folds": 11,
    "picks": [
     {
      "from": "2024-07-01",
@@ -11634,14 +11704,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -11656,16 +11732,16 @@
    ],
    "all_history": {
     "base": {
-     "trades": 2549,
-     "net_r": 0.004
+     "trades": 2562,
+     "net_r": 0.0067
     },
     "base|wide": {
-     "trades": 2549,
-     "net_r": 0.0066
+     "trades": 2562,
+     "net_r": 0.0096
     },
     "market_trend": {
-     "trades": 2285,
-     "net_r": 0.0017
+     "trades": 2294,
+     "net_r": 0.004
     },
     "market_trend+rvol_1_5": {
      "trades": 189,
@@ -11676,8 +11752,8 @@
      "net_r": -0.0589
     },
     "market_trend+vix_below_25": {
-     "trades": 2234,
-     "net_r": -0.0038
+     "trades": 2243,
+     "net_r": -0.0015
     },
     "market_trend+vix_below_25+rvol_1_5": {
      "trades": 175,
@@ -11688,12 +11764,12 @@
      "net_r": -0.0827
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 2234,
-     "net_r": -0.0016
+     "trades": 2243,
+     "net_r": 0.0016
     },
     "market_trend|wide": {
-     "trades": 2285,
-     "net_r": 0.0045
+     "trades": 2294,
+     "net_r": 0.0075
     },
     "rvol_1_5": {
      "trades": 221,
@@ -11704,8 +11780,8 @@
      "net_r": 0.0112
     },
     "vix_below_25": {
-     "trades": 2378,
-     "net_r": 0.0005
+     "trades": 2391,
+     "net_r": 0.0034
     },
     "vix_below_25+rvol_1_5": {
      "trades": 181,
@@ -11716,51 +11792,51 @@
      "net_r": -0.0786
     },
     "vix_below_25|wide": {
-     "trades": 2378,
-     "net_r": 0.0019
+     "trades": 2391,
+     "net_r": 0.0051
     }
    },
    "variant_log": {
     "base": {
-     "trades": 2549,
+     "trades": 2562,
      "from": "2023-12-26",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 4,
-     "won_pct": 49.6,
-     "gross_r": 0.0265,
-     "net_r": 0.004,
-     "total_r": 10.2,
+     "won_pct": 49.7,
+     "gross_r": 0.0292,
+     "net_r": 0.0067,
+     "total_r": 17.2,
      "ci95": [
-      -0.0418,
-      0.0487
+      -0.0385,
+      0.0536
      ]
     },
     "base|wide": {
-     "trades": 2549,
+     "trades": 2562,
      "from": "2023-12-26",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 4,
-     "won_pct": 47.9,
-     "gross_r": 0.0291,
-     "net_r": 0.0066,
-     "total_r": 16.9,
+     "won_pct": 48.0,
+     "gross_r": 0.0321,
+     "net_r": 0.0096,
+     "total_r": 24.6,
      "ci95": [
-      -0.0439,
-      0.0554
+      -0.0443,
+      0.0631
      ]
     },
     "market_trend": {
-     "trades": 2285,
+     "trades": 2294,
      "from": "2023-12-26",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 4,
-     "won_pct": 49.6,
-     "gross_r": 0.0249,
-     "net_r": 0.0017,
-     "total_r": 3.8,
+     "won_pct": 49.7,
+     "gross_r": 0.0272,
+     "net_r": 0.004,
+     "total_r": 9.1,
      "ci95": [
-      -0.0432,
-      0.0524
+      -0.0426,
+      0.0545
      ]
     },
     "market_trend+rvol_1_5": {
@@ -11792,17 +11868,17 @@
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 2234,
+     "trades": 2243,
      "from": "2023-12-26",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 4,
-     "won_pct": 49.3,
-     "gross_r": 0.0196,
-     "net_r": -0.0038,
-     "total_r": -8.5,
+     "won_pct": 49.4,
+     "gross_r": 0.022,
+     "net_r": -0.0015,
+     "total_r": -3.3,
      "ci95": [
-      -0.0505,
-      0.0433
+      -0.0474,
+      0.0512
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
@@ -11834,31 +11910,31 @@
      ]
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 2234,
+     "trades": 2243,
      "from": "2023-12-26",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 4,
      "won_pct": 47.8,
-     "gross_r": 0.0218,
-     "net_r": -0.0016,
-     "total_r": -3.5,
+     "gross_r": 0.025,
+     "net_r": 0.0016,
+     "total_r": 3.5,
      "ci95": [
-      -0.0545,
-      0.0526
+      -0.0513,
+      0.0588
      ]
     },
     "market_trend|wide": {
-     "trades": 2285,
+     "trades": 2294,
      "from": "2023-12-26",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 4,
      "won_pct": 48.0,
-     "gross_r": 0.0276,
-     "net_r": 0.0045,
-     "total_r": 10.2,
+     "gross_r": 0.0307,
+     "net_r": 0.0075,
+     "total_r": 17.2,
      "ci95": [
-      -0.0478,
-      0.0576
+      -0.0465,
+      0.0615
      ]
     },
     "rvol_1_5": {
@@ -11890,17 +11966,17 @@
      ]
     },
     "vix_below_25": {
-     "trades": 2378,
+     "trades": 2391,
      "from": "2023-12-26",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 4,
-     "won_pct": 49.7,
-     "gross_r": 0.0235,
-     "net_r": 0.0005,
-     "total_r": 1.2,
+     "won_pct": 49.8,
+     "gross_r": 0.0265,
+     "net_r": 0.0034,
+     "total_r": 8.2,
      "ci95": [
-      -0.0417,
-      0.0465
+      -0.0423,
+      0.0491
      ]
     },
     "vix_below_25+rvol_1_5": {
@@ -11932,22 +12008,22 @@
      ]
     },
     "vix_below_25|wide": {
-     "trades": 2378,
+     "trades": 2391,
      "from": "2023-12-26",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 4,
-     "won_pct": 48.1,
-     "gross_r": 0.025,
-     "net_r": 0.0019,
-     "total_r": 4.6,
+     "won_pct": 48.2,
+     "gross_r": 0.0282,
+     "net_r": 0.0051,
+     "total_r": 12.3,
      "ci95": [
-      -0.047,
-      0.0535
+      -0.0485,
+      0.0598
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S7",
@@ -11958,7 +12034,7 @@
    "markets": 18,
    "markets_traded": 10,
    "variants": 16,
-   "folds": 7,
+   "folds": 8,
    "picks": [
     {
      "from": "2025-04-01",
@@ -11998,14 +12074,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -12020,16 +12102,16 @@
    ],
    "all_history": {
     "base": {
-     "trades": 541,
-     "net_r": -0.64
+     "trades": 550,
+     "net_r": -0.6374
     },
     "base|wide": {
-     "trades": 541,
-     "net_r": -0.6244
+     "trades": 550,
+     "net_r": -0.622
     },
     "market_trend": {
-     "trades": 479,
-     "net_r": -0.6612
+     "trades": 485,
+     "net_r": -0.6614
     },
     "market_trend+rvol_1_5": {
      "trades": 73,
@@ -12040,7 +12122,7 @@
      "net_r": -0.3332
     },
     "market_trend+vix_below_25": {
-     "trades": 467,
+     "trades": 473,
      "net_r": -0.6805
     },
     "market_trend+vix_below_25+rvol_1_5": {
@@ -12052,12 +12134,12 @@
      "net_r": -0.3525
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 467,
-     "net_r": -0.6653
+     "trades": 473,
+     "net_r": -0.6654
     },
     "market_trend|wide": {
-     "trades": 479,
-     "net_r": -0.6451
+     "trades": 485,
+     "net_r": -0.6454
     },
     "rvol_1_5": {
      "trades": 84,
@@ -12068,8 +12150,8 @@
      "net_r": -0.3558
     },
     "vix_below_25": {
-     "trades": 500,
-     "net_r": -0.6726
+     "trades": 509,
+     "net_r": -0.6692
     },
     "vix_below_25+rvol_1_5": {
      "trades": 75,
@@ -12080,51 +12162,51 @@
      "net_r": -0.3889
     },
     "vix_below_25|wide": {
-     "trades": 500,
-     "net_r": -0.6569
+     "trades": 509,
+     "net_r": -0.6537
     }
    },
    "variant_log": {
     "base": {
-     "trades": 541,
+     "trades": 550,
      "from": "2024-07-10",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 10,
      "won_pct": 13.5,
-     "gross_r": -0.005,
-     "net_r": -0.64,
-     "total_r": -346.3,
+     "gross_r": -0.0057,
+     "net_r": -0.6374,
+     "total_r": -350.6,
      "ci95": [
-      -0.7068,
-      -0.568
+      -0.7087,
+      -0.5655
      ]
     },
     "base|wide": {
-     "trades": 541,
+     "trades": 550,
      "from": "2024-07-10",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 10,
      "won_pct": 13.3,
-     "gross_r": 0.0106,
-     "net_r": -0.6244,
-     "total_r": -337.8,
+     "gross_r": 0.0098,
+     "net_r": -0.622,
+     "total_r": -342.1,
      "ci95": [
-      -0.6978,
-      -0.5465
+      -0.7008,
+      -0.5426
      ]
     },
     "market_trend": {
-     "trades": 479,
+     "trades": 485,
      "from": "2024-07-10",
-     "to": "2026-12-02",
+     "to": "2026-12-30",
      "markets": 10,
-     "won_pct": 13.6,
-     "gross_r": -0.0036,
-     "net_r": -0.6612,
-     "total_r": -316.7,
+     "won_pct": 13.4,
+     "gross_r": -0.0066,
+     "net_r": -0.6614,
+     "total_r": -320.8,
      "ci95": [
-      -0.741,
-      -0.5816
+      -0.7399,
+      -0.5831
      ]
     },
     "market_trend+rvol_1_5": {
@@ -12156,17 +12238,17 @@
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 467,
+     "trades": 473,
      "from": "2024-07-10",
-     "to": "2026-12-02",
+     "to": "2026-12-30",
      "markets": 10,
-     "won_pct": 12.2,
-     "gross_r": -0.0197,
+     "won_pct": 12.1,
+     "gross_r": -0.0226,
      "net_r": -0.6805,
-     "total_r": -317.8,
+     "total_r": -321.9,
      "ci95": [
-      -0.7594,
-      -0.6073
+      -0.7482,
+      -0.6036
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
@@ -12198,31 +12280,31 @@
      ]
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 467,
+     "trades": 473,
      "from": "2024-07-10",
-     "to": "2026-12-02",
+     "to": "2026-12-30",
      "markets": 10,
-     "won_pct": 12.0,
-     "gross_r": -0.0045,
-     "net_r": -0.6653,
-     "total_r": -310.7,
+     "won_pct": 11.8,
+     "gross_r": -0.0076,
+     "net_r": -0.6654,
+     "total_r": -314.8,
      "ci95": [
-      -0.7496,
-      -0.5785
+      -0.742,
+      -0.5803
      ]
     },
     "market_trend|wide": {
-     "trades": 479,
+     "trades": 485,
      "from": "2024-07-10",
-     "to": "2026-12-02",
+     "to": "2026-12-30",
      "markets": 10,
-     "won_pct": 13.2,
-     "gross_r": 0.0126,
-     "net_r": -0.6451,
-     "total_r": -309.0,
+     "won_pct": 13.0,
+     "gross_r": 0.0093,
+     "net_r": -0.6454,
+     "total_r": -313.0,
      "ci95": [
-      -0.7304,
-      -0.5602
+      -0.729,
+      -0.5554
      ]
     },
     "rvol_1_5": {
@@ -12254,17 +12336,17 @@
      ]
     },
     "vix_below_25": {
-     "trades": 500,
+     "trades": 509,
      "from": "2024-07-10",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 10,
      "won_pct": 12.0,
-     "gross_r": -0.0173,
-     "net_r": -0.6726,
-     "total_r": -336.3,
+     "gross_r": -0.0179,
+     "net_r": -0.6692,
+     "total_r": -340.6,
      "ci95": [
-      -0.7496,
-      -0.5966
+      -0.7413,
+      -0.5934
      ]
     },
     "vix_below_25+rvol_1_5": {
@@ -12296,22 +12378,22 @@
      ]
     },
     "vix_below_25|wide": {
-     "trades": 500,
+     "trades": 509,
      "from": "2024-07-10",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 10,
      "won_pct": 12.0,
-     "gross_r": -0.0017,
-     "net_r": -0.6569,
-     "total_r": -328.5,
+     "gross_r": -0.0024,
+     "net_r": -0.6537,
+     "total_r": -332.8,
      "ci95": [
-      -0.737,
-      -0.5693
+      -0.7299,
+      -0.5704
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S7",
@@ -12322,7 +12404,7 @@
    "markets": 40,
    "markets_traded": 40,
    "variants": 16,
-   "folds": 10,
+   "folds": 11,
    "picks": [
     {
      "from": "2024-07-01",
@@ -12380,14 +12462,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -12402,298 +12490,298 @@
    ],
    "all_history": {
     "base": {
-     "trades": 3848,
-     "net_r": -1.149
+     "trades": 3865,
+     "net_r": -1.155
     },
     "base|wide": {
-     "trades": 3848,
-     "net_r": -1.1423
+     "trades": 3865,
+     "net_r": -1.1485
     },
     "market_trend": {
-     "trades": 3494,
-     "net_r": -1.1775
+     "trades": 3506,
+     "net_r": -1.184
     },
     "market_trend+rvol_1_5": {
-     "trades": 667,
-     "net_r": -0.8166
+     "trades": 668,
+     "net_r": -0.8237
     },
     "market_trend+rvol_1_5|wide": {
-     "trades": 667,
-     "net_r": -0.8161
+     "trades": 668,
+     "net_r": -0.8232
     },
     "market_trend+vix_below_25": {
-     "trades": 3415,
-     "net_r": -1.186
+     "trades": 3427,
+     "net_r": -1.1926
     },
     "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 634,
-     "net_r": -0.8373
+     "trades": 635,
+     "net_r": -0.8448
     },
     "market_trend+vix_below_25+rvol_1_5|wide": {
-     "trades": 634,
-     "net_r": -0.8387
+     "trades": 635,
+     "net_r": -0.8461
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 3415,
-     "net_r": -1.179
+     "trades": 3427,
+     "net_r": -1.1857
     },
     "market_trend|wide": {
-     "trades": 3494,
-     "net_r": -1.1702
+     "trades": 3506,
+     "net_r": -1.1767
     },
     "rvol_1_5": {
-     "trades": 740,
-     "net_r": -0.7885
+     "trades": 742,
+     "net_r": -0.7927
     },
     "rvol_1_5|wide": {
-     "trades": 740,
-     "net_r": -0.7881
+     "trades": 742,
+     "net_r": -0.7923
     },
     "vix_below_25": {
-     "trades": 3632,
-     "net_r": -1.1708
+     "trades": 3649,
+     "net_r": -1.1771
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 663,
-     "net_r": -0.8396
+     "trades": 665,
+     "net_r": -0.8441
     },
     "vix_below_25+rvol_1_5|wide": {
-     "trades": 663,
-     "net_r": -0.8406
+     "trades": 665,
+     "net_r": -0.8451
     },
     "vix_below_25|wide": {
-     "trades": 3632,
-     "net_r": -1.1638
+     "trades": 3649,
+     "net_r": -1.1703
     }
    },
    "variant_log": {
     "base": {
-     "trades": 3848,
+     "trades": 3865,
      "from": "2023-12-29",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 15.3,
-     "gross_r": -0.0302,
-     "net_r": -1.149,
-     "total_r": -4421.2,
+     "gross_r": -0.0314,
+     "net_r": -1.155,
+     "total_r": -4463.9,
      "ci95": [
-      -1.2022,
-      -1.0929
+      -1.2136,
+      -1.1009
      ]
     },
     "base|wide": {
-     "trades": 3848,
+     "trades": 3865,
      "from": "2023-12-29",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 15.5,
-     "gross_r": -0.0235,
-     "net_r": -1.1423,
-     "total_r": -4395.4,
+     "gross_r": -0.0249,
+     "net_r": -1.1485,
+     "total_r": -4438.8,
      "ci95": [
-      -1.1957,
-      -1.0862
+      -1.2094,
+      -1.0932
      ]
     },
     "market_trend": {
-     "trades": 3494,
+     "trades": 3506,
      "from": "2023-12-29",
-     "to": "2026-12-03",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 14.8,
-     "gross_r": -0.0258,
-     "net_r": -1.1775,
-     "total_r": -4114.4,
+     "gross_r": -0.0273,
+     "net_r": -1.184,
+     "total_r": -4151.2,
      "ci95": [
-      -1.2418,
-      -1.1204
+      -1.245,
+      -1.1219
      ]
     },
     "market_trend+rvol_1_5": {
-     "trades": 667,
+     "trades": 668,
      "from": "2024-01-31",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 40,
      "won_pct": 18.9,
-     "gross_r": -0.0339,
-     "net_r": -0.8166,
-     "total_r": -544.6,
+     "gross_r": -0.0353,
+     "net_r": -0.8237,
+     "total_r": -550.2,
      "ci95": [
-      -0.9193,
-      -0.7203
+      -0.934,
+      -0.7193
      ]
     },
     "market_trend+rvol_1_5|wide": {
-     "trades": 667,
+     "trades": 668,
      "from": "2024-01-31",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 40,
      "won_pct": 18.7,
-     "gross_r": -0.0335,
-     "net_r": -0.8161,
-     "total_r": -544.4,
+     "gross_r": -0.0349,
+     "net_r": -0.8232,
+     "total_r": -549.9,
      "ci95": [
-      -0.9216,
-      -0.7173
+      -0.9335,
+      -0.7141
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 3415,
+     "trades": 3427,
      "from": "2023-12-29",
-     "to": "2026-12-03",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 14.7,
-     "gross_r": -0.0267,
-     "net_r": -1.186,
-     "total_r": -4050.3,
+     "gross_r": -0.0282,
+     "net_r": -1.1926,
+     "total_r": -4087.2,
      "ci95": [
-      -1.2479,
-      -1.127
+      -1.253,
+      -1.1311
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 634,
+     "trades": 635,
      "from": "2024-01-31",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 40,
-     "won_pct": 18.8,
-     "gross_r": -0.0349,
-     "net_r": -0.8373,
-     "total_r": -530.9,
+     "won_pct": 18.7,
+     "gross_r": -0.0364,
+     "net_r": -0.8448,
+     "total_r": -536.4,
      "ci95": [
-      -0.9428,
-      -0.7354
+      -0.9494,
+      -0.7345
      ]
     },
     "market_trend+vix_below_25+rvol_1_5|wide": {
-     "trades": 634,
+     "trades": 635,
      "from": "2024-01-31",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 40,
      "won_pct": 18.6,
-     "gross_r": -0.0362,
-     "net_r": -0.8387,
-     "total_r": -531.7,
+     "gross_r": -0.0377,
+     "net_r": -0.8461,
+     "total_r": -537.3,
      "ci95": [
-      -0.9466,
-      -0.7395
+      -0.9546,
+      -0.732
      ]
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 3415,
+     "trades": 3427,
      "from": "2023-12-29",
-     "to": "2026-12-03",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 14.9,
-     "gross_r": -0.0197,
-     "net_r": -1.179,
-     "total_r": -4026.5,
+     "gross_r": -0.0213,
+     "net_r": -1.1857,
+     "total_r": -4063.4,
      "ci95": [
-      -1.242,
-      -1.1189
+      -1.2466,
+      -1.1221
      ]
     },
     "market_trend|wide": {
-     "trades": 3494,
+     "trades": 3506,
      "from": "2023-12-29",
-     "to": "2026-12-03",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 15.0,
-     "gross_r": -0.0184,
-     "net_r": -1.1702,
-     "total_r": -4088.5,
+     "gross_r": -0.0199,
+     "net_r": -1.1767,
+     "total_r": -4125.5,
      "ci95": [
-      -1.2355,
-      -1.1093
+      -1.2379,
+      -1.1143
      ]
     },
     "rvol_1_5": {
-     "trades": 740,
+     "trades": 742,
      "from": "2024-01-31",
-     "to": "2026-12-21",
+     "to": "2026-12-31",
      "markets": 40,
-     "won_pct": 20.5,
+     "won_pct": 20.6,
      "gross_r": -0.0267,
-     "net_r": -0.7885,
-     "total_r": -583.5,
+     "net_r": -0.7927,
+     "total_r": -588.2,
      "ci95": [
-      -0.888,
-      -0.6962
+      -0.889,
+      -0.6982
      ]
     },
     "rvol_1_5|wide": {
-     "trades": 740,
+     "trades": 742,
      "from": "2024-01-31",
-     "to": "2026-12-21",
+     "to": "2026-12-31",
      "markets": 40,
-     "won_pct": 20.4,
+     "won_pct": 20.5,
      "gross_r": -0.0263,
-     "net_r": -0.7881,
-     "total_r": -583.2,
+     "net_r": -0.7923,
+     "total_r": -587.9,
      "ci95": [
-      -0.8898,
+      -0.8904,
       -0.6943
      ]
     },
     "vix_below_25": {
-     "trades": 3632,
+     "trades": 3649,
      "from": "2023-12-29",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 14.9,
-     "gross_r": -0.0302,
-     "net_r": -1.1708,
-     "total_r": -4252.4,
+     "gross_r": -0.0315,
+     "net_r": -1.1771,
+     "total_r": -4295.1,
      "ci95": [
-      -1.2293,
-      -1.1115
+      -1.2364,
+      -1.1184
      ]
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 663,
+     "trades": 665,
      "from": "2024-01-31",
-     "to": "2026-12-21",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 18.9,
-     "gross_r": -0.0388,
-     "net_r": -0.8396,
-     "total_r": -556.6,
+     "gross_r": -0.0387,
+     "net_r": -0.8441,
+     "total_r": -561.3,
      "ci95": [
-      -0.9528,
-      -0.7318
+      -0.9418,
+      -0.7433
      ]
     },
     "vix_below_25+rvol_1_5|wide": {
-     "trades": 663,
+     "trades": 665,
      "from": "2024-01-31",
-     "to": "2026-12-21",
+     "to": "2026-12-31",
      "markets": 40,
-     "won_pct": 18.7,
-     "gross_r": -0.0399,
-     "net_r": -0.8406,
-     "total_r": -557.3,
+     "won_pct": 18.8,
+     "gross_r": -0.0398,
+     "net_r": -0.8451,
+     "total_r": -562.0,
      "ci95": [
-      -0.9519,
-      -0.7321
+      -0.9423,
+      -0.7428
      ]
     },
     "vix_below_25|wide": {
-     "trades": 3632,
+     "trades": 3649,
      "from": "2023-12-29",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 40,
-     "won_pct": 15.1,
-     "gross_r": -0.0232,
-     "net_r": -1.1638,
-     "total_r": -4226.9,
+     "won_pct": 15.2,
+     "gross_r": -0.0247,
+     "net_r": -1.1703,
+     "total_r": -4270.3,
      "ci95": [
-      -1.2225,
-      -1.1044
+      -1.2314,
+      -1.1108
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S7",
@@ -12704,7 +12792,7 @@
    "markets": 4,
    "markets_traded": 4,
    "variants": 16,
-   "folds": 10,
+   "folds": 11,
    "picks": [
     {
      "from": "2024-07-01",
@@ -12762,14 +12850,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -12784,16 +12878,16 @@
    ],
    "all_history": {
     "base": {
-     "trades": 386,
-     "net_r": -0.1337
+     "trades": 387,
+     "net_r": -0.1324
     },
     "base|wide": {
-     "trades": 386,
-     "net_r": -0.1458
+     "trades": 387,
+     "net_r": -0.1457
     },
     "market_trend": {
-     "trades": 358,
-     "net_r": -0.1247
+     "trades": 359,
+     "net_r": -0.1234
     },
     "market_trend+rvol_1_5": {
      "trades": 58,
@@ -12804,8 +12898,8 @@
      "net_r": -0.286
     },
     "market_trend+vix_below_25": {
-     "trades": 355,
-     "net_r": -0.123
+     "trades": 356,
+     "net_r": -0.1217
     },
     "market_trend+vix_below_25+rvol_1_5": {
      "trades": 56,
@@ -12816,11 +12910,11 @@
      "net_r": -0.281
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 355,
+     "trades": 356,
      "net_r": -0.1375
     },
     "market_trend|wide": {
-     "trades": 358,
+     "trades": 359,
      "net_r": -0.1391
     },
     "rvol_1_5": {
@@ -12832,8 +12926,8 @@
      "net_r": -0.2771
     },
     "vix_below_25": {
-     "trades": 374,
-     "net_r": -0.1289
+     "trades": 375,
+     "net_r": -0.1276
     },
     "vix_below_25+rvol_1_5": {
      "trades": 60,
@@ -12844,51 +12938,51 @@
      "net_r": -0.2774
     },
     "vix_below_25|wide": {
-     "trades": 374,
+     "trades": 375,
      "net_r": -0.1414
     }
    },
    "variant_log": {
     "base": {
-     "trades": 386,
+     "trades": 387,
      "from": "2023-12-29",
-     "to": "2026-12-22",
+     "to": "2026-12-28",
      "markets": 4,
-     "won_pct": 39.9,
-     "gross_r": -0.0783,
-     "net_r": -0.1337,
-     "total_r": -51.6,
+     "won_pct": 40.1,
+     "gross_r": -0.0768,
+     "net_r": -0.1324,
+     "total_r": -51.2,
      "ci95": [
-      -0.215,
-      -0.0534
+      -0.2168,
+      -0.0507
      ]
     },
     "base|wide": {
-     "trades": 386,
+     "trades": 387,
      "from": "2023-12-29",
-     "to": "2026-12-22",
+     "to": "2026-12-28",
      "markets": 4,
-     "won_pct": 39.4,
-     "gross_r": -0.0904,
-     "net_r": -0.1458,
-     "total_r": -56.3,
+     "won_pct": 39.3,
+     "gross_r": -0.0901,
+     "net_r": -0.1457,
+     "total_r": -56.4,
      "ci95": [
-      -0.2334,
-      -0.0628
+      -0.2292,
+      -0.0617
      ]
     },
     "market_trend": {
-     "trades": 358,
+     "trades": 359,
      "from": "2023-12-29",
-     "to": "2026-12-04",
+     "to": "2026-12-28",
      "markets": 4,
-     "won_pct": 41.1,
-     "gross_r": -0.0675,
-     "net_r": -0.1247,
-     "total_r": -44.6,
+     "won_pct": 41.2,
+     "gross_r": -0.0659,
+     "net_r": -0.1234,
+     "total_r": -44.3,
      "ci95": [
-      -0.2095,
-      -0.0414
+      -0.2063,
+      -0.0331
      ]
     },
     "market_trend+rvol_1_5": {
@@ -12920,17 +13014,17 @@
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 355,
+     "trades": 356,
      "from": "2023-12-29",
-     "to": "2026-12-04",
+     "to": "2026-12-28",
      "markets": 4,
-     "won_pct": 41.4,
-     "gross_r": -0.0655,
-     "net_r": -0.123,
-     "total_r": -43.7,
+     "won_pct": 41.6,
+     "gross_r": -0.0639,
+     "net_r": -0.1217,
+     "total_r": -43.3,
      "ci95": [
-      -0.2055,
-      -0.0328
+      -0.2089,
+      -0.0369
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
@@ -12962,31 +13056,31 @@
      ]
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 355,
+     "trades": 356,
      "from": "2023-12-29",
-     "to": "2026-12-04",
+     "to": "2026-12-28",
      "markets": 4,
-     "won_pct": 40.8,
-     "gross_r": -0.08,
+     "won_pct": 40.7,
+     "gross_r": -0.0797,
      "net_r": -0.1375,
-     "total_r": -48.8,
+     "total_r": -49.0,
      "ci95": [
-      -0.2228,
-      -0.044
+      -0.2285,
+      -0.0452
      ]
     },
     "market_trend|wide": {
-     "trades": 358,
+     "trades": 359,
      "from": "2023-12-29",
-     "to": "2026-12-04",
+     "to": "2026-12-28",
      "markets": 4,
-     "won_pct": 40.5,
-     "gross_r": -0.0819,
+     "won_pct": 40.4,
+     "gross_r": -0.0816,
      "net_r": -0.1391,
-     "total_r": -49.8,
+     "total_r": -49.9,
      "ci95": [
-      -0.2276,
-      -0.0515
+      -0.2251,
+      -0.0479
      ]
     },
     "rvol_1_5": {
@@ -13018,17 +13112,17 @@
      ]
     },
     "vix_below_25": {
-     "trades": 374,
+     "trades": 375,
      "from": "2023-12-29",
-     "to": "2026-12-22",
+     "to": "2026-12-28",
      "markets": 4,
-     "won_pct": 40.6,
-     "gross_r": -0.0726,
-     "net_r": -0.1289,
-     "total_r": -48.2,
+     "won_pct": 40.8,
+     "gross_r": -0.071,
+     "net_r": -0.1276,
+     "total_r": -47.9,
      "ci95": [
-      -0.2105,
-      -0.0495
+      -0.2117,
+      -0.05
      ]
     },
     "vix_below_25+rvol_1_5": {
@@ -13060,22 +13154,22 @@
      ]
     },
     "vix_below_25|wide": {
-     "trades": 374,
+     "trades": 375,
      "from": "2023-12-29",
-     "to": "2026-12-22",
+     "to": "2026-12-28",
      "markets": 4,
-     "won_pct": 40.1,
-     "gross_r": -0.085,
+     "won_pct": 40.0,
+     "gross_r": -0.0848,
      "net_r": -0.1414,
-     "total_r": -52.9,
+     "total_r": -53.0,
      "ci95": [
-      -0.2284,
-      -0.0624
+      -0.2256,
+      -0.057
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S8",
@@ -13086,7 +13180,7 @@
    "markets": 18,
    "markets_traded": 18,
    "variants": 16,
-   "folds": 7,
+   "folds": 8,
    "picks": [
     {
      "from": "2025-04-01",
@@ -13126,14 +13220,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -13148,16 +13248,16 @@
    ],
    "all_history": {
     "base": {
-     "trades": 4295,
-     "net_r": -0.4872
+     "trades": 4316,
+     "net_r": -0.4864
     },
     "base|wide": {
-     "trades": 4274,
-     "net_r": -0.4604
+     "trades": 4295,
+     "net_r": -0.4598
     },
     "market_trend": {
-     "trades": 3767,
-     "net_r": -0.5039
+     "trades": 3783,
+     "net_r": -0.5033
     },
     "market_trend+rvol_1_5": {
      "trades": 632,
@@ -13168,8 +13268,8 @@
      "net_r": -0.301
     },
     "market_trend+vix_below_25": {
-     "trades": 3675,
-     "net_r": -0.5106
+     "trades": 3691,
+     "net_r": -0.5099
     },
     "market_trend+vix_below_25+rvol_1_5": {
      "trades": 614,
@@ -13180,12 +13280,12 @@
      "net_r": -0.3164
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 3658,
-     "net_r": -0.4852
+     "trades": 3674,
+     "net_r": -0.4845
     },
     "market_trend|wide": {
-     "trades": 3750,
-     "net_r": -0.4771
+     "trades": 3766,
+     "net_r": -0.4765
     },
     "rvol_1_5": {
      "trades": 707,
@@ -13196,8 +13296,8 @@
      "net_r": -0.2945
     },
     "vix_below_25": {
-     "trades": 3969,
-     "net_r": -0.4993
+     "trades": 3990,
+     "net_r": -0.4984
     },
     "vix_below_25+rvol_1_5": {
      "trades": 645,
@@ -13208,51 +13308,51 @@
      "net_r": -0.317
     },
     "vix_below_25|wide": {
-     "trades": 3948,
-     "net_r": -0.4751
+     "trades": 3969,
+     "net_r": -0.4744
     }
    },
    "variant_log": {
     "base": {
-     "trades": 4295,
+     "trades": 4316,
      "from": "2024-07-03",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 18,
      "won_pct": 30.7,
-     "gross_r": 0.0261,
-     "net_r": -0.4872,
-     "total_r": -2092.6,
+     "gross_r": 0.0273,
+     "net_r": -0.4864,
+     "total_r": -2099.3,
      "ci95": [
-      -0.5199,
-      -0.4564
+      -0.5153,
+      -0.4577
      ]
     },
     "base|wide": {
-     "trades": 4274,
+     "trades": 4295,
      "from": "2024-07-03",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 18,
      "won_pct": 29.1,
-     "gross_r": 0.053,
-     "net_r": -0.4604,
-     "total_r": -1967.8,
+     "gross_r": 0.054,
+     "net_r": -0.4598,
+     "total_r": -1974.8,
      "ci95": [
-      -0.4943,
-      -0.4266
+      -0.4932,
+      -0.4291
      ]
     },
     "market_trend": {
-     "trades": 3767,
+     "trades": 3783,
      "from": "2024-07-03",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 18,
      "won_pct": 29.9,
-     "gross_r": 0.0181,
-     "net_r": -0.5039,
-     "total_r": -1898.1,
+     "gross_r": 0.0187,
+     "net_r": -0.5033,
+     "total_r": -1903.8,
      "ci95": [
-      -0.5359,
-      -0.4715
+      -0.537,
+      -0.4728
      ]
     },
     "market_trend+rvol_1_5": {
@@ -13284,17 +13384,17 @@
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 3675,
+     "trades": 3691,
      "from": "2024-07-03",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 18,
      "won_pct": 29.6,
-     "gross_r": 0.0133,
-     "net_r": -0.5106,
-     "total_r": -1876.3,
+     "gross_r": 0.014,
+     "net_r": -0.5099,
+     "total_r": -1882.0,
      "ci95": [
-      -0.5427,
-      -0.4788
+      -0.5421,
+      -0.4774
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
@@ -13326,31 +13426,31 @@
      ]
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 3658,
+     "trades": 3674,
      "from": "2024-07-03",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 18,
      "won_pct": 28.1,
-     "gross_r": 0.039,
-     "net_r": -0.4852,
-     "total_r": -1775.0,
+     "gross_r": 0.0397,
+     "net_r": -0.4845,
+     "total_r": -1780.2,
      "ci95": [
-      -0.5212,
-      -0.4504
+      -0.5205,
+      -0.4487
      ]
     },
     "market_trend|wide": {
-     "trades": 3750,
+     "trades": 3766,
      "from": "2024-07-03",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 18,
      "won_pct": 28.5,
-     "gross_r": 0.0452,
-     "net_r": -0.4771,
-     "total_r": -1789.1,
+     "gross_r": 0.0459,
+     "net_r": -0.4765,
+     "total_r": -1794.4,
      "ci95": [
-      -0.5149,
-      -0.4397
+      -0.5133,
+      -0.4428
      ]
     },
     "rvol_1_5": {
@@ -13382,17 +13482,17 @@
      ]
     },
     "vix_below_25": {
-     "trades": 3969,
+     "trades": 3990,
      "from": "2024-07-03",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 18,
      "won_pct": 30.2,
-     "gross_r": 0.0235,
-     "net_r": -0.4993,
-     "total_r": -1981.8,
+     "gross_r": 0.0248,
+     "net_r": -0.4984,
+     "total_r": -1988.5,
      "ci95": [
-      -0.5306,
-      -0.4686
+      -0.5337,
+      -0.4687
      ]
     },
     "vix_below_25+rvol_1_5": {
@@ -13424,22 +13524,22 @@
      ]
     },
     "vix_below_25|wide": {
-     "trades": 3948,
+     "trades": 3969,
      "from": "2024-07-03",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 18,
      "won_pct": 28.6,
-     "gross_r": 0.0478,
-     "net_r": -0.4751,
-     "total_r": -1875.9,
+     "gross_r": 0.0489,
+     "net_r": -0.4744,
+     "total_r": -1882.9,
      "ci95": [
-      -0.5103,
-      -0.4408
+      -0.5131,
+      -0.4398
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S8",
@@ -13450,7 +13550,7 @@
    "markets": 40,
    "markets_traded": 40,
    "variants": 16,
-   "folds": 10,
+   "folds": 11,
    "picks": [
     {
      "from": "2024-07-01",
@@ -13508,14 +13608,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -13530,298 +13636,298 @@
    ],
    "all_history": {
     "base": {
-     "trades": 13598,
-     "net_r": -0.673
+     "trades": 13658,
+     "net_r": -0.6735
     },
     "base|wide": {
-     "trades": 13576,
-     "net_r": -0.667
+     "trades": 13636,
+     "net_r": -0.6675
     },
     "market_trend": {
-     "trades": 12316,
-     "net_r": -0.6866
-    },
-    "market_trend+rvol_1_5": {
-     "trades": 1923,
-     "net_r": -0.5354
-    },
-    "market_trend+rvol_1_5|wide": {
-     "trades": 1922,
-     "net_r": -0.5297
-    },
-    "market_trend+vix_below_25": {
-     "trades": 12021,
-     "net_r": -0.6919
-    },
-    "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 1845,
-     "net_r": -0.5388
-    },
-    "market_trend+vix_below_25+rvol_1_5|wide": {
-     "trades": 1844,
-     "net_r": -0.5314
-    },
-    "market_trend+vix_below_25|wide": {
-     "trades": 12002,
-     "net_r": -0.6851
-    },
-    "market_trend|wide": {
-     "trades": 12297,
-     "net_r": -0.68
-    },
-    "rvol_1_5": {
-     "trades": 2097,
-     "net_r": -0.5145
-    },
-    "rvol_1_5|wide": {
-     "trades": 2095,
-     "net_r": -0.5007
-    },
-    "vix_below_25": {
-     "trades": 12752,
+     "trades": 12364,
      "net_r": -0.6874
     },
+    "market_trend+rvol_1_5": {
+     "trades": 1926,
+     "net_r": -0.5349
+    },
+    "market_trend+rvol_1_5|wide": {
+     "trades": 1925,
+     "net_r": -0.5292
+    },
+    "market_trend+vix_below_25": {
+     "trades": 12069,
+     "net_r": -0.6928
+    },
+    "market_trend+vix_below_25+rvol_1_5": {
+     "trades": 1848,
+     "net_r": -0.5383
+    },
+    "market_trend+vix_below_25+rvol_1_5|wide": {
+     "trades": 1847,
+     "net_r": -0.5309
+    },
+    "market_trend+vix_below_25|wide": {
+     "trades": 12050,
+     "net_r": -0.6861
+    },
+    "market_trend|wide": {
+     "trades": 12345,
+     "net_r": -0.681
+    },
+    "rvol_1_5": {
+     "trades": 2101,
+     "net_r": -0.514
+    },
+    "rvol_1_5|wide": {
+     "trades": 2099,
+     "net_r": -0.5003
+    },
+    "vix_below_25": {
+     "trades": 12812,
+     "net_r": -0.6878
+    },
     "vix_below_25+rvol_1_5": {
-     "trades": 1900,
-     "net_r": -0.5356
+     "trades": 1904,
+     "net_r": -0.535
     },
     "vix_below_25+rvol_1_5|wide": {
-     "trades": 1899,
-     "net_r": -0.5266
+     "trades": 1903,
+     "net_r": -0.526
     },
     "vix_below_25|wide": {
-     "trades": 12732,
-     "net_r": -0.6829
+     "trades": 12792,
+     "net_r": -0.6834
     }
    },
    "variant_log": {
     "base": {
-     "trades": 13598,
+     "trades": 13658,
      "from": "2023-12-29",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 25.7,
-     "gross_r": -0.0124,
-     "net_r": -0.673,
-     "total_r": -9151.7,
+     "gross_r": -0.0119,
+     "net_r": -0.6735,
+     "total_r": -9198.3,
      "ci95": [
-      -0.699,
-      -0.6468
+      -0.6994,
+      -0.6463
      ]
     },
     "base|wide": {
-     "trades": 13576,
+     "trades": 13636,
      "from": "2023-12-29",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 25.0,
-     "gross_r": -0.0073,
-     "net_r": -0.667,
-     "total_r": -9054.6,
+     "gross_r": -0.0069,
+     "net_r": -0.6675,
+     "total_r": -9102.5,
      "ci95": [
-      -0.6945,
-      -0.6394
+      -0.6954,
+      -0.6393
      ]
     },
     "market_trend": {
-     "trades": 12316,
+     "trades": 12364,
      "from": "2023-12-29",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 25.4,
-     "gross_r": -0.0109,
-     "net_r": -0.6866,
-     "total_r": -8455.7,
+     "gross_r": -0.0107,
+     "net_r": -0.6874,
+     "total_r": -8499.6,
      "ci95": [
-      -0.7147,
-      -0.6599
+      -0.7156,
+      -0.6607
      ]
     },
     "market_trend+rvol_1_5": {
-     "trades": 1923,
+     "trades": 1926,
      "from": "2024-01-26",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
-     "won_pct": 29.0,
-     "gross_r": 0.0165,
-     "net_r": -0.5354,
-     "total_r": -1029.5,
+     "won_pct": 29.1,
+     "gross_r": 0.0163,
+     "net_r": -0.5349,
+     "total_r": -1030.3,
      "ci95": [
-      -0.5924,
-      -0.4769
+      -0.5899,
+      -0.4789
      ]
     },
     "market_trend+rvol_1_5|wide": {
-     "trades": 1922,
+     "trades": 1925,
      "from": "2024-01-26",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 28.3,
-     "gross_r": 0.0221,
-     "net_r": -0.5297,
-     "total_r": -1018.1,
+     "gross_r": 0.0219,
+     "net_r": -0.5292,
+     "total_r": -1018.8,
      "ci95": [
-      -0.5905,
-      -0.4705
+      -0.5856,
+      -0.4711
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 12021,
+     "trades": 12069,
      "from": "2023-12-29",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 25.2,
-     "gross_r": -0.0119,
-     "net_r": -0.6919,
-     "total_r": -8317.1,
+     "gross_r": -0.0116,
+     "net_r": -0.6928,
+     "total_r": -8361.0,
      "ci95": [
       -0.719,
-      -0.664
+      -0.6647
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 1845,
+     "trades": 1848,
      "from": "2024-01-26",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
-     "won_pct": 28.9,
-     "gross_r": 0.0151,
-     "net_r": -0.5388,
-     "total_r": -994.0,
+     "won_pct": 29.0,
+     "gross_r": 0.0149,
+     "net_r": -0.5383,
+     "total_r": -994.7,
      "ci95": [
-      -0.5973,
-      -0.4842
+      -0.6009,
+      -0.4839
      ]
     },
     "market_trend+vix_below_25+rvol_1_5|wide": {
-     "trades": 1844,
+     "trades": 1847,
      "from": "2024-01-26",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
-     "won_pct": 28.1,
-     "gross_r": 0.0224,
-     "net_r": -0.5314,
-     "total_r": -979.9,
+     "won_pct": 28.2,
+     "gross_r": 0.0221,
+     "net_r": -0.5309,
+     "total_r": -980.6,
      "ci95": [
-      -0.5931,
-      -0.4722
+      -0.5959,
+      -0.4715
      ]
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 12002,
+     "trades": 12050,
      "from": "2023-12-29",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 24.7,
-     "gross_r": -0.0061,
-     "net_r": -0.6851,
-     "total_r": -8222.2,
+     "gross_r": -0.006,
+     "net_r": -0.6861,
+     "total_r": -8267.5,
      "ci95": [
-      -0.7137,
-      -0.6557
+      -0.7128,
+      -0.6558
      ]
     },
     "market_trend|wide": {
-     "trades": 12297,
+     "trades": 12345,
      "from": "2023-12-29",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 24.8,
-     "gross_r": -0.0054,
-     "net_r": -0.68,
-     "total_r": -8362.1,
+     "gross_r": -0.0053,
+     "net_r": -0.681,
+     "total_r": -8407.4,
      "ci95": [
-      -0.7093,
-      -0.6514
+      -0.7099,
+      -0.6523
      ]
     },
     "rvol_1_5": {
-     "trades": 2097,
+     "trades": 2101,
      "from": "2024-01-26",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 30.0,
-     "gross_r": 0.023,
-     "net_r": -0.5145,
-     "total_r": -1078.9,
+     "gross_r": 0.0228,
+     "net_r": -0.514,
+     "total_r": -1079.9,
      "ci95": [
-      -0.571,
-      -0.4611
+      -0.5687,
+      -0.4589
      ]
     },
     "rvol_1_5|wide": {
-     "trades": 2095,
+     "trades": 2099,
      "from": "2024-01-26",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 29.5,
-     "gross_r": 0.0367,
-     "net_r": -0.5007,
-     "total_r": -1049.0,
+     "gross_r": 0.0364,
+     "net_r": -0.5003,
+     "total_r": -1050.1,
      "ci95": [
-      -0.561,
-      -0.4405
+      -0.56,
+      -0.4391
      ]
     },
     "vix_below_25": {
-     "trades": 12752,
+     "trades": 12812,
      "from": "2023-12-29",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 25.3,
-     "gross_r": -0.0136,
-     "net_r": -0.6874,
-     "total_r": -8766.0,
+     "gross_r": -0.0131,
+     "net_r": -0.6878,
+     "total_r": -8812.6,
      "ci95": [
-      -0.7134,
-      -0.6632
+      -0.7155,
+      -0.6587
      ]
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 1900,
+     "trades": 1904,
      "from": "2024-01-26",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 29.0,
-     "gross_r": 0.0156,
-     "net_r": -0.5356,
-     "total_r": -1017.7,
+     "gross_r": 0.0154,
+     "net_r": -0.535,
+     "total_r": -1018.7,
      "ci95": [
-      -0.5962,
-      -0.4827
+      -0.5965,
+      -0.4797
      ]
     },
     "vix_below_25+rvol_1_5|wide": {
-     "trades": 1899,
+     "trades": 1903,
      "from": "2024-01-26",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 28.3,
-     "gross_r": 0.0245,
-     "net_r": -0.5266,
-     "total_r": -1000.0,
+     "gross_r": 0.0243,
+     "net_r": -0.526,
+     "total_r": -1001.0,
      "ci95": [
-      -0.59,
-      -0.4704
+      -0.5904,
+      -0.4694
      ]
     },
     "vix_below_25|wide": {
-     "trades": 12732,
+     "trades": 12792,
      "from": "2023-12-29",
-     "to": "2026-12-24",
+     "to": "2026-12-31",
      "markets": 40,
      "won_pct": 24.7,
-     "gross_r": -0.0102,
-     "net_r": -0.6829,
-     "total_r": -8694.6,
+     "gross_r": -0.0098,
+     "net_r": -0.6834,
+     "total_r": -8742.5,
      "ci95": [
-      -0.71,
-      -0.6575
+      -0.713,
+      -0.6542
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S8",
@@ -13832,7 +13938,7 @@
    "markets": 4,
    "markets_traded": 4,
    "variants": 16,
-   "folds": 10,
+   "folds": 11,
    "picks": [
     {
      "from": "2024-07-01",
@@ -13890,14 +13996,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -13912,16 +14024,16 @@
    ],
    "all_history": {
     "base": {
-     "trades": 1484,
-     "net_r": -0.0606
+     "trades": 1489,
+     "net_r": -0.0603
     },
     "base|wide": {
-     "trades": 1478,
-     "net_r": -0.0391
+     "trades": 1483,
+     "net_r": -0.0383
     },
     "market_trend": {
-     "trades": 1354,
-     "net_r": -0.0576
+     "trades": 1359,
+     "net_r": -0.0573
     },
     "market_trend+rvol_1_5": {
      "trades": 215,
@@ -13932,8 +14044,8 @@
      "net_r": -0.0183
     },
     "market_trend+vix_below_25": {
-     "trades": 1325,
-     "net_r": -0.067
+     "trades": 1330,
+     "net_r": -0.0666
     },
     "market_trend+vix_below_25+rvol_1_5": {
      "trades": 210,
@@ -13944,12 +14056,12 @@
      "net_r": -0.0238
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 1319,
-     "net_r": -0.0466
+     "trades": 1324,
+     "net_r": -0.0458
     },
     "market_trend|wide": {
-     "trades": 1348,
-     "net_r": -0.035
+     "trades": 1353,
+     "net_r": -0.0342
     },
     "rvol_1_5": {
      "trades": 234,
@@ -13960,8 +14072,8 @@
      "net_r": -0.0188
     },
     "vix_below_25": {
-     "trades": 1397,
-     "net_r": -0.0654
+     "trades": 1402,
+     "net_r": -0.0651
     },
     "vix_below_25+rvol_1_5": {
      "trades": 213,
@@ -13972,51 +14084,51 @@
      "net_r": -0.0224
     },
     "vix_below_25|wide": {
-     "trades": 1391,
-     "net_r": -0.0468
+     "trades": 1396,
+     "net_r": -0.0459
     }
    },
    "variant_log": {
     "base": {
-     "trades": 1484,
+     "trades": 1489,
      "from": "2023-12-28",
-     "to": "2026-12-23",
+     "to": "2026-12-29",
      "markets": 4,
      "won_pct": 43.5,
-     "gross_r": -0.0277,
-     "net_r": -0.0606,
-     "total_r": -89.9,
+     "gross_r": -0.0272,
+     "net_r": -0.0603,
+     "total_r": -89.8,
      "ci95": [
-      -0.1088,
-      -0.0062
+      -0.1114,
+      -0.0103
      ]
     },
     "base|wide": {
-     "trades": 1478,
+     "trades": 1483,
      "from": "2023-12-28",
-     "to": "2026-12-23",
+     "to": "2026-12-29",
      "markets": 4,
      "won_pct": 41.7,
-     "gross_r": -0.0062,
-     "net_r": -0.0391,
-     "total_r": -57.8,
+     "gross_r": -0.0053,
+     "net_r": -0.0383,
+     "total_r": -56.9,
      "ci95": [
-      -0.0935,
-      0.0253
+      -0.0956,
+      0.0181
      ]
     },
     "market_trend": {
-     "trades": 1354,
+     "trades": 1359,
      "from": "2023-12-28",
-     "to": "2026-12-04",
+     "to": "2026-12-29",
      "markets": 4,
      "won_pct": 43.9,
-     "gross_r": -0.0237,
-     "net_r": -0.0576,
-     "total_r": -78.0,
+     "gross_r": -0.0232,
+     "net_r": -0.0573,
+     "total_r": -77.8,
      "ci95": [
-      -0.1073,
-      -0.009
+      -0.111,
+      -0.0072
      ]
     },
     "market_trend+rvol_1_5": {
@@ -14048,17 +14160,17 @@
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 1325,
+     "trades": 1330,
      "from": "2023-12-28",
-     "to": "2026-12-04",
+     "to": "2026-12-29",
      "markets": 4,
      "won_pct": 43.3,
-     "gross_r": -0.0327,
-     "net_r": -0.067,
-     "total_r": -88.8,
+     "gross_r": -0.0322,
+     "net_r": -0.0666,
+     "total_r": -88.6,
      "ci95": [
-      -0.1206,
-      -0.0149
+      -0.1222,
+      -0.0138
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
@@ -14090,31 +14202,31 @@
      ]
     },
     "market_trend+vix_below_25|wide": {
-     "trades": 1319,
+     "trades": 1324,
      "from": "2023-12-28",
-     "to": "2026-12-04",
+     "to": "2026-12-29",
      "markets": 4,
      "won_pct": 41.8,
-     "gross_r": -0.0124,
-     "net_r": -0.0466,
-     "total_r": -61.5,
+     "gross_r": -0.0113,
+     "net_r": -0.0458,
+     "total_r": -60.6,
      "ci95": [
-      -0.1059,
-      0.0143
+      -0.1089,
+      0.0176
      ]
     },
     "market_trend|wide": {
-     "trades": 1348,
+     "trades": 1353,
      "from": "2023-12-28",
-     "to": "2026-12-04",
+     "to": "2026-12-29",
      "markets": 4,
      "won_pct": 42.4,
-     "gross_r": -0.0011,
-     "net_r": -0.035,
-     "total_r": -47.2,
+     "gross_r": -0.0002,
+     "net_r": -0.0342,
+     "total_r": -46.3,
      "ci95": [
-      -0.0939,
-      0.0251
+      -0.0953,
+      0.0247
      ]
     },
     "rvol_1_5": {
@@ -14146,17 +14258,17 @@
      ]
     },
     "vix_below_25": {
-     "trades": 1397,
+     "trades": 1402,
      "from": "2023-12-28",
-     "to": "2026-12-23",
+     "to": "2026-12-29",
      "markets": 4,
-     "won_pct": 43.5,
-     "gross_r": -0.0316,
-     "net_r": -0.0654,
-     "total_r": -91.4,
+     "won_pct": 43.4,
+     "gross_r": -0.0311,
+     "net_r": -0.0651,
+     "total_r": -91.3,
      "ci95": [
-      -0.1231,
-      -0.0103
+      -0.1184,
+      -0.012
      ]
     },
     "vix_below_25+rvol_1_5": {
@@ -14188,22 +14300,22 @@
      ]
     },
     "vix_below_25|wide": {
-     "trades": 1391,
+     "trades": 1396,
      "from": "2023-12-28",
-     "to": "2026-12-23",
+     "to": "2026-12-29",
      "markets": 4,
      "won_pct": 41.7,
-     "gross_r": -0.013,
-     "net_r": -0.0468,
-     "total_r": -65.0,
+     "gross_r": -0.012,
+     "net_r": -0.0459,
+     "total_r": -64.1,
      "ci95": [
-      -0.1112,
-      0.0175
+      -0.1066,
+      0.0194
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S9",
@@ -14214,7 +14326,7 @@
    "markets": 18,
    "markets_traded": 18,
    "variants": 16,
-   "folds": 7,
+   "folds": 8,
    "picks": [
     {
      "from": "2025-04-01",
@@ -14254,14 +14366,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -14567,7 +14685,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S9",
@@ -14578,7 +14696,7 @@
    "markets": 40,
    "markets_traded": 40,
    "variants": 16,
-   "folds": 9,
+   "folds": 10,
    "picks": [
     {
      "from": "2024-10-01",
@@ -14630,14 +14748,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -14652,298 +14776,298 @@
    ],
    "all_history": {
     "base": {
-     "trades": 1157,
-     "net_r": -0.3849
-    },
-    "base|wide": {
-     "trades": 1157,
+     "trades": 1160,
      "net_r": -0.3865
     },
+    "base|wide": {
+     "trades": 1160,
+     "net_r": -0.3881
+    },
     "market_trend": {
-     "trades": 1055,
-     "net_r": -0.4041
+     "trades": 1056,
+     "net_r": -0.404
     },
     "market_trend+rvol_1_5": {
-     "trades": 1021,
-     "net_r": -0.408
+     "trades": 1022,
+     "net_r": -0.4079
     },
     "market_trend+rvol_1_5|wide": {
-     "trades": 1021,
-     "net_r": -0.41
-    },
-    "market_trend+vix_below_25": {
-     "trades": 1032,
-     "net_r": -0.408
-    },
-    "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 998,
-     "net_r": -0.4122
-    },
-    "market_trend+vix_below_25+rvol_1_5|wide": {
-     "trades": 998,
-     "net_r": -0.4142
-    },
-    "market_trend+vix_below_25|wide": {
-     "trades": 1032,
+     "trades": 1022,
      "net_r": -0.4099
     },
+    "market_trend+vix_below_25": {
+     "trades": 1033,
+     "net_r": -0.4079
+    },
+    "market_trend+vix_below_25+rvol_1_5": {
+     "trades": 999,
+     "net_r": -0.4121
+    },
+    "market_trend+vix_below_25+rvol_1_5|wide": {
+     "trades": 999,
+     "net_r": -0.4141
+    },
+    "market_trend+vix_below_25|wide": {
+     "trades": 1033,
+     "net_r": -0.4098
+    },
     "market_trend|wide": {
-     "trades": 1055,
+     "trades": 1056,
      "net_r": -0.4059
     },
     "rvol_1_5": {
-     "trades": 1123,
-     "net_r": -0.3879
+     "trades": 1126,
+     "net_r": -0.3895
     },
     "rvol_1_5|wide": {
-     "trades": 1123,
-     "net_r": -0.3896
+     "trades": 1126,
+     "net_r": -0.3913
     },
     "vix_below_25": {
-     "trades": 1063,
-     "net_r": -0.4082
+     "trades": 1066,
+     "net_r": -0.4099
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 1029,
-     "net_r": -0.4122
+     "trades": 1032,
+     "net_r": -0.414
     },
     "vix_below_25+rvol_1_5|wide": {
-     "trades": 1029,
-     "net_r": -0.4141
+     "trades": 1032,
+     "net_r": -0.4159
     },
     "vix_below_25|wide": {
-     "trades": 1063,
-     "net_r": -0.4099
+     "trades": 1066,
+     "net_r": -0.4116
     }
    },
    "variant_log": {
     "base": {
-     "trades": 1157,
+     "trades": 1160,
      "from": "2024-01-04",
-     "to": "2026-12-21",
+     "to": "2026-12-31",
      "markets": 40,
-     "won_pct": 31.5,
-     "gross_r": 0.0157,
-     "net_r": -0.3849,
-     "total_r": -445.3,
+     "won_pct": 31.4,
+     "gross_r": 0.0148,
+     "net_r": -0.3865,
+     "total_r": -448.3,
      "ci95": [
-      -0.4641,
-      -0.312
+      -0.47,
+      -0.3111
      ]
     },
     "base|wide": {
-     "trades": 1157,
+     "trades": 1160,
      "from": "2024-01-04",
-     "to": "2026-12-21",
+     "to": "2026-12-31",
      "markets": 40,
-     "won_pct": 31.5,
-     "gross_r": 0.0141,
-     "net_r": -0.3865,
-     "total_r": -447.2,
+     "won_pct": 31.4,
+     "gross_r": 0.0132,
+     "net_r": -0.3881,
+     "total_r": -450.2,
      "ci95": [
-      -0.468,
-      -0.3142
+      -0.4726,
+      -0.3113
      ]
     },
     "market_trend": {
-     "trades": 1055,
+     "trades": 1056,
      "from": "2024-01-04",
-     "to": "2026-12-02",
-     "markets": 40,
-     "won_pct": 30.0,
-     "gross_r": 0.0105,
-     "net_r": -0.4041,
-     "total_r": -426.3,
-     "ci95": [
-      -0.4852,
-      -0.3216
-     ]
-    },
-    "market_trend+rvol_1_5": {
-     "trades": 1021,
-     "from": "2024-01-29",
-     "to": "2026-12-02",
-     "markets": 40,
-     "won_pct": 29.9,
-     "gross_r": 0.0109,
-     "net_r": -0.408,
-     "total_r": -416.6,
-     "ci95": [
-      -0.4928,
-      -0.3302
-     ]
-    },
-    "market_trend+rvol_1_5|wide": {
-     "trades": 1021,
-     "from": "2024-01-29",
-     "to": "2026-12-02",
-     "markets": 40,
-     "won_pct": 29.9,
-     "gross_r": 0.0088,
-     "net_r": -0.41,
-     "total_r": -418.6,
-     "ci95": [
-      -0.4961,
-      -0.3299
-     ]
-    },
-    "market_trend+vix_below_25": {
-     "trades": 1032,
-     "from": "2024-01-04",
-     "to": "2026-12-02",
-     "markets": 40,
-     "won_pct": 29.8,
-     "gross_r": 0.0074,
-     "net_r": -0.408,
-     "total_r": -421.0,
-     "ci95": [
-      -0.4927,
-      -0.3273
-     ]
-    },
-    "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 998,
-     "from": "2024-01-29",
-     "to": "2026-12-02",
-     "markets": 40,
-     "won_pct": 29.8,
-     "gross_r": 0.0077,
-     "net_r": -0.4122,
-     "total_r": -411.3,
-     "ci95": [
-      -0.4934,
-      -0.325
-     ]
-    },
-    "market_trend+vix_below_25+rvol_1_5|wide": {
-     "trades": 998,
-     "from": "2024-01-29",
-     "to": "2026-12-02",
-     "markets": 40,
-     "won_pct": 29.8,
-     "gross_r": 0.0056,
-     "net_r": -0.4142,
-     "total_r": -413.4,
-     "ci95": [
-      -0.4972,
-      -0.3305
-     ]
-    },
-    "market_trend+vix_below_25|wide": {
-     "trades": 1032,
-     "from": "2024-01-04",
-     "to": "2026-12-02",
-     "markets": 40,
-     "won_pct": 29.8,
-     "gross_r": 0.0055,
-     "net_r": -0.4099,
-     "total_r": -423.0,
-     "ci95": [
-      -0.4972,
-      -0.3273
-     ]
-    },
-    "market_trend|wide": {
-     "trades": 1055,
-     "from": "2024-01-04",
-     "to": "2026-12-02",
-     "markets": 40,
-     "won_pct": 30.0,
-     "gross_r": 0.0086,
-     "net_r": -0.4059,
-     "total_r": -428.3,
-     "ci95": [
-      -0.489,
-      -0.3203
-     ]
-    },
-    "rvol_1_5": {
-     "trades": 1123,
-     "from": "2024-01-29",
-     "to": "2026-12-21",
-     "markets": 40,
-     "won_pct": 31.4,
-     "gross_r": 0.0163,
-     "net_r": -0.3879,
-     "total_r": -435.6,
-     "ci95": [
-      -0.4706,
-      -0.3038
-     ]
-    },
-    "rvol_1_5|wide": {
-     "trades": 1123,
-     "from": "2024-01-29",
-     "to": "2026-12-21",
-     "markets": 40,
-     "won_pct": 31.4,
-     "gross_r": 0.0145,
-     "net_r": -0.3896,
-     "total_r": -437.5,
-     "ci95": [
-      -0.473,
-      -0.3051
-     ]
-    },
-    "vix_below_25": {
-     "trades": 1063,
-     "from": "2024-01-04",
-     "to": "2026-12-21",
-     "markets": 40,
-     "won_pct": 30.0,
-     "gross_r": 0.0102,
-     "net_r": -0.4082,
-     "total_r": -433.9,
-     "ci95": [
-      -0.4902,
-      -0.3275
-     ]
-    },
-    "vix_below_25+rvol_1_5": {
-     "trades": 1029,
-     "from": "2024-01-29",
-     "to": "2026-12-21",
+     "to": "2026-12-28",
      "markets": 40,
      "won_pct": 29.9,
      "gross_r": 0.0106,
-     "net_r": -0.4122,
-     "total_r": -424.1,
+     "net_r": -0.404,
+     "total_r": -426.6,
      "ci95": [
-      -0.4964,
-      -0.3306
+      -0.4874,
+      -0.3232
      ]
     },
-    "vix_below_25+rvol_1_5|wide": {
-     "trades": 1029,
+    "market_trend+rvol_1_5": {
+     "trades": 1022,
      "from": "2024-01-29",
-     "to": "2026-12-21",
+     "to": "2026-12-28",
+     "markets": 40,
+     "won_pct": 29.8,
+     "gross_r": 0.011,
+     "net_r": -0.4079,
+     "total_r": -416.9,
+     "ci95": [
+      -0.4975,
+      -0.3289
+     ]
+    },
+    "market_trend+rvol_1_5|wide": {
+     "trades": 1022,
+     "from": "2024-01-29",
+     "to": "2026-12-28",
+     "markets": 40,
+     "won_pct": 29.8,
+     "gross_r": 0.0089,
+     "net_r": -0.4099,
+     "total_r": -419.0,
+     "ci95": [
+      -0.4969,
+      -0.3284
+     ]
+    },
+    "market_trend+vix_below_25": {
+     "trades": 1033,
+     "from": "2024-01-04",
+     "to": "2026-12-28",
+     "markets": 40,
+     "won_pct": 29.8,
+     "gross_r": 0.0075,
+     "net_r": -0.4079,
+     "total_r": -421.4,
+     "ci95": [
+      -0.4939,
+      -0.3233
+     ]
+    },
+    "market_trend+vix_below_25+rvol_1_5": {
+     "trades": 999,
+     "from": "2024-01-29",
+     "to": "2026-12-28",
+     "markets": 40,
+     "won_pct": 29.7,
+     "gross_r": 0.0078,
+     "net_r": -0.4121,
+     "total_r": -411.6,
+     "ci95": [
+      -0.497,
+      -0.3258
+     ]
+    },
+    "market_trend+vix_below_25+rvol_1_5|wide": {
+     "trades": 999,
+     "from": "2024-01-29",
+     "to": "2026-12-28",
+     "markets": 40,
+     "won_pct": 29.7,
+     "gross_r": 0.0057,
+     "net_r": -0.4141,
+     "total_r": -413.7,
+     "ci95": [
+      -0.5017,
+      -0.3269
+     ]
+    },
+    "market_trend+vix_below_25|wide": {
+     "trades": 1033,
+     "from": "2024-01-04",
+     "to": "2026-12-28",
+     "markets": 40,
+     "won_pct": 29.8,
+     "gross_r": 0.0056,
+     "net_r": -0.4098,
+     "total_r": -423.3,
+     "ci95": [
+      -0.497,
+      -0.3231
+     ]
+    },
+    "market_trend|wide": {
+     "trades": 1056,
+     "from": "2024-01-04",
+     "to": "2026-12-28",
      "markets": 40,
      "won_pct": 29.9,
      "gross_r": 0.0087,
-     "net_r": -0.4141,
-     "total_r": -426.1,
+     "net_r": -0.4059,
+     "total_r": -428.6,
      "ci95": [
-      -0.4998,
-      -0.3297
+      -0.4912,
+      -0.3223
+     ]
+    },
+    "rvol_1_5": {
+     "trades": 1126,
+     "from": "2024-01-29",
+     "to": "2026-12-31",
+     "markets": 40,
+     "won_pct": 31.3,
+     "gross_r": 0.0153,
+     "net_r": -0.3895,
+     "total_r": -438.6,
+     "ci95": [
+      -0.4698,
+      -0.3129
+     ]
+    },
+    "rvol_1_5|wide": {
+     "trades": 1126,
+     "from": "2024-01-29",
+     "to": "2026-12-31",
+     "markets": 40,
+     "won_pct": 31.3,
+     "gross_r": 0.0135,
+     "net_r": -0.3913,
+     "total_r": -440.6,
+     "ci95": [
+      -0.4715,
+      -0.3105
+     ]
+    },
+    "vix_below_25": {
+     "trades": 1066,
+     "from": "2024-01-04",
+     "to": "2026-12-31",
+     "markets": 40,
+     "won_pct": 29.9,
+     "gross_r": 0.0092,
+     "net_r": -0.4099,
+     "total_r": -436.9,
+     "ci95": [
+      -0.4879,
+      -0.3289
+     ]
+    },
+    "vix_below_25+rvol_1_5": {
+     "trades": 1032,
+     "from": "2024-01-29",
+     "to": "2026-12-31",
+     "markets": 40,
+     "won_pct": 29.8,
+     "gross_r": 0.0096,
+     "net_r": -0.414,
+     "total_r": -427.2,
+     "ci95": [
+      -0.4955,
+      -0.332
+     ]
+    },
+    "vix_below_25+rvol_1_5|wide": {
+     "trades": 1032,
+     "from": "2024-01-29",
+     "to": "2026-12-31",
+     "markets": 40,
+     "won_pct": 29.8,
+     "gross_r": 0.0077,
+     "net_r": -0.4159,
+     "total_r": -429.2,
+     "ci95": [
+      -0.5,
+      -0.332
      ]
     },
     "vix_below_25|wide": {
-     "trades": 1063,
+     "trades": 1066,
      "from": "2024-01-04",
-     "to": "2026-12-21",
+     "to": "2026-12-31",
      "markets": 40,
-     "won_pct": 30.0,
-     "gross_r": 0.0085,
-     "net_r": -0.4099,
-     "total_r": -435.8,
+     "won_pct": 29.9,
+     "gross_r": 0.0075,
+     "net_r": -0.4116,
+     "total_r": -438.8,
      "ci95": [
-      -0.4937,
-      -0.3256
+      -0.4914,
+      -0.3308
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S9",
@@ -14954,7 +15078,7 @@
    "markets": 4,
    "markets_traded": 4,
    "variants": 16,
-   "folds": 9,
+   "folds": 10,
    "picks": [
     {
      "from": "2024-10-01",
@@ -15006,14 +15130,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -15319,7 +15449,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S10",
@@ -15330,7 +15460,7 @@
    "markets": 9,
    "markets_traded": 9,
    "variants": 4,
-   "folds": 7,
+   "folds": 8,
    "picks": [
     {
      "from": "2025-04-01",
@@ -15370,14 +15500,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -15392,82 +15528,82 @@
    ],
    "all_history": {
     "base": {
-     "trades": 431,
-     "net_r": -0.268
+     "trades": 435,
+     "net_r": -0.2802
     },
     "market_trend": {
-     "trades": 365,
-     "net_r": -0.3148
+     "trades": 367,
+     "net_r": -0.3251
     },
     "market_trend+vix_below_25": {
-     "trades": 353,
-     "net_r": -0.3228
+     "trades": 355,
+     "net_r": -0.3333
     },
     "vix_below_25": {
-     "trades": 382,
-     "net_r": -0.3187
+     "trades": 386,
+     "net_r": -0.3319
     }
    },
    "variant_log": {
     "base": {
-     "trades": 431,
+     "trades": 435,
      "from": "2024-07-19",
-     "to": "2026-12-23",
+     "to": "2026-12-31",
      "markets": 9,
-     "won_pct": 36.4,
+     "won_pct": 36.1,
      "gross_r": null,
-     "net_r": -0.268,
-     "total_r": -115.5,
+     "net_r": -0.2802,
+     "total_r": -121.9,
      "ci95": [
-      -0.3544,
-      -0.1712
+      -0.3736,
+      -0.182
      ]
     },
     "market_trend": {
-     "trades": 365,
+     "trades": 367,
      "from": "2024-07-19",
-     "to": "2026-12-01",
+     "to": "2026-12-30",
      "markets": 9,
-     "won_pct": 35.1,
+     "won_pct": 34.9,
      "gross_r": null,
-     "net_r": -0.3148,
-     "total_r": -114.9,
+     "net_r": -0.3251,
+     "total_r": -119.3,
      "ci95": [
-      -0.4107,
-      -0.2126
+      -0.4267,
+      -0.2258
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 353,
+     "trades": 355,
      "from": "2024-07-19",
-     "to": "2026-12-01",
-     "markets": 9,
-     "won_pct": 34.8,
-     "gross_r": null,
-     "net_r": -0.3228,
-     "total_r": -114.0,
-     "ci95": [
-      -0.4201,
-      -0.2192
-     ]
-    },
-    "vix_below_25": {
-     "trades": 382,
-     "from": "2024-07-19",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 9,
      "won_pct": 34.6,
      "gross_r": null,
-     "net_r": -0.3187,
-     "total_r": -121.7,
+     "net_r": -0.3333,
+     "total_r": -118.3,
      "ci95": [
-      -0.4152,
-      -0.2223
+      -0.4286,
+      -0.2378
+     ]
+    },
+    "vix_below_25": {
+     "trades": 386,
+     "from": "2024-07-19",
+     "to": "2026-12-31",
+     "markets": 9,
+     "won_pct": 34.2,
+     "gross_r": null,
+     "net_r": -0.3319,
+     "total_r": -128.1,
+     "ci95": [
+      -0.4286,
+      -0.2414
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S11",
@@ -15478,7 +15614,7 @@
    "markets": 9,
    "markets_traded": 9,
    "variants": 4,
-   "folds": 7,
+   "folds": 8,
    "picks": [
     {
      "from": "2025-04-01",
@@ -15518,14 +15654,20 @@
     },
     {
      "from": "2026-10-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -15540,82 +15682,82 @@
    ],
    "all_history": {
     "base": {
-     "trades": 229,
-     "net_r": -0.6735
+     "trades": 230,
+     "net_r": -0.6619
     },
     "market_trend": {
-     "trades": 207,
-     "net_r": -0.6758
+     "trades": 208,
+     "net_r": -0.663
     },
     "market_trend+vix_below_25": {
-     "trades": 204,
-     "net_r": -0.6807
+     "trades": 205,
+     "net_r": -0.6677
     },
     "vix_below_25": {
-     "trades": 216,
-     "net_r": -0.6798
+     "trades": 217,
+     "net_r": -0.6675
     }
    },
    "variant_log": {
     "base": {
-     "trades": 229,
+     "trades": 230,
      "from": "2024-07-23",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 9,
-     "won_pct": 28.8,
+     "won_pct": 29.1,
      "gross_r": null,
-     "net_r": -0.6735,
-     "total_r": -154.2,
+     "net_r": -0.6619,
+     "total_r": -152.2,
      "ci95": [
-      -0.8377,
-      -0.5123
+      -0.8292,
+      -0.4924
      ]
     },
     "market_trend": {
-     "trades": 207,
+     "trades": 208,
      "from": "2024-07-23",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 9,
-     "won_pct": 29.0,
+     "won_pct": 29.3,
      "gross_r": null,
-     "net_r": -0.6758,
-     "total_r": -139.9,
+     "net_r": -0.663,
+     "total_r": -137.9,
      "ci95": [
-      -0.8685,
-      -0.4885
+      -0.8376,
+      -0.4679
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 204,
+     "trades": 205,
      "from": "2024-07-23",
-     "to": "2026-12-04",
+     "to": "2026-12-30",
      "markets": 9,
-     "won_pct": 28.9,
+     "won_pct": 29.3,
      "gross_r": null,
-     "net_r": -0.6807,
-     "total_r": -138.9,
+     "net_r": -0.6677,
+     "total_r": -136.9,
      "ci95": [
-      -0.8637,
-      -0.4972
+      -0.847,
+      -0.4776
      ]
     },
     "vix_below_25": {
-     "trades": 216,
+     "trades": 217,
      "from": "2024-07-23",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 9,
-     "won_pct": 29.2,
+     "won_pct": 29.5,
      "gross_r": null,
-     "net_r": -0.6798,
-     "total_r": -146.8,
+     "net_r": -0.6675,
+     "total_r": -144.8,
      "ci95": [
-      -0.8511,
-      -0.5147
+      -0.8514,
+      -0.4983
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S19",
@@ -15626,7 +15768,7 @@
    "markets": 40,
    "markets_traded": 40,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -15726,14 +15868,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -15748,16 +15896,16 @@
    ],
    "all_history": {
     "base": {
-     "trades": 10049,
-     "net_r": -0.238
+     "trades": 10054,
+     "net_r": -0.2381
     },
     "base|close_only": {
-     "trades": 10049,
-     "net_r": -0.238
+     "trades": 10054,
+     "net_r": -0.2381
     },
     "market_trend": {
-     "trades": 9057,
-     "net_r": -0.244
+     "trades": 9061,
+     "net_r": -0.2441
     },
     "market_trend+rvol_1_5": {
      "trades": 1221,
@@ -15768,8 +15916,8 @@
      "net_r": -0.2593
     },
     "market_trend+vix_below_25": {
-     "trades": 8482,
-     "net_r": -0.2503
+     "trades": 8486,
+     "net_r": -0.2504
     },
     "market_trend+vix_below_25+rvol_1_5": {
      "trades": 1111,
@@ -15780,12 +15928,12 @@
      "net_r": -0.2743
     },
     "market_trend+vix_below_25|close_only": {
-     "trades": 8482,
-     "net_r": -0.2499
+     "trades": 8486,
+     "net_r": -0.25
     },
     "market_trend|close_only": {
-     "trades": 9057,
-     "net_r": -0.2437
+     "trades": 9061,
+     "net_r": -0.2438
     },
     "rvol_1_5": {
      "trades": 1365,
@@ -15796,8 +15944,8 @@
      "net_r": -0.2554
     },
     "vix_below_25": {
-     "trades": 9086,
-     "net_r": -0.2469
+     "trades": 9091,
+     "net_r": -0.247
     },
     "vix_below_25+rvol_1_5": {
      "trades": 1192,
@@ -15808,51 +15956,51 @@
      "net_r": -0.2719
     },
     "vix_below_25|close_only": {
-     "trades": 9086,
-     "net_r": -0.2467
+     "trades": 9091,
+     "net_r": -0.2468
     }
    },
    "variant_log": {
     "base": {
-     "trades": 10049,
+     "trades": 10054,
      "from": "1997-05-30",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 35.6,
-     "gross_r": -0.0056,
-     "net_r": -0.238,
-     "total_r": -2391.5,
+     "gross_r": -0.0057,
+     "net_r": -0.2381,
+     "total_r": -2393.7,
      "ci95": [
-      -0.2553,
-      -0.2213
+      -0.2545,
+      -0.2221
      ]
     },
     "base|close_only": {
-     "trades": 10049,
+     "trades": 10054,
      "from": "1997-05-30",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 35.3,
-     "gross_r": -0.0056,
-     "net_r": -0.238,
-     "total_r": -2391.3,
+     "gross_r": -0.0057,
+     "net_r": -0.2381,
+     "total_r": -2393.5,
      "ci95": [
-      -0.256,
-      -0.2213
+      -0.2545,
+      -0.2221
      ]
     },
     "market_trend": {
-     "trades": 9057,
+     "trades": 9061,
      "from": "1997-05-30",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 40,
-     "won_pct": 35.3,
-     "gross_r": -0.0041,
-     "net_r": -0.244,
-     "total_r": -2209.8,
+     "won_pct": 35.2,
+     "gross_r": -0.0042,
+     "net_r": -0.2441,
+     "total_r": -2211.4,
      "ci95": [
-      -0.2608,
-      -0.2275
+      -0.2619,
+      -0.2252
      ]
     },
     "market_trend+rvol_1_5": {
@@ -15884,17 +16032,17 @@
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 8482,
+     "trades": 8486,
      "from": "1997-05-30",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 40,
      "won_pct": 34.8,
-     "gross_r": -0.0053,
-     "net_r": -0.2503,
-     "total_r": -2122.9,
+     "gross_r": -0.0054,
+     "net_r": -0.2504,
+     "total_r": -2124.6,
      "ci95": [
-      -0.2674,
-      -0.232
+      -0.2675,
+      -0.2336
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
@@ -15926,31 +16074,31 @@
      ]
     },
     "market_trend+vix_below_25|close_only": {
-     "trades": 8482,
+     "trades": 8486,
      "from": "1997-05-30",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 40,
      "won_pct": 34.5,
-     "gross_r": -0.0049,
-     "net_r": -0.2499,
-     "total_r": -2119.6,
+     "gross_r": -0.005,
+     "net_r": -0.25,
+     "total_r": -2121.2,
      "ci95": [
       -0.2672,
-      -0.231
+      -0.2326
      ]
     },
     "market_trend|close_only": {
-     "trades": 9057,
+     "trades": 9061,
      "from": "1997-05-30",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 40,
      "won_pct": 34.9,
-     "gross_r": -0.0038,
-     "net_r": -0.2437,
-     "total_r": -2207.5,
+     "gross_r": -0.0039,
+     "net_r": -0.2438,
+     "total_r": -2209.2,
      "ci95": [
-      -0.2614,
-      -0.227
+      -0.2616,
+      -0.2246
      ]
     },
     "rvol_1_5": {
@@ -15982,17 +16130,17 @@
      ]
     },
     "vix_below_25": {
-     "trades": 9086,
+     "trades": 9091,
      "from": "1997-05-30",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 35.0,
-     "gross_r": -0.0068,
-     "net_r": -0.2469,
-     "total_r": -2243.3,
+     "gross_r": -0.0069,
+     "net_r": -0.247,
+     "total_r": -2245.5,
      "ci95": [
-      -0.2628,
-      -0.2291
+      -0.2637,
+      -0.23
      ]
     },
     "vix_below_25+rvol_1_5": {
@@ -16024,22 +16172,22 @@
      ]
     },
     "vix_below_25|close_only": {
-     "trades": 9086,
+     "trades": 9091,
      "from": "1997-05-30",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 40,
      "won_pct": 34.7,
-     "gross_r": -0.0066,
-     "net_r": -0.2467,
-     "total_r": -2241.1,
+     "gross_r": -0.0067,
+     "net_r": -0.2468,
+     "total_r": -2243.3,
      "ci95": [
-      -0.263,
-      -0.2281
+      -0.2632,
+      -0.2301
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S19",
@@ -16050,7 +16198,7 @@
    "markets": 4,
    "markets_traded": 4,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -16150,14 +16298,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -16463,7 +16617,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S19",
@@ -16474,7 +16628,7 @@
    "markets": 1516,
    "markets_traded": 1494,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -16574,14 +16728,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -16596,298 +16756,298 @@
    ],
    "all_history": {
     "base": {
-     "trades": 538960,
-     "net_r": -0.1309
+     "trades": 539159,
+     "net_r": -0.131
     },
     "base|close_only": {
-     "trades": 538960,
+     "trades": 539159,
      "net_r": -0.1272
     },
     "insider_net_buy": {
-     "trades": 722,
-     "net_r": -0.1348
+     "trades": 758,
+     "net_r": -0.1319
     },
     "insider_net_buy|close_only": {
-     "trades": 722,
-     "net_r": -0.1315
+     "trades": 758,
+     "net_r": -0.1293
     },
     "market_trend": {
-     "trades": 405226,
+     "trades": 405405,
      "net_r": -0.1331
     },
     "market_trend+insider_net_buy": {
-     "trades": 651,
-     "net_r": -0.1343
+     "trades": 666,
+     "net_r": -0.1348
     },
     "market_trend+insider_net_buy|close_only": {
-     "trades": 651,
-     "net_r": -0.1309
+     "trades": 666,
+     "net_r": -0.1321
     },
     "market_trend+rel_strength": {
-     "trades": 307740,
-     "net_r": -0.127
+     "trades": 307919,
+     "net_r": -0.1271
     },
     "market_trend+rel_strength+insider_net_buy": {
-     "trades": 525,
-     "net_r": -0.1069
+     "trades": 540,
+     "net_r": -0.1084
     },
     "market_trend+rel_strength+insider_net_buy|close_only": {
-     "trades": 525,
-     "net_r": -0.1032
+     "trades": 540,
+     "net_r": -0.1054
     },
     "market_trend+rel_strength|close_only": {
-     "trades": 307740,
-     "net_r": -0.124
+     "trades": 307919,
+     "net_r": -0.1241
     },
     "market_trend|close_only": {
-     "trades": 405226,
-     "net_r": -0.1299
+     "trades": 405405,
+     "net_r": -0.13
     },
     "rel_strength": {
-     "trades": 372627,
-     "net_r": -0.123
+     "trades": 372826,
+     "net_r": -0.1231
     },
     "rel_strength+insider_net_buy": {
-     "trades": 594,
-     "net_r": -0.1117
+     "trades": 629,
+     "net_r": -0.109
     },
     "rel_strength+insider_net_buy|close_only": {
-     "trades": 594,
-     "net_r": -0.1081
+     "trades": 629,
+     "net_r": -0.1062
     },
     "rel_strength|close_only": {
-     "trades": 372627,
-     "net_r": -0.1201
+     "trades": 372826,
+     "net_r": -0.1202
     }
    },
    "variant_log": {
     "base": {
-     "trades": 538960,
+     "trades": 539159,
      "from": "1962-10-15",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 1494,
      "won_pct": 41.1,
      "gross_r": 0.0058,
-     "net_r": -0.1309,
-     "total_r": -70556.1,
+     "net_r": -0.131,
+     "total_r": -70613.8,
      "ci95": [
-      -0.1384,
-      -0.124
+      -0.138,
+      -0.1243
      ]
     },
     "base|close_only": {
-     "trades": 538960,
+     "trades": 539159,
      "from": "1962-10-15",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 1494,
      "won_pct": 40.4,
-     "gross_r": 0.0096,
+     "gross_r": 0.0095,
      "net_r": -0.1272,
-     "total_r": -68546.4,
+     "total_r": -68604.4,
      "ci95": [
-      -0.1349,
-      -0.12
+      -0.1343,
+      -0.1201
      ]
     },
     "insider_net_buy": {
-     "trades": 722,
+     "trades": 758,
      "from": "2006-01-06",
-     "to": "2026-12-21",
-     "markets": 46,
-     "won_pct": 41.3,
-     "gross_r": -0.0022,
-     "net_r": -0.1348,
-     "total_r": -97.3,
+     "to": "2026-12-30",
+     "markets": 55,
+     "won_pct": 42.1,
+     "gross_r": 0.0002,
+     "net_r": -0.1319,
+     "total_r": -100.0,
      "ci95": [
-      -0.182,
-      -0.0876
+      -0.1774,
+      -0.0856
      ]
     },
     "insider_net_buy|close_only": {
-     "trades": 722,
+     "trades": 758,
      "from": "2006-01-06",
-     "to": "2026-12-21",
-     "markets": 46,
-     "won_pct": 41.0,
-     "gross_r": 0.0011,
-     "net_r": -0.1315,
-     "total_r": -94.9,
+     "to": "2026-12-30",
+     "markets": 55,
+     "won_pct": 41.8,
+     "gross_r": 0.0028,
+     "net_r": -0.1293,
+     "total_r": -98.0,
      "ci95": [
-      -0.1796,
-      -0.0823
+      -0.1755,
+      -0.0822
      ]
     },
     "market_trend": {
-     "trades": 405226,
+     "trades": 405405,
      "from": "1993-11-11",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 1494,
-     "won_pct": 41.1,
-     "gross_r": 0.0056,
+     "won_pct": 41.0,
+     "gross_r": 0.0055,
      "net_r": -0.1331,
-     "total_r": -53922.3,
+     "total_r": -53971.4,
      "ci95": [
-      -0.1418,
-      -0.1237
+      -0.1426,
+      -0.1247
      ]
     },
     "market_trend+insider_net_buy": {
-     "trades": 651,
+     "trades": 666,
      "from": "2006-01-06",
-     "to": "2026-11-30",
-     "markets": 44,
-     "won_pct": 41.3,
-     "gross_r": 0.0009,
-     "net_r": -0.1343,
-     "total_r": -87.4,
+     "to": "2026-12-29",
+     "markets": 49,
+     "won_pct": 41.4,
+     "gross_r": 0.0002,
+     "net_r": -0.1348,
+     "total_r": -89.8,
      "ci95": [
-      -0.1858,
-      -0.0821
+      -0.1789,
+      -0.0823
      ]
     },
     "market_trend+insider_net_buy|close_only": {
-     "trades": 651,
+     "trades": 666,
      "from": "2006-01-06",
-     "to": "2026-11-30",
-     "markets": 44,
-     "won_pct": 41.0,
-     "gross_r": 0.0042,
-     "net_r": -0.1309,
-     "total_r": -85.2,
+     "to": "2026-12-29",
+     "markets": 49,
+     "won_pct": 41.1,
+     "gross_r": 0.0029,
+     "net_r": -0.1321,
+     "total_r": -88.0,
      "ci95": [
-      -0.1843,
-      -0.0765
+      -0.178,
+      -0.0793
      ]
     },
     "market_trend+rel_strength": {
-     "trades": 307740,
+     "trades": 307919,
      "from": "1993-11-11",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 1494,
      "won_pct": 41.4,
-     "gross_r": 0.0055,
-     "net_r": -0.127,
-     "total_r": -39082.5,
+     "gross_r": 0.0054,
+     "net_r": -0.1271,
+     "total_r": -39131.6,
      "ci95": [
-      -0.1357,
-      -0.1174
+      -0.1367,
+      -0.118
      ]
     },
     "market_trend+rel_strength+insider_net_buy": {
-     "trades": 525,
+     "trades": 540,
      "from": "2006-01-06",
-     "to": "2026-11-30",
-     "markets": 44,
-     "won_pct": 43.2,
-     "gross_r": 0.0248,
-     "net_r": -0.1069,
-     "total_r": -56.1,
+     "to": "2026-12-29",
+     "markets": 49,
+     "won_pct": 43.3,
+     "gross_r": 0.0232,
+     "net_r": -0.1084,
+     "total_r": -58.5,
      "ci95": [
-      -0.1606,
-      -0.0525
+      -0.1605,
+      -0.0602
      ]
     },
     "market_trend+rel_strength+insider_net_buy|close_only": {
-     "trades": 525,
+     "trades": 540,
      "from": "2006-01-06",
-     "to": "2026-11-30",
-     "markets": 44,
-     "won_pct": 42.9,
-     "gross_r": 0.0286,
-     "net_r": -0.1032,
-     "total_r": -54.2,
+     "to": "2026-12-29",
+     "markets": 49,
+     "won_pct": 43.0,
+     "gross_r": 0.0262,
+     "net_r": -0.1054,
+     "total_r": -56.9,
      "ci95": [
-      -0.1611,
-      -0.0463
+      -0.1588,
+      -0.0536
      ]
     },
     "market_trend+rel_strength|close_only": {
-     "trades": 307740,
+     "trades": 307919,
      "from": "1993-11-11",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 1494,
      "won_pct": 40.8,
-     "gross_r": 0.0085,
-     "net_r": -0.124,
-     "total_r": -38163.7,
+     "gross_r": 0.0084,
+     "net_r": -0.1241,
+     "total_r": -38213.0,
      "ci95": [
-      -0.133,
-      -0.1139
+      -0.1341,
+      -0.1148
      ]
     },
     "market_trend|close_only": {
-     "trades": 405226,
+     "trades": 405405,
      "from": "1993-11-11",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 1494,
-     "won_pct": 40.5,
-     "gross_r": 0.0088,
-     "net_r": -0.1299,
-     "total_r": -52634.6,
+     "won_pct": 40.4,
+     "gross_r": 0.0087,
+     "net_r": -0.13,
+     "total_r": -52683.9,
      "ci95": [
-      -0.139,
-      -0.1204
+      -0.1397,
+      -0.1211
      ]
     },
     "rel_strength": {
-     "trades": 372627,
+     "trades": 372826,
      "from": "1993-04-30",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 1494,
      "won_pct": 41.8,
-     "gross_r": 0.0057,
-     "net_r": -0.123,
-     "total_r": -45838.1,
+     "gross_r": 0.0056,
+     "net_r": -0.1231,
+     "total_r": -45895.9,
      "ci95": [
-      -0.1316,
-      -0.1154
+      -0.1309,
+      -0.115
      ]
     },
     "rel_strength+insider_net_buy": {
-     "trades": 594,
+     "trades": 629,
      "from": "2006-01-06",
-     "to": "2026-12-21",
-     "markets": 45,
-     "won_pct": 42.9,
-     "gross_r": 0.0174,
-     "net_r": -0.1117,
-     "total_r": -66.3,
+     "to": "2026-12-30",
+     "markets": 53,
+     "won_pct": 43.9,
+     "gross_r": 0.0198,
+     "net_r": -0.109,
+     "total_r": -68.6,
      "ci95": [
-      -0.1617,
-      -0.0575
+      -0.1546,
+      -0.0578
      ]
     },
     "rel_strength+insider_net_buy|close_only": {
-     "trades": 594,
+     "trades": 629,
      "from": "2006-01-06",
-     "to": "2026-12-21",
-     "markets": 45,
-     "won_pct": 42.6,
-     "gross_r": 0.021,
-     "net_r": -0.1081,
-     "total_r": -64.2,
+     "to": "2026-12-30",
+     "markets": 53,
+     "won_pct": 43.6,
+     "gross_r": 0.0226,
+     "net_r": -0.1062,
+     "total_r": -66.8,
      "ci95": [
-      -0.1597,
+      -0.1531,
       -0.0537
      ]
     },
     "rel_strength|close_only": {
-     "trades": 372627,
+     "trades": 372826,
      "from": "1993-04-30",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 1494,
      "won_pct": 41.2,
-     "gross_r": 0.0086,
-     "net_r": -0.1201,
-     "total_r": -44746.5,
+     "gross_r": 0.0085,
+     "net_r": -0.1202,
+     "total_r": -44804.4,
      "ci95": [
-      -0.129,
-      -0.1122
+      -0.1282,
+      -0.1117
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S20",
@@ -16898,7 +17058,7 @@
    "markets": 40,
    "markets_traded": 40,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -16998,14 +17158,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -17311,7 +17477,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S20",
@@ -17322,7 +17488,7 @@
    "markets": 4,
    "markets_traded": 4,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -17422,14 +17588,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -17735,7 +17907,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S20",
@@ -17744,9 +17916,9 @@
    "group": "stocks",
    "timeframe": "1d",
    "markets": 1516,
-   "markets_traded": 1458,
+   "markets_traded": 1459,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -17846,14 +18018,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -17868,51 +18046,51 @@
    ],
    "all_history": {
     "base": {
-     "trades": 92676,
+     "trades": 92677,
      "net_r": -0.1244
     },
     "base|close_only": {
-     "trades": 92676,
+     "trades": 92677,
      "net_r": -0.1018
     },
     "insider_net_buy": {
-     "trades": 120,
-     "net_r": -0.2655
+     "trades": 122,
+     "net_r": -0.2572
     },
     "insider_net_buy|close_only": {
-     "trades": 120,
-     "net_r": -0.2786
+     "trades": 122,
+     "net_r": -0.2701
     },
     "market_trend": {
-     "trades": 65260,
+     "trades": 65261,
      "net_r": -0.1457
     },
     "market_trend+insider_net_buy": {
-     "trades": 119,
-     "net_r": -0.2665
+     "trades": 120,
+     "net_r": -0.2626
     },
     "market_trend+insider_net_buy|close_only": {
-     "trades": 119,
-     "net_r": -0.2797
+     "trades": 120,
+     "net_r": -0.2757
     },
     "market_trend+rel_strength": {
      "trades": 47453,
      "net_r": -0.1435
     },
     "market_trend+rel_strength+insider_net_buy": {
-     "trades": 87,
-     "net_r": -0.2705
+     "trades": 88,
+     "net_r": -0.2651
     },
     "market_trend+rel_strength+insider_net_buy|close_only": {
-     "trades": 87,
-     "net_r": -0.2899
+     "trades": 88,
+     "net_r": -0.2844
     },
     "market_trend+rel_strength|close_only": {
      "trades": 47453,
      "net_r": -0.1288
     },
     "market_trend|close_only": {
-     "trades": 65260,
+     "trades": 65261,
      "net_r": -0.1318
     },
     "rel_strength": {
@@ -17920,12 +18098,12 @@
      "net_r": -0.1401
     },
     "rel_strength+insider_net_buy": {
-     "trades": 88,
-     "net_r": -0.2691
+     "trades": 90,
+     "net_r": -0.2577
     },
     "rel_strength+insider_net_buy|close_only": {
-     "trades": 88,
-     "net_r": -0.2883
+     "trades": 90,
+     "net_r": -0.2766
     },
     "rel_strength|close_only": {
      "trades": 54177,
@@ -17934,101 +18112,101 @@
    },
    "variant_log": {
     "base": {
-     "trades": 92676,
+     "trades": 92677,
      "from": "1962-03-14",
      "to": "2026-12-21",
-     "markets": 1458,
+     "markets": 1459,
      "won_pct": 42.3,
      "gross_r": 0.038,
      "net_r": -0.1244,
-     "total_r": -11529.5,
+     "total_r": -11529.1,
      "ci95": [
       -0.1337,
       -0.1158
      ]
     },
     "base|close_only": {
-     "trades": 92676,
+     "trades": 92677,
      "from": "1962-03-14",
      "to": "2026-12-21",
-     "markets": 1458,
+     "markets": 1459,
      "won_pct": 40.6,
      "gross_r": 0.0606,
      "net_r": -0.1018,
-     "total_r": -9433.3,
+     "total_r": -9432.9,
      "ci95": [
       -0.1149,
       -0.0863
      ]
     },
     "insider_net_buy": {
-     "trades": 120,
+     "trades": 122,
      "from": "2006-02-14",
-     "to": "2026-11-05",
+     "to": "2026-12-18",
      "markets": 37,
-     "won_pct": 34.2,
-     "gross_r": -0.1097,
-     "net_r": -0.2655,
-     "total_r": -31.9,
+     "won_pct": 35.2,
+     "gross_r": -0.1015,
+     "net_r": -0.2572,
+     "total_r": -31.4,
      "ci95": [
-      -0.3842,
-      -0.1498
+      -0.3813,
+      -0.1273
      ]
     },
     "insider_net_buy|close_only": {
-     "trades": 120,
+     "trades": 122,
      "from": "2006-02-14",
-     "to": "2026-11-05",
+     "to": "2026-12-18",
      "markets": 37,
-     "won_pct": 30.8,
-     "gross_r": -0.1228,
-     "net_r": -0.2786,
-     "total_r": -33.4,
+     "won_pct": 32.0,
+     "gross_r": -0.1144,
+     "net_r": -0.2701,
+     "total_r": -32.9,
      "ci95": [
-      -0.3986,
-      -0.162
+      -0.3936,
+      -0.1323
      ]
     },
     "market_trend": {
-     "trades": 65260,
+     "trades": 65261,
      "from": "1993-11-11",
      "to": "2026-12-03",
-     "markets": 1458,
+     "markets": 1459,
      "won_pct": 41.6,
      "gross_r": 0.0147,
      "net_r": -0.1457,
-     "total_r": -9509.3,
+     "total_r": -9508.9,
      "ci95": [
       -0.1568,
       -0.1345
      ]
     },
     "market_trend+insider_net_buy": {
-     "trades": 119,
+     "trades": 120,
      "from": "2006-02-14",
-     "to": "2026-11-05",
+     "to": "2026-12-01",
      "markets": 37,
-     "won_pct": 34.5,
-     "gross_r": -0.1101,
-     "net_r": -0.2665,
-     "total_r": -31.7,
+     "won_pct": 35.0,
+     "gross_r": -0.1064,
+     "net_r": -0.2626,
+     "total_r": -31.5,
      "ci95": [
-      -0.3868,
-      -0.1493
+      -0.3846,
+      -0.1409
      ]
     },
     "market_trend+insider_net_buy|close_only": {
-     "trades": 119,
+     "trades": 120,
      "from": "2006-02-14",
-     "to": "2026-11-05",
+     "to": "2026-12-01",
      "markets": 37,
-     "won_pct": 31.1,
-     "gross_r": -0.1233,
-     "net_r": -0.2797,
-     "total_r": -33.3,
+     "won_pct": 31.7,
+     "gross_r": -0.1195,
+     "net_r": -0.2757,
+     "total_r": -33.1,
      "ci95": [
-      -0.4046,
-      -0.1538
+      -0.4017,
+      -0.1534
      ]
     },
     "market_trend+rel_strength": {
@@ -18046,31 +18224,31 @@
      ]
     },
     "market_trend+rel_strength+insider_net_buy": {
-     "trades": 87,
+     "trades": 88,
      "from": "2006-02-14",
-     "to": "2026-11-05",
+     "to": "2026-12-01",
      "markets": 32,
-     "won_pct": 37.9,
-     "gross_r": -0.1148,
-     "net_r": -0.2705,
-     "total_r": -23.5,
+     "won_pct": 38.6,
+     "gross_r": -0.1097,
+     "net_r": -0.2651,
+     "total_r": -23.3,
      "ci95": [
-      -0.413,
-      -0.1413
+      -0.3994,
+      -0.1326
      ]
     },
     "market_trend+rel_strength+insider_net_buy|close_only": {
-     "trades": 87,
+     "trades": 88,
      "from": "2006-02-14",
-     "to": "2026-11-05",
+     "to": "2026-12-01",
      "markets": 32,
-     "won_pct": 35.6,
-     "gross_r": -0.1343,
-     "net_r": -0.2899,
-     "total_r": -25.2,
+     "won_pct": 36.4,
+     "gross_r": -0.129,
+     "net_r": -0.2844,
+     "total_r": -25.0,
      "ci95": [
-      -0.4285,
-      -0.166
+      -0.4131,
+      -0.1533
      ]
     },
     "market_trend+rel_strength|close_only": {
@@ -18088,14 +18266,14 @@
      ]
     },
     "market_trend|close_only": {
-     "trades": 65260,
+     "trades": 65261,
      "from": "1993-11-11",
      "to": "2026-12-03",
-     "markets": 1458,
+     "markets": 1459,
      "won_pct": 40.3,
      "gross_r": 0.0286,
      "net_r": -0.1318,
-     "total_r": -8599.5,
+     "total_r": -8599.1,
      "ci95": [
       -0.1436,
       -0.1198
@@ -18116,31 +18294,31 @@
      ]
     },
     "rel_strength+insider_net_buy": {
-     "trades": 88,
+     "trades": 90,
      "from": "2006-02-14",
-     "to": "2026-11-05",
+     "to": "2026-12-18",
      "markets": 32,
-     "won_pct": 37.5,
-     "gross_r": -0.1142,
-     "net_r": -0.2691,
-     "total_r": -23.7,
+     "won_pct": 38.9,
+     "gross_r": -0.1031,
+     "net_r": -0.2577,
+     "total_r": -23.2,
      "ci95": [
-      -0.4081,
-      -0.1405
+      -0.3903,
+      -0.145
      ]
     },
     "rel_strength+insider_net_buy|close_only": {
-     "trades": 88,
+     "trades": 90,
      "from": "2006-02-14",
-     "to": "2026-11-05",
+     "to": "2026-12-18",
      "markets": 32,
-     "won_pct": 35.2,
-     "gross_r": -0.1334,
-     "net_r": -0.2883,
-     "total_r": -25.4,
+     "won_pct": 36.7,
+     "gross_r": -0.1219,
+     "net_r": -0.2766,
+     "total_r": -24.9,
      "ci95": [
-      -0.4257,
-      -0.1656
+      -0.4043,
+      -0.1653
      ]
     },
     "rel_strength|close_only": {
@@ -18159,7 +18337,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S21",
@@ -18598,7 +18776,7 @@
    "markets": 349,
    "markets_traded": 86,
    "variants": 16,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -18698,14 +18876,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -18720,298 +18904,298 @@
    ],
    "all_history": {
     "base": {
-     "trades": 8525,
-     "net_r": -0.1763
+     "trades": 8543,
+     "net_r": -0.1764
     },
     "base|close_only": {
-     "trades": 8525,
-     "net_r": -0.1752
+     "trades": 8543,
+     "net_r": -0.1753
     },
     "market_trend": {
-     "trades": 6793,
-     "net_r": -0.196
+     "trades": 6814,
+     "net_r": -0.1959
     },
     "market_trend+rel_strength": {
-     "trades": 3377,
-     "net_r": -0.1985
+     "trades": 3396,
+     "net_r": -0.1986
     },
     "market_trend+rel_strength+vix_below_25": {
-     "trades": 3180,
-     "net_r": -0.2001
+     "trades": 3199,
+     "net_r": -0.2003
     },
     "market_trend+rel_strength+vix_below_25|close_only": {
-     "trades": 3180,
-     "net_r": -0.1981
+     "trades": 3199,
+     "net_r": -0.1983
     },
     "market_trend+rel_strength|close_only": {
-     "trades": 3377,
-     "net_r": -0.1968
+     "trades": 3396,
+     "net_r": -0.1969
     },
     "market_trend+vix_below_25": {
-     "trades": 6337,
-     "net_r": -0.1962
+     "trades": 6358,
+     "net_r": -0.1961
     },
     "market_trend+vix_below_25|close_only": {
-     "trades": 6337,
-     "net_r": -0.1952
+     "trades": 6358,
+     "net_r": -0.1951
     },
     "market_trend|close_only": {
-     "trades": 6793,
+     "trades": 6814,
      "net_r": -0.1949
     },
     "rel_strength": {
-     "trades": 4305,
-     "net_r": -0.1787
+     "trades": 4321,
+     "net_r": -0.179
     },
     "rel_strength+vix_below_25": {
-     "trades": 3596,
-     "net_r": -0.1856
+     "trades": 3612,
+     "net_r": -0.186
     },
     "rel_strength+vix_below_25|close_only": {
-     "trades": 3596,
-     "net_r": -0.1834
+     "trades": 3612,
+     "net_r": -0.1837
     },
     "rel_strength|close_only": {
-     "trades": 4305,
-     "net_r": -0.1766
+     "trades": 4321,
+     "net_r": -0.1769
     },
     "vix_below_25": {
-     "trades": 7046,
-     "net_r": -0.1847
+     "trades": 7064,
+     "net_r": -0.1848
     },
     "vix_below_25|close_only": {
-     "trades": 7046,
-     "net_r": -0.184
+     "trades": 7064,
+     "net_r": -0.1841
     }
    },
    "variant_log": {
     "base": {
-     "trades": 8525,
+     "trades": 8543,
      "from": "2007-10-05",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 86,
      "won_pct": 38.0,
-     "gross_r": -0.0127,
-     "net_r": -0.1763,
-     "total_r": -1503.3,
+     "gross_r": -0.0128,
+     "net_r": -0.1764,
+     "total_r": -1506.9,
      "ci95": [
-      -0.1926,
-      -0.1606
+      -0.1919,
+      -0.1604
      ]
     },
     "base|close_only": {
-     "trades": 8525,
+     "trades": 8543,
      "from": "2007-10-05",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 86,
      "won_pct": 37.6,
-     "gross_r": -0.0116,
-     "net_r": -0.1752,
-     "total_r": -1493.6,
+     "gross_r": -0.0117,
+     "net_r": -0.1753,
+     "total_r": -1497.2,
      "ci95": [
-      -0.192,
-      -0.1588
+      -0.1922,
+      -0.1587
      ]
     },
     "market_trend": {
-     "trades": 6793,
+     "trades": 6814,
      "from": "2007-10-05",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 79,
      "won_pct": 36.4,
-     "gross_r": -0.0185,
-     "net_r": -0.196,
-     "total_r": -1331.4,
+     "gross_r": -0.0186,
+     "net_r": -0.1959,
+     "total_r": -1335.1,
      "ci95": [
-      -0.2137,
-      -0.1797
-     ]
-    },
-    "market_trend+rel_strength": {
-     "trades": 3377,
-     "from": "2007-10-05",
-     "to": "2026-12-03",
-     "markets": 69,
-     "won_pct": 36.5,
-     "gross_r": -0.0161,
-     "net_r": -0.1985,
-     "total_r": -670.2,
-     "ci95": [
-      -0.2198,
-      -0.1757
-     ]
-    },
-    "market_trend+rel_strength+vix_below_25": {
-     "trades": 3180,
-     "from": "2007-10-05",
-     "to": "2026-12-03",
-     "markets": 67,
-     "won_pct": 36.5,
-     "gross_r": -0.0135,
-     "net_r": -0.2001,
-     "total_r": -636.5,
-     "ci95": [
-      -0.2245,
+      -0.2141,
       -0.1772
      ]
     },
-    "market_trend+rel_strength+vix_below_25|close_only": {
-     "trades": 3180,
+    "market_trend+rel_strength": {
+     "trades": 3396,
      "from": "2007-10-05",
-     "to": "2026-12-03",
-     "markets": 67,
-     "won_pct": 36.0,
-     "gross_r": -0.0115,
-     "net_r": -0.1981,
-     "total_r": -630.1,
+     "to": "2026-12-29",
+     "markets": 69,
+     "won_pct": 36.5,
+     "gross_r": -0.0164,
+     "net_r": -0.1986,
+     "total_r": -674.4,
      "ci95": [
-      -0.2241,
-      -0.1741
+      -0.2206,
+      -0.176
+     ]
+    },
+    "market_trend+rel_strength+vix_below_25": {
+     "trades": 3199,
+     "from": "2007-10-05",
+     "to": "2026-12-29",
+     "markets": 67,
+     "won_pct": 36.5,
+     "gross_r": -0.0139,
+     "net_r": -0.2003,
+     "total_r": -640.7,
+     "ci95": [
+      -0.2263,
+      -0.1779
+     ]
+    },
+    "market_trend+rel_strength+vix_below_25|close_only": {
+     "trades": 3199,
+     "from": "2007-10-05",
+     "to": "2026-12-29",
+     "markets": 67,
+     "won_pct": 36.1,
+     "gross_r": -0.0119,
+     "net_r": -0.1983,
+     "total_r": -634.3,
+     "ci95": [
+      -0.225,
+      -0.1749
      ]
     },
     "market_trend+rel_strength|close_only": {
-     "trades": 3377,
+     "trades": 3396,
      "from": "2007-10-05",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 69,
-     "won_pct": 35.9,
-     "gross_r": -0.0144,
-     "net_r": -0.1968,
-     "total_r": -664.5,
+     "won_pct": 36.0,
+     "gross_r": -0.0147,
+     "net_r": -0.1969,
+     "total_r": -668.7,
      "ci95": [
-      -0.2187,
-      -0.1731
+      -0.2208,
+      -0.1743
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 6337,
+     "trades": 6358,
      "from": "2007-10-05",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 77,
      "won_pct": 36.4,
      "gross_r": -0.0142,
-     "net_r": -0.1962,
-     "total_r": -1243.4,
+     "net_r": -0.1961,
+     "total_r": -1247.1,
      "ci95": [
-      -0.2164,
-      -0.1791
+      -0.2136,
+      -0.1776
      ]
     },
     "market_trend+vix_below_25|close_only": {
-     "trades": 6337,
+     "trades": 6358,
      "from": "2007-10-05",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 77,
-     "won_pct": 35.9,
-     "gross_r": -0.0132,
-     "net_r": -0.1952,
-     "total_r": -1237.0,
+     "won_pct": 36.0,
+     "gross_r": -0.0133,
+     "net_r": -0.1951,
+     "total_r": -1240.8,
      "ci95": [
-      -0.2159,
-      -0.1779
+      -0.2136,
+      -0.1765
      ]
     },
     "market_trend|close_only": {
-     "trades": 6793,
+     "trades": 6814,
      "from": "2007-10-05",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 79,
-     "won_pct": 35.9,
+     "won_pct": 36.0,
      "gross_r": -0.0175,
      "net_r": -0.1949,
-     "total_r": -1324.3,
+     "total_r": -1328.0,
      "ci95": [
-      -0.2135,
-      -0.1779
+      -0.2136,
+      -0.1755
      ]
     },
     "rel_strength": {
-     "trades": 4305,
+     "trades": 4321,
      "from": "2007-10-05",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 74,
      "won_pct": 38.1,
-     "gross_r": -0.0101,
-     "net_r": -0.1787,
-     "total_r": -769.5,
+     "gross_r": -0.0105,
+     "net_r": -0.179,
+     "total_r": -773.5,
      "ci95": [
-      -0.2,
-      -0.159
+      -0.1991,
+      -0.158
      ]
     },
     "rel_strength+vix_below_25": {
-     "trades": 3596,
+     "trades": 3612,
      "from": "2007-10-05",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 69,
      "won_pct": 37.7,
-     "gross_r": -0.0048,
-     "net_r": -0.1856,
-     "total_r": -667.6,
+     "gross_r": -0.0053,
+     "net_r": -0.186,
+     "total_r": -671.7,
      "ci95": [
-      -0.2073,
-      -0.1643
+      -0.2084,
+      -0.164
      ]
     },
     "rel_strength+vix_below_25|close_only": {
-     "trades": 3596,
+     "trades": 3612,
      "from": "2007-10-05",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 69,
      "won_pct": 37.3,
-     "gross_r": -0.0026,
-     "net_r": -0.1834,
-     "total_r": -659.6,
+     "gross_r": -0.0031,
+     "net_r": -0.1837,
+     "total_r": -663.6,
      "ci95": [
-      -0.2058,
-      -0.161
+      -0.2059,
+      -0.1605
      ]
     },
     "rel_strength|close_only": {
-     "trades": 4305,
+     "trades": 4321,
      "from": "2007-10-05",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 74,
      "won_pct": 37.7,
-     "gross_r": -0.008,
-     "net_r": -0.1766,
-     "total_r": -760.3,
+     "gross_r": -0.0084,
+     "net_r": -0.1769,
+     "total_r": -764.4,
      "ci95": [
-      -0.1987,
-      -0.1562
+      -0.1979,
+      -0.1557
      ]
     },
     "vix_below_25": {
-     "trades": 7046,
+     "trades": 7064,
      "from": "2007-10-05",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 80,
      "won_pct": 37.4,
-     "gross_r": -0.0077,
-     "net_r": -0.1847,
-     "total_r": -1301.7,
+     "gross_r": -0.0079,
+     "net_r": -0.1848,
+     "total_r": -1305.3,
      "ci95": [
-      -0.202,
-      -0.1674
+      -0.2025,
+      -0.1666
      ]
     },
     "vix_below_25|close_only": {
-     "trades": 7046,
+     "trades": 7064,
      "from": "2007-10-05",
-     "to": "2026-12-23",
+     "to": "2026-12-30",
      "markets": 80,
      "won_pct": 37.0,
-     "gross_r": -0.007,
-     "net_r": -0.184,
-     "total_r": -1296.7,
+     "gross_r": -0.0072,
+     "net_r": -0.1841,
+     "total_r": -1300.3,
      "ci95": [
-      -0.2018,
-      -0.1657
+      -0.2016,
+      -0.1653
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S23",
@@ -30710,7 +30894,7 @@
    "markets": 18,
    "markets_traded": 18,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -30810,14 +30994,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -30832,8 +31022,8 @@
    ],
    "all_history": {
     "base": {
-     "trades": 2619,
-     "net_r": -0.0844
+     "trades": 2620,
+     "net_r": -0.085
     },
     "market_trend": {
      "trades": 2055,
@@ -30852,31 +31042,31 @@
      "net_r": -0.2305
     },
     "rvol_1_5": {
-     "trades": 868,
-     "net_r": -0.1727
+     "trades": 869,
+     "net_r": -0.1745
     },
     "vix_below_25": {
-     "trades": 2215,
-     "net_r": -0.1005
+     "trades": 2216,
+     "net_r": -0.1013
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 715,
-     "net_r": -0.212
+     "trades": 716,
+     "net_r": -0.2142
     }
    },
    "variant_log": {
     "base": {
-     "trades": 2619,
+     "trades": 2620,
      "from": "1998-09-25",
-     "to": "2026-12-18",
+     "to": "2026-12-30",
      "markets": 18,
      "won_pct": 26.5,
-     "gross_r": 0.1092,
-     "net_r": -0.0844,
-     "total_r": -221.0,
+     "gross_r": 0.1088,
+     "net_r": -0.085,
+     "total_r": -222.8,
      "ci95": [
-      -0.1842,
-      0.0277
+      -0.1827,
+      0.026
      ]
     },
     "market_trend": {
@@ -30936,50 +31126,50 @@
      ]
     },
     "rvol_1_5": {
-     "trades": 868,
+     "trades": 869,
      "from": "1998-09-25",
-     "to": "2026-10-02",
+     "to": "2026-12-30",
      "markets": 18,
      "won_pct": 25.9,
-     "gross_r": 0.0203,
-     "net_r": -0.1727,
-     "total_r": -149.9,
+     "gross_r": 0.0191,
+     "net_r": -0.1745,
+     "total_r": -151.6,
      "ci95": [
-      -0.3041,
-      -0.0373
+      -0.3027,
+      -0.0364
      ]
     },
     "vix_below_25": {
-     "trades": 2215,
+     "trades": 2216,
      "from": "1998-12-28",
-     "to": "2026-12-18",
+     "to": "2026-12-30",
      "markets": 18,
      "won_pct": 26.3,
-     "gross_r": 0.0993,
-     "net_r": -0.1005,
-     "total_r": -222.7,
+     "gross_r": 0.0988,
+     "net_r": -0.1013,
+     "total_r": -224.5,
      "ci95": [
-      -0.2125,
-      0.0117
+      -0.1995,
+      0.0167
      ]
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 715,
+     "trades": 716,
      "from": "1999-03-26",
-     "to": "2026-10-02",
+     "to": "2026-12-30",
      "markets": 18,
-     "won_pct": 24.8,
-     "gross_r": -0.0094,
-     "net_r": -0.212,
-     "total_r": -151.6,
+     "won_pct": 24.7,
+     "gross_r": -0.0108,
+     "net_r": -0.2142,
+     "total_r": -153.3,
      "ci95": [
-      -0.3599,
-      -0.0639
+      -0.3536,
+      -0.0672
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S30",
@@ -30990,7 +31180,7 @@
    "markets": 40,
    "markets_traded": 40,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -31090,14 +31280,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -31112,20 +31308,20 @@
    ],
    "all_history": {
     "base": {
-     "trades": 5671,
-     "net_r": -0.0744
+     "trades": 5674,
+     "net_r": -0.075
     },
     "market_trend": {
-     "trades": 4536,
-     "net_r": -0.0408
+     "trades": 4539,
+     "net_r": -0.0417
     },
     "market_trend+rvol_1_5": {
      "trades": 1075,
      "net_r": -0.0078
     },
     "market_trend+vix_below_25": {
-     "trades": 4329,
-     "net_r": -0.0991
+     "trades": 4332,
+     "net_r": -0.1
     },
     "market_trend+vix_below_25+rvol_1_5": {
      "trades": 990,
@@ -31136,8 +31332,8 @@
      "net_r": -0.0326
     },
     "vix_below_25": {
-     "trades": 4826,
-     "net_r": -0.0789
+     "trades": 4829,
+     "net_r": -0.0797
     },
     "vix_below_25+rvol_1_5": {
      "trades": 1096,
@@ -31146,31 +31342,31 @@
    },
    "variant_log": {
     "base": {
-     "trades": 5671,
+     "trades": 5674,
      "from": "1997-02-14",
-     "to": "2026-12-21",
+     "to": "2026-12-29",
      "markets": 40,
      "won_pct": 29.1,
-     "gross_r": 0.1128,
-     "net_r": -0.0744,
-     "total_r": -421.8,
+     "gross_r": 0.1122,
+     "net_r": -0.075,
+     "total_r": -425.8,
      "ci95": [
-      -0.1536,
-      0.0133
+      -0.1577,
+      0.0305
      ]
     },
     "market_trend": {
-     "trades": 4536,
+     "trades": 4539,
      "from": "1997-02-14",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 40,
      "won_pct": 29.6,
-     "gross_r": 0.164,
-     "net_r": -0.0408,
-     "total_r": -185.0,
+     "gross_r": 0.1633,
+     "net_r": -0.0417,
+     "total_r": -189.1,
      "ci95": [
-      -0.1404,
-      0.0902
+      -0.142,
+      0.0855
      ]
     },
     "market_trend+rvol_1_5": {
@@ -31188,17 +31384,17 @@
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 4329,
+     "trades": 4332,
      "from": "1997-02-14",
-     "to": "2026-12-03",
+     "to": "2026-12-29",
      "markets": 40,
      "won_pct": 28.7,
-     "gross_r": 0.1108,
-     "net_r": -0.0991,
-     "total_r": -429.2,
+     "gross_r": 0.1101,
+     "net_r": -0.1,
+     "total_r": -433.3,
      "ci95": [
-      -0.173,
-      -0.0129
+      -0.1759,
+      -0.0222
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
@@ -31230,17 +31426,17 @@
      ]
     },
     "vix_below_25": {
-     "trades": 4826,
+     "trades": 4829,
      "from": "1997-02-14",
-     "to": "2026-12-21",
+     "to": "2026-12-29",
      "markets": 40,
      "won_pct": 28.9,
-     "gross_r": 0.1249,
-     "net_r": -0.0789,
-     "total_r": -380.7,
+     "gross_r": 0.1242,
+     "net_r": -0.0797,
+     "total_r": -384.8,
      "ci95": [
-      -0.1517,
-      0.0025
+      -0.1598,
+      -0.0006
      ]
     },
     "vix_below_25+rvol_1_5": {
@@ -31259,7 +31455,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S30",
@@ -31270,7 +31466,7 @@
    "markets": 6,
    "markets_traded": 6,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -31370,14 +31566,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -31539,7 +31741,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S30",
@@ -31548,9 +31750,9 @@
    "group": "stocks",
    "timeframe": "1d",
    "markets": 1516,
-   "markets_traded": 1496,
+   "markets_traded": 1497,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -31666,40 +31868,47 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
      "variant": "rvol_1_5",
      "train_lower_bound": 0.008,
-     "trades": 2261
+     "trades": 2276
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
+     "variant": "rvol_1_5",
+     "train_lower_bound": 0.0044,
+     "trades": 0
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": "rvol_1_5",
-    "train_lower_bound": 0.0046,
+    "train_lower_bound": 0.0044,
     "trades": 0
    },
    "t212": "US stocks (today's S&P 500, MidCap 400, SmallCap 600 and Nasdaq-100 members; survivorship bias)",
    "random_pctl": 0.0,
    "record": {
-    "trades": 39362,
+    "trades": 39377,
     "from": "2010-01-04",
     "to": "2026-12-18",
-    "net_r": -0.0967,
+    "net_r": -0.097,
     "won_pct": 29.1,
     "ci95": [
-     -0.1278,
-     -0.0655
+     -0.1287,
+     -0.0662
     ],
     "ci_strict": [
-     -0.1471,
-     -0.0464
+     -0.1489,
+     -0.0425
     ],
     "strict_level": 0.9995,
-    "trades_per_month": 193.15,
-    "r_per_month": -18.672,
-    "drawdown_12m_p95_pct": 209.4,
-    "max_drawdown_r": 4445.71,
+    "trades_per_month": 193.0,
+    "r_per_month": -18.719,
+    "drawdown_12m_p95_pct": 211.2,
+    "max_drawdown_r": 4458.48,
     "p5_r": -1.357,
     "long_pct": 68.0,
     "sample": "out-of-sample walk-forward (each fold's variant picked from earlier data only)"
@@ -31707,153 +31916,153 @@
    "status": "against",
    "why_not": [
     "strict interval (99.95%) includes zero or less",
-    "12-month drawdown (95th pct) 209.4% over the 10.0% limit"
+    "12-month drawdown (95th pct) 211.2% over the 10.0% limit"
    ],
    "all_history": {
     "base": {
-     "trades": 267311,
-     "net_r": -0.035
+     "trades": 267357,
+     "net_r": -0.0351
     },
     "market_trend": {
-     "trades": 185950,
-     "net_r": -0.0129
+     "trades": 185981,
+     "net_r": -0.013
     },
     "market_trend+rvol_1_5": {
-     "trades": 56578,
-     "net_r": 0.0226
+     "trades": 56579,
+     "net_r": 0.0227
     },
     "market_trend+vix_below_25": {
-     "trades": 176850,
-     "net_r": -0.023
+     "trades": 176883,
+     "net_r": -0.0232
     },
     "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 52937,
+     "trades": 52938,
      "net_r": 0.0202
     },
     "rvol_1_5": {
-     "trades": 83615,
-     "net_r": 0.0251
+     "trades": 83630,
+     "net_r": 0.025
     },
     "vix_below_25": {
-     "trades": 208810,
-     "net_r": -0.0265
+     "trades": 208857,
+     "net_r": -0.0266
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 63080,
-     "net_r": 0.0266
+     "trades": 63094,
+     "net_r": 0.0264
     }
    },
    "variant_log": {
     "base": {
-     "trades": 267311,
+     "trades": 267357,
      "from": "1962-10-15",
-     "to": "2026-12-23",
-     "markets": 1496,
+     "to": "2026-12-30",
+     "markets": 1497,
      "won_pct": 28.9,
-     "gross_r": 0.075,
-     "net_r": -0.035,
-     "total_r": -9361.8,
+     "gross_r": 0.0749,
+     "net_r": -0.0351,
+     "total_r": -9388.4,
      "ci95": [
-      -0.0521,
-      -0.0178
+      -0.0507,
+      -0.0176
      ]
     },
     "market_trend": {
-     "trades": 185950,
+     "trades": 185981,
      "from": "1993-11-11",
-     "to": "2026-12-03",
-     "markets": 1496,
+     "to": "2026-12-29",
+     "markets": 1497,
      "won_pct": 29.5,
-     "gross_r": 0.1029,
-     "net_r": -0.0129,
-     "total_r": -2403.7,
+     "gross_r": 0.1028,
+     "net_r": -0.013,
+     "total_r": -2421.5,
      "ci95": [
-      -0.0349,
-      0.0072
+      -0.0329,
+      0.007
      ]
     },
     "market_trend+rvol_1_5": {
-     "trades": 56578,
+     "trades": 56579,
      "from": "1993-11-11",
      "to": "2026-12-03",
      "markets": 1491,
      "won_pct": 31.7,
      "gross_r": 0.1237,
-     "net_r": 0.0226,
-     "total_r": 1281.0,
+     "net_r": 0.0227,
+     "total_r": 1282.0,
      "ci95": [
       -0.002,
       0.0467
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 176850,
+     "trades": 176883,
      "from": "1993-11-11",
-     "to": "2026-12-03",
-     "markets": 1496,
+     "to": "2026-12-29",
+     "markets": 1497,
      "won_pct": 29.2,
-     "gross_r": 0.0952,
-     "net_r": -0.023,
-     "total_r": -4073.7,
+     "gross_r": 0.095,
+     "net_r": -0.0232,
+     "total_r": -4096.6,
      "ci95": [
-      -0.0442,
-      -0.0038
+      -0.044,
+      -0.0045
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 52937,
+     "trades": 52938,
      "from": "1993-11-11",
      "to": "2026-12-03",
      "markets": 1491,
      "won_pct": 31.5,
-     "gross_r": 0.1232,
+     "gross_r": 0.1233,
      "net_r": 0.0202,
-     "total_r": 1069.2,
+     "total_r": 1070.1,
      "ci95": [
       -0.0036,
       0.049
      ]
     },
     "rvol_1_5": {
-     "trades": 83615,
+     "trades": 83630,
      "from": "1962-10-16",
      "to": "2026-12-18",
      "markets": 1492,
      "won_pct": 31.7,
-     "gross_r": 0.123,
-     "net_r": 0.0251,
-     "total_r": 2101.8,
+     "gross_r": 0.1228,
+     "net_r": 0.025,
+     "total_r": 2088.0,
      "ci95": [
-      0.0035,
-      0.0462
+      0.0042,
+      0.0464
      ]
     },
     "vix_below_25": {
-     "trades": 208810,
+     "trades": 208857,
      "from": "1990-01-02",
-     "to": "2026-12-23",
-     "markets": 1496,
+     "to": "2026-12-30",
+     "markets": 1497,
      "won_pct": 29.2,
-     "gross_r": 0.0892,
-     "net_r": -0.0265,
-     "total_r": -5527.3,
+     "gross_r": 0.0891,
+     "net_r": -0.0266,
+     "total_r": -5557.3,
      "ci95": [
-      -0.0456,
-      -0.0074
+      -0.0457,
+      -0.0076
      ]
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 63080,
+     "trades": 63094,
      "from": "1990-01-02",
      "to": "2026-12-18",
      "markets": 1492,
      "won_pct": 31.8,
-     "gross_r": 0.1283,
-     "net_r": 0.0266,
-     "total_r": 1678.1,
+     "gross_r": 0.1281,
+     "net_r": 0.0264,
+     "total_r": 1665.3,
      "ci95": [
-      0.0055,
-      0.0497
+      0.0034,
+      0.0486
      ]
     }
    },
@@ -32855,21 +33064,21 @@
     ],
     [
      "2026-10",
-     162,
-     -3614.2
+     163,
+     -3613.23
     ],
     [
      "2026-11",
      164,
-     -3739.21
+     -3738.24
     ],
     [
      "2026-12",
-     60,
-     -3805.23
+     74,
+     -3819.07
     ]
    ],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S31",
@@ -32880,7 +33089,7 @@
    "markets": 18,
    "markets_traded": 18,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -32980,14 +33189,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -33002,8 +33217,8 @@
    ],
    "all_history": {
     "base": {
-     "trades": 547,
-     "net_r": -0.0697
+     "trades": 548,
+     "net_r": -0.0713
     },
     "market_trend": {
      "trades": 401,
@@ -33022,31 +33237,31 @@
      "net_r": -0.2071
     },
     "rvol_1_5": {
-     "trades": 457,
-     "net_r": -0.1279
+     "trades": 458,
+     "net_r": -0.1297
     },
     "vix_below_25": {
-     "trades": 431,
-     "net_r": -0.1496
+     "trades": 432,
+     "net_r": -0.1514
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 364,
-     "net_r": -0.1794
+     "trades": 365,
+     "net_r": -0.1815
     }
    },
    "variant_log": {
     "base": {
-     "trades": 547,
+     "trades": 548,
      "from": "1999-04-29",
-     "to": "2026-11-25",
+     "to": "2026-12-23",
      "markets": 18,
      "won_pct": 33.6,
-     "gross_r": 0.17,
-     "net_r": -0.0697,
-     "total_r": -38.1,
+     "gross_r": 0.1681,
+     "net_r": -0.0713,
+     "total_r": -39.1,
      "ci95": [
-      -0.2258,
-      0.1046
+      -0.2213,
+      0.0944
      ]
     },
     "market_trend": {
@@ -33106,50 +33321,50 @@
      ]
     },
     "rvol_1_5": {
-     "trades": 457,
+     "trades": 458,
      "from": "1999-04-29",
-     "to": "2026-11-25",
+     "to": "2026-12-23",
      "markets": 18,
      "won_pct": 32.8,
-     "gross_r": 0.1134,
-     "net_r": -0.1279,
-     "total_r": -58.5,
+     "gross_r": 0.1113,
+     "net_r": -0.1297,
+     "total_r": -59.4,
      "ci95": [
-      -0.3169,
-      0.036
+      -0.3067,
+      0.0471
      ]
     },
     "vix_below_25": {
-     "trades": 431,
+     "trades": 432,
      "from": "1999-09-09",
-     "to": "2026-10-20",
+     "to": "2026-12-23",
      "markets": 18,
-     "won_pct": 32.7,
-     "gross_r": 0.102,
-     "net_r": -0.1496,
-     "total_r": -64.5,
+     "won_pct": 32.6,
+     "gross_r": 0.0998,
+     "net_r": -0.1514,
+     "total_r": -65.4,
      "ci95": [
-      -0.3108,
-      0.0044
+      -0.3105,
+      0.0071
      ]
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 364,
+     "trades": 365,
      "from": "1999-09-09",
-     "to": "2026-09-22",
+     "to": "2026-12-23",
      "markets": 18,
-     "won_pct": 32.4,
-     "gross_r": 0.0811,
-     "net_r": -0.1794,
-     "total_r": -65.3,
+     "won_pct": 32.3,
+     "gross_r": 0.0786,
+     "net_r": -0.1815,
+     "total_r": -66.2,
      "ci95": [
-      -0.3587,
-      -0.0043
+      -0.3603,
+      0.0004
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S31",
@@ -33160,7 +33375,7 @@
    "markets": 40,
    "markets_traded": 40,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -33260,14 +33475,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -33429,7 +33650,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S31",
@@ -33440,7 +33661,7 @@
    "markets": 6,
    "markets_traded": 6,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -33540,14 +33761,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -33709,7 +33936,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S31",
@@ -33718,9 +33945,9 @@
    "group": "stocks",
    "timeframe": "1d",
    "markets": 1516,
-   "markets_traded": 1496,
+   "markets_traded": 1497,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -33820,14 +34047,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -33842,154 +34075,154 @@
    ],
    "all_history": {
     "base": {
-     "trades": 71336,
+     "trades": 71349,
      "net_r": -0.1101
     },
     "market_trend": {
-     "trades": 42521,
+     "trades": 42527,
      "net_r": -0.1412
     },
     "market_trend+rvol_1_5": {
-     "trades": 38530,
-     "net_r": -0.1329
+     "trades": 38536,
+     "net_r": -0.1328
     },
     "market_trend+vix_below_25": {
-     "trades": 39145,
-     "net_r": -0.1396
+     "trades": 39151,
+     "net_r": -0.1395
     },
     "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 35569,
-     "net_r": -0.1311
+     "trades": 35575,
+     "net_r": -0.131
     },
     "rvol_1_5": {
-     "trades": 64093,
+     "trades": 64106,
      "net_r": -0.1063
     },
     "vix_below_25": {
-     "trades": 47558,
-     "net_r": -0.1201
+     "trades": 47571,
+     "net_r": -0.1199
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 43155,
-     "net_r": -0.1122
+     "trades": 43167,
+     "net_r": -0.1121
     }
    },
    "variant_log": {
     "base": {
-     "trades": 71336,
+     "trades": 71349,
      "from": "1962-07-30",
      "to": "2026-12-21",
-     "markets": 1496,
+     "markets": 1497,
      "won_pct": 32.9,
      "gross_r": 0.0225,
      "net_r": -0.1101,
-     "total_r": -7854.0,
+     "total_r": -7853.3,
      "ci95": [
-      -0.1423,
+      -0.1422,
       -0.0708
      ]
     },
     "market_trend": {
-     "trades": 42521,
+     "trades": 42527,
      "from": "1993-11-11",
      "to": "2026-12-03",
-     "markets": 1495,
+     "markets": 1496,
      "won_pct": 32.5,
-     "gross_r": -0.0036,
+     "gross_r": -0.0035,
      "net_r": -0.1412,
-     "total_r": -6006.0,
+     "total_r": -6002.9,
      "ci95": [
-      -0.1629,
-      -0.1208
+      -0.1626,
+      -0.1206
      ]
     },
     "market_trend+rvol_1_5": {
-     "trades": 38530,
+     "trades": 38536,
      "from": "1993-11-11",
      "to": "2026-12-03",
-     "markets": 1494,
+     "markets": 1495,
      "won_pct": 32.7,
-     "gross_r": 0.0028,
-     "net_r": -0.1329,
-     "total_r": -5121.0,
+     "gross_r": 0.0029,
+     "net_r": -0.1328,
+     "total_r": -5117.9,
      "ci95": [
       -0.1536,
       -0.1112
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 39145,
+     "trades": 39151,
      "from": "1993-11-11",
      "to": "2026-12-03",
-     "markets": 1495,
+     "markets": 1496,
      "won_pct": 32.7,
-     "gross_r": -0.0,
-     "net_r": -0.1396,
-     "total_r": -5465.9,
+     "gross_r": 0.0001,
+     "net_r": -0.1395,
+     "total_r": -5462.9,
      "ci95": [
-      -0.1593,
-      -0.1198
+      -0.1592,
+      -0.1197
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 35569,
+     "trades": 35575,
      "from": "1993-11-11",
      "to": "2026-12-03",
-     "markets": 1493,
+     "markets": 1494,
      "won_pct": 32.8,
-     "gross_r": 0.0066,
-     "net_r": -0.1311,
-     "total_r": -4661.7,
+     "gross_r": 0.0067,
+     "net_r": -0.131,
+     "total_r": -4658.7,
      "ci95": [
-      -0.1504,
-      -0.1101
+      -0.1503,
+      -0.11
      ]
     },
     "rvol_1_5": {
-     "trades": 64093,
+     "trades": 64106,
      "from": "1962-08-15",
      "to": "2026-12-21",
-     "markets": 1495,
+     "markets": 1496,
      "won_pct": 33.0,
      "gross_r": 0.0253,
      "net_r": -0.1063,
-     "total_r": -6813.0,
+     "total_r": -6812.3,
      "ci95": [
       -0.1352,
-      -0.0711
+      -0.0712
      ]
     },
     "vix_below_25": {
-     "trades": 47558,
+     "trades": 47571,
      "from": "1990-01-02",
      "to": "2026-12-21",
-     "markets": 1495,
+     "markets": 1496,
      "won_pct": 33.2,
-     "gross_r": 0.0178,
-     "net_r": -0.1201,
-     "total_r": -5709.9,
+     "gross_r": 0.0179,
+     "net_r": -0.1199,
+     "total_r": -5705.2,
      "ci95": [
       -0.1396,
-      -0.1006
+      -0.1004
      ]
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 43155,
+     "trades": 43167,
      "from": "1990-01-02",
      "to": "2026-12-21",
-     "markets": 1494,
+     "markets": 1495,
      "won_pct": 33.3,
-     "gross_r": 0.0236,
-     "net_r": -0.1122,
-     "total_r": -4842.6,
+     "gross_r": 0.0237,
+     "net_r": -0.1121,
+     "total_r": -4840.8,
      "ci95": [
-      -0.1312,
+      -0.1313,
       -0.0939
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S32",
@@ -34856,7 +35089,7 @@
    "markets": 18,
    "markets_traded": 18,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -34956,14 +35189,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -34978,8 +35217,8 @@
    ],
    "all_history": {
     "base": {
-     "trades": 2081,
-     "net_r": -0.1725
+     "trades": 2083,
+     "net_r": -0.1714
     },
     "market_trend": {
      "trades": 1592,
@@ -35002,8 +35241,8 @@
      "net_r": -0.1916
     },
     "vix_below_25": {
-     "trades": 1730,
-     "net_r": -0.1772
+     "trades": 1732,
+     "net_r": -0.1759
     },
     "vix_below_25+rvol_1_5": {
      "trades": 552,
@@ -35012,17 +35251,17 @@
    },
    "variant_log": {
     "base": {
-     "trades": 2081,
+     "trades": 2083,
      "from": "1998-03-16",
-     "to": "2026-12-03",
+     "to": "2026-12-21",
      "markets": 18,
-     "won_pct": 42.4,
-     "gross_r": -0.0444,
-     "net_r": -0.1725,
-     "total_r": -359.0,
+     "won_pct": 42.5,
+     "gross_r": -0.0433,
+     "net_r": -0.1714,
+     "total_r": -357.0,
      "ci95": [
-      -0.2176,
-      -0.1265
+      -0.2164,
+      -0.1249
      ]
     },
     "market_trend": {
@@ -35096,17 +35335,17 @@
      ]
     },
     "vix_below_25": {
-     "trades": 1730,
+     "trades": 1732,
      "from": "1998-03-16",
-     "to": "2026-12-03",
+     "to": "2026-12-21",
      "markets": 18,
-     "won_pct": 41.9,
-     "gross_r": -0.0465,
-     "net_r": -0.1772,
-     "total_r": -306.6,
+     "won_pct": 42.0,
+     "gross_r": -0.0451,
+     "net_r": -0.1759,
+     "total_r": -304.6,
      "ci95": [
-      -0.2272,
-      -0.1283
+      -0.2271,
+      -0.1245
      ]
     },
     "vix_below_25+rvol_1_5": {
@@ -35125,7 +35364,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S33",
@@ -35136,7 +35375,7 @@
    "markets": 40,
    "markets_traded": 40,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -35236,14 +35475,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -35258,65 +35503,65 @@
    ],
    "all_history": {
     "base": {
-     "trades": 5145,
-     "net_r": -0.1724
+     "trades": 5148,
+     "net_r": -0.1719
     },
     "market_trend": {
-     "trades": 4123,
-     "net_r": -0.1824
+     "trades": 4125,
+     "net_r": -0.1818
     },
     "market_trend+rvol_1_5": {
      "trades": 1696,
      "net_r": -0.2008
     },
     "market_trend+vix_below_25": {
-     "trades": 3820,
-     "net_r": -0.1929
+     "trades": 3822,
+     "net_r": -0.1923
     },
     "market_trend+vix_below_25+rvol_1_5": {
      "trades": 1519,
      "net_r": -0.2283
     },
     "rvol_1_5": {
-     "trades": 2172,
+     "trades": 2173,
      "net_r": -0.188
     },
     "vix_below_25": {
-     "trades": 4317,
-     "net_r": -0.1947
+     "trades": 4320,
+     "net_r": -0.1941
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 1745,
+     "trades": 1746,
      "net_r": -0.2265
     }
    },
    "variant_log": {
     "base": {
-     "trades": 5145,
+     "trades": 5148,
      "from": "1996-10-08",
-     "to": "2026-12-15",
+     "to": "2026-12-24",
      "markets": 40,
      "won_pct": 43.4,
-     "gross_r": -0.0368,
-     "net_r": -0.1724,
-     "total_r": -886.8,
+     "gross_r": -0.0363,
+     "net_r": -0.1719,
+     "total_r": -885.0,
      "ci95": [
-      -0.2099,
-      -0.1376
+      -0.2071,
+      -0.1378
      ]
     },
     "market_trend": {
-     "trades": 4123,
+     "trades": 4125,
      "from": "1996-10-08",
-     "to": "2026-12-02",
+     "to": "2026-12-24",
      "markets": 40,
      "won_pct": 43.2,
-     "gross_r": -0.0361,
-     "net_r": -0.1824,
-     "total_r": -752.1,
+     "gross_r": -0.0354,
+     "net_r": -0.1818,
+     "total_r": -749.9,
      "ci95": [
-      -0.2183,
-      -0.1468
+      -0.2203,
+      -0.1453
      ]
     },
     "market_trend+rvol_1_5": {
@@ -35334,17 +35579,17 @@
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 3820,
+     "trades": 3822,
      "from": "1996-10-08",
-     "to": "2026-12-02",
+     "to": "2026-12-24",
      "markets": 40,
      "won_pct": 42.8,
-     "gross_r": -0.0434,
-     "net_r": -0.1929,
-     "total_r": -737.0,
+     "gross_r": -0.0427,
+     "net_r": -0.1923,
+     "total_r": -734.8,
      "ci95": [
-      -0.2282,
-      -0.1557
+      -0.2275,
+      -0.1559
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
@@ -35362,50 +35607,50 @@
      ]
     },
     "rvol_1_5": {
-     "trades": 2172,
+     "trades": 2173,
      "from": "1997-08-22",
-     "to": "2026-12-15",
+     "to": "2026-12-21",
      "markets": 40,
      "won_pct": 43.4,
      "gross_r": -0.0658,
      "net_r": -0.188,
-     "total_r": -408.4,
+     "total_r": -408.6,
      "ci95": [
-      -0.2401,
-      -0.1357
+      -0.2391,
+      -0.1366
      ]
     },
     "vix_below_25": {
-     "trades": 4317,
+     "trades": 4320,
      "from": "1996-10-08",
-     "to": "2026-12-16",
+     "to": "2026-12-24",
      "markets": 40,
      "won_pct": 42.5,
-     "gross_r": -0.0505,
-     "net_r": -0.1947,
-     "total_r": -840.3,
+     "gross_r": -0.0499,
+     "net_r": -0.1941,
+     "total_r": -838.5,
      "ci95": [
       -0.2293,
-      -0.1625
+      -0.1587
      ]
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 1745,
+     "trades": 1746,
      "from": "1997-08-22",
-     "to": "2026-11-04",
+     "to": "2026-12-21",
      "markets": 40,
      "won_pct": 41.5,
      "gross_r": -0.0965,
      "net_r": -0.2265,
-     "total_r": -395.3,
+     "total_r": -395.5,
      "ci95": [
-      -0.2846,
-      -0.1704
+      -0.2829,
+      -0.1705
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S33",
@@ -35416,7 +35661,7 @@
    "markets": 6,
    "markets_traded": 6,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -35516,14 +35761,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -35685,7 +35936,7 @@
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S33",
@@ -35694,9 +35945,9 @@
    "group": "stocks",
    "timeframe": "1d",
    "markets": 1516,
-   "markets_traded": 1496,
+   "markets_traded": 1497,
    "variants": 8,
-   "folds": 17,
+   "folds": 18,
    "picks": [
     {
      "from": "2010-01-01",
@@ -35796,14 +36047,20 @@
     },
     {
      "from": "2026-01-01",
-     "to": "2026-12-26",
+     "to": "2027-01-01",
+     "variant": null,
+     "why": "no variant positive on earlier data: sits out"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
      "variant": null,
      "why": "no variant positive on earlier data: sits out"
     }
    ],
    "current_pick": {
-    "from": "2026-12-26",
-    "to": "2026-12-27",
+    "from": "2027-01-02",
+    "to": "2027-01-03",
     "variant": null,
     "why": "no variant positive on earlier data: sits out"
    },
@@ -35818,154 +36075,154 @@
    ],
    "all_history": {
     "base": {
-     "trades": 202608,
-     "net_r": -0.1015
+     "trades": 202667,
+     "net_r": -0.1014
     },
     "market_trend": {
-     "trades": 140100,
-     "net_r": -0.09
+     "trades": 140113,
+     "net_r": -0.0899
     },
     "market_trend+rvol_1_5": {
-     "trades": 59591,
+     "trades": 59592,
      "net_r": -0.0777
     },
     "market_trend+vix_below_25": {
-     "trades": 129691,
-     "net_r": -0.0976
+     "trades": 129704,
+     "net_r": -0.0975
     },
     "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 55026,
-     "net_r": -0.0848
+     "trades": 55027,
+     "net_r": -0.0849
     },
     "rvol_1_5": {
-     "trades": 88435,
+     "trades": 88465,
      "net_r": -0.0931
     },
     "vix_below_25": {
-     "trades": 153395,
-     "net_r": -0.1052
+     "trades": 153454,
+     "net_r": -0.1051
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 65749,
+     "trades": 65778,
      "net_r": -0.0951
     }
    },
    "variant_log": {
     "base": {
-     "trades": 202608,
+     "trades": 202667,
      "from": "1962-02-28",
-     "to": "2026-12-18",
-     "markets": 1496,
+     "to": "2026-12-24",
+     "markets": 1497,
      "won_pct": 46.0,
      "gross_r": -0.0154,
-     "net_r": -0.1015,
-     "total_r": -20571.1,
+     "net_r": -0.1014,
+     "total_r": -20559.5,
      "ci95": [
-      -0.1128,
-      -0.0897
+      -0.114,
+      -0.0892
      ]
     },
     "market_trend": {
-     "trades": 140100,
+     "trades": 140113,
      "from": "1993-11-11",
-     "to": "2026-12-03",
-     "markets": 1496,
+     "to": "2026-12-24",
+     "markets": 1497,
      "won_pct": 46.5,
      "gross_r": -0.0009,
-     "net_r": -0.09,
-     "total_r": -12602.4,
+     "net_r": -0.0899,
+     "total_r": -12590.7,
      "ci95": [
-      -0.1045,
-      -0.0771
+      -0.1039,
+      -0.0762
      ]
     },
     "market_trend+rvol_1_5": {
-     "trades": 59591,
+     "trades": 59592,
      "from": "1993-11-11",
      "to": "2026-12-03",
-     "markets": 1495,
+     "markets": 1496,
      "won_pct": 47.3,
-     "gross_r": 0.0055,
+     "gross_r": 0.0054,
      "net_r": -0.0777,
-     "total_r": -4628.8,
+     "total_r": -4629.8,
      "ci95": [
       -0.0927,
       -0.0639
      ]
     },
     "market_trend+vix_below_25": {
-     "trades": 129691,
+     "trades": 129704,
      "from": "1993-11-11",
-     "to": "2026-12-03",
-     "markets": 1496,
+     "to": "2026-12-24",
+     "markets": 1497,
      "won_pct": 46.1,
-     "gross_r": -0.0068,
-     "net_r": -0.0976,
-     "total_r": -12663.9,
+     "gross_r": -0.0067,
+     "net_r": -0.0975,
+     "total_r": -12652.2,
      "ci95": [
-      -0.1105,
-      -0.0828
+      -0.1106,
+      -0.0842
      ]
     },
     "market_trend+vix_below_25+rvol_1_5": {
-     "trades": 55026,
+     "trades": 55027,
      "from": "1993-11-11",
      "to": "2026-12-03",
-     "markets": 1495,
+     "markets": 1496,
      "won_pct": 46.9,
      "gross_r": -0.0002,
-     "net_r": -0.0848,
-     "total_r": -4668.3,
+     "net_r": -0.0849,
+     "total_r": -4669.4,
      "ci95": [
       -0.0996,
       -0.0691
      ]
     },
     "rvol_1_5": {
-     "trades": 88435,
+     "trades": 88465,
      "from": "1962-03-05",
-     "to": "2026-12-18",
-     "markets": 1495,
+     "to": "2026-12-21",
+     "markets": 1496,
      "won_pct": 46.5,
      "gross_r": -0.012,
      "net_r": -0.0931,
-     "total_r": -8233.7,
+     "total_r": -8237.4,
      "ci95": [
-      -0.1045,
-      -0.0804
+      -0.1046,
+      -0.0812
      ]
     },
     "vix_below_25": {
-     "trades": 153395,
+     "trades": 153454,
      "from": "1990-01-02",
-     "to": "2026-12-18",
-     "markets": 1496,
+     "to": "2026-12-24",
+     "markets": 1497,
      "won_pct": 45.8,
-     "gross_r": -0.0159,
-     "net_r": -0.1052,
-     "total_r": -16143.4,
+     "gross_r": -0.0158,
+     "net_r": -0.1051,
+     "total_r": -16131.8,
      "ci95": [
-      -0.1178,
-      -0.0927
+      -0.1174,
+      -0.0918
      ]
     },
     "vix_below_25+rvol_1_5": {
-     "trades": 65749,
+     "trades": 65778,
      "from": "1990-01-02",
-     "to": "2026-12-18",
-     "markets": 1495,
+     "to": "2026-12-21",
+     "markets": 1496,
      "won_pct": 46.4,
      "gross_r": -0.0116,
      "net_r": -0.0951,
-     "total_r": -6254.2,
+     "total_r": -6257.9,
      "ci95": [
-      -0.1073,
-      -0.0815
+      -0.1067,
+      -0.0831
      ]
     }
    },
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S34",
@@ -64639,7 +64896,7 @@
    "all_history": {},
    "variant_log": {},
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S57",
@@ -64665,7 +64922,7 @@
    "all_history": {},
    "variant_log": {},
    "equity_monthly": [],
-   "built_with": "2026-12-25"
+   "built_with": "2027-01-01"
   },
   {
    "strategy": "S58",
@@ -68311,14 +68568,14 @@
   }
  ],
  "combined": {
-  "trades": 185869,
-  "net_r": 0.0016,
+  "trades": 185954,
+  "net_r": 0.0014,
   "won_pct": 42.8,
   "from": "2010-01-04",
-  "to": "2026-12-18",
+  "to": "2026-12-29",
   "without_S1_stocks": {
-   "trades": 67815,
-   "net_r": -0.0403
+   "trades": 67838,
+   "net_r": -0.0405
   },
   "by_cell": {
    "S1_commodities": {
@@ -68332,8 +68589,8 @@
     "won_pct": 41.2
    },
    "S1_stocks": {
-    "trades": 118054,
-    "net_r": 0.0257,
+    "trades": 118116,
+    "net_r": 0.0255,
     "won_pct": 46.3
    },
    "S2_indices": {
@@ -68342,18 +68599,18 @@
     "won_pct": 26.3
    },
    "S2_stocks": {
-    "trades": 25637,
+    "trades": 25643,
     "net_r": 0.0321,
     "won_pct": 47.7
    },
    "S30_stocks": {
-    "trades": 39362,
-    "net_r": -0.0967,
+    "trades": 39377,
+    "net_r": -0.097,
     "won_pct": 29.1
    },
    "S4_stocks_filings": {
-    "trades": 2299,
-    "net_r": 0.091,
+    "trades": 2301,
+    "net_r": 0.0908,
     "won_pct": 46.2
    },
    "S5_stocks_filings": {
