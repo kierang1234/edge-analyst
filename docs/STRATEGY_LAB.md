@@ -2032,3 +2032,58 @@ answer is "no trade".
 - Caveats: E24 and C2 have made only about +0.002R a trade since 2010; X2501 depends on 2025 and the T-bill ETFs; B3's replication leans on pre-2010 trades and one Mexican trade.
 - **Nothing is proven: for every strategy the answer is still "no trade".**
 - **Deploy:** `python -m app.deploy` did not confirm the site was live within 20 minutes and was stopped (the network was unreliable tonight). The Strategies page may show last night's notes until the next deploy.
+
+## 2027-01-02 (Sat; UK run after Fri 1 Jan, New Year's Day; started 00:30 UTC)
+
+- **Virtual trades:** none new. US markets were shut on 1 Jan, so there was no session to log or check.
+  - Thursday's trades were in the last entry. The setup-by-setup plumbing check was skipped (no new session).
+- **Status files** (book job built 1 Jan 21:11-21:17 UTC, about 3 hours old):
+  - **Scoreboard:** 109 cells: KEPT 0, TESTING 92, DROPPED 17. 3705 forward trades. No status changes since S34 cfd_proxies (30 Dec).
+  - **Wide forward test:** 32,780 trades: KEPT 0, STILL IN 8, TESTING 2000, DROPPED 170 (up from 168).
+    - STILL IN are the same as last night: S6 indices_1h (4 variants, 63-71 trades) and S8 indices_1h (4 variants, 32-38 trades). Progress, not evidence.
+  - **Short-term daily trial** (built 1 Jan 21:23): all 10 cells TESTING, none at its first checkpoint (100). E21a 36, B2 19, D1 14, E20 10, N3 9, B1 4, E22 4, C2 1, E24 0, L10 0.
+  - **Lab virtual cells:** X2501 etfs 1 trade (-1.43R), X2501 etfs_wide 1 trade (-1.09R); the rest have none yet. Too few to judge.
+  - **Strategy library A-S** (built 2 Jan 00:26): 48 tests: TESTING 42, DROPPED 6, KEPT 0.
+    - Dropped: L (insider selling + failed breakout, 41 trades, -0.04R net / +0.16R gross, two identical variants) and K (no-news gap fade on stocks, 4 variants, 35-66 trades, -0.49 to -0.71R net, negative before costs too).
+    - r1's adjusted versions have 1 trade each.
+- **+R leaderboard** (built locally; 4301 trades, -1118R over every source):
+  - Top: S6 indices_1h 18 trades +10.4R; H1 35 trades +8.1R; S21 stocks_filings 19 trades +6.5R; S33 etfs 9 trades +5.1R; D1 14 trades +3.0R; X1701 20 trades +2.8R.
+  - Every one is under 100 trades: luck until judged.
+
+### Library round (Saturday): none written, on purpose
+
+- Both drops lose in development before costs: K -0.043R gross over 1014 in-sample trades, L -0.160R gross over 3823.
+  - A wider stop or Invest shares only fixes a cost problem. No tweak in `adjust.KNOWN` attacks a loss before costs.
+  - L's live +0.16R gross comes from 41 trades. Building a version on that would be tuning on noise.
+  - No r2 this week.
+
+### Refinement round 55 (X5501, development data only, in-sample walk-forward)
+
+- **Idea:** join two mechanisms that each held up on unseen data, with the condition written before looking.
+  - E20's frozen dip-buy ran unchanged on X4101's 16 index CFDs, with the Halloween season (signal dated Nov-Apr) as a menu flag.
+  - Published basis: Connors and Alvarez 2008; Jegadeesh 1990; Bouman and Jacobsen 2002.
+  - Registered and committed before the run (a56b818), with a no-look-ahead test (`tests/test_dip_winter.py`).
+  - Adding the flag leaves every earlier user's orders unchanged.
+- **Result** (bars 2010-2023):
+  - Walk-forward: **855 trades, +0.037R net** (+0.051R gross), 65% won.
+    - 95% interval -0.03 to +0.10; the strict interval (0.99963) includes zero. 99th percentile of random holds.
+    - Current pick: `winter`.
+  - Whole history, in-sample only: all year 4063 trades +0.044R; winter half 1907 trades +0.064R.
+  - The season lifts E20 a little. But the edge stays about the size of E20's own (~+0.04R), far below the 0.1R a trade needed to prove anything in a reasonable time.
+  - 7 of 16 markets were negative in the record.
+- **Verdict:** not a finalist, no locked look. It is cell 134.
+  - It joins virtual trading under the lab rule (100+ walk-forward trades, positive net R): `validation/forward_lab_r55.json`, from Mon 4 Jan 2027, frozen variant `winter`.
+  - It is silent May-October and overlaps E20's markets. Never a trade call before its 100-trade judgement.
+- It is not a `research/strategies` plug-in, so it doesn't join the short-term trial. Don't re-run it.
+
+### Ranked list (test ladder rebuilt; unchanged)
+
+- CONSISTENT: X2501, ETF-TREND, B3, E24, N4, C2, B1.
+- Ranked: 1. B3 +0.137R, 2. N4 +0.118R, 3. ETF-TREND +0.098R, 4. E24 +0.039R, 5. C2 +0.032R, 6. B1 +0.025R, 7. X2501 +0.022R, 8. C3 +0.018R (promising, not confirmed), 9. TREND -0.173R (faded since 2010).
+- Caveats:
+  - E24 and C2 have made only about +0.002R a trade since 2010.
+  - X2501 depends on 2025 and the T-bill ETFs.
+  - B3's replication leans on pre-2010 trades and one Mexican trade.
+  - The account-level check: these rules are safer than holding SPY, not richer.
+- **Nothing is proven: for every strategy the answer is still "no trade".**
+- Tests: 1044 passed, 3 skipped.
