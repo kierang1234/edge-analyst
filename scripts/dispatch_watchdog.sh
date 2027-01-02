@@ -10,7 +10,8 @@ dow=$(date -u +%u); hm=$(( 10#$(date -u +%H) * 60 + 10#$(date -u +%M) ))
 check() {  # workflow, max age in minutes, start minute UTC, end minute UTC, extra args
   local wf=$1 max=$2 from=$3 to=$4; shift 4
   (( hm < from || hm > to )) && return
-  local info=$(gh run list --workflow "$wf" --limit 1 --json createdAt,status -q '.[0] | "\(.createdAt) \(.status)"' 2>/dev/null)
+  local info  # on its own line: "local x=$(...)" hides a failure
+  info=$(gh run list --workflow "$wf" --limit 1 --json createdAt,status -q '.[0] | "\(.createdAt) \(.status)"' 2>/dev/null) || return  # no network isn't "never ran" (2 Jan 2027)
   local created=${info%% *} st=${info##* }
   [[ "$st" == "queued" || "$st" == "in_progress" ]] && return
   local age=9999
