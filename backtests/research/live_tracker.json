@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01 21:23",
+ "built": "2027-01-02 04:20",
  "account_eur": 10000.0,
  "risk_pct": 0.5,
  "rows": [
@@ -173,7 +173,7 @@
    "backtest_avg_r": 0.204,
    "backtest_trades": 648,
    "evidence": "QQQ only +0.20R",
-   "closed": 5,
+   "closed": 8,
    "status": "TESTING",
    "note": "forward test since 2026-11-23 (weekly engine run); trade list in FORWARD.md"
   },
@@ -244,8 +244,8 @@
     0.6381
    ],
    "vs_backtest": "in line",
-   "status": "VALIDATED (flag)",
-   "note": "30+ in line with the backtest and positive: a flag for you, never automatic"
+   "status": "ON TRACK, NOT PROVEN",
+   "note": "30+ trades, positive and in line with the backtest; its 95% range still includes 0, so it could be luck"
   },
   {
    "id": "S1-S4",
@@ -275,7 +275,7 @@
   }
  ],
  "summary": {
-  "closed_trades": 477,
+  "closed_trades": 480,
   "tier1_total_r": -0.655,
   "tier1_eur": -32.75
  },

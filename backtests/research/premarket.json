@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01 21:23",
+ "built": "2027-01-02 04:20",
  "data_to": "2026-12-31",
  "for_session": "2027-01-01",
  "markets": [
@@ -200,6 +200,15 @@
      "status": "held after the 2026-12-31 month-end (top 3 by 1-year return, above the 210-day line)",
      "exit": "out at the next open after a month-end it drops out of the top 3; 5 ATR stop",
      "evidence": "unseen data +0.36R a trade (CFD) over 286 trades, interval +0.14 to +0.62, positive every decade. Not proven."
+    },
+    {
+     "id": "TREND",
+     "name": "Monthly index trend",
+     "tier": 2,
+     "side": "long",
+     "status": "in: above its 210-day average and its level a year ago at the last month-end",
+     "exit": "out after the first month-end that fails either test; 5 ATR stop",
+     "evidence": "unseen international data +0.93R over 407 trades; most of it before 2010 (-0.20R 2010-19). Not proven."
     }
    ],
    "watch": []

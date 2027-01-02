@@ -1,5 +1,5 @@
 {
- "built": "2027-01-01 21:11",
+ "built": "2027-01-02 04:02",
  "cards": [
   {
    "setup_id": "S2",
@@ -8379,7 +8379,7 @@
  "forward": {
   "id": "forward_book_v1",
   "forward_start": "2026-11-23",
-  "built": "2027-01-01 21:12",
+  "built": "2027-01-02 04:02",
   "trigger": 100,
   "cells": [
    {
@@ -9092,7 +9092,7 @@
   "frozen": "closed trades are frozen once counted (amendment, 28 Nov 2026)"
  },
  "scoreboard": {
-  "built": "2027-01-01 21:12",
+  "built": "2027-01-02 04:03",
   "start": {
    "forward_all": "2026-11-23",
    "forward_book": "2026-11-23"
@@ -71640,7 +71640,7 @@
   "x1701": {
    "id": "forward_x1701_v1",
    "forward_start": "2026-12-02",
-   "built": "2027-01-01 21:12",
+   "built": "2027-01-02 04:03",
    "trigger": 100,
    "cells": [
     {
@@ -71686,7 +71686,7 @@
    "forward_lab_r25": {
     "id": "forward_lab_r25_v1",
     "forward_start": "2026-12-07",
-    "built": "2027-01-01 21:12",
+    "built": "2027-01-02 04:03",
     "trigger": 100,
     "cells": [
      {
@@ -71749,7 +71749,7 @@
    "forward_lab_r26": {
     "id": "forward_lab_r26_v1",
     "forward_start": "2026-12-08",
-    "built": "2027-01-01 21:12",
+    "built": "2027-01-02 04:03",
     "trigger": 100,
     "cells": [
      {
@@ -71784,7 +71784,7 @@
    "forward_lab_r33": {
     "id": "forward_lab_r33_v1",
     "forward_start": "2026-12-10",
-    "built": "2027-01-01 21:12",
+    "built": "2027-01-02 04:03",
     "trigger": 100,
     "cells": [
      {
@@ -71828,7 +71828,7 @@
    "forward_lab_r49": {
     "id": "forward_lab_r49_v1",
     "forward_start": "2026-12-28",
-    "built": "2027-01-01 21:12",
+    "built": "2027-01-02 04:03",
     "trigger": 100,
     "cells": [
      {
@@ -71863,7 +71863,7 @@
    "forward_lab_r50": {
     "id": "forward_lab_r50_v1",
     "forward_start": "2026-12-29",
-    "built": "2027-01-01 21:12",
+    "built": "2027-01-02 04:03",
     "trigger": 100,
     "cells": [
      {
@@ -71907,7 +71907,7 @@
    "forward_lab_r52": {
     "id": "forward_lab_r52_v1",
     "forward_start": "2026-12-31",
-    "built": "2027-01-01 21:12",
+    "built": "2027-01-02 04:03",
     "trigger": 100,
     "cells": [
      {
@@ -71938,12 +71938,56 @@
      }
     ],
     "frozen": "closed trades are frozen once counted (amendment, 28 Nov 2026)"
+   },
+   "forward_lab_r55": {
+    "id": "forward_lab_r55_v1",
+    "forward_start": "2027-01-04",
+    "built": "2027-01-02 04:03",
+    "trigger": 100,
+    "cells": [
+     {
+      "strategy": "X5501",
+      "group": "indices_16",
+      "variant": "winter",
+      "trigger": 100,
+      "last_signal": null,
+      "estimated_judging_date": "2028-08-20",
+      "paper": {
+       "trades": 0,
+       "total_r": 0.0,
+       "won": 0,
+       "note": "one trade a signal day (the best after costs); under 30 trades is too few to judge",
+       "log": []
+      },
+      "signal_days": 0,
+      "score": {
+       "status": "TESTING",
+       "trades": 0,
+       "total_r": 0.0,
+       "avg_r_so_far": null,
+       "dropped_at": null
+      },
+      "fair": {
+       "max_hold": 5,
+       "through": "2026-12-18",
+       "trades": 0,
+       "avg_r": null,
+       "total_r": 0.0,
+       "won": 0,
+       "signal_days": 0,
+       "enough": false
+      },
+      "name": "Dip-buy in an uptrend on 16 index CFDs, Halloween season only (E20's frozen rule, signals dated Nov-Apr)",
+      "timeframe": "1d"
+     }
+    ],
+    "frozen": "closed trades are frozen once counted (amendment, 28 Nov 2026)"
    }
   }
  },
  "wide": {
   "id": "forward_wide_v1",
-  "built": "2027-01-01 21:17",
+  "built": "2027-01-02 04:10",
   "forward_start": "2026-11-30",
   "n_tests": 2178,
   "bar": "1 - 0.05/2178",
